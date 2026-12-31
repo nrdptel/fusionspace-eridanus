@@ -1,6 +1,6 @@
 # ADR-369: The fit's slice on another platform: one fit may stop otherwise (2026-11-22)
 
-- **Status:** accepted; amends how the fit's slice is held on a platform other than the one that wrote it ([ADR-149][adr-149], amended 2026-11-04): in every word but, for one fit in a comparison, the word that says how the fit stopped; changes nothing where the slice is written
+- **Status:** accepted; amends how the fit's slice is held on a platform other than the one that wrote it ([ADR-149][adr-149], amended 2026-11-04): in every word but, for one fit in a comparison, the word that says how the fit stopped; changes nothing where the slice is written; decision 2 is amended by [ADR-484](0484-a-side-that-turns-on-rounding.md): a side that turns on rounding may be either of the two its line gives
 - **Summary:** One fit of the slice, a flight of set B, ends at its step limit on macOS and Windows and converges on both of CI's Linux runners. Every other word of its lines agrees. The slice's check on another platform now lets one fit in a comparison stop otherwise than where the slice was written, names it, and fails on a second. The build that writes the slice still holds it byte for byte. [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) holds the question of the fit itself.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md

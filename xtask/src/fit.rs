@@ -56,7 +56,8 @@ pub const USAGE: &str =
   fit --check --other-platform
                            The same rules, on a platform other than the one that wrote the report:
                            its counts may stand a few flights off, its figures and the shares a
-                           few percent, and the slice is held in its words, its numbers aside.
+                           few percent, and the slice is held in its words, its numbers aside,
+                           a side that turns on rounding to either side its line gives (ADR-484).
   fit --slice [--other-platform [--part <k>/<n>]]
                            Fit only the slice, every 21st flight of each run, and hold it to the
                            committed slice, byte for byte or (--other-platform) in its words, and
@@ -183,6 +184,19 @@ fn fit_set(
     files: &DesignFiles,
     noise: Option<Noise>,
 ) -> Result<Vec<FlightFit>, String> {
+    fit_set_with(set, indices, files, noise, 0.0)
+}
+
+/// [`fit_set`] with every height of a flight's own log a factor `1 + moved` higher first: 0 for
+/// none, which changes no bit, or a change the size of rounding ([`ROUNDING`]). Noise given in
+/// place of a log is left as it is.
+fn fit_set_with(
+    set: Set,
+    indices: &[u64],
+    files: &DesignFiles,
+    noise: Option<Noise>,
+    moved: f64,
+) -> Result<Vec<FlightFit>, String> {
     let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let bayesian = set != Set::Calibration;
     let next = AtomicUsize::new(0);
@@ -220,7 +234,13 @@ fn fit_set(
                                 size_m,
                                 ..
                             }) => fits::noise_log(&flight.log, size_m, set.seed(), index),
-                            None => flight.log.clone(),
+                            None => {
+                                let mut log = flight.log.clone();
+                                for height_m in &mut log.altitude_m {
+                                    *height_m *= 1.0 + moved;
+                                }
+                                log
+                            }
                         };
                         made.push(
                             fits::fit_log(&log, &flight, set, bayesian, files, &mut tables)
@@ -1454,7 +1474,9 @@ const SLICE_ABOUT: &str = "The fit's slice (M0.16a2, ADR-149 amended): every 21s
                            from the first, what it came to and each parameter's interval, by least \
                            squares and, where the fit drew a posterior, by the Bayesian option \
                            (ADR-320), written by `cargo run --profile report-check -p xtask -- \
-                           fit`; `fit --slice` holds it.";
+                           fit`; `fit --slice` holds it. A side that turns when the log's heights \
+                           move by 1e-12 of themselves is given with the side it turns to \
+                           (ADR-484).";
 
 /// Where `truth` falls against `interval`, as the report counts it: a truth that isn't a number
 /// misses on both sides, and a fit that states no interval is counted as missing on both.
@@ -1782,13 +1804,8 @@ fn stop_aside(line: &str) -> String {
 /// the comparison in words that follows holds everything else about it, and each is named in
 /// what comes back first. Past [`OTHER_PLATFORM_STOPS`] of them, the second thing back says so.
 fn other_platform_stops(path: &Path, made: &mut crate::slice::Slice) -> (Vec<String>, Vec<String>) {
-    let committed: crate::slice::Slice = match fs::read_to_string(path)
-        .map_err(|e| e.to_string())
-        .and_then(|text| serde_json::from_str(&text).map_err(|e| e.to_string()))
-    {
-        Ok(committed) => committed,
-        // The comparison that follows reads the file again and says what is wrong with it.
-        Err(_) => return (Vec::new(), Vec::new()),
+    let Some(committed) = committed_slice(path) else {
+        return (Vec::new(), Vec::new());
     };
     let mut stops = Vec::new();
     for flight in &mut made.flights {
@@ -1822,6 +1839,167 @@ fn other_platform_stops(path: &Path, made: &mut crate::slice::Slice) -> (Vec<Str
         Vec::new()
     };
     (stops, broken)
+}
+
+/// The share of itself every height of a log is moved by, up and then down, to find the sides that
+/// turn on rounding: far under what a logger can say, 1 nm on a kilometer, and enough to stand in
+/// for another platform's math library. It turned both of the sides that CI's Windows runners
+/// turned (ADR-484).
+const ROUNDING: f64 = 1e-12;
+
+/// The most flights of the slice whose sides may turn on rounding (ADR-484): two is what was
+/// measured. A third is a finding to look into, not a line to mark.
+const ROUNDING_FLIGHTS: usize = 2;
+
+/// Between the sides of a line whose side turns on rounding.
+const OR: &str = " or ";
+
+/// A slice line cut before the side, or sides, its truth falls on, and those sides, the one the
+/// slice was written with first; `None` for a line that says no side.
+fn sides(line: &str) -> Option<(&str, Vec<&str>)> {
+    let (head, tail) = line.rsplit_once(", ")?;
+    let sides: Vec<&str> = tail.split(OR).collect();
+    sides
+        .iter()
+        .all(|side| ["below", "inside", "above", "both", "no interval"].contains(side))
+        .then_some((head, sides))
+}
+
+/// Whether a line's side turns on rounding: it gives more than one.
+fn turns(line: &str) -> bool {
+    sides(line).is_some_and(|(_, sides)| sides.len() > 1)
+}
+
+/// The flights of `slice` with a side that turns on rounding.
+fn turning(slice: &crate::slice::Slice) -> BTreeSet<(String, u64)> {
+    slice
+        .flights
+        .iter()
+        .filter(|f| f.made.iter().any(|line| turns(line)))
+        .map(|f| (f.set.clone(), f.index))
+        .collect()
+}
+
+/// What is wrong with a slice that has more such flights than [`ROUNDING_FLIGHTS`].
+fn too_many_turn(slice: &crate::slice::Slice) -> Option<String> {
+    let turning = turning(slice);
+    (turning.len() > ROUNDING_FLIGHTS).then(|| {
+        format!(
+            "{} flights of the slice have a side that turns on rounding, past the \
+             {ROUNDING_FLIGHTS} it may hold (ADR-484): {}",
+            turning.len(),
+            turning
+                .iter()
+                .map(|(set, index)| format!("{set} flight {index}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    })
+}
+
+/// Marks each line of `slice` whose side is another in `moved`, the same flight's lines from its
+/// heights moved by [`ROUNDING`]: "inside or above", its own side first. Lines are paired by what
+/// they are of, as a flight may say a second answer in one fit and not in the other.
+fn mark_turns(slice: &mut crate::slice::Slice, moved: &[crate::slice::Flight]) {
+    let of = |line: &str| line.split(": ").next().unwrap_or_default().to_owned();
+    for flight in &mut slice.flights {
+        for line in &mut flight.made {
+            let Some((_, mut own)) = sides(line) else {
+                continue;
+            };
+            let first = own.len();
+            for other in moved
+                .iter()
+                .filter(|f| (f.set.as_str(), f.index) == (flight.set.as_str(), flight.index))
+                .flat_map(|f| &f.made)
+                .filter(|other| of(other) == of(line))
+            {
+                for side in sides(other).map_or(Vec::new(), |(_, sides)| sides) {
+                    if !own.contains(&side) {
+                        own.push(side);
+                    }
+                }
+            }
+            let more: String = own[first..]
+                .iter()
+                .map(|side| format!("{OR}{side}"))
+                .collect();
+            line.push_str(&more);
+        }
+    }
+}
+
+/// The lines of sets A's and B's flights of the slice that `wanted` takes, each fitted again with
+/// its heights moved by [`ROUNDING`], up and then down.
+fn moved_by_rounding(
+    files: &DesignFiles,
+    wanted: impl Fn(&(String, u64)) -> bool,
+) -> Result<Vec<crate::slice::Flight>, String> {
+    let mut flights = Vec::new();
+    for run in runs()
+        .iter()
+        .filter(|run| run.noise.is_none() && run.set != Set::Calibration)
+    {
+        let indices: Vec<u64> = SLICE
+            .of_run(&run.indices)
+            .into_iter()
+            .filter(|&index| wanted(&(run.name(), index)))
+            .collect();
+        for moved in [ROUNDING, -ROUNDING] {
+            for fit in fit_set_with(run.set, &indices, files, None, moved)? {
+                flights.push(crate::slice::Flight {
+                    set: run.name(),
+                    index: fit.index,
+                    made: slice_lines(&fit, false),
+                });
+            }
+        }
+    }
+    Ok(flights)
+}
+
+/// The committed slice at `path`; `None` where it can't be read, which the comparison that follows
+/// says.
+fn committed_slice(path: &Path) -> Option<crate::slice::Slice> {
+    serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
+}
+
+/// On another platform: each line of `made` whose side is one of those the committed slice at
+/// `path` gives a line that turns on rounding (ADR-484). It is given the committed line's sides, so
+/// that the comparison in words that follows holds the rest of it, and is named in what comes back
+/// where its side isn't the one written first.
+fn other_platform_sides(path: &Path, made: &mut crate::slice::Slice) -> Vec<String> {
+    let Some(committed) = committed_slice(path) else {
+        return Vec::new();
+    };
+    let mut turned = Vec::new();
+    for flight in &mut made.flights {
+        let Some(there) = committed
+            .flights
+            .iter()
+            .find(|f| (f.set.as_str(), f.index) == (flight.set.as_str(), flight.index))
+        else {
+            continue;
+        };
+        for (here, there) in flight.made.iter_mut().zip(&there.made) {
+            let (Some((head, own)), Some((_, given))) = (sides(here), sides(there)) else {
+                continue;
+            };
+            let [side] = own[..] else { continue };
+            if given.len() < 2 || !given.contains(&side) {
+                continue;
+            }
+            if side != given[0] {
+                turned.push(format!(
+                    "{} flight {}: a truth falls {side} here, one of the sides its line gives: \
+                     {there}",
+                    flight.set, flight.index
+                ));
+            }
+            *here = format!("{head}, {}", given.join(OR));
+        }
+    }
+    turned
 }
 
 /// `--check --other-platform`: the report `made_runs` make, held to the committed report by
@@ -1858,6 +2036,10 @@ fn other_platform(root: &Path, made_runs: &[Vec<FlightFit>]) -> Result<(), Strin
         println!("fit: {stop} (ADR-369)");
     }
     broken.extend(past);
+    for side in other_platform_sides(&slice_path, &mut slice) {
+        println!("fit: {side} (ADR-484)");
+    }
+    broken.extend(too_many_turn(&slice));
     broken.extend(crate::slice::compare(
         &slice_path,
         &slice,
@@ -1927,7 +2109,19 @@ fn check_slice(
             println!("fit: {stop} (ADR-369)");
         }
         problems.extend(past);
+        for side in other_platform_sides(&slice_path, &mut slice) {
+            println!("fit: {side} (ADR-484)");
+        }
+    } else if let Some(committed) = committed_slice(&slice_path) {
+        // The flights marked as turning on rounding are shown to turn again; whether another
+        // does too is asked when the slice is written.
+        let marked = turning(&committed);
+        mark_turns(
+            &mut slice,
+            &moved_by_rounding(files, |flight| marked.contains(flight))?,
+        );
     }
+    broken.extend(committed_slice(&slice_path).and_then(|s| too_many_turn(&s)));
     problems.extend(if part == Part::WHOLE {
         crate::slice::compare(&slice_path, &slice, held)
     } else {
@@ -2209,7 +2403,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let (report, mut broken, _) = report_of(&made_runs)?;
             broken.extend(grown_gaps(&report.sets, 0));
             broken.extend(shares_problems(&made_runs, true));
-            let (slice, _) = slice_of(&made_runs, &drawn_of(&report))?;
+            let (mut slice, _) = slice_of(&made_runs, &drawn_of(&report))?;
+            mark_turns(&mut slice, &moved_by_rounding(&files, |_| true)?);
+            broken.extend(too_many_turn(&slice));
             let json = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
             let text = page(&report);
             let json_path = root.join(format!("{REPORT}.json"));
@@ -2778,7 +2974,7 @@ mod tests {
     #[test]
     fn the_pages_worked_example_is_a_real_flights() {
         let files = files();
-        let made = fit_set(Set::A, &[140], &files, None).unwrap();
+        let made = fit_set(Set::A, &[83], &files, None).unwrap();
         let page = std::fs::read_to_string(
             crate::designs::root()
                 .unwrap()
@@ -2787,7 +2983,7 @@ mod tests {
         .unwrap();
         assert!(page.contains("Calisto"));
         let quoted = format!(
-            "{:.2} m (3.2 ft), in {} simulated flights",
+            "{:.2} m (2.0 ft), in {} simulated flights",
             made[0].rms_m.unwrap(),
             made[0].flown
         );
@@ -2822,18 +3018,19 @@ mod tests {
     }
 
     /// How often a fit says a second answer past the wind scan's reach, and how often that
-    /// answer is the wrong one, on the committed slice ([ADR-382] §7): 2 of its 195 fits of a
-    /// track, and both are wrong. The report's true wind for each of the two lies within the
-    /// scan's reach and within 1 m/s of the fit's own answer, and the answer left lies more than
-    /// 3 m/s from it. The slice can't show an answer left that is right: none of its fits of a
-    /// track has a true wind past the reach, though the fastest is over 11 m/s.
+    /// answer is the wrong one, on the committed slice ([ADR-382] §7, counted again on [ADR-483]'s logs): 1 of its
+    /// 187 fits of a track, and it is wrong. The report's true wind for it lies within the scan's
+    /// reach and within 1 m/s of the fit's own answer, and the answer left lies more than 3 m/s
+    /// from it. The slice can't show an answer left that is right: two of its fits of a track have
+    /// a true wind past the reach, and each fit's own answer is that wind, to within 1 m/s.
     /// The answer left being the flight's own is the command's test of flights in 12.5 and
     /// 13 m/s. `fit --slice` makes the slice again on every platform, so the lines stand for
     /// today's fit.
     ///
     /// [ADR-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
+    /// [ADR-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
     #[test]
-    fn the_slice_says_a_second_answer_twice_and_both_are_wrong() {
+    fn the_slice_says_a_second_answer_once_and_it_is_wrong() {
         let path = crate::designs::root()
             .unwrap()
             .join(format!("{REPORT}.slice.json"));
@@ -2860,27 +3057,34 @@ mod tests {
             numbers(line)
         };
         let reach = hpr_forensics::fit::wind_scan_reach_m_s();
-        // No fit of a track in the slice has a true wind past the scan's reach.
-        let fastest = slice
+        // The fits of a track whose true wind lies past the scan's reach: each one's own answer is
+        // that wind, so none leaves a second.
+        let past: Vec<(&str, u64)> = slice
             .flights
             .iter()
             .filter(|flight| flight.made[0].contains(", with a track, "))
-            .map(|flight| {
+            .filter_map(|flight| {
                 let (east, north) = (
                     wind(flight, Asked::WindEast),
                     wind(flight, Asked::WindNorth),
                 );
-                let speed = east[2].hypot(north[2]);
-                assert!(
-                    speed < reach,
-                    "{} flight {}: {speed}",
-                    flight.set,
-                    flight.index
-                );
-                speed
+                (east[2].hypot(north[2]) >= reach).then(|| {
+                    let off = (east[0] - east[2]).hypot(north[0] - north[2]);
+                    assert!(off < 1.0, "{} flight {}: {off}", flight.set, flight.index);
+                    assert!(
+                        !flight
+                            .made
+                            .iter()
+                            .any(|line| line.starts_with(SECOND_ANSWER)),
+                        "{} flight {}",
+                        flight.set,
+                        flight.index
+                    );
+                    (flight.set.as_str(), flight.index)
+                })
             })
-            .fold(0.0, f64::max);
-        assert!(fastest > 11.0 && fastest < reach, "{fastest}");
+            .collect();
+        assert_eq!(past, [("b", 4298), ("b", 10599)]);
         let said: Vec<(&str, u64, Vec<f64>, Vec<f64>)> = slice
             .flights
             .iter()
@@ -2902,10 +3106,10 @@ mod tests {
                 ))
             })
             .collect();
-        assert_eq!((tracks, said.len()), (195, 2), "{said:?}");
+        assert_eq!((tracks, said.len()), (187, 1), "{said:?}");
         assert_eq!(
             said.iter().map(|s| (s.0, s.1)).collect::<Vec<_>>(),
-            [("a", 1305), ("calibration", 4667)]
+            [("calibration", 24537)]
         );
         for (set, index, fitted, second) in &said {
             let case = format!("{set} flight {index}: {fitted:?}, {second:?}");
@@ -2920,22 +3124,25 @@ mod tests {
         }
     }
 
-    /// A check counts the wind only where a track speaks to it.
+    /// A check counts the wind only where a track speaks to it. The log of height alone is a PerfectFlite's, as an
+    /// RRC3's pad may lie further off than a fit takes.
     #[test]
     fn the_wind_is_counted_on_a_track_alone() {
         let files = files();
         let track = fits::track_flights(Set::A, 1)[0];
         let height = (0..)
-            .find(|k| hpr_forensics::synthetic::draw(Set::A, *k).logger.profile == Profile::Rrc3)
+            .find(|k| {
+                hpr_forensics::synthetic::draw(Set::A, *k).logger.profile == Profile::PerfectFlite
+            })
             .unwrap();
         let made = fit_set(Set::A, &[track, height], &files, None).unwrap();
         assert_eq!(fits::check(Asked::WindEast, &made).test.counts.given, 1);
         assert_eq!(fits::check(Asked::DragScale, &made).test.counts.given, 2);
     }
 
-    /// The slice is part 1 of 21 of every run, 444 of the 9,192 fits: 62 of each test set's first
-    /// 1,300 flights and 61 of the wind's flights past them, 10 of each run of noise, 96 of the
-    /// calibration set's 2,000 (both of its models, half and half) and 32 of its wind's flights
+    /// The slice is part 1 of 21 of every run, 472 of the 9,815 fits: 62 of each test set's first
+    /// 1,300 flights and 69 of the wind's flights past them, 10 of each run of noise, 96 of the
+    /// calibration set's 2,000 (both of its models, half and half) and 44 of its wind's flights
     /// past them; each named once.
     #[test]
     fn the_slice_takes_every_21st_fit_of_each_run() {
@@ -2946,16 +3153,16 @@ mod tests {
             .map(|run| SLICE.of_run(&run.indices).len())
             .collect();
         let fits: Vec<usize> = runs.iter().map(|run| run.indices.len()).collect();
-        assert_eq!(counts[..4], [62, 61, 62, 61]);
+        assert_eq!(counts[..4], [62, 69, 62, 69]);
         assert!(
             counts[4..4 + NOISES.len()].iter().all(|&n| n == 10),
             "{counts:?}"
         );
-        assert_eq!(counts[4 + NOISES.len()..], [96, 32]);
-        assert_eq!(counts.iter().sum::<usize>(), 444);
-        assert_eq!(fits[..4], [1_300, 1_262, 1_300, 1_276]);
-        assert_eq!(fits[4 + NOISES.len()..], [2_000, 654]);
-        assert_eq!(fits.iter().sum::<usize>(), 9_192);
+        assert_eq!(counts[4 + NOISES.len()..], [96, 44]);
+        assert_eq!(counts.iter().sum::<usize>(), 472);
+        assert_eq!(fits[..4], [1_300, 1_445, 1_300, 1_447]);
+        assert_eq!(fits[4 + NOISES.len()..], [2_000, 923]);
+        assert_eq!(fits.iter().sum::<usize>(), 9_815);
         let calibration = SLICE.of_run(&runs[4 + NOISES.len()].indices);
         let odd = calibration.iter().filter(|index| *index % 2 == 1).count();
         assert_eq!(odd * 2, calibration.len());
@@ -3046,6 +3253,97 @@ mod tests {
         assert_eq!(OTHER_PLATFORM_STOPS, 1);
     }
 
+    /// A line whose side turns on rounding gives both, its own first: another platform may make
+    /// either and nothing else, no other line may turn, and a slice with a third such flight fails
+    /// (ADR-484).
+    #[test]
+    fn a_side_that_turns_on_rounding_is_marked_and_no_other_side_may_turn() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("slice.json");
+        let flight = |index: u64, side: &str, bayesian: &str| crate::slice::Flight {
+            set: "a".to_owned(),
+            index,
+            made: vec![
+                "fit: fitted, with a track, converged, residual 0.001 of the spread".to_owned(),
+                format!("drag scale: 0.791 ± 0.019, truth 0.822, share -1.624, {side}"),
+                "mass scale: 1 ± 0.01, truth 1, share 0, not counted".to_owned(),
+                format!("drag scale, Bayesian: 0.8 to 0.9, median 0.85, {bayesian}"),
+            ],
+        };
+        let slice = |flights: Vec<crate::slice::Flight>| crate::slice::Slice {
+            about: "made up".to_owned(),
+            every: 21,
+            flights,
+        };
+        let mut written = slice(vec![
+            flight(21, "inside", "inside"),
+            flight(42, "below", "above"),
+        ]);
+        let plain = written.clone();
+        // Moved up nothing turns, moved down one side does; another flight's lines mark nothing.
+        let moved = [
+            flight(21, "inside", "inside"),
+            flight(42, "below", "above"),
+            flight(21, "above", "inside"),
+            flight(63, "below", "below"),
+        ];
+        mark_turns(&mut written, &moved);
+        assert!(written.flights[0].made[1].ends_with(", share -1.624, inside or above"));
+        assert_eq!(turning(&written), BTreeSet::from([("a".to_owned(), 21)]));
+        assert_eq!(written.flights[1], plain.flights[1]);
+        assert_eq!(written.flights[0].made[2..], plain.flights[0].made[2..]);
+        // Marked again it stays as it is.
+        let once = written.clone();
+        mark_turns(&mut written, &moved);
+        assert_eq!(written, once);
+        fs::write(&path, crate::slice::json(&written).unwrap()).unwrap();
+        let words = crate::slice::Held::Words;
+        let held = |made: &crate::slice::Slice| {
+            let mut made = made.clone();
+            let turned = other_platform_sides(&path, &mut made);
+            (turned, crate::slice::compare(&path, &made, words))
+        };
+        // The side written first, then the other, named.
+        assert_eq!(held(&plain), (Vec::new(), None));
+        let mut above = plain.clone();
+        above.flights[0] = flight(21, "above", "inside");
+        let (turned, problem) = held(&above);
+        assert_eq!((turned.len(), problem), (1, None));
+        assert!(
+            turned[0].contains("a flight 21: a truth falls above here"),
+            "{turned:?}"
+        );
+        // A side the line doesn't give, another line of the flight, and another flight each fail.
+        for (at, other) in [
+            (0, flight(21, "below", "inside")),
+            (0, flight(21, "both", "inside")),
+            (0, flight(21, "no interval", "inside")),
+            (0, flight(21, "inside", "above")),
+            (1, flight(42, "inside", "above")),
+        ] {
+            let mut made = plain.clone();
+            made.flights[at] = other;
+            let (turned, problem) = held(&made);
+            assert_eq!(turned, Vec::<String>::new());
+            assert!(problem.is_some(), "{:?}", made.flights[at]);
+        }
+        // The build that writes the slice holds the mark itself: a slice without it differs, as
+        // does one marked where nothing turns.
+        let exact = crate::slice::Held::Exact;
+        assert_eq!(crate::slice::compare(&path, &written, exact), None);
+        assert!(crate::slice::compare(&path, &plain, exact).is_some());
+        // Two flights may turn, a third fails.
+        let many = |count: u64| {
+            let flights = (1..=count).map(|i| flight(21 * i, "inside or above", "inside"));
+            slice(flights.collect())
+        };
+        assert_eq!(too_many_turn(&many(2)), None);
+        let problem = too_many_turn(&many(3)).unwrap();
+        assert!(problem.contains("3 flights"), "{problem}");
+        assert!(problem.contains("a flight 63"), "{problem}");
+        assert_eq!((ROUNDING, ROUNDING_FLIGHTS), (1e-12, 2));
+    }
+
     /// One fit changed writes other lines, in its numbers or its words, and a slice holding it
     /// fails, naming that flight alone; made again unchanged, it writes the same lines.
     #[test]
@@ -3124,8 +3422,9 @@ mod tests {
             p.enough = false;
         }
         assert_ne!(words(&slice_lines(&fewer, false)), words(&posterior));
+        // Past the posterior's 95% point, 1.5, and inside the least-squares interval, 1.56.
         let mut past = drawn_one.clone();
-        past.compared[0].truth = 1.6;
+        past.compared[0].truth = 1.55;
         let past = slice_lines(&past, false);
         assert!(past[2 + ASKED.len()].ends_with(", above"), "{past:?}");
         assert!(past[1].ends_with(", inside"), "{past:?}");
@@ -3430,8 +3729,8 @@ mod tests {
             check
         }
         let known = report.sets[1].checks[0].test;
-        assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 79)]);
-        assert_eq!(known.counts.below, 79);
+        assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 76)]);
+        assert_eq!(known.counts.below, 76);
         // One more below than recorded is a gap that grew, on the platform that writes the
         // report; another platform may stand 5 flights off, and no further.
         let grown = |more: u64, room: u64| {
@@ -3448,7 +3747,7 @@ mod tests {
         assert_eq!(
             grown(6, OTHER_PLATFORM_FLIGHTS),
             [
-                "B, least squares, drag scale: 85 below, past the 79 recorded and the 5 another \
+                "B, least squares, drag scale: 82 below, past the 76 recorded and the 5 another \
               platform may stand off: the known gap has grown (ADR-368)"
             ]
         );
@@ -3459,7 +3758,7 @@ mod tests {
                 c.below += 1;
                 drag_b(r).test = Test::of(c);
             },
-            "B, least squares, drag scale: 80 below, past the 79 recorded: the known gap has grown",
+            "B, least squares, drag scale: 77 below, past the 76 recorded: the known gap has grown",
         );
         assert!(!known.passes() && fails_below_alone(&known), "{known:?}");
         fails(
@@ -3467,7 +3766,7 @@ mod tests {
                 let passing = r.sets[0].checks[0].test;
                 drag_b(r).test = passing;
             },
-            "B, least squares, drag scale: 32 below, 909 inside, 59 above of 1000: passes the test: \
+            "B, least squares, drag scale: 41 below, 890 inside, 69 above of 1000: passes the test: \
              take it off the known gaps",
         );
         fails(
@@ -3477,7 +3776,7 @@ mod tests {
                 c.above += 60;
                 drag_b(r).test = Test::of(c);
             },
-            "B, least squares, drag scale: 79 below, 830 inside, 91 above of 1000: fails the test \
+            "B, least squares, drag scale: 76 below, 830 inside, 94 above of 1000: fails the test \
              past its lower tail",
         );
         fails(
@@ -3485,14 +3784,14 @@ mod tests {
                 let failing = r.sets[1].checks[0].test;
                 r.sets[1].checks[1].test = failing;
             },
-            "B, least squares, impulse scale: 79 below, 890 inside, 31 above of 1000: fails the test",
+            "B, least squares, impulse scale: 76 below, 890 inside, 34 above of 1000: fails the test",
         );
         fails(
             &|r| {
                 let failing = r.sets[1].checks[0].test;
                 r.sets[0].checks[0].test = failing;
             },
-            "A, least squares, drag scale: 79 below, 890 inside, 31 above of 1000: fails the test",
+            "A, least squares, drag scale: 76 below, 890 inside, 34 above of 1000: fails the test",
         );
         // The Bayesian option's counts and probes break nothing until M7.3c4 (ADR-320 §8); its
         // identification does, on set A and on noise.

@@ -581,8 +581,8 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | altos-eeprom | 14 | 1 gnss, 13 pressure | 12 given, 1 `receiver_dropout`, 1 `short_pad` | 11 given, 1 `disturbed_top`, 1 `receiver_lag`, 1 `short_pad` | 3 given, 1 `disturbed_top`, 1 `receiver_lag`, 1 `short_pad`, 8 `transonic` | 6 given, 1 `disturbed_top`, 5 `ends_before_landing`, 1 `needs`, 1 `short_pad` | 6 given, 1 `disturbed_top`, 5 `ends_before_landing`, 1 `receiver_dropout`, 1 `short_pad` |
 | altos-resaved-csv | 1 | 1 none | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` |
 | altos-table-csv | 1 | 1 barometer | 0 given, 1 `short_pad` | 1 given | 0 given, 1 `short_pad` | 1 given | 0 given, 1 `short_pad` |
-| altos-telem | 2 | 2 barometer | 2 given | 1 given, 1 `track_gap` | 0 given, 2 `sampled_too_slowly` | 0 given, 1 `ends_before_landing`, 1 `track_gap` | 0 given, 1 `ends_before_landing`, 1 `track_gap` |
-| altos-telem-csv | 1 | 1 barometer | 1 given | 1 given | 0 given, 1 `sampled_too_slowly` | 0 given, 1 `ends_before_landing` | 0 given, 1 `ends_before_landing` |
+| altos-telem | 2 | 2 barometer | 2 given | 1 given, 1 `track_gap` | 0 given, 2 `transonic` | 0 given, 1 `ends_before_landing`, 1 `track_gap` | 0 given, 1 `ends_before_landing`, 1 `track_gap` |
+| altos-telem-csv | 1 | 1 barometer | 1 given | 1 given | 0 given, 1 `transonic` | 0 given, 1 `ends_before_landing` | 0 given, 1 `ends_before_landing` |
 | arts2-csv | 4 | 4 barometer | 4 given | 4 given | 0 given, 4 `transonic` | 2 given, 2 `ends_before_landing` | 2 given, 2 `ends_before_landing` |
 | arts2-raw-csv | 3 | 3 none | 0 given, 3 `no_height_track` | 0 given, 3 `no_height_track` | 0 given, 3 `no_height_track` | 0 given, 3 `no_height_track` | 0 given, 3 `no_height_track` |
 | blueraven-csv | 89 | 49 barometer, 40 none | 44 given, 40 `no_height_track`, 5 `track_gap` | 47 given, 2 `disturbed_top`, 40 `no_height_track` | 24 given, 1 `disturbed_pad`, 2 `disturbed_top`, 40 `no_height_track`, 5 `track_gap`, 17 `transonic` | 36 given, 2 `disturbed_top`, 1 `down_above_the_pad`, 10 `ends_before_landing`, 40 `no_height_track` | 34 given, 2 `disturbed_top`, 8 `ends_before_landing`, 40 `no_height_track`, 5 `track_gap` |
@@ -590,7 +590,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | blueraven-usb-txt | 2 | 1 none, 1 pressure | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` |
 | console-capture | 3 | 3 pressure | 3 given | 3 given | 2 given, 1 `transonic` | 2 given, 1 `ends_before_landing` | 2 given, 1 `ends_before_landing` |
 | e80-imu-txt | 54 | 54 none | 0 given, 54 `no_height_track` | 0 given, 54 `no_height_track` | 0 given, 54 `no_height_track` | 0 given, 54 `no_height_track` | 0 given, 54 `no_height_track` |
-| eggtimer-csv | 44 | 44 barometer | 8 given, 36 `short_pad` | 31 given, 12 `disturbed_top`, 1 `track_gap` | 21 given, 12 `disturbed_top`, 2 `sampled_too_slowly`, 3 `short_pad`, 1 `track_gap`, 5 `transonic` | 3 given, 12 `disturbed_top`, 28 `ends_before_landing`, 1 `track_gap` | 1 given, 3 `disturbed_top`, 4 `ends_before_landing`, 36 `short_pad` |
+| eggtimer-csv | 44 | 44 barometer | 8 given, 36 `short_pad` | 31 given, 12 `disturbed_top`, 1 `track_gap` | 21 given, 12 `disturbed_top`, 1 `noisy_speed`, 3 `short_pad`, 1 `track_gap`, 6 `transonic` | 3 given, 12 `disturbed_top`, 28 `ends_before_landing`, 1 `track_gap` | 1 given, 3 `disturbed_top`, 4 `ends_before_landing`, 36 `short_pad` |
 | eggtimer-rtf | 1 | 1 barometer | 0 given, 1 `short_pad` | 1 given | 0 given, 1 `short_pad` | 0 given, 1 `ends_before_landing` | 0 given, 1 `short_pad` |
 | eggtimer-txt | 2 | 2 barometer | 2 given | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` |
 | entacore-aim-csv | 16 | 16 barometer | 14 given, 2 `track_gap` | 15 given, 1 `track_gap` | 1 given, 7 `sampled_too_slowly`, 2 `track_gap`, 6 `transonic` | 8 given, 7 `ends_before_landing`, 1 `track_gap` | 7 given, 7 `ends_before_landing`, 2 `track_gap` |
@@ -641,7 +641,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | altos-eeprom | 14 | 10 given, 1 `disturbed_top`, 3 `no_accelerometer` | 9 given, 1 `disturbed_top`, 1 `receiver_lag`, 1 `short_pad`, 2 `transonic` | 4 given, 1 `disturbed_top`, 5 `ends_before_landing`, 1 `needs`, 1 `one_canopy`, 1 `short_leg`, 1 `short_pad` | 5 given, 1 `disturbed_top`, 5 `ends_before_landing`, 1 `lands_faster`, 1 `needs`, 1 `short_pad` |
 | altos-resaved-csv | 1 | 0 given, 1 `axis_unstated` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` |
 | altos-table-csv | 1 | 0 given, 1 `no_accelerometer` | 0 given, 1 `short_pad` | 0 given, 1 `one_canopy` | 1 given |
-| altos-telem | 2 | 1 given, 1 `track_gap` | 0 given, 2 `sampled_too_slowly` | 0 given, 1 `ends_before_landing`, 1 `track_gap` | 0 given, 1 `ends_before_landing`, 1 `track_gap` |
+| altos-telem | 2 | 1 given, 1 `track_gap` | 0 given, 2 `transonic` | 0 given, 1 `ends_before_landing`, 1 `track_gap` | 0 given, 1 `ends_before_landing`, 1 `track_gap` |
 | altos-telem-csv | 1 | 1 given | 1 given | 0 given, 1 `ends_before_landing` | 0 given, 1 `ends_before_landing` |
 | arts2-csv | 4 | 4 given | 4 given | 2 given, 2 `ends_before_landing` | 2 given, 2 `ends_before_landing` |
 | arts2-raw-csv | 3 | 0 given, 3 `no_accelerometer` | 0 given, 3 `no_height_track` | 0 given, 3 `no_height_track` | 0 given, 3 `no_height_track` |
@@ -650,7 +650,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | blueraven-usb-txt | 2 | 0 given, 1 `axis_unstated`, 1 `no_accelerometer` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` | 0 given, 1 `no_height_track`, 1 `slower_than_free_coast` |
 | console-capture | 3 | 0 given, 3 `axis_unstated` | 2 given, 1 `transonic` | 0 given, 1 `ends_before_landing`, 1 `one_canopy`, 1 `short_leg` | 2 given, 1 `ends_before_landing` |
 | e80-imu-txt | 54 | 0 given, 54 `no_accelerometer` | 0 given, 54 `no_height_track` | 0 given, 54 `no_height_track` | 0 given, 54 `no_height_track` |
-| eggtimer-csv | 44 | 2 given, 2 `disturbed_top`, 40 `no_accelerometer` | 23 given, 12 `disturbed_top`, 2 `sampled_too_slowly`, 3 `short_pad`, 1 `track_gap`, 3 `transonic` | 0 given, 12 `disturbed_top`, 28 `ends_before_landing`, 3 `sampled_too_slowly`, 1 `track_gap` | 0 given, 12 `disturbed_top`, 28 `ends_before_landing`, 3 `sampled_too_slowly`, 1 `track_gap` |
+| eggtimer-csv | 44 | 2 given, 2 `disturbed_top`, 40 `no_accelerometer` | 23 given, 12 `disturbed_top`, 1 `noisy_speed`, 3 `short_pad`, 1 `track_gap`, 4 `transonic` | 0 given, 12 `disturbed_top`, 28 `ends_before_landing`, 3 `sampled_too_slowly`, 1 `track_gap` | 0 given, 12 `disturbed_top`, 28 `ends_before_landing`, 3 `sampled_too_slowly`, 1 `track_gap` |
 | eggtimer-rtf | 1 | 0 given, 1 `no_accelerometer` | 0 given, 1 `short_pad` | 0 given, 1 `ends_before_landing` | 0 given, 1 `ends_before_landing` |
 | eggtimer-txt | 2 | 0 given, 2 `no_accelerometer` | 1 given, 1 `disturbed_top` | 0 given, 1 `disturbed_top`, 1 `sampled_too_slowly` | 0 given, 1 `disturbed_top`, 1 `sampled_too_slowly` |
 | entacore-aim-csv | 16 | 12 given, 1 `clock_out_of_order`, 2 `direction_unstated`, 1 `track_gap` | 7 given, 7 `sampled_too_slowly`, 2 `track_gap` | 8 given, 7 `ends_before_landing`, 1 `track_gap` | 8 given, 7 `ends_before_landing`, 1 `track_gap` |
@@ -669,7 +669,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | odf | 3 | 3 given | 3 given | 1 given, 2 `ends_before_landing` | 1 given, 2 `ends_before_landing` |
 | perfectflite-csv | 15 | 0 given, 15 `no_accelerometer` | 10 given, 2 `disturbed_top`, 3 `transonic` | 9 given, 2 `disturbed_top`, 2 `ends_before_landing`, 2 `one_canopy` | 11 given, 2 `disturbed_top`, 2 `ends_before_landing` |
 | perfectflite-txt | 6 | 0 given, 6 `no_accelerometer` | 5 given, 1 `disturbed_top` | 2 given, 1 `disturbed_top`, 3 `one_canopy` | 3 given, 1 `disturbed_top`, 2 `lands_faster` |
-| pf2 | 175 | 0 given, 175 `no_accelerometer` | 115 given, 3 `disturbed_pad`, 14 `disturbed_top`, 1 `short_pad`, 3 `track_gap`, 39 `transonic` | 98 given, 14 `disturbed_top`, 8 `ends_before_landing`, 49 `one_canopy`, 2 `short_leg`, 1 `short_pad`, 3 `track_gap` | 144 given, 14 `disturbed_top`, 8 `ends_before_landing`, 6 `lands_faster`, 1 `short_pad`, 2 `track_gap` |
+| pf2 | 175 | 0 given, 175 `no_accelerometer` | 115 given, 3 `disturbed_pad`, 14 `disturbed_top`, 1 `short_pad`, 3 `track_gap`, 39 `transonic` | 98 given, 14 `disturbed_top`, 8 `ends_before_landing`, 49 `one_canopy`, 2 `short_leg`, 1 `short_pad`, 3 `track_gap` | 143 given, 14 `disturbed_top`, 8 `ends_before_landing`, 6 `lands_faster`, 1 `short_pad`, 3 `track_gap` |
 | pfa | 25 | 0 given, 25 `no_accelerometer` | 3 given, 17 `short_pad`, 1 `slower_than_free_coast`, 4 `track_gap` | 1 given, 13 `one_canopy`, 2 `short_leg`, 1 `slower_than_free_coast`, 8 `track_gap` | 14 given, 2 `lands_faster`, 1 `slower_than_free_coast`, 8 `track_gap` |
 | phone-launch-csv | 27 | 0 given, 6 `axis_unstated`, 21 `no_accelerometer` | 0 given, 3 `disturbed_top`, 19 `no_height_track`, 1 `short_pad`, 4 `transonic` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` |
 | radio-packets-rtf | 2 | 0 given, 2 `no_accelerometer` | 0 given, 2 `sampled_too_slowly` | 0 given, 2 `ends_before_landing` | 0 given, 2 `ends_before_landing` |
@@ -697,16 +697,16 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `ends_before_landing` | 118 | `00d315962a4eccb3` | none |
 | `faster_than_free_fall` | 0 | none | `faster-than-free-fall.csv` |
 | `implausible_speed` | 0 | none | `implausible-speed.csv` |
-| `noisy_speed` | 3 | `630b393ef80b2ff6` | none |
+| `noisy_speed` | 4 | `630b393ef80b2ff6` | none |
 | `no_accelerometer` | 682 | `0040ac8c3e5af57b` | none |
 | `needs` | 108 | `055206ce7e9a2fae` | none |
 | `bad_record` | 0 | none | `bad-record.record.json` |
 | `sampled_too_fast` | 1 | `31f063cc173e6147` | none |
 | `no_height_track` | 193 | `014c9d41c5a18328` | none |
 | `unstated_sensor` | 22 | `045f5b9ed473b800` | none |
-| `sampled_too_slowly` | 29 | `061c084cf2d6155c` | none |
+| `sampled_too_slowly` | 25 | `061c084cf2d6155c` | none |
 | `step_too_coarse` | 0 | none | `step-too-coarse.csv` |
-| `transonic` | 197 | `01dc90b45723df1e` | none |
+| `transonic` | 201 | `01dc90b45723df1e` | none |
 | `receiver_lag` | 108 | `055206ce7e9a2fae` | none |
 | `receiver_dropout` | 108 | `055206ce7e9a2fae` | none |
 | `slower_than_free_coast` | 4 | `027872c09dded351` | none |

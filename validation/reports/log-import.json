@@ -4455,7 +4455,7 @@
           "burnout": {
             "given": 0,
             "withheld": {
-              "sampled_too_slowly": 2
+              "transonic": 2
             }
           },
           "drogue_descent": {
@@ -4499,7 +4499,7 @@
           "max_speed": {
             "given": 0,
             "withheld": {
-              "sampled_too_slowly": 2
+              "transonic": 2
             }
           }
         },
@@ -4563,7 +4563,7 @@
           "max_speed": {
             "given": 0,
             "withheld": {
-              "sampled_too_slowly": 1
+              "transonic": 1
             }
           }
         },
@@ -5124,10 +5124,10 @@
             "given": 23,
             "withheld": {
               "disturbed_top": 12,
-              "sampled_too_slowly": 2,
+              "noisy_speed": 1,
               "short_pad": 3,
               "track_gap": 1,
-              "transonic": 3
+              "transonic": 4
             }
           },
           "drogue_descent": {
@@ -5181,10 +5181,10 @@
             "given": 21,
             "withheld": {
               "disturbed_top": 12,
-              "sampled_too_slowly": 2,
+              "noisy_speed": 1,
               "short_pad": 3,
               "track_gap": 1,
-              "transonic": 5
+              "transonic": 6
             }
           }
         },
@@ -6634,13 +6634,13 @@
             }
           },
           "main_descent": {
-            "given": 144,
+            "given": 143,
             "withheld": {
               "disturbed_top": 14,
               "ends_before_landing": 8,
               "lands_faster": 6,
               "short_pad": 1,
-              "track_gap": 2
+              "track_gap": 3
             }
           },
           "max_acceleration": {
@@ -8050,7 +8050,7 @@
       },
       {
         "reason": "noisy_speed",
-        "records": 3,
+        "records": 4,
         "first": "630b393ef80b2ff6",
         "invented": null
       },
@@ -8092,7 +8092,7 @@
       },
       {
         "reason": "sampled_too_slowly",
-        "records": 29,
+        "records": 25,
         "first": "061c084cf2d6155c",
         "invented": null
       },
@@ -8104,7 +8104,7 @@
       },
       {
         "reason": "transonic",
-        "records": 197,
+        "records": 201,
         "first": "01dc90b45723df1e",
         "invented": null
       },

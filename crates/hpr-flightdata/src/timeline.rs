@@ -23,10 +23,9 @@
 //! started in the air, has no liftoff, and sits on no timeline.
 //!
 //! **How far to trust it.** On 2,000 synthetic flights carrying two loggers, on seeds of their own,
-//! 1,382 gave an offset (a log with no barometer has no liftoff, and one RRC3 log's noise makes it look
-//! like a file that starts in the climb); every one stayed within its
-//! bound, by 0.13 of it at most and 0.03 s in the median, and its interval passed [the coverage test][adr-257]
-//! (`cargo xtask two-logs`, [`validation/reports/two-logs.md`][report]). Each of the 135 of 200
+//! 1,138 gave an offset (a log that starts too close to liftoff shows none); every one stayed within its
+//! bound, by 0.14 of it at most and 0.03 s in the median, and its interval passed [the coverage test][adr-257]
+//! (`cargo xtask two-logs`, [`validation/reports/two-logs.md`][report]). Each of the 33 of 200
 //! two-stage flights that gave one stayed within its bound too; the interval missed none of them,
 //! so it is wider than it need be there. One real pair checks it, weakly, against another clock: on
 //! RocketPy's Prometheus flight the two boards' GPS time gives an offset about 0.08 s from this one,
@@ -50,10 +49,10 @@ pub const METHOD: &str = "shared liftoff";
 
 /// The clock offset's shares of its bound ([`Offset::bound_s`]), fitted on the two-logger
 /// calibration set: its 5% and 95% points of `(offset − truth)/bound`, on 2,000 flights on a seed
-/// of their own. `cargo xtask two-logs` fits them again and fails if they differ.
+/// of their own, over the offsets whose interval is these shares alone. `cargo xtask two-logs` fits them again and fails if they differ.
 pub const OFFSET_SHARES: Shares = Shares {
-    low: -0.0526,
-    high: 0.0515,
+    low: -0.0532,
+    high: 0.0498,
 };
 
 /// What the logs recorded.

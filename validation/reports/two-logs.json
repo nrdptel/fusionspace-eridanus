@@ -1,9 +1,10 @@
 {
-  "fitted_low": -0.0526,
-  "fitted_high": 0.0515,
-  "calibration_given": 1428,
+  "fitted_low": -0.0532,
+  "fitted_high": 0.0498,
+  "calibration_given": 1119,
+  "calibration_fitted": 787,
   "calibration_withheld": {
-    "receiver_dropout": 572
+    "short_pad": 881
   },
   "sections": [
     {
@@ -11,159 +12,145 @@
       "seed": 2026103101,
       "drawn": 1000,
       "check": {
-        "given": 703,
-        "within_bound": 703,
-        "largest_share": 0.126,
-        "median_error_s": 0.0332,
-        "p90_error_s": 0.0838,
-        "largest_error_s": 0.205,
-        "median_bound_s": 1.57,
+        "given": 568,
+        "within_bound": 568,
+        "largest_share": 0.129,
+        "median_error_s": 0.0322,
+        "p90_error_s": 0.0788,
+        "largest_error_s": 0.198,
+        "median_bound_s": 1.49,
         "withheld": {
-          "receiver_dropout": 297
+          "short_pad": 432
         },
         "by_loggers": {
           "altos + altos": {
-            "given": 33,
-            "largest_share": 0.0625
+            "given": 36,
+            "largest_share": 0.0731
           },
           "altos + eggtimer": {
-            "given": 71,
-            "largest_share": 0.075
+            "given": 40,
+            "largest_share": 0.0703
           },
           "altos + imu-500hz": {
-            "given": 49,
-            "largest_share": 0.0865
+            "given": 91,
+            "largest_share": 0.0888
           },
           "altos + perfectflite": {
-            "given": 45,
-            "largest_share": 0.126
-          },
-          "altos + rrc3": {
-            "given": 59,
-            "largest_share": 0.0869
+            "given": 69,
+            "largest_share": 0.129
           },
           "eggtimer + eggtimer": {
-            "given": 27,
-            "largest_share": 0.0651
+            "given": 13,
+            "largest_share": 0.0478
           },
           "eggtimer + imu-500hz": {
-            "given": 44,
-            "largest_share": 0.0643
+            "given": 57,
+            "largest_share": 0.0804
           },
           "eggtimer + perfectflite": {
-            "given": 61,
-            "largest_share": 0.125
-          },
-          "eggtimer + rrc3": {
-            "given": 63,
-            "largest_share": 0.119
+            "given": 49,
+            "largest_share": 0.126
           },
           "imu-500hz + imu-500hz": {
-            "given": 29,
-            "largest_share": 0.056
+            "given": 58,
+            "largest_share": 0.07
           },
           "imu-500hz + perfectflite": {
-            "given": 57,
-            "largest_share": 0.0954
-          },
-          "imu-500hz + rrc3": {
-            "given": 59,
-            "largest_share": 0.077
+            "given": 111,
+            "largest_share": 0.0891
           },
           "perfectflite + perfectflite": {
-            "given": 26,
-            "largest_share": 0.0622
-          },
-          "perfectflite + rrc3": {
-            "given": 57,
-            "largest_share": 0.066
-          },
-          "rrc3 + rrc3": {
-            "given": 23,
-            "largest_share": 0.0738
+            "given": 44,
+            "largest_share": 0.0717
           }
         },
         "test": {
           "counts": {
-            "given": 703,
-            "below": 43,
-            "inside": 622,
-            "above": 38
+            "given": 410,
+            "below": 23,
+            "inside": 372,
+            "above": 15
           },
           "below": {
-            "low": 0.0355,
-            "high": 0.0965
+            "low": 0.0257,
+            "high": 0.103
           },
           "inside": {
-            "low": 0.84,
-            "high": 0.921
+            "low": 0.851,
+            "high": 0.948
           },
           "above": {
-            "low": 0.0301,
-            "high": 0.0878
+            "low": 0.0133,
+            "high": 0.0776
           }
         },
         "probes": {
           "narrowed": {
             "counts": {
-              "given": 703,
-              "below": 76,
-              "inside": 566,
-              "above": 61
+              "given": 410,
+              "below": 40,
+              "inside": 344,
+              "above": 26
             },
             "below": {
-              "low": 0.0732,
-              "high": 0.152
+              "low": 0.0558,
+              "high": 0.155
             },
             "inside": {
-              "low": 0.752,
-              "high": 0.852
+              "low": 0.772,
+              "high": 0.893
             },
             "above": {
-              "low": 0.0557,
-              "high": 0.127
+              "low": 0.0307,
+              "high": 0.113
             }
           },
           "widened": {
             "counts": {
-              "given": 703,
-              "below": 15,
-              "inside": 671,
-              "above": 17
+              "given": 410,
+              "below": 9,
+              "inside": 394,
+              "above": 7
             },
             "below": {
-              "low": 0.00773,
-              "high": 0.0457
+              "low": 0.00545,
+              "high": 0.0569
             },
             "inside": {
-              "low": 0.923,
-              "high": 0.976
+              "low": 0.919,
+              "high": 0.985
             },
             "above": {
-              "low": 0.00944,
-              "high": 0.0496
+              "low": 0.00331,
+              "high": 0.0495
             }
           },
           "shifted-down": {
             "counts": {
-              "given": 703,
-              "below": 5,
-              "inside": 517,
-              "above": 181
+              "given": 410,
+              "below": 4,
+              "inside": 305,
+              "above": 101
             },
             "below": {
-              "low": 0.000902,
-              "high": 0.0245
+              "low": 0.000869,
+              "high": 0.0378
             },
             "inside": {
-              "low": 0.678,
-              "high": 0.788
+              "low": 0.668,
+              "high": 0.811
             },
             "above": {
-              "low": 0.205,
-              "high": 0.315
+              "low": 0.18,
+              "high": 0.322
             }
           }
+        },
+        "widened": {
+          "given": 158,
+          "below": 2,
+          "inside": 155,
+          "above": 1
         }
       }
     },
@@ -172,160 +159,145 @@
       "seed": 2026103102,
       "drawn": 1000,
       "check": {
-        "given": 679,
-        "within_bound": 679,
-        "largest_share": 0.123,
-        "median_error_s": 0.0311,
-        "p90_error_s": 0.0839,
-        "largest_error_s": 0.189,
-        "median_bound_s": 1.56,
+        "given": 570,
+        "within_bound": 570,
+        "largest_share": 0.142,
+        "median_error_s": 0.0313,
+        "p90_error_s": 0.0714,
+        "largest_error_s": 0.195,
+        "median_bound_s": 1.49,
         "withheld": {
-          "receiver_dropout": 320,
-          "short_pad": 1
+          "short_pad": 430
         },
         "by_loggers": {
           "altos + altos": {
-            "given": 24,
-            "largest_share": 0.0838
+            "given": 36,
+            "largest_share": 0.0655
           },
           "altos + eggtimer": {
-            "given": 55,
-            "largest_share": 0.123
+            "given": 33,
+            "largest_share": 0.071
           },
           "altos + imu-500hz": {
-            "given": 59,
-            "largest_share": 0.0895
+            "given": 97,
+            "largest_share": 0.142
           },
           "altos + perfectflite": {
-            "given": 48,
-            "largest_share": 0.085
-          },
-          "altos + rrc3": {
-            "given": 52,
-            "largest_share": 0.0827
+            "given": 84,
+            "largest_share": 0.104
           },
           "eggtimer + eggtimer": {
-            "given": 35,
-            "largest_share": 0.0692
+            "given": 8,
+            "largest_share": 0.042
           },
           "eggtimer + imu-500hz": {
-            "given": 37,
-            "largest_share": 0.0567
+            "given": 48,
+            "largest_share": 0.0617
           },
           "eggtimer + perfectflite": {
-            "given": 59,
-            "largest_share": 0.0858
-          },
-          "eggtimer + rrc3": {
-            "given": 52,
-            "largest_share": 0.0707
-          },
-          "imu-500hz + imu-500hz": {
-            "given": 28,
-            "largest_share": 0.0542
-          },
-          "imu-500hz + perfectflite": {
-            "given": 65,
+            "given": 46,
             "largest_share": 0.0885
           },
-          "imu-500hz + rrc3": {
-            "given": 54,
-            "largest_share": 0.0768
+          "imu-500hz + imu-500hz": {
+            "given": 69,
+            "largest_share": 0.0649
+          },
+          "imu-500hz + perfectflite": {
+            "given": 106,
+            "largest_share": 0.0754
           },
           "perfectflite + perfectflite": {
-            "given": 27,
-            "largest_share": 0.075
-          },
-          "perfectflite + rrc3": {
-            "given": 58,
-            "largest_share": 0.103
-          },
-          "rrc3 + rrc3": {
-            "given": 26,
-            "largest_share": 0.0597
+            "given": 43,
+            "largest_share": 0.0671
           }
         },
         "test": {
           "counts": {
-            "given": 679,
-            "below": 43,
-            "inside": 611,
-            "above": 25
+            "given": 441,
+            "below": 16,
+            "inside": 408,
+            "above": 17
           },
           "below": {
-            "low": 0.0368,
-            "high": 0.0999
+            "low": 0.0137,
+            "high": 0.0753
           },
           "inside": {
-            "low": 0.857,
-            "high": 0.934
+            "low": 0.875,
+            "high": 0.96
           },
           "above": {
-            "low": 0.0174,
-            "high": 0.0668
+            "low": 0.0151,
+            "high": 0.0784
           }
         },
         "probes": {
           "narrowed": {
             "counts": {
-              "given": 679,
-              "below": 68,
-              "inside": 563,
-              "above": 48
+              "given": 441,
+              "below": 40,
+              "inside": 370,
+              "above": 31
             },
             "below": {
-              "low": 0.0661,
-              "high": 0.143
+              "low": 0.0518,
+              "high": 0.144
             },
             "inside": {
-              "low": 0.777,
-              "high": 0.874
+              "low": 0.775,
+              "high": 0.892
             },
             "above": {
-              "low": 0.0424,
-              "high": 0.109
+              "low": 0.0366,
+              "high": 0.119
             }
           },
           "widened": {
             "counts": {
-              "given": 679,
-              "below": 23,
-              "inside": 646,
-              "above": 10
+              "given": 441,
+              "below": 6,
+              "inside": 429,
+              "above": 6
             },
             "below": {
-              "low": 0.0154,
-              "high": 0.063
+              "low": 0.0022,
+              "high": 0.0426
             },
             "inside": {
-              "low": 0.918,
-              "high": 0.974
+              "low": 0.937,
+              "high": 0.991
             },
             "above": {
-              "low": 0.00399,
-              "high": 0.0368
+              "low": 0.0022,
+              "high": 0.0426
             }
           },
           "shifted-down": {
             "counts": {
-              "given": 679,
-              "below": 7,
-              "inside": 512,
-              "above": 160
+              "given": 441,
+              "below": 1,
+              "inside": 326,
+              "above": 114
             },
             "below": {
-              "low": 0.00199,
-              "high": 0.0301
+              "low": 1.13e-6,
+              "high": 0.0224
             },
             "inside": {
-              "low": 0.696,
-              "high": 0.806
+              "low": 0.666,
+              "high": 0.805
             },
             "above": {
-              "low": 0.184,
-              "high": 0.293
+              "low": 0.193,
+              "high": 0.332
             }
           }
+        },
+        "widened": {
+          "given": 129,
+          "below": 0,
+          "inside": 128,
+          "above": 1
         }
       }
     }
@@ -335,159 +307,138 @@
     "seed": 2026103103,
     "drawn": 200,
     "check": {
-      "given": 135,
-      "within_bound": 135,
-      "largest_share": 0.0492,
-      "median_error_s": 0.0237,
-      "p90_error_s": 0.0464,
-      "largest_error_s": 0.0824,
-      "median_bound_s": 1.53,
+      "given": 33,
+      "within_bound": 33,
+      "largest_share": 0.0481,
+      "median_error_s": 0.0128,
+      "p90_error_s": 0.0426,
+      "largest_error_s": 0.0662,
+      "median_bound_s": 1.49,
       "withheld": {
-        "receiver_dropout": 65
+        "receiver_dropout": 51,
+        "short_pad": 116
       },
       "by_loggers": {
         "altos + altos": {
-          "given": 5,
-          "largest_share": 0.0492
-        },
-        "altos + eggtimer": {
-          "given": 10,
-          "largest_share": 0.0464
+          "given": 1,
+          "largest_share": 0.00293
         },
         "altos + imu-500hz": {
-          "given": 14,
-          "largest_share": 0.0476
+          "given": 7,
+          "largest_share": 0.0481
         },
         "altos + perfectflite": {
-          "given": 14,
-          "largest_share": 0.031
-        },
-        "altos + rrc3": {
-          "given": 9,
-          "largest_share": 0.0285
-        },
-        "eggtimer + eggtimer": {
-          "given": 9,
-          "largest_share": 0.0214
+          "given": 2,
+          "largest_share": 0.0245
         },
         "eggtimer + imu-500hz": {
-          "given": 6,
-          "largest_share": 0.0274
+          "given": 2,
+          "largest_share": 0.0241
         },
         "eggtimer + perfectflite": {
-          "given": 13,
-          "largest_share": 0.0448
-        },
-        "eggtimer + rrc3": {
-          "given": 12,
-          "largest_share": 0.0481
+          "given": 4,
+          "largest_share": 0.019
         },
         "imu-500hz + imu-500hz": {
           "given": 7,
-          "largest_share": 0.0366
+          "largest_share": 0.0344
         },
         "imu-500hz + perfectflite": {
-          "given": 12,
-          "largest_share": 0.0311
-        },
-        "imu-500hz + rrc3": {
-          "given": 4,
-          "largest_share": 0.0223
+          "given": 9,
+          "largest_share": 0.0295
         },
         "perfectflite + perfectflite": {
-          "given": 5,
-          "largest_share": 0.03
-        },
-        "perfectflite + rrc3": {
-          "given": 6,
-          "largest_share": 0.017
-        },
-        "rrc3 + rrc3": {
-          "given": 9,
-          "largest_share": 0.0179
+          "given": 1,
+          "largest_share": 0.0271
         }
       },
       "test": {
         "counts": {
-          "given": 135,
+          "given": 33,
           "below": 0,
-          "inside": 135,
+          "inside": 33,
           "above": 0
         },
         "below": {
           "low": 0.0,
-          "high": 0.0547
+          "high": 0.206
         },
         "inside": {
-          "low": 0.945,
+          "low": 0.794,
           "high": 1.0
         },
         "above": {
           "low": 0.0,
-          "high": 0.0547
+          "high": 0.206
         }
       },
       "probes": {
         "narrowed": {
           "counts": {
-            "given": 135,
-            "below": 3,
-            "inside": 130,
-            "above": 2
+            "given": 33,
+            "below": 0,
+            "inside": 32,
+            "above": 1
           },
           "below": {
-            "low": 0.00112,
-            "high": 0.0991
+            "low": 0.0,
+            "high": 0.206
           },
           "inside": {
-            "low": 0.877,
-            "high": 0.995
+            "low": 0.735,
+            "high": 1.0
           },
           "above": {
-            "low": 0.000238,
-            "high": 0.086
+            "low": 0.0000152,
+            "high": 0.265
           }
         },
         "widened": {
           "counts": {
-            "given": 135,
+            "given": 33,
             "below": 0,
-            "inside": 135,
+            "inside": 33,
             "above": 0
           },
           "below": {
             "low": 0.0,
-            "high": 0.0547
+            "high": 0.206
           },
           "inside": {
-            "low": 0.945,
+            "low": 0.794,
             "high": 1.0
           },
           "above": {
             "low": 0.0,
-            "high": 0.0547
+            "high": 0.206
           }
         },
         "shifted-down": {
           "counts": {
-            "given": 135,
+            "given": 33,
             "below": 0,
-            "inside": 114,
-            "above": 21
+            "inside": 31,
+            "above": 2
           },
           "below": {
             "low": 0.0,
-            "high": 0.0547
+            "high": 0.206
           },
           "inside": {
-            "low": 0.72,
-            "high": 0.93
+            "low": 0.686,
+            "high": 0.999
           },
           "above": {
-            "low": 0.0703,
-            "high": 0.28
+            "low": 0.000983,
+            "high": 0.314
           }
         }
+      },
+      "widened": {
+        "given": 0,
+        "below": 0,
+        "inside": 0,
+        "above": 0
       }
     }
   }

@@ -38,8 +38,10 @@
 //! every [`BIN_S`], since the barometer's noise is correlated from one sample to the next.
 //!
 //! **What it reads.** The height track the readings take, from a second before the reader's liftoff
-//! to its apogee, on the reader's pad; before an ejection charge's pressure spike. Where the log
-//! holds latitude and longitude, it reads the rocket's drift too, which is what speaks to the wind.
+//! to its apogee, on the reader's pad, less any bin at the end that reads an ejection charge's
+//! pressure for a height. Where the log
+//! holds latitude and longitude, with a fix from before liftoff to measure them from, it reads the
+//! rocket's drift too, which is what speaks to the wind.
 //!
 //! **The Bayesian option.** [`bayesian`] fits as [`fit`] does, then draws the posterior of the same
 //! unknowns about its answer, each draw a flight flown ([ADR-317][adr-317], [ADR-320][adr-320]):
@@ -54,8 +56,8 @@
 //! site and day's air. They hold there but for the drag scale's on the set flown with a model
 //! unlike the fit's own: too many of its truths lie below the interval, so the fitted drag reads
 //! high ([ADR-368][adr-368], a recorded gap). Those are the least-squares fit's. The Bayesian
-//! option's fail on the drag scale in both sets and on the impulse scale in the one flown with a
-//! model unlike the fit's own. On a real
+//! option's fail on five of its ten: the drag scale's on both sets, the impulse scale's on the set
+//! flown with the fit's own model, and the wind's two on the other. On a real
 //! flight its model's errors go into the scales with nothing to say so. A scale is the factor that
 //! best fits one flight, not the rocket's drag at every Mach.
 //!
@@ -192,7 +194,8 @@ pub struct Observations {
     pub kind: HeightKind,
     /// Each bin's time on the log's clock, s, and height above the pad, m.
     pub heights: Vec<(f64, f64)>,
-    /// Each bin's time on the log's clock, s, and meters east and north of the pad.
+    /// Each bin's time on the log's clock, s, and meters east and north of the pad; empty where the
+    /// log holds no latitude and longitude, or no fix of them from before liftoff.
     pub horizontal: Vec<(f64, f64, f64)>,
     /// Where the log's clock has the flight's liftoff, s, near enough to start from.
     pub liftoff_s: f64,
@@ -227,6 +230,38 @@ const MAX_WINDOW_S: f64 = 1_000.0;
 ///
 /// [adr-316]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0316-m7-3b-the-least-squares-fit.md
 pub const MISFIT_SHARE: f64 = 0.1;
+
+/// How far back from a window's end at apogee [`before_the_charge`] looks for the ejection charge,
+/// s: about as far as the reader's apogee may lie past the flight's
+/// ([`readings::Apogee::time_bound_s`], 0.8 to 0.95 s on most logs).
+const CHARGE_SEARCH_S: f64 = 1.0;
+
+/// How far under the bin before it a barometer's bin stands where the ejection charge's pressure
+/// is read, m. A rocket falls `½ g BIN_S²`, 0.3 m, in the first bin after its top, and
+/// under 1.8 m between the last two bins of a window that ends 0.95 s late, both full of
+/// samples, so past 2 m a drop in such a window is the bay's or the sensor's noise. On sets A
+/// and B's flights fitted it ends 147 of 2,000 logs a bin sooner, 132 for a charge's pressure,
+/// a median of 75 m low, and 15 for noise in a last bin of a sample or two
+/// ([ADR-483][adr-483]).
+///
+/// [adr-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
+const CHARGE_DROP_M: f64 = 2.0;
+
+/// A barometer's `bins` up to `apogee_s`, less those from the ejection charge on. A charge fired at
+/// the top fills the bay, and its barometer reads a height far below the rocket's while the
+/// pressure lasts. The reader's apogee may lie just past it, and the last bin, a part of one, may
+/// hold little else. The climb doesn't fall before its apogee: of the bins in the window's last
+/// [`CHARGE_SEARCH_S`], the first to stand more than [`CHARGE_DROP_M`] under the one before it is
+/// left out, with all after it.
+fn before_the_charge(mut bins: Vec<(f64, f64)>, apogee_s: f64) -> Vec<(f64, f64)> {
+    let charge = bins.windows(2).position(|pair| {
+        pair[1].0 >= apogee_s - CHARGE_SEARCH_S && pair[1].1 < pair[0].1 - CHARGE_DROP_M
+    });
+    if let Some(before) = charge {
+        bins.truncate(before + 1);
+    }
+    bins
+}
 
 /// `samples`, in any order, as a median in each bin of [`BIN_S`] from `from_s` to `to_s`.
 fn binned(samples: impl Iterator<Item = (f64, f64)>, from_s: f64, to_s: f64) -> Vec<(f64, f64)> {
@@ -299,6 +334,7 @@ pub fn observations_as(log: &FlightLog, read: &Readings, kind: HeightKind) -> Op
 /// `whole_bins` the window ends at the last edge of a whole [`BIN_S`] bin at or before `to_s`: a
 /// bin is read at its middle, and a part bin's samples, all early in it, would be read late, as
 /// they are on a climb cut short (at apogee the height barely moves, so the whole log needs none).
+/// Without it a barometer's bins end before the ejection charge's pressure ([`before_the_charge`]).
 pub(crate) fn observations_until(
     log: &FlightLog,
     read: &Readings,
@@ -338,6 +374,12 @@ pub(crate) fn observations_until(
     }
     let track = times.iter().copied().zip(heights.iter().map(|h| h - pad_m));
     let bins = binned(track, from_s, apogee_s);
+    // A window of whole bins ends in the climb, before any charge.
+    let bins = if kind == HeightKind::Barometric && !whole_bins {
+        before_the_charge(bins, apogee_s)
+    } else {
+        bins
+    };
     if bins.len() <= UNKNOWNS {
         return None;
     }
@@ -351,8 +393,14 @@ pub(crate) fn observations_until(
     })
 }
 
-/// The log's latitude and longitude as meters from the pad, its median before `liftoff_s` or
-/// else its first fix, binned; empty where it holds no track.
+/// The log's latitude and longitude as meters from the pad, its median before `liftoff_s`, binned;
+/// empty where the log holds no track, or no fix from before `liftoff_s`.
+///
+/// A log with no such fix, as a file that starts at launch may be, doesn't say where the pad is. A
+/// receiver can lose its fix in the boost, so the log's first may be seconds into the climb and well
+/// away from the pad. Measured from there, the track would lack the drift before it. The
+/// least-squares fit has no unknown for where the pad lies, so the lack would go into the fitted
+/// wind with nothing to say so. The log is read as one of height alone instead.
 fn horizontal(log: &FlightLog, from_s: f64, to_s: f64, liftoff_s: f64) -> Vec<(f64, f64, f64)> {
     // A ground station's own position isn't the rocket's.
     let rockets = |quantity| {
@@ -381,7 +429,7 @@ fn horizontal(log: &FlightLog, from_s: f64, to_s: f64, liftoff_s: f64) -> Vec<(f
             .filter(|(t, _)| **t < liftoff_s)
             .map(|(_, v)| *v)
             .collect();
-        median(&mut pad).or_else(|| values.iter().copied().find(|v| v.is_finite()))
+        median(&mut pad)
     };
     let (Some(pad_latitude), Some(pad_longitude)) =
         (before(&latitude.values), before(&longitude.values))
@@ -548,8 +596,10 @@ const STEPS: [f64; FLOWN] = [0.02, 0.01, 0.02, 1.0, 1.0, 0.01];
 const HEIGHT_OFFSET_SD_M: f64 = 5.0;
 /// What is stated of the clock's offset about its search's best, s.
 const CLOCK_OFFSET_SD_S: f64 = 2.0;
-/// What is stated of a barometer's gain on the height above the pad: MS5607's ±0.25% taken as the
-/// logger's model takes it, as a standard deviation of a uniform draw.
+/// What is stated of a barometer's gain on the height above the pad: the ±0.25% the synthetic MS5607
+/// draws ([`MS5607_RELATIVE_GAIN`](crate::synthetic::logger::MS5607_RELATIVE_GAIN)), as the standard
+/// deviation of a uniform draw. It is a margin, between the ±0.125% and ±0.3125% its datasheet's two
+/// rows make; a smaller one would narrow the fit's intervals (ADR-483, #1301).
 const GAIN_SD: f64 = 0.0025 / 1.732_050_807_568_877_2;
 /// What is stated of a barometer's drift, m/s: a pad that moves 1 m in 20 s of flight.
 const DRIFT_SD_M_S: f64 = 0.05;
@@ -1937,6 +1987,8 @@ fn lag_one(series: &[&[f64]]) -> f64 {
 mod tests {
     use super::*;
 
+    use hpr_flightdata::log::Channel;
+
     use crate::residuals::tests_support::simulated_of;
 
     /// The scan's reach is 12 m/s of wind speed in any direction, its edge counted in (ADR-382 §3).
@@ -2394,6 +2446,45 @@ mod tests {
         }
     }
 
+    /// A track is measured from the fixes before liftoff. With none, as in a file that starts at
+    /// launch or whose receiver has no fix until the climb, there is no track, not one measured
+    /// from a fix in the climb; the heights are read as they were.
+    #[test]
+    fn a_track_with_no_fix_before_liftoff_isnt_read() {
+        // The flight lifts off at 2 s; it drifts east at 5 m/s from there.
+        let (latitude_deg, longitude_deg) = (32.99_f64, -106.97_f64);
+        let east_m = |t: f64| 5.0 * (t - 2.0).max(0.0);
+        let with_fixes = |has_fix: &dyn Fn(f64) -> bool| {
+            let mut log = jumping_log(0.0);
+            let time_s: Vec<f64> = (0..70).map(f64::from).filter(|&t| has_fix(t)).collect();
+            let radius_m = EARTH_RADIUS_M * latitude_deg.to_radians().cos();
+            let longitude = time_s
+                .iter()
+                .map(|&t| longitude_deg + (east_m(t) / radius_m).to_degrees())
+                .collect();
+            let latitude = vec![latitude_deg; time_s.len()];
+            log.channels = vec![
+                Channel::new("lat", Quantity::Latitude, time_s.clone(), latitude),
+                Channel::new("lon", Quantity::Longitude, time_s, longitude),
+            ];
+            let read = readings::read(&log);
+            let Reading::Read(liftoff) = &read.liftoff else {
+                panic!("{:?}", read.liftoff);
+            };
+            assert!((1.0..5.0).contains(&liftoff.time_s), "{liftoff:?}");
+            observations(&log, &read).expect("the log's heights are read")
+        };
+        // One fix on the pad, then none until 6 s: the drift until then is in the track.
+        let from_the_pad = with_fixes(&|t| !(0.5..5.5).contains(&t));
+        let (t, east, north) = from_the_pad.horizontal[0];
+        assert!((t - 6.0).abs() <= 0.5 * BIN_S, "{t}");
+        assert!((east - 20.0).abs() < 1e-3 && north.abs() < 1e-3, "{east}");
+        // The same without that one.
+        let from_the_climb = with_fixes(&|t| t > 5.5);
+        assert!(from_the_climb.horizontal.is_empty());
+        assert_eq!(from_the_climb.heights, from_the_pad.heights);
+    }
+
     /// A clock that jumps between liftoff and apogee by more than any flight's climb says nothing,
     /// so it can't ask for bins beyond memory.
     #[test]
@@ -2419,6 +2510,52 @@ mod tests {
         assert!(observations(&plain, &read).is_none());
         read.pad_placed_within_m = read.pad_bound_m;
         assert!(observations(&plain, &read).is_some());
+    }
+
+    /// A charge fired at the top fills the bay, and its barometer reads low while the pressure
+    /// lasts. The reader's apogee may lie just past it; the bins it fills aren't the climb's.
+    #[test]
+    fn the_ejection_charges_pressure_isnt_read_for_a_height() {
+        let plain = jumping_log(0.0);
+        let read = readings::read(&plain);
+        let Reading::Read(apogee) = &read.apogee else {
+            panic!("{:?}", read.apogee);
+        };
+        let clean = observations(&plain, &read).unwrap().heights;
+        let last = clean.len() - 1;
+        // The charge fires 0.1 s to 0.4 s before the reader's apogee, and reads 200 m low.
+        for (before_s, bins_lost) in [(0.1, 1), (0.4, 2)] {
+            let mut log = plain.clone();
+            for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+                if *t >= apogee.time_s - before_s && *t < apogee.time_s + 0.1 {
+                    *h -= 200.0;
+                }
+            }
+            let dipped = observations(&log, &read).unwrap().heights;
+            assert_eq!(dipped, clean[..=last - bins_lost], "{before_s}");
+            // Another track's height, or a window that ends in the climb, is read as it is.
+            let geometric = observations_as(&log, &read, HeightKind::Geometric).unwrap();
+            assert_eq!(geometric.heights.len(), clean.len());
+        }
+    }
+
+    /// The bins a charge is looked for in, and how far one falls: past 2 m in the last second.
+    #[test]
+    fn a_drop_past_two_meters_in_the_last_second_is_the_charges() {
+        let bins = |drop_m: f64, at: usize| -> Vec<(f64, f64)> {
+            (0..20)
+                .map(|i| (f64::from(i) * BIN_S, 100.0))
+                .enumerate()
+                .map(|(i, (t, h))| (t, if i == at { h - drop_m } else { h }))
+                .collect()
+        };
+        let kept = |drop_m, at| before_the_charge(bins(drop_m, at), 5.0).len();
+        assert_eq!(kept(2.0, 19), 20);
+        assert_eq!(kept(2.0_f64.next_up() + 1e-12, 19), 19);
+        // 16 lies 1 s before the end, 15 a bin further.
+        assert_eq!(kept(50.0, 16), 16);
+        assert_eq!(kept(50.0, 15), 20);
+        assert!(before_the_charge(Vec::new(), 5.0).is_empty());
     }
 
     /// A clock that jumps can't ask for bins beyond memory; the window's bound is what stops it.

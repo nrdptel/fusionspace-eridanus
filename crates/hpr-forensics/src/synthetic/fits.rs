@@ -921,13 +921,17 @@ pub fn check_by(method: Method, asked: Asked, fits: &[FlightFit]) -> Check {
     }
 }
 
-/// The first `count` flights of `set` whose logger holds a horizontal track and a barometer, whose
-/// fits are what the wind is counted on. A set's draw at any index is fixed, so these run on past
+/// The first `count` flights of `set` whose logger holds a barometer and a horizontal track with a fix
+/// from before launch, without which a fit reads no track, whose fits are what the wind is counted
+/// on. A set's draw at any index is fixed, so these run on past
 /// its count without moving its flights.
 #[must_use]
 pub fn track_flights(set: Set, count: u64) -> Vec<u64> {
     (0..)
-        .filter(|&index| super::draw(set, index).logger.profile == Profile::Altos)
+        .filter(|&index| {
+            let logger = super::draw(set, index).logger;
+            logger.profile == Profile::Altos && logger.fix_on_the_pad()
+        })
         .take(usize::try_from(count).unwrap_or(usize::MAX))
         .collect()
 }
@@ -952,16 +956,16 @@ pub fn fitted(asked: Asked, drift: bool, fits: &[FlightFit]) -> Option<Shares> {
 #[must_use]
 pub fn shares(asked: Asked, drift: bool) -> Shares {
     let (low, high) = match (asked, drift) {
-        (Asked::DragScale, false) => (-1.33, 1.48),
-        (Asked::ImpulseScale, false) => (-1.58, 1.48),
-        (Asked::WindEast, false) => (-0.412, 3.23),
-        (Asked::WindNorth, false) => (-1.8, 1.78),
-        (Asked::MassScale, false) => (-1.65, 1.67),
-        (Asked::DragScale, true) => (-1.28, 2.1),
-        (Asked::ImpulseScale, true) => (-1.5, 1.85),
-        (Asked::WindEast, true) => (-1.38, 1.35),
-        (Asked::WindNorth, true) => (-1.5, 1.47),
-        (Asked::MassScale, true) => (-1.68, 1.72),
+        (Asked::DragScale, false) => (-1.14, 1.45),
+        (Asked::ImpulseScale, false) => (-1.6, 1.52),
+        (Asked::WindEast, false) => (-0.432, 3.27),
+        (Asked::WindNorth, false) => (-1.79, 1.75),
+        (Asked::MassScale, false) => (-1.67, 1.67),
+        (Asked::DragScale, true) => (-1.23, 1.98),
+        (Asked::ImpulseScale, true) => (-1.54, 1.75),
+        (Asked::WindEast, true) => (-1.82, 1.78),
+        (Asked::WindNorth, true) => (-1.88, 1.77),
+        (Asked::MassScale, true) => (-1.68, 1.65),
     };
     Shares { low, high }
 }
@@ -976,7 +980,7 @@ pub fn shares(asked: Asked, drift: bool) -> Shares {
 ///
 /// [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 /// [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
-pub const KNOWN_GAPS: [(Set, Asked, u64); 1] = [(Set::B, Asked::DragScale, 79)];
+pub const KNOWN_GAPS: [(Set, Asked, u64); 1] = [(Set::B, Asked::DragScale, 76)];
 
 /// The recorded count below of a known gap ([`KNOWN_GAPS`]), for a least-squares cell on the
 /// list.

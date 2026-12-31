@@ -486,7 +486,9 @@ fn text_lines(document: &Fit) -> (Vec<String>, [usize; 2]) {
                 analyze::together::provenance_words(track.provenance)
             ));
         }
-        None => lines.push("  drift    none: the log holds no latitude and longitude".to_owned()),
+        None => {
+            lines.push("  drift    none: no latitude and longitude from before liftoff".to_owned())
+        }
     }
     lines.push(String::new());
     lines.push("Fitted by least squares".to_owned());

@@ -65,6 +65,10 @@ closed = [
   { number = 773, by = "ADR-473's pull request: a stay on the pad is taken to hide the noise at both its ends, and the pad's error holds how high its median may stand in the climb and that noise; a word's zero takes its first sample's noise. Tests swing the noise across the stay, and the old inequality fails them", fixed = true, listed_as = "flattering" },
   { number = 1103, by = "ADR-473's pull request: the readings place the pad with the log's first three samples and without them, and widen or withhold where the two disagree; a sweep of bad first samples at six rates holds every reading given to its bound", fixed = true, listed_as = "mixed" },
   { number = 1091, by = "pull request #2273 (ADR-480): hpr analyze --ghost with --design, and Python's FlightLog.ghost, lay the design's simulated flight beside the logs on one clock in one frame, marked as simulated in each format and read back by the outside readers", fixed = true },
+  { number = 761, by = "ADR-483's pull request: a charge's gas reaches the bay on a share of flights, its size drawn over what public logs show, and the readings' check writes larger transients on the tuning flights", fixed = true, first_sort = "unknown", audit = "mixed", listed_as = "unknown" },
+  { number = 876, by = "ADR-483's pull request: each profile's file starts where its family's real files do, and the logger still takes its zero on the pad it stood on", fixed = true, listed_as = "flattering" },
+  { number = 1299, by = "ADR-483's pull request: the Blue Raven-like profile writes its barometer at 50 Hz beside 500 Hz of acceleration, and the Eggtimer-like one 20 Hz climbing and 2 Hz after apogee", fixed = true, listed_as = "unknown" },
+  { number = 1301, by = "ADR-483's pull request: the 0.25% gain is kept, as a stated margin between the MS5607 datasheet's two rows, 0.125% at 0 to 50 C and 0.3125% at -20 to 85 C; narrowing it would err on the flattering side", fixed = true, listed_as = "unknown" },
 ]
 
 [audit]
@@ -1183,17 +1187,6 @@ side = "-"
 evidence = "Validation against NASA check cases; altitude and body rates already compared (2026-11-17), only the Euler-angle comparison is left. No printed number shown wrong."
 
 [[issue]]
-number = 761
-title = "Readings: hold the apogee bounds against a charge's transient in the synthetic l"
-sort = "unknown"
-bears_on = "log apogee reading and its bound"
-side = "sign not measured"
-evidence = "A transient rising into the top at a coast's rate reads as apogee; the bounds were never tested against one, so whether any reading or bound is wrong is unmeasured."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ChargeTransient (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track and on the rates of descent measured from it; M10.2b11)"
-audit = "mixed"
-
-[[issue]]
 number = 762
 title = "Readings: tell a coast's own top from a disturbed one in two cases disturbed_top"
 sort = "not-accuracy"
@@ -1501,16 +1494,6 @@ warned = true
 warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SupersonicCoast (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that may be a Blue Raven's, one or one whose file can't show its logger, that fuses its accelerometer and reaches 227.7 m/s; the readings' accelerometer readings end at burnout, and the fit's heights are the height track's alone; M10.2b19)"
 
 [[issue]]
-number = 876
-title = "Start each synthetic log as its family's real files start, not 2 to 10 s before "
-sort = "flattering"
-bears_on = "log readings' intervals"
-side = "bounds too narrow on real files"
-evidence = "Synthetic logs start 2 to 10 s before liftoff; real files 0.3 to 2 s, so tuned bounds get a better pad zero than real logs allow."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ShorterPad (hpr analyze, hpr compare, hpr fit and Python, on a log holding less than 2 s before liftoff's earliest time, or no liftoff read, on every reading but the canopies' rates); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::ShorterPad (hpr analyze, hpr compare's speeds and Python's smoothed(), on the same pad, carried onto the track); M10.2b19"
-
-[[issue]]
 number = 877
 title = "Say on the aero page and in ADR-102 why OpenRocket's tube fins lift 1.26 to 1.86"
 sort = "not-accuracy"
@@ -1619,7 +1602,7 @@ title = "Draw the Blue Raven's two-row hold and 25 Hz white noise in the synthet
 sort = "unknown"
 bears_on = "log readings' intervals"
 side = "sign not measured"
-evidence = "Synthetic Blue Raven baro lacks the real two-row hold, white 25 Hz noise and deeper ejection dips (9 of 34 logs); effect on intervals not measured."
+evidence = "Synthetic Blue Raven baro lacks the real two-row hold over white 25 Hz noise; effect on intervals not measured. Its dips are drawn from the real logs' since ADR-483."
 warned = true
 warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::BarometerNoiseShape (hpr analyze, hpr compare and Python, on the intervals of readings a barometer gives); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::BarometerNoiseShape (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that fuses a barometer); crates/hpr/src/fit.rs FitIssue::BarometerNoiseShape (hpr fit and Python, on a barometer's heights, however they are read); M10.2b19"
 
@@ -1786,8 +1769,8 @@ number = 1070
 title = "The top acceleration's 90% interval leans by logger"
 sort = "mixed"
 bears_on = "log top acceleration interval"
-side = "reads low (truth above) on AltOS logs; over-covers on 500 Hz IMU"
-evidence = "AltOS: 34/185 (A) and 38/186 (B) truths outside, 22 and 20 above, the flattering side for a load; IMU logs: none of 171 and 182 outside."
+side = "over-covers on 500 Hz IMU since ADR-483; burnout's interval and the two lower ends lean by logger or design"
+evidence = "AltOS logs, which it is fitted on since ADR-483: 6/88 (A) and 12/90 (B) truths outside, 1 and 6 above, the flattering side for a load; IMU logs: none of 171 and 182 outside."
 warned = true
 warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::AccelerationByLogger (hpr analyze and Python, on every interval and lower end of the top acceleration and burnout, hpr compare on the top acceleration's interval; M10.2b12)"
 
@@ -2034,27 +2017,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Table row 0 is never read (ports drawn 1-5 calibers back); issue says no synthetic flight output changes, only the table's match to TN D-3516."
-
-[[issue]]
-number = 1299
-title = "Log the synthetic Blue Raven's barometer at 50 Hz and the Eggtimer's descent at "
-sort = "unknown"
-bears_on = "smoother interval coverage figures on synthetic sets"
-side = "sign not measured"
-evidence = "Synthetic Blue Raven barometer logged at 500 Hz vs maker's 50 Hz, Eggtimer descent 20 vs 2 Hz; coverage figures judged on denser data than real boards give, effect unmeasured."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::SyntheticRates (hpr analyze, hpr compare and Python, on the barometric intervals of a log that may be a Blue Raven's, one or one whose file can't show its logger, and an Eggtimer's from apogee down); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SyntheticRates (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that may be a Blue Raven's or an Eggtimer's); crates/hpr/src/fit.rs FitIssue::SyntheticRates (hpr fit and Python, on a barometer's heights from a log that may be a Blue Raven's); M10.2b19"
-
-[[issue]]
-number = 1301
-title = "Cite the MS5607's ±1.0 mbar band over 300–1100 mbar and decide the synthetic gai"
-sort = "unknown"
-bears_on = "log readings' barometer gain bound"
-side = "bound narrow outside 0 to 50 °C"
-evidence = "The 0.25% gain bound sits under the datasheet's ±0.31% for its −20 to 85 °C row; the issue calls the gain reading an inference, so a cold or hot sensor's bound may be narrow."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::GainBand (hpr analyze, hpr compare, hpr fit and Python, on every bound that takes the barometer's gain; M10.2b11)"
-note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]
 number = 1308

@@ -48,7 +48,9 @@
 //!   coast's ([`Reason::DisturbedTop`]): the track falls below a peak in the last
 //!   [`COAST_CHECK_S`] and climbs back to it, or climbs into the top faster than a coast slowing
 //!   at twice gravity and falls from it faster than a body at rest there ([`SPIKE_CHECK_S`]), as a
-//!   charge's transient does;
+//!   charge's transient does; or, where the log slows down by its top, lies past where the coast
+//!   its faster samples show could end, by more than its own bound or [`COAST_CHECK_S`]. Short of that, how far past
+//!   goes in its bounds and those of each rate read from it;
 //! - the **top speed** is the highest least-squares slope of the filtered track over
 //!   [`SPEED_WINDOW_S`] from liftoff to apogee: a speed HPR Sim derives, withheld where the
 //!   barometer's port may read the transonic flow ([`TRANSONIC_SPEED_M_S`]) and refused as
@@ -229,14 +231,16 @@ pub const AIR_TEMPERATURE_SPREAD_K: f64 = 15.0;
 /// 216.65 K below 20 km: 15/216.65 = 6.9%. About 0.35% a kelvin near the ground.
 pub const TEMPERATURE_SHARE: f64 = AIR_TEMPERATURE_SPREAD_K / 216.65;
 /// A barometer's gain after its pad zero, a share of the pressure's change from the pad: an
-/// MS5607's ±1.0 mbar read over a 400 mbar span (an inference; the span is the model's choice,
-/// where the datasheet states the ±1.0 mbar at 0–50 °C over 300–1100 mbar), the widest of the
-/// synthetic flights' parts ([ADR-280] §3). It is the share of a height the gain moves only at
+/// MS5607's, the widest of the synthetic flights' parts ([ADR-280] §3). It is a margin, not a row of the
+/// datasheet, whose ±1.0 mbar at 0–50 °C and ±2.5 mbar at −20–85 °C, each over 300–1100 mbar, are
+/// gains of ±0.125% and ±0.3125% (an inference). A smaller one would narrow every bound that takes it
+/// ([ADR-483]). It is the share of a height the gain moves only at
 /// the pad: higher up the share grows, [`barometer_gain_share`], and the readings' bounds take
 /// that. The smoother's air prior still carries it as a flat scale, which falls short higher up
 /// (#1752).
 ///
 /// [ADR-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md
+/// [ADR-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
 pub const BAROMETER_GAIN: f64 = 0.0025;
 /// The pressure scale height `R T/g₀` at the 1976 standard atmosphere's coldest below 20 km,
 /// 216.65 K, m: 6,341.6 m, the least over the heights the standard reads below 20 km.
@@ -315,6 +319,10 @@ pub const COAST_CHECK_S: f64 = 4.0;
 /// apogee breaks only the first, a charge that lifts the bay's pressure at the top only the
 /// second, and their tops are read.
 pub const SPIKE_CHECK_S: f64 = 1.0;
+/// The window a coast's speed is fitted over where a log slows down by its top, s. Gravity bends the track, but the slope
+/// over a window centered on a sample is the speed there whatever the bend, so twice [`SPEED_WINDOW_S`] costs nothing and takes
+/// the noise down by a factor of 2.8. The least of many fits stands, so noise in them would end the coast too soon.
+const COAST_FIT_S: f64 = 1.0;
 /// The fastest the day's pressure changes in the ordinary run of weather, Pa an hour: the
 /// National Weather Service's *pressure rising (falling) rapidly*, 0.06 inHg an hour or more
 /// (its glossary; the threshold of METAR's `PRESRR` and `PRESFR` remarks).
@@ -537,7 +545,7 @@ pub use day_air::{
     COLDEST_STANDARD_K, DayAir, LOGGED_AIR_RANGE_K, PadHeightFrom, UNIT_ZERO_TOLERANCE_K,
     UNIT_ZEROS_K,
 };
-pub use issues::{Part, ReadingsIssue, SYNTHETIC_PAD_S, saved_issues};
+pub use issues::{Part, ReadingsIssue, saved_issues};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
     PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air, standard_gravity_shortfall,
@@ -625,8 +633,10 @@ pub enum Reason {
     /// than a coast can and falls from it faster than gravity pulls a body at rest there
     /// ([`SPIKE_CHECK_S`]). A transient after apogee
     /// does either, such as a charge's that lasts longer than the median takes out and stands
-    /// above the true top. Which is the apogee can't be told, so the apogee, the top speed and
-    /// landing are withheld; liftoff is not.
+    /// above the true top. Or the log slows down by its top, which lies past the end of the coast its faster samples show by more
+    /// than the apogee's bound or 4 s. Which is the apogee can't be told, so the apogee, the top speed and
+    /// landing are withheld; liftoff is not. Where a top is past that end by less, only what the disturbance itself may be is
+    /// withheld: a top speed read after the coast could have ended or by where the log slows, and a canopy's leg that can't be read past it, with the main's then.
     DisturbedTop,
     /// The track falls more than the climb's rise below its start before the climb, then climbs
     /// from the fall without resting again: a disturbance on the pad, such as a pressure pulse at
@@ -822,7 +832,8 @@ pub struct Apogee {
     pub time_after_liftoff_s: Option<f64>,
     /// The bound on the time's error, s: the time the top of a coast takes to fall by the
     /// height's noise and step there, `√(2 (noise + step)/g)`, and the longest interval either
-    /// side of the peak's flat run, or on to the far end of a gap beside it.
+    /// side of the peak's flat run, or on to the far end of a gap beside it. Where the log slows down by its top, and that is
+    /// past the coast its faster samples show, also how far it is from where that could end.
     pub time_bound_s: f64,
     /// The time's 90% interval, s on the track's clock ([`interval::APOGEE_TIME_SHARES`]);
     /// `None` when the height is a floor.
@@ -838,7 +849,8 @@ pub struct Apogee {
     /// at the peak, the median's [`peak_bound_m`], or more where the log slows down by its top, and the
     /// pad's own error whole ([`Readings::pad_bound_m`]). Beside a gap in the heights, also how much
     /// higher a coast through the gap's two ends could have been, up to `g G²/8` over `G` seconds. A
-    /// sensor that stays at one height through the top adds the same.
+    /// sensor that stays at one height through the top adds the same. Where the log slows
+    /// down by its top, also how much higher that is than the coast its faster samples show could end.
     pub bound_m: f64,
     /// The height's 90% interval, m above the pad ([`interval::APOGEE_HEIGHT_SHARES`]); `None`
     /// when the height is a floor.
@@ -1255,17 +1267,13 @@ pub struct Readings {
     /// the field was.
     #[serde(default)]
     pub sensor_temperature: Option<SensorTemperature>,
-    /// The log's file format, which names the logger's family. The synthetic flights the
-    /// intervals were judged on write some families' barometers at rates their makers' documents
-    /// don't give ([`ReadingsIssue::SyntheticRates`], #1299). `None` in a record written before
+    /// The log's file format, which names the logger's family. `None` in a record written before
     /// the field was.
     #[serde(default)]
     pub log_format: Option<LogFormat>,
     /// How long the track holds before liftoff, s: from the first sample the readings keep to the
-    /// earliest liftoff its bound allows, less [`Liftoff::unfitted_s`]. `None` where liftoff isn't read. The synthetic flights the bounds were
-    /// tuned on and the intervals judged on start each log [`SYNTHETIC_PAD_S`] or more before
-    /// liftoff ([`ReadingsIssue::ShorterPad`], #876). `None` in a record written before the field
-    /// was.
+    /// earliest liftoff its bound allows, less [`Liftoff::unfitted_s`]. `None` where liftoff isn't read, and in a
+    /// record written before the field was.
     #[serde(default)]
     pub pad_s: Option<f64>,
     /// How far the pad may lie from [`pad_altitude_m`][Self::pad_altitude_m], m, where the format's rule
@@ -2894,7 +2902,60 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         + local_interval(time, apogee_index)
             .max(local_interval(time, run_end))
             .max(gap_s);
-    let time_bound = own_time_bound.max(lost_s);
+    let coast_time_bound = own_time_bound.max(lost_s);
+    let past = past_its_coast(
+        time,
+        &filtered,
+        (first, half),
+        (apogee_index, run_end),
+        (apogee_s, top),
+        (least, coast_time_bound),
+    );
+    // How far the top is past that coast's end goes in its bounds, as what a gap could hide does, and withholds the apogee
+    // where it is more than the bound itself, or than the time a coast is checked over. Real tracks' tops often lie about a
+    // second past, within a few meters of the coast's own height. A top too high for the coast may come before its end
+    // too, and then the rocket's own may be as late as that.
+    let (over_m, off_s) = past.as_ref().map_or((0.0, 0.0), |past| {
+        (
+            (top - past.coast_m).max(0.0),
+            (apogee_s - past.latest_s).abs(),
+        )
+    });
+    if let Some(past) = past
+        .as_ref()
+        .filter(|_| over_m > own_bound || off_s > COAST_CHECK_S)
+    {
+        let detail = format!(
+            "the log samples slower from {:.2} s on. The coast it shows before that could end no higher than {:.1} m \
+             above the pad and no later than {:.2} s. The track's top is {height:.1} m up at {apogee_s:.2} s, off that by \
+             more than the apogee's {own_bound:.1} m bound or {COAST_CHECK_S:.0} s. So a disturbance, such as a charge's, \
+             holds its top, and which is the apogee can't be told",
+            time[past.slows_at],
+            past.coast_m - pad,
+            past.latest_s
+        );
+        readings.apogee = Reading::withheld(Reason::DisturbedTop, detail.clone());
+        readings.max_speed = Reading::withheld(Reason::DisturbedTop, detail.clone());
+        readings.landing = Reading::withheld(Reason::DisturbedTop, detail);
+        return readings;
+    }
+    // The top speed is looked for up to that top, so one read after the coast could have ended, or by where the log slows, is
+    // the disturbance's: the coast had slowed before it.
+    if let (Some(past), Some(speed)) = (&past, readings.max_speed.value())
+        && speed.time_s
+            > past
+                .latest_s
+                .min(time[past.slows_at] - 0.5 * SPEED_WINDOW_S)
+    {
+        let detail = format!(
+            "the climb's fastest, {:.1} m/s at {:.2} s, comes after its coast could have ended, {:.2} s, or by where the \
+             log samples slower, {:.2} s. A disturbance, such as a charge's, climbs there, up to a top past the end of that coast",
+            speed.speed_m_s, speed.time_s, past.latest_s, time[past.slows_at]
+        );
+        readings.max_speed = Reading::withheld(Reason::DisturbedTop, detail);
+    }
+    let height_bound = height_bound + over_m;
+    let time_bound = coast_time_bound + off_s;
     // A floor's truth may lie any amount above it: it states no interval.
     let stated = |shares: interval::Shares, value: f64, bound: f64| {
         (!is_floor).then(|| shares.interval(value, bound)).flatten()
@@ -2905,14 +2966,23 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             .filter(|_| clock.holds(within_s.0))
             .map(|(index, _)| apogee_s - time[index]),
         time_bound_s: time_bound,
-        time_interval_s: stated(interval::APOGEE_TIME_SHARES, apogee_s, own_time_bound).map(
-            |stated| {
-                let stated = stated.reaching(apogee_s - lost_s, apogee_s + lost_s);
-                beside
-                    .iter()
-                    .fold(stated, |stated, gap| stated.reaching(gap.from_s, gap.to_s))
-            },
-        ),
+        time_interval_s: stated(
+            interval::APOGEE_TIME_SHARES,
+            apogee_s,
+            own_time_bound + off_s,
+        )
+        .map(|stated| {
+            let stated = stated.reaching(apogee_s - lost_s, apogee_s + lost_s);
+            let stated = beside
+                .iter()
+                .fold(stated, |stated, gap| stated.reaching(gap.from_s, gap.to_s));
+            past.as_ref().map_or(stated, |past| {
+                stated.reaching(
+                    past.latest_s - coast_time_bound,
+                    apogee_s.max(past.latest_s),
+                )
+            })
+        }),
         height_m: height,
         bound_m: height_bound,
         height_interval_m: stated(interval::APOGEE_HEIGHT_SHARES, height, bound_but_pad).map(
@@ -2923,8 +2993,9 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 }
                 .widened(pad_error_m);
                 Interval {
-                    high: own.high + gap_m,
-                    ..own
+                    low: own.low - over_m,
+                    // As far up: an interval's reach above its shares holds that below them (`Shares::part_of`).
+                    high: own.high + gap_m + over_m,
                 }
             },
         ),
@@ -2940,8 +3011,8 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     });
     readings.slow_apogee = (lost_m > 0.0).then_some((
         bound_but_pad - lost_m,
-        pad_error_m,
-        lost_m + pad_error_m + gap_m,
+        pad_error_m + over_m,
+        lost_m + pad_error_m + gap_m + over_m,
     ));
     readings.sensor_temperature = sensor_temperature::read(log, pad_span_s, apogee_s);
     // The descent began somewhere in the stays of a stuck sensor too.
@@ -2957,6 +3028,8 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         beside,
         gap_m,
         lost: (lost_m, lost_s),
+        over_m,
+        off_s,
     };
     // A file that starts in the climb doesn't show its pad, but one that ends at rest shows the ground.
     // Landing is read on that where it lies within the pad's error: the pad placed may stand too far
@@ -3349,6 +3422,114 @@ pub fn peak_bound_m(half: usize, interval: f64) -> f64 {
     0.5 * STANDARD_GRAVITY_MPS2 * reach * reach
 }
 
+/// Where the coast a log's fast samples show ends, for a track whose top is past that.
+struct PastCoast {
+    /// The sample the log slows down after.
+    slows_at: usize,
+    /// The highest the coast could end at the speed as read, m on the track: what a top's bound is widened from.
+    coast_m: f64,
+    /// The latest it could end, s.
+    latest_s: f64,
+}
+
+/// Whether the track's top lies past the end of its own coast, where the log slows down by it.
+///
+/// The running median takes three samples at least, so where a log slows to two a second it spans a second, and a disturbance
+/// of a second or two, as one after a charge can be, can come through it as the track's top. A logger that saves its fast rate for the
+/// climb has sampled the coast well before that. Gravity and drag both slow a coast, so from a height `h` and a climb at
+/// `v` it ends within `v/g`, no higher than `h + v^2/(2g)`. Each fit of the speed over [`COAST_FIT_S`] in the
+/// [`COAST_CHECK_S`] before the log slows says so, up to the first that no longer climbs, and the least of each stands. A
+/// top above that by more than `least`, or later by more than its time's own bound, `time_bound_s`, isn't the coast's
+/// alone, and the reading's bounds must hold how far past it is.
+///
+/// The speed is taken [`SPEED_NOISE_M_S`] fast for the height. No fit counts before the speed has fallen by that much
+/// from its highest, as a motor still pushes then, nor one whose window or medians reach a slow sample.
+///
+/// A log samples slowly where a [`MEDIAN_WINDOW_S`] of the climb's own steps, three at least, takes over half as long
+/// again, so one lost sample doesn't count, nor do a few rows close together end it. It must do so by the top, or
+/// within [`SPIKE_CHECK_S`] after: one that slowed for a while in the climb, as rows lost by radio make it, says nothing
+/// of where a coast ends if a stage lights after. So `None` too where `v/g` gives the coast more than [`COAST_CHECK_S`]
+/// still to run when the log slowed. Drag ends it sooner, so that can be a log that slows well under [`COAST_CHECK_S`] before its
+/// top, and a top past the true end can lie short of the one told here ([#2276][i2276]). `None` as well and where the climb is too short, or its fast samples too far apart, for a fit. A stage
+/// that lights with less to run, on a log already slow, can't be told from a swing: a top far past is withheld.
+///
+/// [i2276]: https://github.com/nrdptel/fusionspace-eridanus/issues/2276
+fn past_its_coast(
+    time: &[f64],
+    filtered: &[f64],
+    (first, half): (usize, usize),
+    (apogee_index, run_end): (usize, usize),
+    (apogee_s, top): (f64, f64),
+    (least, time_bound_s): (f64, f64),
+) -> Option<PastCoast> {
+    let n = time.len();
+    let mut steps: Vec<f64> = time[first..=apogee_index]
+        .windows(2)
+        .map(|pair| pair[1] - pair[0])
+        .collect();
+    let usual_s = median(&mut steps)?;
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "a count of samples, at least three and no more than the log's own"
+    )]
+    let run = (MEDIAN_WINDOW_S / usual_s)
+        .round()
+        .clamp(3.0, n.max(3) as f64) as usize;
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a count of samples converts exactly"
+    )]
+    let slow_run_s = 1.5 * run as f64 * usual_s;
+    let is_slow = |k: usize| k + 1 < n && time[k + 1] - time[k] > 1.5 * usual_s;
+    let ends_slow_run = |k: usize| k >= first + run && time[k] - time[k - run] > slow_run_s;
+    // From the top's own window, or as long after it as a spike is looked for, back to where the slow stretch starts.
+    let by = (run_end + half)
+        .max(time.partition_point(|t| *t <= time[run_end] + SPIKE_CHECK_S))
+        .saturating_add(3)
+        .min(n - 1);
+    let end = (apogee_index.saturating_sub(half).max(first)..=by)
+        .rev()
+        .find(|&k| ends_slow_run(k))?;
+    let mut start = end;
+    while ends_slow_run(start - 1) {
+        start -= 1;
+    }
+    let slows_at = (start - run..end)
+        .find(|&k| is_slow(k) && (k..k + 5).filter(|&step| is_slow(step)).count() >= 3)?;
+    let clear_s = time[slows_at.checked_sub(half).filter(|&k| k > first)?] - 0.5 * COAST_FIT_S;
+    let (mut fastest, mut slowing) = (f64::NEG_INFINITY, false);
+    let (mut highest_m, mut coast_m, mut latest_s) = (f64::INFINITY, f64::INFINITY, f64::INFINITY);
+    let rise_m = |speed_m_s: f64| speed_m_s * speed_m_s / (2.0 * STANDARD_GRAVITY_MPS2);
+    for k in (first..slows_at).take_while(|&k| time[k] <= clear_s) {
+        let Some(speed_m_s) = slope_over(time, filtered, k, COAST_FIT_S) else {
+            continue;
+        };
+        fastest = fastest.max(speed_m_s);
+        slowing |= speed_m_s < fastest - SPEED_NOISE_M_S;
+        if !slowing || time[slows_at] - time[k] > COAST_CHECK_S {
+            continue;
+        }
+        let climbs_m_s = speed_m_s.max(0.0);
+        highest_m = highest_m.min(filtered[k] + rise_m(climbs_m_s + SPEED_NOISE_M_S));
+        coast_m = coast_m.min(filtered[k] + rise_m(climbs_m_s));
+        latest_s = latest_s.min(time[k] + climbs_m_s / STANDARD_GRAVITY_MPS2);
+        if speed_m_s <= 0.0 {
+            break;
+        }
+    }
+    // Neither is finite where no fit counted.
+    let ending = highest_m.is_finite() && latest_s - time[slows_at] <= COAST_CHECK_S;
+    // The coast's end is told to a sample.
+    let past = top > highest_m + least || apogee_s + usual_s > latest_s + time_bound_s;
+    (ending && past).then_some(PastCoast {
+        slows_at,
+        coast_m,
+        latest_s,
+    })
+}
+
 /// Whether the record holds to what every reader guarantees: one time per altitude, each channel
 /// as long as its clock, and finite times that increase on the record's clock.
 fn check_record(log: &FlightLog) -> Result<(), String> {
@@ -3562,11 +3743,18 @@ fn max_speed(
         reason = "a handful of samples converts exactly"
     )]
     let slowest = SPEED_WINDOW_S / (SPEED_MIN_SAMPLES - 1) as f64;
+    // The climb's own rate: an Eggtimer writes 20 samples a second up and 2 a second down, and most of a long
+    // flight's are its descent's.
+    let mut steps: Vec<f64> = time[liftoff..=apogee]
+        .windows(2)
+        .map(|pair| pair[1] - pair[0])
+        .collect();
+    let interval = median(&mut steps).unwrap_or(interval);
     if interval > slowest {
         return Reading::withheld(
             Reason::SampledTooSlowly,
             format!(
-                "the track's samples come every {interval:.3} s, too far apart for a \
+                "the climb's samples come every {interval:.3} s, too far apart for a \
                  {SPEED_WINDOW_S} s fit of {SPEED_MIN_SAMPLES} samples. That fit needs them at most \
                  {slowest} s apart"
             ),
@@ -5244,6 +5432,10 @@ struct Apex {
     within_s: (f64, f64),
     /// Those gaps, each lost samples or a sensor's stay.
     beside: Vec<Gap>,
+    /// Where the track's top is past the end of its coast ([`past_its_coast`]), how far above it, m, and how far from it
+    /// in time either way, s: 0 where it isn't.
+    over_m: f64,
+    off_s: f64,
     /// How much higher than the track's top it may lie in them, m.
     gap_m: f64,
     /// Where the log slows before its top, how much higher the median may have left it, m, and how much earlier or
@@ -5490,10 +5682,16 @@ fn landing(
         (gaps, opening),
     );
     let faster = drop / (descent_time_s - jump_s) - mean_rate;
-    let rate_bound = (apex.height_bound_m + early_m + mean_rate * (apex.time_bound_s + bound_s))
-        / descent_time_s;
-    // What the pad's error alone adds: in the apogee's height, in the landing's and in its time.
+    // A top before its coast's end leaves the descent less time: the rate over the rest, not a share of it all.
+    let off_rate_m_s = mean_rate * apex.off_s / (descent_time_s - apex.off_s).max(interval_s);
+    let rate_bound =
+        (apex.height_bound_m + early_m + mean_rate * (apex.time_bound_s - apex.off_s + bound_s))
+            / descent_time_s
+            + off_rate_m_s;
+    // What the pad's error alone adds: in the apogee's height, in the landing's and in its time. And what a top past the
+    // end of its coast does, in the apogee's height and its time.
     let pad_rate_m_s = (2.0 * pad_error_m + mean_rate * pad_s) / descent_time_s;
+    let whole_m_s = pad_rate_m_s + apex.over_m / descent_time_s + off_rate_m_s;
     // How much faster it could have been in all: from the highest top the log could hide, in the least time left. A gap
     // by the top that is one of `gaps` is in `jump_s` whole already. The rest of the time the top may lie later by, as in a
     // hole that is none of them, isn't. With nothing hidden this is `faster`.
@@ -5510,9 +5708,9 @@ fn landing(
         falling_to,
         jump_s,
         rate_parts: (fastest > faster).then_some((
-            rate_bound - pad_rate_m_s,
-            pad_rate_m_s,
-            pad_rate_m_s + fastest,
+            rate_bound - whole_m_s,
+            whole_m_s,
+            whole_m_s + fastest,
         )),
         beside,
     });
@@ -5538,8 +5736,8 @@ fn landing(
         mean_descent_rate_m_s: mean_rate,
         mean_descent_rate_bound_m_s: rate_bound + faster,
         mean_descent_rate_interval_m_s: interval::DESCENT_RATE_SHARES
-            .interval(mean_rate, rate_bound - pad_rate_m_s)
-            .map(|stated| stated.widened(pad_rate_m_s))
+            .interval(mean_rate, rate_bound - whole_m_s)
+            .map(|stated| stated.widened(whole_m_s))
             .map(|stated| Interval {
                 high: stated.high + faster,
                 ..stated
@@ -7706,6 +7904,87 @@ mod tests {
         assert_eq!(slow(0.13).reason(), Some(Reason::SampledTooSlowly));
     }
 
+    /// The slow stretch by a track's top is told by as many steps as the climb writes in 0.3 s, six at 20 samples a second. So
+    /// five rows close together among the slow ones, before a swing that holds the top, don't hide where it starts. Told by three
+    /// steps, it would start at those rows, 3 s late.
+    #[test]
+    fn a_slow_stretch_starts_before_its_close_rows() {
+        // A coast from 98 m/s that ends at 10 s and 490 m, slowing from 20 samples a second to 2 at 10.2 s.
+        let mut time: Vec<f64> = (0..=204).map(|k| f64::from(k) * 0.05).collect();
+        let slows_at = time.len() - 1;
+        let slow_s = |k: i32| 10.2 + 0.5 * f64::from(k);
+        time.extend((1..=6).map(slow_s));
+        time.extend((1..=5).map(|k| slow_s(6) + 0.04 * f64::from(k)));
+        time.extend((7..=30).map(slow_s));
+        let height_m = |t: f64| {
+            let coast_m = 490.0 - 0.5 * STANDARD_GRAVITY_MPS2 * (t - 10.0).powi(2);
+            // A swing of 400 m to its peak at 14.2 s, from a fall at 15 m/s.
+            let swing_m = 400.0 * (1.0 - (t - 14.2).abs() / 1.1).max(0.0);
+            if t < 11.0 {
+                coast_m
+            } else {
+                485.0 - 15.0 * (t - 11.0) + swing_m
+            }
+        };
+        let track: Vec<f64> = time.iter().map(|&t| height_m(t)).collect();
+        let top = time.iter().position(|&t| (t - 14.2).abs() < 1e-9).unwrap();
+        assert!(track.iter().all(|&m| m <= track[top]));
+        let past = past_its_coast(
+            &time,
+            &track,
+            (0, 1),
+            (top, top),
+            (14.2, track[top]),
+            (5.0, 1.0),
+        )
+        .unwrap();
+        assert_eq!(past.slows_at, slows_at);
+        // The coast it shows ends where it did, a little over, as each fit's speed is a window's mean.
+        assert!((past.coast_m - 490.0).abs() < 1.0, "{}", past.coast_m);
+        assert!((past.latest_s - 10.0).abs() < 0.1, "{}", past.latest_s);
+    }
+
+    /// An Eggtimer climbs at 20 samples a second and descends at 2, so on a long descent most of its log's are
+    /// half a second apart. Its top speed is read from the climb, whose rate is what it needs.
+    #[test]
+    fn a_slow_descent_costs_no_top_speed() {
+        // 50 m/s² for 1.5 s, a coast at gravity to 343 m, then 2 m/s to the ground.
+        let every = log(200.0, |t| {
+            let (g, t) = (STANDARD_GRAVITY_MPS2, t - 1.0);
+            let coast_s = 75.0 / g;
+            if t <= 0.0 {
+                0.0
+            } else if t < 1.5 {
+                25.0 * t * t
+            } else if t < 1.5 + coast_s {
+                56.25 + 75.0 * (t - 1.5) - 0.5 * g * (t - 1.5).powi(2)
+            } else {
+                (56.25 + 37.5 * coast_s - 2.0 * (t - 1.5 - coast_s)).max(0.0)
+            }
+        });
+        let whole = read(&every);
+        let top = whole.apogee.value().unwrap();
+        let mut slowing = every.clone();
+        let kept: Vec<usize> = (0..every.time_s.len())
+            .filter(|&k| every.time_s[k] <= top.time_s || k % 10 == 0)
+            .collect();
+        slowing.time_s = kept.iter().map(|&k| every.time_s[k]).collect();
+        slowing.altitude_m = kept.iter().map(|&k| every.altitude_m[k]).collect();
+        let slowed = read(&slowing);
+        assert!((slowed.sample_interval_s.unwrap() - 0.5).abs() < 1e-9);
+        let speed = slowed.max_speed.value().unwrap();
+        let apart = speed.speed_m_s - whole.max_speed.value().unwrap().speed_m_s;
+        assert!(apart.abs() < 1.0, "{apart}");
+        // One that climbs at 2 a second too has none.
+        let mut slow = every.clone();
+        slow.time_s = every.time_s.iter().copied().step_by(10).collect();
+        slow.altitude_m = every.altitude_m.iter().copied().step_by(10).collect();
+        assert_eq!(
+            read(&slow).max_speed.reason(),
+            Some(Reason::SampledTooSlowly)
+        );
+    }
+
     /// `ALL` is built from the enum's own list, so it can't miss a variant; each is listed once,
     /// with its own code.
     #[test]
@@ -7990,6 +8269,8 @@ mod tests {
             beside: Vec::new(),
             gap_m: 0.0,
             lost: (0.0, 0.0),
+            over_m: 0.0,
+            off_s: 0.0,
         };
         let began = std::time::Instant::now();
         let height_m = &track.height_m;

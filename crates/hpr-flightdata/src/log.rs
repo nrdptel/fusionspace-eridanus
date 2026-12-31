@@ -472,10 +472,10 @@ const RADIO_PACKET_PRESSURE_STEP_PA: f64 = 1.0;
 const BLUE_RAVEN_PRESSURE_STEP_ATM: f64 = 2.0e-5;
 
 /// The logger family a format's file comes from, as far as the format shows it: what the
-/// warnings of the synthetic Blue Raven's and Eggtimer's known issues read ([#875], [#1299]).
+/// warnings of a Blue Raven's known issues read ([#875], [#1950]).
 ///
 /// [#875]: https://github.com/nrdptel/fusionspace-eridanus/issues/875
-/// [#1299]: https://github.com/nrdptel/fusionspace-eridanus/issues/1299
+/// [#1950]: https://github.com/nrdptel/fusionspace-eridanus/issues/1950
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Family {
     /// A Featherweight Blue Raven's file.
@@ -550,15 +550,6 @@ impl LogFormat {
     pub const fn may_be_blue_raven(format: Option<Self>) -> bool {
         match format {
             Some(format) => matches!(format.family(), Family::BlueRaven | Family::Unknown),
-            None => true,
-        }
-    }
-
-    /// Whether a log of this format may be an Eggtimer's, as [`LogFormat::may_be_blue_raven`].
-    #[must_use]
-    pub const fn may_be_eggtimer(format: Option<Self>) -> bool {
-        match format {
-            Some(format) => matches!(format.family(), Family::Eggtimer | Family::Unknown),
             None => true,
         }
     }

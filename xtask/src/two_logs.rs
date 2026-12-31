@@ -50,6 +50,8 @@ struct Report {
     fitted_low: f64,
     fitted_high: f64,
     calibration_given: u64,
+    /// Those its shares are fitted on: whose interval is made of them alone.
+    calibration_fitted: u64,
     calibration_withheld: BTreeMap<Reason, u64>,
     sections: Vec<Section>,
     staged: Section,
@@ -128,6 +130,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         fitted_low,
         fitted_high,
         calibration_given: calibration_check.given,
+        calibration_fitted: calibration_check.test.counts.given,
         calibration_withheld: calibration_check.withheld,
         sections,
         staged,
@@ -195,7 +198,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
 /// Two logs' slice takes every 21st flight of each set (M0.16a1, ADR-149 amended): 96 of the
 /// calibration set's 2,000, 48 each of sets A and B, 10 of the staged set's 200. The step is odd,
-/// as the synthetic flights' is, so the calibration set's slice holds both of its models.
+/// as the synthetic flights' is, and the calibration set's slice holds both of its models, about half
+/// each.
 const SLICE_EVERY: u64 = 21;
 
 /// The slice's `about` line.
@@ -205,6 +209,14 @@ const SLICE_ABOUT: &str = "Two logs' slice (M0.16a1, ADR-149 amended): every 21s
 
 /// The sets, in the report's order.
 const SETS: [Set; 4] = [Set::PairCalibration, Set::PairA, Set::PairB, Set::Staged];
+
+/// The slice's flights of `set`: every [`SLICE_EVERY`]th of those the offset is counted on.
+fn slice_flights(set: Set) -> Vec<u64> {
+    paired::flights(set)
+        .into_iter()
+        .step_by(SLICE_EVERY as usize)
+        .collect()
+}
 
 /// One flight of the slice: its record, and what its logs say of the offset.
 fn slice_flight(set: Set, logs: &TwoLogs) -> (crate::slice::Flight, Said) {
@@ -259,7 +271,7 @@ fn slice_flight(set: Set, logs: &TwoLogs) -> (crate::slice::Flight, Said) {
 }
 
 /// Flies the slice's flights on every core: the slice, and what breaks the rules the report holds
-/// every flight to (an offset within its bound, withheld only for a [`foreseen`] reason).
+/// every flight to (an offset within its bound, withheld only by the readings' own rule).
 fn make_slice(
     files: &DesignFiles,
     staged: &Staged,
@@ -267,7 +279,7 @@ fn make_slice(
     let jobs: Vec<(Set, u64)> = SETS
         .iter()
         .flat_map(|&set| {
-            crate::slice::indices(set.count(), SLICE_EVERY)
+            slice_flights(set)
                 .into_iter()
                 .map(move |index| (set, index))
         })
@@ -357,20 +369,8 @@ fn check_slice(
     Ok(())
 }
 
-/// Whether `logger`'s log may have no liftoff for `reason`: a receiver's dropout, or an RRC3's pad too
-/// short. An RRC3's export starts in the climb, so a log whose first rows don't show it at rest gets no
-/// liftoff (ADR-463). The invented RRC3's log holds its pad, and where noise sets its first rows apart
-/// it is taken for such an export. The report counts each.
-fn foreseen(logger: &str, reason: Reason) -> bool {
-    match reason {
-        Reason::ReceiverDropout => true,
-        Reason::ShortPad => logger == Profile::Rrc3.name(),
-        _ => false,
-    }
-}
-
-/// `set`'s flights with no offset for a reason not [`foreseen`]: each would take its misses out of the
-/// counts. Each log is judged on its own, so one can't hide the other, and an offset missing with both
+/// `set`'s flights with no offset that the readings' own rule doesn't account for: each would take its misses out
+/// of the counts. Each log is judged on its own, so one can't hide the other, and an offset missing with both
 /// logs' liftoffs read is never foreseen.
 fn unforeseen(set: Set, flights: &[Said]) -> impl Iterator<Item = String> {
     flights.iter().flat_map(move |flight| {
@@ -379,8 +379,8 @@ fn unforeseen(set: Set, flights: &[Said]) -> impl Iterator<Item = String> {
         let logs = flight
             .withheld
             .iter()
-            .filter(|(logger, reason)| !foreseen(logger, *reason))
-            .map(move |(logger, reason)| {
+            .filter(|(_, _, by_rule)| !by_rule)
+            .map(move |(logger, reason, _)| {
                 format!("{name}: flight {index}'s {logger} log has no liftoff: {reason:?}")
             });
         let between = match flight.offset {
@@ -420,6 +420,13 @@ fn problems_of(
             "{}: the offset's intervals fail: {:?}",
             set.name(),
             check.test.counts
+        ));
+    }
+    if !check.widened_hold() {
+        broken.push(format!(
+            "{}: the offset's wider intervals miss more than they state: {:?}",
+            set.name(),
+            check.widened
         ));
     }
     for (probe, test) in &check.probes {
@@ -474,10 +481,15 @@ fn fly_set(
     flown: impl Fn(&mut Flyer, u64) -> Result<TwoLogs, hpr_forensics::synthetic::SyntheticError> + Sync,
     files: &DesignFiles,
 ) -> Result<Vec<Said>, String> {
+    let flights = paired::flights(set);
     collected(set, |start, threads| {
         let mut flyer = Flyer::new(files.clone());
         let mut done = Vec::new();
-        for index in (start..set.count()).step_by(threads as usize) {
+        for &index in flights
+            .iter()
+            .skip(start as usize)
+            .step_by(threads as usize)
+        {
             let said = panic::catch_unwind(AssertUnwindSafe(|| {
                 flown(&mut flyer, index)
                     .map(|logs| paired::said(&logs))
@@ -557,13 +569,19 @@ fn markdown(report: &Report) -> String {
          [reading a flight log](../../docs/reading-a-flight-log.md). What it checks: each flight \
          carries two simulated loggers, each with a clock of its own, and the offset their two \
          liftoffs give is held to the true one. It says how well a shared liftoff recovers a \
-         clock offset on HPR Sim's flights, not on a real airframe.\n\n",
+         clock offset on HPR Sim's flights, not on a real airframe. The two-logger sets fly the \
+         loggers whose files may hold a liftoff: an RRC3's starts in the climb and a GNSS tracker's \
+         holds no pressure, so neither gives an offset. The staged set draws them all.\n\n",
     );
     let _ = writeln!(
         page,
         "The offset's 90% interval takes the shares {} and {} of its bound, fitted on {} offsets \
-         of the two-logger calibration set.\n",
-        report.fitted_low, report.fitted_high, report.calibration_given
+         of the two-logger calibration set. It is wider by what a pad that drifted, a gap by liftoff or a log's first \
+         samples may add, as on {} more of that set's.\n",
+        report.fitted_low,
+        report.fitted_high,
+        report.calibration_fitted,
+        report.calibration_given - report.calibration_fitted
     );
     page.push_str(
         "| Set | Flights | Offsets given | Within the bound | Largest share of the bound | \
@@ -588,13 +606,15 @@ fn markdown(report: &Report) -> String {
     }
     page.push_str(
         "\n## The 90% interval\n\nADR-257's test: per tail a 99.9% Clopper–Pearson band holding \
-         5%, the count inside holding 90%; the probes must fail it.\n\n\
+         5%, the count inside holding 90%; the probes must fail it. It is on the intervals made of the shares \
+         alone. The wider ones must miss no more than they state: at least 9 truths in 10 inside and no more than 1 in 20 \
+         on a side.\n\n\
          | Set | Below | Inside | Above | Passes |",
     );
     for probe in Probe::ALL {
         let _ = write!(page, " {} |", probe.name());
     }
-    page.push_str("\n|---|--:|--:|--:|---|---|---|---|\n");
+    page.push_str(" Wider ones, below / inside / above |\n|---|--:|--:|--:|---|---|---|---|---|\n");
     for section in &report.sections {
         let c = &section.check;
         let word = |pass: bool| if pass { "passes" } else { "fails" };
@@ -610,7 +630,12 @@ fn markdown(report: &Report) -> String {
         for probe in Probe::ALL {
             let _ = write!(page, " {} |", word(c.probes[&probe].passes()));
         }
-        page.push('\n');
+        let wider = &c.widened;
+        let _ = writeln!(
+            page,
+            " {} / {} / {} |",
+            wider.below, wider.inside, wider.above
+        );
     }
     page.push_str("\n## Offsets withheld\n\nA log with no liftoff sits on no timeline.\n\n");
     page.push_str("| Set | Reason | Flights |\n|---|---|--:|\n");
@@ -659,7 +684,7 @@ mod tests {
         let files = crate::synthetic::design_files(&root).unwrap();
         let mut flyer = Flyer::new(files);
         // The slice's first flight of set A whose two logs give an offset.
-        let logs = crate::slice::indices(Set::PairA.count(), SLICE_EVERY)
+        let logs = slice_flights(Set::PairA)
             .into_iter()
             .map(|index| flyer.two_logs(Set::PairA, index).unwrap())
             .find(|logs| paired::said(logs).offset.is_ok())
@@ -686,12 +711,12 @@ mod tests {
         assert_ne!(slice_flight(Set::PairA, &misread).0.made[0], flight.made[0]);
     }
 
-    /// A pad too short is foreseen from an RRC3's own log alone, and no other reason is but a receiver's
-    /// dropout: any other log that lost its liftoff would take its flight's misses out of the counts.
+    /// A log with no liftoff is foreseen only where the readings' rule says its own file can't show one: any other
+    /// that lost its liftoff would take its flight's misses out of the counts.
     #[test]
-    fn only_an_rrc3s_short_pad_and_a_dropout_are_foreseen() {
+    fn a_log_that_lost_its_liftoff_is_named_beside_one_that_never_held_it() {
         let (rrc3, other) = (Profile::Rrc3.name(), Profile::Eggtimer.name());
-        let broken = |withheld: &[(&'static str, Reason)]| {
+        let broken = |withheld: &[(&'static str, Reason, bool)]| {
             // Beside a flight that gives its offset, as a set with none given fails its bound.
             let given = Said {
                 index: 1,
@@ -706,12 +731,14 @@ mod tests {
                     truth: 0.0,
                 }),
                 withheld: Vec::new(),
+                by_shares: true,
             };
             let lost = Said {
                 index: 236,
                 loggers: (other, rrc3),
                 offset: Err(withheld.first().map_or(Reason::BadRecord, |log| log.1)),
                 withheld: withheld.to_vec(),
+                by_shares: true,
             };
             let flights = [given, lost];
             let mut broken = Vec::new();
@@ -725,14 +752,17 @@ mod tests {
             broken
         };
         let none: [String; 0] = [];
-        assert_eq!(broken(&[(rrc3, Reason::ShortPad)]), none);
-        assert_eq!(broken(&[(other, Reason::ReceiverDropout)]), none);
-        // The other logger's short pad, beside an RRC3 that is read or withheld itself.
+        assert_eq!(broken(&[(rrc3, Reason::ShortPad, true)]), none);
+        assert_eq!(broken(&[(other, Reason::ReceiverDropout, true)]), none);
+        // The other logger's file held a pad, beside an RRC3 that is read or never held one.
         let short = ["pair-b: flight 236's eggtimer log has no liftoff: ShortPad"];
-        assert_eq!(broken(&[(other, Reason::ShortPad)]), short);
-        let both = [(rrc3, Reason::ShortPad), (other, Reason::ShortPad)];
+        assert_eq!(broken(&[(other, Reason::ShortPad, false)]), short);
+        let both = [
+            (rrc3, Reason::ShortPad, true),
+            (other, Reason::ShortPad, false),
+        ];
         assert_eq!(broken(&both), short);
-        assert_eq!(broken(&[(rrc3, Reason::NoClimb)]).len(), 1);
+        assert_eq!(broken(&[(rrc3, Reason::NoClimb, false)]).len(), 1);
         // Neither log withheld, and still no offset.
         assert_eq!(broken(&[]).len(), 1);
     }
@@ -741,10 +771,7 @@ mod tests {
     #[test]
     fn the_slice_takes_every_21st_flight_of_each_set() {
         assert_eq!(SLICE_EVERY, 21);
-        let counts: Vec<usize> = SETS
-            .iter()
-            .map(|set| crate::slice::indices(set.count(), SLICE_EVERY).len())
-            .collect();
+        let counts: Vec<usize> = SETS.iter().map(|&set| slice_flights(set).len()).collect();
         assert_eq!(counts, vec![96, 48, 48, 10]);
     }
 }

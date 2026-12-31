@@ -56,12 +56,12 @@ Read from the log
            measured, from the logger's barometric altitude
   heights  51 of 51 quarter-second bins from 1 s before liftoff to apogee
            measured, from the logger's barometric altitude
-  drift    none: the log holds no latitude and longitude
+  drift    none: no latitude and longitude from before liftoff
 
 Fitted by least squares
                          fitted      90% interval      told before the log
                          factor      factor            factor
-  drag scale             1.036       0.981 to 1.086 *  1.000 ± 0.109
+  drag scale             1.036       0.982 to 1.079 *  1.000 ± 0.109
   impulse scale          0.955       0.921 to 0.990    1.000 ± 0.033
   burn time scale        1.035       none              1.000 ± 0.055
   wind toward the east   0.0 m/s     none              0.0 ± 3.9 m/s
@@ -75,7 +75,7 @@ Fitted by least squares
   So the fit is told a wind of at least 5.16 m/s (16.9 ft/s), the wind its intervals were sized in.
   The structure mass scale mostly repeats what the fit was told: a climb can't weigh a rocket.
   Caveat. The drag scale's 90% interval fails its test. On 1,000 synthetic flights flown with a
-  model unlike the fit's own, 79 truths lay below the interval, where a 90% interval leaves 50. So
+  model unlike the fit's own, 76 truths lay below the interval, where a 90% interval leaves 50. So
   its lower end can read too high: take the fitted drag scale as reading high, and a flight
   predicted with it as reading low. Recorded, not fixed:
   https://github.com/nrdptel/fusionspace-eridanus/issues/1108
@@ -93,13 +93,10 @@ Don't size a flight to a waiver or a field's ceiling from a fitted scale alone; 
 reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/fitting-a-flight.html
 warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
-warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
-warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: fit, issue #725: the fit's 90% intervals were counted on synthetic flights whose loggers' noise was drawn from datasheets and a few public logs. No synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
 warning: fit, issue #958: the synthetic barometers the fit's intervals were counted on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to it is drawn on every synthetic logger, and how that moves the intervals isn't measured
 warning: fit, issue #1221: on some designs of one synthetic set the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it; on a rocket like those the fitted impulse reads high and its interval is too narrow
-warning: fit, issue #1299: the fit's intervals were counted on a synthetic Blue Raven's barometer written at 500 Hz; a real one writes 50 Hz. On a log that may be a Blue Raven's, they were judged on samples ten times as dense as its file's. How that moves them isn't measured
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Measured bases held with no sting put the rule 0.028 to 0.084 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. On Hart's measured free flight of a fin-stabilized body, HPR Sim's formulas worked by hand read the whole drag 19% to 38% high from Mach 0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that does to a real flight's apogee is not yet sized (#709). This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -146,7 +143,8 @@ stated, and 1.05 is 5% more.
 
 **Read from the log** lists what the fit took from the log. It fits the heights from a second
 before the liftoff to the apogee, in quarter-second bins, each bin holding the median of its
-samples. A log with latitude and longitude adds its drift. Under each is where it came from: the
+samples. A barometer's heights can stop early near the top: in the last second the fit drops the first bin more than 2 m (6.6 ft) under the one before
+it, and any after. That is usually the ejection charge's gas. A log with latitude and longitude from before liftoff adds its drift. Under each is where it came from: the
 sensor, and whether it was measured or derived, as [`hpr analyze`](reading-a-flight-log.md) reads
 it.
 
@@ -205,7 +203,7 @@ number counts as a number, a run of spaces counts as one, and the warnings aren'
 
 ### The wind on a log with a track
 
-A log with latitude and longitude lets the fit state the wind's interval. A rocket turns into the
+A log with latitude and longitude from before liftoff lets the fit state the wind's interval. A rocket turns into the
 wind under thrust and flies upwind, and the air then carries it back. So its drift doesn't grow
 steadily with the wind, and a track can be fitted fairly well by two winds: the flight's, and
 another far from it. A search from the wind you give can settle at the wrong one. The 54 mm
@@ -261,11 +259,10 @@ by a little, as the fitted wind reads slow
 ([issue #1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)).
 
 The caveat doesn't say which answer is the flight's. On the fit report's slice of
-[synthetic flights](physics/synthetic-flights.md), 2 of the 195 fits of a track print it
-(`the_slice_says_a_second_answer_twice_and_both_are_wrong`). Both times the second answer is the
+[synthetic flights](physics/synthetic-flights.md), 1 of the 187 fits of a track prints it
+(`the_slice_says_a_second_answer_once_and_it_is_wrong`). There the second answer is the
 wrong one: it lies more than 3 m/s (9.8 ft/s) from the report's true wind. The fitted wind agrees
-with that true wind to within 1 m/s (4 ft/s). The slice can't show a second answer that is right, as none of its fits of a track
-has a true wind past the scan's reach; the flight above, in a wind of 12.5 m/s (28 mph), does. So where the caveat prints, check it against the wind on the field that day. If
+with that true wind to within 1 m/s (4 ft/s). On the flight above, in a wind of 12.5 m/s (28 mph), the second answer is the right one. So where the caveat prints, check it against the wind on the field that day. If
 that was near the second answer, fit again from it. If it was near the fitted wind, the fitted
 wind stands. With no record of the day's wind, take the fitted wind and the scales as unsettled.
 The caveat isn't counted over all the synthetic flights yet
@@ -294,7 +291,7 @@ isn't shown right by it.
 ### The caveat
 
 The drag scale's interval is marked with a `*`, and a caveat under the table says why. On 1,000
-synthetic flights flown with a model unlike the fit's own, 79 true values, the message's "truths", lay below the interval,
+synthetic flights flown with a model unlike the fit's own, 76 true values, the message's "truths", lay below the interval,
 where a 90% interval leaves 50. So the fitted drag can read high, and a flight predicted with it reads low:
 the side that flatters a field's ceiling
 ([which miss flatters](trusting-a-simulation.md#which-miss-flatters)). I've recorded that gap and
@@ -324,18 +321,16 @@ logs ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725)). The o
 impulse scale ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)). On some designs of one synthetic set its interval held fewer
 truths than it states, most of the misses below it. So the fitted impulse may read high. A fit
 of a barometer's heights carries one on the synthetic barometers' noise
-([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). One that may be a Blue
-Raven's, including a table read by a mapping, carries another on their sample rate
-([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). A fit
+([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). A fit
 of a log with latitude and longitude carries one on the wind fitted from a track
 ([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. The same warning names
 [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the track's fixes are turned
 into meters on a sphere, and taken from the log's first position channels. Four more
-come only where they apply ([the nine warnings](physics/flight-fit.md#its-warnings)). One is for a
+come only where they apply ([the eight warnings](physics/flight-fit.md#its-warnings)). One is for a
 fitted flight that misses the log's heights by 1 m (3.3 ft) RMS or more
 ([#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On synthetic flights fitted
 no closer than that, the drag scale's and the wind's 90% intervals held the true value about 8
-times in 10, not 9. Past a miss of 2.6% of the heights' spread, the intervals are untested. One is for
+times in 10, not 9. Past a miss of 2.0% of the heights' spread, the intervals are untested. One is for
 a fit that stopped before it settled. One is for a fit whose noise came from an answer it didn't
 keep. The last is for a barometric log that climbed past 4,800 m (15,748 ft).
 
@@ -410,13 +405,13 @@ print(len(fitted["issue_warnings"]), "known issues met")
 ```
 
 ```text
-drag_scale: 1.036, 0.981 to 1.085
-impulse_scale: 0.955, 0.922 to 0.990
+drag_scale: 1.036, 0.982 to 1.078
+impulse_scale: 0.955, 0.921 to 0.990
 burn_time_scale: 1.035, not_asked
 wind_east_m_s: 0.014, height_alone
 wind_north_m_s: -6.375, height_alone
 mass_scale: 1.003, 0.985 to 1.021
-79 of 1000 truths lay below the drag's
+76 of 1000 truths lay below the drag's
 20 known issues met
 ```
 <!-- python: end -->

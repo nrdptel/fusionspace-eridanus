@@ -157,3 +157,9 @@ states ±1.0 mbar at 0 to 50 °C over 300 to 1,100 mbar, and ±0.5 mbar at 25 °
 1,100 mbar ([sensor noise][noise] §2, note †). The 400 mbar span is the model's own choice for
 reading that error as a gain. Read over the datasheet's 800 mbar span the gain would be ±0.125%,
 half the chosen ±0.25%. No number the simulator computes changes.
+
+**Amended 2026-12-23 ([ADR-483](0483-synthetic-loggers-written-like-their-families-files.md)).** §3's logger table, pulse and
+clock give way to that record's. The 500 Hz IMU profile writes its barometer at 50 Hz and only its accelerometer at 500 Hz. The
+Eggtimer profile writes 20 Hz up and 2 Hz down. Each profile's file starts where its family's files do, not 2 to 10 s before liftoff. A
+charge's gas is drawn beside its pulse. The ±0.25% gain stays, as a stated margin between the datasheet's ±0.125% and ±0.31%. The
+seeds and every other draw are as they were.

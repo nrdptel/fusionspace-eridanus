@@ -16,8 +16,10 @@ will be tested.
   Each flight's truth is HPR Sim's trajectory, every 0.01 s, with its
   [dynamic pressure](../glossary.md#dynamic-pressure) and [Mach number](../glossary.md#mach-number).
 - **Sources:** sensor datasheets and public logs ([the sensor noise note][noise]). The port's error is
-  from a wind-tunnel test ([the Mach error note][mach]). The ejection pulse is a public log's, and
-  the GNSS lag that of hobby receivers in boost ([the GNSS note][gnss]). The wind's limit is the
+  from a wind-tunnel test ([the Mach error note][mach]). The ejection pulse is a public log's, the
+  charge's gas in the bay is sized on public StratoLogger logs ([the ejection dip note][dip]), and
+  the GNSS lag is that of hobby receivers in boost ([the GNSS note][gnss]). Where each family's files
+  start is measured on the project's sample files. The wind's limit is the
   NAR's [high-power safety code][hprcode]. Some terms are assumed
   ([The noise, term by term](#the-noise-term-by-term); [evidence row G32](../evidence.md#g32)).
 - **How well it is validated:** not against real logs. The noise follows datasheets and a few
@@ -118,16 +120,22 @@ Sim records the acceleration. Under a canopy the rocket is taken to hang vertica
 ### The loggers
 
 A flight draws one of six profiles, each like a family of real loggers, at that maker's logged
-rate and step. Its log is tagged with that family's format, its logger named as synthetic.
+rates and step ([the smoothing note][smoothing]). Its log is tagged with that family's format, its
+logger named as synthetic.
 
-| Profile | Rate | Pressure written as | Accelerometer | GNSS |
+| Profile | Barometer | Pressure written as | Accelerometer | GNSS |
 |---|---|---|---|---|
 | PerfectFlite | 20 Hz | height, whole feet | none | none |
 | RRC3 | 20 Hz | pressure, 10 Pa steps | none | none |
-| Eggtimer | 20 Hz | height, whole feet | none | none |
-| AltOS | 100 Hz climbing, 10 Hz after | pressure, 1 Pa steps | high-g | 1, 5 or 10 Hz |
-| 500 Hz IMU | 500 Hz | pressure, 2 × 10⁻⁵ atm steps | low-g, ±32 g | none |
-| GNSS tracker | 1, 5 or 10 Hz | none | none | yes |
+| Eggtimer | 20 Hz climbing, 2 Hz after | height, whole feet | none | none |
+| AltOS | 100 Hz climbing, 10 Hz after | pressure, 1 Pa steps | high-g, at the barometer's rates | 1, 5 or 10 Hz |
+| 500 Hz IMU | 50 Hz | pressure, 2 × 10⁻⁵ atm steps | low-g, ±32 g, 500 Hz | none |
+| GNSS tracker | none | none | none | 1, 5 or 10 Hz |
+
+The 500 Hz IMU is like a Blue Raven, which logs two sets of columns: its barometer at 50 Hz and its
+accelerometer at 500 Hz. The Eggtimer's 2 Hz after apogee is its maker's default, and 38 of its 42
+sample files log their descent at it. Until December 2026 the first wrote its barometer at 500 Hz too and
+the second its descent at 20 Hz ([ADR-483, loggers written like their families' files][adr-483]).
 
 The height a profile writes is its pressure's height in the 1976 standard atmosphere, less the
 mean of its samples on the pad. The RRC3 uses the NOAA formula instead, as its maker's software
@@ -146,7 +154,9 @@ joins the census:
 | Two-logger B | 1,000 | set B's model |
 | Staged | 200 | the design `synthetic-two-stage-75mm-54mm`, a logger in each stage |
 
-Each flight carries two loggers, drawn independently from the table above, their noise on streams
+Each flight carries two loggers, drawn independently from the table above. In the first three sets a
+flight is flown only if both loggers' files may hold a liftoff. An RRC3's starts in the climb and a GNSS
+tracker's holds no pressure, so a pair with either has no offset to check. The loggers' noise is on streams
 of their own, and each log's clock moved by up to 300 s either way, as a board's is by when it was
 switched on. A flight's truth says where each clock stood, so an offset can be held to it.
 
@@ -160,7 +170,8 @@ how well a booster's fall is modeled.
 
 ### The pressure
 
-The logged pressure is the true pressure plus seven terms, then rounded to the logger's step.
+The logged pressure is the true pressure plus seven terms, and two more at a charge, then rounded to
+the logger's step.
 The sections are those of [the sensor noise note][noise] unless another note is named:
 
 | Term | What it is | Setting, drawn per flight | Source |
@@ -173,11 +184,17 @@ The sections are those of [the sensor noise note][noise] unless another note is 
 | white noise | the datasheet's | 2.3 Pa (RRC3), 2.4 to 13 Pa (AltOS), 0.2 to 6.6 Pa (Bosch class); none for PerfectFlite | §6 |
 | port error | the static port's error near Mach 1 | the port 1 to 5 calibers behind the nose's shoulder, assumed | [the Mach error note][mach] §1–2 |
 
-A charge adds an eighth, the ejection pulse, at each charge's time.
+Each charge adds the other two at its own time: [the ejection pulse](#a-charge) and, on some, the
+charge's gas in the bay.
 
-**What each profile's part gives.** An MS5607 zeroed on the pad holds ±1.0 mbar from 0 to 50 °C
-(§2). Read as a gain over a 400 mbar span, that is ±0.25% of the change from the pad.
-That is an inference, as the datasheet doesn't say how the error grows with the change.
+**What each profile's part gives.** An MS5607 zeroed on the pad holds ±1.0 mbar from 0 to 50 °C and
+±2.5 mbar from −20 to 85 °C, each over 300 to 1,100 mbar (§2). Read as a gain over those 800 mbar, the
+first is one part in 800 of the change from the pad and the second 2.5 in 800. That is an inference, as the
+datasheet doesn't say how the error grows with the change. The profile draws ±0.25%, which lies between
+the two and is twice the first. It is a margin kept on purpose, and no row of the datasheet: a bay in the
+sun or on a winter field leaves 0 to 50 °C, and the readings' bounds and the fit's barometer scale take the
+same figure. So a smaller one would state them narrower than the datasheet bears out
+([ADR-483][adr-483]).
 PerfectFlite names no part, so its profile takes an MS5607's offset, which is an assumption. It
 takes its maker's stated ±0.1% of the height as a gain (§1). It has no white noise beyond the noise
 measured on real logs. Eggtimer and Featherweight name no part on most of their boards (§1). So
@@ -204,7 +221,8 @@ $$
 $$
 
 With a setting of 0.5 at 0.02 s, $\tau = 0.0289\,\mathrm{s}$. A 20 Hz logger's samples then correlate by 0.177, a
-100 Hz logger's by 0.707 and a 500 Hz logger's by 0.933. The spread in pascals is the height's
+50 Hz logger's by 0.5 and a 100 Hz logger's by 0.707. At 500 Hz, a rate the readings' check also writes, they
+correlate by 0.933. The spread in pascals is the height's
 times $\rho_\text{pad}\,g$. At a 500 m (1,640 ft) site in standard air, 0.5 m (1.6 ft) is
 5.72 Pa.
 
@@ -223,6 +241,8 @@ note's trace of the report's figure, to about ±0.01. It is read at the port's d
 shoulder, in [calibers](../glossary.md#caliber), and the flight's Mach number. Outside the table
 it is held at its end values. One caliber back at Mach 1, $C_p = -0.08$.
 
+#### A charge
+
 **The ejection pulse** has roughly the shape of the one on the public Pnut log that Debrief
 ships. It has seven samples 0.05 s apart from the charge. The height reads 8 m (26.2 ft) low at
 the charge and 16 m (52.5 ft) high 0.1 s after it. From 0.25 s it reads 3 m (9.8 ft) low, then
@@ -230,12 +250,37 @@ true again. The shape is scaled by 0 to 2 per flight, a range assumed, as one lo
 pulse. It is turned into pressure at the density where the charge fires. No test yet compares it with real logs'
 pulses ([evidence row G32](../evidence.md#g32)).
 
+**The charge's gas in the bay** adds pressure for a sample or two, so the height dips. On 17 public
+StratoLogger logs, 7 of 10 first charges with no delay dipped the height by more than 16 m (52 ft), and
+7 of 15 mains did ([the ejection dip note][dip] §5). A flight draws one dip for its first charge and one for
+every charge after it:
+
+| Charge | Share that dip | Overpressure | How long |
+|---|--:|--:|---|
+| first | 7 in 10 | 0.2 to 3.4 kPa | 0.05 to 0.10 s |
+| each one after | 7 in 15 | 0.3 to 1.2 kPa | the same |
+
+At sea level the largest, an overpressure of 3.4 kPa, is a dip of about 280 m (920 ft). The sizes are drawn evenly in their logarithm, a choice. Those logs' samples are 0.05 s
+apart, so a dip of one or two samples may have lasted less or more than is drawn. The deepest of the ten, on a subscale, isn't drawn: it is the first of the three below.
+
+**Three larger transients** are written on every tuning flight that has a barometer and fires a charge, at its
+first charge and beside what it draws. The readings must hold their bounds on each, or withhold the
+reading by name:
+
+| Transient | What it adds | Where it was logged |
+|---|---|---|
+| a deep dip | 18.5 kPa for 0.1 s | a subscale's drogue charge ([the ejection dip note][dip] §5) |
+| ringing | 70 m (230 ft) peak to peak at 2 Hz for 1 s | two StratoLoggers in one bay, likely as the airframe opened (§1) |
+| a swing up | 821 m (2,694 ft) in 1.1 s, from 1.6 s after the charge | the backup on a public flight that had likely lost control ([the anomalous flights note][anomalous]); its fall, as fast, is an assumption ([evidence row G32](../evidence.md#g32)) |
+
 ### The acceleration
 
 The logged acceleration is the truth's axial specific force times $1 + s$, plus a per-flight bias
 of up to 0.05 g and white noise. It is clipped at the part's range and rounded to its step. No
 source states a bias left after the pad's zero. So the 0.05 g limit is assumed ([the sensor noise note][noise],
-*What this suggests*; [evidence row G32](../evidence.md#g32)):
+*What this suggests*; [evidence row G32](../evidence.md#g32)). The AltOS profile's has its own reading on the pad
+taken out, gravity and bias with it, as AltOS writes its `acceleration` column: about 0 at rest. So a file that keeps no pad
+still says which way up its accelerometer reads. The 500 Hz IMU's reads 1 g on the pad, as a Blue Raven's does.
 
 | Part | Noise density | Step (mg, g) | Range, g | Scale $s$, % |
 |---|---:|---:|---:|---:|
@@ -283,14 +328,47 @@ noise, a fixed value, assumed. No fix is written for 0 to 10 s from
 liftoff and from burnout. Each span is drawn per flight, as the GNSS note suggests. That is an
 assumption. The fixes written carry no flag that they lag.
 
-### The clock
+### The clock and the file's start
 
-The log starts 2 to 10 s before liftoff and ends 2 to 10 s after landing, each drawn. The AltOS
-profile changes from 100 Hz to 10 Hz at its first sample after apogee. Real files often start
-closer to liftoff, so a log holding less than 2 s before it gets a warning naming
-[#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) on its readings and its
-smoothed track ([the readings' warnings](log-readings.md#warnings-that-name-an-issue)). The 2 s
-is `hpr_flightdata::readings::SYNTHETIC_PAD_S`, which the profile draws from.
+The logger is on 2 to 10 s before liftoff and stays on 2 to 10 s after landing, each drawn. It takes its zero
+from all of the time it stood on the pad. Its file is shorter: most loggers write from the launch they detect.
+So each file keeps only the last part of the pad, drawn evenly from its family's own span
+([where a logger's file starts](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/where-a-logger-file-starts.md)):
+
+| Profile | The file starts | Its heights count from | Sample files measured |
+|---|---|---|--:|
+| PerfectFlite | 0.5 s before liftoff to 0.2 s after | the pad | 157 |
+| RRC3 | a second before the rocket passes 300 ft (91 m) | its first row, in the climb | 50 |
+| Eggtimer | 0.4 s before to 0.75 s after | the pad | 39 |
+| AltOS | 0.3 s before to 0.4 s after | the pad | 33 |
+| 500 Hz IMU | 1.65 to 1.9 s before | the pad | 38 |
+| GNSS tracker | when it is switched on, 2 to 10 s before | sea level | none |
+
+**An RRC3's file starts in the climb.** Once the rocket passes the altimeter's arming altitude, 300 ft (91 m) as it
+ships, the RRC3 writes the second before that, 20 samples, and then the rest of the flight (*RRC3+/RRC3 User Manual*,
+version 1.71, pp. 3, 11, 23). Its export counts heights from the first of those rows. In all 51 sample files that row reads
+zero, and in 48 the rocket is already climbing at 25 to 119 m/s (82 to 390 ft/s) over the first ten rows.
+
+Take a rocket that leaves the pad at a steady acceleration of 60 m/s². It passes
+300 ft after 1.75 s. The 20 samples span 0.95 s, so its file starts 0.8 s after liftoff, 19 m (62 ft) up, and every height in it reads that much low. The readings
+[put that back](log-readings.md#before-the-first-sample).
+
+**The other spans.** Each span leaves out the earliest tenth and the latest tenth of that family's sample files, and is rounded to 0.05 s. They
+are other people's flights, so only these counts and spans are public. A file doesn't say when
+its rocket left the pad, so liftoff is read from the motion. A rocket climbing from rest at a steady
+acceleration gains height as the square of the time, so the square root of its height is a straight line. The
+line through the samples from 5 to 60 m (16 to 197 ft) up meets the pad at liftoff.
+
+The motor's thrust isn't
+steady, so that is an estimate. One check on it: the Blue Raven's files state on their own clock that
+they start about 1.9 s before the liftoff they detect, and by the line their middle one starts 1.80 s before. One file in
+ten starts later than any drawn. The latest, an Eggtimer's, was logged from about 1.2 s after liftoff.
+
+Before December 2026 every synthetic log kept its whole 2 to 10 s of pad, which no family here but a tracker does
+([ADR-483][adr-483]).
+
+The AltOS profile changes from 100 Hz to 10 Hz, and the Eggtimer's from 20 Hz to 2 Hz, at the first sample after
+apogee.
 
 ### A worked example
 
@@ -319,7 +397,8 @@ climbs at a constant acceleration, with only the term under test switched on. Th
 to it. They check the offset as the residuals' mean, the drift as their slope, and the white
 noise's spread to within five standard errors. They check the fast and slow correlated noise's
 spreads and correlations, and the gain on a 2 km (6,562 ft) climb. They check the port's
-$C_p\,q$ at a measured point and the pulse at 0.15 s. They check the accelerometer's scale,
+$C_p\,q$ at a measured point, the pulse at 0.15 s, and a charge's overpressure at its start, within it
+and after it. They check the accelerometer's scale,
 bias, spread (after apogee too) and clip, and the GNSS lag and dropouts. They check the log's
 span and rates, and its values lined up with the truth by the drawn pad span. Each drawn noise
 term is checked again changed, and must then fail. The offset, drift, white noise and gain are
@@ -332,6 +411,10 @@ The fixed 3 m (9.8 ft) GNSS noise is held to its value on each axis. The census 
 It counts each set's flights by design and logger. It also gives the ranges of eight quantities:
 apogee, top Mach number and speed, flight time, wind, rail angle, site elevation and the air's
 offset.
+
+**Each family's rates and start.** The tests hold each profile to its maker's rates, and its file's start to
+the span measured on its family's files, both as drawn and in the log it writes. A log starting 2 to 10 s
+before liftoff, as each did before, fails for every family but the tracker's.
 
 **What the census shows.** Every one of the 2,200 draws flew. Apogees above the pad run from 411
 to 4,810 m (1,348 to 15,781 ft), and top speeds from Mach 0.269 to under 1.18. Values are kept
@@ -386,12 +469,14 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   set is on its own seed. One flight drawn again is the same to the bit, whether flown alone or after
   another that shares its drag table.
 - `hpr_forensics::synthetic::noise`: the correlated noise's spread and correlation at 10, 50 and
-  100 Hz, and the port table at its measured points. It also checks the pulse's shape and the GNSS
-  loop's steady lag.
+  100 Hz, and the port table at its measured points. It also checks the pulse's shape, the three larger
+  transients and the GNSS loop's steady lag.
 - `hpr_forensics::synthetic::logger`: each drawn pressure, acceleration and GNSS term held, and
-  failing when changed. It also checks the fast noise's correlation at 100 and 500 Hz and the slow
-  noise's time constant. It holds the GNSS noise to 3 m (9.8 ft) on each axis. Last, it checks the
-  log's span, each part's rate, each profile's step and channels, and the height formulas.
+  failing when changed. It also checks the fast noise's correlation at 50, 100 and 500 Hz and the slow
+  noise's time constant. It holds the GNSS noise to 3 m (9.8 ft) on each axis. It checks each
+  family's rates and where its file starts, the RRC3's start and zero by its arming altitude, the MS5607's gain against its
+  datasheet's two rows, and a charge's dip. Last, it checks the log's span, each profile's step and channels,
+  and the height formulas.
 - `hpr_forensics::synthetic::held`: the 500 Hz IMU's part set to ±8 g, with its range stated to the
   readings. A true top past it is read as clipped at the range, a floor that holds. A part with
   no lower setting writes no such log.
@@ -434,11 +519,14 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
 - The National Association of Rocketry, [High Power Rocket Safety Code][hprcode].
 - The research notes this page draws on: [sensor noise][noise], [the Mach error][mach],
   [GNSS in boost][gnss], [height formulas][heights], [smoothing methods][smoothing],
-  [dispersion sigmas][sigmas].
+  [ejection dips][dip], [anomalous flights][anomalous], [dispersion sigmas][sigmas].
 
 [noise]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-sensor-noise.md
 [mach]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-mach-error.md
 [baytemp]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-bay-temperature.md
+[dip]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md
+[anomalous]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/anomalous-public-flights.md
+[adr-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
 [gnss]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/gnss-in-boost.md
 [heights]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-height-formulas.md
 [smoothing]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-smoothing-methods.md

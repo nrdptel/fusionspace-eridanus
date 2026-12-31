@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -150,11 +150,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
         "\"issue #701: the heights are the altitude the log's record holds, for most \\",
     ),
     (
-        761,
-        "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #761: a charge's pressure transient that climbs into the track's top no \\",
-    ),
-    (
         774,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #774: the top speed lies within its bound of 227.7 m/s, the speed from \\",
@@ -202,7 +197,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
     (
         1070,
         "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #1070: the top acceleration's 90% interval is fitted over the two \\",
+        "\"issue #1070: the top acceleration's 90% interval is fitted on the synthetic \\",
     ),
     (
         1281,
@@ -210,19 +205,9 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
         "\"issue #1281: a barometer's port error reads the top speed high and a vented \\",
     ),
     (
-        1301,
-        "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #1301: the bounds take the barometer's gain error as 0.25% of the \\",
-    ),
-    (
         725,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #725: the 90% intervals and lower ends were fitted and judged on synthetic \\",
-    ),
-    (
-        876,
-        "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #876: the log holds less than 2 s before liftoff, or no liftoff was read to \\",
     ),
     (
         958,
@@ -233,11 +218,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
         1052,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top \\",
-    ),
-    (
-        1299,
-        "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #1299: the synthetic flights the intervals were judged on write a Blue \\",
     ),
     (
         717,
@@ -255,19 +235,9 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
         "\"issue #875: the track fuses an accelerometer that may be a Blue Raven's, on a \\",
     ),
     (
-        876,
-        "crates/hpr-flightdata/src/smoother/issues.rs",
-        "\"issue #876: the log holds less than 2 s before liftoff, and every synthetic log \\",
-    ),
-    (
         958,
         "crates/hpr-flightdata/src/smoother/issues.rs",
         "\"issue #958: the synthetic barometers the smoother's intervals were judged on \\",
-    ),
-    (
-        1299,
-        "crates/hpr-flightdata/src/smoother/issues.rs",
-        "\"issue #1299: the synthetic flights the smoother's intervals were judged on write \\",
     ),
     (
         725,
@@ -278,11 +248,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
         958,
         "crates/hpr/src/fit.rs",
         "\"issue #958: the synthetic barometers the fit's intervals were counted on draw a \\",
-    ),
-    (
-        1299,
-        "crates/hpr/src/fit.rs",
-        "\"issue #1299: the fit's intervals were counted on a synthetic Blue Raven's \\",
     ),
     (
         674,

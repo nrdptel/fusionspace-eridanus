@@ -342,7 +342,7 @@ found = "nothing new for CATS or the other listed formats"
 [[row]]
 id = "G10"
 surface = "The flight analyzer"
-claim = "Checked on an invented flight of known readings, one real log when fetched, and the synthetic flights the bounds were tuned on: 171 with a barometer logged 43 ways, 71 with an accelerometer 3 more, the 500 Hz IMU's 38 once more at ±8 g, which 28 of their tops reach; every reading within its bound (`cargo xtask synthetic`)"
+claim = "Checked on an invented flight of known readings, one real log when fetched, and the synthetic flights the bounds were tuned on: 171 with a barometer logged 43 ways, 153 with three larger transients, 71 with an accelerometer 3 more, the 500 Hz IMU's 38 once more at ±8 g, which 28 of their tops reach; every reading within its bound (`cargo xtask synthetic`)"
 pages = [
   "reading-a-flight-log.md#reading-a-flight-log",
   "accuracy.md#accuracy",
@@ -350,7 +350,7 @@ pages = [
 ]
 kind = "calibration"
 wanted = "real"
-not_checked = "other real logs, with no truth beside them; flights outside the tuning set; loggers noisier than its six profiles; a high-g part held at its stated range, beyond every tuning flight; a quiet part's single-valued thrust plateau, read as flat, given only as a floor; accelerometer noise correlated between samples; a canopy's filling time (synthetic canopies open at once)"
+not_checked = "other real logs, with no truth beside them; flights outside the tuning set; loggers noisier than its six profiles; a high-g part held at its stated range; a quiet part's flat thrust plateau, given only as a floor; accelerometer noise correlated between samples; a canopy's filling time (synthetic canopies open at once)"
 issue = 663
 
 [[row.searched]]
@@ -1152,7 +1152,7 @@ found = "nothing new: no new RRC3 export, and no mDACS page that gives the CSV c
 [[row]]
 id = "G32"
 surface = "The synthetic flights"
-claim = "The synthetic loggers' noise follows the makers' datasheets and the noise measured on a few public logs, each drawn term tested on its own; the accelerometer's residual bias, the GNSS loop's range, damping and noise, the dropouts, the port's place, the Bosch-class part on two profiles, PerfectFlite's offset and one bench sensor's slow noise on every barometer are assumed, and the MS5607's error read as a gain is inferred"
+claim = "The synthetic loggers' noise follows the makers' datasheets and the noise measured on a few public logs, each drawn term tested on its own; the accelerometer's residual bias, the GNSS loop's range, damping and noise, the dropouts, the port's place, the Bosch-class part on two profiles, PerfectFlite's offset and one bench sensor's slow noise on every barometer are assumed, how a charge's gas is spread between the sizes public logs show is assumed too, and the MS5607's error read as a gain, a margin between its datasheet's two rows, is inferred"
 pages = ["physics/synthetic-flights.md#in-short"]
 kind = "reasoning"
 wanted = "real"
@@ -1178,7 +1178,7 @@ found = "nothing for a family without a profile: the new files are Blue Raven an
 [[row]]
 id = "G33"
 surface = "The smoother"
-claim = "At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 94.1% and 100% of the synthetic flights' truths in the three sets' cells, and one logger cell 88.7%, on the 171, 820 and 845 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.5% to 99.8% overall on A and B, on the true zero)"
+claim = "At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 95.1% and 100% of the synthetic flights' truths in the three sets' cells, and at least 90.3% in each logger's, on the 142, 683 and 751 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.9% to 99.9% overall on A and B, on the logger's own zero)"
 pages = ["physics/smoother.md#in-short", "accuracy.md#where-each-model-stands", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
@@ -1204,11 +1204,11 @@ found = "two flights with no license stated (cite only), each recorded by a seco
 [[row]]
 id = "G34"
 surface = "Flight-log readings' 90% intervals"
-claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights of their own. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails. The misses gather on days over 10 K from standard for heights, top speeds and descent rates (#1055, #1061), and by logger for times and top accelerations (#1056, #1062, #1070)"
+claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most on days over 10 K from standard (#1055, #1061), times by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
 pages = ["physics/log-readings.md#the-90-intervals", "start-here.md#flight-logs", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
-not_checked = "a real flight's readings against a truth taken apart from the log, such as a second logger's. The rules for a stuck sensor, slowing log, failed parachute and slow accelerometer met a truth on invented logs only"
+not_checked = "a real flight's readings against a truth from outside the log. The rules for a stuck sensor, a slowing log, a failed parachute and a slow accelerometer met only invented logs"
 issue = 1052
 
 [[row.searched]]
@@ -1269,7 +1269,7 @@ found = "a partial answer: AerospaceNU/rocket-flight-data (GPL-3.0), added Decem
 [[row]]
 id = "G36"
 surface = "One logger to a stage on one timeline"
-claim = "A shared liftoff lines up a logger in each stage of a staged flight, within a bound that held on 135 simulated two-stage flights"
+claim = "A shared liftoff lines up a logger in each stage of a staged flight, within a bound that held on the 33 of 200 simulated two-stage flights that gave an offset"
 pages = ["reading-a-flight-log.md#two-logs-of-one-flight", "physics/log-readings.md#two-logs-on-one-timeline", "accuracy.md#where-each-model-stands"]
 kind = "calibration"
 wanted = "real"

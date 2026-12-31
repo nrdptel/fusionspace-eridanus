@@ -52,7 +52,7 @@ Residuals, logged less simulated
 
 Readings, the simulation read as the log is
   apogee, above the pad
-    logged     1015.6 m (3332 ft) (measured), within 77.2 m (253 ft), 90% interval 966.7 to 1063.8 m (3171 to 3491 ft)
+    logged     1015.6 m (3332 ft) (measured), within 77.2 m (253 ft), 90% interval 967.8 to 1064.1 m (3175 to 3492 ft)
     simulated  1064.4 m (3492 ft)
     logged less simulated  -48.9 m (-160 ft)
   apogee's time, after liftoff
@@ -66,7 +66,7 @@ Readings, the simulation read as the log is
   burnout, after liftoff
     withheld on both: burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)
   flight time
-    logged     243.90 s (measured), within 5.10 s, 90% interval 244.56 to 245.80 s
+    logged     243.90 s (measured), within 5.10 s, 90% interval 244.29 to 245.74 s
     simulated  245.20 s
     logged less simulated  -1.30 s
   drogue descent
@@ -74,7 +74,7 @@ Readings, the simulation read as the log is
   main's opening, above the pad
     withheld on both: the descent shows one canopy
   main descent
-    logged     4.4 m/s (15 ft/s) (derived), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15 ft/s)
+    logged     4.4 m/s (15 ft/s) (derived), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16 ft/s)
     simulated  4.6 m/s (15 ft/s)
     logged less simulated  -0.2 m/s (-1 ft/s)
 
@@ -90,21 +90,17 @@ is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/comparing-a-flight.html
 warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
 warning: readings, issue #725: the 90% intervals and lower ends were fitted and judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an interval hold less than it says
-warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
 warning: readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more, whichever is more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
-warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
+warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
 warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
-warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
-warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: comparison, issue #1262: the log's liftoff is read less closely than the simulation's, whose track has no noise and no gaps. Noise or height steps on the pad can time the log's liftoff late, and a climb the simulation over-predicts then shows smaller height residuals than it has. A gap in the log's samples at liftoff can time it early, and a climb the simulation under-predicts then shows smaller ones too
 warning: comparison, issue #1262: a barometric reading's interval is mostly the day's air; a simulation flown in the standard atmosphere leaves the day's air in the residuals, and one flown in the day's air has already taken it, so a simulated reading inside the log's interval agrees less closely than it looks
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
-warning: smoother, issue #958: the synthetic barometers the smoother's intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals isn't measured
+warning: smoother, issue #958: the synthetic barometers the smoother's intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals isn't measured
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
-warning: smoother, issue #1299: the synthetic flights the smoother's intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, the intervals were judged on samples up to ten times as dense as its file's, and how that moves them isn't measured
 warning: smoother, issue #1760: the smoothed vertical speed at apogee leans low on the synthetic flights, the truth above its 90% interval more often than below, cause not found; near apogee a climb may read slower than it was and a fall faster
 warning: smoother, issue #1950: the log may be a Blue Raven's, and the smoother de-weights its barometer for 0.5 s from each charge; on a public Blue Raven log the main charge's window ran from 47.80 to 48.30 s, and its pulse ran on past it, the barometer reading 1445.6 ft at 47.80 s, 4133.7 ft at 48.32 s and 1208.8 to 2247.3 ft from 48.84 to 49.20 s, so a charge's pressure can reach the smoothed heights and speeds near it; how long Blue Raven pulses last, and which way they move the track, isn't measured
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
@@ -329,14 +325,14 @@ A warning withdraws nothing. It says what to trust less.
   speed at apogee leans low on the synthetic flights ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)). And where no trusted GNSS track
   spans the flight's heights, the smoothed speeds hold the day's air at a prior, as the heights
   do ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041)), and past 4,800 m (15,748 ft) the barometer's gain is allowed too little
-  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752)). Six more say where the synthetic flights its intervals were judged on
+  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752)). Four more say where the synthetic flights its intervals were judged on
   differ from this log: their loggers' noise ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725)), on every comparison, and their
-  barometers' ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)), their pads ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)), a Blue Raven's or an Eggtimer's
-  sample rates ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)), a supersonic Blue Raven's coast ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) and a GNSS
-  receiver's lag ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)), each where the log shows it
-  ([the smoother's warnings](physics/smoother.md#its-warnings)). One more is for a log that may be a Blue
-  Raven's. A charge's pressure pulse can outlast the half second in which the smoother gives the barometer less weight,
-  so the speeds near it may be off ([#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950)).
+  barometers' ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)), a supersonic Blue Raven's
+  coast ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) and a GNSS receiver's lag
+  ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)), each where the log shows it ([the
+  smoother's warnings](physics/smoother.md#its-warnings)). One more is for a log that may be a Blue Raven's. A
+  charge's pressure pulse can outlast the half second in which the smoother gives the barometer less weight, so
+  the speeds near it may be off ([#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950)).
 - **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
   the flight path is known to read wrong on a flight like this one.
 

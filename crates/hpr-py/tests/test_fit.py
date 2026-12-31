@@ -187,9 +187,9 @@ def test_the_interval_that_fails_its_test_carries_the_caveat(repo):
     log = hpr.FlightLog.read(repo / LEVEL_1_LOG, mapping=mapping)
     fitted = log.fit(hpr.Rocket.from_file(repo / LEVEL_1), hpr.Environment(*SITE), RAIL_M)
     rows = by_name(fitted)
-    # ADR-368: the drag scale's interval left 79 of 1,000 truths below it, where 50 are meant.
+    # ADR-368: the drag scale's interval left 76 of 1,000 truths below it, where 50 are meant.
     caveat = rows["drag_scale"]["caveat"]
-    assert (caveat["below"], caveat["flights"], caveat["meant"]) == (79, 1000, 50)
+    assert (caveat["below"], caveat["flights"], caveat["meant"]) == (76, 1000, 50)
     # The committed report of the intervals' test holds the same count.
     report = json.loads((repo / "validation/reports/fit-intervals.json").read_text())
     (set_b,) = [row for row in report["sets"] if row["set"] == "b"]
@@ -198,7 +198,7 @@ def test_the_interval_that_fails_its_test_carries_the_caveat(repo):
     assert (counts["below"], counts["given"]) == (caveat["below"], caveat["flights"])
     # Which way it errs: the fitted drag high, a flight predicted with it low.
     assert (
-        "79 truths lay below the interval, where a 90% interval leaves 50. So its lower end can "
+        "76 truths lay below the interval, where a 90% interval leaves 50. So its lower end can "
         "read too high: take the fitted drag scale as reading high, and a flight predicted with "
         "it as reading low." in caveat["message"]
     )
@@ -235,10 +235,9 @@ def test_a_fit_carries_the_warnings_its_flight_meets(repo):
     assert met - {1538} <= {w["issue"] for w in stated.issue_warnings}
     # The fit's own come first. This log is of height alone, read to the height the tests
     # reached, and its fit settled: it meets the impulse interval's issue, those of every fit
-    # (#725) and of a barometer's height (#958), and, as a table that can't show its logger, the
-    # Blue Raven's sample rate's (#1299), and no other.
+    # (#725) and of a barometer's height (#958), and no other.
     own = fitted["fit_issues"]
-    assert [w["issue"] for w in own] == [725, 958, 1221, 1299]
+    assert [w["issue"] for w in own] == [725, 958, 1221]
     for warning in own:
         assert warning["message"].startswith(f"issue #{warning['issue']}: ")
         assert warning["url"].endswith(f"/issues/{warning['issue']}")
@@ -318,7 +317,7 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
     drag = rows["drag_scale"]
     assert abs(drag["value"] - 0.71) < 0.1
     assert drag["interval_90"]["high"] < 1.0
-    assert drag["caveat"]["below"] == 79
+    assert drag["caveat"]["below"] == 76
     # Below the 0.8 the intervals were tested down to, and marked so.
     assert drag["outside_tested_range"] and drag["value"] < drag["tested_range"]["low"]
     assert not rows["mass_scale"]["outside_tested_range"]

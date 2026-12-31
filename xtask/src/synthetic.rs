@@ -53,6 +53,7 @@ use hpr_forensics::synthetic::designs::{DESIGNS, DesignFiles};
 use hpr_forensics::synthetic::held::{self, Errors, Outcome, Quantity, Tally};
 use hpr_forensics::synthetic::intervals::{self, FlightSaid};
 use hpr_forensics::synthetic::logger::Profile;
+use hpr_forensics::synthetic::noise::Transient;
 use hpr_forensics::synthetic::smoothed::{self, Checked, SetCheck};
 use hpr_forensics::synthetic::{Flyer, Set};
 use serde::{Deserialize, Serialize};
@@ -217,6 +218,7 @@ impl Report {
             intervals: Intervals {
                 calibration_flights: 0,
                 calibration_withheld: 0,
+                calibration_by_rule: Vec::new(),
                 shares: Vec::new(),
                 floor_shares: Vec::new(),
                 known_air_shares: Vec::new(),
@@ -257,6 +259,8 @@ struct CalibrationMade {
     flights: u64,
     /// [`Intervals::calibration_withheld`].
     withheld: u64,
+    /// [`Intervals::calibration_by_rule`].
+    by_rule: Vec<ByRule>,
     /// [`Intervals::shares`].
     shares: Vec<FittedShares>,
     /// [`Intervals::floor_shares`].
@@ -296,6 +300,7 @@ impl Made {
                 Intervals {
                     calibration_flights,
                     calibration_withheld,
+                    calibration_by_rule,
                     shares,
                     floor_shares,
                     known_air_shares,
@@ -312,6 +317,7 @@ impl Made {
         if let Some(made) = self.calibration {
             *calibration_flights = made.flights;
             *calibration_withheld = made.withheld;
+            *calibration_by_rule = made.by_rule;
             *shares = made.shares;
             *floor_shares = made.floor_shares;
             *known_air_shares = made.known_air_shares;
@@ -361,6 +367,8 @@ struct Intervals {
     calibration_flights: u64,
     /// Its apogees withheld: all from the GNSS-only tracker, whose log gives none.
     calibration_withheld: u64,
+    /// What its logs with a barometer withheld by rule.
+    calibration_by_rule: Vec<ByRule>,
     /// Each reading's shares, fitted again on the calibration set and as the library holds them.
     shares: Vec<FittedShares>,
     /// Each floored reading's shares, the same way.
@@ -370,6 +378,64 @@ struct Intervals {
     known_air_shares: Vec<BandFittedShares>,
     /// ADR-257 §1's test on each test set, in A, B order.
     sets: Vec<IntervalSet>,
+}
+
+/// A reading one logger's flights left out of the test for one reason, by the reading's own rule
+/// ([`FlightSaid::withheld_by_rule`], [`intervals::Said::StartsInThrust`]), of the flights that logger flew.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+struct ByRule {
+    /// The logger's name.
+    logger: String,
+    quantity: Quantity,
+    /// The reason's code, or [`STARTS_IN_THRUST`].
+    reason: String,
+    withheld: u64,
+    flights: u64,
+}
+
+/// Why a top acceleration is read as a floor with no lower end where the file starts in the thrust: no reason a reading is
+/// withheld for, so it has a code of its own.
+const STARTS_IN_THRUST: &str = "starts_in_the_thrust";
+
+/// What each logger with a barometer left out by rule on `flights`, in [`Profile::ALL`]'s order and then
+/// `intervals::STATED`'s.
+fn by_rule(flights: &[FlightSaid]) -> Vec<ByRule> {
+    let mut rows = Vec::new();
+    for profile in Profile::ALL {
+        if profile == Profile::GnssTracker {
+            continue;
+        }
+        let flown: Vec<&FlightSaid> = flights
+            .iter()
+            .filter(|f| f.logger == profile.name())
+            .collect();
+        for quantity in intervals::STATED {
+            let mut reasons = BTreeMap::new();
+            for flight in &flown {
+                for (q, said) in &flight.said {
+                    let reason = match said {
+                        _ if *q != quantity => continue,
+                        intervals::Said::Withheld(reason)
+                            if flight.withheld_by_rule(quantity, *reason) =>
+                        {
+                            code(reason)
+                        }
+                        intervals::Said::StartsInThrust => STARTS_IN_THRUST.to_owned(),
+                        _ => continue,
+                    };
+                    *reasons.entry(reason).or_insert(0) += 1;
+                }
+            }
+            rows.extend(reasons.into_iter().map(|(reason, withheld)| ByRule {
+                logger: profile.name().to_owned(),
+                quantity,
+                reason,
+                withheld,
+                flights: flown.len() as u64,
+            }));
+        }
+    }
+    rows
 }
 
 /// One reading's shares.
@@ -429,6 +495,8 @@ struct IntervalSet {
     /// The checks of the readings corrected for the day's air given, in
     /// `intervals::KNOWN_AIR`'s order: each holds only if each band of the day's air passes too.
     known_air: Vec<IntervalCheck>,
+    /// What its logs with a barometer withheld by rule.
+    by_rule: Vec<ByRule>,
 }
 
 /// One reading's check on one set.
@@ -639,7 +707,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             );
         }
         let (made, mut broken) = interval_check(&files)?;
-        broken.extend(known_air_probe_problems(&made));
+        broken.extend(pooled_probe_problems(&made));
         broken.extend(known_air_above_problems(&made));
         let mut page = String::new();
         intervals_section(&mut page, &made);
@@ -681,7 +749,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         );
     }
     made.onto(&mut report);
-    let mut pooled = known_air_probe_problems(&report.intervals);
+    let mut pooled = pooled_probe_problems(&report.intervals);
     pooled.extend(known_air_above_problems(&report.intervals));
     if !pooled.is_empty() {
         return Err(format!(
@@ -1039,6 +1107,13 @@ fn fly_sets(flown: &[Set], files: &DesignFiles) -> Result<Made, String> {
             return Err(format!(
                 "a reading's error passes its bound on the tuning set:\n{}",
                 missed.join("\n")
+            ));
+        }
+        let lost = lost_to_a_transient(&tallies);
+        if !lost.is_empty() {
+            return Err(format!(
+                "an apogee is withheld on the tuning set where a transient costs none:\n{}",
+                lost.join("\n")
             ));
         }
         tuning = Some(TuningMade {
@@ -1481,7 +1556,7 @@ fn say_set(set: Set, files: &DesignFiles) -> Result<Vec<FlightSaid>, String> {
 }
 
 /// What leaves `flights` of `set` without failing the test: a reading withheld from a log with a
-/// barometer, other than by its own rule ([`intervals::withheld_by_rule`]), or read with no
+/// barometer, other than by its own rule ([`FlightSaid::withheld_by_rule`]), or read with no
 /// interval. Either would take its misses out of the counts.
 fn dropped(set: Set, flights: &[FlightSaid]) -> Vec<String> {
     let mut problems = Vec::new();
@@ -1490,7 +1565,7 @@ fn dropped(set: Set, flights: &[FlightSaid]) -> Vec<String> {
             let problem = match said {
                 intervals::Said::Withheld(reason)
                     if flight.logger != Profile::GnssTracker.name()
-                        && !intervals::withheld_by_rule(*quantity, *reason) =>
+                        && !flight.withheld_by_rule(*quantity, *reason) =>
                 {
                     Some(format!("withheld ({reason:?})"))
                 }
@@ -1508,7 +1583,40 @@ fn dropped(set: Set, flights: &[FlightSaid]) -> Vec<String> {
             }
         }
     }
+    problems.extend(landings_lost(set, flights));
     problems
+}
+
+/// The most flights of one logger, in 100, whose landing may be withheld by rule
+/// ([`intervals::withheld_by_rule`]). Every file of the sets ends on the ground, so the rule should meet few.
+const LANDINGS_LOST_PER_100: usize = 1;
+
+/// Which loggers' files that start in the climb lose their landing to the rule more often than
+/// [`LANDINGS_LOST_PER_100`]. A reader that saw none of them would otherwise pass as following it.
+fn landings_lost(set: Set, flights: &[FlightSaid]) -> Vec<String> {
+    let mut flown: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+    for flight in flights {
+        for (quantity, said) in &flight.said {
+            if *quantity != Quantity::Landing {
+                continue;
+            }
+            let (lost, of) = flown.entry(flight.logger).or_default();
+            *of += 1;
+            if let intervals::Said::Withheld(reason) = said {
+                *lost += usize::from(flight.withheld_by_rule(*quantity, *reason));
+            }
+        }
+    }
+    flown
+        .into_iter()
+        .filter(|(_, (lost, of))| lost * 100 > of * LANDINGS_LOST_PER_100)
+        .map(|(logger, (lost, of))| {
+            format!(
+                "{}: {lost} of {of} {logger} flights lose their landing by rule, over {LANDINGS_LOST_PER_100} in 100",
+                set.name()
+            )
+        })
+        .collect()
 }
 
 /// The readings' intervals: their shares fitted on the calibration set, then ADR-257's test on
@@ -1525,6 +1633,7 @@ fn interval_check(files: &DesignFiles) -> Result<(Intervals, Vec<String>), Strin
         Intervals {
             calibration_flights: calibration.flights,
             calibration_withheld: calibration.withheld,
+            calibration_by_rule: calibration.by_rule,
             shares: calibration.shares,
             floor_shares: calibration.floor_shares,
             known_air_shares: calibration.known_air_shares,
@@ -1551,6 +1660,7 @@ fn calibration_check(files: &DesignFiles) -> Result<(CalibrationMade, Vec<String
             .ok_or_else(|| format!("{} states no shares", quantity.name()))?;
         let stated = calibration
             .iter()
+            .filter(|f| intervals::fitted_on(quantity, f.logger))
             .flat_map(|f| &f.said)
             .filter(|(q, said)| *q == quantity && matches!(said, intervals::Said::Stated(_)))
             .count() as u64;
@@ -1662,6 +1772,7 @@ fn calibration_check(files: &DesignFiles) -> Result<(CalibrationMade, Vec<String
         CalibrationMade {
             flights: calibration.len() as u64,
             withheld: calibration_withheld,
+            by_rule: by_rule(&calibration),
             shares,
             floor_shares,
             known_air_shares,
@@ -1687,8 +1798,17 @@ fn test_check(set: Set, files: &DesignFiles) -> Result<(IntervalSet, Vec<String>
                     check.test.counts
                 ));
             }
+            if !check.others_hold() {
+                broken.push(format!(
+                    "{}: {}'s intervals miss more than they state on the logs they aren't fitted on: {:?}",
+                    set.name(),
+                    quantity.name(),
+                    check.others
+                ));
+            }
             for (probe, test) in &check.probes {
-                if test.passes() {
+                // On fewer readings the two sets are judged together ([`small_set_probes`]).
+                if test.passes() && check.probed_alone() {
                     broken.push(format!(
                         "{}: {}'s intervals {} still pass: {:?}",
                         set.name(),
@@ -1762,33 +1882,38 @@ fn test_check(set: Set, files: &DesignFiles) -> Result<(IntervalSet, Vec<String>
             set,
             checks,
             known_air,
+            by_rule: by_rule(&flights),
         },
         broken,
     ))
 }
 
-/// Each corrected reading's probes on the test sets together, their counts summed, with whether
-/// the test passes on each: every one must fail. A top speed compares under 300 readings a set,
-/// too few for the test to tell an interval narrowed to 0.8 from its own on one set. ADR-409
-/// judges them on A and B together, taking ADR-257's remedy for a coverage test a correct
-/// implementation fails (the flights doubled on a seed fixed the same way, which set B is) to a
-/// probe one set is too small to fail.
-fn known_air_probes(made: &Intervals) -> Vec<(Quantity, intervals::Probe, intervals::Test)> {
+/// The probes of `quantities`' checks on the test sets together, their counts summed: every one must fail the test.
+/// `checks` gives a set's checks in the order of `quantities`, and `asked` takes the readings to pool.
+fn pooled_probes<'a>(
+    made: &'a Intervals,
+    quantities: &[Quantity],
+    checks: impl Fn(&'a IntervalSet) -> &'a [IntervalCheck],
+    asked: impl Fn(&intervals::Check) -> bool,
+) -> Vec<(Quantity, intervals::Probe, intervals::Test)> {
     let mut pooled = Vec::new();
-    for (k, &quantity) in intervals::KNOWN_AIR.iter().enumerate() {
+    for (k, &quantity) in quantities.iter().enumerate() {
+        let of_sets: Vec<&intervals::Check> = made
+            .sets
+            .iter()
+            .filter_map(|set| checks(set).get(k))
+            .map(|c| &c.check)
+            .collect();
+        if !of_sets.iter().any(|check| asked(check)) {
+            continue;
+        }
         for probe in intervals::Probe::ALL {
             let mut counts = intervals::Counts::default();
-            for set in &made.sets {
-                if let Some(test) = set
-                    .known_air
-                    .get(k)
-                    .and_then(|c| c.check.probes.get(&probe))
-                {
-                    counts.given += test.counts.given;
-                    counts.below += test.counts.below;
-                    counts.inside += test.counts.inside;
-                    counts.above += test.counts.above;
-                }
+            for test in of_sets.iter().filter_map(|check| check.probes.get(&probe)) {
+                counts.given += test.counts.given;
+                counts.below += test.counts.below;
+                counts.inside += test.counts.inside;
+                counts.above += test.counts.above;
             }
             pooled.push((quantity, probe, intervals::Test::of(counts)));
         }
@@ -1796,18 +1921,44 @@ fn known_air_probes(made: &Intervals) -> Vec<(Quantity, intervals::Probe, interv
     pooled
 }
 
-/// The pooled probes of [`known_air_probes`] that still pass, as problems; none unless both test
+/// Each corrected reading's probes on the test sets together. A top speed compares under 300 readings a set,
+/// too few for the test to tell an interval narrowed to 0.8 from its own on one set. ADR-409
+/// judges them on A and B together, taking ADR-257's remedy for a coverage test a correct
+/// implementation fails (the flights doubled on a seed fixed the same way, which set B is) to a
+/// probe one set is too small to fail.
+fn known_air_probes(made: &Intervals) -> Vec<(Quantity, intervals::Probe, intervals::Test)> {
+    pooled_probes(made, &intervals::KNOWN_AIR, |set| &set.known_air, |_| true)
+}
+
+/// The probes on the test sets together of each reading a set compares too few of to judge alone
+/// ([`intervals::PROBE_LEAST`]).
+fn small_set_probes(made: &Intervals) -> Vec<(Quantity, intervals::Probe, intervals::Test)> {
+    pooled_probes(
+        made,
+        &intervals::STATED,
+        |set| &set.checks,
+        |check| !check.probed_alone(),
+    )
+}
+
+/// The probes judged on the two test sets together that still pass, as problems; none unless both test
 /// sets are in `made`.
-fn known_air_probe_problems(made: &Intervals) -> Vec<String> {
+fn pooled_probe_problems(made: &Intervals) -> Vec<String> {
     if !made.sets.iter().map(|s| s.set).eq(TEST_SETS) {
         return Vec::new();
     }
-    known_air_probes(made)
+    let with_air = known_air_probes(made)
         .into_iter()
-        .filter(|(_, _, test)| test.passes())
-        .map(|(quantity, probe, test)| {
+        .map(|(quantity, probe, test)| (quantity, " with the day's air", probe, test));
+    let own = small_set_probes(made)
+        .into_iter()
+        .map(|(quantity, probe, test)| (quantity, "", probe, test));
+    with_air
+        .chain(own)
+        .filter(|(.., test)| test.passes())
+        .map(|(quantity, view, probe, test)| {
             format!(
-                "{}'s intervals with the day's air {} still pass on sets A and B together: {:?}",
+                "{}'s intervals{view} {} still pass on sets A and B together: {:?}",
                 quantity.name(),
                 probe.name(),
                 test.counts
@@ -1892,7 +2043,7 @@ fn known_air_check(
             None => problems.push(format!("read none on days {}", band.name())),
         }
     }
-    // The probes are judged on sets A and B together ([`known_air_probe_problems`]).
+    // The probes are judged on sets A and B together ([`pooled_probe_problems`]).
     let holds = problems.is_empty();
     broken.extend(problems.into_iter().map(|problem| {
         format!(
@@ -2256,6 +2407,31 @@ fn misses(tallies: &[Tally]) -> Vec<String> {
         .collect()
 }
 
+/// Each apogee withheld where a large [`Transient`] costs none, in words: on any log with the dip, which lasts a
+/// sample or two and the running median takes out, and for any reason but a disturbed top on the two that climb. A
+/// reader that withheld them all would otherwise hold every bound.
+fn lost_to_a_transient(tallies: &[Tally]) -> Vec<String> {
+    use hpr_flightdata::readings::Reason;
+    let mut lost = Vec::new();
+    for transient in Transient::ALL {
+        let name = held::transient_name(transient);
+        for tally in tallies {
+            if tally.log != name || tally.quantity != Quantity::ApogeeHeight {
+                continue;
+            }
+            for (reason, count) in &tally.withheld {
+                if transient == Transient::Deep || *reason != Reason::DisturbedTop {
+                    lost.push(format!(
+                        "{name}: {count} apogees withheld (`{}`)",
+                        code(reason)
+                    ));
+                }
+            }
+        }
+    }
+    lost
+}
+
 /// A tally to three significant figures, as the report holds it.
 fn rounded(tally: &Tally) -> Tally {
     let mut tally = tally.clone();
@@ -2529,12 +2705,17 @@ fn intervals_section(page: &mut String, made: &Intervals) {
          above each hold 5%, and the band on the share inside holds 90%; and every probe must \
          fail that test. The command also fails if a reading is withheld from a log with a barometer, or \
          read with no interval, on any of the three sets: either would leave the counts with its \
-         misses. Withheld by their own rules are the top speed at or above 227.7 m/s, where the \
-         barometer's port may read the transonic flow over the nose (it looks at the reading, not \
-         the truth, so the test holds the top speeds a user is given); a burnout taken from that \
-         speed; and a top acceleration on a log with no accelerometer.",
-        made.calibration_flights, made.calibration_withheld
+         misses. Excused are the readings left out by their own rules, counted in the next table. A set \
+         that compares under {} of a reading is too small for every probe to fail, so there the two sets \
+         are judged together ([the probes](#the-probes)). The top acceleration's interval is fitted, and its row, \
+         errors, design and day's-air counts below are taken, on the AltOS logs alone: the 500 Hz IMU's part reads \
+         closer, so there the interval holds more than it states. Only the counts by logger show that part's, and the \
+         command fails if more of them miss than the interval states (#1070, ADR-483).",
+        made.calibration_flights,
+        made.calibration_withheld,
+        intervals::PROBE_LEAST
     );
+    by_rule_table(page, made);
     page.push_str("\n### The shares\n\n");
     page.push_str("| Reading | Readings fitted | 5% share | 95% share |\n|---|---:|---:|---:|\n");
     for s in &made.shares {
@@ -2693,7 +2874,8 @@ fn intervals_section(page: &mut String, made: &Intervals) {
     page.push_str(
         "\n### The probes\n\nEach interval narrowed to 0.8 of its width about its middle, widened \
          to 1.25, and shifted down by one stated standard error (its width over 2 × 1.645): \
-         below / inside / above. Each must fail the test.\n\n",
+         below / inside / above. Each must fail the test. A set that compares under 400 of a reading is \
+         too small to fail the narrowed one 96 times in 100, so there the two sets are judged together, below.\n\n",
     );
     page.push_str("| Set | Reading |");
     for probe in intervals::Probe::ALL {
@@ -2713,16 +2895,20 @@ fn intervals_section(page: &mut String, made: &Intervals) {
                     page,
                     " {}, {} |",
                     counts_text(&test.counts),
-                    if c.probe_passes[&probe] {
-                        "**passes**"
-                    } else {
-                        "fails"
+                    match (c.probe_passes[&probe], c.check.probed_alone()) {
+                        (true, true) => "**passes**",
+                        (true, false) => "passes on so few",
+                        (false, _) => "fails",
                     }
                 );
             }
             page.push('\n');
         }
     }
+    page.push_str(
+        "\nThe readings a set compares under 400 of, on sets A and B together:\n\n| Reading |",
+    );
+    pooled_table(page, &small_set_probes(made));
     page.push_str(
         "\n### Each reading's error side\n\nEach reading's mean error, the reading less the truth, \
          over the readings compared, with the largest error's size and the share of truths above \
@@ -2804,7 +2990,8 @@ fn intervals_section(page: &mut String, made: &Intervals) {
     });
     page.push_str(
         "\n### By logger and by the day's air\n\nBelow / inside / above, and in bold where that \
-         group's counts alone would fail the test. The test is on each set as a whole; these \
+         group's counts alone would fail the test. The test is on each set as a whole, but the top \
+         acceleration's on the AltOS logs; these \
          groups show where its misses fall. A barometric height is off by about the day's \
          offset from the standard atmosphere over its temperature, so the misses of the height, \
          the top speed and the rates of descent gather on the coldest and warmest days: a warm \
@@ -2986,6 +3173,11 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          flights doubled on a second seed fixed the same way, which set B is, to these probes. \
          Each must fail the test. Below / inside / above.\n\n| Reading |",
     );
+    pooled_table(page, &known_air_probes(made));
+}
+
+/// The rows of a table of probes judged on the two test sets together, whose first heading `page` ends with.
+fn pooled_table(page: &mut String, pooled: &[(Quantity, intervals::Probe, intervals::Test)]) {
     for probe in intervals::Probe::ALL {
         let _ = write!(page, " {} |", probe.name());
     }
@@ -2994,10 +3186,9 @@ fn known_air_section(page: &mut String, made: &Intervals) {
         page.push_str("---:|");
     }
     page.push('\n');
-    let pooled = known_air_probes(made);
-    for quantity in intervals::KNOWN_AIR {
-        let _ = write!(page, "| {} |", quantity.name());
-        for (_, _, test) in pooled.iter().filter(|(q, _, _)| *q == quantity) {
+    for row in pooled.chunk_by(|a, b| a.0 == b.0) {
+        let _ = write!(page, "| {} |", row[0].0.name());
+        for (_, _, test) in row {
             let _ = write!(
                 page,
                 " {}, {} |",
@@ -3038,16 +3229,59 @@ fn cell_text(c: &smoothed::Cell) -> String {
     )
 }
 
+/// A withheld reading's reason as its code.
+fn code(reason: &hpr_flightdata::readings::Reason) -> String {
+    serde_json::to_value(reason)
+        .ok()
+        .and_then(|value| value.as_str().map(str::to_owned))
+        .unwrap_or_else(|| format!("{reason:?}"))
+}
+
+/// The readings withheld by their own rules, set by set and logger by logger.
+fn by_rule_table(page: &mut String, made: &Intervals) {
+    page.push_str(
+        "\n### What the readings withhold by rule\n\nFrom a log with a barometer. `transonic`: the top speed at or \
+         above 227.7 m/s, where the barometer's port may read the transonic flow over the nose, and a burnout taken \
+         from it. The rule looks at the reading, not the truth, so the test holds the top speeds a user is given. \
+         `no_accelerometer`: a top acceleration on a log without one. `short_pad`: a liftoff, and the flight time from \
+         it, where the file keeps under three rows of the pad, or its logger starts every file in the climb, as an RRC3 does; and an RRC3's top speed and \
+         burnout where its file, which starts in the climb, may start past the fastest of it. `sampled_too_slowly`: a \
+         canopy's rate and the main's opening where the logger writes under the 4 samples a second a one-second fit takes. \
+         `starts_in_the_thrust`: a top acceleration read as a floor with no lower end, as the file keeps under one row of the \
+         pad and the top may lie before it. `gravity_unstated`: such a file's top acceleration where its samples say otherwise \
+         than its family of whether gravity is in them, with no pad to settle it. \
+         All but `transonic` and an RRC3's top speed are told by the file and its logger; those two by the speeds the \
+         reading fits. A reading that lost more of these than it should would show only as a larger count here.\n\n\
+         | Set | Logger | Reading | Reason | Left out | Flights |\n|---|---|---|---|---:|---:|\n",
+    );
+    let sets = made.sets.iter().map(|set| (set.set, &set.by_rule));
+    for (set, rows) in std::iter::once((Set::Calibration, &made.calibration_by_rule)).chain(sets) {
+        for row in rows {
+            let _ = writeln!(
+                page,
+                "| {} | {} | {} | `{}` | {} | {} |",
+                title(set),
+                row.logger,
+                row.quantity.name(),
+                row.reason,
+                row.withheld,
+                row.flights
+            );
+        }
+    }
+}
+
 /// The page's section on the smoother held to each set's truth (M7.2d).
 fn smoother_section(page: &mut String, sets: &[SmootherSet], cards: &[Card]) {
     page.push_str(
         "\n## The smoother against the truth\n\n\
          Each flight's own log smoothed (`hpr_flightdata::smoother`, M7.2d, ADR-300) and its \
          height above the pad and vertical speed compared with the truth's at burnout, the top \
-         vertical speed, apogee and one moment drawn per flight. Each cell gives the share of \
-         flights whose truth lies inside the smoother's 90% interval, then how many lay below and \
+         vertical speed, apogee and one moment drawn per flight, of those its log holds. Each cell gives the \
+         share of flights whose truth lies inside the smoother's 90% interval, then how many lay below and \
          above it. A cell **fails** when the lower edge of the 99.9% Clopper–Pearson band on \
-         either side's miss share is above 5%. Logs without a barometer are withheld.\n\n",
+         either side's miss share is above 5%. Logs without a barometer are withheld, and so are \
+         the few whose file starts too late in the climb to start a track from.\n\n",
     );
     let header = |page: &mut String| {
         page.push_str("| Moment | State |");
@@ -3439,10 +3673,7 @@ fn readings_section(page: &mut String, tallies: &[Tally]) {
                 .withheld
                 .iter()
                 .map(move |(reason, count)| {
-                    let code = serde_json::to_value(reason)
-                        .ok()
-                        .and_then(|value| value.as_str().map(str::to_owned))
-                        .unwrap_or_default();
+                    let code = code(reason);
                     (tally, format!("`{code}`"), *count)
                 })
                 .chain(absent)
@@ -3623,6 +3854,7 @@ fn said_text(said: &intervals::Said) -> String {
         Said::Floor(c) => floor("floor", c),
         Said::PastClip(c) => floor("past clip", c),
         Said::Unstated => "unstated".to_owned(),
+        Said::StartsInThrust => "starts in the thrust".to_owned(),
         Said::WholeAtClip => "whole at clip".to_owned(),
         Said::WholePastClip => "whole past clip".to_owned(),
         Said::Absent => "absent".to_owned(),
@@ -3762,7 +3994,9 @@ fn make_slice(
     let outcomes: Vec<held::FlightOutcomes> =
         flights.iter().filter_map(|f| f.outcomes.clone()).collect();
     if !outcomes.is_empty() {
-        broken.extend(misses(&held::tally(&outcomes)));
+        let tallies = held::tally(&outcomes);
+        broken.extend(misses(&tallies));
+        broken.extend(lost_to_a_transient(&tallies));
     }
     // The smoother (M7.2d): no log withheld with a barometer, no step it couldn't smooth, and
     // written from launch, each log on the pad it assumes and withheld as the whole log was.
@@ -3933,6 +4167,7 @@ mod tests {
             calibration: in_set(Set::Calibration).then(|| CalibrationMade {
                 flights: report.intervals.calibration_flights,
                 withheld: report.intervals.calibration_withheld,
+                by_rule: report.intervals.calibration_by_rule.clone(),
                 shares: report.intervals.shares.clone(),
                 floor_shares: report.intervals.floor_shares.clone(),
                 known_air_shares: report.intervals.known_air_shares.clone(),
@@ -3973,8 +4208,8 @@ mod tests {
 
     /// The flattering-side check on the committed report: no band of the day's air has more
     /// than 1 in 20 truths above a corrected reading's interval on sets A and B together, the
-    /// cold band's apogee height 12 of 292. Two more above on set A, 14 of 292, still pass, as
-    /// 14 × 20 is under 292; a third, 15 of 292, fails by name. The check is by whole counts,
+    /// cold band's apogee height 11 of 292. Three more above on set A, 14 of 292, still pass, as
+    /// 14 × 20 is under 292; a fourth, 15 of 292, fails by name. The check is by whole counts,
     /// so it sees a lean that ADR-257's wide band for one band's counts lets through. On one
     /// set alone it says nothing.
     #[test]
@@ -3991,7 +4226,7 @@ mod tests {
             .into_iter()
             .find(|&(q, band, _, _)| q == Quantity::ApogeeHeight && band == AirBand::Cold)
             .unwrap();
-        assert_eq!((cold.2, cold.3), (12, 292));
+        assert_eq!((cold.2, cold.3), (11, 292));
         let moved = |more: u64| {
             let mut made = made.clone();
             let counts = made.sets[0].known_air[height]
@@ -4003,8 +4238,8 @@ mod tests {
             counts.above += more;
             made
         };
-        assert_eq!(known_air_above_problems(&moved(2)), Vec::<String>::new());
-        let problems = known_air_above_problems(&moved(3));
+        assert_eq!(known_air_above_problems(&moved(3)), Vec::<String>::new());
+        let problems = known_air_above_problems(&moved(4));
         assert_eq!(problems.len(), 1, "{problems:?}");
         assert!(
             problems[0].starts_with(
@@ -5143,6 +5378,29 @@ mod tests {
         );
     }
 
+    /// An apogee withheld on a log with a large transient is named, but where the transient climbs and the reader says
+    /// so; one withheld on another log is not this check's.
+    #[test]
+    fn an_apogee_lost_to_a_transient_is_named() {
+        use hpr_flightdata::readings::Reason;
+        let tally = |log: String, reason: Reason| Tally {
+            log,
+            quantity: Quantity::ApogeeHeight,
+            given: 0,
+            withheld: std::iter::once((reason, 3)).collect(),
+            absent: 0,
+            worst: None,
+        };
+        let on = |transient, reason| {
+            lost_to_a_transient(&[tally(held::transient_name(transient), reason)])
+        };
+        assert_eq!(on(Transient::Deep, Reason::DisturbedTop).len(), 1);
+        assert_eq!(on(Transient::Ring, Reason::NoClimb).len(), 1);
+        assert!(on(Transient::Ring, Reason::DisturbedTop).is_empty());
+        assert!(on(Transient::Swing, Reason::DisturbedTop).is_empty());
+        assert!(lost_to_a_transient(&[tally("altos".to_owned(), Reason::DisturbedTop)]).is_empty());
+    }
+
     #[test]
     fn the_threaded_census_is_the_census_flown_in_order() {
         let root = crate::designs::root().unwrap();
@@ -5177,6 +5435,7 @@ mod tests {
             intervals: Intervals {
                 calibration_flights: 0,
                 calibration_withheld: 0,
+                calibration_by_rule: Vec::new(),
                 shares: Vec::new(),
                 floor_shares: Vec::new(),
                 known_air_shares: Vec::new(),
@@ -5193,6 +5452,7 @@ mod tests {
         let flight = |truth: f64, k: u64| intervals::FlightSaid {
             known_air: Vec::new(),
             day_offset_k: f64::NAN,
+            kept_s: 2.0,
             index: k,
             design: 0,
             logger: "altos",
@@ -5261,6 +5521,7 @@ mod tests {
             .map(|index| FlightSaid {
                 known_air: Vec::new(),
                 day_offset_k: f64::NAN,
+                kept_s: 2.0,
                 index,
                 design: 0,
                 logger: "altos",
@@ -5288,6 +5549,13 @@ mod tests {
         let made = Intervals {
             calibration_flights: 2000,
             calibration_withheld: 362,
+            calibration_by_rule: vec![ByRule {
+                logger: "eggtimer".to_owned(),
+                quantity: Quantity::MainRate,
+                reason: code(&hpr_flightdata::readings::Reason::SampledTooSlowly),
+                withheld: 320,
+                flights: 321,
+            }],
             floor_shares: Vec::new(),
             known_air_shares: Vec::new(),
             shares: vec![FittedShares {
@@ -5311,6 +5579,7 @@ mod tests {
                     check,
                 }],
                 known_air: Vec::new(),
+                by_rule: Vec::new(),
             }],
         };
         let mut page = String::new();
@@ -5326,6 +5595,12 @@ mod tests {
             "{page}"
         );
         assert!(page.contains("0 / 100 / 0, fails |"), "{page}");
+        assert!(
+            page.contains(
+                "| Calibration | eggtimer | main rate | `sampled_too_slowly` | 320 | 321 |"
+            ),
+            "{page}"
+        );
         assert!(
             page.contains("| rocketpy-bella-lui | **0 / 100 / 0** |"),
             "{page}"
@@ -5354,6 +5629,7 @@ mod tests {
         let flight = |logger: &'static str, said: Said| FlightSaid {
             known_air: Vec::new(),
             day_offset_k: f64::NAN,
+            kept_s: 2.0,
             index: 7,
             design: 0,
             logger,
@@ -5371,6 +5647,7 @@ mod tests {
         let transonic = |quantity: Quantity| FlightSaid {
             known_air: Vec::new(),
             day_offset_k: f64::NAN,
+            kept_s: 2.0,
             said: vec![(quantity, Said::Withheld(Reason::Transonic))],
             ..flight("altos", Said::Unstated)
         };
@@ -5385,6 +5662,7 @@ mod tests {
         let noisy = FlightSaid {
             known_air: Vec::new(),
             day_offset_k: f64::NAN,
+            kept_s: 2.0,
             said: vec![(Quantity::TopSpeed, Said::Withheld(Reason::NoisySpeed))],
             ..flight("altos", Said::Unstated)
         };
@@ -5394,6 +5672,46 @@ mod tests {
             noisy[0].contains("top speed withheld (NoisySpeed)"),
             "{noisy:?}"
         );
+        // What the file can't hold is excused, and counted by its logger.
+        let by_file = |logger: &'static str| FlightSaid {
+            said: vec![(Quantity::MainRate, Said::Withheld(Reason::SampledTooSlowly))],
+            ..flight(logger, Said::Unstated)
+        };
+        let slow = [by_file("eggtimer"), by_file("altos"), flights[2].clone()];
+        assert_eq!(dropped(Set::A, &slow[..2]).len(), 1);
+        let counted = by_rule(&slow);
+        assert_eq!(counted.len(), 1, "{counted:?}");
+        assert_eq!((counted[0].withheld, counted[0].flights), (1, 1));
+        assert_eq!(counted[0].logger, "eggtimer");
+        assert_eq!(counted[0].reason, "sampled_too_slowly");
+        // A landing the reader can't place on an RRC3's pad is excused, until more than 1 in 100 are.
+        let landings = |lost: usize, of: usize| -> Vec<FlightSaid> {
+            (0..of)
+                .map(|k| {
+                    let said = if k < lost {
+                        Said::Withheld(Reason::EndsBeforeLanding)
+                    } else {
+                        Said::Absent
+                    };
+                    let mut flight = flight("rrc3", said);
+                    flight.said[0].0 = Quantity::Landing;
+                    flight
+                })
+                .collect()
+        };
+        assert!(dropped(Set::A, &landings(1, 100)).is_empty());
+        assert_eq!(by_rule(&landings(1, 100))[0].reason, "ends_before_landing");
+        for (lost, of) in [(1, 99), (2, 199), (100, 100)] {
+            let problems = dropped(Set::A, &landings(lost, of));
+            assert_eq!(problems.len(), 1, "{lost} of {of}: {problems:?}");
+            assert!(problems[0].contains("rrc3 flights lose their landing"));
+        }
+        // So is a top acceleration from a file that starts in the thrust.
+        let mut thrust = flight("altos", Said::StartsInThrust);
+        thrust.said[0].0 = Quantity::TopAcceleration;
+        let thrust = [thrust];
+        assert!(dropped(Set::A, &thrust).is_empty());
+        assert_eq!(by_rule(&thrust)[0].reason, STARTS_IN_THRUST);
         assert!(problems[0].contains("a flight 7 (altos): apogee height withheld (NoClimb)"));
         assert!(problems[1].contains("(rrc3): apogee height read with no interval"));
     }

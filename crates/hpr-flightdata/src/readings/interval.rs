@@ -20,18 +20,18 @@
 //! **How far to trust it.** Over flights drawn as the synthetic ones are, a reading's interval
 //! holds the truth about 90% of the time and misses about 5% on each side. The 90% is over their
 //! days, spread evenly within 15 K of the standard atmosphere, and the misses aren't: most of the
-//! height's error is the day's air, so no height missed on a day within 10 K of standard, while a
-//! third of the days warmer than that read low enough to leave the truth above the interval, the
+//! height's error is the day's air, so no height missed on a day within 10 K of standard, while over
+//! a quarter of the days warmer than that read low enough to leave the truth above the interval, the
 //! flattering side for a waiver (#1055). The top speed and the mean descent rate, taken from the
 //! same height, miss the same way, the flattering side for a fin's margin and for how gentle the
 //! descent was (#1061); for flights at or past the top speed's transonic mark, only its low
 //! readings are given. Where the flyer gives the pad's temperature, [`super::known_air()`]
 //! corrects those three for the day's air, with intervals of their own fitted band by band of the
 //! day's air ([`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] and its kin; the cold band's height and descent
-//! rate take their flattering end at [`wilks_rank`]); these intervals stay as they are. The times lean by logger: on the AltOS logs, the apogee time's interval
-//! misses late about one time in six or seven (#1056), and liftoff, landing and the flight time
-//! lean on others (#1062). The top acceleration's interval leans by logger too: on the AltOS logs
-//! the truth misses about one time in five, and on the 500 Hz IMU's it never did (#1070). The
+//! rate take their flattering end at [`wilks_rank`]); these intervals stay as they are. The times lean by logger: on the Eggtimer-like logs, which slow to 2 samples a second at
+//! apogee, the apogee time's interval misses late about one time in ten (#1056), and liftoff, landing and the flight time
+//! lean on others (#1062). The top acceleration's interval is fitted on the AltOS logs alone,
+//! whose accelerometer's scale is off by up to 10%: wider than a closer part needs, and too narrow for one further off (#1070). The
 //! canopies' rates miss as the height does, by the day's air. The top speed is tested only where
 //! it is given, below [`super::TRANSONIC_SPEED_M_S`]. A real flight can lie outside what the sets draw, as a day more
 //! than 15 K from standard does; its interval then says less than 90%. No real flight has yet
@@ -154,65 +154,67 @@ pub const Z_90: f64 = 1.644_853_626_951_472_2;
 
 /// The apogee height's shares of its bound (`Apogee::bound_m`), fitted on the calibration set.
 pub const APOGEE_HEIGHT_SHARES: Shares = Shares {
-    low: -0.625,
-    high: 0.633,
+    low: -0.629,
+    high: 0.619,
 };
 
 /// The apogee time's shares of its bound (`Apogee::time_bound_s`), fitted on the calibration set.
 pub const APOGEE_TIME_SHARES: Shares = Shares {
-    low: -0.336,
-    high: 0.223,
+    low: -0.379,
+    high: 0.226,
 };
 
 /// Liftoff's shares of its bound (`Liftoff::bound_s`), fitted on the calibration set.
 pub const LIFTOFF_SHARES: Shares = Shares {
     low: 0.203,
-    high: 0.482,
+    high: 0.481,
 };
 
 /// The top speed's shares of its bound (`MaxSpeed::bound_m_s`), fitted on the calibration set.
 pub const TOP_SPEED_SHARES: Shares = Shares {
-    low: -0.217,
-    high: 0.265,
+    low: -0.215,
+    high: 0.276,
 };
 
 /// Landing's shares of its bound (`Landing::bound_s`), fitted on the calibration set.
 pub const LANDING_SHARES: Shares = Shares {
-    low: -0.335,
-    high: 0.125,
+    low: -0.307,
+    high: 0.178,
 };
 
 /// The flight time's shares of its bound (`FlightTime::bound_s`), fitted on the calibration set.
 pub const FLIGHT_TIME_SHARES: Shares = Shares {
-    low: -0.384,
-    high: -0.135,
+    low: -0.371,
+    high: -0.0806,
 };
 
 /// The mean descent rate's shares of its bound (`Landing::mean_descent_rate_bound_m_s`), fitted
 /// on the calibration set.
 pub const DESCENT_RATE_SHARES: Shares = Shares {
-    low: -0.472,
-    high: 0.49,
+    low: -0.466,
+    high: 0.47,
 };
 
 /// The top acceleration's shares of its bound (`MaxAcceleration::bound_m_s2`), where it isn't a
-/// floor, fitted on the calibration set.
+/// floor, fitted on the calibration set's AltOS-like logs. Their part's scale is off by up to 10%, the other synthetic
+/// part's by up to 3%, and one bound serves both, so these hold what they state on the first and more on the second
+/// ([ADR-483, the logs these are fitted on](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md)).
 pub const TOP_ACCELERATION_SHARES: Shares = Shares {
-    low: -0.495,
-    high: 0.568,
+    low: -0.546,
+    high: 0.554,
 };
 
 /// Burnout's shares of its bound (`Burnout::bound_s`), where it isn't a floor, fitted on the
 /// calibration set.
 pub const BURNOUT_SHARES: Shares = Shares {
-    low: -0.065,
+    low: -0.0653,
     high: 0.0686,
 };
 
 /// The drogue's rate's shares of its bound (`Descent::bound_m_s`), fitted on the calibration set.
 pub const DROGUE_RATE_SHARES: Shares = Shares {
-    low: -0.606,
-    high: 0.602,
+    low: -0.611,
+    high: 0.591,
 };
 
 /// The main's opening's shares of its bound about one place, fitted on the calibration set. That
@@ -221,14 +223,14 @@ pub const DROGUE_RATE_SHARES: Shares = Shares {
 ///
 /// [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
 pub const MAIN_OPENING_SHARES: Shares = Shares {
-    low: 0.141,
-    high: 0.561,
+    low: 0.134,
+    high: 0.545,
 };
 
 /// The main's rate's shares of its bound (`Descent::bound_m_s`), fitted on the calibration set.
 pub const MAIN_RATE_SHARES: Shares = Shares {
-    low: -0.569,
-    high: 0.585,
+    low: -0.583,
+    high: 0.57,
 };
 
 /// How far a day's air lies from standard at the edge between two bands of shares
@@ -310,16 +312,16 @@ impl BandShares {
 /// [adr-416]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.956,
-        high: 0.111,
+        low: -0.944,
+        high: 0.0904,
     },
     middle: Shares {
-        low: -0.375,
-        high: 0.239,
+        low: -0.373,
+        high: 0.23,
     },
     warm: Shares {
-        low: -0.0979,
-        high: 0.334,
+        low: -0.0969,
+        high: 0.33,
     },
 };
 
@@ -329,12 +331,12 @@ pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
 /// (`docs/research/known-air-speed-error.md`). Every end is the [`tail_rank`]-th.
 pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.0537,
+        low: -0.0538,
         high: 0.179,
     },
     middle: Shares {
         low: -0.0486,
-        high: 0.16,
+        high: 0.163,
     },
     warm: Shares {
         low: -0.055,
@@ -346,16 +348,16 @@ pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
 /// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are, the cold band's low share at the [`wilks_rank`] too.
 pub const KNOWN_AIR_DESCENT_RATE_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.764,
-        high: 0.0895,
+        low: -0.739,
+        high: 0.0714,
     },
     middle: Shares {
-        low: -0.295,
-        high: 0.195,
+        low: -0.306,
+        high: 0.183,
     },
     warm: Shares {
-        low: -0.0634,
-        high: 0.275,
+        low: -0.0814,
+        high: 0.261,
     },
 };
 
@@ -370,8 +372,8 @@ pub const BURNOUT_FLOOR_SHARES: FloorShares = FloorShares {
 /// anywhere the reader can call them clipped and the part may not have clipped: how far past a
 /// clip a top goes depends on the design, and no log says.
 pub const TOP_ACCELERATION_FLOOR_SHARES: FloorShares = FloorShares {
-    high: 0.259,
-    median: -0.124,
+    high: 0.245,
+    median: -0.13,
 };
 
 /// The rank from each end of `n` sorted shares that is the 5% or 95% point, `⌊0.05 (n + 1)⌋`,
@@ -490,6 +492,11 @@ mod tests {
                 assert!((got - part).abs() < 1e-9, "{part} {pad} {gap}: {got}");
                 assert!((below - pad).abs() < 1e-9 && (above - pad - gap).abs() < 1e-9);
             }
+            // A top past the end of its coast by 12 m reaches that much further each way.
+            let stated = shares.interval(400.0, 30.0).unwrap().widened(12.0);
+            let (got, below, above) = shares.part_of(400.0, 42.0, stated);
+            assert!((got - 30.0).abs() < 1e-9 && (below - 12.0).abs() < 1e-9);
+            assert!((above - 12.0).abs() < 1e-9, "{above}");
             let plain = shares.interval(400.0, 30.0).unwrap();
             assert_eq!(shares.part_of(400.0, 30.0, plain), (30.0, 0.0, 0.0));
             // One that reaches as far as the bound, and past the reading's own shares below.

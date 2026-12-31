@@ -16,11 +16,11 @@ sensors, and how well its 90% intervals hold.
   port's Mach error and GNSS lag ([Sources](#sources)). The rest are HPR Sim's choices, recorded
   in [ADR-300, the smoother and its check][adr-300].
 - **How well it is validated:** only on [the synthetic flights](synthetic-flights.md), whose
-  truth is known. There, at burnout, the top speed, apogee and a drawn moment, 94.1% to 100% of
+  truth is known. There, at burnout, the top speed, apogee and a drawn moment, 95.1% to 99.3% of
   set B's truths lie inside the 90% intervals ([How well it holds](#how-well-it-holds)). A truth
-  is a synthetic flight's true height or speed. One logger cell falls under 90%, which the check's
-  rule allows: 88.7% on set B, the GNSS logger's height at apogee. The smoother's rules were set
-  on the tuning set ([the sets](synthetic-flights.md#the-sets)). Sets A and B were run while they
+  is a synthetic flight's true height or speed. The lowest any one logger's intervals hold is 90.3%,
+  on the tuning set. The smoother's rules were set
+  on that set ([the sets](synthetic-flights.md#the-sets)). Sets A and B were run while they
   were set, so they aren't untouched tests. A real log comes with no truth taken apart from it, so the smoother is unvalidated on real logs
   ([evidence row G33](../evidence.md#g33)). Tracking from the ground can't stand in for one: a
   contest's optical track gives one height and no speed. Its apogee scatters about 2% (one
@@ -89,35 +89,37 @@ past 5 km (3.1 mi) above its pad. The test
 ## How well it holds
 
 The check, run by `cargo xtask synthetic`, compares each flight's smoothed height and speed with
-the truth. It does so at burnout, the top speed, apogee and one moment drawn at random per
-flight. A cell fails if either side's misses are shown, at 99.9% confidence, to pass 5%, half of
-what a 90% interval allows. Each set's cells and each logger's must hold, and a log withheld for
-any reason but having no barometer fails the check.
+the truth. It does so at burnout, the top speed, apogee and one moment per flight, drawn at random from
+those its log holds. A cell fails if either side's misses are shown, at 99.9% confidence, to pass 5%, half of
+what a 90% interval allows. Each set's cells and each logger's must hold. The check fails on a log withheld
+for any reason but two: it has no barometer, or its file starts too late in the climb for a liftoff to be read.
 
 The rules were set on the tuning set. But sets A and B were run as each change landed, and some
-changes were found on them ([ADR-300][adr-300], item 13). On set B, 845 of the 1,000 flights were
-smoothed; the other 155 logs have no barometer. The share whose truth lay inside the 90% interval
+changes were found on them ([ADR-300][adr-300], item 13). On set B, 751 of the 1,000 flights were
+smoothed. Of the rest, 155 logs have no barometer and 94 start too late. The share whose truth lay inside the 90% interval
 was:
 
 | Moment | Height | Speed | Median standard error (height, speed) |
 |---|---:|---:|---:|
-| Burnout | 96.8% | 96.8% | 59.3 m (195 ft), 11.2 m/s (37 ft/s) |
-| Top speed | 97.4% | 94.1% | 62 m (203 ft), 10.9 m/s (36 ft/s) |
-| Apogee | 97.3% | 100% | 85.1 m (279 ft), 1.42 m/s (4.66 ft/s) |
-| A drawn moment | 97.2% | 97.4% | 18.5 m (61 ft), 1.02 m/s (3.35 ft/s) |
+| Burnout | 96.4% | 97.7% | 59.4 m (195 ft), 13.4 m/s (44 ft/s) |
+| Top speed | 96.9% | 95.1% | 62.9 m (206 ft), 14.5 m/s (47.6 ft/s) |
+| Apogee | 98.5% | 99.3% | 87 m (285 ft), 1.47 m/s (4.82 ft/s) |
+| A drawn moment | 98.4% | 97.6% | 20.7 m (67.9 ft), 1.09 m/s (3.58 ft/s) |
 
 The intervals are wide on purpose. Two terms are expected to lead the height interval: the
 day's air, which a log without a GNSS receiver can't measure, and the port's error. The widest
-are on barometer-only loggers, in the report's JSON per logger: up to 403 m (1,322 ft) at
-burnout and 260 m/s (853 ft/s) at a drawn moment.
+are on barometer-only loggers, in the report's JSON per logger: up to 413 m (1,355 ft) at
+burnout, on set A, and 260 m/s (853 ft/s) at a drawn moment, on set B.
 
-Across the three sets, each set's cells hold 94.1% to 100% of their truths. Per logger, the
-lowest cells hold 88.7% of their truths on set B and 90.3% on set A, both the GNSS logger's apogee
-height. On the tuning set the lowest hold 90.3% of their truths: the PerfectFlite logger's height
-at burnout and at the top speed, and its speed at burnout. The rule still allows them: on no
-set are either side's misses shown to pass 5% of the truths. On sets A and B together one cell's are:
-the GNSS logger's apogee height has 35 of 371 truths below its interval, 9.4%. That errs on the
-careful side for a waiver, as the true apogee was the lower one.
+Like real files, most of these logs start by liftoff ([where each starts](synthetic-flights.md#the-clock-and-the-files-start)).
+So 569 of set B's 751 were smoothed on [an assumed pad](#a-log-written-from-launch), and all 151 AltOS-like ones with their
+accelerometer set aside. Only the 500 Hz IMU's 182 logs test a pad, and an accelerometer, of the log's own.
+
+Across the three sets, each set's cells hold 95.1% to 100% of their truths. Per logger, the
+lowest cell holds 91.2% of its truths on set B, the 500 Hz IMU's speed at the top speed, and 93.6% on set A, the
+AltOS logger's height at apogee. On the tuning set the lowest hold 90.3% of their truths: the PerfectFlite logger's height
+at burnout and at the top speed, and its speed at burnout. The rule still allows them: neither
+side's misses are shown to pass 5% of the truths.
 
 The [calibration set](synthetic-flights.md#the-sets) is a fourth set of 2,000 synthetic flights,
 drawn as the tuning set's are, alternating set A's model and set B's. Its seed was fixed after the
@@ -146,18 +148,22 @@ opens no later than half a second before the highest sample. A bay that rings lo
 [the ejection dip note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md) does, could still leave its charge outside the
 span.
 
-On the calibration set the truth now lies above the speed's interval at apogee 8 times and below
-it twice in 1,638 (`cargo xtask synthetic --smoother calibration`). That set showed the lean, so
-it isn't an untouched test of the fix. The report's sets show the same: its apogee-speed row puts 99.6% to 100% of
-truths inside these intervals. The intervals widened: their median standard error at apogee rose from
-1.23 to 1.42 m/s (4.0 to 4.7 ft/s) on the calibration set. Over all the loggers they now hold
-more than their stated 90%, the safe side for an interval.
+With that fix the truth lay above the speed's interval at apogee 8 times and below it twice in the
+1,638. The intervals widened: their median standard error at apogee rose from 1.23 to 1.42 m/s (4.0
+to 4.7 ft/s). Those counts, and the ones before the fix, are on the synthetic logs as they were
+written then. On the logs written now ([where each file
+starts](synthetic-flights.md#the-clock-and-the-files-start)), the truth lies above 4 times and below
+3 times in 1,422. The other 216 files start too late to smooth. The median standard error is 1.45 m/s (4.8 ft/s)
+(`cargo xtask synthetic --smoother calibration`). The calibration set showed the lean, so it isn't
+an untouched test of the fix. The report's sets show the same: its apogee-speed row puts 99.3% to
+100% of truths inside these intervals. Over all the loggers they now hold more than their stated
+90%, the safe side for an interval.
 
-All 8 misses above are the 500 Hz IMU logger's, of its 295 smoothed logs, with none below; set A
-shows it twice above, none below. That is the lean that remains, and its size: an even split
-would put 4 on each side, and all 8 fall on one side less than 1% of the time by chance. Its
-intervals at apogee are the narrowest of the five loggers': a median standard error of 0.75 m/s
-(2.4 ft/s), against 1.4 to 1.6 m/s (4.6 to 5.2 ft/s) for the others. It alone carries a low-g
+The 500 Hz IMU logger still leans. The truth lies above its interval on 4 of its 295 smoothed logs
+in the calibration set, 2 of 171 in set A and 5 of 182 in set B, and below it on none. An even split
+would put half on each side. All 11 fall on one side about once in 1,000 by chance. Its intervals at
+apogee are the narrowest of the five loggers': a median standard error of 0.76 m/s (2.5 ft/s) on the
+calibration set, against 1.5 to 1.8 m/s (4.8 to 5.8 ft/s) for the others. It alone carries a low-g
 accelerometer ([the loggers](synthetic-flights.md#the-loggers)), fused up to apogee, the likely
 reason. A small lean in the speed at apogee would then show in its misses where it doesn't in
 the others'. Its cause isn't found, so it stays, and
@@ -165,10 +171,10 @@ the others'. Its cause isn't found, so it stays, and
 
 The check also runs a setting made to fail. Each log with a GNSS track is smoothed again with
 its receiver trusted from liftoff, which is wrong on purpose: a receiver lags a climb. `hpr
-analyze` can't be set that way. The check must catch it, and it does. B's 186 smoothed logs with
-a GNSS track were smoothed again that way, the rest left as they were. Six of them ran away and
-were withheld ([A track that runs away](#a-track-that-runs-away)). That leaves 839 of B's 845
-smoothed flights. Of those, 144 apogee truths lay below the interval, and only 82.4% inside it.
+analyze` can't be set that way. The check must catch it, and it does. B's 151 smoothed logs with
+a GNSS track were smoothed again that way, the rest left as they were. Two of them ran away and
+were withheld ([A track that runs away](#a-track-that-runs-away)). That leaves 749 of B's 751
+smoothed flights. Of those, 81 apogee truths lay below the interval, where a 90% interval would leave about 37.
 Every set and moment is in [the report][mutation].
 
 ### A track that runs away
@@ -221,11 +227,11 @@ liftoff, the track is withheld as diverged. Trusted by agreement, as shipped, th
 smooths. Its top speed reads within 2 m/s (6.6 ft/s) of the true 98.1 m/s (322 ft/s). At 30 s,
 on the way down, the true height and speed lie inside their 90% intervals.
 
-On the synthetic flights, the wrong setting runs away on 8 of the 185 logs set A smooths
-again. It does so on 6 of set B's 186 and on 1 of the tuning set's 33
+On the synthetic flights, the wrong setting runs away on 4 of the 141 logs set A smooths
+again. It does so on 2 of set B's 151 and on 1 of the tuning set's 24
 ([the report][mutation]). Those logs leave the wrong setting's cells, and it still fails on the
 rest, as it must. As shipped, the check fails if a single synthetic log with a barometer is
-withheld, for this reason or another, and none is.
+withheld, for this reason or another, but for the few whose file starts too late in the climb to start a track from.
 
 **A gap across the top.** Where the readings withhold the apogee for
 [a gap in the heights](log-readings.md#a-gap-in-the-heights), the track is withheld too, as
@@ -236,7 +242,7 @@ of meters high, with no note ([#2264](https://github.com/nrdptel/fusionspace-eri
 
 ### Its warnings
 
-Twelve known issues bear on a smoothed number. Each command that prints one prints a warning naming
+Ten known issues bear on a smoothed number. Each command that prints one prints a warning naming
 each issue that bears on what it shows and that the log meets. A warning withdraws nothing. It
 says what to trust less. `Smoothed::issues` in the library gives them.
 
@@ -245,12 +251,10 @@ says what to trust less. `Smoothed::issues` in the library gives them.
 | [#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717) | No hobby receiver's altitude lag in a boost has been measured against an independent height. One flyer reports a receiver up to 440 m (1,440 ft) behind under a valid fix ([GNSS in the boost](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/gnss-in-boost.md)), and the lag's size and sign where the smoother fuses it are unknown | A track that fuses a receiver's fixes it trusts |
 | [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The intervals were judged on synthetic loggers whose noise was drawn from datasheets and a few public logs, and no synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say | Every smoothed track |
 | [#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875) | On four of five supersonic Blue Raven logs the accelerometer's speed, scale-corrected, read 3.7 to 4.6% of the top speed above the barometer's near apogee. The error builds in the coast, and the synthetic Blue Raven never draws it, so the heights and speeds after burnout may lean with their intervals not showing it | A track that may be a Blue Raven's (below), that fuses its accelerometer and reaches 227.7 m/s (747 ft/s), the readings' transonic cut |
-| [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) | Every synthetic log the intervals were judged on starts 2 to 10 s before liftoff. A shorter pad gives a poorer zero for the barometer and the accelerometer, so the intervals were never held to a log cut that close to launch | A log whose pad is under 2 s, or has no liftoff read (below) |
-| [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to that is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse. How that moves the intervals isn't measured | A track that fuses a barometer |
+| [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to that is drawn on every synthetic logger, and how that moves the intervals isn't measured | A track that fuses a barometer |
 | [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) | The 90% intervals are checked on synthetic flights alone. No real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say | Every smoothed track |
 | [#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) | The day's air is held at a prior of 15 K (27 °F) either side of the standard atmosphere. No measurement of launch days backs that range. On a day hotter than it the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large | A track whose air rests on its prior |
 | [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073) | The smoothed apogee lies past the reading's bound, for causes not all traced. Go by the reading | A track whose health card says so |
-| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families the intervals were judged on samples up to ten times as dense as a real file's | A track that may be a Blue Raven's or an Eggtimer's (below) |
 | [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The allowance for the barometer's gain falls short of the gain's error by more the higher the track ([the gain higher up](#the-gain-higher-up)). What that costs is untested up there, so the intervals may be too narrow | A track whose air rests on its prior and that climbs past 4,800 m (15,748 ft) above its pad |
 | [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | The vertical speed at apogee leans low on the synthetic flights, cause not found. Near apogee a climb may read slower than it was and a fall faster | Every smoothed track, on its speeds |
 | [#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950) | A Blue Raven's charge can outlast the barometer's 0.5 s charge window. On a public Blue Raven log the main's window ran from 47.80 to 48.30 s, and the barometer read 440.6 m (1,445.6 ft) at 47.80 s, 1,260.0 m (4,133.7 ft) at 48.32 s and 368.4 to 685.0 m (1,208.8 to 2,247.3 ft) from 48.84 to 49.20 s, so the pulse reaches the smoothed heights and speeds near it. How long Blue Raven pulses last, and which way they move the track, isn't measured | A track that may be a Blue Raven's, or whose file can't show its logger, whose barometer was de-weighted for a charge |
@@ -273,10 +277,10 @@ line is that, to the 100 m (328 ft) below, and a test holds it to the report. Be
 the warning isn't printed. That is HPR Sim's choice: the coverage counted above pools flights of
 every height, so it doesn't measure the shortfall's cost just under the line.
 
-**Where the synthetic flights differ.** Six of the issues say where the synthetic flights the
+**Where the synthetic flights differ.** Four of the issues say where the synthetic flights the
 intervals were judged on differ from real logs or real receivers. One of them,
 [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725), the synthetic loggers' noise, warns on every track, as no log can show its noise
-matches theirs. The other five warn where the log shows their condition:
+matches theirs. The other three warn where the log shows their condition:
 
 - **A receiver it trusts** ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)). The [health card](#the-health-card) names the moment the smoother first trusts the receiver
   (`gnss_trusted_s`). A track that never trusts one, or has none, fuses no receiver's altitude
@@ -287,18 +291,11 @@ matches theirs. The other five warn where the log shows their condition:
   284.7 m/s (934 ft/s). A climb past Mach 1 within 36° of the vertical crosses the line in that
   air, and in warmer air one further off does too. One that crosses it may have stayed under
   Mach 1, and then the warning is only cautious. A track that doesn't fuse its accelerometer, or
-  stays under the line, gets none.
-- **A short pad** ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)). The pad is the readings': from the first sample they keep
-  to liftoff's earliest time, its time less its bound
-  ([the readings' warnings](log-readings.md#warnings-that-name-an-issue)). Every synthetic log
-  starts 2 to 10 s before liftoff. A log with no liftoff read warns too.
+  stays under the line, gets none. The log's format names a Blue Raven: its CSV or USB download.
+  A table read by its header or a mapping, records read by a layout, a console capture, and a
+  track saved before the format was kept can't show their logger, so each counts as one.
 - **A barometer** ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). A track of a receiver and an accelerometer alone gets
   none.
-- **A Blue Raven's or an Eggtimer's log** ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). The log's format names the family:
-  a Blue Raven's CSV or USB download, an Eggtimer's CSV, text or RTF. A table read by its header
-  or a mapping, records read by a layout, a console capture, and a track saved before the format
-  was kept can't show their logger. Each of those warns of #1299, and of #875 too where it fuses
-  an accelerometer and crosses the line.
 
 Each command prints the ones that bear on what it shows. `hpr analyze` shows the smoothed apogee,
 so it leaves out the speed's [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760). `hpr compare` takes the smoothed speeds for its speed
@@ -306,15 +303,14 @@ residuals, so it leaves out the apogee's [#1073](https://github.com/nrdptel/fusi
 whole track, so its `issues` lists every one the track meets. Each is marked with whether it
 bears on the heights or the speeds. On the invented log
 `validation/fixtures/logs/synthetic-pnut.pf2`, a barometer alone that tops out at 390 m
-(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with five of the twelve, in the order of
-their numbers: the synthetic loggers' noise (#725), the short pad's (#876), since the Pnut writes
-from launch, the barometer's (#958), no real flight's (#981) and the day's air's (#1041). Put a
-warning's number where the last line says `<number>` for its page:
+(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with four of the ten, in the order of
+their numbers: the synthetic loggers' noise (#725), the barometer's (#958), no real flight's
+(#981) and the day's air's (#1041). Put a warning's number where the last line says `<number>`
+for its page:
 
 ```text
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
-warning: smoother, issue #876: the log holds less than 2 s before liftoff, and every synthetic log the smoother's intervals were judged on starts 2 to 10 s before it; a shorter pad gives a poorer zero for the barometer and the accelerometer, so the intervals were never held to a log cut this close to launch
-warning: smoother, issue #958: the synthetic barometers the smoother's intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals isn't measured
+warning: smoother, issue #958: the synthetic barometers the smoother's intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals isn't measured
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -323,7 +319,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the
-[1,058 records of the sample logs][survey], 594 are smoothed: 446 on an assumed pad and 148 on their
+[1,058 records of the sample logs][survey], 595 are smoothed: 446 on an assumed pad and 149 on their
 own. A log with no zero and no pad to stand on, such as a track of pressures that starts well after
 liftoff, gives no liftoff and is still withheld. Where only the log's first three samples stand at the pad, [the readings
 withhold liftoff](log-readings.md#a-logs-first-samples), as one or two of them may be bad. The smoother still starts
@@ -348,15 +344,13 @@ assumes it:
   ([a log's first samples](log-readings.md#a-logs-first-samples)).
 - **The accelerometer is set aside** if it has too little of the pad to take its level from.
 
-To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
-logger's true zero, so the test holds no error in that zero. The simulated RRC3's logs are cut at
-liftoff too, but the readings take one as starting in the climb unless its rows show the pad. Its pad is
-then placed below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
-On the [report][launch]'s sets A and B, every cell
-holds, overall and per logger (the command fails otherwise): 95.5% to 99.8% of truths lie inside the
+To test this, each synthetic flight's log is cut at liftoff and smoothed again. One that already
+starts later is left as it is. The cut keeps the logger's own zero, which is the pad's on every
+barometer but the RRC3's, so only an RRC3's log tests the error in a zero. On the [report][launch]'s sets A and B, every cell
+holds, overall and per logger (the command fails otherwise): 95.9% to 99.9% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
 smoothed apogee falls outside the reading's bound on 17 of the 446 on an assumed pad and 14 of the
-148 on their own. A log's own pad doesn't prevent it
+149 on their own. A log's own pad doesn't prevent it
 ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card then says
 so, and the reading is the one to go by.
 
@@ -368,20 +362,21 @@ so, and the reading is the one to go by.
 A barometer-only log from the tuning set, as the report prints it:
 
 ```text,wrap
-barometer: 5625 samples, 5625 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.714; largest test ratio 0.646 at 141 s, Mach 0.01
+pad assumed: too little of it in the log; heights on the readings' zero, noise from the flight's scatter
+barometer: 5501 samples, 5499 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.713; largest test ratio 0.647 at 141 s, Mach 0.01
 barometer de-weighted: charge 28.1–30.1 s
 pass back: every step smoothed
 ```
 
 Each sample is fused into the estimate, rejected at the gate, or not weighed. A GNSS fix isn't
-weighed before it is trusted, nor an accelerometer sample that is clipped or past apogee. A reset is a sensor taken back after a second of rejections. The test ratio is
+weighed before it is trusted, nor an accelerometer sample that is clipped or past apogee, nor a barometer's first two on an assumed pad. A reset is a sensor taken back after a second of rejections. The test ratio is
 a sample's squared miss over five standard deviations squared. Above 1, the sample is rejected.
 The mean NIS (normalized innovation squared) is the squared miss over its variance. It is near 1
 when a sensor's noise is what the smoother takes it to be. Below 1, the smoother takes the sensor as
 noisier than it was, which isn't a fault. The
 last line says whether the pass back solved every step.
 
-Three more lines appear only when they apply: `pad assumed`, `accelerometer set aside`, and
+Three lines appear only when they apply: `pad assumed`, `accelerometer set aside`, and
 `smoothed apogee ... past the reading's bound: go by the reading`.
 
 On a log that ends on the climb, the smoothed apogee is a [floor](../glossary.md#floor) with no

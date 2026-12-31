@@ -8744,7 +8744,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     assert!(plain["known_air"].is_null());
     // Without the day's air, nothing is corrected and no day's-air issue warns: the error
     // stream holds the smoother's alone.
-    assert!(!analyzed(&["analyze", path], &[725, 876, 958, 981, 1041]).contains("issue #"));
+    assert!(!analyzed(&["analyze", path], &[725, 958, 981, 1041]).contains("issue #"));
     let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
@@ -8938,7 +8938,7 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         let lines: Vec<&str> = printed.err.lines().collect();
         let readings = readings_warnings(&with(station));
         let readings: Vec<&str> = readings.lines().collect();
-        let smoothers: Vec<String> = smoother_warnings(&with(station), &[725, 876, 958, 981, 1041])
+        let smoothers: Vec<String> = smoother_warnings(&with(station), &[725, 958, 981, 1041])
             .lines()
             .map(str::to_owned)
             .collect();
@@ -8996,7 +8996,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
             readings_warnings(&["analyze", &repo_file(SYNTHETIC_LOG)])
                 + &smoother_warnings(
                     &["analyze", &repo_file(SYNTHETIC_LOG)],
-                    &[725, 876, 958, 981, 1041],
+                    &[725, 958, 981, 1041],
                 )
         };
         assert_eq!(text(&output.stderr), warned);
@@ -9088,22 +9088,22 @@ fn analyze_reads_a_log_with_no_design_file_present() {
          0.305 m, after a 0.30 s running median",
         "liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s",
         "apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval \
-         369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
-         10.57 s, 9.47 s after liftoff",
+         370.4 to 410.2 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.07 to \
+         10.61 s, 9.47 s after liftoff",
         "set aside by the median",
         // The top speed rounds down and each descent rate up (#1223).
-        "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to \
-         82.8 m/s (239 to 272 ft/s), at 2.20 s",
+        "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.6 to \
+         82.8 m/s (238 to 272 ft/s), at 2.20 s",
         "top acceleration  withheld: the log has no accelerometer",
-        "flight time       45.00 s, within 3.06 s, 90% interval 45.39 to 46.12 s",
-        "landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from \
+        "flight time       45.00 s, within 3.06 s, 90% interval 45.23 to 46.08 s",
+        "landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.45 s; 35.52 s from \
          apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to \
-         12.0 m/s (32 to 40 ft/s)",
+         11.9 m/s (32 to 40 ft/s)",
         "drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to \
-         23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s",
+         23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s",
         "main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to \
          6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval \
-         20.80 to 21.26 s, to landing at 45.80 s",
+         20.82 to 21.26 s, to landing at 45.80 s",
         "burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after \
          liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come \
          later by any amount; 95% lower end 2.24 s",
@@ -9140,7 +9140,7 @@ fn analyze_reads_an_axial_accelerometer() {
             readings_warnings(&["analyze", &repo_file(AXIAL_LOG)])
                 + &smoother_warnings(
                     &["analyze", &repo_file(AXIAL_LOG)],
-                    &[725, 876, 958, 981, 1041, 1299, 1950],
+                    &[725, 958, 981, 1041, 1950],
                 )
         };
         assert_eq!(text(&output.stderr), warned);
@@ -9198,7 +9198,7 @@ fn analyze_reads_an_axial_accelerometer() {
     // 6.7 g, gravity in (`make.py` beside the log).
     let printed = run(false);
     for expected in [
-        "top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.3 to 68.9 m/s², at \
+        "top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.3 m/s², at \
          2.59 s",
         "burnout           3.45 s, within 0.07 s, 90% interval 3.44 to 3.46 s, 1.15 s after \
          liftoff: from the accelerometer",
@@ -9499,7 +9499,7 @@ fn analyze_gives_a_log_cut_on_the_climb_floors_with_no_interval() {
     assert_eq!(smoother["apogee_is_floor"], true, "{smoother}");
     assert!(smoother["apogee_height_interval_m"].is_null(), "{smoother}");
 
-    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1299, 1950]);
+    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1950]);
     for (row, said) in [
         ("top speed", "may have gone faster"),
         ("smoothed apogee", "may have gone higher"),
@@ -16158,12 +16158,12 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
     let caveat = &drag["caveat"];
     assert_eq!(
         (&caveat["below"], &caveat["flights"], &caveat["meant"]),
-        (&json!(79), &json!(1000), &json!(50))
+        (&json!(76), &json!(1000), &json!(50))
     );
     let message = caveat["message"].as_str().unwrap();
     assert!(
         message.contains(
-            "79 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
+            "76 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
              can read too high: take the fitted drag scale as reading high, and a flight \
              predicted with it as reading low."
         ),
@@ -16204,7 +16204,7 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
     for said in [
         "Read from the log\n  liftoff  ",
         "           measured, from the barometric altitude channel\n  apogee   ",
-        "  drift    none: the log holds no latitude and longitude\n",
+        "  drift    none: no latitude and longitude from before liftoff\n",
         // The head is two lines, the names and the unit under each, before the first row.
         "\n\nFitted by least squares\n                         fitted     90% interval      told \
          before the log\n                         factor     factor            factor\n  drag \
@@ -17094,7 +17094,7 @@ fn fit_fits_a_public_flight() {
         (drag["value"].as_f64().unwrap() - 0.71).abs() < 0.1,
         "{drag}"
     );
-    assert_eq!(drag["caveat"]["below"], 79);
+    assert_eq!(drag["caveat"]["below"], 76);
     // It lies below the 0.8 the intervals were tested down to, and is marked so. The wind and
     // the mass lie inside their ranges.
     assert_eq!(drag["outside_tested_range"], true, "{drag}");
@@ -17176,9 +17176,7 @@ fn altered_log(log: &str, name: &str, altitude: impl Fn(f64) -> f64) -> String {
 /// M10.2b10 (ADR-414, ADR-415): `hpr analyze` warns of the smoother's known issues its
 /// smoothed apogee meets, each by number, in the text and in the JSON as the library gives
 /// them. #725 and #981 are on every smoothed log, #958 on one whose barometer it fuses, and
-/// #1041 on one whose air rests on its prior. The Pnut file's track holds less than 2 s before
-/// liftoff, so #876 joins them, and a table read by its header can't show its logger, so #1299
-/// joins its (M10.2b19, ADR-419). #1752 joins them past its line of 4,800 m and
+/// #1041 on one whose air rests on its prior. #1752 joins them past its line of 4,800 m and
 /// not under it. The speed's #1760 isn't the apogee's. A log not smoothed warns of none, and
 /// two logs warn each under its own place.
 #[test]
@@ -17189,12 +17187,11 @@ fn analyze_warns_of_the_smoothers_known_issues() {
     let document = json(&["analyze", path], 0, "analyze.schema.json");
     assert_eq!(
         listed_issues(&document, &["smoother", "issues"]),
-        [725, 876, 958, 981, 1041]
+        [725, 958, 981, 1041]
     );
     let entries = document["smoother"]["issues"].as_array().unwrap();
     let met = [
         SmootherIssue::SyntheticNoise,
-        SmootherIssue::ShorterPad,
         SmootherIssue::BarometerNoiseShape,
         SmootherIssue::NoRealFlight,
         SmootherIssue::DaysAirPrior,
@@ -17205,18 +17202,18 @@ fn analyze_warns_of_the_smoothers_known_issues() {
         assert_eq!(entry["message"], issue.message());
         assert_eq!(entry["url"], issue.url());
     }
-    // The text's error stream is those five and where the issues are, and nothing else.
-    let shown = analyzed(&["analyze", path], &[725, 876, 958, 981, 1041]);
+    // The text's error stream is those four and where the issues are, and nothing else.
+    let shown = analyzed(&["analyze", path], &[725, 958, 981, 1041]);
     assert!(shown.contains("smoothed apogee"), "{shown}");
-    assert!(!smoother_warnings(&["analyze", path], &[725, 876, 958, 981, 1041]).contains("#1760"));
+    assert!(!smoother_warnings(&["analyze", path], &[725, 958, 981, 1041]).contains("#1760"));
 
     // A flight's own log, its heights scaled to top out under the line and past it.
     let folder = tempfile::tempdir().unwrap();
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let (log, mapping) = compare_log(folder.path(), &design);
     for (factor, numbers) in [
-        (3.0, &[725, 958, 981, 1041, 1299, 1950][..]),
-        (3.2, &[725, 958, 981, 1041, 1299, 1752, 1950][..]),
+        (3.0, &[725, 958, 981, 1041, 1950][..]),
+        (3.2, &[725, 958, 981, 1041, 1752, 1950][..]),
     ] {
         let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
         let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
@@ -17257,11 +17254,11 @@ fn analyze_warns_of_the_smoothers_known_issues() {
         "analyze-together.schema.json",
     );
     for log in together["logs"].as_array().unwrap() {
-        // Tables read by their headers, which can't show their logger (#1299), with a charge
-        // the barometer was de-weighted for (#1950).
+        // Tables read by their headers, which can't show their logger, with a charge the
+        // barometer was de-weighted for (#1950).
         assert_eq!(
             listed_issues(log, &["smoother", "issues"]),
-            [725, 958, 981, 1041, 1299, 1950]
+            [725, 958, 981, 1041, 1950]
         );
     }
     let warned = streams(&["analyze", first, second]).err;
@@ -17271,7 +17268,6 @@ fn analyze_warns_of_the_smoothers_known_issues() {
             SmootherIssue::BarometerNoiseShape,
             SmootherIssue::NoRealFlight,
             SmootherIssue::DaysAirPrior,
-            SmootherIssue::SyntheticRates,
             SmootherIssue::BlueRavenCharge,
         ] {
             let line = format!("warning: {place}, smoother, {}\n", issue.message());
@@ -17328,19 +17324,18 @@ fn compare_warns_of_what_makes_it_look_closer() {
     let clean = run(&log, &[]);
     assert_eq!(messages(&clean), [ComparisonIssue::DaysAir.message()]);
     // The speeds are the smoother's, of a barometer alone: its tuning's synthetic noise, the
-    // barometer's noise shape, its intervals' issue, the day's air on its prior, the sample
-    // rates' of a table that can't show its logger, its speed's own, and a charge's window on
-    // such a table (#1950).
+    // barometer's noise shape, its intervals' issue, the day's air on its prior, its speed's own,
+    // and a charge's window on a table that can't show its logger (#1950).
     assert_eq!(
         listed_issues(&clean, &["speed_issues"]),
-        [725, 958, 981, 1041, 1299, 1760, 1950]
+        [725, 958, 981, 1041, 1760, 1950]
     );
     // Read as a height climbed, neither part holds.
     let climbed = run(&log, &["--height-reads", "height-climbed"]);
     assert!(messages(&climbed).is_empty(), "{climbed}");
     assert_eq!(
         listed_issues(&climbed, &["speed_issues"]),
-        [725, 958, 981, 1041, 1299, 1760, 1950]
+        [725, 958, 981, 1041, 1760, 1950]
     );
     // In 3 m steps the log's liftoff is read more loosely: the liftoffs' part, first.
     let stepped = altered_log(&log, "stepped.csv", |height| (height / 3.0).round() * 3.0);
@@ -17402,10 +17397,6 @@ fn compare_warns_of_what_makes_it_look_closer() {
         ),
         format!(
             "warning: smoother, {}\n",
-            SmootherIssue::SyntheticRates.message()
-        ),
-        format!(
-            "warning: smoother, {}\n",
             SmootherIssue::SpeedAtApogee.message()
         ),
     ];
@@ -17417,8 +17408,7 @@ fn compare_warns_of_what_makes_it_look_closer() {
 /// M10.2b10: `hpr fit` warns of the fit's own known issues, each by number, in the text and in
 /// the JSON as the library gives them. A log of height alone that states its impulse scale's
 /// interval carries #1221 and not the track's #1651. Every fit carries #725, one whose height
-/// is a barometer's #958, one that misses the log's heights by 1 m RMS or more #1108, and one of a
-/// table that can't show its logger #1299 (M10.2b19).
+/// is a barometer's #958, and one that misses the log's heights by 1 m RMS or more #1108 (M10.2b19).
 #[test]
 fn fit_warns_of_its_own_known_issues() {
     use hpr::fit::FitIssue;
@@ -17441,14 +17431,13 @@ fn fit_warns_of_its_own_known_issues() {
     );
     assert_eq!(
         listed_issues(&document, &["fit_issues"]),
-        [725, 958, 1108, 1221, 1299]
+        [725, 958, 1108, 1221]
     );
     let met = [
         FitIssue::SyntheticNoise,
         FitIssue::BarometerNoiseShape,
         FitIssue::LooseHeights,
         FitIssue::ImpulseInterval,
-        FitIssue::SyntheticRates,
     ];
     for (entry, issue) in document["fit_issues"].as_array().unwrap().iter().zip(met) {
         assert_eq!(entry["message"], issue.message());
@@ -17480,6 +17469,63 @@ fn fit_warns_of_its_own_known_issues() {
     assert!(!warned.contains("#1651"), "{warned}");
     assert!(!warned.contains("#1817"), "{warned}");
     assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
+}
+
+/// `hpr compare` and `hpr fit` say that the flight their numbers are against is unstable under power, as
+/// `hpr sim` does. They gave its apogee with nothing beside it, as if it were a prediction. The fins
+/// of RocketPy's Valetudo cut to 0.65 of their span leave its least margin under power below zero, and
+/// to 0.7, above. Each log is the design's own flight, so the fit goes through.
+#[test]
+fn compare_and_fit_say_their_flight_is_unstable_under_power() {
+    let stock = std::fs::read_to_string(repo_file("validation/designs/rocketpy-valetudo.json"));
+    let stock: Value = serde_json::from_str(&stock.unwrap()).unwrap();
+    for (share, unstable) in [(0.65, true), (0.7, false)] {
+        let folder = tempfile::tempdir().unwrap();
+        let mut rocket = stock.clone();
+        let parts = rocket["stages"][0]["components"][1]["children"].as_array_mut();
+        let fins = parts
+            .unwrap()
+            .iter_mut()
+            .find(|part| part["id"] == "fins-1")
+            .unwrap();
+        let span = &mut fins["part"]["fin_set"]["planform"]["span_m"];
+        *span = json!(span.as_f64().unwrap() * share);
+        let design = folder.path().join("cut-fins.json");
+        std::fs::write(&design, rocket.to_string()).unwrap();
+        let design = design.to_string_lossy().into_owned();
+        let flown = json(&["sim", &design, "--offline"], 0, "sim.schema.json");
+        let least = &flown["summary"]["min_powered_static_margin_cal"]["value"];
+        assert_eq!(least.as_f64().unwrap() < 0.0, unstable, "{share}: {least}");
+        let (log, mapping) = compare_log(folder.path(), &design);
+        for (command, named) in [
+            ("compare", "the simulated flight"),
+            ("fit", "the fitted flight"),
+        ] {
+            let args: [&str; 5] = [command, &log, &design, "--mapping", &mapping];
+            let schema = format!("{command}.schema.json");
+            let document = json(&args, 0, &schema);
+            let said: Vec<&Value> = document["warnings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|warning| warning["at"] == named)
+                .collect();
+            assert_eq!(said.len(), usize::from(unstable), "{command}: {said:?}");
+            let shown = streams(&args).err;
+            assert_eq!(
+                shown.contains(&format!("warning: {named}, the static margin falls to -0.")),
+                unstable,
+                "{command}: {shown}"
+            );
+            if let [warning] = said[..] {
+                let message = warning["message"].as_str().unwrap();
+                assert!(
+                    message.ends_with("its apogee is not a prediction"),
+                    "{message}"
+                );
+            }
+        }
+    }
 }
 
 /// `hpr fit`'s 90% intervals were tested on fits told the day's air. Given no temperature, it
@@ -17549,63 +17595,6 @@ fn a_fit_given_no_temperature_leans_as_its_note_says() {
                 sign * (untold - told) > 0.02,
                 "{reads} at {day_c}: told {told}, not told {untold}"
             );
-        }
-    }
-}
-
-/// `hpr compare` and `hpr fit` say that the flight their numbers are against is unstable under power, as
-/// `hpr sim` does. They gave its apogee with nothing beside it, as if it were a prediction. The fins
-/// of RocketPy's Valetudo cut to 0.65 of their span leave its least margin under power below zero, and
-/// to 0.7, above. Each log is the design's own flight, so the fit goes through.
-#[test]
-fn compare_and_fit_say_their_flight_is_unstable_under_power() {
-    let stock = std::fs::read_to_string(repo_file("validation/designs/rocketpy-valetudo.json"));
-    let stock: Value = serde_json::from_str(&stock.unwrap()).unwrap();
-    for (share, unstable) in [(0.65, true), (0.7, false)] {
-        let folder = tempfile::tempdir().unwrap();
-        let mut rocket = stock.clone();
-        let parts = rocket["stages"][0]["components"][1]["children"].as_array_mut();
-        let fins = parts
-            .unwrap()
-            .iter_mut()
-            .find(|part| part["id"] == "fins-1")
-            .unwrap();
-        let span = &mut fins["part"]["fin_set"]["planform"]["span_m"];
-        *span = json!(span.as_f64().unwrap() * share);
-        let design = folder.path().join("cut-fins.json");
-        std::fs::write(&design, rocket.to_string()).unwrap();
-        let design = design.to_string_lossy().into_owned();
-        let flown = json(&["sim", &design, "--offline"], 0, "sim.schema.json");
-        let least = &flown["summary"]["min_powered_static_margin_cal"]["value"];
-        assert_eq!(least.as_f64().unwrap() < 0.0, unstable, "{share}: {least}");
-        let (log, mapping) = compare_log(folder.path(), &design);
-        for (command, named) in [
-            ("compare", "the simulated flight"),
-            ("fit", "the fitted flight"),
-        ] {
-            let args: [&str; 5] = [command, &log, &design, "--mapping", &mapping];
-            let schema = format!("{command}.schema.json");
-            let document = json(&args, 0, &schema);
-            let said: Vec<&Value> = document["warnings"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter(|warning| warning["at"] == named)
-                .collect();
-            assert_eq!(said.len(), usize::from(unstable), "{command}: {said:?}");
-            let shown = streams(&args).err;
-            assert_eq!(
-                shown.contains(&format!("warning: {named}, the static margin falls to -0.")),
-                unstable,
-                "{command}: {shown}"
-            );
-            if let [warning] = said[..] {
-                let message = warning["message"].as_str().unwrap();
-                assert!(
-                    message.ends_with("its apogee is not a prediction"),
-                    "{message}"
-                );
-            }
         }
     }
 }
@@ -17862,12 +17851,10 @@ fn analyze_warns_of_the_readings_known_issues() {
     let read = readings::read(&log);
     let document = json(&["analyze", path], 0, "analyze.schema.json");
     // A log from launch on its logger's zero, a whole flight under two canopies, its barometer's
-    // intervals stated and under 2 s of it before liftoff (M10.2b19's #725, #876, #958, #1052).
+    // intervals stated (M10.2b19's #725, #958, #1052).
     assert_eq!(
         listed_issues(&document, &["reading_issues"]),
-        [
-            701, 725, 761, 774, 779, 872, 876, 958, 1052, 1056, 1062, 1070, 1281, 1301
-        ]
+        [701, 725, 774, 779, 872, 958, 1052, 1056, 1062, 1070, 1281]
     );
     let met = read.issues();
     assert!(met.contains(&ReadingsIssue::ApogeeTimeNoise));
@@ -17892,7 +17879,7 @@ fn analyze_warns_of_the_readings_known_issues() {
         .collect();
     assert_eq!(
         streams(&["analyze", path]).err,
-        wanted + &smoother_warnings(&["analyze", path], &[725, 876, 958, 981, 1041])
+        wanted + &smoother_warnings(&["analyze", path], &[725, 958, 981, 1041])
     );
 
     // The same flight's shape every 0.05 s and every 0.2 s, mapped with its pad held.
@@ -17913,13 +17900,11 @@ fn analyze_warns_of_the_readings_known_issues() {
     };
     assert_eq!(
         numbers(0.05, "fast"),
-        [
-            701, 725, 761, 774, 779, 872, 958, 1052, 1056, 1062, 1070, 1281, 1299, 1301
-        ]
+        [701, 725, 774, 779, 872, 958, 1052, 1056, 1062, 1070, 1281]
     );
     assert_eq!(
         numbers(0.2, "slow"),
-        [701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1299, 1301]
+        [701, 725, 774, 779, 958, 1052, 1056, 1062]
     );
 
     // A log with no height track read has no reading, and no issue of one.
@@ -18059,7 +18044,7 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
     assert_eq!(analyzed["max_speed"]["status"], "withheld", "{analyzed}");
     assert_eq!(
         listed_issues(&analyzed, &["reading_issues"]),
-        [701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1299, 1301]
+        [701, 725, 774, 779, 958, 1052, 1056, 1062]
     );
     let check = |command: &str, schema: &str, parts: &[Part], numbers: &[u64]| {
         let names: Vec<Value> = parts
@@ -18114,13 +18099,13 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
         "compare",
         "compare.schema.json",
         &timeline::READING_PARTS,
-        &[701, 725, 761, 774, 779, 958, 1052, 1062, 1299, 1301],
+        &[701, 725, 774, 779, 958, 1052, 1062],
     );
     check(
         "fit",
         "fit.schema.json",
         &hpr::fit::READING_PARTS,
-        &[701, 761, 774, 1301],
+        &[701, 774],
     );
 }
 
