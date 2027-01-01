@@ -1219,60 +1219,42 @@ mod tests {
     }
 
     #[test]
-    fn a_whole_base_under_power_holds_through_a_powered_separation() {
-        // OpenRocket's rule (ADR-097): the base keeps its whole drag while a motor burns, so the
-        // axial coefficient doesn't step at a burnout, the booster's or the sustainer's lit after
-        // the separation. hpr's own rule takes the burning motor's area off the base, so the
-        // coefficient steps up at each burnout.
+    fn the_base_keeps_its_drag_through_every_burn_of_a_powered_separation() {
+        // The whole base keeps its coasting drag while a motor burns (ADR-491), so the axial
+        // coefficient doesn't step at a burnout, the booster's or the sustainer's lit after the
+        // separation. With the motor's area taken off the base, it stepped up 13% and 15%.
         let rocket = two_stage(Ignition::Burnout {
             mount: BOOSTER_MOUNT.to_owned(),
             delay_s: 1.0,
         });
-        let steps = |whole: bool| {
-            let sim = staged(&rocket, |sim| {
-                Separation::new(
-                    Trigger::Burnout {
-                        motor: motor_index(sim, BOOSTER_MOUNT),
-                        delay_s: 0.5,
-                    },
-                    0,
-                )
-            });
-            let sim = if whole {
-                sim.with_full_base_drag_under_power()
-            } else {
-                sim
-            };
-            let mut starts = StepStarts::default();
-            let result = sim.run(&mut starts).unwrap();
-            let burnouts = [
-                booster_burnout_s(&sim),
-                time_of(&result, EventKind::Burnout),
-            ];
-            // The coefficient's relative step across each burnout, from the last step start
-            // before it to the first at or after it. The airspeed changes between the two, and
-            // near Mach 1 the coefficient with it, so the second is carried to the first's Mach
-            // number along the coasting curve's slope to the step start after it.
-            burnouts
-                .iter()
-                .map(|&t| {
-                    let at = starts.0.iter().position(|s| s.time_s >= t).unwrap();
-                    let (before, after, next) =
-                        (&starts.0[at - 1], &starts.0[at], &starts.0[at + 1]);
-                    assert!(before.thrust_n > 0.0);
-                    assert!(after.thrust_n == 0.0 && next.thrust_n == 0.0);
-                    let slope = (next.axial_coefficient - after.axial_coefficient)
-                        / (next.mach - after.mach);
-                    let carried = after.axial_coefficient + slope * (before.mach - after.mach);
-                    carried / before.axial_coefficient - 1.0
-                })
-                .collect::<Vec<f64>>()
-        };
-        // The whole base's steps are −4e-6 and −0.11% here, against 13% and 15%.
-        let (relieved, whole) = (steps(false), steps(true));
-        for (relieved, whole) in relieved.into_iter().zip(whole) {
-            assert!(relieved > 0.1, "{relieved}");
-            assert!(whole.abs() < 0.002, "{whole}");
+        let sim = staged(&rocket, |sim| {
+            Separation::new(
+                Trigger::Burnout {
+                    motor: motor_index(sim, BOOSTER_MOUNT),
+                    delay_s: 0.5,
+                },
+                0,
+            )
+        });
+        let mut starts = StepStarts::default();
+        let result = sim.run(&mut starts).unwrap();
+        for burnout_s in [
+            booster_burnout_s(&sim),
+            time_of(&result, EventKind::Burnout),
+        ] {
+            // The coefficient's relative step across the burnout, from the last step start before
+            // it to the first at or after it. The airspeed changes between the two, and near
+            // Mach 1 the coefficient with it, so the second is carried to the first's Mach number
+            // along the coasting curve's slope to the step start after it.
+            let at = starts.0.iter().position(|s| s.time_s >= burnout_s).unwrap();
+            let (before, after, next) = (&starts.0[at - 1], &starts.0[at], &starts.0[at + 1]);
+            assert!(before.thrust_n > 0.0);
+            assert!(after.thrust_n == 0.0 && next.thrust_n == 0.0);
+            let slope =
+                (next.axial_coefficient - after.axial_coefficient) / (next.mach - after.mach);
+            let carried = after.axial_coefficient + slope * (before.mach - after.mach);
+            let step = carried / before.axial_coefficient - 1.0;
+            assert!(step.abs() < 0.002, "{step} at {burnout_s} s");
         }
     }
 
@@ -1334,7 +1316,7 @@ mod tests {
             )
         };
         let (plain, plain_mach) = step(1.0, 0.5);
-        let (early, early_mach) = step(1.05, 0.4);
+        let (early, early_mach) = step(1.05, 0.44);
         let (late, late_mach) = step(1.05, 0.5);
         assert!(
             late_mach < plain_mach && plain_mach < early_mach,
@@ -1673,8 +1655,8 @@ mod tests {
             top.value > apogee.height_above_ground_m + 100.0 && top.time_s > lit_s,
             "{top:?} against {apogee:?}"
         );
-        // The staging page's figures: 2,170 m (7,119 ft) at 17.1 s, then 3,300 m (10,800 ft) at
-        // 32.2 s, the flight's to three and two significant digits, the feet converted from the
+        // The staging page's figures: 2,150 m (7,054 ft) at 17.0 s, then 3,200 m (10,500 ft) at
+        // 32.0 s, the flight's to three and two significant digits, the feet converted from the
         // meters printed.
         let to_digits = |value: f64, digits: i32| {
             let unit = 10_f64.powf(value.abs().log10().floor() + 1.0 - f64::from(digits));
@@ -1682,17 +1664,17 @@ mod tests {
         };
         assert_eq!(
             to_digits(apogee.height_above_ground_m, 3),
-            2170.0,
-            "{apogee:?}"
+            2150.0,
+            "{apogee:?}, {top:?}"
         );
-        assert_eq!((2170.0_f64 / 0.3048).round(), 7119.0);
-        assert_eq!(to_digits(top.value, 2), 3300.0, "{top:?}");
-        assert_eq!(to_digits(3300.0 / 0.3048, 3), 10_800.0);
-        // Their times, 17.1 s and 32.2 s.
-        for (value, page, within) in [(apogee.time_s, 17.1, 0.05), (top.time_s, 32.2, 0.05)] {
+        assert_eq!((2150.0_f64 / 0.3048).round(), 7054.0);
+        assert_eq!(to_digits(top.value, 2), 3200.0, "{top:?}");
+        assert_eq!(to_digits(3200.0 / 0.3048, 3), 10_500.0);
+        // Their times, 17.0 s and 32.0 s.
+        for (value, page, within) in [(apogee.time_s, 17.0, 0.05), (top.time_s, 32.0, 0.05)] {
             assert!(
                 (value - page).abs() < within,
-                "{value} against the page's {page}"
+                "{value} against the page's {page}: {top:?}"
             );
         }
         // The flight's highest height takes the second peak; without the ignition it is the

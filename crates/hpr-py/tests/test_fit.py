@@ -328,14 +328,14 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
     assert fitted["readings"]["apogee"]["source"] == "barometer"
     assert fitted["readings"]["apogee"]["provenance"] == "measured"
     assert [w["issue"] for w in fitted["issue_warnings"]] == [
-        73, 858, 69, 18, 913, 1264, 172, 1538, 2134, 2137, 1521, 1019
+        73, 858, 69, 18, 667, 1264, 172, 1538, 2134, 2137, 1521, 1019
     ]
     assert fitted["misfit_share"] < 0.03
     print(fitted["text"])
 
 
 def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cli, tmp_path):
-    # The 54 mm design flown in 13 m/s toward the east, past the 12 m/s the fit's scan of the wind
+    # The 54 mm design flown in 12.6 m/s toward the east, past the 12 m/s the fit's scan of the wind
     # reaches, and fitted from calm air (issue #1646, ADR-382 §7). `hpr sim` flies it; its heights
     # and its track, as latitude and longitude about the site, are the log.
     design = repo / SYNTHETIC
@@ -349,7 +349,7 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
             "--no-spread",
             str(design),
             "--offline",
-            "--wind=13",
+            "--wind=12.6",
             "--wind-from=270",
             f"--export={export}",
             "--interval=0.05",
@@ -415,7 +415,7 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
     assert same_fit(fitted, printed)
     # Which way it errs: the fitted wind blows the other way, and its interval misses the flight's.
     east = by_name(fitted)["wind_east_m_s"]
-    assert east["value"] < 0 and east["interval_90"]["high"] < 13.0
+    assert east["value"] < 0 and east["interval_90"]["high"] < 12.6
     # So the fit gives the answer it left, which lies by the flight's wind and fits far better.
     past, theirs = fitted["wind_past_scan"], printed["wind_past_scan"]
     assert set(past) == set(theirs) == {
@@ -429,7 +429,7 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
     }
     for number in set(past) - {"message"}:
         assert past[number] == theirs[number], number
-    assert abs(past["wind_east_m_s"] - 13.0) < 1.0 and abs(past["wind_north_m_s"]) < 0.5
+    assert abs(past["wind_east_m_s"] - 12.6) < 1.0 and abs(past["wind_north_m_s"]) < 0.5
     assert past["speed_m_s"] == math.hypot(past["wind_east_m_s"], past["wind_north_m_s"]) > 12.0
     assert abs(past["from_deg"] - 270.0) < 1.0
     assert past["chi2"] < 0.25 * past["standing_chi2"]

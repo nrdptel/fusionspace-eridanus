@@ -347,7 +347,7 @@ though: `hpr convert` printed those.
 #### Units
 
 The text gives SI first. The US units a flyer in the United States reads follow in brackets
-(parentheses): `1065.1 m (3494 ft)`. The figures of a command's result do this, as do the launch
+(parentheses): `1043.3 m (3423 ft)`. The figures of a command's result do this, as do the launch
 line of `hpr sim` and `hpr mc` and the `--plot` figure. Some `note:` and `warning:` lines carry
 brackets too, but many give SI alone. Other lines that give SI alone include these:
 
@@ -415,11 +415,11 @@ a simulated flight, not a measurement
 
 static margin         2.63 calibers on the pad, 2.68 calibers off the rail; least in flight 2.68 calibers, at 0.15 s, before apogee
 CG and CP             0.480 m (18.9 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
-apogee                846.1 m (2776 ft) above the site at 11.21 s
-apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
+apogee                820.7 m (2693 ft) above the site at 11.03 s
+apogee, 50% range     764.8 to 876.1 m (2509 to 2875 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     709.3 to 989.1 m (2327 to 3245 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       21.3 m/s (69 ft/s)
-delay                 apogee 8.08 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held
+delay                 apogee 7.53 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
@@ -431,30 +431,30 @@ warning: apogee's ranges, issue #1814: the counts of logged flights such a range
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, from the quartiles of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were heavier. So on this count the ranges may read narrow, mostly at the low edge
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.53 at 2.3 s
+warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.52 at 2.3 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.53 at 2.3 s
-warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee and top speed then read low, the side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed reads high, the side that flatters. The apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height, and either way if not
+warning: drag, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.52 at 2.3 s
+warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
-warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.53 at 2.3 s
+warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.52 at 2.3 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.53 at 2.3 s
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.15 s      1.8 m      (6 ft)    21.3 m/s    (69 ft/s)
-burnout               3.50 s    466.0 m   (1529 ft)   136.3 m/s   (447 ft/s)
-apogee               11.21 s    846.1 m   (2776 ft)     0.1 m/s     (0 ft/s)
-ground hit           29.71 s      0.0 m      (0 ft)    65.9 m/s   (217 ft/s)
+burnout               3.50 s    458.5 m   (1504 ft)   132.1 m/s   (433 ft/s)
+apogee               11.03 s    820.7 m   (2693 ft)     0.1 m/s     (0 ft/s)
+ground hit           29.32 s      0.0 m      (0 ft)    64.6 m/s   (212 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
-top speed             178.3 m/s (585 ft/s) at 2.31 s
+top speed             175.1 m/s (575 ft/s) at 2.29 s
 top Mach number       0.526
-landing               17.4 m (57 ft) from the pad at 29.71 s, at 65.9 m/s (217 ft/s): with no recovery device opened soon after apogee, not a prediction
+landing               17.1 m (56 ft) from the pad at 29.32 s, at 64.6 m/s (212 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -489,7 +489,7 @@ What each part says:
 | `delay` | the time from the burn's end to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. The burn ends, and a delay starts, where the thrust falls to 5% of its peak ([where the delay starts](physics/motor.md#delays)). Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires. Last, the band the delay may fire in by NFPA 1125's tolerance for certification firings, described below the table. `--motor` sets no delay without `--delay`, so the example shows the time to apogee alone |
 | `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift, rounded up in both units, as are the landing's speed and the events table's `ground hit`, `charge` and `deployment` rows, the deployments' airspeeds and the `top speed` line: a top speed that reads low flatters a fin's flutter margin ([issue #2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041)). It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
 | `motor: ...` | the motor, how many of it fly (a [cluster](glossary.md#cluster)'s tubes and a [pod](glossary.md#pod) set's pods each carry one), and the motor mount it sits in, by name |
-| `recovery: ...` | each parachute or streamer the file flies: its name, its event and delay, its drag area, and when it opened, such as ``recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s`` (`recovery` in the JSON, [below](#the-landing)); the example's file has none |
+| `recovery: ...` | each parachute or streamer the file flies: its name, its event and delay, its drag area, and when it opened, such as ``recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.07 s`` (`recovery` in the JSON, [below](#the-landing)); the example's file has none |
 | `launched at ...` | the site, the rail and the wind, [below](#the-launch) |
 | `note:` | what the flight leaves out of the design, and which numbers that spoils: a motor's ejection charge that nothing is set to, say ([a motor's charge set to nothing](physics/recovery.md#a-motors-charge-set-to-nothing)), or a device set above the apogee of the part that carries it ([a height above the apogee](physics/recovery.md#from-an-openrocket-file)) |
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
@@ -497,7 +497,7 @@ What each part says:
 | `warning: apogee's ranges, issue #N:` | a known issue the [apogee's ranges](#the-apogees-ranges) and their counts meet, printed wherever the ranges are: #1814, the counts treat the logged flights as independent; #1815, the burn time's spread is at its low end; #1878, the mass's spread is from its source's first reading. In the JSON each is in `apogee_spread.issues` |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin, or the margin at the flight's own Mach number, falls below zero; or, with no static margin to give, the pitching moment's slope $C_{m\alpha}$ is above zero. A `help:` line links that page. In the JSON, `flags` lists `unstable_under_power`, its `peak` the least margin in calibers (the summary's `min_powered_static_margin_cal` or `min_powered_flight_margin_cal`), or `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian (`max_powered_moment_slope_per_rad`) |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.146, rounded down; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
-| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #228, #858, #870, #913, #1513, #1514, #1572 or #1984), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings); #595 or #890, [the weather's](VALIDATION.md#the-weather-warnings)), in the rail exit speed (#1201, [when it warns](VALIDATION.md#the-rail-warnings)), in the descent and thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([conditions](VALIDATION.md#operating-envelope)) |
+| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #228, #667, #858, #870, #1513, #1514, #1572 or #1984), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings); #595 or #890, [the weather's](VALIDATION.md#the-weather-warnings)), in the rail exit speed (#1201, [when it warns](VALIDATION.md#the-rail-warnings)), in the descent and thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([conditions](VALIDATION.md#operating-envelope)) |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), both rounded up, and the landing. Its drift and speed rest on one drag coefficient for each parachute ([which way that errs](physics/recovery.md#which-way-one-drag-coefficient-errs)) |
 
@@ -538,10 +538,10 @@ Where two issues hold on the same condition, one warning's `message` names both 
 keeps the one number: #18's names #585 and #782, #67's names #1828, #68's names #635, #709 and
 #1812, #69's names #484, #70's names #1826, #72's names #1827, #219's names #668, #228's names #767,
 #679's names #234 and #767, #858's names #614, #1033's names #2138, #1198's names #618, #619, #710 and #1346, #1201's names
-#2114, #1348's names #2080, #1424's names #2078, #1513's names #678 and #1514's names #622. #913's names
-#633 and #667 on a flight whose motor burned, and #2137's names #2136 on one past Mach 1.
+#2114, #1348's names #2080, #1424's names #2078, #1513's names #678 and #1514's names #622. #2137's names
+#2136 on a flight past Mach 1.
 A few point at another warning instead: #73's at #1572, #179's at #354, and #228's at #858. So do
-#666's at #179, #679's at #228, #913's at #68, #1984's at #69 and #2124's at #1236.
+#666's at #179, #679's at #228, #1984's at #69 and #2124's at #1236.
 
 The text names configurations and parts by their names, in backticks, not by the long ids an
 OpenRocket file gives them. A part with no name is called by its id. `--json` prints the same flight
@@ -594,8 +594,8 @@ one's source
 The test rocket above prints these two lines:
 
 ```text
-apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
+apogee, 50% range     764.8 to 876.1 m (2509 to 2875 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     709.3 to 989.1 m (2327 to 3245 ft); such a range held the logged apogee on 50 of 60 flights
 ```
 
 - **The 50% range** runs from the 25% point to the 75% point
@@ -777,16 +777,16 @@ a simulated flight, not a measurement
 
 static margin         6.17 calibers on the pad, 6.24 calibers off the rail; least in flight 6.24 calibers, at 0.27 s, before apogee
 CG and CP             1.005 m (39.6 in) and 1.354 m (53.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
-apogee                324.0 m (1063 ft) above the site at 9.12 s
-apogee, 50% range     285.4 to 370.3 m (936 to 1215 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     239.1 to 441.9 m (784 to 1450 ft); such a range held the logged apogee on 50 of 60 flights
+apogee                320.8 m (1052 ft) above the site at 9.07 s
+apogee, 50% range     282.8 to 365.4 m (928 to 1199 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     237.1 to 436.4 m (778 to 1432 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       11.2 m/s (36 ft/s)
-delay                 apogee 5.99 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held
+delay                 apogee 5.57 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
 vertical descent      14.2 m/s (47 ft/s) at 150.0 m (492 ft) under `Drogue parachute`; 4.7 m/s (16 ft/s) at landing with `Main parachute` open too
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Booster / motor bay`, lit at launch
-recovery: `Main parachute` at 150 m (492 ft) on the way down, 1.052 m² of drag area, opened at 22.41 s
-recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s
+recovery: `Main parachute` at 150 m (492 ft) on the way down, 1.052 m² of drag area, opened at 22.13 s
+recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.07 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the 168H54-10A is 29.0 mm across, 23.4 mm narrower than the 52.4 mm bore of `Booster / motor bay`, and flies centered there with no adapter. An adapter's mass isn't included: it would move the apogee, up or down, and for an adapter aft of the center of gravity the margin reads high without it
 note: the file's 2 recovery devices fly as OpenRocket flies them. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
@@ -799,7 +799,7 @@ warning: apogee's ranges, issue #1878: the mass without motors is scattered by 1
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.19 at 2.7 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.19 at 2.7 s
+warning: drag, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.19 at 2.7 s
 warning: drag, issue #741: a parachute flies one drag coefficient at every speed, where a real canopy's changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main then falls slower than flown, so its descent time and drift read short. On lines 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to 0.90, so a drogue's figure may err either way
 warning: drag, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
 warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
@@ -815,23 +815,23 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 event                   time                 height                    speed
 liftoff               0.00 s      0.6 m      (2 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.27 s      2.1 m      (7 ft)    11.2 m/s    (36 ft/s)
-burnout               3.50 s    163.1 m    (535 ft)    59.6 m/s   (196 ft/s)
-apogee                9.12 s    324.0 m   (1063 ft)     0.0 m/s     (0 ft/s)
-charge                9.12 s    324.0 m   (1063 ft)     0.1 m/s     (1 ft/s)
-deployment            9.12 s    324.0 m   (1063 ft)     0.1 m/s     (1 ft/s), airspeed 0.1 m/s (1 ft/s)
-charge               22.41 s    150.0 m    (492 ft)    14.2 m/s    (47 ft/s)
-deployment           22.41 s    150.0 m    (492 ft)    14.2 m/s    (47 ft/s), airspeed 14.2 m/s (47 ft/s)
-ground hit           53.94 s      0.0 m      (0 ft)     4.7 m/s    (16 ft/s)
+burnout               3.50 s    162.5 m    (533 ft)    59.2 m/s   (194 ft/s)
+apogee                9.07 s    320.8 m   (1052 ft)     0.0 m/s     (0 ft/s)
+charge                9.07 s    320.8 m   (1052 ft)     0.1 m/s     (1 ft/s)
+deployment            9.07 s    320.8 m   (1052 ft)     0.1 m/s     (1 ft/s), airspeed 0.1 m/s (1 ft/s)
+charge               22.13 s    150.0 m    (492 ft)    14.2 m/s    (47 ft/s)
+deployment           22.13 s    150.0 m    (492 ft)    14.2 m/s    (47 ft/s), airspeed 14.2 m/s (47 ft/s)
+ground hit           53.67 s      0.0 m      (0 ft)     4.7 m/s    (16 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
-top speed             65.9 m/s (217 ft/s) at 2.73 s
-top Mach number       0.194
-landing               0.4 m (1 ft) from the pad at 53.94 s, at 4.7 m/s (16 ft/s)
+top speed             65.6 m/s (216 ft/s) at 2.72 s
+top Mach number       0.193
+landing               0.4 m (1 ft) from the pad at 53.67 s, at 4.7 m/s (16 ft/s)
 (the descent leaves out the airframe's own drag, so the fall reads fast and a wind's drift short.
 Hanging level under `Drogue parachute` it could add 0.108 m² to the 0.133 m² open, and a steady fall
 there would take 1.35 times as long. Flown with that drag added, the rocket lands 0.3 m (1 ft) from
-the pad at 59.47 s. That landing can be nearer the pad than the one above, or farther. That is one
+the pad at 59.11 s. That landing can be nearer the pad than the one above, or farther. That is one
 model's high end for the body, not a bound, and no logged descent has checked it:
 https://hpr.fusionspace.co/physics/recovery.html#airframe-drag)
 
@@ -921,8 +921,8 @@ flies it with no `--motor`. A motor of your own can't be told when the stages se
 
 On both configurations of OpenRocket's *Two stage high power rocket*, the
 [sustainer](glossary.md#sustainer)'s landing speed is +0.00% off OpenRocket's. Its flight time is
-+0.32% and +0.73% off. On the first, its main opens 1.09 s before OpenRocket's. That's mostly
-because its apogee is 1.79% lower and OpenRocket opens 8.9 m (29 ft) below the set height
+−1.02% and −1.30% off. On the first, its main opens 1.95 s before OpenRocket's. That's mostly
+because its apogee is 3.87% lower and OpenRocket opens 8.9 m (29 ft) below the set height
 ([Staging](physics/staging.md#against-openrocket)).
 
 After the split, each part flies as a point, with only its devices' drag. So the booster
@@ -974,14 +974,15 @@ Part 1, `Booster stage`, drops away at 0.857 s, and part 2, `Booster stage`, at 
 sustainer, part 0, flies on. The output then prints `landing, part 1` and `landing, part 2`, each marked rough like a booster's.
 
 - **Against OpenRocket, on its own thrust curves.** All three configurations separate at
-  OpenRocket's times. Their apogees and their largest speeds are within 2% of
-  OpenRocket's ([Staging](physics/staging.md#several-separations)).
+  OpenRocket's times. All three read low. Their largest speeds are 1.85% to 3.01% below OpenRocket's. Their
+  apogees are 4.36% to 5.39% below, two of them against OpenRocket's flight with nothing deployed. The furthest,
+  on C6-7, C6-0 and C6-0, is past the 5% these examples are held to
+  ([why](physics/staging.md#past-the-tolerance)).
 - **With the curves `hpr sim` fetches.** The file holds no curves, so `hpr sim` fetches them from
   ThrustCurve.org ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), taking the files
-  that hold OpenRocket's own curves. Its largest speeds are within 2% of OpenRocket's. The first
-  configuration's largest speed reads 78.61 m/s (257.9 ft/s) against OpenRocket's 78.37 m/s
-  (257.1 ft/s). With the file's parachutes, its apogees are within 2% of OpenRocket's own record,
-  which opens them too. They're within 3% of OpenRocket's flight with nothing deployed.
+  that hold OpenRocket's own curves. These flights were within 3% of OpenRocket's before
+  [the base's drag was held to measurements](physics/aero.md#the-flat-base), and haven't been compared since.
+  Expect them as low as the flights above.
 - **Not validated:** the dropped middle stage's own flight, like the booster's (issue
   [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179))
   ([evidence row G13](evidence.md#g13)).
@@ -997,7 +998,7 @@ I115W at launch. The note begins "the stack comes apart under power at 2.440 s: 
 `Booster Set`, drops away". Boosters with no motor that lights stay on to the landing, as OpenRocket
 flies them.
 
-Both configurations' apogees are within 2% of OpenRocket's
+The two configurations' apogees are 3.12% and 2.45% below OpenRocket's
 ([Staging: Boosters beside the core](physics/staging.md#boosters-beside-the-core)). The dropped
 boosters' own flight is not validated, like a booster's ([evidence row G13](evidence.md#g13)). The
 [parallel staging milestone](decisions-and-roadmap.md#m4-5m) shipped this. Its
@@ -1020,7 +1021,7 @@ section holds.
 
 This sustainer is unstable, with a least margin of −4.21 calibers. OpenRocket's record flies it from
 a 0.15 m (5.9 in) rod at 28.61° N with no wind. In those conditions, HPR Sim's sustainer turns over
-at 2.04 s. `hpr sim`'s defaults are a 1.5 m (4.9 ft) rail on the equator with no wind. From there it turns
+at 2.05 s. `hpr sim`'s defaults are a 1.5 m (4.9 ft) rail on the equator with no wind. From there it turns
 over at about 3 s, still before its apogee. That launch tips it only in the plane
 its fins hold steady. Lean the rail 0.1° and it turns over at about 2 s, under thrust. Its apogee then
 falls from about 200 m (660 ft) to under 135 m (443 ft)
@@ -1053,7 +1054,7 @@ On OpenRocket's *Deployable payload* and *ARC payload rocket*, all six configura
 *Deployable payload*'s five only with `--accept-design-errors`. Its nose cone's shoulder is 23 mm
 (0.91 in) across in the 21 mm (0.83 in) bore behind it
 ([shoulders](physics/design.md#surfaces-shoulders-and-the-exhaust)). Two of the six separate
-before apogee. The payload's apogee is within 2% of OpenRocket's, and every
+before apogee. The payload's apogee is 0.47% to 3.13% below OpenRocket's, and every
 descent meets the targets. Each deployment is within 0.1 s of OpenRocket's or 2% of its time,
 whichever is larger. The landing speed and flight time are within 5%
 ([Recovery](physics/recovery.md#from-an-openrocket-file)).
@@ -1064,7 +1065,7 @@ drawn. Their width sets only their own inertia
 ([a packed part wider than its bore](physics/design.md#a-packed-part-wider-than-its-bore)).
 
 - **What the refusal avoids.** Coasting from the split with no drag, the *Deployable payload*'s C6-3
-  payload would reach an apogee of 269 m (883 ft). That's 4.01% above OpenRocket's apogee of 258 m
+  payload would reach an apogee of 261 m (856 ft). That's 1.13% above OpenRocket's apogee of 258 m
   (846 ft) for the same payload flying on its own airframe, a difference taken from the two
   unrounded heights.
 - **Not validated:** the booster's flight after the split, as above (issue
@@ -1148,11 +1149,11 @@ a simulated flight, not a measurement
 
 static margin         2.63 calibers on the pad, 2.70 calibers off the rail; least in flight 2.70 calibers, at 0.21 s, before apogee
 CG and CP             0.478 m (18.8 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
-apogee                877.4 m (2879 ft) above the site at 11.48 s
-apogee, 50% range     818.8 to 932.1 m (2686 to 3058 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     762.2 to 1045.9 m (2500 to 3432 ft); such a range held the logged apogee on 50 of 60 flights
+apogee                853.0 m (2799 ft) above the site at 11.31 s
+apogee, 50% range     795.1 to 907.4 m (2608 to 2977 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     738.8 to 1021.1 m (2423 to 3351 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       30.1 m/s (98 ft/s)
-delay                 apogee 8.35 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held
+delay                 apogee 7.81 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
@@ -1165,32 +1166,32 @@ warning: apogee's ranges, issue #1814: the counts of logged flights such a range
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, from the quartiles of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were heavier. So on this count the ranges may read narrow, mostly at the low edge
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.56 at 2.4 s
+warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.55 at 2.3 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.56 at 2.4 s
-warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee and top speed then read low, the side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed reads high, the side that flatters. The apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height, and either way if not
+warning: drag, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.55 at 2.3 s
+warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: flight, issue #1538: the rocket meets the air at 9.3° at 0.21 s, within 1 s of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such angles is in question. On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing measured on a whole hobby rocket says which is nearer, so how fast it weathercocks, its path and its drift may read high or low
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight, issue #2135: the rocket leaves a tilted rail with no play in its guides and no motion of the launcher. In missile tests those set the turn off the rail, 0 to 3.5 times the turn from gravity's pivot alone. On rigid hobby clamps a sketch gives up to 0.4° and 1.0°/s more down range. So the turn off the rail reads low, and the landing point may lie farther from the pad than flown. A landing area drawn from it is too small, the side that flatters. A soft mount's share is unbounded
-warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.56 at 2.4 s
+warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.55 at 2.3 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.56 at 2.4 s
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.55 at 2.3 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.21 s      3.3 m     (11 ft)    30.1 m/s    (98 ft/s)
-burnout               3.50 s    468.6 m   (1537 ft)   144.4 m/s   (474 ft/s)
-apogee               11.48 s    877.4 m   (2879 ft)    11.3 m/s    (37 ft/s)
-ground hit           28.71 s      0.0 m      (0 ft)    70.3 m/s   (231 ft/s)
+burnout               3.50 s    461.8 m   (1515 ft)   140.4 m/s   (461 ft/s)
+apogee               11.31 s    853.0 m   (2799 ft)    10.9 m/s    (36 ft/s)
+ground hit           28.36 s      0.0 m      (0 ft)    69.0 m/s   (227 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
-top speed             184.4 m/s (605 ft/s) at 2.35 s
-top Mach number       0.556
-landing               310.4 m (1018 ft) from the pad at 28.71 s, at 70.3 m/s (231 ft/s): with no recovery device opened soon after apogee, not a prediction
+top speed             181.3 m/s (595 ft/s) at 2.34 s
+top Mach number       0.547
+landing               297.5 m (976 ft) from the pad at 28.36 s, at 69.0 m/s (227 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -1248,7 +1249,7 @@ hpr sim validation/designs/synthetic-54mm-three-fin.json --elevation 1400
 hpr sim validation/designs/synthetic-54mm-three-fin.json --elevation 1400 --temperature 35
 ```
 
-The first climbs about 1,680 m (5,510 ft), and the second 1,790 m (5,870 ft). The test
+The first climbs about 1,640 m (5,380 ft), and the second 1,760 m (5,770 ft). The test
 `a_hot_field_flies_the_standard_shifted_to_its_air` holds that the hot day flies higher, and that
 `hpr mc` flies the same air. The second run prints the air it flew under its launch line:
 
@@ -1461,7 +1462,7 @@ the numbers it draws as a CSV file: `sim-plot.plot.csv` for `sim-plot.svg`
 
   Heights stay between 120 and 360 px. A climb and a slow descent can't both meet the 45° target, so the
   climb draws steeper and the descent flatter. On the drawn figure below, the altitude
-  and speed panels reach the 360 px cap. The acceleration panel is 252 px, where its slopes
+  and speed panels reach the 360 px cap. The acceleration panel is 248 px, where its slopes
   average 45°.
 - **Not a prediction:** the fall from apogee is hatched and labeled unless a recovery device
   opens no more than 1 s after apogee. The hatching runs to the first opening, or to the ground. The
@@ -1538,10 +1539,10 @@ $ hpr sim validation/fixtures/ork/loft-demo/demo-dual-deploy.ork --motor H54 --p
 ```
 
 ![The dual-deploy rocket's flight in three panels against time, 0 to 60 s, every line dashed.
-Altitude climbs to 324 m (1,063 ft) at 9.12 s, falls quickly under the drogue to 150 m (492 ft) at
-22.41 s, then slowly under the main to the ground at 53.94 s. A pale band crosses the altitude
-panel from 239 to 442 m (784 to 1,450 ft), the apogee's 90% range; its darker part, 285 to
-370 m (935 to 1,214 ft), is the 50% range. Speed peaks at 66 m/s (217 ft/s) near
+Altitude climbs to 321 m (1,053 ft) at 9.07 s, falls quickly under the drogue to 150 m (492 ft) at
+22.13 s, then slowly under the main to the ground at 53.67 s. A pale band crosses the altitude
+panel from 237 to 436 m (778 to 1,430 ft), the apogee's 90% range; its darker part, 283 to
+365 m (928 to 1,198 ft), is the 50% range. Speed peaks at 66 m/s (217 ft/s) near
 2.7 s; the vertical speed settles under the drogue at −14 m/s (−46 ft/s) and under the main at
 −4.7 m/s (−15 ft/s). Acceleration starts near 50 m/s², passes zero at top speed, sits at about −12 to
 −10 m/s² vertically in the coast, and spikes to about 77 m/s² as the main opens. Six numbered
@@ -1636,14 +1637,14 @@ configuration 1 of 1: [H128W-0] with --motor H54
 200 simulated flights, seed 2026: 0 failed, up to 1.5% of flights at 95%
                apogee  landing distance
            m AGL (ft)            m (ft)
-nominal  813.9 (2670)      286.9  (941)
-mean     819.4 (2688)      283.2  (929)
-std dev   34.4  (113)       44.8  (147)
-5%       765.0 (2510)      208.8  (685)
-median   818.8 (2686)      281.8  (925)
-95%      870.8 (2857)      354.5 (1163)
+nominal  789.5 (2590)      274.7  (901)
+mean     795.0 (2608)      271.2  (890)
+std dev   34.0  (112)       43.0  (141)
+5%       741.4 (2432)      200.5  (658)
+median   794.5 (2607)      269.5  (884)
+95%      846.0 (2776)      340.6 (1117)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
-value counts above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft); the landing
+value counts above): apogee 860.1 m (2822 ft); landing distance 368.1 m (1208 ft); the landing
 distance is not a prediction, as 200 of 200 flights had no recovery device open soon after
 apogee
 
@@ -1659,12 +1660,12 @@ median         2.63          2.68             2.68
 95/95 lower bounds, calibers (at least 95% of flights above, at 95% confidence; a flight without
 one counted below): on the pad 2.56; off the rail 2.61; least in flight 2.61
 
-200 of 200 flights landed, centered 281.8 m (925 ft) west and 2.0 m (7 ft) north of the pad
+200 of 200 flights landed, centered 269.9 m (886 ft) west and 1.9 m (6 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                          52.8 m (173 ft)       32.8 m (107 ft)   089° T   48.5% (≥ 41.9%)
-95%                         109.7 m (360 ft)       68.1 m (223 ft)   089° T   93.5% (≥ 89.2%)
-95%, the next flight        111.1 m (365 ft)       69.0 m (226 ft)   089° T   93.5% (≥ 89.8%)
+50%                          50.7 m (166 ft)       31.0 m (102 ft)   089° T   48.5% (≥ 41.9%)
+95%                         105.4 m (346 ft)       64.4 m (211 ft)   089° T   93.5% (≥ 89.2%)
+95%, the next flight        106.8 m (350 ft)       65.3 m (214 ft)   089° T   93.5% (≥ 89.8%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
 each landing judged by the ellipse of the others, a failed flight counted outside
 the ellipses are not a prediction, as 200 of 200 flights had no recovery device open soon after
@@ -1682,18 +1683,18 @@ zero under power; a pitching moment that turns it away under power, with no marg
 any public flight HPR Sim has been checked against; above 15° angle of attack after the rail;
 past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
 warning: drag of the nominal flight and 200 of 200 scattered, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag of the nominal flight and 200 of 200 scattered, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.53 at 2.3 s
+warning: drag of the nominal flight and 200 of 200 scattered, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.52 at 2.3 s
 warning: drag of the nominal flight and 200 of 200 scattered, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag of the nominal flight and 200 of 200 scattered, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.53 at 2.3 s
-warning: flight of the nominal flight and 200 of 200 scattered, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee and top speed then read low, the side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed reads high, the side that flatters. The apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height, and either way if not
+warning: drag of the nominal flight and 200 of 200 scattered, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.52 at 2.3 s
+warning: flight of the nominal flight and 200 of 200 scattered, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability of the nominal flight and 200 of 200 scattered, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: flight of the nominal flight and 195 of 200 scattered, up to 99.1% at 95%, issue #1538: the rocket meets the air at 10.4° at 0.15 s, within 1 s of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such angles is in question. On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing measured on a whole hobby rocket says which is nearer, so how fast it weathercocks, its path and its drift may read high or low
 warning: flight of the nominal flight and 200 of 200 scattered, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight of the nominal flight and 200 of 200 scattered, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight of the nominal flight and 200 of 200 scattered, issue #2135: the rocket leaves a tilted rail with no play in its guides and no motion of the launcher. In missile tests those set the turn off the rail, 0 to 3.5 times the turn from gravity's pivot alone. On rigid hobby clamps a sketch gives up to 0.4° and 1.0°/s more down range. So the turn off the rail reads low, and the landing point may lie farther from the pad than flown. A landing area drawn from it is too small, the side that flatters. A soft mount's share is unbounded
-warning: flight of the nominal flight and 200 of 200 scattered, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.53 at 2.3 s
+warning: flight of the nominal flight and 200 of 200 scattered, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.52 at 2.3 s
 warning: flight of the nominal flight and 200 of 200 scattered, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight of the nominal flight and 200 of 200 scattered, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.53 at 2.3 s
+warning: flight of the nominal flight and 200 of 200 scattered, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 How far to trust it. Simulated from the design file, not measured; the spread above comes from the
@@ -1799,14 +1800,14 @@ configuration 1 of 1: [H128W-0] with --motor H54
 100 simulated flights, seed 0: 2 failed, up to 6.2% of flights at 95%
                      apogee  landing distance
                  m AGL (ft)            m (ft)
-nominal        846.1 (2776)        17.4  (57)
-mean           822.8 (2700)        23.2  (76)
-std dev         34.4  (113)        46.1 (151)
-5%             769.9 (2526)        13.3  (43)
-median         834.6 (2738)        16.5  (54)
-95%            851.1 (2792)        33.3 (109)
-5%, at worst   734.1 (2408)        12.4  (41)
-95%, at worst  851.4 (2793)        36.7 (120)
+nominal        820.7 (2693)        17.1  (56)
+mean           798.6 (2620)        22.7  (75)
+std dev         32.7  (107)        44.6 (146)
+5%             748.4 (2455)        13.0  (43)
+median         809.9 (2657)        16.2  (53)
+95%            825.5 (2708)        32.6 (107)
+5%, at worst   714.4 (2344)        12.2  (40)
+95%, at worst  825.7 (2709)        35.8 (117)
 the rows from mean to 95% count only the flights with a value, of 100: 98 with an apogee (the
 rest up to 6.2% of flights at 95%), 98 with a landing (the rest up to 6.2% of flights at 95%);
 the two rows at worst are the 5% and 95% with each of the others placed past that end
@@ -1834,12 +1835,12 @@ pad (the rest up to 6.2% of flights at 95%), 98 with a margin off the rail (the 
 of flights at 95%), 98 with a margin in flight (the rest up to 6.2% of flights at 95%); the two
 rows at worst are the 5% and 95% with each of the others placed past that end
 
-98 of 100 flights landed, centered 23.2 m (76 ft) east and 0.0 m (0 ft) south of the pad
+98 of 100 flights landed, centered 22.7 m (75 ft) east and 0.0 m (0 ft) south of the pad
 2 didn't land, up to 6.2% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                          54.2 m (178 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
-95%                         112.8 m (370 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
-95%, the next flight        115.7 m (380 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
+50%                          52.5 m (172 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
+95%                         109.2 m (358 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
+95%, the next flight        112.1 m (368 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
 each landing judged by the ellipse of the others, a failed flight counted outside
 98 of 100 flights landed, and each ellipse, the next flight's too, says where a flight that
@@ -1859,16 +1860,16 @@ that failed: a margin below zero under power; a pitching moment that turns it aw
 with no margin; faster than any public flight HPR Sim has been checked against; above 15° angle
 of attack after the rail; past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
 warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.53 at 2.3 s
+warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.52 at 2.3 s
 warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
-warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.53 at 2.3 s
-warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee and top speed then read low, the side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed reads high, the side that flatters. The apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height, and either way if not
+warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.52 at 2.3 s
+warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
-warning: flight of the nominal flight and 94 of 100 scattered, or 96 counting the 2 that failed, up to 98.7% at 95%, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.53 at 2.3 s
+warning: flight of the nominal flight and 94 of 100 scattered, or 96 counting the 2 that failed, up to 98.7% at 95%, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.52 at 2.3 s
 warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.53 at 2.3 s
+warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
 warning: drag of 13 of 100 scattered flights, not the nominal one, or 15 counting the 2 that failed, up to 22.2% at 95%, first in flight 6, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Against bases measured near zero angle of attack with no support behind them, the rule reads 0.024 to 0.101 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.61 at 1.9 s
 warning: stability of 13 of 100 scattered flights, not the nominal one, or 15 counting the 2 that failed, up to 22.2% at 95%, first in flight 6, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.61 at 1.9 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -1891,8 +1892,8 @@ Two of the 100 flights failed. The run's first line bounds that count too. At 95
 in 100 flights put the share of all such flights that fail at up to 6.2%, and none in 100 still
 puts it at up to 3.0% (`failed.up_to` in the JSON). Each other count carries its bound the same way:
 each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights with no value
-(`missing_up_to` on each spread) and those that didn't land (`landing.not_landed_up_to`). Counting the two moves the apogee's `5%` row from 770 m (2,530 ft) down
-to 734 m (2,408 ft). Its `95%` row hardly moves: the table's `851.1` becomes `851.4`.
+(`missing_up_to` on each spread) and those that didn't land (`landing.not_landed_up_to`). Counting the two moves the apogee's `5%` row from 748 m (2,454 ft) down
+to 714 m (2,343 ft). Its `95%` row hardly moves: the table's `825.5` becomes `825.7`.
 
 Read the two rows at worst instead of the plain ones, but don't size a waiver or a field from them.
 They count the failed flights. They don't allow for the run being a sample. So the `95%, at worst` row can lie below the true
@@ -2955,7 +2956,7 @@ top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 7
 landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.45 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 11.9 m/s (32 to 40 ft/s)
 flight time       45.00 s, within 3.06 s, 90% interval 45.23 to 46.08 s
 drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
-main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.82 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
+main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.82 to 21.25 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
 burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
 smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
@@ -3017,14 +3018,14 @@ readings from the barometric altitude channel, sampled every 0.010 s in steps of
 2 channels: Baro Alt AGL (m) (altitude above ground), Axial accel (g) (acceleration)
 
 liftoff           2.30 s, within 0.81 s, 90% interval 1.98 to 2.17 s
-apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 258.1 to 286.6 m (847 to 941 ft); at 9.91 s, within 0.80 s, 90% interval 9.72 to 10.21 s, 7.61 s after liftoff
+apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 258.1 to 286.6 m (847 to 941 ft); at 9.91 s, within 0.80 s, 90% interval 9.73 to 10.21 s, 7.61 s after liftoff
 top speed         68.9 m/s (226 ft/s), within 20.7 m/s (68 ft/s), 90% interval 63.2 to 73.4 m/s (207 to 241 ft/s), at 3.48 s, 55.9 m (183 ft) up: derived from the heights
 landing           40.77 s, within 1.82 s, 90% interval 40.44 to 41.33 s; 30.87 s from apogee, at 8.8 m/s (29 ft/s) on average, within 1.8 m/s (6 ft/s), 90% interval 7.9 to 9.6 m/s (26 to 32 ft/s)
 flight time       38.47 s, within 2.63 s, 90% interval 38.66 to 39.39 s
 drogue descent    19.4 m/s (64 ft/s), within 2.4 m/s (8 ft/s), 90% interval 17.9 to 20.9 m/s (59 to 69 ft/s), from apogee at 9.91 s to the main's opening at 16.26 s, 272.3 m (893 ft) to 149.0 m (489 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
-main descent      6.0 m/s (20 ft/s), within 0.7 m/s (3 ft/s), 90% interval 5.6 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 16.26 s, within 0.98 s, 90% interval 15.72 to 16.13 s, to landing at 40.77 s, 149.0 m (489 ft) to 2.0 m (6 ft) up
+main descent      6.0 m/s (20 ft/s), within 0.7 m/s (3 ft/s), 90% interval 5.6 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 16.26 s, within 0.98 s, 90% interval 15.72 to 16.12 s, to landing at 40.77 s, 149.0 m (489 ft) to 2.0 m (6 ft) up
 top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.3 m/s², at 2.59 s
-burnout           3.45 s, within 0.07 s, 90% interval 3.44 to 3.46 s, 1.15 s after liftoff: from the accelerometer
+burnout           3.45 s, within 0.07 s, 90% interval 3.45 to 3.48 s, 1.15 s after liftoff: from the accelerometer
 smoothed apogee   269.5 m (884 ft), 90% interval 255.4 to 283.6 m (838 to 931 ft), at 9.64 s
 health card       barometer: 4611 samples, 4611 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.291; largest test ratio 0.483 at 11.4 s, Mach 0.01
                   accelerometer: 4611 samples, 1197 fused, 0 rejected, 3414 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.000752; largest test ratio 0.00576 at 2.02 s, Mach 0.00
@@ -3405,7 +3406,7 @@ top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 7
 landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.45 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 11.9 m/s (32 to 40 ft/s)
 flight time       45.00 s, within 3.06 s, 90% interval 45.23 to 46.08 s
 drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
-main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.82 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
+main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.82 to 21.25 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
 burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
 smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
@@ -3416,7 +3417,7 @@ health card       pad assumed: too little of it in the log; heights on the readi
 
 with the day's air: the pad at 27.0 °C, 13.8 K over the standard's at its pressure altitude, 280.5 m (920 ft) (from --pressure); each height times 1.0483, then a 90% interval fitted with the air's errors drawn
 apogee            409.0 m (1342 ft) above the pad, 90% interval 398.0 to 412.3 m (1305 to 1353 ft)
-top speed         82.1 m/s (269 ft/s) up, 90% interval 77.9 to 83.3 m/s (255 to 274 ft/s)
+top speed         82.1 m/s (269 ft/s) up, 90% interval 77.9 to 83.2 m/s (255 to 274 ft/s)
 descent rate      11.5 m/s (38 ft/s) mean, 90% interval 10.8 to 11.7 m/s (35 to 39 ft/s)
 
 How far to trust it. Measured by the logger, read by HPR Sim from its log, not simulated. Each

@@ -1265,24 +1265,6 @@ impl Layout {
         None
     }
 
-    /// The pod sets that hold a motor mount, as [`Self::pod_set_of`] finds a mount's, each once, in
-    /// the order their first mount comes in the layout. A motor's place in this list says which
-    /// pod set's bases take its area under power.
-    pub fn motor_pod_sets(&self) -> Vec<usize> {
-        let mut sets = Vec::new();
-        for (index, component) in self.components.iter().enumerate() {
-            if component.motor_mount.is_none() {
-                continue;
-            }
-            if let Some(set) = self.pod_set_of(index)
-                && !sets.contains(&set)
-            {
-                sets.push(set);
-            }
-        }
-        sets
-    }
-
     /// Reference area `π d²/4`, m².
     pub fn reference_area_m2(&self) -> f64 {
         0.25 * std::f64::consts::PI * self.reference_diameter_m * self.reference_diameter_m

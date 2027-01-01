@@ -1053,10 +1053,10 @@ mod tests {
 
     /// What the documentation quotes for the two public designs, per cent of OpenRocket's apogee:
     /// the whole and the drag part, each held within [`PUBLIC_WITHIN`]. On `pods-none` the whole
-    /// is 0.81% and the drag part 0.79%; on `mach-probe`, 4.23% and 4.20%.
+    /// is −0.70% and the drag part −0.72%; on `mach-probe`, 1.20% and 1.17%.
     const PUBLIC_PARTS: [(&str, f64, f64); 2] = [
-        ("pods-none.ork", 0.81, 0.79),
-        ("mach-probe.ork", 4.23, 4.20),
+        ("pods-none.ork", -0.70, -0.72),
+        ("mach-probe.ork", 1.20, 1.17),
     ];
     const PUBLIC_WITHIN: f64 = 0.01;
 

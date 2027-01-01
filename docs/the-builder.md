@@ -62,9 +62,9 @@ stability margin (calibers)         1.92      2.99
 From a 1.8 m rail leaning 5° west, in 5 m/s of wind from the west:
 Rail exit:  21.7 m/s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
-Apogee:     1105.2 m above the pad, at 13.44 s, 277 m west of it
-Top speed:  186 m/s (Mach 0.56)
-Landing:    881 m east of the pad, at 4.6 m/s, at 245.7 s
+Apogee:     1070.8 m above the pad, at 13.57 s, 274 m west of it
+Top speed:  183 m/s (Mach 0.55)
+Landing:    848 m east of the pad, at 4.6 m/s, at 238.9 s
 ```
 
 What the lines say:
@@ -214,16 +214,16 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 
 motor        liftoff  margin  rail exit   apogee  top speed  best delay
                (kg)   (cal)     (m/s)      (m)     (m/s)        (s)
-F15            0.569    3.00       10.0    206.9         55         4.6
-F52C           0.548    3.32       18.5    438.6        106         8.1
-168H54-10A     0.675    1.92       21.7   1134.6        186        10.9
+F15            0.569    3.00       10.0    203.3         54         4.6
+F52C           0.548    3.32       18.5    428.5        106         7.9
+168H54-10A     0.675    1.92       21.7   1097.5        183        10.3
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 ```
 
 `set_motor` swaps the motor in the tube, so one rocket flies on all three. The H54 reaches
-1,130 m (3,710 ft) here, from a vertical rail in the wind. The same rocket reaches 1,140 m
-(3,740 ft) on [Your own rocket](your-own-rocket.md), from a vertical rail in calm air. It reaches
-1,110 m (3,640 ft) at the top of this page, from a leaning rail. The parachutes open at different
+1,100 m (3,610 ft) here, from a vertical rail in the wind. The same rocket reaches 1,110 m
+(3,640 ft) on [Your own rocket](your-own-rocket.md), from a vertical rail in calm air. It reaches
+1,070 m (3,510 ft) at the top of this page, from a leaning rail. The parachutes open at different
 times too: here at apogee, there at the motor's charge.
 
 The best delay is the time from the burn's end to apogee, so the charge fires at the top. A motor's
@@ -255,9 +255,9 @@ fin span  liftoff  margin   apogee (m)       in the wind: drift (m)
     (mm)     (kg)   (cal)   calm   wind   apogee upwind  landing downwind
       25    0.666   -2.11   too little margin to fly
       35    0.671    0.33   too little margin to fly
-      45    0.675    1.92   1145   1135             119              1068
-      55    0.680    2.97   1126   1110             156              1001
-      65    0.684    3.67   1107   1088             176               954
+      45    0.675    1.92   1108   1097             114              1036
+      55    0.680    2.97   1089   1074             149               972
+      65    0.684    3.67   1072   1054             169               927
 ```
 
 Because a rocket is a value built by a function, a design study is a loop. The example's
@@ -267,13 +267,13 @@ Because a rocket is a value built by a function, a design study is a loop. The e
   CP ahead of the CG, to 3.67 calibers. The usual rule of thumb asks for at least one caliber
   ([stability margin](glossary.md#stability-margin)). So the program doesn't fly the two smallest.
   The example's own fins are the 45 mm (1.8 in) ones.
-- Bigger fins cost height. In calm air the apogee with the 65 mm (2.6 in) fins is 38 m (125 ft)
+- Bigger fins cost height. In calm air the apogee with the 65 mm (2.6 in) fins is 36 m (118 ft)
   lower than with the 45 mm (1.8 in) ones. That's their drag and their extra mass, about 9 g.
 
-  In the wind they lose 47 m (154 ft), since they also turn the rocket further into it. The apogee
-  drift shows the extra turn. With the 45 mm (1.8 in) fins it's 119 m (390 ft) upwind. With the
-  65 mm (2.6 in) fins it's 176 m (577 ft).
-- The landing is closer with bigger fins. It comes 114 m (374 ft) closer from the 45 mm (1.8 in)
+  In the wind they lose 43 m (141 ft), since they also turn the rocket further into it. The apogee
+  drift shows the extra turn. With the 45 mm (1.8 in) fins it's 114 m (374 ft) upwind. With the
+  65 mm (2.6 in) fins it's 169 m (554 ft).
+- The landing is closer with bigger fins. It comes 109 m (358 ft) closer from the 45 mm (1.8 in)
   fins to the 65 mm (2.6 in). The parachute opens further upwind, and lower, so it drifts for less
   time.
 
@@ -309,9 +309,9 @@ stability margin 1.07 calibers at Mach 0.3.
 
 Rail exit:  30.0 m/s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
-Apogee:     1119.3 m above the pad, at 11.77 s
-Top speed:  302 m/s (Mach 0.91)
-Landing:    at 4.6 m/s, at 250.8 s
+Apogee:     1102.2 m above the pad, at 11.65 s
+Top speed:  299 m/s (Mach 0.89)
+Landing:    at 4.6 m/s, at 247.1 s
 ```
 
 Each part is named by its maker and its part number, as the design keeps it. LOC's numbers say
@@ -338,7 +338,7 @@ what the part is and its size in inches:
 
 
 Nothing checks the flight itself: the note at the top of this page applies. The top speed is
-Mach 0.91, close to the speed of sound. There drag rises steeply and is least certain
+Mach 0.89, close to the speed of sound. There drag rises steeply and is least certain
 ([Drag through Mach 1](physics/aero.md#drag-through-mach-1)). The
 [stability margin](glossary.md#stability-margin), 1.07 [calibers](glossary.md#caliber), is
 taken at Mach 0.3, about 100 m/s (328 ft/s). That's more than three times the speed the rocket
@@ -348,7 +348,7 @@ On a flight this fast, the margin itself may read high, the side that flatters
 ([Accuracy of the margin](stability-for-certification.md#accuracy-of-the-margin)). On one of
 NASA's two wind-tunnel models, HPR Sim's [flight margin](glossary.md#stability-margin), the margin
 at the speed the rocket is flying, read high from Mach 0.6. At Mach 0.9 it read high on both: its
-center of pressure sat 0.67 to 1.35 calibers aft of the tunnel's. This flight reaches Mach 0.91.
+center of pressure sat 0.67 to 1.35 calibers aft of the tunnel's. This flight reaches Mach 0.89.
 The example prints the margin only at Mach 0.3, below the tunnel's slowest point, so there the
 error is unmeasured.
 

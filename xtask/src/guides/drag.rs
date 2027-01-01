@@ -541,21 +541,22 @@ pub(super) fn quotes() -> Vec<Quote> {
             template: "The base's part of the drag coefficient grows from {} at Mach {} to {} \
                        at Mach {}, then falls",
             holes: |r| {
-                let at_one = rocket(r, 7, "base")?;
-                // It rises at every row to Mach 1 and falls at every row after.
+                let peak = rocket(r, 8, "base")?;
+                // It never falls to Mach 1.05, where the measured rise ends (ADR-491), and falls at
+                // every row after. From Mach 0.82 to 0.9 it is held.
                 for at in 2..12 {
                     let (this, next) = (rocket(r, at, "base")?, rocket(r, at + 1, "base")?);
-                    if (at < 7 && next <= this) || (at >= 7 && next >= this) {
+                    if (at < 8 && next < this) || (at >= 8 && next >= this) {
                         return Err(
-                            "the guide rocket's base drag doesn't peak at Mach 1".to_owned()
+                            "the guide rocket's base drag doesn't peak at Mach 1.05".to_owned()
                         );
                     }
                 }
                 Ok(vec![
                     coefficient(rocket(r, 2, "base")?),
                     rocket_mach(r, 2)?,
-                    coefficient(at_one),
-                    rocket_mach(r, 7)?,
+                    coefficient(peak),
+                    rocket_mach(r, 8)?,
                 ])
             },
         },
@@ -732,7 +733,7 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "{} of the {} readings, both models' with their fins on and off, are within {}",
+            template: "Of the {} readings, both models' with their fins on and off, only {} are within {}",
             holes: |r| {
                 let target = r.number(TUNNEL, "/target_rel")?;
                 let mut rows = Vec::new();
@@ -743,8 +744,8 @@ pub(super) fn quotes() -> Vec<Quote> {
                 }
                 let within = rows.iter().filter(|row| row.error.abs() <= target).count();
                 Ok(vec![
-                    within.to_string(),
                     rows.len().to_string(),
+                    within.to_string(),
                     share(target),
                 ])
             },

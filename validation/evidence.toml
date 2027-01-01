@@ -490,14 +490,15 @@ found = "nothing that meets the want: the new Carby V4 directory (GPL-3.0) names
 [[row]]
 id = "G14"
 surface = "Aerodynamics"
-claim = "Base drag with the motor burning takes the motor case off the base"
+claim = "Base drag with the motor burning is the whole base's coasting drag"
 pages = [
   "accuracy.md#results-by-model",
   "physics/aero.md#in-short",
+  "physics/aero.md#the-flat-base",
 ]
-kind = "reasoning"
+kind = "sibling"
 wanted = "real"
-not_checked = "any measurement of base drag under power on a hobby rocket; on the one missile model's flight checked, whose motor case is wider than its base, the rule leaves no base drag under power and reads low; two RM-10 models measured a base thrust from Mach 0.8 to 1.8, where the rule reads high"
+not_checked = "base drag under power on a hobby rocket; the bases measured around a jet are wind tunnel cylinders' with cold air jets, a 1.5 in body's with solid motors firing at Mach 0.9 and 1.2, and one missile model's in flight; two RM-10 models measured a base thrust from Mach 0.8 to 1.8, which the rule doesn't give"
 issue = 667
 
 [[row.searched]]
@@ -1204,7 +1205,7 @@ found = "two flights with no license stated (cite only), each recorded by a seco
 [[row]]
 id = "G34"
 surface = "Flight-log readings' 90% intervals"
-claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most on days over 10 K from standard (#1055, #1061), times by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
+claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most on days over 10 K from standard (#1055, #1061), times and burnout by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
 pages = ["physics/log-readings.md#the-90-intervals", "start-here.md#flight-logs", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"

@@ -347,9 +347,9 @@ that doesn't flatter a landing. So the mean descent rate below, 10.9 m/s (36 ft/
   its weight. So the motor burned out no sooner than the floor. It may have burned on after the
   top speed's time by any amount. The true burnout is 2.10 s.
 
-  The floor is loose by design: on the synthetic flights' tuning set, the top speed came 0.24 s
-  before the true burnout on average. The top speed's time ranged from 1.33 s before the true
-  burnout to 0.718 s after it. The floor lies its bound, about 1.3 s, earlier still
+  The floor is loose by design: on the synthetic flights' tuning set, the top speed came 0.27 s
+  before the true burnout on average. The top speed's time ranged from 1.59 s before the true
+  burnout to 0.831 s after it. The floor lies its bound, about 1.3 s, earlier still
   ([Checked against](physics/log-readings.md#checked-against)).
 - **Landing**, 45.80 s, within 2.11 s: the first sample back within the pad's allowance. The
   rocket touches down 0.34 s later, descending under its main at 6 m/s (20 ft/s).
@@ -554,7 +554,7 @@ within 15 K (27 °F) of standard, and on a hotter day the true height lies above
 Six more come only where they apply ([the smoother's warnings](physics/smoother.md#its-warnings)).
 Three say where the synthetic flights differ from this log. They are a barometer's noise, a
 receiver's lag and a fast Blue Raven's coast. The other three are a Blue Raven's charge that
-outlasts its window, a smoothed apogee past the reading's bound and a flight past 4,800 m (15,748 ft) with no such
+outlasts its window, a smoothed apogee past the reading's bound and a flight past 4,600 m (15,092 ft) with no such
 track. From Python,
 `log.smoothed()["issues"]` lists them, with the one that bears on the smoothed speeds, and
 `log.readings()["issues"]` lists the readings' own.

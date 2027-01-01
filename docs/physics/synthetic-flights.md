@@ -31,7 +31,7 @@ are tested.
   ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725);
   [evidence row G32](../evidence.md#g32)).
 - **What it leaves out:** the bay's vent lag, a temperature term, clock drift, vibration and the
-  logger's own speed column, and flights at Mach 1.18 or more, which none of the 2,200 reaches
+  logger's own speed column, and flights at Mach 1.14 or more, which none of the 2,200 reaches
   ([What it leaves out](#what-it-leaves-out)).
 
 ## Why simulated flights
@@ -418,15 +418,14 @@ offset.
 the span measured on its family's files, both as drawn and in the log it writes. A log starting 2 to 10 s
 before liftoff, as each did before, fails for every family but the tracker's.
 
-**What the census shows.** Every one of the 2,200 draws flew. Apogees above the pad run from 411
-to 4,810 m (1,348 to 15,781 ft), and top speeds from Mach 0.269 to under 1.18. Values are kept
+**What the census shows.** Every one of the 2,200 draws flew. Apogees above the pad run from 408 to 4,620 m (1,339 to 15,157 ft), and top speeds from Mach 0.269 to under 1.14. Values are kept
 to three significant figures, the digits every platform shares, each range's ends rounded
 outward.
 Each night CI flies every flight again on macOS, Windows and Linux and holds the census to them.
 
 ### What it leaves out
 
-- **Fast flights.** None of the 2,200 reaches Mach 1.18 (the census rounds its greatest up). So
+- **Fast flights.** None of the 2,200 reaches Mach 1.14 (the census rounds its greatest up). So
   from there to the Mach 3.5 HPR Sim is built for ([the operating envelope](../VALIDATION.md#operating-envelope))
   there is no synthetic flight.
 - **The bay's vent lag.** A bay's pressure lags the outside air through its vent holes. In an
@@ -438,10 +437,10 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   0.72 m (2.4 ft) on every site and day drawn. The most is at that height above a 1,500 m (4,921 ft)
   pad on a +15 K day. From a sea-level pad on a standard day it is 0.60 m (2.0 ft) there. Both take
   a sensor 0.6 K off its pad value at apogee. No altimeter log that peaked that low moved more than
-  0.56 K. The census reaches 4,810 m (15,781 ft) above the pad. Logs that peaked higher warm by
+  0.56 K. The census reaches 4,620 m (15,157 ft) above the pad. Logs that peaked higher warm by
   +2.48 K at their 90th percentile. At the census's top, above a 1,500 m (4,921 ft) pad on a +15 K
-  day, that makes the term about 3.2 m (10.6 ft). The largest logged warming, +6.73 K on a faster
-  and higher flight, would make it about 8.8 m (29 ft). All of these take 8 Pa/K, which is no
+  day, that makes the term about 3.2 m (10.4 ft). The largest logged warming, +6.73 K on a faster
+  and higher flight, would make it about 8.6 m (28 ft). All of these take 8 Pa/K, which is no
   ceiling. It is the mean slope over 25 K that the MS5607's error bands allow below 700 hPa, where
   each of these apogees sits. At higher pressure it is 6 Pa/K, and a shorter span allows a steeper
   slope ([bay temperature][baytemp] §2, §5 and §7, an inference).

@@ -112,29 +112,29 @@
   "flights": [
     {
       "configuration": 1,
-      "halved_speed_ratio": 0.878325839956855,
+      "halved_speed_ratio": 0.8923269062701338,
       "issues": [
         675
       ],
-      "max_dynamic_pressure_height_m": 297.96130054954716,
-      "max_dynamic_pressure_pa": 48526.539849286615,
-      "max_mach": 0.8419606113035268,
-      "max_speed_m_s": 285.5821381789846,
+      "max_dynamic_pressure_height_m": 294.3414692942834,
+      "max_dynamic_pressure_pa": 47015.67416138673,
+      "max_mach": 0.8285773942420223,
+      "max_speed_m_s": 281.0547576407775,
       "motors": "[H170M-10]",
-      "speed_ratio": 0.6210930315500367
+      "speed_ratio": 0.6309936451103466
     },
     {
       "configuration": 2,
-      "halved_speed_ratio": 0.8927389219172109,
+      "halved_speed_ratio": 0.907521752397687,
       "issues": [
         675
       ],
-      "max_dynamic_pressure_height_m": 318.51106934331347,
-      "max_dynamic_pressure_pa": 46972.286956340424,
-      "max_mach": 0.829596862453704,
-      "max_speed_m_s": 281.29624574323196,
+      "max_dynamic_pressure_height_m": 310.39394892082385,
+      "max_dynamic_pressure_pa": 45454.46577250019,
+      "max_mach": 0.8157416759019731,
+      "max_speed_m_s": 276.61222301075713,
       "motors": "[I175WS-9]",
-      "speed_ratio": 0.6312849948983726
+      "speed_ratio": 0.6417384195618895
     }
   ],
   "flutter_dynamic_pressure_pa": 18719.43078204096,

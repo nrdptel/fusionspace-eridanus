@@ -14,9 +14,9 @@ rocket      6.82 at 0.779 m
 
 From a 1.8 m vertical rail, with no wind:
 Rail exit:  21.7 m/s
-Apogee:     1142.7 m above the pad, at 13.67 s
-Top speed:  187 m/s (Mach 0.56)
-Ejection:   at 13.13 s, at 9.2 m/s
+Apogee:     1107.5 m above the pad, at 13.78 s
+Top speed:  183 m/s (Mach 0.55)
+Ejection:   at 13.50 s, at 3.0 m/s
 
 The fin set, as the design file stores it:
 {

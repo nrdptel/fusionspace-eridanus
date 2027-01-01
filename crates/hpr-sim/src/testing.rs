@@ -288,6 +288,8 @@ pub(crate) fn design(name: &str) -> Rocket {
             include_str!("../../../validation/designs/rocketpy-prometheus-2022-generic-motor.json")
         }
         "rocketpy-juno-iii" => include_str!("../../../validation/designs/rocketpy-juno-iii.json"),
+        "rocketpy-genesis" => include_str!("../../../validation/designs/rocketpy-genesis.json"),
+        "rocketpy-andromeda" => include_str!("../../../validation/designs/rocketpy-andromeda.json"),
         "synthetic-two-stage-75mm-54mm" => {
             include_str!("../../../validation/designs/synthetic-two-stage-75mm-54mm.json")
         }

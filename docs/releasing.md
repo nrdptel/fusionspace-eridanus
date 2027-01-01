@@ -11,7 +11,7 @@ The publishing steps first ran for 0.1.0, on October 8, 2026.
 
 > **How far to trust it.** This page records how the release workflow builds and checks each file,
 > not a result. Each file runs as you would get it. The archive's example flight must reach
-> 846.1 m (2,776 ft), and the Python page's first example 1,118.3 m (3,669 ft), each within a meter.
+> 820.7 m (2,693 ft), and the Python page's first example 1,118.3 m (3,669 ft), each within a meter.
 > The archive and the Python package must each also read an example flight log, with no design
 > file, to the apogee reading the command line's page prints.
 > Those smoke tests don't check the physics; the test suite and the validation cases do
@@ -101,8 +101,8 @@ the repository provides the example design and the example flight log:
 - **An archive** must hold `hpr`, the README and the four license files, with the texts naming
   `clap`, a crate the command line is built on. `hpr --version` must name the release's version,
   and `hpr motors show H54` must read the bundled motor catalog.
-  `hpr sim validation/fixtures/ork/pod-flights/pods-none.ork --motor H54` must reach 846.1 m
-  (2,776 ft) above the site, within a meter. That's the apogee [the command line's page](cli.md)
+  `hpr sim validation/fixtures/ork/pod-flights/pods-none.ork --motor H54` must reach 820.7 m
+  (2,693 ft) above the site, within a meter. That's the apogee [the command line's page](cli.md)
   prints for that example.
   `hpr analyze validation/fixtures/logs/synthetic-pnut.pf2` must read that invented log on its
   own, with no design file, to the apogee reading the same page prints for it, within half of the

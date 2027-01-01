@@ -49,7 +49,7 @@ use crate::crossflow::BodyLift;
 use crate::custom::{DragModel, DragQuery, SharedDragModel};
 use crate::drag::{
     BUILDUP_MACH_LIMIT, BodyAhead, ComponentDrag, ComponentDragTerms, Drag, DragConditions,
-    MOTOR_POD_SETS, axial_drag_alpha_factor, body_friction_form_factor, couple_afterbody,
+    axial_drag_alpha_factor, body_friction_form_factor, couple_afterbody,
 };
 use crate::error::{AeroError, check_dimension, check_mach};
 use crate::fins::{
@@ -1285,9 +1285,6 @@ pub struct AeroModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     drag_model: Option<SharedDragModel>,
     normal_force_table: Option<NormalForceTable>,
-    /// Whether the aft base keeps its whole drag while a motor burns
-    /// ([`AeroModel::with_full_base_drag_under_power`]).
-    full_base_drag_under_power: bool,
     /// The factor on every zero-lift drag coefficient this model gives
     /// ([`AeroModel::with_drag_scale`]); left out when it is 1.
     #[serde(skip_serializing_if = "is_one")]
@@ -1496,8 +1493,6 @@ impl AeroModel {
     ///   - [`AeroError::Layout`] for a fin set or tube fin set without the radius of its body
     ///     tube, or a pod's body component listed before its pod set;
     ///   - design errors from a profile, a planform, a volume integral or a pod set's placements.
-    /// - [`AeroError::Unsupported`] for motor mounts in more than [`MOTOR_POD_SETS`] pod sets,
-    ///   whose thrusting areas [`DragConditions`] can't tell apart.
     /// - [`AeroError::Domain`] for a body-lift `K` that isn't finite and non-negative.
     pub fn with_body_model(layout: &Layout, body_model: BodyModel) -> Result<Self, AeroError> {
         body_model.body_lift.validate()?;
@@ -1539,9 +1534,6 @@ impl AeroModel {
         // The pod sets being built, and where each pod set of the layout is among them.
         let mut pods: Vec<PodBuild> = Vec::new();
         let mut pod_at: Vec<Option<usize>> = vec![None; layout.components.len()];
-        // The pod sets that hold motor mounts: each one's bases take its thrusting motors' area
-        // ([`DragConditions::thrusting_pod_motor_areas_m2`]).
-        let motor_pod_sets = motor_pod_sets(layout)?;
         for (index, component) in layout.components.iter().enumerate() {
             let in_component = |e: AeroError| AeroError::InComponent {
                 id: component.id.clone(),
@@ -1676,10 +1668,7 @@ impl AeroModel {
                 }
                 Part::PodSet(_) => {
                     pod_at[index] = Some(pods.len());
-                    let mut build =
-                        PodBuild::new(layout, index, component).map_err(in_component)?;
-                    build.motor_pod_set = motor_pod_sets.iter().position(|&set| set == index);
-                    pods.push(build);
+                    pods.push(PodBuild::new(layout, index, component).map_err(in_component)?);
                     None
                 }
                 // Drag only.
@@ -1726,7 +1715,6 @@ impl AeroModel {
                 let copies = copy_count(component).map_err(in_component)?;
                 for terms in &mut drag_terms[first_new_drag_term..] {
                     terms.copies = copies;
-                    terms.in_pod = true;
                 }
             }
             if let Some(geometry) = body {
@@ -1999,7 +1987,6 @@ impl AeroModel {
             drag_table: None,
             drag_model: None,
             normal_force_table: None,
-            full_base_drag_under_power: false,
             drag_scale: 1.0,
         })
     }
@@ -2037,34 +2024,6 @@ impl AeroModel {
     /// The drag model in place of the buildup, if any.
     pub fn drag_model(&self) -> Option<&Arc<dyn DragModel>> {
         self.drag_model.as_ref().map(|shared| &shared.0)
-    }
-
-    /// This model with the aft base's drag kept whole while a motor burns: the thrusting motors'
-    /// cross-section is not taken off the base ([`DragConditions::thrusting_motor_area_m2`] and
-    /// the pods' are read as zero), and a burning motor still selects a table's power-on curve.
-    ///
-    /// HPR Sim's own buildup takes it off, as Niskanen describes (2009, pp. 50–51: "if the base is
-    /// the same size as the motor itself, no base drag"). OpenRocket 24.12 does not: on every one
-    /// of its example designs' flights of one branch, powered pods among them, its base-drag
-    /// column is the whole base's coefficient while a motor burns, as after, where the motors
-    /// cover up to 94% of the reference area (`validation/fixtures/ork/openrocket-base-drag.json`,
-    /// [ADR-097][adr-097]). This is how a comparison with OpenRocket sizes that difference; it is
-    /// not a better model. On the Hermes A-3A's measured flight below Mach 0.8 (Jackson 1955,
-    /// NACA RM SL55F15), whose motor case is wider than its base, HPR Sim's rule leaves no base
-    /// drag under power and reads low, the whole base reads high, and the jet more than doubled
-    /// the base drag (`validation/fixtures/aero/base-drag-under-power.json`).
-    ///
-    /// [adr-097]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-097-a-cause-in-the-drag-sized-by-hpr-flying-openrockets-drag-2026-09-28
-    #[must_use]
-    pub fn with_full_base_drag_under_power(mut self) -> Self {
-        self.full_base_drag_under_power = true;
-        self
-    }
-
-    /// Whether the aft base keeps its whole drag while a motor burns
-    /// ([`AeroModel::with_full_base_drag_under_power`]).
-    pub fn full_base_drag_under_power(&self) -> bool {
-        self.full_base_drag_under_power
     }
 
     /// Multiplies every zero-lift drag coefficient [`AeroModel::drag`] gives by `scale`: the
@@ -2122,20 +2081,6 @@ impl AeroModel {
             self.supersonic = other.supersonic.clone();
         }
         shared
-    }
-
-    /// `conditions` as this model reads them: with no motor area under power when the base keeps
-    /// its whole drag.
-    fn read(&self, conditions: &DragConditions) -> DragConditions {
-        if self.full_base_drag_under_power {
-            DragConditions {
-                thrusting_motor_area_m2: 0.0,
-                thrusting_pod_motor_areas_m2: [0.0; MOTOR_POD_SETS],
-                ..*conditions
-            }
-        } else {
-            *conditions
-        }
     }
 
     /// This model with `table` replacing the whole rocket's normal force and center of pressure
@@ -2203,7 +2148,6 @@ impl AeroModel {
     ///   coefficient that is negative at the flow's Mach number, or a drag that isn't finite.
     pub fn drag(&self, flow: &Flow, conditions: &DragConditions) -> Result<Drag, AeroError> {
         conditions.validate()?;
-        let conditions = &self.read(conditions);
         let factor = axial_drag_alpha_factor(flow.alpha_rad)?;
         let drag = if let Some(custom) = &self.drag_model {
             flow.validate_angles()?;
@@ -2254,7 +2198,7 @@ impl AeroModel {
                 ..Drag::default()
             }
         } else {
-            self.buildup_sum(flow, conditions)?
+            self.buildup_sum(flow, conditions.reynolds_per_m)?
         };
         with_axial(scaled(drag, self.drag_scale), factor)
     }
@@ -2273,21 +2217,20 @@ impl AeroModel {
         conditions: &DragConditions,
     ) -> Result<Drag, AeroError> {
         conditions.validate()?;
-        let conditions = &self.read(conditions);
         let factor = axial_drag_alpha_factor(flow.alpha_rad)?;
-        with_axial(self.buildup_sum(flow, conditions)?, factor)
+        with_axial(self.buildup_sum(flow, conditions.reynolds_per_m)?, factor)
     }
 
-    /// The buildup's zero-lift terms and their sum at `flow`, on conditions already read
-    /// ([`AeroModel::read`]); the axial coefficient is left for the caller.
-    fn buildup_sum(&self, flow: &Flow, conditions: &DragConditions) -> Result<Drag, AeroError> {
+    /// The buildup's zero-lift terms and their sum at `flow`; the axial coefficient is left for
+    /// the caller.
+    fn buildup_sum(&self, flow: &Flow, reynolds_per_m: f64) -> Result<Drag, AeroError> {
         flow.validate_for_buildup()?;
         // Refused here as in the normal force, not wrapped in the tubes' component.
         self.check_tube_fins(flow.mach)?;
-        let reynolds = conditions.reynolds_per_m * self.length_m;
+        let reynolds = reynolds_per_m * self.length_m;
         let mut sum = Drag::default();
         for terms in &self.drag_terms {
-            let d = terms.evaluate(reynolds, flow.mach, conditions, self.reference_area_m2)?;
+            let d = terms.evaluate(reynolds, reynolds_per_m, flow.mach, self.reference_area_m2)?;
             sum.friction += d.friction;
             sum.pressure += d.pressure;
             sum.base += d.base;
@@ -2316,14 +2259,17 @@ impl AeroModel {
         flow.validate_for_buildup()?;
         self.check_tube_fins(flow.mach)?;
         conditions.validate()?;
-        let conditions = &self.read(conditions);
         let factor = axial_drag_alpha_factor(flow.alpha_rad)?;
         let reynolds = conditions.reynolds_per_m * self.length_m;
         self.drag_terms
             .iter()
             .map(|terms| {
-                let mut drag =
-                    terms.evaluate(reynolds, flow.mach, conditions, self.reference_area_m2)?;
+                let mut drag = terms.evaluate(
+                    reynolds,
+                    conditions.reynolds_per_m,
+                    flow.mach,
+                    self.reference_area_m2,
+                )?;
                 drag.axial_coefficient *= factor;
                 Ok(ComponentDrag {
                     id: terms.id.clone(),
@@ -2997,25 +2943,6 @@ fn alpha_factors(alpha_rad: f64) -> (f64, f64, f64) {
     (s, sin * s, sin)
 }
 
-/// The pod sets of `layout` that hold motor mounts ([`Layout::motor_pod_sets`]).
-///
-/// # Errors
-///
-/// [`AeroError::Unsupported`] for motor mounts in more than [`MOTOR_POD_SETS`] pod sets, whose
-/// bases' thrusting motor areas the drag conditions don't tell apart
-/// ([`DragConditions::thrusting_pod_motor_areas_m2`]).
-fn motor_pod_sets(layout: &Layout) -> Result<Vec<usize>, AeroError> {
-    let sets = layout.motor_pod_sets();
-    if sets.len() > MOTOR_POD_SETS {
-        return Err(AeroError::Unsupported(format!(
-            "motor mounts in {} pod sets; the drag tells apart the thrusting motors' areas of at \
-             most {MOTOR_POD_SETS}",
-            sets.len()
-        )));
-    }
-    Ok(sets)
-}
-
 /// How many copies of `component` fly: one per pod for a part in a pod set.
 fn copy_count(component: &PlacedComponent) -> Result<u32, AeroError> {
     u32::try_from(component.copies.len()).map_err(|_| AeroError::Domain {
@@ -3029,9 +2956,6 @@ struct PodBuild {
     aero: PodSetAero,
     /// The friction form factor at the pod's fineness; `None` for a pod with no body of any size.
     form_factor: Option<f64>,
-    /// Where the pod set is among those holding motor mounts ([`Layout::motor_pod_sets`]), if it
-    /// is one: its pods' bases then take that set's thrusting motors' area.
-    motor_pod_set: Option<usize>,
     previous_aft_area: Option<f64>,
     /// The station of the pod's front, where its boundary layer starts, once its first body is in.
     front_m: Option<f64>,
@@ -3081,7 +3005,6 @@ impl PodBuild {
                 bodies: Vec::new(),
             },
             form_factor,
-            motor_pod_set: None,
             previous_aft_area: None,
             front_m: None,
             terms_at: Vec::new(),
@@ -3144,8 +3067,6 @@ impl PodBuild {
             reference_area_m2,
         )?;
         terms.copies = self.aero.copies;
-        terms.in_pod = true;
-        terms.motor_pod_set = self.motor_pod_set;
         drag_terms.push(terms);
         self.terms_at.push((drag_terms.len() - 1, geometry));
         self.previous_aft_area = Some(geometry.aft_area_m2);
@@ -3476,8 +3397,7 @@ mod tests {
     }
 
     /// A pod drags once per pod: friction on its surface at its own fineness's form factor, and
-    /// its whole base, which a thrusting motor never relieves (the motors' area is the
-    /// airframe's).
+    /// its whole base, coasting or under power.
     #[test]
     fn a_pod_drags_once_per_pod() {
         let (mach, reynolds_per_m) = (0.4, 5e6);
@@ -3487,7 +3407,7 @@ mod tests {
             let a_ref = m.reference_area_m2();
             for conditions in [
                 DragConditions::coasting(reynolds_per_m),
-                DragConditions::thrusting(reynolds_per_m, 2e-4),
+                DragConditions::thrusting(reynolds_per_m),
             ] {
                 let parts = m
                     .buildup_components(&Flow::axial(mach), &conditions)
@@ -3523,147 +3443,45 @@ mod tests {
         }
     }
 
-    /// A pod that holds a motor mount takes its share of the thrusting pod motors' area off its own
-    /// base; the airframe's base takes only the airframe's motors, and a pod set without mounts
-    /// keeps its whole base. With mounts in two pod sets, each set's pods take their own set's
-    /// area (ADR-168).
+    /// A pod's base, like the airframe's, keeps its whole coasting drag while motors burn, in the
+    /// pods or in the airframe ([ADR-491][adr-491]), and motor mounts may sit in any number of pod
+    /// sets.
+    ///
+    /// [adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
     #[test]
-    fn a_pod_s_base_takes_its_own_motors_area() {
-        let (mach, reynolds_per_m) = (0.4, 5e6);
-        let mut rocket = podded_rocket(2);
-        let pods = rocket.stages[0].components[1].children.last_mut().unwrap();
-        pods.children[1].motor_mount = Some(hpr_design::MotorMount::default());
-        let m = model(&rocket);
-        let a_ref = m.reference_area_m2();
-        let base = |conditions: &DragConditions, id: &str| {
-            m.buildup_components(&Flow::axial(mach), conditions)
-                .unwrap()
-                .into_iter()
-                .find(|c| c.id == id)
-                .unwrap()
-                .drag
-                .base
-        };
-        let pod_area = PI * 0.01 * 0.01;
-        let c_b = base_drag_coefficient(mach).unwrap();
-        let coasting = DragConditions::coasting(reynolds_per_m);
-        close(
-            base(&coasting, "pod-tube"),
-            2.0 * c_b * pod_area / a_ref,
-            1e-14,
-            "coasting",
-        );
-        // Two pod motors of 16 mm burning: each pod's base loses one motor's area.
-        let motor = PI * 0.008 * 0.008;
-        let thrusting = DragConditions::thrusting(reynolds_per_m, 0.0).with_pod_motors([
-            2.0 * motor,
-            0.0,
-            0.0,
-            0.0,
-        ]);
-        close(
-            base(&thrusting, "pod-tube"),
-            2.0 * c_b * (pod_area - motor) / a_ref,
-            1e-14,
-            "pod motors",
-        );
-        assert_eq!(base(&thrusting, "tail"), base(&coasting, "tail"));
-        // The airframe's motor leaves the pods' bases whole.
-        let core = DragConditions::thrusting(reynolds_per_m, 1e-4);
-        assert_eq!(base(&core, "pod-tube"), base(&coasting, "pod-tube"));
-        assert!(base(&core, "tail") < base(&coasting, "tail"));
-        // A second pod set with a mount: each set's pods take their own set's area alone.
-        let mut second = component(
-            "more-pods",
-            Part::PodSet(PodSet {
-                count: 2,
-                radial_offset_m: 0.04,
-                angle_rad: 1.8,
-            }),
-            Some(Position::Top { aft_offset_m: 0.4 }),
-        );
-        let mut tube = component("more-pod-tube", body_part(0.1, 0.01, 0.01), None);
-        tube.motor_mount = Some(hpr_design::MotorMount::default());
-        second.children = vec![tube];
-        rocket.stages[0].components[1].children.push(second);
-        let two = model(&rocket);
-        let base = |conditions: &DragConditions, id: &str| {
-            two.buildup_components(&Flow::axial(mach), conditions)
-                .unwrap()
-                .into_iter()
-                .find(|c| c.id == id)
-                .unwrap()
-                .drag
-                .base
-        };
-        let motor = PI * 0.004 * 0.004;
-        let first = DragConditions::thrusting(reynolds_per_m, 0.0).with_pod_motors([
-            2.0 * motor,
-            0.0,
-            0.0,
-            0.0,
-        ]);
-        let second = DragConditions::thrusting(reynolds_per_m, 0.0).with_pod_motors([
-            0.0,
-            2.0 * motor,
-            0.0,
-            0.0,
-        ]);
-        for (conditions, relieved, whole) in [
-            (&first, "pod-tube", "more-pod-tube"),
-            (&second, "more-pod-tube", "pod-tube"),
-        ] {
-            close(
-                base(conditions, relieved),
-                2.0 * c_b * (pod_area - motor) / a_ref,
-                1e-14,
-                relieved,
-            );
-            assert_eq!(base(conditions, whole), base(&coasting, whole), "{whole}");
-        }
-    }
-
-    /// With the base's drag kept whole under power (OpenRocket's rule, ADR-097), neither the
-    /// airframe's nor a pod's base loses its burning motor's area, in the whole rocket's drag or
-    /// by component; without it both do. Coasting is the same either way.
-    #[test]
-    fn a_whole_base_under_power_keeps_the_motors_area() {
+    fn a_pod_s_base_keeps_its_drag_under_power() {
         let mach = 0.4;
         let mut rocket = podded_rocket(2);
-        let pods = rocket.stages[0].components[1].children.last_mut().unwrap();
-        pods.children[1].motor_mount = Some(hpr_design::MotorMount::default());
-        let relieved = model(&rocket);
-        assert!(!relieved.full_base_drag_under_power());
-        let whole = relieved.clone().with_full_base_drag_under_power();
-        assert!(whole.full_base_drag_under_power());
-        let flow = Flow::axial(mach);
-        let coasting = DragConditions::coasting(5e6);
-        let thrusting = DragConditions::thrusting(5e6, 1e-4).with_pod_motors([2e-4, 0.0, 0.0, 0.0]);
-        let base =
-            |m: &AeroModel, conditions: &DragConditions| m.drag(&flow, conditions).unwrap().base;
-        assert_eq!(base(&whole, &thrusting), base(&whole, &coasting));
-        assert_eq!(base(&whole, &coasting), base(&relieved, &coasting));
-        assert!(base(&relieved, &thrusting) < base(&relieved, &coasting));
-        for id in ["tail", "pod-tube"] {
-            let part = |m: &AeroModel, conditions: &DragConditions| {
-                m.buildup_components(&flow, conditions)
-                    .unwrap()
-                    .into_iter()
-                    .find(|c| c.id == id)
-                    .unwrap()
-                    .drag
-                    .base
-            };
-            assert_eq!(part(&whole, &thrusting), part(&whole, &coasting), "{id}");
-            assert!(
-                part(&relieved, &thrusting) < part(&relieved, &coasting),
-                "{id}"
+        for k in 0..5_u32 {
+            let mut set = component(
+                &format!("more-pods-{k}"),
+                Part::PodSet(PodSet {
+                    count: 2,
+                    radial_offset_m: 0.04,
+                    angle_rad: 0.3 * f64::from(k) + 0.2,
+                }),
+                Some(Position::Top { aft_offset_m: 0.4 }),
             );
+            let mut tube = component(&format!("tube-{k}"), body_part(0.1, 0.01, 0.01), None);
+            tube.motor_mount = Some(hpr_design::MotorMount::default());
+            set.children = vec![tube];
+            rocket.stages[0].components[1].children.push(set);
         }
-        // Bad conditions are still refused before they are read.
-        let bad = DragConditions::thrusting(5e6, -1e-4);
-        assert!(whole.drag(&flow, &bad).is_err());
-        assert!(whole.buildup_components(&flow, &bad).is_err());
+        let m = model(&rocket);
+        let flow = Flow::axial(mach);
+        let coasting = m
+            .buildup_components(&flow, &DragConditions::coasting(5e6))
+            .unwrap();
+        let burning = m
+            .buildup_components(&flow, &DragConditions::thrusting(5e6))
+            .unwrap();
+        assert_eq!(coasting, burning);
+        let whole =
+            2.0 * base_drag_coefficient(mach).unwrap() * PI * 0.01 * 0.01 / m.reference_area_m2();
+        for id in ["pod-tube", "tube-0", "tube-4"] {
+            let base = burning.iter().find(|c| c.id == id).unwrap().drag.base;
+            close(base, whole, 1e-14, id);
+        }
     }
 
     /// A pod's fins turn with it: two pods at π/4 and 5π/4, each holding one fin pointing out,
@@ -3821,7 +3639,7 @@ mod tests {
                 round(drag, 4),
                 round(damping, 3)
             ],
-            [12.374, 1.0662, 0.5051, -35.215]
+            [12.374, 1.0662, 0.5185, -35.215]
         );
         let (slope, cp, drag, damping) = at(&pods);
         assert_eq!(
@@ -3831,7 +3649,7 @@ mod tests {
                 round(drag, 4),
                 round(damping, 3)
             ],
-            [13.197, 1.0237, 0.6386, -36.118]
+            [13.197, 1.0237, 0.6602, -36.118]
         );
         let parts = pods
             .buildup_components(&Flow::axial(0.3), &DragConditions::coasting(5e6))
@@ -3845,7 +3663,7 @@ mod tests {
                 round(tube.friction, 4),
                 round(tube.base, 4)
             ],
-            [0.0074, 0.0127, 0.0592, 0.0542]
+            [0.0074, 0.0127, 0.0592, 0.0625]
         );
         let single = model(&podded_rocket(1))
             .buildup_components(&Flow::axial(0.3), &DragConditions::coasting(5e6))
@@ -3855,7 +3673,7 @@ mod tests {
             .filter(|c| c.id.starts_with("pod"))
             .map(|c| c.drag.zero_lift_coefficient)
             .sum();
-        assert_eq!(round(one_pod, 4), 0.0445);
+        assert_eq!(round(one_pod, 4), 0.0472);
         let one_slope = model(&podded_rocket(1))
             .normal_force(&Flow::axial(0.3))
             .unwrap()
@@ -4383,10 +4201,10 @@ mod tests {
         .unwrap();
         let wetted = n * 2.0 * PI * length * (outer + inner);
         close(tubes.friction, cf * wetted / a_ref, 1e-12, "friction");
-        // Stagnation on the leading edge and base drag behind the trailing edge, on the walls.
+        // Stagnation on the leading edge and a square edge's drag behind the trailing one, on the walls.
         let annulus = n * PI * (outer * outer - inner * inner);
         let square = crate::drag::stagnation_drag_coefficient(mach).unwrap()
-            + base_drag_coefficient(mach).unwrap();
+            + crate::drag::trailing_edge_drag_coefficient(mach).unwrap();
         close(tubes.pressure, square * annulus / a_ref, 1e-12, "pressure");
         assert_eq!((tubes.base, tubes.parasitic), (0.0, 0.0));
     }
@@ -4415,7 +4233,7 @@ mod tests {
         ));
         // The tubes' own drag terms refuse too, called on their own, naming the component.
         let terms = m.drag_terms().iter().find(|t| t.id == "tube-fins").unwrap();
-        let own = terms.evaluate(4e6, 0.8, &coasting, m.reference_area_m2());
+        let own = terms.evaluate(4e6, coasting.reynolds_per_m, 0.8, m.reference_area_m2());
         assert!(matches!(own, Err(AeroError::InComponent { id, source })
             if id == "tube-fins" && matches!(*source, AeroError::Mach { limit, .. } if limit == 0.8)));
         // The other components still answer faster than that.
@@ -8376,7 +8194,7 @@ mod tests {
             c_base,
         )
         .unwrap();
-        assert!((0.8..1.0).contains(&in_layer), "{in_layer}");
+        assert!((0.7..0.8).contains(&in_layer), "{in_layer}");
         let step = in_layer * c_base * (1.0 - (0.022_f64 / 0.027).powi(2));
         assert!(
             share(&before, "tail").pressure >= step,

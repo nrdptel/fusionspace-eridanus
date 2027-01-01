@@ -346,7 +346,7 @@
       "set": "tuning",
       "index": 126,
       "made": [
-        "flight: rocketpy-juno-iii, gnss-tracker, HPR Sim's model, apogee 2880 m, top Mach 0.703, top speed 235 m/s, flight time 148 s, wind 4.67 m/s, rail 9.58 deg, elevation 1070 m, air 9 K",
+        "flight: rocketpy-juno-iii, gnss-tracker, HPR Sim's model, apogee 2840 m, top Mach 0.697, top speed 233 m/s, flight time 147 s, wind 4.67 m/s, rail 9.58 deg, elevation 1070 m, air 9 K",
         "readings, gnss-tracker: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);",
         "tops: over its range none, over the lower range none",
         "smoother: gnss-tracker, withheld (NoBarometer)",
@@ -357,7 +357,7 @@
       "set": "tuning",
       "index": 147,
       "made": [
-        "flight: rocketpy-lince, gnss-tracker, B's model, apogee 3440 m, top Mach 1.03, top speed 335 m/s, flight time 496 s, wind 0.358 m/s, rail 7.25 deg, elevation 534 m, air -7.88 K",
+        "flight: rocketpy-lince, gnss-tracker, B's model, apogee 3410 m, top Mach 1.01, top speed 330 m/s, flight time 493 s, wind 0.358 m/s, rail 7.25 deg, elevation 534 m, air -7.88 K",
         "readings, gnss-tracker: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);",
         "tops: over its range none, over the lower range none",
         "smoother: gnss-tracker, withheld (NoBarometer)",
@@ -368,7 +368,7 @@
       "set": "tuning",
       "index": 168,
       "made": [
-        "flight: rocketpy-cavour, gnss-tracker, HPR Sim's model, apogee 3510 m, top Mach 0.993, top speed 338 m/s, flight time 55.5 s, wind 1.39 m/s, rail 5.8 deg, elevation 878 m, air 13.8 K",
+        "flight: rocketpy-cavour, gnss-tracker, HPR Sim's model, apogee 3510 m, top Mach 0.982, top speed 334 m/s, flight time 55.5 s, wind 1.39 m/s, rail 5.8 deg, elevation 878 m, air 13.8 K",
         "readings, gnss-tracker: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);",
         "tops: over its range none, over the lower range none",
         "smoother: gnss-tracker, withheld (NoBarometer)",
@@ -607,7 +607,7 @@
       "set": "a",
       "index": 357,
       "made": [
-        "flight: rocketpy-calisto-getting-started-motor-at-minus-1.255, gnss-tracker, HPR Sim's model, apogee 2790 m, top Mach 0.741, top speed 245 m/s, flight time 269 s, wind 2.62 m/s, rail 6.43 deg, elevation 1500 m, air 0.721 K",
+        "flight: rocketpy-calisto-getting-started-motor-at-minus-1.255, gnss-tracker, HPR Sim's model, apogee 2780 m, top Mach 0.738, top speed 244 m/s, flight time 269 s, wind 2.62 m/s, rail 6.43 deg, elevation 1500 m, air 0.721 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air 0.721 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -617,7 +617,7 @@
       "set": "a",
       "index": 378,
       "made": [
-        "flight: rocketpy-genesis, gnss-tracker, HPR Sim's model, apogee 2830 m, top Mach 0.884, top speed 289 m/s, flight time 172 s, wind 5.33 m/s, rail 6.12 deg, elevation 840 m, air -12.3 K",
+        "flight: rocketpy-genesis, gnss-tracker, HPR Sim's model, apogee 2770 m, top Mach 0.868, top speed 284 m/s, flight time 170 s, wind 5.33 m/s, rail 6.12 deg, elevation 840 m, air -12.3 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air -12.3 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -648,7 +648,7 @@
       "set": "a",
       "index": 441,
       "made": [
-        "flight: rocketpy-bella-lui, gnss-tracker, HPR Sim's model, apogee 491 m, top Mach 0.274, top speed 91.4 m/s, flight time 37.7 s, wind 4.97 m/s, rail 6.17 deg, elevation 203 m, air -7.75 K",
+        "flight: rocketpy-bella-lui, gnss-tracker, HPR Sim's model, apogee 487 m, top Mach 0.274, top speed 91.2 m/s, flight time 37.4 s, wind 4.97 m/s, rail 6.17 deg, elevation 203 m, air -7.75 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air -7.75 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -698,7 +698,7 @@
       "set": "a",
       "index": 546,
       "made": [
-        "flight: rocketpy-lince, gnss-tracker, HPR Sim's model, apogee 4250 m, top Mach 1.06, top speed 352 m/s, flight time 573 s, wind 0.899 m/s, rail 0.808 deg, elevation 1260 m, air -2.1 K",
+        "flight: rocketpy-lince, gnss-tracker, HPR Sim's model, apogee 4230 m, top Mach 1.05, top speed 348 m/s, flight time 571 s, wind 0.899 m/s, rail 0.808 deg, elevation 1260 m, air -2.1 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air -2.1 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -718,7 +718,7 @@
       "set": "a",
       "index": 588,
       "made": [
-        "flight: rocketpy-bella-lui, gnss-tracker, HPR Sim's model, apogee 581 m, top Mach 0.298, top speed 102 m/s, flight time 41.9 s, wind 3.66 m/s, rail 7.07 deg, elevation 377 m, air 11.9 K",
+        "flight: rocketpy-bella-lui, gnss-tracker, HPR Sim's model, apogee 576 m, top Mach 0.298, top speed 102 m/s, flight time 41.6 s, wind 3.66 m/s, rail 7.07 deg, elevation 377 m, air 11.9 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air 11.9 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -759,7 +759,7 @@
       "set": "a",
       "index": 672,
       "made": [
-        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, HPR Sim's model, apogee 4060 m, top Mach 0.987, top speed 335 m/s, flight time 217 s, wind 5.92 m/s, rail 8.41 deg, elevation 959 m, air 14.7 K",
+        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, HPR Sim's model, apogee 3950 m, top Mach 0.954, top speed 324 m/s, flight time 213 s, wind 5.92 m/s, rail 8.41 deg, elevation 959 m, air 14.7 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air 14.7 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -821,7 +821,7 @@
       "set": "a",
       "index": 798,
       "made": [
-        "flight: rocketpy-valetudo, gnss-tracker, HPR Sim's model, apogee 798 m, top Mach 0.357, top speed 115 m/s, flight time 58.5 s, wind 8.37 m/s, rail 9.96 deg, elevation 1260 m, air 4.75 K",
+        "flight: rocketpy-valetudo, gnss-tracker, HPR Sim's model, apogee 793 m, top Mach 0.356, top speed 115 m/s, flight time 58.1 s, wind 8.37 m/s, rail 9.96 deg, elevation 1260 m, air 4.75 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air 4.75 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -943,7 +943,7 @@
       "set": "b",
       "index": 42,
       "made": [
-        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, B's model, apogee 4030 m, top Mach 1.07, top speed 343 m/s, flight time 216 s, wind 2.72 m/s, rail 5.46 deg, elevation 1490 m, air -8.28 K",
+        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, B's model, apogee 3900 m, top Mach 1.03, top speed 328 m/s, flight time 212 s, wind 2.72 m/s, rail 5.46 deg, elevation 1490 m, air -8.28 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air -8.28 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -963,7 +963,7 @@
       "set": "b",
       "index": 84,
       "made": [
-        "flight: rocketpy-ndrt-2020-nose-to-tail, gnss-tracker, B's model, apogee 1320 m, top Mach 0.55, top speed 183 m/s, flight time 88.3 s, wind 5.31 m/s, rail 2.74 deg, elevation 601 m, air -5.31 K",
+        "flight: rocketpy-ndrt-2020-nose-to-tail, gnss-tracker, B's model, apogee 1310 m, top Mach 0.549, top speed 183 m/s, flight time 87.8 s, wind 5.31 m/s, rail 2.74 deg, elevation 601 m, air -5.31 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air -5.31 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -1185,7 +1185,7 @@
       "set": "b",
       "index": 546,
       "made": [
-        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, B's model, apogee 4720 m, top Mach 1.12, top speed 372 m/s, flight time 239 s, wind 3.93 m/s, rail 0.157 deg, elevation 1320 m, air 1.52 K",
+        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, B's model, apogee 4590 m, top Mach 1.09, top speed 359 m/s, flight time 235 s, wind 3.93 m/s, rail 0.157 deg, elevation 1320 m, air 1.52 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air 1.52 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -1277,7 +1277,7 @@
       "set": "b",
       "index": 735,
       "made": [
-        "flight: rocketpy-lince, gnss-tracker, B's model, apogee 3930 m, top Mach 1.09, top speed 362 m/s, flight time 554 s, wind 1 m/s, rail 0.623 deg, elevation 594 m, air -3.63 K",
+        "flight: rocketpy-lince, gnss-tracker, B's model, apogee 3910 m, top Mach 1.07, top speed 357 m/s, flight time 551 s, wind 1 m/s, rail 0.623 deg, elevation 594 m, air -3.63 K",
         "smoother: gnss-tracker, withheld (NoBarometer)",
         "smoother, written from launch: gnss-tracker, withheld (NoBarometer)",
         "intervals: gnss-tracker, air -3.63 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
@@ -1432,7 +1432,7 @@
       "set": "calibration",
       "index": 63,
       "made": [
-        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, B's model, apogee 2880 m, top Mach 0.749, top speed 251 m/s, flight time 274 s, wind 4.22 m/s, rail 5.82 deg, elevation 1400 m, air 5.43 K",
+        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, B's model, apogee 2860 m, top Mach 0.747, top speed 250 m/s, flight time 273 s, wind 4.22 m/s, rail 5.82 deg, elevation 1400 m, air 5.43 K",
         "intervals: gnss-tracker, air 5.43 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1472,7 +1472,7 @@
       "set": "calibration",
       "index": 168,
       "made": [
-        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, HPR Sim's model, apogee 2510 m, top Mach 0.699, top speed 230 m/s, flight time 274 s, wind 4.22 m/s, rail 1.6 deg, elevation 268 m, air -12.9 K",
+        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, HPR Sim's model, apogee 2490 m, top Mach 0.696, top speed 229 m/s, flight time 273 s, wind 4.22 m/s, rail 1.6 deg, elevation 268 m, air -12.9 K",
         "intervals: gnss-tracker, air -12.9 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1504,7 +1504,7 @@
       "set": "calibration",
       "index": 252,
       "made": [
-        "flight: rocketpy-genesis, gnss-tracker, HPR Sim's model, apogee 3080 m, top Mach 0.92, top speed 317 m/s, flight time 183 s, wind 6.94 m/s, rail 1.06 deg, elevation 9.85 m, air 13.8 K",
+        "flight: rocketpy-genesis, gnss-tracker, HPR Sim's model, apogee 3020 m, top Mach 0.902, top speed 311 m/s, flight time 180 s, wind 6.94 m/s, rail 1.06 deg, elevation 9.85 m, air 13.8 K",
         "intervals: gnss-tracker, air 13.8 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1560,7 +1560,7 @@
       "set": "calibration",
       "index": 399,
       "made": [
-        "flight: rocketpy-ndrt-2020-nose-to-tail, gnss-tracker, B's model, apogee 1330 m, top Mach 0.568, top speed 184 m/s, flight time 89.4 s, wind 6.86 m/s, rail 8.55 deg, elevation 334 m, air -1.9 K",
+        "flight: rocketpy-ndrt-2020-nose-to-tail, gnss-tracker, B's model, apogee 1320 m, top Mach 0.567, top speed 183 m/s, flight time 88.9 s, wind 6.86 m/s, rail 8.55 deg, elevation 334 m, air -1.9 K",
         "intervals: gnss-tracker, air -1.9 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1688,7 +1688,7 @@
       "set": "calibration",
       "index": 735,
       "made": [
-        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, B's model, apogee 3200 m, top Mach 0.768, top speed 262 m/s, flight time 292 s, wind 2.88 m/s, rail 5.61 deg, elevation 1080 m, air 14.1 K",
+        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, B's model, apogee 3200 m, top Mach 0.766, top speed 261 m/s, flight time 292 s, wind 2.88 m/s, rail 5.61 deg, elevation 1080 m, air 14.1 K",
         "intervals: gnss-tracker, air 14.1 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1816,7 +1816,7 @@
       "set": "calibration",
       "index": 1071,
       "made": [
-        "flight: rocketpy-calisto-getting-started-motor-at-minus-1.255, gnss-tracker, B's model, apogee 2930 m, top Mach 0.738, top speed 251 m/s, flight time 287 s, wind 5.46 m/s, rail 0.949 deg, elevation 481 m, air 8.34 K",
+        "flight: rocketpy-calisto-getting-started-motor-at-minus-1.255, gnss-tracker, B's model, apogee 2920 m, top Mach 0.736, top speed 250 m/s, flight time 287 s, wind 5.46 m/s, rail 0.949 deg, elevation 481 m, air 8.34 K",
         "intervals: gnss-tracker, air 8.34 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1888,7 +1888,7 @@
       "set": "calibration",
       "index": 1260,
       "made": [
-        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, HPR Sim's model, apogee 2780 m, top Mach 0.724, top speed 243 m/s, flight time 266 s, wind 0.353 m/s, rail 8.62 deg, elevation 1440 m, air 13.3 K",
+        "flight: rocketpy-calisto-tests-motor-at-minus-1.373, gnss-tracker, HPR Sim's model, apogee 2770 m, top Mach 0.721, top speed 242 m/s, flight time 265 s, wind 0.353 m/s, rail 8.62 deg, elevation 1440 m, air 13.3 K",
         "intervals: gnss-tracker, air 13.3 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1920,7 +1920,7 @@
       "set": "calibration",
       "index": 1344,
       "made": [
-        "flight: rocketpy-bella-lui, gnss-tracker, HPR Sim's model, apogee 489 m, top Mach 0.291, top speed 90.3 m/s, flight time 36.7 s, wind 8.71 m/s, rail 0.929 deg, elevation 1160 m, air -4.47 K",
+        "flight: rocketpy-bella-lui, gnss-tracker, HPR Sim's model, apogee 486 m, top Mach 0.291, top speed 90.1 m/s, flight time 36.5 s, wind 8.71 m/s, rail 0.929 deg, elevation 1160 m, air -4.47 K",
         "intervals: gnss-tracker, air -4.47 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -1952,7 +1952,7 @@
       "set": "calibration",
       "index": 1428,
       "made": [
-        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, HPR Sim's model, apogee 4200 m, top Mach 1.03, top speed 344 m/s, flight time 229 s, wind 2.98 m/s, rail 6.34 deg, elevation 360 m, air 9.17 K",
+        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, HPR Sim's model, apogee 4080 m, top Mach 0.989, top speed 332 m/s, flight time 225 s, wind 2.98 m/s, rail 6.34 deg, elevation 360 m, air 9.17 K",
         "intervals: gnss-tracker, air 9.17 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -2016,7 +2016,7 @@
       "set": "calibration",
       "index": 1596,
       "made": [
-        "flight: rocketpy-valetudo, gnss-tracker, HPR Sim's model, apogee 767 m, top Mach 0.334, top speed 113 m/s, flight time 58.5 s, wind 6.66 m/s, rail 3.82 deg, elevation 290 m, air 0.327 K",
+        "flight: rocketpy-valetudo, gnss-tracker, HPR Sim's model, apogee 761 m, top Mach 0.333, top speed 112 m/s, flight time 58.1 s, wind 6.66 m/s, rail 3.82 deg, elevation 290 m, air 0.327 K",
         "intervals: gnss-tracker, air 0.327 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -2048,7 +2048,7 @@
       "set": "calibration",
       "index": 1680,
       "made": [
-        "flight: rocketpy-genesis, gnss-tracker, HPR Sim's model, apogee 3010 m, top Mach 0.895, top speed 295 m/s, flight time 174 s, wind 8.44 m/s, rail 9.39 deg, elevation 1340 m, air -3.58 K",
+        "flight: rocketpy-genesis, gnss-tracker, HPR Sim's model, apogee 2960 m, top Mach 0.881, top speed 290 m/s, flight time 172 s, wind 8.44 m/s, rail 9.39 deg, elevation 1340 m, air -3.58 K",
         "intervals: gnss-tracker, air -3.58 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -2104,7 +2104,7 @@
       "set": "calibration",
       "index": 1827,
       "made": [
-        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, B's model, apogee 4090 m, top Mach 1.04, top speed 329 m/s, flight time 222 s, wind 6.48 m/s, rail 6.2 deg, elevation 1120 m, air -5.48 K",
+        "flight: rocketpy-prometheus-2022-generic-motor, gnss-tracker, B's model, apogee 3960 m, top Mach 1, top speed 317 m/s, flight time 217 s, wind 6.48 m/s, rail 6.2 deg, elevation 1120 m, air -5.48 K",
         "intervals: gnss-tracker, air -5.48 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },
@@ -2136,7 +2136,7 @@
       "set": "calibration",
       "index": 1911,
       "made": [
-        "flight: rocketpy-lince, gnss-tracker, B's model, apogee 3940 m, top Mach 0.974, top speed 329 m/s, flight time 541 s, wind 5.7 m/s, rail 9.89 deg, elevation 772 m, air 12.7 K",
+        "flight: rocketpy-lince, gnss-tracker, B's model, apogee 3930 m, top Mach 0.964, top speed 326 m/s, flight time 539 s, wind 5.7 m/s, rail 9.89 deg, elevation 772 m, air 12.7 K",
         "intervals: gnss-tracker, air 12.7 K: liftoff withheld (ReceiverDropout); apogee height withheld (ReceiverLag); apogee time withheld (ReceiverLag); top speed withheld (ReceiverLag); landing withheld (Needs); flight time withheld (ReceiverDropout); descent rate withheld (Needs); top acceleration withheld (NoAccelerometer); burnout withheld (ReceiverLag); drogue rate withheld (Needs); main opening withheld (Needs); main rate withheld (Needs);"
       ]
     },

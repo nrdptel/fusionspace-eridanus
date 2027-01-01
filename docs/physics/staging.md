@@ -17,19 +17,22 @@ part to its own landing.
   under a recovery device ([Recovery](recovery.md#separation)). What is new is when each motor
   burns, and which rocket is flying.
 - **How well it is validated:** against OpenRocket, not against a real flight. OpenRocket's
-  two-stage, three-stage, cluster and air-start examples are read from their `.ork` files. They
-  all fly within 5% of OpenRocket's apogee and largest speed, on OpenRocket's own curves. One more
+  two-stage, three-stage, cluster and air-start examples are read from their `.ork` files. On
+  OpenRocket's own curves, 14 of their 15 flights are within 5% of OpenRocket's apogee, and all 15
+  within 5% of its largest speed. The one outside is *Three stage low power rocket* on C6-7, C6-0,
+  C6-0. Its apogee reads 5.39% low, the flattering side for a waiver's ceiling. Every one of the 15
+  now reads low. HPR Sim's base drag is set on measured bases, and is higher than OpenRocket's at
+  low speed. One more
   staged example misses. The second configuration of *Pods-\-powered with recovery deployment* reads
   37.93% low in apogee, as its sustainer turns over before apogee in both programs
   ([the flights](../format/ork.md#the-simulators-flights-against-openrockets)). Five
   apogees are compared with OpenRocket's flight with no parachute, since its parachute opened
-  before apogee ([Against OpenRocket](#against-openrocket)). `hpr sim`, on the curves it
-  fetches, flies the three-stage example within 5% too. A payload dropped with nothing left to
+  before apogee ([Against OpenRocket](#against-openrocket)). A payload dropped with nothing left to
   burn flies under its own parachute from the split. On OpenRocket's two payload examples, its
-  apogee differs from OpenRocket's by as much as 1.05% ([A dropped
+  apogee is 0.47% to 3.13% below OpenRocket's ([A dropped
   payload](#a-payload-dropped-with-nothing-left-to-burn)). Boosters strapped beside the core burn
   with it and drop at their own separation. On OpenRocket's *Parallel booster staging*, HPR Sim's
-  apogee differs from OpenRocket's by as much as 1.23% ([Boosters beside the core](#boosters-beside-the-core)).
+  apogee is as much as 3.12% below OpenRocket's ([Boosters beside the core](#boosters-beside-the-core)).
   Tests pin the bookkeeping. Ignition times hold to 1e-12 s, and the mass step at the split to
   1e-12 of the mass. While the sustainer is not yet burning, the two parts' momenta hold to 1e-9 of
   the stack's.
@@ -134,8 +137,8 @@ summary calls the top
 
 For example, the synthetic two-stage design, flown whole (its stages never part) off a 6 m
 (20 ft) vertical rail in calm air, its sustainer's I175 set to light on a timer, peaks at
-2,170 m (7,119 ft) at 17.1 s. Lit 0.5 s after that, still nose up, the I175 climbs it to
-3,300 m (10,800 ft) at 32.2 s, above the apogee printed. The warning names the motor, `411I175-14A`, lit at 17.6 s, 0.5 s after the
+2,150 m (7,054 ft) at 17.0 s. Lit 0.5 s after that, still nose up, the I175 climbs it to
+3,200 m (10,500 ft) at 32.0 s, above the apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
 apogee, and says the apogee reads low.
 
 ### Powered separation
@@ -254,15 +257,15 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 event                   time (s)   CG height (m)   speed (m/s)   mass (kg)
 liftoff                     0.00             0.5           0.0       2.480
 rail exit                   0.20             6.3          61.0       2.410
-separation                  2.23           648.5         349.9       1.904
-sustainer lights            2.73           806.2         285.7       0.779
-sustainer burnout           5.23          1833.4         418.6       0.550
-apogee                     18.55          3179.2           0.1       0.550
-parachute charge           18.55          3179.2           0.1       0.550
-parachute opens            18.55          3179.2           0.1       0.550
-sustainer lands           884.52             0.0           3.4       0.550
+separation                  2.23           636.8         339.8       1.904
+sustainer lights            2.73           791.4         282.4       0.779
+sustainer burnout           5.23          1772.0         386.1       0.550
+apogee                     18.31          3059.5           0.1       0.550
+parachute charge           18.31          3059.5           0.1       0.550
+parachute opens            18.31          3059.5           0.1       0.550
+sustainer lands           854.22             0.0           3.4       0.550
 
-The booster (1.125 kg) leaves at 2.23 s and 648.2 m, tumbling. It peaks at 751.4 m at 5.11 s and lands at 47.56 s at 17.9 m/s.
+The booster (1.125 kg) leaves at 2.23 s and 636.5 m, tumbling. It peaks at 738.6 m at 5.10 s and lands at 46.87 s at 17.9 m/s.
 issue #179: a booster dropped at a separation flies on as a point with only its devices' drag. A real one first coasts nose-first on its airframe's drag. As HPR Sim tumbles a design file's booster side-on from the split, its peak and drift likely read short. For a booster with nothing open at the split, see #354 (https://github.com/nrdptel/fusionspace-eridanus/issues/179)
 issue #666: a booster, middle or parallel stage dropped at a separation flies on as a point, a mass under its own devices' drag alone. No log of a dropped part's flight has checked that flight. So its peak, its descent rate, and where and when it lands may each read high or low. #179 says which way its airframe's drag likely leans (https://github.com/nrdptel/fusionspace-eridanus/issues/666)
 ```
@@ -271,15 +274,15 @@ How to read it:
 
 - **The split.** At 2.23 s the stack weighs 1.904 kg. The booster (its stage and a spent J760)
   takes 1.125 kg of that. The sustainer flies on at 1.904 − 1.125 = 0.779 kg, the mass shown when
-  it lights. The booster starts at 648.2 m (2,127 ft) rather than 648.5 m (2,128 ft). That is because its own center of
+  it lights. The booster starts at 636.5 m (2,088 ft) rather than 636.8 m (2,089 ft). That is because its own center of
   mass sits 0.3 m (0.98 ft) below the stack's.
 - **The coast.** Between the separation and the ignition the sustainer coasts for half a second
-  and slows from 349.9 to 285.7 m/s (1,148 to 937 ft/s). That is about 128 m/s², mostly drag, on a 0.78 kg rocket near
+  and slows from 339.8 to 282.4 m/s (1,115 to 927 ft/s). That is about 115 m/s², mostly drag, on a 0.78 kg rocket near
   Mach 1.
 - **The burn.** The I175 burns for 2.5 s and the mass falls to 0.550 kg: the sustainer's
   structure and a spent motor.
 - **Two landings.** The sustainer lands under its parachute at 3.4 m/s (11 ft/s). The booster tumbles from
-  the split, climbs only 103 m (338 ft) more (to 751.4 m (2,465 ft)), and lands at 17.9 m/s (59 ft/s). That short climb comes
+  the split, climbs only 102 m (335 ft) more (to 738.6 m (2,423 ft)), and lands at 17.9 m/s (59 ft/s). That short climb comes
   from tumbling side-on from near Mach 1 at once, and is likely too short (see *What it leaves
   out*).
 - **Two warnings.** The last two lines are the known issues of a booster flown on its own,
@@ -349,9 +352,9 @@ apogee is known to ([Digits](../writing.md#digits)):
 
 | motors | apogee, OpenRocket (m) | $\Delta$ apogee | $\Delta$ largest speed | separations, OpenRocket / HPR Sim (s) | notes |
 |---|---:|---:|---:|---|---|
-| A8-5, B6-0, B6-0 | 277 | −1.37% | +0.25% | 0.857 / 0.857; 1.714 / 1.714 | nothing deployed |
-| C6-5, B6-0, B6-0 | 505 | −0.95% | +1.51% | 0.857 / 0.857; 1.714 / 1.714 | nothing deployed |
-| C6-7, C6-0, C6-0 | 690 | −1.48% | +1.64% | 1.860 / 1.860; 3.720 / 3.720 | |
+| A8-5, B6-0, B6-0 | 277 | −4.36% | −1.85% | 0.857 / 0.857; 1.714 / 1.714 | nothing deployed |
+| C6-5, B6-0, B6-0 | 505 | −4.82% | −2.36% | 0.857 / 0.857; 1.714 / 1.714 | nothing deployed |
+| C6-7, C6-0, C6-0 | 690 | −5.39% | −3.01% | 1.860 / 1.860; 3.720 / 3.720 | outside 5% |
 
 How to read it:
 
@@ -359,10 +362,13 @@ How to read it:
   burnout, then at the middle stage's.
 - **The apogee.** On the first two, OpenRocket's parachute opens before apogee, 0.45 s and 1.57 s
   early. So the apogee is held to OpenRocket's flight with nothing deployed, as for the clusters
-  below. Against OpenRocket's own record those two read −1.24% and +0.98%.
+  below. Against OpenRocket's own record those two read −4.23% and −2.96%. The third is outside the
+  5% this page holds a flight to, on the low side
+  ([why](#past-the-tolerance)).
 - **The descent.** Flown with the file's own parachutes, the sustainer lands within 0.009% of
-  OpenRocket's landing speed on each. Its flight time is −1.16%, −0.59% and −1.41% off
-  OpenRocket's. All three meet every descent target
+  OpenRocket's landing speed on each. Its flight time is −3.84%, −3.81% and −5.14% off
+  OpenRocket's. The first two meet every descent target. The third misses the flight time's, 5%,
+  since it falls from lower down
   ([Recovery](recovery.md#from-an-openrocket-file)).
 - **The mass off the rod.** OpenRocket's recorded mass falls as if every motor of the booster's
   type burned from launch ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). From launch to
@@ -375,10 +381,10 @@ How to read it:
   ThrustCurve.org ([Motors from ThrustCurve](../cli.md#motors-from-thrustcurveorg)). It takes
   the file that holds OpenRocket's curve for each motor's digest
   ([ADR-161](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0161-openrocket-curves-by-digest.md),
-  OpenRocket's curves by digest). The largest speeds read 0.31%, 1.55% and 1.67% above
-  OpenRocket's: 78.61, 121.55 and 132.02 m/s (433.1 ft/s). The apogees, flown with the file's parachutes,
-  read 1.17%, 0.60% and 1.37% below OpenRocket's own record, which opens them too. Against its
-  flight with nothing deployed, the table's figures, the first two read 1.30% and 2.50% below.
+  OpenRocket's curves by digest). Those files moved the results little when they were last compared,
+  before [ADR-491][adr-491] raised HPR Sim's base drag. The largest speeds were then within 0.06 percentage
+  points of the ones on OpenRocket's own curves, and the apogees, flown with the file's
+  parachutes, within 0.15 points. They haven't been compared since.
   Before HPR Sim kept a table of which ThrustCurve file holds each OpenRocket curve, the first
   configuration flew another A8 file. That file burns out 0.534 s after lighting where
   OpenRocket's burns 0.73 s. The configuration's largest speed read 5.7% high.
@@ -433,7 +439,7 @@ separates. This is how OpenRocket flies a descent (its technical documentation v
 - **Not measured:** a real payload whose parachute opens late would land later and further
   away; OpenRocket's record holds no such flight to compare with.
 - **The flight's apogee** is the payload's own when the split comes before the stack's apogee.
-  A dropped part can climb higher. The C6-3 example's booster, tumbling, peaks 0.9 m (3.0 ft) above the
+  A dropped part can climb higher. The C6-3 example's booster, tumbling, peaks about 1 m (3 ft) above the
   payload. `hpr sim` says so in a note, as a waiver's height is the highest any part
   reaches.
 
@@ -448,8 +454,8 @@ OpenRocket's, each measured from where its tool's flight starts.
 
 **Against OpenRocket.** All six configurations of the *Deployable payload* and the *ARC payload
 rocket* separate 0.007 to 0.17 s before OpenRocket's do, since HPR Sim starts a motor's delay at the
-burn's end and OpenRocket at the thrust curve's last point ([Delays](motor.md#delays)). The payload's apogee differs from OpenRocket's
-record by as much as 1.05%, measured from where each tool's flight starts, and every descent meets the targets of
+burn's end and OpenRocket at the thrust curve's last point ([Delays](motor.md#delays)). The payload's apogee is 0.47% to 3.13% below OpenRocket's
+record, measured from where each tool's flight starts, and every descent meets the targets of
 [Recovery](recovery.md#from-an-openrocket-file). Two of the six separate before apogee:
 
 Each $\Delta$ is taken from the report's unrounded heights, so it can differ in the last digit from
@@ -457,12 +463,12 @@ the rounded ones.
 
 | motors | split, OpenRocket / HPR Sim (s) | payload's apogee, OpenRocket / HPR Sim (m) | apogee $\Delta$ | coasting with no drag: OpenRocket's free payload / HPR Sim (m) | coasting $\Delta$ |
 |---|---:|--:|---:|--:|---:|
-| C6-3 | 4.86 / 4.85 | 233.2 / 233.1 | −0.04% | 258.5 / 268.9 | +4.01% |
-| C6-5 | 6.86 / 6.85 | 265.3 / 264.4 | −0.34% | 266.6 / 265.4 | −0.43% |
+| C6-3 | 4.86 / 4.85 | 233.2 / 228.9 | −1.86% | 258.5 / 261.4 | +1.13% |
+| C6-5 | 6.86 / 6.85 | 265.3 / 257.8 | −2.83% | 266.6 / 258.4 | −3.07% |
 
 The last two columns measure what the refusal avoids. OpenRocket's flight of the same rocket with
 nothing deployed lets the payload fly on its own airframe. A coast with no drag puts the C6-3
-payload 10.4 m (34 ft) above that. It puts it 3.6 m (12 ft) above the whole stack's own climb. The
+payload 2.9 m (9.5 ft) above that. It puts it 3.2 m (10 ft) above HPR Sim's climb of the whole stack. The
 [report's table](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#separations-with-nothing-left-to-burn)
 has all six. The [M4.5g3 milestone](../decisions-and-roadmap.md#m4-5g3) shipped this; its
 [decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0165-an-unpowered-separation-in-hpr-sim.md) has the reasoning.
@@ -505,12 +511,12 @@ recovery as saved:
 
 | motors | split (s), OpenRocket / HPR Sim | apogee, OpenRocket / HPR Sim (m) | apogee $\Delta$ | largest speed $\Delta$ |
 |---|---|--:|---:|---:|
-| I115W-10 and 2× E12-0 | 2.44 / 2.44 | 1,123.6 / 1,137.5 | +1.23% | +3.25% |
-| I115W-10, boosters empty | none / none | 851.8 / 857.6 | +0.68% | +1.56% |
+| I115W-10 and 2× E12-0 | 2.44 / 2.44 | 1,123.6 / 1,088.6 | −3.12% | −1.13% |
+| I115W-10, boosters empty | none / none | 851.8 / 830.9 | −2.45% | −1.02% |
 
 At rod clearance the masses agree to 0.7 g (0.06%) and the static margins to 0.003 caliber,
-and both descents meet the targets of [Recovery](recovery.md#from-an-openrocket-file). The 3.25% in largest speed is not
-traced. [M4.5m](../decisions-and-roadmap.md#m4-5m) shipped this; its decision record is
+and both descents meet the targets of [Recovery](recovery.md#from-an-openrocket-file).
+[M4.5m](../decisions-and-roadmap.md#m4-5m) shipped this; its decision record is
 [ADR-171](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0171-a-parallel-stage-is-a-pod-set-that-separates.md).
 
 ### A booster dropped still burning
@@ -568,7 +574,9 @@ How staging compares with OpenRocket's examples, and the tests that pin it.
 
 **In short.** HPR Sim reads when each motor lights and when the stages come apart from an OpenRocket
 `.ork` file. It flies OpenRocket's own two-stage, three-stage, cluster and air-start examples.
-Every one of their 15 flights is within 5% of OpenRocket's in apogee and in largest speed. The
+Of their 15 flights, 14 are within 5% of OpenRocket's in apogee, and all 15 in largest speed.
+*Three stage low power rocket* on C6-7, C6-0, C6-0 is outside, 5.39% low in apogee
+([why](#past-the-tolerance)). The
 tolerance was written down before any of them was flown
 ([M1.9c milestone](../decisions-and-roadmap.md#m1-9c), decision record [ADR-076][adr-076]; the
 three-stage example since [M4.5g2](../decisions-and-roadmap.md#m4-5g2), several separations).
@@ -644,41 +652,58 @@ unrounded heights. OpenRocket's apogee is rounded to the digits a simulated apog
 
 | OpenRocket's example | motors | apogee, OpenRocket (m) | $\Delta$ apogee | $\Delta$ largest speed | notes |
 |---|---|---:|---:|---:|---|
-| Two stage high power rocket | H148R-0, then H148R-0 | 678 | −1.79% | −0.54% | separates 1.535 s after launch in both |
-| Two stage high power rocket | I357T-14, then I59WN-P | 1,380 | −0.13% | −0.04% | separates 1.515 s after launch in both |
-| Three stage low power rocket | A8-5, B6-0, B6-0 | 277 | −1.37% | +0.25% | nothing deployed; separates 0.857 s and 1.714 s after launch in both |
-| Three stage low power rocket | C6-5, B6-0, B6-0 | 505 | −0.95% | +1.51% | nothing deployed; separates 0.857 s and 1.714 s after launch in both |
-| Three stage low power rocket | C6-7, C6-0, C6-0 | 690 | −1.48% | +1.64% | separates 1.860 s and 3.720 s after launch in both |
-| Clustered motors | 4× A8-3 | 58.2 | −0.35% | +0.20% | |
-| Clustered motors | 4× B4-4 | 143 | −0.79% | +0.31% | nothing deployed |
-| Clustered motors | 4× C6-3 | 309 | −0.72% | +0.92% | nothing deployed; +9.43% against its parachute opening 2.59 s early |
-| Clustered motors | 4× C6-5 | 309 | −0.72% | +0.92% | nothing deployed |
-| Clustered motors | 4× C6-7 | 309 | −0.72% | +0.92% | |
-| Airstart timing | 3× I211W-P and a K550W-P, all at launch | 1,320 | +0.94% | +0.81% | |
-| Airstart timing | the three I211W lit at 1 s | 1,290 | +1.03% | +0.76% | |
-| Airstart timing | at 2 s | 1,300 | +0.84% | +0.72% | |
-| Airstart timing | at 4 s | 1,300 | +0.59% | +0.51% | |
-| Airstart timing | at 6 s | 1,270 | +0.48% | +0.46% | |
+| Two stage high power rocket | H148R-0, then H148R-0 | 678 | −3.87% | −1.73% | separates 1.535 s after launch in both |
+| Two stage high power rocket | I357T-14, then I59WN-P | 1,380 | −2.92% | −1.30% | separates 1.515 s after launch in both |
+| Three stage low power rocket | A8-5, B6-0, B6-0 | 277 | −4.36% | −1.85% | nothing deployed; separates 0.857 s and 1.714 s after launch in both |
+| Three stage low power rocket | C6-5, B6-0, B6-0 | 505 | −4.82% | −2.36% | nothing deployed; separates 0.857 s and 1.714 s after launch in both |
+| Three stage low power rocket | C6-7, C6-0, C6-0 | 690 | **−5.39%** | −3.01% | outside 5%; separates 1.860 s and 3.720 s after launch in both |
+| Clustered motors | 4× A8-3 | 58.2 | −1.69% | −0.31% | |
+| Clustered motors | 4× B4-4 | 143 | −3.19% | −0.86% | nothing deployed |
+| Clustered motors | 4× C6-3 | 309 | −4.23% | −1.81% | nothing deployed; +5.56% against its parachute opening 2.59 s early |
+| Clustered motors | 4× C6-5 | 309 | −4.23% | −1.81% | nothing deployed |
+| Clustered motors | 4× C6-7 | 309 | −4.23% | −1.81% | |
+| Airstart timing | 3× I211W-P and a K550W-P, all at launch | 1,320 | −1.24% | −0.16% | |
+| Airstart timing | the three I211W lit at 1 s | 1,290 | −1.26% | −0.15% | |
+| Airstart timing | at 2 s | 1,300 | −1.42% | −0.31% | |
+| Airstart timing | at 4 s | 1,300 | −1.71% | −0.66% | |
+| Airstart timing | at 6 s | 1,270 | −1.87% | −0.88% | |
+
+<a id="past-the-tolerance"></a>**One flight is past the tolerance.** *Three stage low power rocket* on
+C6-7, C6-0, C6-0 reads 5.39% below OpenRocket's apogee: 652 m (2,140 ft) against 690 m (2,260 ft). It read
+1.48% below until HPR Sim's base drag changed ([ADR-491][adr-491]). A low apogee is the flattering
+side for a waiver's ceiling: if OpenRocket is right, the rocket climbs higher than HPR Sim says. The largest
+speed is 3.01% low, inside the tolerance.
+
+The change is in the drag of the rocket's [flat base](aero.md#the-flat-base). HPR Sim now holds the
+base's drag coefficient to measured bases, and one measured at full scale sets its low-speed value. Below
+about Mach 0.5 that is higher than OpenRocket's. This rocket never passes Mach 0.39, so its whole climb is
+on the higher side. HPR Sim also keeps the whole base's drag while a motor burns, as OpenRocket does.
+Before, it took the motor case's area off, which had made up for some of the gap. The other 14 flights moved the same way,
+and each now reads low. Nothing measured on this rocket says which program is nearer.
+
+Flown once more with OpenRocket's base coefficient in HPR Sim, in a copy of the program that isn't kept, it reads
+3.98% low. So the apogee gap of 5.39% splits three ways: 1.41 points from the coefficient, 2.50 points from keeping the
+whole base while a motor burns, and 1.48 points that were there before.
 
 The full report, with the stability margin, mass and center of mass at rod clearance, is
 [`openrocket-flights.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md).
 The test `a_two_stage_and_a_cluster_design_are_within_5_percent_of_openrocket` in
-`xtask/src/ork_flights.rs` holds it to the tolerance in CI.
+`xtask/src/ork_flights.rs` holds the flights to the tolerance in CI, and names the one that misses.
 
 **A flight OpenRocket aborted is checked up to the abort.** OpenRocket stops its own flight of
 *Pods-\-powered with recovery deployment*'s first configuration at 1.81 s ("Stage began to tumble
 under thrust"). So it has no apogee to compare. Instead, `cargo xtask ork-flights` compares HPR Sim's
 height and speed with OpenRocket's just after the separation and at OpenRocket's last row. It
 needs the splits at one time and each value within 5%. Both separate at 0.86 s, where HPR Sim is
-1.17% lower (22.18 m (72.8 ft) against 22.44 m (73.6 ft)) and 0.04% slower. At 1.81 s HPR Sim is 1.18% lower (84.0 m (276 ft)
-against 85.0 m (279 ft)). It is 4.02% faster (79.9 m/s (262 ft/s) against 76.8 m/s (252 ft/s)). So the check is met
+1.46% lower (22.12 m (72.6 ft) against 22.44 m (73.6 ft)) and 0.60% slower. At 1.81 s HPR Sim is 2.18% lower (83.2 m (273 ft)
+against 85.0 m (279 ft)). It is 2.04% faster (78.4 m/s (257 ft/s) against 76.8 m/s (252 ft/s)). So the check is met
 ([the report's section](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#flights-openrocket-aborted);
 [`.ork`: Flights OpenRocket aborted](../format/ork.md#flights-openrocket-aborted)). This is
 weaker evidence than an apogee: two points on the way up, the second where OpenRocket's flight is
 breaking up. When OpenRocket aborts is its own call, too: its probe of the same configuration
 with nothing deployed aborts at 2.40 s, not 1.81 s. The sustainer's least static margin is −4.21
 calibers at the split. In the record's conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's
-sustainer turns over at 2.04 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the equator with no
+sustainer turns over at 2.05 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the equator with no
 wind, it turns over at about 3 s, still before its apogee. That launch tips it only in the plane its fins hold steady.
 Lean the rail 0.1° and it turns over at about 2 s, under thrust
 ([evidence row G17](../evidence.md#g17)). `hpr sim` warns that the sustainer is unstable under
@@ -698,15 +723,15 @@ power and that its apogee is not a prediction
 - HPR Sim's apogee is its center of mass's, which jumps forward at the split from the whole stack's
   to the sustainer's. Whether OpenRocket's altitude jumps the same way is not measured
   ([#187](https://github.com/nrdptel/fusionspace-eridanus/issues/187)). The jump is under 1.32 m (4.3 ft) on
-  the two-stage flights, less than 0.2% of either apogee.
+  the two-stage flights, about 0.2% of the lower apogee.
 - HPR Sim's descent of a separated part needs a recovery device on each part. So the climb's
   comparison tumbles the booster from the split and the sustainer from its apogee; neither acts on
   the climb, which flies no parachute. A second flight, for the
   [descent](recovery.md#from-an-openrocket-file), flies the file's own devices, each on its part
   ([ADR-159][adr-159], powered separation in `hpr sim`). The sustainer's landing speed is +0.00%
-  off OpenRocket's on both configurations. Its flight time is +0.32% on the H148R-0 and H148R-0
-  configuration and +0.73% on the I357T-14, then I59WN-P one. On the three-stage example it lands
-  within 0.009% of OpenRocket's speed, and its flight time is −1.16%, −0.59% and −1.41% off. The
+  off OpenRocket's on both configurations. Its flight time is −1.02% on the H148R-0 and H148R-0
+  configuration and −1.30% on the I357T-14, then I59WN-P one. On the three-stage example it lands
+  within 0.009% of OpenRocket's speed, and its flight time is −3.84%, −3.81% and −5.14% off. The
   descents of the booster and the middle stage are not compared: OpenRocket's record keeps only
   the sustainer's branch.
 
@@ -791,6 +816,7 @@ In `crates/hpr-sim/src/staging.rs` and `crates/hpr-design/src/config.rs`:
 
 [adr-074]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0074-ignition-times-and-powered-staging-the-sustainer.md
 [adr-076]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0076-a-ork-files-ignitions-and-one-powered-separation.md
+[adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
 [adr-172]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0172-a-stage-s-first-burnout.md
 [adr-159]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0159-a-powered-separation-in-hpr-sim.md
 [adr-160]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0160-several-powered-separations.md

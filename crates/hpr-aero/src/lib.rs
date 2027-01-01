@@ -79,7 +79,7 @@ pub use crossflow::BodyLift;
 pub use custom::{DragModel, DragQuery};
 pub use drag::{
     BaseBehindBoattail, BoattailTerm, ComponentDrag, ComponentDragTerms, Drag, DragConditions,
-    MOTOR_POD_SETS, MergedBoattail, PressureDragTerm, ReliefSource, WakeTerm,
+    MergedBoattail, PressureDragTerm, ReliefSource, WakeTerm,
 };
 pub use error::AeroError;
 pub use fins::{
@@ -546,19 +546,8 @@ mod tests {
         for case in &fixture.cases {
             let rocket = committed_design(&case.design);
             let model = AeroModel::new(&rocket.layout().unwrap()).unwrap();
-            // Every motor's area comes off the airframe's base, as no fixture design has pods.
-            assert!(model.pod_sets().is_empty(), "{}", case.design);
-            let motor_area: f64 = if case.thrusting {
-                rocket.configurations[0]
-                    .motors
-                    .iter()
-                    .map(|m| 0.25 * PI * m.diameter_m * m.diameter_m)
-                    .sum()
-            } else {
-                0.0
-            };
             let conditions = if case.thrusting {
-                DragConditions::thrusting(fixture.reynolds_per_m, motor_area)
+                DragConditions::thrusting(fixture.reynolds_per_m)
             } else {
                 DragConditions::coasting(fixture.reynolds_per_m)
             };
@@ -597,25 +586,14 @@ mod tests {
             .map(|c| c.id.as_str())
             .collect();
         assert_eq!(variants, ["calisto-getting-started-power-off"]);
-        // Outside the tolerance (ADR-009): Cavour under power, where the table carries at most
-        // 0.001 of relief at Mach 0.3 and hpr's depends on the unrecorded motor diameter; and
-        // Valetudo's table, 1.44 times the OpenRocket export for the same rocket (hpr comes to
-        // 1.9% under that export with the file's finish and lugs, and 3.8% over with its shape
-        // as well, as `hpr-sim`'s `drag_what_if` example prints). Since M1.14i3 relieves a
-        // boattailed base below Mach 0.8 (ADR-362), Calisto's getting-started fins (−11.5%, from
-        // −7.3%) and Juno III (−10.3%, from −6.0%) are outside too, where Calisto's own export
-        // comes to +0.2%, from +4.4%: one code against another, which sizes the difference and
-        // doesn't say which is right.
-        assert_eq!(
-            outside,
-            [
-                "calisto-getting-started-power-off",
-                "juno-iii-power-off",
-                "cavour-power-on",
-                "valetudo-power-off",
-                "valetudo-power-on"
-            ]
-        );
+        // Outside the tolerance (ADR-009): Valetudo's table, 1.44 times the OpenRocket export for
+        // the same rocket (`hpr-sim`'s `drag_what_if` example prints hpr's drag with that file's
+        // finish, lugs and shape). Cavour under power was outside, at −18.3%, while the motor's
+        // case came off the base; its table carries at most 0.001 of relief at Mach 0.3. Calisto's
+        // getting-started fins (−7.6%) and Juno III (−7.2%) were outside from the relief of a
+        // boattailed base (ADR-362) until the measured flat base (ADR-491) raised it here: one
+        // code against another, which sizes the difference and doesn't say which is right.
+        assert_eq!(outside, ["valetudo-power-off", "valetudo-power-on"]);
     }
 
     #[derive(Deserialize)]
@@ -908,7 +886,7 @@ mod tests {
     /// Mach 1.5–4.63). `cargo xtask aero` writes `validation/fixtures/aero/drag-vs-mach.json`;
     /// this test recomputes every hpr value from the committed designs at the tunnels' Reynolds
     /// number, checks every measured point is compared, and pins the rows within the 10% target
-    /// set before measuring, so every other row is a pinned miss (42 of 44). Each miss is
+    /// set before measuring, so every other row is a pinned miss (41 of 44). Each miss is
     /// explained in `docs/physics/aero.md`, ADR-028 and ADR-030.
     #[test]
     fn drag_against_mach() {
@@ -985,7 +963,11 @@ mod tests {
         // wave drag.
         assert_eq!(
             within,
-            ["arcas-robin-short@1 fins on", "arcas-robin-long@1 fins on",]
+            [
+                "arcas-robin-short@0.8 fins off",
+                "arcas-robin-short@1 fins on",
+                "arcas-robin-long@1 fins on",
+            ]
         );
     }
 
@@ -1125,11 +1107,11 @@ mod tests {
     /// Then the committed inputs (square, 3 mm, smooth, ADR-009's rule) had 15, 3 and 8, and
     /// rounded fins 4.76 mm thick, smooth, had 15, 4 and 14: most of the supersonic gap left is
     /// within what the unrecorded inputs span. The committed design keeps ADR-009's rule. Since
-    /// M1.14i3's relief of a boattailed base below Mach 0.8 (ADR-362) they have 15, 5 and 8, and
-    /// 6, 5 and 14: the committed inputs' subsonic rows read −1.7% to +3.3% of the export, where
-    /// they read +3.9% to +8.9%, and the rounded fins' fall to −12.6% to −0.4%, from −8.4% to
-    /// +5.8%. These rows are one code against another: they size the difference, not which is
-    /// right.
+    /// M1.14i3's relief of a boattailed base below Mach 0.8 (ADR-362) they had 15, 5 and 8, and
+    /// 6, 5 and 14, and with the measured flat base (ADR-491) they have 15, 6 and 8, and 10, 6
+    /// and 14: the committed inputs' subsonic rows read −5.4% to +8.7% of the export, where they
+    /// read −1.7% to +3.3%. These rows are one code against another: they size the difference,
+    /// not which is right.
     #[test]
     fn calistos_rows_by_fin_and_finish() {
         use hpr_design::{Component, FinCrossSection, Finish, Part};
@@ -1215,36 +1197,41 @@ mod tests {
         assert_eq!(
             counts,
             [
-                [15, 4, 1],
-                [14, 4, 8],
+                [13, 4, 1],
                 [15, 5, 8],
-                [6, 4, 15],
-                [4, 3, 17],
+                [15, 6, 8],
+                [4, 4, 15],
+                [5, 4, 17],
                 [0, 3, 17],
                 [0, 3, 17],
                 [0, 1, 2],
-                [1, 4, 0],
-                [13, 3, 4],
-                [2, 3, 1],
-                [13, 4, 9],
-                [6, 5, 14],
-                [13, 3, 17],
-                [9, 4, 17],
-                [12, 3, 17],
-                [0, 4, 0],
-                [12, 2, 0],
-                [1, 4, 0],
-                [12, 3, 2],
-                [2, 4, 2],
-                [12, 4, 7],
-                [3, 4, 9],
-                [12, 3, 13],
+                [3, 4, 0],
+                [15, 5, 4],
+                [4, 4, 1],
+                [15, 5, 9],
+                [10, 6, 14],
+                [15, 4, 17],
+                [15, 5, 17],
+                [14, 3, 17],
+                [2, 4, 0],
+                [15, 3, 0],
+                [3, 4, 0],
+                [15, 4, 2],
+                [3, 5, 2],
+                [15, 4, 7],
+                [4, 5, 9],
+                [15, 4, 13],
             ]
         );
         // The committed inputs (square, 3 mm, smooth) and rounded fins 4.76 mm thick, smooth:
         // no combination has every row within 10%.
-        assert_eq!(ranges[2], [(-1.7, 3.3), (-10.1, 13.4), (-14.9, -5.1)]);
-        assert_eq!(ranges[12], [(-12.6, -0.4), (-8.9, 19.5), (-11.7, -3.4)]);
+        assert_eq!(
+            (&ranges[2], &ranges[12]),
+            (
+                &[(-5.4, 8.7), (-10.1, 7.4), (-14.9, -5.1)],
+                &[(-12.5, -3.9), (-8.9, 13.5), (-11.7, -3.4)]
+            )
+        );
         assert!(counts.iter().all(|c| c != &[15, 7, 17]));
     }
 
@@ -1337,10 +1324,10 @@ mod tests {
                 ("held", (4, -18.2, -5.4)),
                 ("questionable", (27, -46.2, 60.0)),
                 ("rise", (28, -77.5, 7.6)),
-                ("rule", (58, -100.0, -83.5)),
+                ("rule", (58, -100.0, -82.7)),
                 ("separated", (3, -2.8, 6.6)),
-                ("steep", (9, 26.4, 54.2)),
-                ("steep, subsonic", (6, -30.2, 60.4)),
+                ("steep", (9, 26.4, 54.1)),
+                ("steep, subsonic", (6, -41.4, 54.7)),
                 ("supersonic", (58, -21.9, 28.3)),
             ]
         );
@@ -1552,22 +1539,21 @@ mod tests {
                 within.push(row.mach);
             }
         }
-        // Within 10% at Mach 0.7 and from 1.1 (ADR-029; from 1.6 until ADR-490's nose). From Mach
-        // 0.9 to 1.0 hpr reads 23% to 32% high, the nose (Niskanen's ogive, 0.164 against the
-        // handbook's 0.052 at Mach 1.0) and the base (Fleeman's 0.25 against 0.183 there). From Mach
-        // 1.2 it reads 5% to 10% low: friction (hpr's body form factor 1.02 against the handbook's
-        // 1.15) and base drag (0.125 against 0.147 at Mach 2). At Mach 0.5 it is 10.3% low, the
-        // friction.
-        assert_eq!(within, [0.7, 1.1, 1.2, 1.6, 2.0, 2.4, 2.8, 3.2]);
+        // Within 10% but at Mach 0.95 and 1.0 (ADR-029, ADR-490, ADR-491). There hpr reads 21% and
+        // 24% high, the nose (Niskanen's ogive, 0.164 against the handbook's 0.052 at Mach 1.0) and
+        // the base (0.216 against 0.183 there). From Mach 1.2 it reads 5% to 10% low: friction (hpr's
+        // body form factor 1.02 against the handbook's 1.15) and base drag (0.125 against 0.147 at
+        // Mach 2). At Mach 0.5 it is 9.6% low, the friction.
+        assert_eq!(within, [0.5, 0.7, 0.9, 1.1, 1.2, 1.6, 2.0, 2.4, 2.8, 3.2]);
     }
 
     /// The Arcas Robin comparison's two input choices (validation audit): of the 44 rows, none
     /// within 10% with the square section and the default 20 µm finish, none with the airfoil
-    /// section, none with a polished finish, and 2 with both (the committed designs); before the
+    /// section, 1 with a polished finish, and 3 with both (the committed designs); before the
     /// boattail's supersonic wave drag (ADR-030) these were 3, 5, 6 and 8. Taking the chamber's
     /// force over the chamber alone adds one row with the airfoil section at either finish, the short
     /// model's at Mach 1.8 with its fins on, since airfoil fins took a thin section's drag (ADR-490). Allowing each reading its
-    /// uncertainty and the reports' ±0.004, neither of the committed design's 2 could fall the
+    /// uncertainty and the reports' ±0.004, none of the committed design's 3 could fall the
     /// other side of 10%.
     #[test]
     fn drag_against_mach_depends_on_the_fins_and_finish() {
@@ -1581,8 +1567,8 @@ mod tests {
         for (section, finish, on_the_chamber_alone) in [
             (FinCrossSection::Square, None, 0),
             (FinCrossSection::Airfoil, None, 1),
-            (FinCrossSection::Square, Some(Finish::Polished {}), 0),
-            (FinCrossSection::Airfoil, Some(Finish::Polished {}), 3),
+            (FinCrossSection::Square, Some(Finish::Polished {}), 1),
+            (FinCrossSection::Airfoil, Some(Finish::Polished {}), 4),
         ] {
             let (mut within, mut chamber_only, mut fragile) = (0, 0, 0);
             for configuration in tunnel["configurations"].as_array().unwrap() {
@@ -1628,7 +1614,7 @@ mod tests {
             );
             counts.push((within, fragile));
         }
-        assert_eq!(counts.iter().map(|c| c.0).collect::<Vec<_>>(), [0, 0, 0, 2]);
+        assert_eq!(counts.iter().map(|c| c.0).collect::<Vec<_>>(), [0, 0, 1, 3]);
         assert_eq!(counts[3].1, 0);
     }
 
@@ -2042,7 +2028,7 @@ mod tests {
     #[test]
     fn basic_finner_drag_and_damping_against_drev() {
         use crate::blunt_tip::{wedge_detachment_angle_rad, wedge_pressure_coefficient};
-        use crate::drag::{base_drag_coefficient, stagnation_drag_coefficient};
+        use crate::drag::{stagnation_drag_coefficient, trailing_edge_drag_coefficient};
         use serde_json::Value;
         let report: Value = serde_json::from_str(include_str!(
             "../../../validation/fixtures/aero/basic-finner-drag-damping.json"
@@ -2147,7 +2133,7 @@ mod tests {
             close(f(&row["hpr_pressure"]), drag.pressure, 1e-12, &what);
             close(f(&row["hpr_base"]), drag.base, 1e-12, &what);
             let leading = frontal * stagnation_drag_coefficient(mach).unwrap();
-            let trailing = frontal * base_drag_coefficient(mach).unwrap();
+            let trailing = frontal * trailing_edge_drag_coefficient(mach).unwrap();
             close(f(&row["hpr_fins_leading_edge"]), leading, 1e-12, &what);
             close(f(&row["hpr_fins_trailing_edge"]), trailing, 1e-12, &what);
             let attached = wedge <= wedge_detachment_angle_rad(mach).unwrap();

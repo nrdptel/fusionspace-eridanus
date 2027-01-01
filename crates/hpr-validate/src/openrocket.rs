@@ -4600,11 +4600,12 @@ mod tests {
     /// codes: exactly 0.5. A stage's coefficient alone, and one on a part inside the body, change
     /// both codes' drag exactly as much at every Mach number, and the fins' agree within 1e-4.
     ///
-    /// Since M1.14i3 (ADR-362) hpr's base behind a boattail keeps `d_B/d₁` of the flat-base
-    /// drag below Mach 0.8 (NASA TR R-100, p. 11), where OpenRocket keeps all of it, so stating
-    /// the boattail, which carries the base, moves hpr's drag by that much more. The difference
-    /// is written out by hand from the probe's 8° cone, 25 mm to 18 mm in radius, and taken off
-    /// before the probe is held as before.
+    /// The two codes' base drags differ by rule, so stating a part that carries a base or a step
+    /// down moves them apart by the difference. OpenRocket takes `0.12 + 0.13 M²` below Mach 1
+    /// (Niskanen 2009, eq. 3.94); hpr takes measured bases' (ADR-491), and behind the probe's 8°
+    /// boattail, 25 mm to 18 mm in radius, `d_B/d₁` of that below Mach 0.8 (ADR-362; NASA TR R-100,
+    /// p. 11). Each part's difference is written out by hand, from OpenRocket's recorded base drag
+    /// of the part, and taken off before the probe is held as before.
     ///
     /// Since M1.14d3 (ADR-490) hpr's conical flare takes the exact flow's drag from Mach 1.2, and
     /// OpenRocket's the documented method's, 0.062 more at Mach 1.2 and 0.009 more at Mach 2. So
@@ -4614,15 +4615,46 @@ mod tests {
     ///
     /// hpr's step in radius takes Gaudet and Winter's weighed law where it reads less than the flat
     /// face's or the base's drag, which OpenRocket's keeps. So stating the tube that carries a step
-    /// moves hpr's drag by less: the step up's by 0.20 to 0.38, the steps down's by up to 0.024, and only
-    /// from Mach 0.3 to 0.9. The law is written out again here from the report's table.
+    /// moves hpr's drag by less: the step up's by 0.20 to 0.38, the steps down's by up to 0.010, at Mach 0.6. The
+    /// law is written out again here from the report's table.
     #[test]
     fn a_stated_drag_coefficient_moves_the_drag_as_openrocket_s() {
-        // The flat-base drag, (0.12 + 0.13 M²) on the base's area over the body's (Niskanen
-        // 2009, eq. 3.94), less the share of it hpr keeps behind the boattail, d_B/d₁.
-        let (fore, aft) = (0.025_f64, 0.018_f64);
-        let relief =
-            |mach: f64| (0.12 + 0.13 * mach * mach) * (aft / fore).powi(2) * (1.0 - aft / fore);
+        // hpr's flat-base coefficient at the record's Mach numbers: 0.15 (1 − M²)^(−1/8) to Mach
+        // 0.82, its 0.1725 held to 0.9, and 0.25/M past Mach 1.05, where OpenRocket's is the same.
+        let flat_base = |mach: f64| match mach {
+            m if m <= 0.82 => 0.15 / (1.0 - m * m).powf(0.125),
+            m if m <= 0.9 => 0.15 / (1.0_f64 - 0.82 * 0.82).powf(0.125),
+            m => {
+                assert!(m >= 1.05, "no probe is flown in the rise: Mach {m}");
+                0.25 / m
+            }
+        };
+        // It over OpenRocket's.
+        let ours_over_theirs = |mach: f64| {
+            if mach < 1.0 {
+                flat_base(mach) / (0.12 + 0.13 * mach * mach)
+            } else {
+                1.0
+            }
+        };
+        // The parts a probe states that carry a base or a step down: the tube ahead (`...02`) and
+        // the last part (`...09`).
+        let carries = |name: &str| -> Vec<&str> {
+            let (tube, last) = (
+                "00000000-0000-4000-8000-000000000002",
+                "00000000-0000-4000-8000-000000000009",
+            );
+            let states = |part: &str| name.contains(&format!(", the {part}"));
+            if states("tube and the flare") {
+                vec![tube, last]
+            } else if states("tube") || states("fore tube") {
+                vec![tube]
+            } else if states("aft tube") || states("flare") || states("boattail") {
+                vec![last]
+            } else {
+                Vec::new()
+            }
+        };
         // OpenRocket's drag of the flare less hpr's, past Mach 1 (the probes' Mach 1.2 and 2).
         let (narrow, wide, length) = (0.0001_f64, 0.025_f64, 0.15_f64);
         let flare_excess = |mach: f64| {
@@ -4659,15 +4691,10 @@ mod tests {
             friction
                 * ((c + share * (c_above - c)) * height_plus.log10() + d + share * (d_above - d))
         };
-        // OpenRocket's drag of a step less hpr's, on the area of the body's 25 mm radius: the base's
-        // drag facing back, and the stagnation pressure's 0.85 on a flat face (Niskanen 2009, eq. 3.94,
-        // B.1 and B.2).
+        // The old rule's drag of a step less hpr's, on the area of the body's 25 mm radius: hpr's own
+        // base drag facing back, as the two codes' base rules are taken apart above, and the stagnation
+        // pressure's 0.85 on a flat face, which OpenRocket keeps (Niskanen 2009, eq. B.1 and B.2).
         let step_down_excess = |narrow: f64, mach: f64| {
-            let base = if mach < 1.0 {
-                0.12 + 0.13 * mach * mach
-            } else {
-                0.25 / mach
-            };
             let law = wall_law(
                 [
                     (16.0, -6.0),
@@ -4679,7 +4706,7 @@ mod tests {
                 wide - narrow,
                 mach,
             );
-            (base - law).max(0.0) * (1.0 - (narrow / wide).powi(2))
+            (flat_base(mach) - law).max(0.0) * (1.0 - (narrow / wide).powi(2))
         };
         let step_up_excess = |narrow: f64, mach: f64| {
             let m2 = mach * mach;
@@ -4704,7 +4731,8 @@ mod tests {
         let record = drag_override_record();
         let variants = record["variants"].as_object().expect("variants");
         assert_eq!(variants.len(), 25);
-        // Each probe's Mach numbers, with hpr's drag and the change in hpr's and OpenRocket's.
+        // Each probe's Mach numbers, with hpr's drag and the change in hpr's, the two base rules'
+        // difference taken off, and OpenRocket's.
         let mut changes = std::collections::BTreeMap::new();
         for (name, variant) in variants {
             let airframe = &variants[variant["airframe"].as_str().expect("an airframe")];
@@ -4721,7 +4749,28 @@ mod tests {
                 let cd = asked["rocket"]["cd"].as_f64().expect("a coefficient");
                 let theirs = cd - plain_asked["rocket"]["cd"].as_f64().expect("a coefficient");
                 let ours_cd = probe_drag(document, mach);
-                rows.push((mach, ours_cd, cd, ours_cd - probe_drag(plain, mach), theirs));
+                let stated_base: f64 = carries(name)
+                    .iter()
+                    .map(|&part| {
+                        plain_asked["components"][part]["base"]
+                            .as_f64()
+                            .expect("a base drag")
+                    })
+                    .sum();
+                let kept = if name.starts_with("boattail, the boattail") && mach <= 0.8 {
+                    18.0 / 25.0
+                } else {
+                    1.0
+                };
+                // Stating a part takes its own base drag off: OpenRocket's less hpr's is the gap.
+                let base_gap = stated_base * (1.0 - kept * ours_over_theirs(mach));
+                rows.push((
+                    mach,
+                    ours_cd,
+                    cd,
+                    ours_cd - probe_drag(plain, mach) - base_gap,
+                    theirs,
+                ));
             }
             changes.insert(name.as_str(), rows);
         }
@@ -4751,9 +4800,6 @@ mod tests {
                 if *name == "flare, the tube at 0.5 with its children" {
                     gap -= gap_of("flare, the lugs at 0.5", at)
                         + gap_of("flare, the buttons at 0.5", at);
-                }
-                if *name == "boattail, the boattail at 0.2" && mach <= 0.8 {
-                    gap -= relief(mach);
                 }
                 if name.contains("the flare at") && mach > 1.0 {
                     gap -= flare_excess(mach);

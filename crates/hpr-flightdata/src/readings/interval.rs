@@ -5,7 +5,9 @@
 //! bound: the interval runs from the reading less [`Shares::high`] of its bound to the reading
 //! less [`Shares::low`] of it. The main's opening, where the split is earlier than the walk's
 //! start, takes it about each of the two places, with the bound about one place
-//! ([ADR-374][adr-374], the opening's bound over both places). The
+//! ([ADR-374][adr-374], the opening's bound over both places). Burnout, where the trace falls as
+//! low twice, takes its low end by the first least, with the bound about that one alone, and runs
+//! on to the end of the wider bound that holds both. The
 //! two shares are the 5% and 95% points of the reading's error as a share of its bound,
 //! `(reading − truth)/bound`, measured on the synthetic flights' own calibration set (2,000
 //! flights on a seed of their own, each flight's own logger's log) and
@@ -339,8 +341,8 @@ pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
         high: 0.163,
     },
     warm: Shares {
-        low: -0.055,
-        high: 0.192,
+        low: -0.0468,
+        high: 0.195,
     },
 };
 
@@ -363,8 +365,8 @@ pub const KNOWN_AIR_DESCENT_RATE_SHARES: BandShares = BandShares {
 
 /// A burnout floor's shares of its bound (`Burnout::bound_s`), fitted on the calibration set.
 pub const BURNOUT_FLOOR_SHARES: FloorShares = FloorShares {
-    high: -0.0335,
-    median: -0.193,
+    high: -0.0339,
+    median: -0.195,
 };
 
 /// A top acceleration floor's shares of its bound (`MaxAcceleration::bound_m_s2`), fitted on the

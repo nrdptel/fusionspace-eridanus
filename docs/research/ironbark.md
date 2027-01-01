@@ -58,8 +58,8 @@ and the text (pp. 7–8) to 0.01 point at Tolarno. At the Cup, Table 3's magnitu
 - **A clue from peak speed (Inference).** At Tolarno OpenRocket's peak speed was 4.76% high; at the Cup 1.51% low
   ([1] Table 3, p. 9; Tables 1–2 give +4.70% and −1.46%). Its apogee was high on both. So on this rocket its excess
   built up after burnout, which points at too little coast drag. HPR Sim's supersonic pressure drag was about twice
-  OpenRocket's before ADR-490, yet on the one supersonic flight compared it read 13.60% above OpenRocket, since it relieves base
-  drag under power ([aero](../physics/aero.md),
+  OpenRocket's before ADR-490, yet on the one supersonic flight compared it read 13.60% above OpenRocket, since it relieved base
+  drag under power until ADR-491 ([aero](../physics/aero.md),
   [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). Its sign on Bluewren is unknown.
   Bluewren peaked at about 575 m/s, roughly Mach 1.7 (Inference, with a sound speed near 340 m/s).
 - **Ironbark's sign flipped between flights**, +1.23% to −0.19%. The authors cite weather, wind profiles, flight

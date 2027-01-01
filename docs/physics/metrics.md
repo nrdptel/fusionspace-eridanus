@@ -89,34 +89,34 @@ Valetudo on a K400C, a 1.5 m parachute fired 6 s after burnout, open 0.5 s later
 Not yet validated: see the Accuracy page before trusting these numbers.
 
 Heights are the center of mass's above the launch site; it starts 0.94 m up.
-Apogee:                715.0 m above the site (714.0 m of climb) at 11.17 s
-Top speed:             112.3 m/s at 3.00 s, 188 m up
-Top Mach number:       0.337 at 3.02 s, 190 m up
-Max q:                  6659 Pa at 2.99 s, 186 m up
+Apogee:                711.5 m above the site (710.6 m of climb) at 11.17 s
+Top speed:             112.0 m/s at 3.00 s, 187 m up
+Top Mach number:       0.336 at 3.00 s, 187 m up
+Max q:                  6627 Pa at 2.99 s, 185 m up
 Boost acceleration:     47.2 m/s² at 0.03 s, 1 m up
-Opening shock:         141.9 m/s² at 9.76 s, 699 m up
+Opening shock:         138.4 m/s² at 9.76 s, 696 m up
 
 Rail exit:            16.2 m/s at 0.37 s, 17.1° off the oncoming air
 At rail exit (0.37 s): static margin 3.09 cal, flight margin 3.09 cal at Mach 0.051
 Least static margin:    3.09 cal at 0.37 s, 4 m up
 Least flight margin:    3.09 cal at 0.37 s, 4 m up
 
-Optimum delay:        10.6 s from the burn's end at 3.19 s, for an apogee of 780.0 m at 13.83 s
-Landing:              32.990000° N, 106.966932° W: 286.8 m east and 0.0 m north of the site, at 11.6 m/s, at 78.77 s
+Optimum delay:        10.5 s from the burn's end at 3.19 s, for an apogee of 774.5 m at 13.78 s
+Landing:              32.990000° N, 106.966946° W: 285.5 m east and 0.0 m north of the site, at 11.6 m/s, at 78.44 s
 ```
 
 The prose rounds each apogee to the digits a simulated apogee is known to
 ([Digits](../writing.md#digits)). The charge, set 6 s after burnout at 3.26 s, is too early:
 
-- The charge fires at 9.26 s, and the canopy opens at 9.76 s: about 4 s ($13.83 - 9.76$) before
+- The charge fires at 9.26 s, and the canopy opens at 9.76 s: about 4 s ($13.78 - 9.76$) before
   the apogee it would have reached.
-- The rocket still rises 1.4 s more, to an apogee of 715 m (2,346 ft).
-- With the charge held, it would have coasted to 780 m (2,560 ft) at 13.83 s. That is the apogee of the
+- The rocket still rises 1.4 s more, to an apogee of 712 m (2,336 ft).
+- With the charge held, it would have coasted to 770 m (2,530 ft) at 13.78 s. That is the apogee of the
   [Getting started](../getting-started.md) flight, whose drogue fires at apogee.
-- So the optimum delay is 10.6 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 141.9 m/s², is not counted as the boost's
-  peak. As loads, the shock is 2.5 times the boost's peak of 57.0 m/s²: its printed acceleration,
+- So the optimum delay is 10.5 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 138.4 m/s², is not counted as the boost's
+  peak. As loads, the shock is 2.4 times the boost's peak of 57.0 m/s²: its printed acceleration,
   47.2 m/s², with g added back ([Peaks](#peaks)).
-- Don't size a shock cord from the 141.9 m/s²; it is no bound either way. The canopy reaches
+- Don't size a shock cord from the 138.4 m/s²; it is no bound either way. The canopy reaches
   full drag at line stretch, 0.5 s after the charge. It has no filling time (the simulator's default),
   so the rocket doesn't slow while it fills. The shock reads high. The simulator also leaves out a
   canopy's drag overshoot near the end of filling: that reads low
@@ -136,8 +136,8 @@ Every height is of the center of mass: its
 a flight's `height_above_ground_m`. The center of mass starts above the site, because the rocket
 stands on the rail: 0.94 m (3.1 ft) for Valetudo. So the summary gives both:
 
-- `apogee.height_above_ground_m`: 715 m (2,346 ft), above the site.
-- `apogee.gain_m`: 714 m (2,343 ft), the climb from where the center of mass stood at launch. OpenRocket's
+- `apogee.height_above_ground_m`: 712 m (2,336 ft), above the site.
+- `apogee.gain_m`: 711 m (2,333 ft), the climb from where the center of mass stood at launch. OpenRocket's
   altitude counts this way. A flight started in the air (`Simulation::run_free`) has no launch
   height, and no climb: `None`.
 
@@ -249,7 +249,7 @@ Each separated body has its own figure beside the flight's, `body_max_descent_ac
 in m/s²: the same specific force over that body's own flight and mass
 ([how to read it](recovery.md#the-opening-load)).
 In the example above the canopy opens while the rocket still climbs, with the drag and the weight both pointing down, so the motion's acceleration there (the
-plot's spike) is close to g above the opening shock of 141.9 m/s².
+plot's spike) is close to g above the opening shock of 138.4 m/s².
 A test opens a canopy 5 s after apogee, falling, and finds the shock equal to $q C_D S / m$ at the
 opening to 1e-9. At the ground, in the canopy's steady fall, the specific force is g and the
 motion's acceleration nearly nothing
@@ -336,7 +336,7 @@ calibers and is now −4.21, at 0.86 s. That is the sustainer's margin at the sp
 the booster drops. The sustainer's own motor is just lit and still full, and the air is at Mach 0.07. The −3.44
 is a later instant, at Mach 0.2. In the conditions of OpenRocket's record, both programs' flights of
 that configuration turn over before apogee. OpenRocket's record has its site at 28.61° N, where the Earth's rotation tips
-HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.25 s. `hpr sim`'s defaults tip it only in the plane its strakes hold steady: an exactly vertical rail,
+HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.26 s. `hpr sim`'s defaults tip it only in the plane its strakes hold steady: an exactly vertical rail,
 on the equator, in calm air. So it turns over late, at about 5 s, and its apogee reads about 250 m (820 ft). Turn the
 rail 90°, lean it 0.1° or move the site 1° from the equator. It then turns over between 2.1 s and 2.9 s, and its apogee
 is 91 m (299 ft) to 135 m (443 ft)

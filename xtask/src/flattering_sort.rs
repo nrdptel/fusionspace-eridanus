@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 86] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 84] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -102,7 +102,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 86] = [
     (
         1752,
         "crates/hpr-flightdata/src/smoother/issues.rs",
-        "\"issue #1752: the track climbs past 4,800 m above its pad",
+        "\"issue #1752: the track climbs past 4,600 m above its pad",
     ),
     (
         1760,
@@ -132,7 +132,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 86] = [
     (
         1752,
         "crates/hpr/src/fit.rs",
-        "\"issue #1752: the log's apogee is past 4,800 m above its pad",
+        "\"issue #1752: the log's apogee is past 4,600 m above its pad",
     ),
     (
         1262,
@@ -302,7 +302,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 86] = [
     (
         1812,
         "crates/hpr-sim/src/issues.rs",
-        "base area from Mach 0.6 to 0.9 (#1812). So {low}\"",
+        "measured with no rear sting, by up to 0.053 on the base area (#1812). \\",
     ),
     (
         1826,
@@ -359,16 +359,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 86] = [
         622,
         "crates/hpr-sim/src/issues.rs",
         "Mach 1.3 to 3.1, and about 42% below the X-15's blunt fin at Mach 2.4 (#622 \\",
-    ),
-    (
-        633,
-        "crates/hpr-sim/src/issues.rs",
-        "rocket (#633). So {high}. Two rockets flown \\",
-    ),
-    (
-        667,
-        "crates/hpr-sim/src/issues.rs",
-        "1.8 (#667). So while a motor burns it may read high: {low}\"",
     ),
     (
         678,

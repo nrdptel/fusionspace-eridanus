@@ -20,7 +20,7 @@ physics behind the numbers HPR Sim prints.
 >
 > The tunnel comparison is one rocket's shape, with the bases left out. No hobby rocket's drag has
 > been measured for it. On the model the figure draws, HPR Sim's forebody drag read high at every
-> speed, by +7.0% to +51.1%, rounded outward. That's the side that flatters an apogee ceiling.
+> speed, by +7.0% to +49.6%, rounded outward. That's the side that flatters an apogee ceiling.
 >
 > On hobby rockets the evidence leans the other way ([below](#which-error-flatters)).
 
@@ -63,7 +63,7 @@ also follows ([Aerodynamics](physics/aero.md#drag)).
 The guides' rocket shows the parts, as HPR Sim computes them. It's a small rocket for a first
 certification flight that the repository keeps for its how-to guides ([its design file][level-1]).
 No measurement of this rocket's drag exists. At Mach 0.3 in sea-level air its drag coefficient is
-0.60: skin friction makes 59% of it, the base 22% and the fins' square edges 19%. Its ogive nose,
+0.62: skin friction makes 57% of it, the base 24% and the fins' square edges 19%. Its ogive nose,
 smooth into the body, adds next to nothing at that speed ([report][rocket-report]).
 
 A worked example. At Mach 0.5 in sea-level air the guides' rocket flies at 170 m/s (558 ft/s), so
@@ -79,25 +79,25 @@ transonic drag rise. Past the speed of sound the nose pushes a shock wave ahead 
 pressure drag, now called [wave drag](glossary.md#wave-drag), settles to a value set by the nose's
 shape and how slender it is.
 
-The base's share of the coefficient grows with speed too, until the
+The base's part of the coefficient grows with speed too, until just past the
 speed of sound, and then falls. The suction itself keeps growing, though more slowly. Skin
 friction's falls with speed, by a step at the speed of sound in HPR Sim's rule and faster past it
 ([Aerodynamics](physics/aero.md#drag-through-mach-1) has the formulas).
 
-The guides' rocket's drag coefficient climbs to 0.69 by Mach 0.8 and 0.84 at Mach 1. It peaks at
-0.86 at Mach 1.04, 42% above its value at Mach 0.3, and by Mach 2 it's back down to 0.56
-([report][rocket-report]). The base's part of the drag coefficient grows from 0.15 at Mach 0.5 to
-0.25 at Mach 1, then falls ([report][rocket-report]). The nose's pressure drag, next to nothing at
+The guides' rocket's drag coefficient climbs to 0.66 by Mach 0.8 and 0.80 at Mach 1. It peaks at
+0.85 at Mach 1.05, 37% above its value at Mach 0.3, and by Mach 2 it's back down to 0.56
+([report][rocket-report]). The base's part of the drag coefficient grows from 0.16 at Mach 0.5 to
+0.24 at Mach 1.05, then falls ([report][rocket-report]). The nose's pressure drag, next to nothing at
 Mach 0.5, reaches 0.15 at Mach 1.05 ([report][rocket-report]).
 
 Drag grows with the square of the speed as well, so the two compound. Doubling the speed makes
 the dynamic pressure four times larger, and the coefficient is higher besides. So in the same air,
-at Mach 1 it meets 5.3 times the drag it meets at Mach 0.5.
+at Mach 1 it meets 5.1 times the drag it meets at Mach 0.5.
 
 That's why a bigger motor buys less height near the speed of sound than its extra impulse
 suggests. More of the extra goes into pushing air. On the faster of its two motors the guides'
-rocket reaches Mach 0.84, where the rise has begun. At Mach 0.85, just past that, its drag
-coefficient is 0.71, 17% above its value at Mach 0.3
+rocket reaches Mach 0.83, where the rise has begun. At Mach 0.85, just past that, its drag
+coefficient is 0.67, 7% above its value at Mach 0.3
 ([When fins flutter](when-fins-flutter.md) flies it).
 
 ## Surface finish
@@ -108,9 +108,9 @@ is, the roughness alone sets it. HPR Sim takes the roughness from each part's fi
 micrometers from Barrowman's table of surfaces ([Aerodynamics](physics/aero.md#drag)).
 
 With every outside part given the same finish, the guides' rocket's drag coefficient at Mach 0.3
-is: polished, 0.5 µm, 0.49; aircraft paint, 20 µm, HPR Sim's default, 0.53; the design's own
-60 µm, 0.60; and badly sprayed paint, 200 µm, 0.70 ([report][rocket-report]). So at Mach 0.3
-the drag coefficient is 43% higher with the badly sprayed paint than with the polished finish. The
+is: polished, 0.5 µm, 0.51; aircraft paint, 20 µm, HPR Sim's default, 0.55; the design's own
+60 µm, 0.62; and badly sprayed paint, 200 µm, 0.72 ([report][rocket-report]). So at Mach 0.3
+the drag coefficient is 42% higher with the badly sprayed paint than with the polished finish. The
 design's finish is what OpenRocket calls regular paint. Which finish a built rocket has is a
 judgment: the table describes surfaces, not a hobby rocket's paint, seams, fillets and decals.
 
@@ -133,7 +133,7 @@ Each of the tunnel's points was read off the reports' plots to within 0.002 to 0
 coefficient either way. That's the band drawn round its dot, and most bands are smaller than the
 dot.
 
-HPR Sim's read +12.9% against the tunnel's at Mach 0.6. It read +51.0% at Mach 0.9, the most, and
+HPR Sim's read +11.8% against the tunnel's at Mach 0.6. It read +49.6% at Mach 0.9, the most, and
 +7.1% at Mach 1, the least. Faster than sound, from Mach 1.2 to 4.63, it read +12.6% to +31.3%.
 
 The comparison takes these thin, sharp fins as HPR Sim's airfoil section. Past the speed of sound its
@@ -141,13 +141,13 @@ drag comes from how thin the fin is, how far its front edge is swept and how blu
 falls with speed, as the tunnel's does. A fin drawn square or rounded keeps a blunt edge's drag, which
 grows with speed, so draw a sharp fin as an airfoil.
 
-With the fins off, HPR Sim's read +12.0% to +44.6% against the tunnel's on the short model, and up to +54.2% on
+With the fins off, HPR Sim's read +6.6% to +43.5% against the tunnel's on the short model, and up to +51.9% on
 the long one. Most of that comes from the boattail, which HPR Sim's rule over-predicts at these
 speeds.
 
 The models' finish wasn't reported. The comparison takes it as polished, a guess, and a
-rougher one would read higher still. Only 2 of the 44 readings, both models' with their fins on
-and off, are within 10%, the target the comparison set before measuring.
+rougher one would read higher still. Of the 44 readings, both models' with their fins on and off,
+only 3 are within 10%, the target the comparison set before measuring.
 [Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel) has the tables and the
 causes.
 
@@ -182,15 +182,10 @@ Sim's drag alone on a hobby rocket, so neither direction is a rule for yours.
 
 ## What this guide leaves out
 
-- **The base while the motor burns.** HPR Sim takes the burning motor's cross-section off the
-  base's area, as Niskanen does. OpenRocket keeps the whole base. On one missile model's flight
-  slower than sound, HPR Sim's rule read low, so its apogee would read high. The whole base read high
-  ([the flight](physics/aero.md#base-drag-under-power-against-the-hermes-a-3as-flight)). Two other models
-  flew from just below the speed of sound to well past it with their motors burning. Their bases
-  pushed instead of dragging. There HPR Sim's rule reads high, so an apogee reads low, the side that
-  flatters a waiver's ceiling ([its limits](physics/aero.md#drag-limits)). Tests with a jet, just
-  below the speed of sound, put the rule low instead. No hobby rocket's base has
-  been measured ([power-on drag](glossary.md#power-on-and-power-off-drag)).
+- **The base while the motor burns.** HPR Sim keeps the base's coasting drag, as OpenRocket does. Tests with a jet
+  put that off either way, and further off near and past the speed of sound than below it. None checks it at the
+  speeds every burn starts at, and none is a hobby motor's
+  ([The flat base](physics/aero.md#the-flat-base)).
 - **Drag at an angle of attack.** A rocket flying at an angle meets more drag. HPR Sim scales its
   drag coefficient by a factor of the angle, which no comparison here checks.
 - **Launch lugs, rail buttons and fillets.** The guides' rocket has none modeled. Each adds drag,

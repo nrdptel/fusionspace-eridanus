@@ -16,8 +16,8 @@ variations. It needs some Rust, but no knowledge of this project.
 > ([private collection](accuracy.md#real-flights-of-the-private-collection)).
 >
 > Given the same drag, its heights, speeds and times match RocketPy's. On its own drag it flies this
-> rocket about 10% higher than RocketPy does on the drag table RocketPy's example ships: 770 m
-> (2,530 ft) against 700 m (2,300 ft) ([the validation
+> rocket about 9% higher than RocketPy does on the drag table RocketPy's example ships: 760 m
+> (2,490 ft) against 700 m (2,300 ft) ([the validation
 > case](accuracy.md#whole-flights-with-each-codes-own-drag)).
 
 The drag and the drift in a wind are the least certain numbers it prints
@@ -198,22 +198,22 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 event                time (s)   CG height (m)   speed (m/s)
 liftoff                  0.00             0.9           0.0
 rail exit                0.37             3.9          16.2
-burnout                  3.26           216.1         111.0
-apogee                  13.83           780.0           5.1
-drogue charge fires     13.83           780.0           5.1
-drogue opens            14.33           778.8           6.6
-main charge fires       39.26           150.0          27.0
-main opens              40.26           123.5          27.0
-landing                 58.96             0.0           8.1
+burnout                  3.26           215.8         110.6
+apogee                  13.78           774.5           5.0
+drogue charge fires     13.78           774.5           5.0
+drogue opens            14.28           773.3           6.6
+main charge fires       39.00           150.0          27.0
+main opens              40.00           123.5          27.0
+landing                 58.70             0.0           8.1
 
-Apogee:     780.0 m (2559 ft) above the pad, 70.5 m from it at a bearing of 270°, at 13.83 s
-Top speed:  112.3 m/s (Mach 0.34), at 3.0 s
+Apogee:     774.5 m (2541 ft) above the pad, 69.6 m from it at a bearing of 270°, at 13.78 s
+Top speed:  112.0 m/s (Mach 0.34), at 3.0 s
 Rail exit:  16.2 m/s
-Landing:    113.8 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.96 s
+Landing:    113.9 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.70 s
 ```
 
 The prose below rounds the apogee to the digits a simulated apogee is known to. The program
-prints `780.0 m (2559 ft)`, and the prose says 780 m (2,560 ft)
+prints `774.5 m (2541 ft)`, and the prose says 770 m (2,530 ft)
 ([Digits](writing.md#digits)).
 
 The heights are the center of gravity's, above the launch site. [Flight metrics](physics/metrics.md)
@@ -278,12 +278,12 @@ the motor as it burns.
   ([Rigid-body flight](physics/flight.md#equations-of-motion)).
 
 The speed is over the ground, so it includes the drift. At apogee the rocket is still moving
-sideways at 5.1 m/s (17 ft/s). At landing it falls at 6.4 m/s (21 ft/s) while the 5 m/s (11 mph)
+sideways at 5.0 m/s (16 ft/s). At landing it falls at 6.4 m/s (21 ft/s) while the 5 m/s (11 mph)
 wind carries it east. That's 8.1 m/s (27 ft/s) in all ($\sqrt{6.4^2 + 5^2} \approx 8.1$).
 
 Below the table:
 
-- Apogee is the highest point, in meters and feet, and where it was: 70.5 m (231 ft) from the pad
+- Apogee is the highest point, in meters and feet, and where it was: 69.6 m (228 ft) from the pad
   at a [bearing](glossary.md#bearing) of 270°. A bearing is a direction clockwise from north, so 270°
   is due west.
 - Top speed is the fastest the rocket went, over the ground, with its
@@ -301,7 +301,7 @@ Below the table:
   [what is left out](how-a-flight-is-simulated.md#what-is-left-out)). The simulator sets no minimum
   rail-exit speed and doesn't judge whether this one is enough. That call is your range safety
   officer's.
-- Landing is where the rocket came down, 113.8 m (373 ft) due east of the pad, and how fast it was
+- Landing is where the rocket came down, 113.9 m (374 ft) due east of the pad, and how fast it was
   falling. The rocket [weathercocks](glossary.md#weathercocking): it turns into the wind as it
   climbs, so its apogee is west of the pad. It then drifts east under its parachutes, past the
   pad.
@@ -323,30 +323,30 @@ Below the table:
   sideways push on the body that RocketPy leaves out. How much body lift a body makes is itself
   uncertain.
 
-  So this example's apogee drift, 70.5 m (231 ft) upwind, and its landing point are the least
+  So this example's apogee drift, 69.6 m (228 ft) upwind, and its landing point are the least
   trustworthy numbers it prints. Drift and landing haven't been compared with any real flight yet
   ([real flights](accuracy.md#real-flights) compare heights).
 - The thrust is likely a little low for this site. HPR Sim flies the curve as measured, to match
   RocketPy's example. A motor fired on a test stand near sea level gives somewhat more thrust in
   the thinner air at 1,400 m (4,593 ft). With the simulator's correction for that, which assumes a
-  sea-level test, this flight peaks at about 880 m (2,890 ft), about 12% higher (the `drag_what_if`
+  sea-level test, this flight peaks at about 870 m (2,850 ft), about 12% higher (the `drag_what_if`
   program below prints it).
 
   Motor files don't say where the curve was measured, so neither apogee is certain. Treat the simulated
-  apogee of 780 m (2,560 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
+  apogee of 770 m (2,530 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
 - The drag is the largest doubt. HPR Sim computes the
   [drag coefficient](glossary.md#drag-coefficient) from the rocket's shape and surface. For this
-  design it's 0.557 at Mach 0.3, coasting with the motor burnt out
+  design it's 0.577 at Mach 0.3, coasting with the motor burnt out
   ([power-off drag](glossary.md#power-on-and-power-off-drag)). That's with rail buttons and a
   mirror-smooth surface finish (0 µm of roughness; a rougher surface adds skin-friction drag).
-  - That drag coefficient is about 24% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
+  - That drag coefficient is about 21% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
   - That file has a rougher finish (60 µm), and two launch lugs where this design has rail buttons.
     Launch lugs are short tubes on the outside of the body that ride along the rail, like rail
     buttons. Its rocket is also 0.27 m (11 in) longer, with a von Kármán nose
     ([Shapes](physics/shapes.md#profiles)) where this design has a
     [tangent ogive](glossary.md#tangent-ogive), and its fins are a little less swept. With the
     file's finish, lugs and shape, at the same Mach 0.3 with the motor burnt out, HPR Sim's drag
-    coefficient is 0.76, about 4% over the file's 0.73 (the `drag_what_if` program below prints
+    coefficient is 0.78, about 7% over the file's 0.73 (the `drag_what_if` program below prints
     it). That leaves out the file's fin fillets, which HPR Sim's drag doesn't model.
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
@@ -372,34 +372,33 @@ Below the table:
   Valetudo's apogee under three drag models, from a 3 m rail in 5 m/s of wind
 
   drag coefficient                             apogee (m)
-  hpr's own, from the design                       780.0
+  hpr's own, from the design                       774.5
   0.728, from the rocket's OpenRocket file         754.5
   1.05, from RocketPy's example curve              712.7
 
   hpr's own drag coefficient at Mach 0.3, motor burnt out, in sea-level air
 
-  as designed: rail buttons, a mirror finish (0 µm)     0.5566
-  with the OpenRocket file's two lugs and 60 µm finish  0.7142
-  and the file's nose, length and fin sweep             0.7553
+  as designed: rail buttons, a mirror finish (0 µm)     0.5766
+  with the OpenRocket file's two lugs and 60 µm finish  0.7343
+  and the file's nose, length and fin sweep             0.7754
 
   With the thrust corrected for the site's air, as if tested at sea level
 
-  apogee (m), hpr's own drag                       875.0
+  apogee (m), hpr's own drag                       868.5
   ```
 
-  For this rocket, the three drag values on record move the apogee from 780 m (2,560 ft) to
-  713 m (2,340 ft), 8.6% lower. That's a spread, not a bound:
+  For this rocket, the three drag values on record move the apogee from 770 m (2,530 ft) to
+  713 m (2,340 ft), 8.0% lower. That's a spread, not a bound:
 
   - It shows how much this rocket's apogee depends on its drag. It doesn't say how far the
     simulator's apogee is from the truth.
   - Three values don't fence in the true drag: it could lie outside them.
   - HPR Sim's drag has been checked against reference drag curves at Mach 0.3 only. It's within 10%
-    in two of seven cases, 10.3% and 11.5% low for two boattailed ones, 18% low for another rocket with its motor burning, and 47% to 50% low
-    against this rocket's own curve, the 1.05 above
+    in five of seven cases, and 45% low in the other two, against this rocket's own curves, the 1.05 above
     ([Accuracy](accuracy.md#results-by-model)).
   - Another rocket, or this one on another motor, has its own spread.
 
-  So 780 m (2,560 ft) is this design's answer, and with more drag the same design would peak
+  So 770 m (2,530 ft) is this design's answer, and with more drag the same design would peak
   lower. The rocket that flew had a different motor, so none of these is a prediction of its flight.
 - The parachutes are simple. Each opens fully the moment its lines stretch. There's no
   [filling time](glossary.md#inflation-and-filling-time) and no drag overshoot, the canopy's drag
@@ -414,7 +413,7 @@ Below the table:
 
   This example opens the drogue after half a second and uses HPR Sim's own gravity. Its landing
   point also depends on where the apogee is. On each code's own drag, the apogee differs from
-  RocketPy's by 10% for this rocket.
+  RocketPy's by 9% for this rocket.
 
 #### Checking it yourself
 

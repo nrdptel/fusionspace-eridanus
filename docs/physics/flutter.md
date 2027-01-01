@@ -263,15 +263,15 @@ It flies the rocket on an I175 motor from a site 200 m (656 ft) up, and prints:
 <!-- quote: crates/hpr/examples/fin_flutter.output.txt -->
 ```text
 Panel: aspect ratio 0.667, taper ratio 0.400, thickness ratio 0.0212
-Max q: 72691 Pa at 2.10 s, 434 m above the pad
-Top speed: 355 m/s at 2.11 s; top Mach number: 1.05 at 2.11 s
+Max q: 69023 Pa at 2.08 s, 423 m above the pad
+Top speed: 346 m/s at 2.09 s; top Mach number: 1.02 at 2.09 s
 Martin's band (figure 3): D/G_E from 0.25 to 0.31
 
 material            G (GPa)   q_f (kPa)   V_f 0 m (m/s)   V_f 3 km (m/s)   V_f/V at max q   D/G_E
-aluminum_6061        26.200       836.3            1169             1356             3.39   0.083
-carbon_fiber          4.826       154.1             502              582             1.46   0.450
-birch_plywood         0.750        23.9             198              229             0.57   2.893
-basswood              0.511        16.3             163              189             0.47   4.246
+aluminum_6061        26.200       836.3            1169             1356             3.48   0.083
+carbon_fiber          4.826       154.1             502              582             1.49   0.450
+birch_plywood         0.750        23.9             198              229             0.59   2.893
+basswood              0.511        16.3             163              189             0.49   4.246
 balsa                 0.138         4.4              85               99             0.25  15.680
 
 warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
@@ -295,11 +295,11 @@ The columns `V_f 0 m` and `V_f 3 km` are eq. 18's flutter speed in standard air 
   rocket flies at under a third of $V_f$. A ratio below the band is no guarantee on its own:
   Langley's D2 wing, its stiffness inboard, sat below it at 0.17 to 0.18 and fluttered from about
   Mach 1.69 ([fin flutter tests][tests-note], §2).
-- **Carbon fiber** fins 3.175 mm (0.125 in) thick have $V_f/V$ of 1.46. But their figure 3 ratio, 0.45, is above
+- **Carbon fiber** fins 3.175 mm (0.125 in) thick have $V_f/V$ of 1.49. But their figure 3 ratio, 0.45, is above
   the band, where most of Martin's wings fluttered or failed: not shown to be safe. The
   modulus is a unidirectional ply's of one aerospace prepreg. A ±45° layup of it would be stiffer,
   but wet-laid or woven hobby sheet may be softer.
-- **Plywood, basswood and balsa** fins of this size fail both: at max q the rocket flies at 1.75
+- **Plywood, basswood and balsa** fins of this size fail both: at max q the rocket flies at 1.7
   times plywood's $V_f$.
 - **The warning** after the table comes from
   [`FlutterPanel::issues`](../api/hpr_sim/flutter/struct.FlutterPanel.html#method.issues). Every
@@ -471,9 +471,9 @@ $$
 Here $T_{\mathrm{aw}}$ is the recovery temperature, $T$ the air's, $\gamma = 1.4$ air's ratio of
 specific heats, and $r$ the recovery factor. In the turbulent boundary layer of a flat plate at
 Mach 2.4, TN 2077 measured $0.884 \le r \le 0.897$ (p. 1). With $r = 0.89$ in the standard
-atmosphere, a fin at Mach 1.05 at sea level, the example rocket's top Mach number, heats toward a
-temperature of 345 K (72 °C). At 3 km (1.9 mi) up, that temperature is 376 K (103 °C) at Mach 1.5,
-460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3. Lower down it is hotter: at Mach 2 at sea
+atmosphere, a fin at Mach 1.05 at sea level, just past the example rocket's top Mach number of 1.02,
+heats toward a temperature of 345 K (72 °C). At 3 km (1.9 mi) up, that temperature is 376 K (103 °C)
+at Mach 1.5, 460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3. Lower down it is hotter: at Mach 2 at sea
 level, 493 K (220 °C), and 528 K (254 °C) there on a day at 35 °C.
 
 The leading edge, where the air stops, heats toward the stagnation temperature, $r = 1$. At Mach 2
@@ -486,7 +486,7 @@ temperature, where it turns soft, is 400 °F (204 °C) dry and 321 °F (161 °C)
 
 $V_f$ goes as $\sqrt{G_E}$ and the figure 3 ratio as $1/G_E$. Take the carbon fins of
 [A rocket's fins](#a-rockets-fins), and soften them as far as NCAMP's hot, wet ply. Their $V_f/V$
-would fall to $1.46\sqrt{0.34/0.70} = 1.02$, and their figure 3 ratio rise to
+would fall to $1.49\sqrt{0.34/0.70} = 1.04$, and their figure 3 ratio rise to
 $0.45 \cdot 0.70/0.34 = 0.93$. A fin at Mach 2 and an altitude of 3 km (1.9 mi) heats toward
 460 K (187 °C), a temperature past this resin's wet glass transition. Its leading edge's
 temperature, 484 K (210 °C), is past the dry one too, so it could be softer still.

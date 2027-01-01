@@ -129,6 +129,14 @@ pub(super) enum Tail {
     Step,
 }
 
+/// `rocket` on a motor that takes it well past Mach 1.4, where the march's own warning (#2139)
+/// starts.
+pub(super) fn faster(mut rocket: Rocket) -> Rocket {
+    let motor = Motor::from_catalog("I600R").unwrap();
+    rocket.set_motor(motor.with_delay_s(14.0).unwrap()).unwrap();
+    rocket
+}
+
 /// A 54 mm rocket on an I377 with this nose, these fins' edges and this tail. Its fins span
 /// 90 mm.
 pub(super) fn shaped(
@@ -655,7 +663,7 @@ fn own(fitted: &LogFit) -> Vec<u32> {
 /// condition, on a fit of a log with a track: #725 on every fit, #958 on a barometric log,
 /// #1108 where the heights fit to 1 m RMS or worse, #1221 where the fit holds an impulse scale, #1597 where the fit
 /// didn't settle, #1651 where the wind comes from a track, #1654 where the last pass kept another answer, #1752 on a
-/// barometric log past its line of 4,800 m. Each is in the text under its own number.
+/// barometric log past its line of 4,600 m. Each is in the text under its own number.
 #[test]
 fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
     let rocket = built();
@@ -913,13 +921,13 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         let log = logged(&launch, 1.0, false);
         fit::fit(&launch, &log, Some(HeightKind::Geometric)).unwrap()
     };
-    let sharp = fitted(&shaped(
+    let sharp = fitted(&faster(shaped(
         ogive,
         0.25,
         FinCrossSection::Airfoil,
         Tail::SteepBoattail,
-    ));
-    assert!(sharp.fitted_max_mach.unwrap() > 1.2);
+    )));
+    assert!(sharp.fitted_max_mach.unwrap() > 1.45);
     assert_eq!(sharp.faster_than_reported(), sharp.fitted_max_mach);
     // At the two decimals the reported Mach is given to: 1.184 reads as 1.18, not past it.
     let at = |mach| {
@@ -939,41 +947,41 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 73, 858, 69, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 1020, 172,
+            67, 68, 70, 72, 73, 858, 69, 1513, 18, 667, 1572, 741, 756, 1038, 1264, 1020, 172,
             1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&steep_tip),
         [
-            67, 68, 70, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
+            67, 68, 70, 858, 69, 1513, 18, 667, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
             1538, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
-            67, 68, 70, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 120, 172, 1290, 1198,
-            1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 858, 69, 1513, 18, 667, 741, 756, 1038, 1264, 1020, 120, 172, 1290, 1198,
+            1538, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
-            67, 68, 70, 72, 73, 858, 69, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 1020, 87, 172,
-            1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 72, 73, 858, 69, 1513, 18, 667, 1572, 741, 756, 1038, 1264, 1020, 87, 172,
+            1290, 1198, 1538, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     // Each of the list's eight is carried by one of them, with its own message, in the text. So are
     // the three of M10.2b13's drag issues these shapes meet: the fins' edges and junction, and the
-    // base behind a boattail; and three of M10.2b14's: the base rule's, the whole drag faster than
+    // base behind a boattail; and three of M10.2b14's: the powered base's, the whole drag faster than
     // sound and the top Mach number's; M10.2b18's #1201, as none of these rockets
     // has a rail button or a launch lug; and M10.2b31's #1538: on a log of height alone each fit
     // holds the wind to at least the one its intervals were fitted in, and its fitted flight
     // leaves the rail at more than 5°.
     let all = [&sharp, &steep_tip, &lip, &step];
     for number in [
-        87, 120, 121, 172, 67, 70, 72, 68, 858, 69, 1572, 913, 1513, 1019, 1201, 1538,
+        87, 120, 121, 172, 67, 70, 72, 68, 858, 69, 1572, 667, 1513, 1019, 1201, 1538,
     ] {
         let carrier = all
             .iter()
@@ -993,7 +1001,12 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     }
     // The same launch flown plainly raises the same but #1538: in calm air it leaves the rail
     // straight, where the fit's wind turns it.
-    let rocket = shaped(ogive, 0.25, FinCrossSection::Airfoil, Tail::SteepBoattail);
+    let rocket = faster(shaped(
+        ogive,
+        0.25,
+        FinCrossSection::Airfoil,
+        Tail::SteepBoattail,
+    ));
     let flown = Flight::builder(&rocket, &environment, 1.8).fly().unwrap();
     let mut plain = numbers(&sharp);
     plain.retain(|number| *number != 1538);
@@ -1008,7 +1021,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         super::numbers(&stated),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
+            858, 69, 18, 667, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     let faster = fit::fit(&launch, &logged(&launch, 0.5, false), None).unwrap();
@@ -1017,7 +1030,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&faster),
         [
-            68, 858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 2134, 2137, 1521,
+            68, 858, 69, 18, 667, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 2134, 2137, 1521,
             1019
         ]
     );

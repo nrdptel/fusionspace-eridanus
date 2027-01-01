@@ -429,6 +429,16 @@ tables below keep them, since those releases have them:
   alone. In the library, `AeroModel::supersonic_readings` and `hpr_aero::SupersonicReading` replace
   `AeroModel::supersonic_fallback` and `SupersonicFallback`, and `stability_issue_warnings` takes a slice of them. #87, #120 and #121 stay open for what is left: no wind-tunnel test of some of these shapes was found, so their
   share is an estimate, and the flight still warns.
+- **The flat base's drag is held to measured bases,** coasting
+  ([#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913)) and while a motor burns
+  ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). While a motor burns, 0.2.0 to 0.2.3 take the
+  area of its case off the base. So a rocket whose motor nearly fills its airframe keeps almost no base drag under
+  power, and its apogee reads high. Coasting, they read the base's drag low below Mach 0.5 and high past it, against
+  a full-scale flat base. The guides' Level 1 rocket now peaks at 1,043 m (3,423 ft) where it peaked at 1,065 m
+  (3,494 ft). What is left coasting is up to 0.053 high on the base's area from Mach 0.6 to 0.95 (apogee low), and low
+  past Mach 1.5 (apogee high). Under power it is up to 0.07 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
+  high faster, against jets near the outside air's pressure. Slower than Mach 0.6, where every burn starts, no
+  flat base with a jet has been checked, and no hobby rocket's base has been measured at all.
 - **Drag faster than sound, and at a step in radius, follows measured data and published methods**
   ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
   [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616),
@@ -523,6 +533,13 @@ tables below keep them, since those releases have them:
   on an unstable sustainer ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)) no longer suggests a rail
   keeps one upright. It turns over from `hpr sim`'s default site too, and it can do so late there, with
   an apogee above a slightly tipped launch's. Two pages asked for release 0.1 of the library, and the first example in `hpr motors fetch`'s help was refused.
+- **Burnout's bound reaches on to a second dip in the trace as deep as the first,** if it comes before the trace is back to half of that depth. A motor's
+  thrust can hold nearly level as it tails off. Off a quiet accelerometer, 0.2.0 to 0.2.3 can read burnout at that
+  hold, early by more than the bound they print: by 0.33 s against 0.06 s on one synthetic flight. The burn then reads short. No issue named this one, so the tables don't.
+- **The warning that a log's barometer may be off by its gain starts lower,** at 4,600 m (15,092 ft) above the pad, not 4,800 m
+  (15,748 ft): the highest synthetic flight that tests the analyzer now reaches 4,620 m (15,157 ft), not 4,810 m
+  (15,781 ft)
+  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752)).
 
 Closed without removing the error, so their warnings still print: #1812, #1828 and #2127 above,
 [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) and [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827), whose drag still reads high, and [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past

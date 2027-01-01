@@ -23,7 +23,7 @@ flow, the base drag on the annulus. The fixture (`validation/fixtures/aero/drag-
 holds each boattail's surface pressure drag, C_D on its fore (largest) cross-section, the basis of every value here.
 Closure is the base's diameter d_b over the body's d. The steep rows are Cubbage's 16° pair [5] (a third, closure
 0.85, has Mach 1.2 only): HPR Sim reads them −30.2% to +60.4% from Mach 0.6 to 0.9 and +26.4% to +54.2% from 1.0 to
-1.28. Issue #72 (steep boattails read high) says no cited correction exists; #1827 (P-high) moves its warning to 0.8.
+1.28. ([ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md)'s base has since made the first range −41.4% to +54.7%.) Issue #72 (steep boattails read high) says no cited correction exists; #1827 (P-high) moves its warning to 0.8.
 
 ## 2. The four reports
 

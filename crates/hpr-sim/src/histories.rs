@@ -26,8 +26,8 @@
 //! pressure, which is not applied to it again. It acts at the mean of the nozzle exits of the
 //! motors lit by a known time, so a symmetric cluster's thrust has no moment, as HPR Sim's own
 //! has none, and an asymmetric cluster's moment is left out. HPR Sim's motors still set when a
-//! motor burns: its burnout event, the burning motors' cross-section taken off the base drag,
-//! and the mass flow behind jet damping and the nozzle's terms of the equations of motion
+//! motor burns: its burnout event, whether a drag table's power-on curve is flown, and the mass
+//! flow behind jet damping and the nozzle's terms of the equations of motion
 //! (`docs/physics/flight.md`).
 //!
 //! **Mass.** The history gives the whole rocket's mass `m(t)` and its center of mass `x(t)`, m

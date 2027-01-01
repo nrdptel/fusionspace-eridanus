@@ -132,7 +132,7 @@ six-fin Recruiter's slope is 2.87% high. See [Aerodynamics](physics/aero.md#veri
 
 ### Base drag
 
-The drag on a rocket's flat aft end, its base. HPR Sim works it out on the base's area, with a coefficient of $0.12 + 0.13\,M^2$ below Mach 1 and $0.25/M$ above it ($M$ the [Mach number](#mach-number)). While a motor burns, the simulator subtracts the burning motors' cross-section from that area ([power-on drag](#power-on-and-power-off-drag)). This follows Niskanen, who takes from Fleeman that a base the size of the motor has no base drag. OpenRocket 24.12 keeps the whole base's drag, and HPR Sim can fly that rule for a comparison. OpenRocket's development line takes out the nozzle exit only when an exit diameter is entered. On a NACA missile model's measured flight below Mach 0.8, whose motor case is wider than its base, HPR Sim's rule leaves no base drag under power and reads low, so the apogee reads high ([which error flatters](drag-through-mach-1.md#which-error-flatters)); the whole base reads high, and the jet more than doubled the base drag, which neither rule does ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)). Two NACA RM-10 models measured a push on the base from Mach 0.8 to 1.8, so against those HPR Sim's rule reads high ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)). On one private design's supersonic flight, `C06/1`, the choice moves HPR Sim's apogee difference from OpenRocket's by about 31 percentage points. That is more than any other known cause ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). Behind a [boattail](#boattail) the base's pressure is higher and the simulator lowers the base drag to match: below Mach 0.8 the base keeps the base's diameter over the boattail's fore diameter of the flat-base value, from a wind-tunnel rule held to one measured flight ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)); faster than sound by the supersonic rule ([Boattails faster than sound](physics/aero.md#boattails-faster-than-sound)). See [Aerodynamics](physics/aero.md#drag).
+The drag on a rocket's flat aft end, its base. HPR Sim works it out on the base's area, with a coefficient held to measured bases below Mach 1.05: 0.15 at rest, 0.17 at Mach 0.8, and a peak of 0.24 at Mach 1.05 ([The flat base](physics/aero.md#the-flat-base)). Against measured bases it wasn't fitted to, that reads high from Mach 0.6 to 0.95, so an apogee reads low. Faster it is a textbook rule, 17% low at Mach 2, so an apogee there reads high. While a motor burns, the whole base keeps that drag, since tests with a jet near the outside air's pressure put it within about 40% of that from Mach 0.6 to 0.9. OpenRocket 24.12 keeps the whole base's drag too, on an older coefficient. Two NACA RM-10 models, with a jet at a higher pressure, measured a push on the base from Mach 0.8 to 1.8, so against those it reads high ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)). No test of a hobby motor on a hobby rocket's base checks either. Behind a [boattail](#boattail) the base's pressure is higher and the simulator lowers the base drag to match: below Mach 0.8 the base keeps the base's diameter over the boattail's fore diameter of the flat-base value, from a wind-tunnel rule held to one measured flight ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)); faster than sound by the supersonic rule ([Boattails faster than sound](physics/aero.md#boattails-faster-than-sound)). See [Aerodynamics](physics/aero.md#drag).
 
 ### Baseline
 
@@ -1071,12 +1071,9 @@ A body mounted beside the airframe rather than on its axis: a side pod, or an ou
 
 ### Power-on and power-off drag
 
-Drag while a motor burns, and while the rocket coasts. Under power, HPR Sim subtracts the burning
-motors' cross-section from the base area, as Niskanen does. On one missile model's
-measured flight the rule reads low, so the apogee reads high. Two other models, from Mach 0.8 to 1.8,
-put it high instead (see [base drag](#base-drag)). A drag table can carry separate power-on and power-off curves. A flight uses
-power-on drag while any motor burns. OpenRocket 24.12 keeps the whole base under power;
-`with_full_base_drag_under_power` flies its rule, for comparisons with OpenRocket. See [Aerodynamics](physics/aero.md#drag).
+Drag while a motor burns, and while the rocket coasts. HPR Sim's own drag model gives both the same
+coefficient ([base drag](#base-drag)). A drag table can carry separate power-on and power-off curves. A flight uses
+power-on drag while any motor burns. See [Aerodynamics](physics/aero.md#the-flat-base).
 
 ### Prandtl-Meyer expansion
 

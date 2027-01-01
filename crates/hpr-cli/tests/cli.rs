@@ -1377,7 +1377,7 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
             "--elevation",
             "1400",
             "--motor",
-            "M685W",
+            "M750W",
             "--accept-design-errors",
             "--no-spread",
         ];
@@ -1526,7 +1526,7 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
             "--elevation",
             "1400",
             "--motor",
-            "M685W",
+            "M750W",
             "--accept-design-errors",
             "--no-spread",
             "--temperature",
@@ -8113,7 +8113,7 @@ fn sim_plots_the_flight() {
         "`Drogue parachute` opens",
     ] {
         assert!(
-            rows.contains(&vec!["4", "9.12", "324.0", "1,063", named]),
+            rows.contains(&vec!["4", "9.07", "320.8", "1,052", named]),
             "{named}: {rows:?}"
         );
     }
@@ -8213,7 +8213,7 @@ fn sim_plots_the_flight() {
     let figure = std::fs::read_to_string(&svg).unwrap();
     assert_eq!(figure.matches(">not a prediction<").count(), 1, "{figure}");
     assert!(
-        figure.contains("Hatched, 11.21\u{a0}s to 29.71\u{a0}s:"),
+        figure.contains("Hatched, 11.03\u{a0}s to 29.32\u{a0}s:"),
         "{figure}"
     );
 }
@@ -9135,7 +9135,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
          23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s",
         "main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to \
          6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval \
-         20.82 to 21.26 s, to landing at 45.80 s",
+         20.82 to 21.25 s, to landing at 45.80 s",
         "burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after \
          liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come \
          later by any amount; 95% lower end 2.24 s",
@@ -9232,7 +9232,7 @@ fn analyze_reads_an_axial_accelerometer() {
     for expected in [
         "top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.3 m/s², at \
          2.59 s",
-        "burnout           3.45 s, within 0.07 s, 90% interval 3.44 to 3.46 s, 1.15 s after \
+        "burnout           3.45 s, within 0.07 s, 90% interval 3.45 to 3.48 s, 1.15 s after \
          liftoff: from the accelerometer",
     ] {
         assert!(printed.contains(expected), "{expected:?} in\n{printed}");
@@ -12215,7 +12215,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // interstage, a shoulder, transonic), #68 (base drag, every rocket), #70 (its fins, of any
     // section, which may be sharp or beveled, #1826), #858 and #69 (its two fin sets' edges and
     // junction, at any speed), #1513 (the whole drag faster than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
-    // #913 (the base rule, every flight on hpr's drag), #1264 (its motors' curves flown as measured
+    // #667 (the base while a motor burns, every flight on hpr's drag), #1264 (its motors' curves flown as measured
     // at every air pressure, with no nozzle given) and the stability issues #730, its
     // booster's fins behind its sustainer's, #1020, its sustainer's fins ahead of the stack's
     // center of pressure, #172, which every flight with a margin raises
@@ -12240,7 +12240,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 70, 858, 69, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680, 2139, 2140,
+            67, 68, 70, 858, 69, 1513, 18, 667, 1264, 730, 1020, 172, 1290, 1198, 680, 2139, 2140,
             219, 1777, 2134, 106, 2137, 1521, 1019
         ]
     );
@@ -12330,7 +12330,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's and #68's 0.6 (#1812;
     // the next, 0.7, is a cone-like nose's, which it lacks): it raises #68, #73 for its 18.4°
     // boattail, which needs no speed (ADR-189), its fins' #858 and
-    // #69, #18, #913, #1572 for the base behind that boattail, #1264 for its motor's curve flown
+    // #69, #18, #667, #1572 for the base behind that boattail, #1264 for its motor's curve flown
     // as measured at every air pressure, #172, #1290 and #1019.
     let path = repo_file("validation/designs/rocketpy-calisto-tests-motor-at-minus-1.373.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
@@ -12343,7 +12343,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            68, 73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 2134, 2137, 1521, 1019
+            68, 73, 858, 69, 18, 667, 1572, 1264, 172, 1290, 2134, 2137, 1521, 1019
         ]
     );
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
@@ -12352,7 +12352,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .filter(|line| line.starts_with("warning: drag, "))
         .collect();
     assert_eq!(drag.len(), 7, "{out}");
-    for (line, number) in drag.iter().zip([68, 73, 858, 69, 18, 913, 1572]) {
+    for (line, number) in drag.iter().zip([68, 73, 858, 69, 18, 667, 1572]) {
         assert!(
             line.starts_with(&format!("warning: drag, issue #{number}: ")),
             "{out}"
@@ -16610,7 +16610,7 @@ fn compare_carries_the_warnings_its_flight_meets() {
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
     assert_eq!(
         numbers(&compared),
-        [858, 69, 18, 913, 1264, 172, 2134, 1521, 1019]
+        [858, 69, 18, 667, 1264, 172, 2134, 1521, 1019]
     );
     assert_eq!(compared["issues"], flown["issues"]);
     let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
@@ -17041,7 +17041,7 @@ fn fit_finds_the_wind_a_track_was_flown_in_from_calm_air() {
     }
 }
 
-/// [Issue #1646], past the scan's reach. The 54 mm design flown in 12.5 or 13 m/s toward the
+/// [Issue #1646], past the scan's reach. The 54 mm design flown in 12.5 or 12.6 m/s toward the
 /// east and fitted from calm air: the search from calm air ends more than 4 m/s toward the west,
 /// and the search from a low of the scan ends near the flight's wind, past the 12 m/s the scan
 /// reaches, where the fit doesn't take it ([ADR-382] §3).
@@ -17060,10 +17060,12 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     // The wind flown toward the east, m/s; the speed the notice tells the fit to start from,
     // where the left search ended, rounded up to a tenth; and the two misfits, the left answer's
-    // and the standing one's. The first flight is fitted again as its notice says.
+    // and the standing one's. The first flight is fitted again as its notice says. The second
+    // flew in 13 m/s until ADR-491 changed the base's drag. That fit's standing answer now lies
+    // near its own wind, so it no longer shows the wrong one.
     for (flown, said, misfits, again) in [
-        ("12.5", "12.2", (15.2, 127.8), true),
-        ("13", "12.7", (12.9, 126.9), false),
+        ("12.5", "12.2", (15.2, 135.9), true),
+        ("12.6", "12.3", (14.3, 133.4), false),
     ] {
         let folder = tempfile::tempdir().unwrap();
         let (log, mapping) = track_log(
@@ -17356,7 +17358,7 @@ fn fit_fits_a_public_flight() {
     assert_eq!(
         met,
         [
-            73, 858, 69, 18, 913, 1264, 172, 1538, 2134, 2137, 1521, 1019
+            73, 858, 69, 18, 667, 1264, 172, 1538, 2134, 2137, 1521, 1019
         ]
     );
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
@@ -17405,7 +17407,7 @@ fn altered_log(log: &str, name: &str, altitude: impl Fn(f64) -> f64) -> String {
 /// M10.2b10 (ADR-414, ADR-415): `hpr analyze` warns of the smoother's known issues its
 /// smoothed apogee meets, each by number, in the text and in the JSON as the library gives
 /// them. #725 and #981 are on every smoothed log, #958 on one whose barometer it fuses, and
-/// #1041 on one whose air rests on its prior. #1752 joins them past its line of 4,800 m and
+/// #1041 on one whose air rests on its prior. #1752 joins them past its line of 4,600 m and
 /// not under it. The speed's #1760 isn't the apogee's. A log not smoothed warns of none, and
 /// two logs warn each under its own place.
 #[test]
@@ -17441,14 +17443,14 @@ fn analyze_warns_of_the_smoothers_known_issues() {
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let (log, mapping) = compare_log(folder.path(), &design);
     for (factor, numbers) in [
-        (3.0, &[725, 958, 981, 1041, 1950][..]),
-        (3.2, &[725, 958, 981, 1041, 1752, 1950][..]),
+        (2.9, &[725, 958, 981, 1041, 1950][..]),
+        (3.1, &[725, 958, 981, 1041, 1752, 1950][..]),
     ] {
         let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
         let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
         let document = json(&args, 0, "analyze.schema.json");
         let top = document["smoother"]["apogee_height_m"].as_f64().unwrap();
-        assert_eq!(top > GAIN_ISSUE_HEIGHT_M, factor > 3.1, "{factor}: {top}");
+        assert_eq!(top > GAIN_ISSUE_HEIGHT_M, factor > 3.0, "{factor}: {top}");
         assert_eq!(
             listed_issues(&document, &["smoother", "issues"]),
             numbers,
@@ -17460,7 +17462,7 @@ fn analyze_warns_of_the_smoothers_known_issues() {
                 "warning: smoother, {}\n",
                 SmootherIssue::GainHigherUp.message()
             )),
-            factor > 3.1,
+            factor > 3.0,
             "{factor}: {warned}"
         );
     }

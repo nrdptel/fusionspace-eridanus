@@ -1,6 +1,6 @@
 # ADR-097: A cause in the drag sized by hpr flying OpenRocket's drag (2026-09-28)
 
-- **Status:** accepted
+- **Status:** accepted; its switch that flies OpenRocket's base rule withdrawn by [ADR-491](0491-the-flat-base-held-to-its-measurements.md), which keeps the whole base
 - **Summary:** A cause in the drag sized by hpr flying OpenRocket's drag
 
 **Context.** `C06/1` is the first supersonic flight in either OpenRocket report. Its apogee is

@@ -160,7 +160,7 @@ with its wind and both values of $\chi^2$ at the last pass. It must lie more tha
 (4.9 ft/s) from the standing answer's wind. Nearer, it is the same low found twice. The fit
 doesn't choose between the two. Take the 54 mm (2.1 in) synthetic design flown in 12.5 m/s (28 mph) and
 fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of about 15 against
-about 128. On the [report's slice][slice], 1 of the 187 fits of a track reports one. It is
+about 136. On the [report's slice][slice], 1 of the 187 fits of a track reports one. It is
 wrong, at 67.2 against 90.7: it lies more than 3 m/s (9.8 ft/s) from the
 report's true wind. The slice shows no answer left that is right. Two of its fits of a
 track have a true wind past 12 m/s (27 mph). Each took that wind as its answer, to within 1 m/s (3 ft/s). No cut on that gap
@@ -203,9 +203,9 @@ value; the mass's, times the weighed mass:
 
 | Parameter | Fitted (factor) | 90% interval (factor) | Truth (factor) |
 |---|---:|---:|---:|
-| drag scale | 0.873 | 0.833 to 0.897 | 0.897 |
-| impulse scale | 0.991 | 0.973 to 1.007 | 1.008 |
-| mass on the weighed mass | 1.002 | 0.984 to 1.019 | 1.019 |
+| drag scale | 0.904 | 0.859 to 0.931 | 0.897 |
+| impulse scale | 1.012 | 0.991 to 1.028 | 1.019 |
+| mass on the weighed mass | 1.000 | 0.982 to 1.017 | 1.013 |
 
 | Parameter | Fitted (m/s) | 90% interval (m/s) | Truth (m/s) |
 |---|---:|---:|---:|
@@ -313,7 +313,7 @@ meets, before the warnings of the fitted flight, and `--json` holds them as `fit
 | [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. A fit can stop so on one platform and settle on another, so its answer may not be the one another computer gives | A fit that stopped before it settled |
 | [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | The wind fitted from a track read slower than the wind flown on every noise-free synthetic log tried. In the fastest of those winds its 90% interval missed the wind flown. The cause isn't found. The warning also names [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the fit turns the track's fixes into meters on a sphere, not the pad's WGS 84 frame, so at 33° N a drift of 400 m (1,312 ft) east and 300 m (984 ft) north reads 399.16 m (1,309.6 ft) and 300.79 m (986.8 ft), a few tenths of a percent off; and it takes the log's first latitude and longitude, which on a ground station's log or a GPX file of several segments may not be the rocket's | A fit of a log with a track |
 | [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The fit sizes the log's noise, and picks the heights it reads, at the first answer it finds. It then searches again and may keep another. The standard errors and intervals then rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit that kept another answer than its first |
-| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error by more the higher the flight. On a high flight the rest can go into the fitted parameters | A barometric log whose apogee is past 4,800 m (15,748 ft) above its pad |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error by more the higher the flight. On a high flight the rest can go into the fitted parameters | A barometric log whose apogee is past 4,600 m (15,092 ft) above its pad |
 
 The gain's line is the one [the smoother](smoother.md#its-warnings) warns at, the top of the
 synthetic flights' census. The apogees of the flights the fit's own intervals were counted on

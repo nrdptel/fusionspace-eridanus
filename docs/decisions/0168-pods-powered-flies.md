@@ -1,6 +1,6 @@
 # ADR-168: *Pods--powered* flies, and the margin is the weakest plane's (2026-10-05)
 
-- **Status:** accepted
+- **Status:** accepted; its motor area per pod set, and the limit of four pod sets, superseded by [ADR-491](0491-the-flat-base-held-to-its-measurements.md)
 - **Summary:** M4.5i: a rail button's screw head weighed as half an ellipsoid; the thrusting motors' area told apart per pod set; a device at the charge of a stage where no motor lights never opens, as in OpenRocket; the margin reported in the rocket's weakest plane (#329); OpenRocket's *Pods--powered with recovery deployment* flies its three complete configurations, two within 1.9% of OpenRocket's apogee, the third turning over before apogee in both tools
 
 **Context.** M4.5 asks that every in-scope OpenRocket example fly as saved. *Pods--powered with

@@ -21,7 +21,9 @@ nearer. "Inference" marks this note's own arithmetic; the scripts are kept priva
   of HPR Sim's isolated-ring slope, near the slender-body factor 1 − (a/R)².
 
 Reynolds (1999) and Calvert (2008) carry no usable number. Confidence: high on what each report did; medium on Staab's
-C_D (one rocket, five baseline flights); low on the CP lean and the CFD's forces.
+C_D (one rocket, five baseline flights); low on the CP lean and the CFD's forces. HPR Sim's C_D on the *Tube fin rocket*
+has since gone from this note's 1.654 to 1.680 ([ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md)):
+the nose, body and lug take 0.63, 0.03 above OpenRocket's. Section 2's model then reads the apogees 15% to 17% high.
 
 ## 1. Avecilla, "Stability of Tube Fins" (NARAM-39, 1997): a measured CP
 
@@ -110,10 +112,8 @@ propellant), the stated gross mass at liftoff (p. 5), air density 1.13 kg/m³, a
 
 **Drag inside a tube (Inference, set 2).** Two bare sleeves add 0.33 ± 0.08 (1σ) to C_D: their front face, 0.053 in²
 per tube, costs about 2.3 on its own area, against the 1.0 or so HPR Sim charges a free square edge. A 1/32 in blade
-costs about 6.5 on its face (0.08 of it friction). A rim inside a tube may hold some missing drag, beside the
-junctions and channels [tube-fin data](tube-fin-data.md) section 5 names.
-
-**Stability.** None measured; RockSim's 2.27-caliber margin (p. 12) is a third code's reading, not data.
+costs about 6.5 on its face (0.08 of it friction). A rim inside a tube may hold some missing drag, beside what
+[tube-fin data](tube-fin-data.md) section 5 names. Stability wasn't measured: p. 12's 2.27 calibers is RockSim's.
 
 ## 3. VanMilligan, "Drag on Tube Fins" (NARAM-55, 2013): a tunnel test
 

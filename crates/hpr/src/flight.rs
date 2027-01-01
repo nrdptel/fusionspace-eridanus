@@ -438,8 +438,7 @@ impl Flight {
             warnings.extend(hpr_sim::issues::friction_issue_warnings(summary.max_mach));
             // A motor burned if the rocket left the pad, or one lit in the air or burned out.
             // A flight hpr flies starts on the pad and has a top Mach number only from liftoff,
-            // so wherever the warning shows this holds; the library's test pins the message
-            // without it.
+            // so wherever the warning shows this holds.
             let motor_burned = result.events.iter().any(|event| {
                 matches!(
                     event.kind,
@@ -448,7 +447,7 @@ impl Flight {
                         | hpr_sim::EventKind::Burnout
                 )
             });
-            warnings.extend(hpr_sim::issues::base_rule_issue_warnings(
+            warnings.extend(hpr_sim::issues::powered_base_issue_warnings(
                 summary.max_mach,
                 motor_burned,
             ));

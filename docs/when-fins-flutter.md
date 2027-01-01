@@ -80,15 +80,15 @@ The criterion leaves out one more thing about them: their leading edges are swep
 (2.76 in) over the span.
 
 The criterion puts their flutter speed at 175 m/s (574 ft/s), Mach 0.51, in the launch site's air:
-standard air at sea level. The rocket reaches 286 m/s (938 ft/s), Mach 0.84, on the faster of its
-motors. Max q comes 298 m (978 ft) above the pad, in air close to the launch site's. At max q,
-48.5 kPa, the flutter speed is 0.62 times the airspeed there: by this criterion, the fins fly
+standard air at sea level. The rocket reaches 281 m/s (922 ft/s), Mach 0.83, on the faster of its
+motors. Max q comes 294 m (965 ft) above the pad, in air close to the launch site's. At max q,
+47.0 kPa, the flutter speed is 0.63 times the airspeed there: by this criterion, the fins fly
 faster than their flutter speed.
 
 No measurement known to this project sizes the criterion's error
 on fins like these. So this reading marks the fins for a closer look. It doesn't say they will
-fail. For the flutter speed to reach the airspeed at max q, the plywood would have to be 4.2 mm
-(0.166 in) thick.
+fail. For the flutter speed to reach the airspeed at max q, the plywood would have to be 4.1 mm
+(0.162 in) thick.
 
 The `hpr` command doesn't print these yet. In code, HPR Sim's [`FlutterPanel`][flutter-panel]
 gives the flutter speed and the ratio $V_f/V$ at max q. [A rocket's fins][rocket-fins] has a
@@ -113,7 +113,7 @@ they would have to be 7.5 mm (0.296 in) thick.
 
 The figure in *A flutter speed that reads high* shows the same fact the other way up: the fins'
 flutter speed sits below the band. That says less than it seems to. The rocket tops out at Mach
-0.84, while Martin's wings below the band flew past the speed of sound. His data show nothing about
+0.83, while Martin's wings below the band flew past the speed of sound. His data show nothing about
 a fin above the band on a slower rocket: not that it's safe, and not that it will flutter.
 
 Below Mach 2.0, Martin's chart is the stricter of the two, and it's his own check. A fin below the
@@ -140,7 +140,7 @@ Issue [#615][pof-615] corrected it.
 A calculator or a spreadsheet that copied the printed form gives the higher speed. Loft, HPR Sim's
 predecessor, made the same mistake ([a lesson from Loft](decisions-and-roadmap.md#l32)). The halved
 constant puts the guides' rocket's flutter speed at 247 m/s (810 ft/s), and the ratio at max q at
-0.88.
+0.89.
 
 The figure marks the halved constant's line in the caution color. The test
 [`the_halved_constant_reads_a_higher_flutter_speed`][direction-test] pins which way that error

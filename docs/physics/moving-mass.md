@@ -242,8 +242,8 @@ up near the center of mass. The two-body check gives the change too:
 
 The example prints the static margin as `4.297 cal before, 2.996 after, a change of -1.302`, the
 change taken from the unrounded values. By hand it is $-0.0733 / 0.0563 = -1.302$, with $d = 0.0563\,\mathrm{m}$.
-The apogee barely moves, about 1,750 m (5,740 ft) either way: the example prints
-`1749.8 m with the ballast moving, 1749.9 m held still`.
+The apogee barely moves, about 1,730 m (5,680 ft) either way: the example prints
+`1729.5 m with the ballast moving, 1729.6 m held still`.
 
 ## Checks, limits and sources
 

@@ -6,7 +6,7 @@
   "overrides": "every structural mass is zero but one point mass that carries the inputs' mass, center and inertia without propellant; the motor file is written from the inputs' rows; calm air; the rail stands straight up; no recovery, the run ends at apogee; the center of mass starts as far above the ground as HPR Sim's; in the same-drag flights the outside shape is left out and one TabulatedAeroForce carries the inputs' drag table; the two matched flights scale MAPLEAF's gravity constant, and the second adds HPR Sim's internal-momentum force to the thrust",
   "inputs": {
     "file": "validation/fixtures/flight/mapleaf-inputs.json",
-    "sha256": "8578109cc75f89543719614c6955d5a2d620fc3178f5055a2235b20758e5b7c4"
+    "sha256": "ff3efcd5dd52da4cec579056dd3ce0330bf83f2ff8fffa0e9c34137f21327d01"
   },
   "python": {
     "numpy": "1.22.1",
@@ -127,27 +127,27 @@
       },
       "same_drag": {
         "metrics": {
-          "apogee_rise_m": 773.6568333729995,
-          "rail_exit_speed_m_s": 22.502277604183877
+          "apogee_rise_m": 770.1629143775388,
+          "rail_exit_speed_m_s": 22.501692870967677
         },
         "coarser_step": {
-          "apogee_rise_m": 773.6864995944791,
-          "rail_exit_speed_m_s": 22.50221419032081
+          "apogee_rise_m": 770.1923859398532,
+          "rail_exit_speed_m_s": 22.50162923748268
         },
         "flown": {
           "time_step_s": 0.001,
-          "steps": 13733,
-          "apogee_rise_m": 773.6568333729995,
-          "apogee_time_s": 13.732999999997828,
-          "rail_exit_speed_m_s": 22.502277604183877,
-          "rail_exit_time_s": 0.5106306965198916,
+          "steps": 13695,
+          "apogee_rise_m": 770.1629143775388,
+          "apogee_time_s": 13.69399999999785,
+          "rail_exit_speed_m_s": 22.501692870967677,
+          "rail_exit_time_s": 0.5106349982861413,
           "own_release": {
-            "time_s": 0.5099411238949297,
-            "speed_m_s": 22.471298058729175,
-            "body_travel_m": 5.59613973916455
+            "time_s": 0.5099454044068457,
+            "speed_m_s": 22.47071561868962,
+            "body_travel_m": 5.596139604511561
           },
-          "max_speed_m_s": 112.05952677871254,
-          "max_mach": 0.3325538180774095,
+          "max_speed_m_s": 111.95210079647612,
+          "max_mach": 0.3322340652809187,
           "ignition": {
             "mass_kg": 9.666689772020137,
             "cg_station_m": 1.2220810952229644,
@@ -164,8 +164,8 @@
           "air_density_at_ignition_kg_m3": 1.14824864713593,
           "after_burnout": {
             "time_s": 3.2594999999997523,
-            "mach": 0.3284971050159427,
-            "axial_coefficient": 0.5578734586445276,
+            "mach": 0.3281202693166287,
+            "axial_coefficient": 0.5760331713990703,
             "parts": []
           }
         }
@@ -173,21 +173,21 @@
       "gravity_matched": {
         "gravity_scale": 0.9967606873298386,
         "gravity_at_ignition_m_s2": 9.786385864155752,
-        "apogee_rise_m": 776.3553335154029,
-        "rail_exit_speed_m_s": 22.510220616534177,
+        "apogee_rise_m": 772.838629246784,
+        "rail_exit_speed_m_s": 22.509635617354693,
         "coarser_step": {
-          "apogee_rise_m": 776.3846971331777,
-          "rail_exit_speed_m_s": 22.510167303109952
+          "apogee_rise_m": 772.8678008100032,
+          "rail_exit_speed_m_s": 22.509582084853164
         }
       },
       "momentum_matched": {
         "gravity_scale": 0.9967606873298386,
         "gravity_at_ignition_m_s2": 9.786385864155752,
-        "apogee_rise_m": 776.3409121156681,
-        "rail_exit_speed_m_s": 22.509830794952187,
+        "apogee_rise_m": 772.824333754736,
+        "rail_exit_speed_m_s": 22.50924603381127,
         "coarser_step": {
-          "apogee_rise_m": 776.3391742725125,
-          "rail_exit_speed_m_s": 22.50983235552138
+          "apogee_rise_m": 772.8226040573511,
+          "rail_exit_speed_m_s": 22.50924779740502
         }
       }
     },
@@ -293,27 +293,27 @@
       },
       "same_drag": {
         "metrics": {
-          "apogee_rise_m": 553.3862668107391,
-          "rail_exit_speed_m_s": 18.64993620126196
+          "apogee_rise_m": 550.8046202798215,
+          "rail_exit_speed_m_s": 18.649507590230247
         },
         "coarser_step": {
-          "apogee_rise_m": 553.4030141197799,
-          "rail_exit_speed_m_s": 18.650170337079732
+          "apogee_rise_m": 550.8212403058026,
+          "rail_exit_speed_m_s": 18.649741873776286
         },
         "flown": {
           "time_step_s": 0.001,
-          "steps": 11421,
-          "apogee_rise_m": 553.3862668107391,
-          "apogee_time_s": 11.41999999999911,
-          "rail_exit_speed_m_s": 18.64993620126196,
-          "rail_exit_time_s": 0.37776688348816656,
+          "steps": 11387,
+          "apogee_rise_m": 550.8046202798215,
+          "apogee_time_s": 11.386999999999128,
+          "rail_exit_speed_m_s": 18.649507590230247,
+          "rail_exit_time_s": 0.37776983526236874,
           "own_release": {
-            "time_s": 0.37741530021394576,
-            "speed_m_s": 18.632802716192714,
-            "body_travel_m": 3.5634975672294096
+            "time_s": 0.37741823848921585,
+            "speed_m_s": 18.632375010502003,
+            "body_travel_m": 3.5634975165026495
           },
-          "max_speed_m_s": 98.57940272736079,
-          "max_mach": 0.2914027163641034,
+          "max_speed_m_s": 98.50623152607706,
+          "max_mach": 0.2911860136436436,
           "ignition": {
             "mass_kg": 19.050772243115052,
             "cg_station_m": 1.578175944867327,
@@ -330,8 +330,8 @@
           "air_density_at_ignition_kg_m3": 1.1777225998355345,
           "after_burnout": {
             "time_s": 2.198499999999869,
-            "mach": 0.2874803845908841,
-            "axial_coefficient": 0.4100361769314522,
+            "mach": 0.2872197758957614,
+            "axial_coefficient": 0.4251786186704393,
             "parts": []
           }
         }
@@ -339,21 +339,21 @@
       "gravity_matched": {
         "gravity_scale": 0.9987724379145312,
         "gravity_at_ignition_m_s2": 9.806940529157194,
-        "apogee_rise_m": 554.0986362709114,
-        "rail_exit_speed_m_s": 18.65223640857372,
+        "apogee_rise_m": 551.5106118532616,
+        "rail_exit_speed_m_s": 18.651807728043043,
         "coarser_step": {
-          "apogee_rise_m": 554.1155117897978,
-          "rail_exit_speed_m_s": 18.65246812908947
+          "apogee_rise_m": 551.5273626268081,
+          "rail_exit_speed_m_s": 18.65203959610757
         }
       },
       "momentum_matched": {
         "gravity_scale": 0.9987724379145312,
         "gravity_at_ignition_m_s2": 9.806940529157194,
-        "apogee_rise_m": 554.0918322355011,
-        "rail_exit_speed_m_s": 18.65220044133117,
+        "apogee_rise_m": 551.5038610461023,
+        "rail_exit_speed_m_s": 18.651771727684682,
         "coarser_step": {
-          "apogee_rise_m": 554.102871478071,
-          "rail_exit_speed_m_s": 18.652368548642976
+          "apogee_rise_m": 551.5148172056928,
+          "rail_exit_speed_m_s": 18.651939990529957
         }
       }
     },
@@ -470,27 +470,27 @@
       },
       "same_drag": {
         "metrics": {
-          "apogee_rise_m": 1402.0206033841507,
-          "rail_exit_speed_m_s": 19.32831186692414
+          "apogee_rise_m": 1393.7298154697455,
+          "rail_exit_speed_m_s": 19.32800931421439
         },
         "coarser_step": {
-          "apogee_rise_m": 1401.9925077963003,
-          "rail_exit_speed_m_s": 19.328515125305216
+          "apogee_rise_m": 1393.7016123297947,
+          "rail_exit_speed_m_s": 19.32821282392307
         },
         "flown": {
           "time_step_s": 0.001,
-          "steps": 16797,
-          "apogee_rise_m": 1402.0206033841507,
-          "apogee_time_s": 16.795999999997544,
-          "rail_exit_speed_m_s": 19.32831186692414,
-          "rail_exit_time_s": 0.2433545321004275,
+          "steps": 16719,
+          "apogee_rise_m": 1393.7298154697455,
+          "apogee_time_s": 16.71899999999745,
+          "rail_exit_speed_m_s": 19.32800931421439,
+          "rail_exit_time_s": 0.24335561122968333,
           "own_release": {
-            "time_s": 0.2425135737656402,
-            "speed_m_s": 19.244692429607362,
-            "body_travel_m": 1.951431899976939
+            "time_s": 0.2425146360763053,
+            "speed_m_s": 19.244393278479976,
+            "body_travel_m": 1.9514318115074774
           },
-          "max_speed_m_s": 186.4561551601284,
-          "max_mach": 0.5503620998754983,
+          "max_speed_m_s": 186.35032606630273,
+          "max_mach": 0.5500492719535813,
           "ignition": {
             "mass_kg": 23.32099892838741,
             "cg_station_m": 1.62272807684756,
@@ -507,8 +507,8 @@
           "air_density_at_ignition_kg_m3": 1.2007514801485109,
           "after_burnout": {
             "time_s": 1.923499999999899,
-            "mach": 0.5477326385923075,
-            "axial_coefficient": 0.3379566167998396,
+            "mach": 0.5474323644711712,
+            "axial_coefficient": 0.33652085162754597,
             "parts": []
           }
         }
@@ -516,21 +516,21 @@
       "gravity_matched": {
         "gravity_scale": 0.9982721826706275,
         "gravity_at_ignition_m_s2": 9.802644949895116,
-        "apogee_rise_m": 1403.8641971213335,
-        "rail_exit_speed_m_s": 19.329925721915995,
+        "apogee_rise_m": 1395.5558412600517,
+        "rail_exit_speed_m_s": 19.3296231324506,
         "coarser_step": {
-          "apogee_rise_m": 1403.8362523985002,
-          "rail_exit_speed_m_s": 19.330121005222942
+          "apogee_rise_m": 1395.5277910772443,
+          "rail_exit_speed_m_s": 19.32981866694187
         }
       },
       "momentum_matched": {
         "gravity_scale": 0.9982721826706275,
         "gravity_at_ignition_m_s2": 9.802644949895116,
-        "apogee_rise_m": 1403.7605557590455,
-        "rail_exit_speed_m_s": 19.33095558736133,
+        "apogee_rise_m": 1395.4517953632253,
+        "rail_exit_speed_m_s": 19.330652917266562,
         "coarser_step": {
-          "apogee_rise_m": 1403.8249224812384,
-          "rail_exit_speed_m_s": 19.329873329499364
+          "apogee_rise_m": 1395.5164043698526,
+          "rail_exit_speed_m_s": 19.329570900156636
         }
       }
     }

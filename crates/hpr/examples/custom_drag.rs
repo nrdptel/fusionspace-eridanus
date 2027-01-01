@@ -39,7 +39,7 @@ impl DragModel for Scaled {
 }
 
 /// A drag curve: the zero-lift drag coefficient at a few Mach numbers, with the motor off and
-/// burning, joined by straight lines. A burning motor fills the base, so its curve is lower.
+/// burning, joined by straight lines. This invented rocket drags a little less while one burns.
 #[derive(Debug)]
 struct Curve {
     /// `(Mach number, C_D0 coasting, C_D0 under thrust)`, in rising Mach number.

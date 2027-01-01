@@ -97,19 +97,19 @@ My 54 mm rocket on a 168H54-10A, from a 1.8 m rail at 85°, heading west into a 
 Not yet validated: see the Accuracy page before trusting these numbers.
 
                        nominal     mean  std dev       5%   median      95%
-apogee (m)              1113.3   1119.8     47.4   1040.5   1121.3   1198.8
-landing distance (m)     662.4    660.3    208.9    329.3    670.5    996.5
-landing east (m)         662.4    626.1    209.6    274.9    635.5    957.7
-95/95 upper bounds: apogee 1207 m, landing distance 1072 m
+apogee (m)              1077.0   1083.6     47.1   1005.0   1085.2   1161.9
+landing distance (m)     643.3    641.4    202.7    320.7    650.1    968.8
+landing east (m)         643.3    608.3    203.5    267.3    618.0    929.6
+95/95 upper bounds: apogee 1173 m, landing distance 1042 m
 
-Landing ellipses, centered 626 m east and 23 m south of the pad:
+Landing ellipses, centered 608 m east and 22 m south of the pad:
                        semi-major  semi-minor  heading  landings inside  at least
-50%                         253 m       239 m     131°            48.0%     41.4%
-95%                         525 m       497 m     131°            94.5%     89.8%
-95%, the next flight        532 m       503 m     131°            95.5%     91.0%
+50%                         245 m       232 m     131°            47.5%     41.4%
+95%                         510 m       482 m     131°            94.5%     89.8%
+95%, the next flight        516 m       488 m     131°            95.5%     91.0%
 
-Reached 1,100 m: 65.5% of the flights
-  of all such flights, at least 59.5% and at most 71.1%, each at 95%
+Reached 1,100 m: 36.5% of the flights
+  of all such flights, at least 30.8% and at most 42.5%, each at 95%
 Apogee with 5% less drag: +29 m; with 5% more: -27 m
 ```
 
@@ -123,14 +123,14 @@ How to read it:
 - **Std dev** is the [standard deviation](glossary.md#standard-deviation). If the spread is normal,
   about two values in three lie within one standard deviation of the mean. **5%** and **95%** are
   [percentiles](glossary.md#percentile): one flight in twenty went lower than the 5th percentile,
-  one in twenty higher than the 95th. So nine flights in ten reached between about 1,040 m
-  (3,410 ft) and 1,200 m (3,940 ft).
+  one in twenty higher than the 95th. So nine flights in ten reached between about 1,010 m
+  (3,310 ft) and 1,160 m (3,810 ft).
 - **95/95 upper bounds** are what to plan a waiver's ceiling or a field's edge with, not the 95%
   column. The 95% column is this sample's own percentile: from another seed it moves. It sits below
   the true 95th percentile of all such flights more often than not, at 100 flights and at 200 alike.
   The 95/95 bound sits above that true percentile with 95% confidence (Wilks's tolerance bound,
-  below). Here it is 1,210 m (3,970 ft) for the apogee, which differs from the column's figure by
-  about 8 m (26 ft), and 1,072 m (3,517 ft) for the landing distance against 997 m (3,271 ft). It
+  below). Here it is 1,170 m (3,840 ft) for the apogee, which differs from the column's figure by
+  about 11 m (36 ft), and 1,042 m (3,419 ft) for the landing distance against 969 m (3,179 ft). It
   covers only the scatter the run was given, not the model's own error. [Accuracy](accuracy.md)
   gives the apogee's, against logged flights; the landing distance's hasn't been compared with real
   flights yet. A waiver or a field needs room for that error too. For drift, one part is known: each parachute flies
@@ -150,17 +150,17 @@ How to read it:
   counts a landing only if the ellipse of the other 199 holds it.
 
 **The mean isn't the nominal flight.** The mean apogee is above the nominal one, and the two differ
-by 6.5 m (21 ft). With 200 flights the mean itself is uncertain by about
-$47.4/\sqrt{200} = 3.4\,\mathrm{m}$ (its [standard error](glossary.md#standard-error)). So the
-difference is 1.9 times the standard error, and chance can account for most of it.
+by 6.6 m (22 ft). With 200 flights the mean itself is uncertain by about
+$47.1/\sqrt{200} = 3.3\,\mathrm{m}$ (its [standard error](glossary.md#standard-error)). So the
+difference is twice the standard error, and chance can account for most of it.
 
 Part of the gap is that the apogee doesn't respond evenly to drag. With 5% less drag it moves up by
 29 m (95 ft), and with 5% more it moves down by 27 m (89 ft). So an even spread of drag lifts the
 mean apogee by about 1 m (3.3 ft).
 
-**The landing spreads far more than the apogee.** The landing distance's standard deviation is 209 m
-(686 ft), about a third of its mean of 660 m (2,165 ft). The apogee's is 47 m (154 ft), a 4%
-share of its mean of 1,120 m (3,670 ft). Under the parachute the drift is the wind's speed times the
+**The landing spreads far more than the apogee.** The landing distance's standard deviation is 203 m
+(666 ft), about a third of its mean of 641 m (2,103 ft). The apogee's is 47 m (154 ft), a 4%
+share of its mean of 1,080 m (3,540 ft). Under the parachute the drift is the wind's speed times the
 time in the air, and the wind's speed is the most uncertain input here.
 
 ### From the command line
@@ -232,12 +232,12 @@ The simulator draws the ellipse from the run's landing points ([`Run::landing`],
 [`Scatter::ellipse`]) in three steps. Its *semi-major* and *semi-minor* axes are its half-lengths
 along its long and short directions.
 
-1. The center is the landings' mean: here 626 m (2,054 ft) east and 23 m (75 ft) south of the
+1. The center is the landings' mean: here 608 m (1,995 ft) east and 22 m (72 ft) south of the
    pad.
 2. The axes come from the landings' [covariance](glossary.md#covariance). It gives the direction
    they spread most, the *major axis*, and the direction across it, the *minor axis*, with a
-   standard deviation along each. Here the landings' standard deviations are about 215 m (705 ft)
-   and 203 m (666 ft). The spread is nearly round: the wind's uncertain heading (a chosen spread of
+   standard deviation along each. Here the landings' standard deviations are about 208 m (682 ft)
+   and 197 m (646 ft). The spread is nearly round: the wind's uncertain heading (a chosen spread of
    15°) spreads the landings sideways about as much as its uncertain speed (a chosen spread of 25%)
    spreads them downwind.
 3. The size is how many standard deviations, $k$, the ellipse reaches along each axis. If the
@@ -262,8 +262,8 @@ along its long and short directions.
    | 95% | 2.448 |
    | 99% | 3.035 |
 
-   Take the 95% ellipse, for example. Its semi-axes for these landings are 525 m (1,722 ft) and
-   497 m (1,631 ft), $k = 2.448$ times those standard deviations.
+   Take the 95% ellipse, for example. Its semi-axes for these landings are 510 m (1,673 ft) and
+   482 m (1,581 ft), $k = 2.448$ times those standard deviations.
 
 In two dimensions it takes more standard deviations than in one to hold a share such as 95%: 2.448
 against 1.960.
@@ -287,8 +287,8 @@ $$
 k^2 = \frac{n^2 - 1}{n}\left[(1 - p)^{-2/(n - 2)} - 1\right]
 $$
 
-With 200 landings the next-flight ellipse's axes are 1.3% longer: 532 m (1,745 ft) against 525 m
-(1,722 ft). With 10 they would be 36% longer.
+With 200 landings the next-flight ellipse's axes are 1.3% longer: 516 m (1,693 ft) against 510 m
+(1,673 ft). With 10 they would be 36% longer.
 
 Read the other way, the same formula gives the share of the next flight a plain ellipse holds
 ([`ellipse::prediction_level`]). From 10 landings, the ellipse drawn for a share of 95% holds a
@@ -299,7 +299,7 @@ Each of these shares is of the flights that land. When some of a run's flights f
 time before the ground, `hpr mc` says so under the table, at any count.
 
 **Landings inside** counts the run's landings each ellipse really holds
-([`Scatter::share_inside`]). Here the shares are 48.0%, 94.5% and 95.5%. Those are within the
+([`Scatter::share_inside`]). Here the shares are 47.5%, 94.5% and 95.5%. Those are within the
 [standard error](glossary.md#standard-error) of a share $p$ from a run of 200, $\sqrt{p(1 - p)/200}$:
 about 3.5 percentage points at 50%, 1.5 at 95%. So the landings are consistent with a normal
 spread, though that doesn't prove it.
@@ -452,8 +452,8 @@ could be higher or lower than the sample's. So the other two bound it, each at 9
   flight counted as not reaching it;
 - `high_bound`, the upper bound, a failed flight counted as reaching it.
 
-In the example 131 of 200 flights reached at least 1,100 m (3,609 ft): 65.5%, and the share of all
-such flights lies between 59.5% and 71.1%. A count of zero isn't "never": none of 100 still allows
+In the example 73 of 200 flights reached at least 1,100 m (3,609 ft): 36.5%, and the share of all
+such flights lies between 30.8% and 42.5%. A count of zero isn't "never": none of 100 still allows
 up to 3.0% (1 − 0.05^(1/100) = 2.95%, the rule of three's 3/100 in exact form). That is how `hpr mc`
 gives each envelope flag. A flag raised on 1 of 100 flights, with 3 more failed, is at most 9.0%:
 each failed flight is counted as one that may have raised it. A flag no flight raised is listed with

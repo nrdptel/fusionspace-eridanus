@@ -61,9 +61,9 @@ esac
 import json, sys
 apogee = json.load(open(sys.argv[1]))["summary"]["apogee"]["height_above_ground_m"]
 print(f"smoke-cli: pods-none.ork on an H54 reaches {apogee:.1f} m")
-# docs/cli.md's example prints 846.1 m, from a build of the same commit (`cargo xtask cli`).
-if abs(apogee - 846.1) > 1.0:
-    sys.exit(f"smoke-cli: apogee {apogee} m, not 846.1 m within 1 m")
+# docs/cli.md's example prints 820.7 m, from a build of the same commit (`cargo xtask cli`).
+if abs(apogee - 820.7) > 1.0:
+    sys.exit(f"smoke-cli: apogee {apogee} m, not 820.7 m within 1 m")
 PY
 # The flight analyzer: a log read on its own, with no design file (release 0.2).
 "$hpr" analyze validation/fixtures/logs/synthetic-pnut.pf2 --json >"$unpacked/analyze.json"

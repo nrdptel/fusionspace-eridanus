@@ -462,24 +462,8 @@ fn hpr_drag(
 ) -> Result<f64, String> {
     let layout = rocket.layout().map_err(|e| e.to_string())?;
     let model = AeroModel::new(&layout).map_err(|e| e.to_string())?;
-    // Every motor's area comes off the airframe's base below, which a motor in a pod would not.
-    if !model.pod_sets().is_empty() {
-        return Err("a design with pods: its motors' areas would need splitting".into());
-    }
-    let motor_area: f64 = if thrusting {
-        rocket
-            .configurations
-            .first()
-            .ok_or("the design has no configuration")?
-            .motors
-            .iter()
-            .map(|m| 0.25 * std::f64::consts::PI * m.diameter_m * m.diameter_m)
-            .sum()
-    } else {
-        0.0
-    };
     let conditions = if thrusting {
-        DragConditions::thrusting(reynolds_per_m, motor_area)
+        DragConditions::thrusting(reynolds_per_m)
     } else {
         DragConditions::coasting(reynolds_per_m)
     };
@@ -512,18 +496,14 @@ mod tests {
     /// 0.44 and 0.43. Those two examples ship no curve for `cargo xtask aero` to record, so the
     /// quoted values are pinned here, computed as it computes the others.
     #[test]
-    #[expect(
-        clippy::approx_constant,
-        reason = "NDRT's 0.318 is a drag coefficient, not an approximation of 1/π"
-    )]
     fn the_drags_the_predicted_cases_quote_are_hpr_s() {
         let root = crate::designs::root().unwrap();
         let air = super::Ussa76::standard().sample(0.0).unwrap().air;
         let speed = super::MACH * air.speed_of_sound_m_s;
         let nu = air.kinematic_viscosity_m2_s();
         for (design, quoted) in [
-            ("rocketpy-ndrt-2020-nose-to-tail", 0.318),
-            ("rocketpy-bella-lui", 0.411),
+            ("rocketpy-ndrt-2020-nose-to-tail", 0.332),
+            ("rocketpy-bella-lui", 0.426),
         ] {
             let text =
                 std::fs::read_to_string(root.join(format!("validation/designs/{design}.json")))

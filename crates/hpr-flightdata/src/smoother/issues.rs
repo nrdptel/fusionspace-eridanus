@@ -20,13 +20,13 @@ use crate::readings::TRANSONIC_SPEED_M_S;
 
 /// The height above the pad past which a track whose air rests on its prior warns of
 /// [`SmootherIssue::GainHigherUp`] (#1752), m: the highest apogee in the synthetic flights'
-/// census, 4,810 m on set B (`validation/reports/synthetic-flights.md`, the sets' apogees, to
+/// census, 4,620 m on set B (`validation/reports/synthetic-flights.md`, the sets' apogees, to
 /// three figures), taken down to the 100 m below. `cargo test -p xtask` holds it to that report.
 ///
 /// The prior's shortfall grows with the height (`the_gains_part_of_the_air_prior_falls_short_higher_up`
 /// in the smoother's tests prints it), and the issue records what it costs the intervals as
 /// untested where no synthetic flight climbs. The line is HPR Sim's choice of where that begins.
-pub const GAIN_ISSUE_HEIGHT_M: f64 = 4_800.0;
+pub const GAIN_ISSUE_HEIGHT_M: f64 = 4_600.0;
 
 /// The share of its prior's standard deviation the day's air must end the log under
 /// ([`super::Health::air_sd_over_prior`]) for the track's air to count as measured: a half, HPR
@@ -238,7 +238,7 @@ impl SmootherIssue {
                  gone wrong around its top, for causes not all traced; go by the reading"
             }
             Self::GainHigherUp => {
-                "issue #1752: the track climbs past 4,800 m above its pad, near the top of the \
+                "issue #1752: the track climbs past 4,600 m above its pad, near the top of the \
                  synthetic flights the intervals were tested on; with no trusted GNSS track \
                  across the flight's heights, the allowance for the barometer's gain falls short \
                  of the gain's error by more the higher the track, and what that costs is \
@@ -465,9 +465,9 @@ mod tests {
         assert!(
             SmootherIssue::GainHigherUp
                 .message()
-                .contains("past 4,800 m")
+                .contains("past 4,600 m")
         );
-        assert!((GAIN_ISSUE_HEIGHT_M - 4_800.0).abs() < f64::EPSILON);
+        assert!((GAIN_ISSUE_HEIGHT_M - 4_600.0).abs() < f64::EPSILON);
     }
 
     #[test]

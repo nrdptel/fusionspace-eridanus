@@ -10,7 +10,7 @@ This page uses plain words. Read it before the model pages it links.
 > match RocketPy's in height, speed and time. They match in where they go too, except for rockets
 > that leave the rail slowly in a wind ([Accuracy](accuracy.md#whole-flights-against-rocketpy)).
 > With HPR Sim's own drag, against RocketPy flying the drag its examples ship, heights differ by
-> −7.280% to +10.302%
+> −10.205% to +9.387%
 > ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md);
 > [Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)). [Accuracy](accuracy.md) keeps
 > every result so far; for a real flight, your altimeter's log and your range safety officer have
@@ -19,8 +19,8 @@ This page uses plain words. Read it before the model pages it links.
 ![A rocket's flight seen from the side. It lifts off the pad, leaves the rail, burns out, and coasts to apogee west of the pad, into the wind. It then drifts east under a drogue and a main parachute, and lands east of the pad. Seven numbered points mark the events: liftoff, rail exit, burnout, apogee, the drogue opening, the main opening, and landing.](images/flight-phases.svg)
 
 The drawing is the shape of the [Getting started](getting-started.md) example's flight, not to
-scale. Its simulated apogee is 780 m (2,560 ft) up and 70.5 m (231 ft) west of the pad. It
-lands 113.8 m (373 ft) east of the pad.
+scale. Its simulated apogee is 770 m (2,530 ft) up and 69.6 m (228 ft) west of the pad. It
+lands 113.9 m (374 ft) east of the pad.
 
 ## What goes in
 
@@ -167,7 +167,7 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   Near and above the speed of sound the drag is mostly Niskanen's semi-empirical method (formulas fitted
   to measurements). From Mach 1.2 a cone's or an ogive's nose, and an airfoil fin, take other published
   methods ([Aerodynamics](physics/aero.md#drag-through-mach-1)). Against [Calisto](glossary.md#example-rockets)'s curve, the one real
-  [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.1% low to 13.4% high from Mach
+  [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.1% low to 7.4% high from Mach
   0.85 to 1.15. From Mach 1.2 to 2.0 it reads 5.1% to 14.9% low, the most at Mach 2
   ([Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2);
   [the drag against RASAero II](decisions-and-roadmap.md#m1-8b2);
@@ -185,7 +185,9 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   ([against OpenRocket](format/ork.md#the-simulators-flights-against-openrockets)).
 
   A motor that fails to light in a cluster is checked by tests only
-  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too. On the
+  ([Clusters](physics/design.md#clusters)). OpenRocket's three-stage example separates twice.
+  Two of its three flights are within 5% too, and the third's apogee is 5.39% low
+  ([why](physics/staging.md#past-the-tolerance)). A payload dropped at a stage's split is compared too. On the
   six such flights, flown again as they come apart, its apogee is within 2% of OpenRocket's
   ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)). A nose cone or a payload ejected from within a stage, to land on
   its own, isn't compared yet. Those pieces are checked against exact answers only

@@ -31,23 +31,23 @@ time [s],height above ground [m],vertical speed [m/s],airspeed [m/s],cg east [m]
 0.000,0.9,0.0,5.0,0.0,0.0,0.9
 0.002,0.9,0.0,5.0,0.0,0.0,0.9
 0.371,3.9,16.2,16.9,0.0,0.0,3.9
-3.259,216.1,110.7,111.4,-7.1,0.0,216.1
-5.000,391.1,90.5,91.2,-18.7,0.0,391.1
-10.000,708.6,37.6,39.1,-49.3,0.0,708.6
-13.834,780.0,0.0,10.1,-70.5,0.0,780.0
-14.334,778.8,-4.6,10.8,-72.9,0.0,778.8
-15.000,773.8,-10.3,13.5,-75.8,0.0,773.8
-20.000,666.2,-26.4,26.5,-75.5,0.0,666.2
-25.000,531.7,-27.0,27.0,-55.2,0.0,531.7
-30.000,397.1,-26.8,26.8,-30.9,0.0,397.1
-35.000,263.3,-26.7,26.7,-6.0,0.0,263.3
-39.259,150.0,-26.5,26.5,15.3,0.0,150.0
-40.000,130.3,-26.5,26.5,19.0,0.0,130.3
-40.259,123.5,-26.5,26.5,20.3,0.0,123.5
-45.000,89.2,-6.4,6.4,44.0,0.0,89.2
-50.000,57.2,-6.4,6.4,69.0,0.0,57.2
-55.000,25.2,-6.4,6.4,94.0,0.0,25.2
-58.958,0.0,-6.4,6.4,113.8,0.0,0.0
+3.259,215.8,110.4,111.0,-7.1,0.0,215.8
+5.000,390.1,90.0,90.8,-18.7,0.0,390.1
+10.000,705.2,37.1,38.6,-49.0,0.0,705.2
+13.779,774.5,0.0,10.0,-69.6,0.0,774.5
+14.279,773.3,-4.6,10.7,-72.1,0.0,773.3
+15.000,767.8,-10.7,13.8,-75.1,0.0,767.8
+20.000,659.3,-26.4,26.5,-74.3,0.0,659.3
+25.000,524.8,-27.0,27.0,-53.8,0.0,524.8
+30.000,390.2,-26.8,26.8,-29.5,0.0,390.2
+35.000,256.4,-26.7,26.7,-4.6,0.0,256.4
+39.002,150.0,-26.5,26.5,15.4,0.0,150.0
+40.000,123.5,-26.5,26.5,20.4,0.0,123.5
+40.002,123.5,-26.5,26.5,20.4,0.0,123.5
+45.000,87.5,-6.4,6.4,45.4,0.0,87.5
+50.000,55.5,-6.4,6.4,70.4,0.0,55.5
+55.000,23.6,-6.4,6.4,95.4,0.0,23.6
+58.701,0.0,-6.4,6.4,113.9,0.0,0.0
 ```
 
 Like the first flight's, this output is committed in
@@ -80,22 +80,22 @@ happened:
 | 0.002 | [liftoff](glossary.md#liftoff): the push up the rail first beats the weight, and the rocket starts to move |
 | 0.371 | the rocket leaves the 3 m (9.8 ft) rail |
 | 3.259 | burnout |
-| 13.834 | apogee; the drogue's charge fires at the same moment, so it shares this row |
-| 14.334 | the drogue opens, half a second later |
-| 39.259 | the main's charge fires, as the rocket falls past 150 m (492 ft) |
-| 40.259 | the main opens, a second later |
-| 58.958 | landing |
+| 13.779 | apogee; the drogue's charge fires at the same moment, so it shares this row |
+| 14.279 | the drogue opens, half a second later |
+| 39.002 | the main's charge fires, as the rocket falls past 150 m (492 ft) |
+| 40.002 | the main opens, a second later |
+| 58.701 | landing |
 
 What the numbers show:
 
 - On the pad the airspeed is 5.0 m/s (11 mph) with the rocket standing still. That's the wind.
 - The rocket climbs into the wind. The wind blows from the west, and off the rail a stable rocket
   turns its nose toward the wind it feels ([weathercocking](glossary.md#weathercocking)). So it
-  drifts west: `cg east [m]` is −70.5 m (−231 ft) at apogee.
+  drifts west: `cg east [m]` is −69.6 m (−228 ft) at apogee.
 - Under the drogue alone it falls at about 27 m/s (89 ft/s), and the wind carries it east.
 - The main slows it from 26.5 m/s (87 ft/s) to 6.4 m/s (21 ft/s) between the row where it opens
-  (at 40.259 s) and the next (at 45.000 s).
-- It lands at 6.4 m/s (21 ft/s), 113.8 m (373 ft) east of the pad.
+  (at 40.002 s) and the next (at 45.000 s).
+- It lands at 6.4 m/s (21 ft/s), 113.9 m (374 ft) east of the pad.
 - `cg north [m]` is not exactly zero, though there is no wind from the south. The Earth's rotation
   nudges a moving rocket sideways, to the right of its motion in the northern hemisphere
   ([Coriolis acceleration](glossary.md#coriolis-acceleration)). While the rocket moves west, that's
@@ -103,7 +103,7 @@ What the numbers show:
 - `cg up [m]` and `height above ground [m]` agree here, and don't in general. The launch frame is
   a flat plane, and the Earth curves away below it. So `cg up [m]` reads low far from the pad.
 
-  On the ground 10 km (6.2 mi) from the pad, it's −7.8 m (−26 ft). At this landing, 113.8 m (373 ft)
+  On the ground 10 km (6.2 mi) from the pad, it's −7.8 m (−26 ft). At this landing, 113.9 m (374 ft)
   out, it's about 1 mm (0.04 in) low. For heights, use `height above ground [m]`.
 
 ## Record something else

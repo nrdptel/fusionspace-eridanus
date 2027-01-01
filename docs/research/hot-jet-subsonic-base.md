@@ -13,7 +13,7 @@ thrust coefficients 4.5 to 7 it reads 0.10 to 0.25 of ambient deeper than three 
 stand-in. Below Mach 0.9 the hot flight read here, Hermes A-3A's (vaned, overexpanded; [power-on](power-on-base-drag.md)
 §2.3), is unlike HPR boost. There the cold correlation alone puts the jet's suction at −0.3% to +5.1% of thrust above
 the whole-base rule, which would lower apogee; hot data don't bound it. Plot readings carry their read-off error;
-"Inference" marks this note's arithmetic. Sources read 2026-10-28.
+"Inference" marks this note's arithmetic. Sources read 2026-10-28. **Since this note,** [ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md) has HPR Sim keep the whole base while a motor burns. Its "case rule" below is the one before.
 
 It follows [power-on base drag](power-on-base-drag.md) (its §3 and §4 rules, its first open question) for #633 and
 Cavour's power-on miss ([aero](../physics/aero.md), "Power-on"). C_pb = (p_b − p∞)/q∞ throughout; negative is

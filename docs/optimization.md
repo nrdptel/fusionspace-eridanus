@@ -283,15 +283,15 @@ rotated ellipsoid                  yes                               yes
 A 66 mm rocket on a J295: find the nose ballast and body length for a 3,048 m apogee
 and a static margin of 2.00 calibers at launch mass, at Mach 0.3
 Not yet validated: see the Accuracy page before trusting these numbers.
-Start: 0.30 kg of ballast, a 1.00 m body: apogee 3151.0 m, margin 1.69 calibers
-Found: 0.22 kg of ballast, a 1.22 m body (stopped: Target)
+Start: 0.30 kg of ballast, a 1.00 m body: apogee 3075.3 m, margin 1.69 calibers
+Found: 0.40 kg of ballast, a 1.01 m body (stopped: Target)
 Flown again: apogee 3048.0 m, margin 2.00 calibers
 Flown again, tolerances 100 times tighter: apogee 3048.0 m
 ```
 
-The rocket started 103 m (338 ft) too high, with a margin of 1.69 calibers. The optimizer found the
-design in 324 flights on the development machine, 54 generations. Flown again with tighter
-tolerances, its apogee moves by 3.8 mm (0.15 in). Limits on other things, such as the rail-exit
+The rocket started 27 m (89 ft) too high, with a margin of 1.69 calibers. The optimizer found the
+design in a few hundred flights. Flown again with tighter
+tolerances, its apogee is the same to a tenth of a meter. Limits on other things, such as the rail-exit
 speed, are the subject of [Limits on a design](#limits-on-a-design). The second example uses them.
 
 ### Evaluating designs your own way
@@ -310,7 +310,7 @@ machines, use the run's steps yourself ([`Run`]). `Cmaes::start` draws the first
   Without a target, a run goes on until it converges, which can take many more flights than a hit
   needs.
 - **Evaluations:** a cap on flights, 10,000 by default. The first example's two variables needed
-  324 flights, and the second example's four variables 488. The ten-variable test functions take
+  a few hundred flights, and the second example's four variables 472. The ten-variable test functions take
   1,600 to 6,500 evaluations to converge.
 - **Population:** leave it at the default unless the output has many local minima. Then a larger
   population ([`Cmaes::with_population`]) searches more widely, at more flights per generation.
@@ -470,7 +470,7 @@ their ends.
 For the upper limits the example uses the largest static and flight margins seen at the end of
 each integration step. The static margin only grows during the burn and stays put after it, so
 its largest is exact. A peak of the flight margin between two step ends could be missed. The
-winner's largest flight margin, 4.65 calibers, is well under its limit of 6.
+winner's largest flight margin, 4.66 calibers, is well under its limit of 6.
 
 The heart of it, abridged from the example. Set a choice's bounds with `within`, then mark it
 `integer`. With limits, use the run's steps yourself ([`Run`]) and give `tell_constrained` an
@@ -522,19 +522,19 @@ ballast and the fin span for a 3,048 m apogee, with margins over the ascent of a
 least 1.5 calibers (flight), at most 4 (static) and 6 (flight), and at least 30 m/s off a 3 m rail
 Not yet validated: see the Accuracy page before trusting these numbers.
 motor    total impulse (N·s)   designs flown   nearest apogee within the limits
-J450DM                1061.6               3   2664 m
-J300LR                1212.8              23   none
-J760                  1267.3             406   3048 m
-K400C                 1307.3              48   3087 m
-K940                  1636.1               8   3333 m
-Found: the J760 with the FWNC26T-K nose (3:1 ogive, fiberglass), 0.41 kg of ballast, fins 6.9 cm in span
-(stopped: Target, after 488 flights)
-Flown again: apogee 3048.0 m, top speed Mach 1.46, rail exit 42.9 m/s, liftoff mass 2.53 kg;
-margins over the ascent: flight 2.53 to 4.65 calibers, static at most 3.75
+J450DM                1061.6               3   2639 m
+J300LR                1212.8               6   none
+J760                  1267.3              27   3020 m
+K400C                 1307.3             411   3048 m
+K940                  1636.1              25   3143 m
+Found: the K400C with the FWNC26T-K nose (3:1 ogive, fiberglass), 0.34 kg of ballast, fins 8.5 cm in span
+(stopped: Target, after 472 flights)
+Flown again: apogee 3048.0 m, top speed Mach 1.20, rail exit 33.8 m/s, liftoff mass 2.60 kg;
+margins over the ascent: flight 2.92 to 4.66 calibers, static at most 3.77
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
-Flown again, tolerances 100 times tighter: apogee 3048.0 m, rail exit 42.9 m/s
+Flown again, tolerances 100 times tighter: apogee 3048.0 m, rail exit 33.8 m/s
 Both flights within 0.1 m of 3,048 m and within the margin and rail-exit limits: yes
-The limits leave out flutter. Below Martin's band at the site, these fins need a shear modulus above 7.4 GPa; HPR Sim has none for G10.
+The limits leave out flutter. Below Martin's band at the site, these fins need a shear modulus above 13.1 GPa; HPR Sim has none for G10.
 ```
 
 The table counts the designs the run flew with each motor. The total impulse is from the motor's
@@ -542,15 +542,15 @@ thrust curve. The last column is the apogee nearest the target of 3,048 m (10,00
 designs that kept every limit.
 
 The run tried every motor. Its few J450DM designs that kept the limits fell well short. None of
-its J300LR designs kept them all. It settled on the J760 and stopped once it was within a
+its J300LR designs kept them all. It settled on the K400C and stopped once it was within a
 centimeter of the target.
 
 The winner was flown again, with the integrator's tolerances as set and then 100 times tighter.
 Both flights are within a tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft), and
 keep every limit over the whole ascent. The designs have no rail button or launch lug, so the
 warning under the first says their rail-exit speed is taken where the aft end passes the rail's
-top: an upper bound. On a real rail the winner leaves slower than 42.9 m/s (141 ft/s), nearer the
-30 m/s (98 ft/s) limit. Give a design its guides before trusting a rail-exit limit it keeps. With two
+top: an upper bound. On a real rail the winner leaves slower than 33.8 m/s (111 ft/s), and could miss
+the 30 m/s (98 ft/s) limit. Give a design its guides before trusting a rail-exit limit it keeps. With two
 or more guides, hold the limit to `tip_off_speed_m_s`, the speed with one guide left on the rail:
 §10.2.3 of the competition's 2025 guide counts the rail only to that instant.
 
@@ -559,8 +559,8 @@ is flutter. The winner's fins are 3.175 mm (0.125 in) G10, and HPR Sim has no sh
 so the example can't check them ([Shear moduli](physics/flutter.md#shear-moduli)). Its last line
 solves Martin's chart for the shear modulus that would put these fins at the band's lower edge, at
 the pressure of the 1,400 m (4,593 ft) launch site. To sit below the band, these fins would need a
-shear modulus above 7.4 GPa ([The line in Martin's
-data](physics/flutter.md#the-line-in-martins-data)). That's about one and a half times the built-in
+shear modulus above 13.1 GPa ([The line in Martin's
+data](physics/flutter.md#the-line-in-martins-data)). That's over two and a half times the built-in
 carbon fiber's 4.83 GPa. HPR Sim has no modulus for G10, so its own rule can't show these fins safe.
 Take the winner as a demonstration of the search, not a design to build. Your own run needs a
 flutter limit ([Limits on a design](#limits-on-a-design)).
@@ -570,7 +570,8 @@ dozen, say little about a motor.
 
 The answer isn't unique. A scan of every motor and nose over the ballast and the fin span was run
 once on the development machine, and not kept. It flew the drag HPR Sim had before
-[M1.14d](decisions-and-roadmap.md#m1-14d), which read higher past Mach 1. The scan found the J760,
+[M1.14d](decisions-and-roadmap.md#m1-14d), which read higher past Mach 1, and before
+[the flat base was held to measurements](physics/aero.md#the-flat-base). The scan found the J760,
 the K400C and the K940 can each hit the target of 3,048 m (10,000 ft) within the limits. Each can do
 it with any of the four noses.
 
@@ -579,10 +580,11 @@ in the goal. A small cost for liftoff mass is one way.
 
 Unlike the first example's counts, this run's have to come out the same on every platform. CI
 checks the output on macOS, and on Linux and Windows on x86-64 and ARM, whose last bits of `ln`
-and `exp` differ. On the development machine the run was also tried with the starting steps moved by
+and `exp` differ. On the development machine, on the drag before [the flat base was held to
+measurements](physics/aero.md#the-flat-base), the run was also tried with the starting steps moved by
 a few bits, and with each apogee moved by up to 0.07 mm (0.003 in). Neither changed a line of the
 output. A bigger change does: with the integrator's tolerance 1% tighter or looser, the run took 560
-flights to the same motor, nose and fin span. Those trials aren't kept.
+flights to that run's motor, nose and fin span. Those trials aren't kept.
 
 Your own runs repeat bit for bit on one machine from the same seed. On another machine, a run can
 take another path.
@@ -597,7 +599,7 @@ supersonic pressures, which takes a fifth of a second or more to build. Designs 
 outside shape can share one table. So with the length fixed, the example builds at most four,
 one per nose cone.
 
-With the length a variable, every design past Mach 1.2 would build its own, and the run would take
+With the length a variable, every design past Mach 1.2 would build its own, and the run could take
 minutes. The [first example](#an-example) does vary the length, so its rocket flies on a slow-burning
 motor that keeps nearly every design below Mach 1.2. This example shows how to share the table, in its
 `Flyer::fly`.
@@ -606,7 +608,7 @@ The catalog lists the plastic nose cone 0.05 mm (0.0020 in) narrower than the tu
 the tube's 2.640 in). So a design with it has a small step up in radius at their joint. The table's
 method reads the bodies on both sides of it, and the step carries
 [a share no measurement checks](physics/aero.md#a-step-in-radius), less than 0.01 per radian here. The
-winner has a fiberglass nose, and its simulated top speed is Mach 1.46.
+winner has a fiberglass nose, and its simulated top speed is Mach 1.20.
 
 ### Checked against
 
@@ -736,26 +738,27 @@ NSGA-II: 20 designs a generation, 25 generations, 500 flights (seed 2026)
 The front: 20 designs, each flown again to the same apogee and margin
 
 margin (cal)   apogee on the front (m), interpolated between the two designs either side
-         2.0       3170
-         2.5       3100
-         3.0       3040
-         3.5       2970
+         2.0       3130
+         2.5       3070
+         3.0       3020
+         3.5       2950
 
-At 2.5 calibers, CMA-ES alone (200 flights): apogee 3110 m; the front within 0.5%: yes
+At 2.5 calibers, CMA-ES alone (200 flights): apogee 3080 m; the front within 0.5%: yes
 ```
 
-Between 2 and 3.5 calibers, each extra half caliber of margin costs this rocket 60 m (197 ft) to
+Between 2 and 3.5 calibers, each extra half caliber of margin costs this rocket 50 m (164 ft) to
 70 m (230 ft) of apogee. Each apogee in the table is interpolated in a straight line between the two
 front designs whose margins bracket it. Two checks back the front up:
 
 - Every one of its 20 designs is flown again from a fresh build and gives the same apogee and
   margin to the last bit. That shows the result repeats; it doesn't show it's right.
 - At 2.5 calibers, CMA-ES alone is told to find the highest apogee with at least that margin. In
-  200 flights on the development machine its apogee comes out 5 m (16 ft) above the front's, within the
-  example's tolerance of 0.5%. The example prints both to the tens of meters.
+  200 flights it ends one printed step above the front's 3,070 m (10,070 ft), as the example prints both
+  to the tens of meters. The front is within the example's tolerance, 0.5% of that apogee.
 
 How much that depends on the seed was measured once, on the development machine, and isn't checked
-in CI. It flew the drag HPR Sim had before [M1.14d](decisions-and-roadmap.md#m1-14d). From each of
+in CI. It flew the drag HPR Sim had before [M1.14d](decisions-and-roadmap.md#m1-14d) and before
+[the flat base was held to measurements](physics/aero.md#the-flat-base). From each of
 the 26 seeds 2020 to 2045, the front came within the 0.5% tolerance. The front ranged from 0.46%
 below CMA-ES's apogee to 0.18% above. CMA-ES's own answer in 200 flights varied by 0.24% over those
 seeds.

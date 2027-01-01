@@ -10,7 +10,7 @@ Mach 1.0: high by 18–46% of the finless value at Mach 0.7–0.9, and 57–82% 
 value by 0.030–0.039, about Hart's error bound. Below Mach 0.6 no sting-free measurement was found. Above Mach 1.2 the
 measured plateau, 0.20–0.22, sits above Love's correlation, so a join to Love belongs near Mach 1.3–1.5. Too much base
 drag lowers the simulated apogee of flat-based rockets that fly through Mach 0.8–1.0; the change is not sized here.
-Every curve value was read off a plot; "Inference" marks this note's own arithmetic.
+Every curve value was read off a plot; "Inference" marks this note's own arithmetic. **Since this note,** [ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md) gives HPR Sim a lower rule below Mach 1.05, which still reads up to 0.053 high on these bases. "The rule" below is the one before, which OpenRocket still uses.
 
 ## 1. The rule and what each program applies it to
 

@@ -5,25 +5,25 @@
   },
   "by_finish": [
     {
-      "cd": 0.48930574360357454,
+      "cd": 0.5093845331711571,
       "finish": "polished",
       "friction": 0.23995825522831196,
       "roughness_m": 5e-7
     },
     {
-      "cd": 0.5347440620188205,
+      "cd": 0.5548228515864031,
       "finish": "aircraft paint",
       "friction": 0.28539657364355797,
       "roughness_m": 0.000019999999999999998
     },
     {
-      "cd": 0.6048748302233011,
+      "cd": 0.6249536197908836,
       "finish": "the design's",
       "friction": 0.3555273418480386,
       "roughness_m": 0.00006
     },
     {
-      "cd": 0.7016705750946644,
+      "cd": 0.7217493646622469,
       "finish": "badly sprayed paint",
       "friction": 0.45232308671940186,
       "roughness_m": 0.00019999999999999998
@@ -31,8 +31,8 @@
   ],
   "by_mach": [
     {
-      "base": 0.12129999999999999,
-      "cd": 0.5934824604532071,
+      "base": 0.15018856221705365,
+      "cd": 0.6223710226702608,
       "fins_pressure": 0.11378506942778324,
       "friction": 0.3583973910254193,
       "mach": 0.1,
@@ -42,8 +42,8 @@
       "reynolds_per_m": 2329633.33674612
     },
     {
-      "base": 0.13169999999999998,
-      "cd": 0.6048748302233011,
+      "base": 0.1517787895675825,
+      "cd": 0.6249536197908836,
       "fins_pressure": 0.11764747692881379,
       "friction": 0.3555273418480386,
       "mach": 0.3,
@@ -53,8 +53,8 @@
       "reynolds_per_m": 6988900.010238359
     },
     {
-      "base": 0.1525,
-      "cd": 0.627756362274836,
+      "base": 0.1554921974442116,
+      "cd": 0.6307485597190476,
       "fins_pressure": 0.12545833514032803,
       "friction": 0.34978724349327706,
       "mach": 0.5,
@@ -64,8 +64,8 @@
       "reynolds_per_m": 11648166.683730599
     },
     {
-      "base": 0.2032,
-      "cd": 0.6898511387521842,
+      "base": 0.1704329049701249,
+      "cd": 0.657084043722309,
       "fins_pressure": 0.14497793402119846,
       "friction": 0.33579575375354603,
       "mach": 0.8,
@@ -75,8 +75,8 @@
       "reynolds_per_m": 18637066.69396896
     },
     {
-      "base": 0.21392499999999998,
-      "cd": 0.7092035417708793,
+      "base": 0.17245400012568252,
+      "cd": 0.6677325418965618,
       "fins_pressure": 0.14919442555962062,
       "friction": 0.33283601553937214,
       "mach": 0.85,
@@ -86,8 +86,8 @@
       "reynolds_per_m": 19801883.362342015
     },
     {
-      "base": 0.22529999999999997,
-      "cd": 0.7372027718824139,
+      "base": 0.17245400012568252,
+      "cd": 0.6843567720080965,
       "fins_pressure": 0.15369979257988556,
       "friction": 0.32969689925161205,
       "mach": 0.9,
@@ -97,8 +97,8 @@
       "reynolds_per_m": 20966700.030715078
     },
     {
-      "base": 0.237325,
-      "cd": 0.7810502838482882,
+      "base": 0.194334412782201,
+      "cd": 0.7380596966304892,
       "fins_pressure": 0.15849991694201435,
       "friction": 0.32637840489026554,
       "mach": 0.95,
@@ -108,8 +108,8 @@
       "reynolds_per_m": 22131516.699088138
     },
     {
-      "base": 0.25,
-      "cd": 0.8352164565941345,
+      "base": 0.21621482543871956,
+      "cd": 0.801431282032854,
       "fins_pressure": 0.16413878667139717,
       "friction": 0.30403063319711177,
       "mach": 1.0,
@@ -180,8 +180,8 @@
   "length_m": 1.1800000000000002,
   "note": "HPR Sim's zero-lift drag coefficient for the guides' rocket, coasting, on its reference area, from its aerodynamics alone, in the 1976 standard atmosphere's sea-level air (air). by_mach: cd and its terms (friction, pressure, base, parasitic), with the nose's and the fins' pressure drag apart. peak: the largest cd from Mach 0.5 to 2 in hundredths. by_finish: at finish_mach, cd and its friction with every part given each finish, smoothest first. A model's output, not a measurement.",
   "peak": {
-    "cd": 0.8565675043831957,
-    "mach": 1.04
+    "cd": 0.8544628559632272,
+    "mach": 1.05
   },
   "reference_area_m2": 0.003421194399759285,
   "reference_diameter_m": 0.066

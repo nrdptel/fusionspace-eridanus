@@ -2993,6 +2993,7 @@ mod tests {
                 .name
                 .contains("calisto")
         );
+        let mut missing = Vec::new();
         for (compared, asked) in made[0].compared.iter().zip(ASKED) {
             let shares = fits::shares(asked, made[0].drift);
             let interval = shares
@@ -3013,8 +3014,11 @@ mod tests {
                 d = decimals
             )
             .replace('-', "\u{2212}");
-            assert!(page.contains(&row), "the page lacks {row}");
+            if !page.contains(&row) {
+                missing.push(row);
+            }
         }
+        assert!(missing.is_empty(), "the page lacks {missing:#?}");
     }
 
     /// How often a fit says a second answer past the wind scan's reach, and how often that

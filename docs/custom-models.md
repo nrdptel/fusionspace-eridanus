@@ -93,8 +93,8 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 
 drag                  apogee  apogee at  top speed
                          (m)        (s)      (m/s)
-hpr's own drag         1145.1      14.06        187
-hpr's, 10% higher      1091.2      13.65        183
+hpr's own drag         1107.6      13.81        183
+hpr's, 10% higher      1053.6      13.40        180
 a curve (invented)     1146.5      13.99        188
 
 A curve that ends at Mach 0.4 stops the flight: Mach number past the drag curve's last point, 0.40
@@ -102,10 +102,10 @@ A curve that ends at Mach 0.4 stops the flight: Mach number past the drag curve'
 
 What the lines say:
 
-- The extra drag lowers the [apogee](glossary.md#apogee) by 53.9 m (177 ft), 4.7% below the flight
+- The extra drag lowers the [apogee](glossary.md#apogee) by 54.0 m (177 ft), 4.9% below the flight
   without it, and reaches it 0.41 s sooner. Flying more drag than the simulator's own is a way to
   see how much a rougher finish, or an uncertain drag, could matter.
-- The curve is invented. Its apogee and the simulator's agree within 2 m (7 ft) because of the
+- The curve is invented. Its apogee is 38.9 m (128 ft) above the simulator's because of the
   numbers chosen. That says nothing about whether either is right. A curve from your own data
   would put your numbers here.
 - The short curve refuses to guess past its last point. So the flight stops there and says why,
@@ -119,8 +119,8 @@ Each model is a type with one method, `zero_lift_drag`, which gets a `DragQuery`
 coefficient:
 
 - `query.mach()` is the [Mach number](glossary.md#mach-number).
-- `query.conditions().thrusting` says whether a motor is burning. A burning motor fills the base of
-  the rocket, so its drag is lower
+- `query.conditions().thrusting` says whether a motor is burning. Some drag curves give
+  a lower drag then
   ([power-on and power-off drag](glossary.md#power-on-and-power-off-drag)). The example's curve
   has a column for each.
 - `query.conditions().reynolds_per_m` is the [Reynolds number](glossary.md#reynolds-number) per
@@ -160,8 +160,8 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 
 wind                    apogee   landing east  landing south  descent
                            (m)            (m)            (m)    (m/s)
-steady, from the west   1138.0            853              0      4.6
-veering                 1135.7           1395            835      4.6
+steady, from the west   1100.7            827              0      4.6
+veering                 1098.6           1346            781      4.6
 ```
 
 Both winds are the same at the ground, where a flier would measure them. Aloft, the veering wind is

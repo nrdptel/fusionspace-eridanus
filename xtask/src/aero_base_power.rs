@@ -11,23 +11,20 @@
 //!   government work: the numbers are committed.
 //! - **HPR Sim's base drag** is its buildup's base term ([`hpr_aero::Drag::base`]) for a body of
 //!   revolution the model's diameter, ending in the model's base: coasting for power off, and
-//!   thrusting for power on. In a flight HPR Sim takes the burning motor case's cross-section
-//!   off the base, down to zero (`hpr_sim`'s dynamics, from the mount's motor diameter). Here
-//!   the nominal 5 in case is wider than the 4.8 in base, so that rule, as HPR Sim flies it,
-//!   leaves no base drag under power. On this model the case sits forward in the body and a
-//!   blast tube carries the nozzle to the base, so what the base holds is the nozzle exit. The
-//!   same rule given the nozzle exit's area leaves the annulus the report measured on: that
-//!   tests the coefficient on the annulus, not the area HPR Sim flies. Beside both, the whole
-//!   base under power, the area OpenRocket 24.12 keeps, on HPR Sim's coefficient
-//!   ([`hpr_aero::AeroModel::with_full_base_drag_under_power`] flies it): HPR Sim's power-off
-//!   value. All are on the model's maximum cross-section, as the report's coefficients are.
+//!   thrusting for power on. HPR Sim keeps the whole base's coasting drag while a motor burns
+//!   (ADR-491). On this model the case sits forward in the body and a blast tube carries the
+//!   nozzle to the base, so what the base holds is the nozzle exit. Beside HPR Sim's rule,
+//!   `exit_annulus_under_power` is the same value on the base less that exit, the annulus the
+//!   report measured on: the other rule the tunnel tests leave open
+//!   (`docs/research/power-on-base-drag.md`). All are on the model's maximum cross-section, as
+//!   the report's coefficients are.
 //!   Below Mach 0.8 the base term depends on the body ahead of the base only through the base's
 //!   diameter over the largest (M1.14i3: a boattailed base is `d_B/d` of the flat-base value
 //!   there, NASA TR R-100's rule), so the body is drawn as the report's nose, a cylinder, and a
 //!   straight cone to the base.
-//! - **The rule before M1.14i3,** the flat-base value on the base's area with no relief behind
-//!   the boattail, is written beside it (`flat_base_rule_power_off`), so the change's effect on
-//!   the reference stays in the record.
+//! - **With no boattail relief,** the flat-base value on the base's area, as HPR Sim took it
+//!   before M1.14i3, is written beside it (`flat_base_rule_power_off`), so what the relief does
+//!   on the reference stays in the record.
 //!
 //! No target is set: each difference is reported as it is, beside the report's stated error
 //! and the reading's own.
@@ -67,7 +64,7 @@ pub fn generate(root: &Path) -> Result<Value, String> {
     };
     let exit_m2 = circle("nozzle_exit_diameter_in")?;
     let base_over_max = num(geometry, "base_diameter_in")? / num(geometry, "diameter_in")?;
-    let case_m2 = circle("motor_case_diameter_in")?;
+    let base_m2 = circle("base_diameter_in")?;
     let stated = num(&reference["accuracy"], "base_drag_coefficient")?;
     let reading = num(&reference["digitization"], "reading_uncertainty")?;
     let reynolds_per_m = num(&reference, "reynolds_per_m")?;
@@ -93,20 +90,19 @@ pub fn generate(root: &Path) -> Result<Value, String> {
         // less its base on that area, here HPR Sim's own friction and pressure drag coasting.
         let forebody = coasting.friction + coasting.pressure;
         let hoerner = HOERNER_K * base_over_max.powi(3) / forebody.sqrt();
-        // HPR Sim's rule before M1.14i3: the flat-base value on the base's area, (d_B/d)^2 on
-        // the largest cross-section, with no relief behind the boattail. Since M1.14i3 HPR Sim
-        // takes d_B/d of it below Mach 0.8 (NASA TR R-100, 1961, p. 11), (d_B/d)^3 as in eq. 35.
+        // The flat-base value on the base's area, (d_B/d)^2 on the largest cross-section, with
+        // no relief behind the boattail. Since M1.14i3 HPR Sim takes d_B/d of it below Mach 0.8
+        // (NASA TR R-100, 1961, p. 11), (d_B/d)^3 as in eq. 35.
         let flat_base_rule = off / base_over_max;
-        let on = base(DragConditions::thrusting(reynolds_per_m, exit_m2))?;
-        let on_case = base(DragConditions::thrusting(reynolds_per_m, case_m2))?;
+        let on = base(DragConditions::thrusting(reynolds_per_m))?;
+        let annulus = off * (1.0 - exit_m2 / base_m2);
         let mut out = json!({ "mach": mach, "hpr_forebody_drag": forebody });
-        // HPR Sim's own power off and power on, and the whole base under power, each against
+        // HPR Sim's own power off and power on, and the exit annulus under power, each against
         // its measured curve.
         for (name, hpr, key) in [
             ("hpr_power_off", off, "power_off"),
             ("hpr_power_on", on, "power_on"),
-            ("hpr_power_on_case", on_case, "power_on"),
-            ("whole_base_under_power", off, "power_on"),
+            ("exit_annulus_under_power", annulus, "power_on"),
             ("hoerner_power_off", hoerner, "power_off"),
             ("flat_base_rule_power_off", flat_base_rule, "power_off"),
         ] {
@@ -129,27 +125,23 @@ pub fn generate(root: &Path) -> Result<Value, String> {
         "note": "HPR Sim's base drag coefficient on the model's maximum cross-section, its \
                  buildup's base term, against the Hermes A-3A drag model A(1)'s measured base \
                  drag (NACA RM SL55F15 Fig. 20) below Mach 0.8. hpr_power_off: coasting. \
-                 hpr_power_on: thrusting, HPR Sim's rule with the nozzle exit's area, what the \
-                 base holds of the burning motor, off the base: the annulus the report measured \
-                 on. hpr_power_on_case: HPR Sim's rule as it flies, the motor case's area off \
-                 the base, down to zero: the nominal 5 in case is wider than the 4.8 in base, \
-                 so nothing is left. whole_base_under_power: nothing off, the area OpenRocket \
-                 24.12 keeps, on HPR Sim's coefficient: hpr_power_off. hoerner_power_off: Hoerner's subsonic base drag \
+                 hpr_power_on: with a motor burning, the whole base's coasting drag, the rule \
+                 HPR Sim flies (ADR-491). exit_annulus_under_power: the same value on the base \
+                 less the nozzle exit, the annulus the report measured on. hoerner_power_off: Hoerner's subsonic base drag \
                  (Fluid-Dynamic Drag, 1965, p. 3-20, eq. 35; USAF DATCOM 1978, eq. \
                  4.2.3.1-b), 0.029 (d_B/d)^3 / sqrt(C_Df), with C_Df the body's drag less its \
                  base, HPR Sim's own friction and pressure drag coasting (hpr_forebody_drag), \
                  on the same area. Since M1.14i3 (ADR-362) HPR Sim's base below Mach 0.8 is \
                  d_B/d of the flat-base value behind a boattail (NASA TR R-100, 1961, p. 11), \
                  (d_B/d)^3 on this area as in Hoerner's eq. 35. flat_base_rule_power_off: \
-                 HPR Sim's rule before M1.14i3, the flat-base value on the base's area, \
-                 hpr_power_off over d_B/d. Each _difference is the rule's \
+                 with no such relief, hpr_power_off over d_B/d. Each _difference is the rule's \
                  less the measured; _within_stated is |difference| no more than the report's \
                  stated error of the faired curves, and _within_stated_and_reading adds the \
                  reading's own uncertainty.",
         "stated_error": stated,
         "reading_uncertainty": reading,
         "nozzle_exit_area_m2": exit_m2,
-        "motor_case_area_m2": case_m2,
+        "base_area_m2": base_m2,
         "reference_area_m2": model.reference_area_m2(),
         "rows": rows,
     }))
@@ -157,7 +149,7 @@ pub fn generate(root: &Path) -> Result<Value, String> {
 
 /// The drag model as a body of revolution: the report's L-V Haack nose, a cylinder of the
 /// model's diameter where its circular arc is, and a straight cone down to the base. Aluminum, polished; below Mach 0.8 only the
-/// base's area and the nozzle exit's enter the base term.
+/// base's area enters the base term.
 fn model(geometry: &Value) -> Result<Rocket, String> {
     let fail = |what: &str| format!("{REFERENCE}: {what}");
     let num = |v: &Value, key: &str| v[key].as_f64().ok_or_else(|| fail(key));

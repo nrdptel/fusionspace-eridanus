@@ -30,7 +30,7 @@ measured overrides, mounts motors and flags impossible designs.
   [pod](../glossary.md#pod)'s mass, center and inertia match the hand-worked parallel-axis sum to
   1e-15 ([Pods](#pods)). They match OpenRocket's on eighteen probe designs
   ([`.ork`: Pods](../format/ork.md#pods)). On whole flights, six probe designs, five with pods of
-  bodies, fins and motors, are within 1% of OpenRocket's apogee. Their launch masses are within
+  bodies, fins and motors, are within 2% of OpenRocket's apogee. Their launch masses are within
   0.0001% ([aerodynamics: Pods](aero.md#pods)). OpenRocket's cluster example flies within 5% of
   OpenRocket's apogee and largest speed. Its parachute opened before apogee, so three of its
   apogees are compared with OpenRocket's flight with no parachute
@@ -748,9 +748,7 @@ the layout and weight, and [ADR-092][adr-092] for the aerodynamics.
   at their stations ([aerodynamics: Pods](aero.md#pods)). Canted fins on a pod and a pod's tube of
   no length with a radius are refused. The tumble model counts each pod's tubes and fins as the
   airframe's ([recovery](recovery.md)). An empty pod set adds no force and no drag area. Motor
-  mounts may sit in up to four pod sets. Each set's burning motors come off its own pods' bases
-  ([aerodynamics: Pods](aero.md#pods)). A rocket with motor mounts in more is refused. Until
-  [M4.5i](../decisions-and-roadmap.md#m4-5i), motor mounts in a second pod set were refused.
+  mounts may sit in any number of pod sets.
 - What it can't do yet:
   - Move or release a part inside several pods. A [moving](moving-mass.md) or
     [released](released-mass.md) part must be one part, so it can be inside a pod only when there

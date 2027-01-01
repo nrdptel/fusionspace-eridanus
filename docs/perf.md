@@ -608,7 +608,7 @@ otherwise runs one thread per core), so the second row caps `RUST_TEST_THREADS` 
     reached 779 m when that changed
     ([ADR-021](decisions/0021-whole-flights-against-rocketpy-what-is-compared.md), which dropped
     the correction); that figure is of that day.
-    `drag_what_if.rs` prints today's apogee (780 m). The flight timings here and under Recovery
+    `drag_what_if.rs` prints today's apogee (770 m). The flight timings here and under Recovery
     (M1.7a) above predate that change.
 
 | call | median |

@@ -1,0 +1,446 @@
+{
+  "title": "Measured base drag of cylinders with flat bases, power off and around a jet",
+  "license": "NACA and NASA reports, and a US Army handbook for public release: works of the US government or its contractors",
+  "generator": "python3 validation/oracles/naca/flat_base_pressure.py TP-2638.pdf RM-L56C21.pdf RM-L52E06.pdf",
+  "definition": "base_drag is the base's pressure drag over q times the whole base area, π d_b²/4; positive is drag. annulus_cp is (p_b - p_inf)/q; negative is suction. reading_uncertainty is what reading the plot adds, in the plotted coefficient; the measurement's own is stated for each set.",
+  "sets": [
+    {
+      "id": "powers-1986-blunt",
+      "source": {
+        "report": "S. G. Powers, J. K. Huffman and C. H. Fox, Jr., Flight and Wind-Tunnel Measurements Showing Base Drag Reduction Provided by a Trailing Disk for High Reynolds Number Turbulent Flow for Subsonic and Transonic Mach Numbers, NASA TP-2638, 1986",
+        "url": "https://ntrs.nasa.gov/citations/19880004917",
+        "where": "Table 4(a), columns W011 to W014, printed p. 45 (PDF p. 46)",
+        "kind": "tabulated"
+      },
+      "body": "an ogive nose on a cylinder 20.32 cm (8.00 in) across, 218.8 cm (86.1 in) long, fineness ratio 10.8; a ridge 0.48 cm high and 1.91 cm wide runs along the top to the base (Table 1, printed p. 24)",
+      "support": "a side strut, 17.8 cm chord at the body, its trailing edge 82.8 cm (4.1 diameters) ahead of the base (printed p. 8); nothing behind the base. Langley 7- by 10-foot high-speed tunnel",
+      "boundary_layer": "tripped by 150-grit grains 3.6 cm behind the nose tip and taken as turbulent from the nose; thickness not given (printed p. 9)",
+      "pressure_measured": "23 base orifices on four rows, integrated over the base (Table 2(d), printed p. 26; printed p. 10)",
+      "base": "closed; all joints sealed against bleed (printed p. 8)",
+      "base_opening_to_base_diameter": 0.0,
+      "fins": null,
+      "measurement_uncertainty": {
+        "base_drag": 0.006,
+        "note": "the report's standard deviation for a difference between two base shapes (printed p. 11); it gives none for one base drag"
+      },
+      "limits": "the report's own theory has the strut lower the pressures ahead of the base against the body alone (printed p. 21), which would raise this drag by an amount it doesn't give. Blockage corrections are stated for the force data only (printed p. 10). At an angle of attack near 3.3° the drag is 0.026 to 0.037 higher (same table). The base pressure isn't even around the base: at Mach 0.30 the four rows of orifices, each integrated alone, give 0.129 to 0.178. The same shape as an aircraft's fin cap in flight read 0.050 to 0.065 at Mach 0.69 to 0.70 (Table 3(a)), which the report puts down to the fin (printed p. 13)",
+      "rows": [
+        { "mach": 0.3, "base_drag": 0.1531, "alpha_deg": 0.17, "reynolds_length_millions": 20.02, "reading_uncertainty": 0.0 },
+        { "mach": 0.5, "base_drag": 0.1576, "alpha_deg": 0.19, "reynolds_length_millions": 30.57, "reading_uncertainty": 0.0 },
+        { "mach": 0.71, "base_drag": 0.1615, "alpha_deg": 0.23, "reynolds_length_millions": 37.48, "reading_uncertainty": 0.0 },
+        { "mach": 0.82, "base_drag": 0.172, "alpha_deg": 0.3, "reynolds_length_millions": 40.17, "reading_uncertainty": 0.0 }
+      ]
+    },
+    {
+      "id": "cubbage-1956-no-jet",
+      "source": {
+        "report": "J. M. Cubbage, Jr., Jet Effects on Base and Afterbody Pressures of a Cylindrical Afterbody at Transonic Speeds, NACA RM L56C21, 1956",
+        "url": "https://ntrs.nasa.gov/citations/19930089150",
+        "where": "Fig. 11(a), the curve for no jet flow in the first panel, printed p. 36 (PDF p. 37)",
+        "kind": "read from a faired curve, itself a cross-plot of Fig. 7"
+      },
+      "body": "a 2.00 in cylinder with no nose: a tube run through the tunnel's inlet bell and throat to the test section (Figs. 1(b) and 3(a), printed pp. 16 and 18)",
+      "support": "held from upstream by the tube itself; nothing behind the base. Slotted tunnel, 8.5 by 12 in, the model 3.1% of its area; no wall correction (printed p. 7)",
+      "boundary_layer": "fully turbulent, close to a 1/7-power profile, about 20% of the base diameter thick, surveyed 5.5 in ahead of the base (printed p. 7, Fig. 6)",
+      "pressure_measured": "one orifice, 0.055 in from the outer edge of the base (printed p. 5)",
+      "fins": null,
+      "reynolds": "3.4 to 4.2 million per foot (printed p. 2)",
+      "base": "open: an annulus around a nozzle with no flow, its exit 0.65 of the base diameter in this figure; the report draws one jet-off value for every nozzle",
+      "base_opening_to_base_diameter": 0.65,
+      "measurement_uncertainty": {
+        "base_drag": null,
+        "note": "the report gives none"
+      },
+      "limits": "base_drag takes the one rim pressure to act on the whole base, opening and all. At Mach 1.0 the report says the pressure may be too low, so the drag too high, from the tunnel's walls, and that jet-off values just above Mach 1 may be affected too (printed p. 6)",
+      "cross_check": "Fig. 7(a)'s own points for no jet flow, read by eye: 0.12, 0.14, 0.17, 0.22, 0.21 and 0.20 at Mach 0.6, 0.9, 1.0, 1.1, 1.2, 1.25",
+      "rows": [
+        { "mach": 0.6, "base_drag": 0.118, "reading_uncertainty": 0.002 },
+        { "mach": 0.7, "base_drag": 0.121, "reading_uncertainty": 0.002 },
+        { "mach": 0.8, "base_drag": 0.127, "reading_uncertainty": 0.002 },
+        { "mach": 0.9, "base_drag": 0.139, "reading_uncertainty": 0.002 },
+        { "mach": 1.0, "base_drag": 0.17, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "base_drag": 0.221, "reading_uncertainty": 0.002 },
+        { "mach": 1.2, "base_drag": 0.21, "reading_uncertainty": 0.002 },
+        { "mach": 1.25, "base_drag": 0.199, "reading_uncertainty": 0.002 }
+      ]
+    },
+    {
+      "id": "cubbage-1956-sonic-jet",
+      "source": {
+        "report": "J. M. Cubbage, Jr., Jet Effects on Base and Afterbody Pressures of a Cylindrical Afterbody at Transonic Speeds, NACA RM L56C21, 1956",
+        "url": "https://ntrs.nasa.gov/citations/19930089150",
+        "where": "Fig. 13(a), printed p. 43 (PDF p. 44), Mach 0.9; Fig. 13(b), printed p. 44 (PDF p. 45), Mach 1.10",
+        "kind": "read from symbols, themselves a cross-plot of the curves of Fig. 7"
+      },
+      "body": "a 2.00 in cylinder with no nose: a tube run through the tunnel's inlet bell and throat to the test section (Figs. 1(b) and 3(a), printed pp. 16 and 18)",
+      "support": "held from upstream by the tube itself; nothing behind the base. Slotted tunnel, 8.5 by 12 in, the model 3.1% of its area; no wall correction (printed p. 7)",
+      "boundary_layer": "fully turbulent, close to a 1/7-power profile, about 20% of the base diameter thick, surveyed 5.5 in ahead of the base (printed p. 7, Fig. 6)",
+      "pressure_measured": "one orifice, 0.055 in from the outer edge of the base (printed p. 5)",
+      "fins": null,
+      "reynolds": "3.4 to 4.2 million per foot (printed p. 2)",
+      "base": "an annulus around a sonic nozzle blowing cold air, near 70 °F",
+      "jet_total_pressure_ratio": 2.0,
+      "jet_exit_to_ambient_pressure": 1.06,
+      "jet_exit_note": "for a sonic exit and a ratio of specific heats of 1.4: about matched to the stream",
+      "measurement_uncertainty": {
+        "annulus_cp": 0.01,
+        "note": "the report gives none; this is how far Fig. 13 stands from the curves of Fig. 7 it was plotted from, read by eye"
+      },
+      "limits": "base_drag is -annulus_cp (1 - (d_j/d_b)²): one rim pressure on the annulus, nothing on the exit. No point was measured at a pressure ratio of 2 for d_j/d_b 0.25: Fig. 7(c)'s lowest is near 2.6 at Mach 0.9, where Fig. 13 extends the curve, and near 2.15 at Mach 1.10. For 0.45 at Mach 1.10 its curve dips to 0.40 between points near 1.6 and 2.5, against 0.41 here. The nozzle's inner angle differs from size to size, and at a ratio of 2 moves the suction by up to 0.017 (Fig. 7(a) and (b)). At Mach 1.0 the report says the pressure may be too low, so the drag too high, from the tunnel's walls, and that jet-off values just above Mach 1 may be affected too (printed p. 6)",
+      "no_jet": [
+        { "mach": 0.9, "annulus_cp": -0.141 },
+        { "mach": 1.1, "annulus_cp": -0.22 }
+      ],
+      "rows": [
+        { "mach": 0.9, "jet_to_base_diameter": 0.25, "annulus_cp": -0.16, "base_drag": 0.15, "reading_uncertainty": 0.002 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.45, "annulus_cp": -0.194, "base_drag": 0.155, "reading_uncertainty": 0.002 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.65, "annulus_cp": -0.274, "base_drag": 0.158, "reading_uncertainty": 0.002 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.75, "annulus_cp": -0.298, "base_drag": 0.13, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.25, "annulus_cp": -0.246, "base_drag": 0.231, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.45, "annulus_cp": -0.41, "base_drag": 0.327, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.65, "annulus_cp": -0.536, "base_drag": 0.31, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "annulus_cp": -0.56, "base_drag": 0.245, "reading_uncertainty": 0.002 }
+      ]
+    },
+    {
+      "id": "hart-1952-finless",
+      "source": {
+        "report": "R. G. Hart, Effects of Stabilizing Fins and a Rear-Support Sting on the Base Pressures of a Body of Revolution in Free Flight at Mach Numbers from 0.7 to 1.3, NACA RM L52E06, 1952",
+        "url": "https://ntrs.nasa.gov/citations/19930087048",
+        "where": "Fig. 8, configuration A (solid), printed p. 16 (PDF p. 17)",
+        "kind": "read from a faired curve"
+      },
+      "body": "an ogive of fineness ratio 3.5 on a 5.00 in cylinder, 55.06 in long, fineness ratio 11 (Table I and Fig. 1, printed pp. 9 and 11)",
+      "support": "none: free flight, coasting after its booster fell away",
+      "boundary_layer": "not measured and not tripped; the report infers from the low forebody drag that it was laminar over a significant part of the body at subsonic speeds (printed p. 6)",
+      "pressure_measured": "one orifice on the rim and one inside the opening, each taken to act over its own area (caption of Fig. 8)",
+      "fins": null,
+      "reynolds": "15 to 45 million on the body's length (printed p. 2)",
+      "base": "open: a rim around a 3 in hole into the hollow body (Fig. 1(b), printed p. 11)",
+      "base_opening_to_base_diameter": 0.6,
+      "measurement_uncertainty": {
+        "base_drag_at_mach_0.8": 0.03,
+        "base_drag_at_mach_1.25": 0.013,
+        "mach": 0.01,
+        "note": "the report's maximum errors in the pressure coefficient, and its probable error in Mach number (printed pp. 4 and 5)"
+      },
+      "limits": "one flight of one model. Its rim reads 0.176 and the inside of its opening 0.122 at Mach 0.7 (Fig. 7), so one rim orifice reads 0.02 above the whole base",
+      "cross_check": "0.64 of Fig. 7's rim curve and 0.36 of its center curve, the center partly by eye, come within 0.001 of these rows, and within 0.004 at Mach 1.0",
+      "rows": [
+        { "mach": 0.7, "base_drag": 0.156, "reading_uncertainty": 0.002 },
+        { "mach": 0.8, "base_drag": 0.154, "reading_uncertainty": 0.002 },
+        { "mach": 0.9, "base_drag": 0.154, "reading_uncertainty": 0.002 },
+        { "mach": 0.95, "base_drag": 0.167, "reading_uncertainty": 0.004 },
+        { "mach": 1.0, "base_drag": 0.218, "reading_uncertainty": 0.004 },
+        { "mach": 1.05, "base_drag": 0.24, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "base_drag": 0.226, "reading_uncertainty": 0.002 },
+        { "mach": 1.2, "base_drag": 0.223, "reading_uncertainty": 0.002 },
+        { "mach": 1.25, "base_drag": 0.223, "reading_uncertainty": 0.002 }
+      ]
+    },
+    {
+      "id": "hart-1952-four-fins",
+      "source": {
+        "report": "R. G. Hart, Effects of Stabilizing Fins and a Rear-Support Sting on the Base Pressures of a Body of Revolution in Free Flight at Mach Numbers from 0.7 to 1.3, NACA RM L52E06, 1952",
+        "url": "https://ntrs.nasa.gov/citations/19930087048",
+        "where": "Fig. 8, configuration C (dashed), printed p. 16 (PDF p. 17)",
+        "kind": "read from a faired curve",
+        "data_from": "R. F. Peck, Flight Measurements of Base Pressure on Bodies of Revolution With and Without Simulated Rocket Chambers, NACA TN 3372, 1955",
+        "data_from_url": "https://ntrs.nasa.gov/citations/19930084618"
+      },
+      "body": "an ogive of fineness ratio 3.5 on a 5.00 in cylinder, 55.06 in long, fineness ratio 11 (Table I and Fig. 1, printed pp. 9 and 11)",
+      "support": "none: free flight, coasting after its booster fell away",
+      "boundary_layer": "not measured and not tripped; the report infers from the low forebody drag that it was laminar over a significant part of the body at subsonic speeds (printed p. 6)",
+      "pressure_measured": "one orifice on the rim and one inside the opening, each taken to act over its own area (caption of Fig. 8)",
+      "fins": "four, 0.091 in thick with square trailing edges, swept 45° at the leading edge, root 8.38 in, tip 1.38 in; they end 0.24 in ahead of the base (printed p. 3, Fig. 1(c))",
+      "reynolds": "15 to 45 million on the body's length (printed p. 2)",
+      "base": "open: a rim around the 2.9 in exit of a dummy rocket chamber (Peck's configuration B, Fig. 1, printed p. 7, whose center pressure this is)",
+      "base_opening_to_base_diameter": 0.58,
+      "measurement_uncertainty": {
+        "base_drag_at_mach_0.8": 0.03,
+        "base_drag_at_mach_1.25": 0.013,
+        "mach": 0.01,
+        "note": "as for the finless model. Peck's two flights of one shape differed by up to 0.06 at subsonic speeds (TN 3372, printed p. 3)"
+      },
+      "limits": "with the chamber closed off, the center of the same base read 0.145 in place of 0.105 at Mach 0.8 (TN 3372, Fig. 12, printed p. 18, by eye ±0.005), so a closed base would drag more. At Mach 0.95 and 1.0 the curve is steep and near a gap in its dashes",
+      "rows": [
+        { "mach": 0.7, "base_drag": 0.117, "reading_uncertainty": 0.002 },
+        { "mach": 0.8, "base_drag": 0.117, "reading_uncertainty": 0.002 },
+        { "mach": 0.9, "base_drag": 0.123, "reading_uncertainty": 0.002 },
+        { "mach": 0.95, "base_drag": 0.142, "reading_uncertainty": 0.004 },
+        { "mach": 1.0, "base_drag": 0.206, "reading_uncertainty": 0.004 },
+        { "mach": 1.05, "base_drag": 0.214, "reading_uncertainty": 0.002 },
+        { "mach": 1.1, "base_drag": 0.207, "reading_uncertainty": 0.002 }
+      ]
+    },
+    {
+      "id": "cubbage-1956-sonic-jet-curves",
+      "source": {
+        "report": "J. M. Cubbage, Jr., Jet Effects on Base and Afterbody Pressures of a Cylindrical Afterbody at Transonic Speeds, NACA RM L56C21, 1956",
+        "url": "https://ntrs.nasa.gov/citations/19930089150",
+        "kind": "read by eye from faired curves on the page enlarged, themselves a cross-plot",
+        "where": "Figs. 11(a) and 11(b), printed pp. 36 and 37 (PDF pp. 37 and 38), jet total-pressure ratio 2, the 0° nozzles"
+      },
+      "body": "a 2.00 in cylinder with no nose: a tube run through the tunnel's inlet bell and throat to the test section (Figs. 1(b) and 3(a), printed pp. 16 and 18)",
+      "support": "held from upstream by the tube itself; nothing behind the base. Slotted tunnel, 8.5 by 12 in, the model 3.1% of its area; no wall correction (printed p. 7)",
+      "boundary_layer": "fully turbulent, close to a 1/7-power profile, about 20% of the base diameter thick, surveyed 5.5 in ahead of the base (printed p. 7, Fig. 6)",
+      "pressure_measured": "one orifice, 0.055 in from the outer edge of the base (printed p. 5)",
+      "fins": null,
+      "reynolds": "3.4 to 4.2 million per foot (printed p. 2)",
+      "base": "an annulus around a sonic nozzle blowing cold air, near 70 °F",
+      "measurement_uncertainty": {
+        "annulus_cp": null,
+        "note": "0.01, and 0.02 at Mach 1.0, where the curves are steep"
+      },
+      "limits": "base_drag is -annulus_cp (1 - (d_j/d_b)²): one rim pressure on the annulus, nothing on the exit. At Mach 1.0 the report says the pressure may be too low, so the drag too high, from the tunnel's walls, and that jet-off values just above Mach 1 may be affected too (printed p. 6). The report's other nozzle angles read up to 0.04 less suction at Mach 0.8 with an exit 0.65 of the base",
+      "rows": [
+        { "mach": 0.6, "jet_to_base_diameter": 0.65, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.2, "base_drag": 0.115, "reading_uncertainty": 0.01 },
+        { "mach": 0.7, "jet_to_base_diameter": 0.65, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.217, "base_drag": 0.125, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.65, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.235, "base_drag": 0.136, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.65, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.52, "base_drag": 0.3, "reading_uncertainty": 0.02 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.65, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.513, "base_drag": 0.296, "reading_uncertainty": 0.01 },
+        { "mach": 0.6, "jet_to_base_diameter": 0.75, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.232, "base_drag": 0.102, "reading_uncertainty": 0.01 },
+        { "mach": 0.7, "jet_to_base_diameter": 0.75, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.222, "base_drag": 0.097, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.75, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.235, "base_drag": 0.103, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.54, "base_drag": 0.236, "reading_uncertainty": 0.02 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.54, "base_drag": 0.236, "reading_uncertainty": 0.01 }
+      ]
+    },
+    {
+      "id": "cubbage-1956-mach-2-jet",
+      "source": {
+        "report": "J. M. Cubbage, Jr., Jet Effects on Base and Afterbody Pressures of a Cylindrical Afterbody at Transonic Speeds, NACA RM L56C21, 1956",
+        "url": "https://ntrs.nasa.gov/citations/19930089150",
+        "kind": "read by eye from faired curves on the page enlarged, themselves a cross-plot",
+        "where": "Fig. 11(c), printed p. 38 (PDF p. 39), jet total pressure 4, 6 and 8 times the outside air's"
+      },
+      "body": "a 2.00 in cylinder with no nose: a tube run through the tunnel's inlet bell and throat to the test section (Figs. 1(b) and 3(a), printed pp. 16 and 18)",
+      "support": "held from upstream by the tube itself; nothing behind the base. Slotted tunnel, 8.5 by 12 in, the model 3.1% of its area; no wall correction (printed p. 7)",
+      "boundary_layer": "fully turbulent, close to a 1/7-power profile, about 20% of the base diameter thick, surveyed 5.5 in ahead of the base (printed p. 7, Fig. 6)",
+      "pressure_measured": "one orifice, 0.055 in from the outer edge of the base (printed p. 5)",
+      "fins": null,
+      "reynolds": "3.4 to 4.2 million per foot (printed p. 2)",
+      "base": "an annulus around a Mach 2 nozzle blowing cold air, near 70 °F",
+      "measurement_uncertainty": {
+        "annulus_cp": null,
+        "note": "0.01, and 0.02 at Mach 1.0, where the curves are steep"
+      },
+      "limits": "base_drag is -annulus_cp (1 - (d_j/d_b)²): one rim pressure on the annulus, nothing on the exit. At Mach 1.0 the report says the pressure may be too low, so the drag too high, from the tunnel's walls, and that jet-off values just above Mach 1 may be affected too (printed p. 6)",
+      "rows": [
+        { "mach": 0.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.292, "base_drag": 0.128, "reading_uncertainty": 0.01 },
+        { "mach": 0.7, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.278, "base_drag": 0.122, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.265, "base_drag": 0.116, "reading_uncertainty": 0.01 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.262, "base_drag": 0.115, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.775, "base_drag": 0.339, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.63, "base_drag": 0.276, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 5, "annulus_cp": -0.552, "base_drag": 0.242, "reading_uncertainty": 0.01 },
+        { "mach": 0.6, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.343, "base_drag": 0.15, "reading_uncertainty": 0.01 },
+        { "mach": 0.7, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.312, "base_drag": 0.137, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.287, "base_drag": 0.126, "reading_uncertainty": 0.01 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.305, "base_drag": 0.133, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.665, "base_drag": 0.291, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.617, "base_drag": 0.27, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 12, "annulus_cp": -0.565, "base_drag": 0.247, "reading_uncertainty": 0.01 },
+        { "mach": 0.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.388, "base_drag": 0.17, "reading_uncertainty": 0.01 },
+        { "mach": 0.7, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.37, "base_drag": 0.162, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.351, "base_drag": 0.154, "reading_uncertainty": 0.01 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.395, "base_drag": 0.173, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.59, "base_drag": 0.258, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.515, "base_drag": 0.225, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.51, "nozzle_half_angle_deg": 25, "annulus_cp": -0.477, "base_drag": 0.209, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 5, "annulus_cp": -0.755, "base_drag": 0.33, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 5, "annulus_cp": -0.513, "base_drag": 0.224, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 5, "annulus_cp": -0.483, "base_drag": 0.211, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 12, "annulus_cp": -0.57, "base_drag": 0.249, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 12, "annulus_cp": -0.503, "base_drag": 0.22, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 12, "annulus_cp": -0.47, "base_drag": 0.206, "reading_uncertainty": 0.01 },
+        { "mach": 0.63, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.42, "base_drag": 0.184, "reading_uncertainty": 0.01 },
+        { "mach": 0.7, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.378, "base_drag": 0.165, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.333, "base_drag": 0.146, "reading_uncertainty": 0.01 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.33, "base_drag": 0.144, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.44, "base_drag": 0.193, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.368, "base_drag": 0.161, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.77, "nozzle_half_angle_deg": 25, "annulus_cp": -0.347, "base_drag": 0.152, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 5, "annulus_cp": -0.655, "base_drag": 0.287, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 5, "annulus_cp": -0.48, "base_drag": 0.21, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 5, "annulus_cp": -0.425, "base_drag": 0.186, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 12, "annulus_cp": -0.452, "base_drag": 0.198, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 12, "annulus_cp": -0.4, "base_drag": 0.175, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 12, "annulus_cp": -0.378, "base_drag": 0.165, "reading_uncertainty": 0.01 },
+        { "mach": 1.02, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 25, "annulus_cp": -0.265, "base_drag": 0.116, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 25, "annulus_cp": -0.258, "base_drag": 0.113, "reading_uncertainty": 0.01 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.02, "nozzle_half_angle_deg": 25, "annulus_cp": -0.265, "base_drag": 0.116, "reading_uncertainty": 0.01 }
+      ]
+    },
+    {
+      "id": "henry-cahn-1956",
+      "source": {
+        "report": "B. Z. Henry, Jr. and M. S. Cahn, Additional Results of an Investigation at Transonic Speeds to Determine the Effects of a Heated Propulsive Jet on the Drag Characteristics of a Series of Related Afterbodies, NACA RM L56G12, 1956",
+        "url": "https://ntrs.nasa.gov/citations/19930089293",
+        "where": "Fig. 4(c) and (g), printed pp. 16 and 20: the cold jets at a total-pressure ratio of 2, on a cylinder 0.3% of its tunnel's area",
+        "kind": "read by eye for docs/research/power-on-base-drag.md and transonic-jet-base.md"
+      },
+      "rows": [
+        { "mach": 0.8, "jet_to_base_diameter": 0.248, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.19, "base_drag": 0.178, "reading_uncertainty": 0.01 },
+        { "mach": 0.8, "jet_to_base_diameter": 0.351, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.22, "base_drag": 0.193, "reading_uncertainty": 0.01 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.248, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.2, "base_drag": 0.188, "reading_uncertainty": 0.01 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.351, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.23, "base_drag": 0.202, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.248, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.23, "base_drag": 0.216, "reading_uncertainty": 0.01 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.351, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.23, "base_drag": 0.202, "reading_uncertainty": 0.01 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.248, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.3, "base_drag": 0.282, "reading_uncertainty": 0.01 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.351, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.3, "base_drag": 0.263, "reading_uncertainty": 0.01 }
+      ]
+    },
+    {
+      "id": "scott-slocumb-1959",
+      "source": {
+        "report": "W. R. Scott and T. H. Slocumb, Jr., Jet Effects on the Base Pressure of a Cylindrical Afterbody With Multiple-Jet Exits, NASA Memo 3-10-59L, 1959",
+        "url": "https://ntrs.nasa.gov/citations/19980230684",
+        "where": "Figs. 3 and 10: the single cold jets at a total-pressure ratio of 2",
+        "kind": "read by eye for docs/research/power-on-base-drag.md and transonic-jet-base.md"
+      },
+      "rows": [
+        { "mach": 0.9, "jet_to_base_diameter": 0.225, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.18, "base_drag": 0.171, "reading_uncertainty": 0.02 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.32, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.19, "base_drag": 0.171, "reading_uncertainty": 0.02 },
+        { "mach": 0.9, "jet_to_base_diameter": 0.45, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.21, "base_drag": 0.167, "reading_uncertainty": 0.02 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.225, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.2, "base_drag": 0.19, "reading_uncertainty": 0.02 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.32, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.22, "base_drag": 0.197, "reading_uncertainty": 0.02 },
+        { "mach": 1.0, "jet_to_base_diameter": 0.45, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.28, "base_drag": 0.223, "reading_uncertainty": 0.02 },
+        { "mach": 1.1, "jet_to_base_diameter": 0.225, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.23, "base_drag": 0.218, "reading_uncertainty": 0.02 }
+      ]
+    },
+    {
+      "id": "nelson-scott-1958",
+      "source": {
+        "report": "W. J. Nelson and W. R. Scott, Jet Effects on the Base Drag of a Cylindrical Afterbody With Extended Nozzles, NACA RM L58A27, 1958",
+        "url": "https://ntrs.nasa.gov/citations/19930090053",
+        "where": "Fig. 4(a), printed p. 17: a cold sonic jet at a total-pressure ratio of 2, on a model held by a sting",
+        "kind": "read by eye for docs/research/power-on-base-drag.md and transonic-jet-base.md"
+      },
+      "rows": [
+        { "mach": 0.88, "jet_to_base_diameter": 0.625, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.3, "base_drag": 0.183, "reading_uncertainty": 0.016 },
+        { "mach": 0.98, "jet_to_base_diameter": 0.625, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.463, "base_drag": 0.282, "reading_uncertainty": 0.016 },
+        { "mach": 1.19, "jet_to_base_diameter": 0.625, "jet_exit_mach": 1.0, "jet_exit_to_ambient_pressure": 1.06, "annulus_cp": -0.466, "base_drag": 0.284, "reading_uncertainty": 0.016 }
+      ]
+    },
+    {
+      "id": "bromm-odonnell-1954",
+      "source": {
+        "report": "A. F. Bromm, Jr. and R. M. O'Donnell, Investigation at Supersonic Speeds of the Effect of Jet Mach Number and Divergence Angle of the Nozzle Upon the Pressure of the Base Annulus of a Body of Revolution, NACA RM L54I16, 1954",
+        "url": "https://ntrs.nasa.gov/citations/19930088494",
+        "where": "Fig. 4, printed pp. 15 to 17: cold jets of exit Mach number 2.5 to 3.5 from conical nozzles 0.75 of the base across. Its straight nozzles read more suction, inside this file's range. Fig. 3's sonic jets are drawn too small to read here",
+        "kind": "read by eye"
+      },
+      "rows": [
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.34, "base_drag": 0.149, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.302, "base_drag": 0.132, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.247, "base_drag": 0.108, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.34, "base_drag": 0.149, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.302, "base_drag": 0.132, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.247, "base_drag": 0.108, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.345, "base_drag": 0.151, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.315, "base_drag": 0.138, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.26, "base_drag": 0.114, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.258, "base_drag": 0.113, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.215, "base_drag": 0.094, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.155, "base_drag": 0.068, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.28, "base_drag": 0.123, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.215, "base_drag": 0.094, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.155, "base_drag": 0.068, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.292, "base_drag": 0.128, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.215, "base_drag": 0.094, "reading_uncertainty": 0.01 },
+        { "mach": 1.62, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.16, "base_drag": 0.07, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.245, "base_drag": 0.107, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.225, "base_drag": 0.098, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.213, "base_drag": 0.093, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.25, "base_drag": 0.109, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.232, "base_drag": 0.102, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.213, "base_drag": 0.093, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.255, "base_drag": 0.112, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.245, "base_drag": 0.107, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.228, "base_drag": 0.1, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.196, "base_drag": 0.086, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.14, "base_drag": 0.061, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.116, "base_drag": 0.051, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.186, "base_drag": 0.081, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.184, "base_drag": 0.081, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.14, "base_drag": 0.061, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.22, "base_drag": 0.096, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.183, "base_drag": 0.08, "reading_uncertainty": 0.01 },
+        { "mach": 1.94, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.146, "base_drag": 0.064, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.149, "base_drag": 0.065, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.141, "base_drag": 0.062, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.125, "base_drag": 0.055, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.148, "base_drag": 0.065, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.134, "base_drag": 0.059, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.13, "base_drag": 0.057, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 10, "annulus_cp": -0.157, "base_drag": 0.069, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 10, "annulus_cp": -0.15, "base_drag": 0.066, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 10, "annulus_cp": -0.143, "base_drag": 0.063, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.13, "base_drag": 0.057, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.099, "base_drag": 0.043, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 2.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.07, "base_drag": 0.031, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.135, "base_drag": 0.059, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.094, "base_drag": 0.041, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.0, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.082, "base_drag": 0.036, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 0.6, "nozzle_half_angle_deg": 20, "annulus_cp": -0.143, "base_drag": 0.063, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.0, "nozzle_half_angle_deg": 20, "annulus_cp": -0.116, "base_drag": 0.051, "reading_uncertainty": 0.01 },
+        { "mach": 2.41, "jet_to_base_diameter": 0.75, "jet_exit_mach": 3.5, "jet_exit_to_ambient_pressure": 1.5, "nozzle_half_angle_deg": 20, "annulus_cp": -0.106, "base_drag": 0.046, "reading_uncertainty": 0.01 }
+      ]
+    },
+    {
+      "id": "reid-hastings-mil-hdbk-762",
+      "source": {
+        "report": "MIL-HDBK-762(MI), Design of Aerodynamically Stabilized Free Rockets, 1990, redrawing J. Reid and R. C. Hastings",
+        "url": "https://archive.org/details/MILHDBK762DesignOfAerodynamicallyStabilizedFreeRockets",
+        "where": "Fig. 5-146, p. 5-214: cold jets",
+        "kind": "read by eye"
+      },
+      "rows": [
+        { "mach": 2.0, "jet_to_base_diameter": 0.2, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.6, "annulus_cp": -0.175, "base_drag": 0.168, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.2, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.0, "annulus_cp": -0.202, "base_drag": 0.194, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.2, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.5, "annulus_cp": -0.234, "base_drag": 0.225, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.4, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.6, "annulus_cp": -0.294, "base_drag": 0.247, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.4, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.0, "annulus_cp": -0.283, "base_drag": 0.238, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.4, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.5, "annulus_cp": -0.267, "base_drag": 0.224, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.6, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.6, "annulus_cp": -0.277, "base_drag": 0.177, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.6, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.0, "annulus_cp": -0.255, "base_drag": 0.163, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.6, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.5, "annulus_cp": -0.231, "base_drag": 0.148, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.8, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 0.6, "annulus_cp": -0.256, "base_drag": 0.092, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.8, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.0, "annulus_cp": -0.226, "base_drag": 0.081, "reading_uncertainty": 0.004 },
+        { "mach": 2.0, "jet_to_base_diameter": 0.8, "jet_exit_mach": 2.0, "jet_exit_to_ambient_pressure": 1.5, "annulus_cp": -0.196, "base_drag": 0.071, "reading_uncertainty": 0.004 }
+      ]
+    },
+    {
+      "id": "ma-10f-cold",
+      "source": {
+        "report": "P. R. Sulyma and M. M. Penny, Development of Base Pressure Similarity Parameters for Application to Space Shuttle Launch Vehicle Power-On Aerodynamic Testing, LMSC-HREC TR D568366 (NASA CR-150826), 1978",
+        "url": "https://ntrs.nasa.gov/citations/19780025191",
+        "where": "Table 2-3, printed pp. 2-16 to 2-30: every run of a single nozzle in this set's range. Run 356 blows cold air through a 25° nozzle, 541 and 533 cold CF4 through a 15° one. The report's third nozzle has an exit Mach number of 3.8, past this set's range: its 20 runs at Mach 0.9 at 0.5 to 1.6 times the outside pressure give a base drag of 0.025 to 0.25",
+        "kind": "tabulated"
+      },
+      "rows": [
+        { "mach": 0.888, "jet_to_base_diameter": 0.4667, "jet_exit_mach": 2.901, "jet_exit_to_ambient_pressure": 1.364, "annulus_cp": -0.28, "base_drag": 0.219, "reading_uncertainty": 0.0, "run": "356", "base_to_ambient_pressure": 0.8457 },
+        { "mach": 0.894, "jet_to_base_diameter": 0.4648, "jet_exit_mach": 2.977, "jet_exit_to_ambient_pressure": 1.4985, "annulus_cp": -0.31, "base_drag": 0.243, "reading_uncertainty": 0.0, "run": "541", "base_to_ambient_pressure": 0.8268 },
+        { "mach": 1.195, "jet_to_base_diameter": 0.4648, "jet_exit_mach": 2.976, "jet_exit_to_ambient_pressure": 1.2885, "annulus_cp": -0.432, "base_drag": 0.339, "reading_uncertainty": 0.0, "run": "533", "base_to_ambient_pressure": 0.5685 }
+      ]
+    },
+    {
+      "id": "fa-22-hot",
+      "source": {
+        "report": "P. R. Sulyma and M. M. Penny, as above",
+        "url": "https://ntrs.nasa.gov/citations/19780025191",
+        "where": "Table 2-6, printed pp. 2-58 to 2-61: solid-propellant motors, chamber 5,400 to 6,020 °R, 15° nozzles whose exit stands aft of the base. The report counts run 14/7 as contaminated",
+        "kind": "tabulated"
+      },
+      "rows": [
+        { "mach": 0.898, "jet_to_base_diameter": 0.4744, "jet_exit_mach": 3.195, "jet_exit_to_ambient_pressure": 1.055, "annulus_cp": -0.271, "base_drag": 0.21, "reading_uncertainty": 0.0, "run": "4/6", "base_to_ambient_pressure": 0.8471 },
+        { "mach": 0.903, "jet_to_base_diameter": 0.4677, "jet_exit_mach": 2.921, "jet_exit_to_ambient_pressure": 1.553, "annulus_cp": -0.251, "base_drag": 0.196, "reading_uncertainty": 0.0, "run": "13/5", "base_to_ambient_pressure": 0.8567 },
+        { "mach": 0.898, "jet_to_base_diameter": 0.4604, "jet_exit_mach": 2.388, "jet_exit_to_ambient_pressure": 1.613, "annulus_cp": -0.17, "base_drag": 0.134, "reading_uncertainty": 0.0, "run": "14/7", "base_to_ambient_pressure": 0.9042 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.4744, "jet_exit_mach": 3.193, "jet_exit_to_ambient_pressure": 1.095, "annulus_cp": -0.355, "base_drag": 0.275, "reading_uncertainty": 0.0, "run": "6/6", "base_to_ambient_pressure": 0.6423 },
+        { "mach": 1.201, "jet_to_base_diameter": 0.4677, "jet_exit_mach": 2.923, "jet_exit_to_ambient_pressure": 1.104, "annulus_cp": -0.37, "base_drag": 0.289, "reading_uncertainty": 0.0, "run": "16/5", "base_to_ambient_pressure": 0.6264 },
+        { "mach": 1.2, "jet_to_base_diameter": 0.4744, "jet_exit_mach": 2.931, "jet_exit_to_ambient_pressure": 1.465, "annulus_cp": -0.318, "base_drag": 0.246, "reading_uncertainty": 0.0, "run": "18/6", "base_to_ambient_pressure": 0.6797 }
+      ]
+    }
+  ]
+}

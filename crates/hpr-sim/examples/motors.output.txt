@@ -23,5 +23,5 @@ From the .eng file: I377CT by Loki, 38 mm by 292 mm, 560 g loaded, 250 g of prop
 
 Valetudo on the I377CT: 8.82 kg at liftoff
   leaves the 3 m rail at 17.7 m/s
-  apogee 151.7 m above the pad, at 6.09 s
+  apogee 151.4 m above the pad, at 6.08 s
 Not yet validated: see the Accuracy page before trusting these numbers.

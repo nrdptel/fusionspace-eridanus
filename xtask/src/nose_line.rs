@@ -596,16 +596,15 @@ impl LibraryColumns {
 }
 
 /// What [`library_flight`] gives of a flight: `None` when it is not one of the line's; else
-/// its two flights with the column swapped in, or the reason it is skipped.
-pub(crate) type LibraryDecision = Option<Result<[Value; 2], &'static str>>;
+/// its flight with the column swapped in, or the reason it is skipped.
+pub(crate) type LibraryDecision = Option<Result<Value, &'static str>>;
 
 /// A flight of the design library's report, as the line counts it, from what [`own_facts`]
 /// read of HPR Sim's own flight: `None` when it is not one of the line's flights (its top Mach
 /// number not above 1, or no tangent-ogive nose at the front of its airframe, as [`in_line`]
 /// has it); else the reason it is skipped, the first of [`LIBRARY_SKIPPED`] that applies, or what
-/// `fly` gives of it flown with the nose's column swapped in, on HPR Sim's own thrust and mass,
-/// without and then with the whole base under power. `separates` says whether the flight
-/// separates; `column` gives the record's entry for the flight.
+/// `fly` gives of it flown with the nose's column swapped in, on HPR Sim's own thrust and mass.
+/// `separates` says whether the flight separates; `column` gives the record's entry for the flight.
 ///
 /// The library has no record of OpenRocket's thrust and mass against time, so this is not the
 /// nose's line of the fixture report ([`flight`]), which is taken on them.
@@ -619,7 +618,7 @@ pub(crate) fn library_flight(
     facts: &Value,
     separates: bool,
     column: impl FnOnce() -> Result<Value, String>,
-    fly: &mut dyn FnMut(NoseSwap, bool) -> Result<Value, String>,
+    fly: &mut dyn FnMut(NoseSwap) -> Result<Value, String>,
 ) -> Result<LibraryDecision, String> {
     let nose = &facts["nose"];
     let Some(nose_id) = nose["id"].as_str() else {
@@ -656,15 +655,10 @@ pub(crate) fn library_flight(
     if nose["stated"] != Value::Bool(false) {
         return skipped("stated");
     }
-    let mut flown = Vec::with_capacity(2);
-    for whole_base in [false, true] {
-        match fly(NoseSwap::new(nose_id, column.clone()), whole_base) {
-            Ok(probe) => flown.push(probe),
-            Err(_) => return skipped("refused"),
-        }
+    match fly(NoseSwap::new(nose_id, column)) {
+        Ok(swapped) => Ok(Some(Ok(swapped))),
+        Err(_) => skipped("refused"),
     }
-    let [own, whole] = <[Value; 2]>::try_from(flown).map_err(|_| "two flights, not two")?;
-    Ok(Some(Ok([own, whole])))
 }
 
 /// The report's lines on the nose: counts, and sizes over the flights swapped.

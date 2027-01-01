@@ -400,9 +400,9 @@ example: apogee 2839 m, landing at 5.2 m/s
 ```
 
 This flight uses HPR Sim's own drag, in calm air. The validation suite flies the same design with
-HPR Sim's own drag too, in a wind and in RocketPy's atmosphere. There its apogee is 0.601% above
+HPR Sim's own drag too, in a wind and in RocketPy's atmosphere. There its apogee is 0.139% above
 RocketPy's, the closest of the suite's six rockets. HPR Sim's own drag puts the others' apogees
-from 7.280% below RocketPy's to 10.302% above
+from 10.205% below RocketPy's to 9.387% above
 ([Whole flights with each code's own drag](accuracy.md#whole-flights-with-each-codes-own-drag),
 [same-drag and predicted mode](glossary.md#same-drag-and-predicted-mode)).
 
@@ -501,8 +501,8 @@ test holds each to a tolerance of 0.001% of what the suite's report records for 
 ([`test_calisto.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-py/tests/test_calisto.py)).
 
 Because both codes fly the same drag, this says nothing about HPR Sim's own drag, the largest
-source of difference. Flying its own drag, HPR Sim puts the suite's six rockets' apogees 7.280%
-below RocketPy's to 10.302% above, as the section before says. The drifts differ most here.
+source of difference. Flying its own drag, HPR Sim puts the suite's six rockets' apogees 10.205%
+below RocketPy's to 9.387% above, as the section before says. The drifts differ most here.
 Juno III and Bella Lui are two of RocketPy's other example rockets. On them, flown in a wind,
 HPR Sim's drift and RocketPy's differ by 10 to 38%
 ([Getting started](getting-started.md#accuracy-of-these-numbers) explains why).

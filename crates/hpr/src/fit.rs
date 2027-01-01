@@ -363,7 +363,7 @@ impl FitIssue {
                  of the answer it didn't keep. How far that moves them isn't measured"
             }
             Self::GainHigherUp => {
-                "issue #1752: the log's apogee is past 4,800 m above its pad; the fit's allowance \
+                "issue #1752: the log's apogee is past 4,600 m above its pad; the fit's allowance \
                  for the barometer's gain falls short of the gain's error by more the higher the \
                  flight, so on a high flight the rest can go into the fitted parameters"
             }

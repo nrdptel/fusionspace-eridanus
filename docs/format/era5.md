@@ -138,8 +138,8 @@ height above the pad (m)   pressure (hPa)   temperature (°C)   density (kg/m³)
    500 standard                     908.9                9.1            1.1218
 
 Bella Lui to apogee   apogee (m above the pad)   drift at apogee (m)
-ERA5                                      555.1                  40.7
-standard, calm                            556.9                   0.4
+ERA5                                      550.9                  40.3
+standard, calm                            552.7                   0.4
 
 This design flies a stand-in motor; Bella Lui's real flight, on its own K828FJ, is
 compared on the accuracy page.

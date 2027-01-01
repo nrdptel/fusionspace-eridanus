@@ -277,21 +277,9 @@ why = "The largest change of a flight's apogee error when both apogees are read 
 [[figure]]
 page = "docs/accuracy.md"
 figure = "0.006"
-near = "within the stated error and the reading together"
-is = "a share, a probability, a spread or a ratio computed from results"
-why = "The source's stated error and the reading of its plot taken together: an uncertainty, not a coefficient."
-
-[[figure]]
-page = "docs/accuracy.md"
-figure = "0.0574"
+near = "inside the stated error and the reading together"
 is = "a difference from a tunnel's, a test's or a published figure"
-why = "The mean absolute error of the base-drag rule against the four measured rows before ADR-362: a difference from measurement."
-
-[[figure]]
-page = "docs/accuracy.md"
-figure = "0.0303"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "The same mean absolute error after ADR-362: a difference from measurement."
+why = "How far the rule on the ring around the nozzle exit would sit from the Hermes A-3A's measured base drag: a difference from a measured figure, not a coefficient."
 
 [[figure]]
 page = "docs/accuracy.md"
@@ -830,14 +818,14 @@ why = "The burnout floor the analysis gives for the invented PerfectFlite flight
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "846.1 m"
+figure = "820.7 m"
 near = "each within a meter"
 is = "worked"
 why = "The apogee the command line's page prints for its example, which scripts/release/smoke-cli.sh requires every release archive to reach within 1 m; a value a test pins, kept as written."
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "2,776 ft"
+figure = "2,693 ft"
 near = "each within a meter"
 is = "worked"
 why = "The US conversion of the apogee scripts/release/smoke-cli.sh pins within 1 m, kept with the figure it converts."
@@ -858,14 +846,14 @@ why = "The US conversion of the apogee scripts/release/smoke_python.py pins with
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "846.1 m"
+figure = "820.7 m"
 near = "above the site"
 is = "worked"
 why = "The apogee the command line's page prints for its example, which scripts/release/smoke-cli.sh requires every release archive to reach within 1 m; a value a test pins, kept as written, not a value someone chose."
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "2,776 ft"
+figure = "2,693 ft"
 near = "above the site"
 is = "worked"
 why = "The US conversion of the apogee scripts/release/smoke-cli.sh pins within 1 m, kept with the figure it converts."
@@ -914,9 +902,9 @@ why = "The US conversion of the worked example's speed of 170 m/s (170 / 0.3048 
 
 [[figure]]
 page = "docs/drag-through-mach-1.md"
-figure = "17%"
+figure = "7%"
 is = "a share, a probability, a spread or a ratio computed from results"
-why = "The ratio of two drag coefficients HPR Sim computes for the guides' rocket, at Mach 0.85 and Mach 0.3 (0.7092 / 0.6049 = 1.17 in guide-rocket-drag.json), written as a rise; the guides check holds the sentence to its template."
+why = "The ratio of two drag coefficients HPR Sim computes for the guides' rocket, at Mach 0.85 and Mach 0.3 (0.6677 / 0.6250 = 1.07 in guide-rocket-drag.json), written as a rise; the guides check holds the sentence to its template."
 
 [[figure]]
 page = "docs/drag-through-mach-1.md"
@@ -946,9 +934,9 @@ why = "The US conversion of the design file's 70 mm fin sweep (70 / 25.4 = 2.756
 
 [[figure]]
 page = "docs/when-fins-flutter.md"
-figure = "48.5 kPa"
+figure = "47.0 kPa"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
-why = "The peak dynamic pressure, max q, of HPR Sim's flight of the guides' rocket on its faster motor (max_dynamic_pressure_pa 48,526.5 in guide-rocket-flutter.json); the guides check holds the sentence to its template, which names it only as max q."
+why = "The peak dynamic pressure, max q, of HPR Sim's flight of the guides' rocket on its faster motor (max_dynamic_pressure_pa 47,015.7 in guide-rocket-flutter.json); the guides check holds the sentence to its template, which names it only as max q."
 
 # --- docs/checking-a-claim.md ---
 
@@ -2275,12 +2263,6 @@ page = "docs/physics/staging.md"
 figure = "0.509 N·s"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "The impulse the booster's still-burning motors had left at the split, as HPR Sim works it from their curves and the split's time (the report's Parts dropped still burning), a code's result in force times time, not a certification test's total impulse."
-
-[[figure]]
-page = "docs/physics/staging.md"
-figure = "+9.43%"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "HPR Sim's apogee less OpenRocket's own record for 4× C6-3, in per cent, where OpenRocket's parachute opened early (the report's Δ), a difference between two codes' results."
 
 [[figure]]
 page = "docs/physics/staging.md"
@@ -3933,15 +3915,15 @@ why = "The bound HPR Sim stated for its apogee time on the synthetic log the row
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "25.1 m/s"
-near = "(45.3 ft/s) within"
+figure = "23.2 m/s"
+near = "(38.4 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The bound HPR Sim stated for its top speed on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "82.3 ft/s"
-near = "(45.3 ft/s) within"
+figure = "76.1 ft/s"
+near = "(38.4 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its top speed on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
 
@@ -3975,13 +3957,6 @@ why = "The US conversion of the bound HPR Sim stated for its mean descent rate o
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.32 s"
-near = "0.718 s within"
-is = "a logged time, distance, acceleration, pressure or angle"
-why = "The bound HPR Sim stated for its burnout time (a floor) on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
 figure = "1.37 m/s"
 near = "(−3.09 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
@@ -3996,15 +3971,15 @@ why = "The US conversion of the bound HPR Sim stated for its drogue rate on the 
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "0.843 s"
-near = "0.539 s within"
+figure = "1.4 s"
+near = "0.912 s within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim stated for its main opening time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.71 m/s"
-near = "(−3.84 ft/s) within"
+figure = "1.7 m/s"
+near = "(−3.81 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
@@ -5615,6 +5590,20 @@ why = "Fletcher's measured aerodynamic center for the thick ring, A = 1/3, as a 
 
 [[figure]]
 page = "docs/physics/aero.md"
+figure = "0.63"
+near = "the lug take"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The nose, body and lug's share of HPR Sim's zero-lift drag coefficient: a code's coefficient for some parts, not a whole rocket's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.60"
+near = "the lug take"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The nose, body and lug's share of OpenRocket's zero-lift drag coefficient, read through its public API and not kept as a record: a code's coefficient for some parts, not a whole rocket's."
+
+[[figure]]
+page = "docs/physics/aero.md"
 figure = "1.18"
 near = "The tube fins take"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
@@ -5626,19 +5615,6 @@ figure = "1.05"
 near = "The tube fins take"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "The tube fins' share of HPR Sim's zero-lift drag coefficient: a code's coefficient for a part, not a whole rocket's."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "2.3"
-near = "closes 2.3"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "How many percentage points of HPR Sim's apogee gap to OpenRocket keeping the whole base while the motor burns closes: a difference between two runs' results."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "6.95 points"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "HPR Sim's apogee above OpenRocket's on the Tube fin rocket, in percentage points (the 6.95% above): a difference between two codes' results."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -6665,14 +6641,14 @@ why = "The boattail angle of Cubbage's tested models, a size of their design."
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "15°"
-near = "boattail a pressure drag of 0.063"
+near = "boattail a pressure drag of 0.060"
 is = "chosen"
 why = "The Arcas Robin's boattail angle, a size of its design."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "10%"
-near = "They have 15, 5 and 8 rows"
+near = "They have 15, 6 and 8 rows"
 is = "chosen"
 why = "The target M1.8 set for drag against RASAero's curves, by which the rows are counted: a target."
 
@@ -9533,6 +9509,209 @@ figure = "0.07 calibers"
 near = "Their centers of pressure sit"
 is = "a difference between two codes' or two runs' results, not a bound"
 why = "The most by which leaving the lip off moves the center of pressure in arcas-robin-lip.json, calibers: one HPR Sim run against another."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "−0.002"
+near = "on the full-scale base the rule is fitted to"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The flat base's lowest error on NASA TP-2638's four points, HPR Sim's base drag coefficient less the measured (the_flat_base_reads_near_its_measurements_and_high_before_mach_1)."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "+0.002"
+near = "on the full-scale base the rule is fitted to"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The flat base's highest error on NASA TP-2638's four points, HPR Sim's base drag coefficient less the measured (the_flat_base_reads_near_its_measurements_and_high_before_mach_1)."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.0204"
+near = "it read low by the whole measured"
+is = "a measurement quoted from a published source"
+why = "The lowest of the Hermes A-3A's four measured base drag coefficients under power, as the table above gives it."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.0270"
+near = "it read low by the whole measured"
+is = "a measurement quoted from a published source"
+why = "The highest of the Hermes A-3A's four measured base drag coefficients under power, as the table above gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0625"
+near = "with three pods"
+is = "worked"
+why = "The pods' base term as the test the page names prints it, a part of the coefficient given with the other parts so that they add up; not a whole rocket's drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.11"
+near = "too low on a base the case nearly fills"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far the earlier rule under power read under Cubbage's jets at Mach 0.9 with a case 0.95 of the base: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.30"
+near = "too low on a base the case nearly fills"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far the earlier rule under power read under Cubbage's jets at Mach 1.1 with a case 0.95 of the base: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "31.1"
+near = "it alone was worth"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "Percentage points of apogee between two runs of HPR Sim, with and without the motor case taken off the base: a difference between two runs' results."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.053"
+near = "fins just ahead of it may drag up to"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest error on Hart's finned body from Mach 0.7 to 0.95, HPR Sim's base drag coefficient less the measured: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.013"
+near = "going by his rim"
+is = "worked"
+why = "The least a closed base might add to Hart's readings, worked from the pressure at his rim in base-cavity-pressure.md."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.020"
+near = "going by his rim"
+is = "worked"
+why = "The most a closed base might add to Hart's readings, worked from the pressure at his rim in base-cavity-pressure.md."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.013"
+near = "HPR Sim would then read"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The error on Hart's finless body at Mach 0.7 (+0.007) less the most a closed base might add (0.020): a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.010"
+near = "HPR Sim would then read"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The error on Hart's finless body at Mach 0.95 less what a closed base might add there: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.95"
+near = "A case filling"
+is = "chosen"
+why = "The case's share of the base in the example, close to a minimum-diameter rocket's: a size chosen for it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.11"
+near = "A case filling"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The earlier rule's smallest shortfall under Cubbage's jets at Mach 0.9: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.14"
+near = "A case filling"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The earlier rule's largest shortfall under Cubbage's jets at Mach 0.9: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.02"
+near = "where nine readings put HPR Sim"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The smallest of nine errors around Mach 2 jets with exits 0.2 to 0.6 of the base: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.12"
+near = "where nine readings put HPR Sim"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest of nine errors around Mach 2 jets with exits 0.2 to 0.6 of the base: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "35°"
+near = "On one of Mach 3.8"
+is = "chosen"
+why = "The tested nozzle's cone angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.08"
+near = "On one of Mach 3.8"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The lowest error on the Mach 3.8 nozzle left out of the set: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.15"
+near = "On one of Mach 3.8"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The highest error on the Mach 3.8 nozzle left out of the set: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.114"
+near = "Two hot firings"
+is = "a measurement quoted from a published source"
+why = "A base drag coefficient measured with a hot jet, quoted from the report hot-jet-subsonic-base.md cites."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.027"
+near = "Two hot firings"
+is = "a measurement quoted from a published source"
+why = "A base drag coefficient measured with a hot jet, quoted from the report hot-jet-subsonic-base.md cites."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.02"
+near = "With Mach 2 nozzles of one exit size"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's error on the 5° cone's reading at Mach 1.1: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "5°"
+near = "With Mach 2 nozzles of one exit size"
+is = "chosen"
+why = "The tested nozzle's cone angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.11"
+near = "With Mach 2 nozzles of one exit size"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's error on the 25° cone's reading at Mach 1.1: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "25°"
+near = "With Mach 2 nozzles of one exit size"
+is = "chosen"
+why = "The tested nozzle's cone angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.10"
+near = "A sonic jet from a hole"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's error on Cubbage's sonic jet at Mach 1.1: a difference from a measured figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.216"
+near = "where the handbook reads 0.183"
+is = "worked"
+why = "The flat base's rule at Mach 1, worked from its line between Mach 0.9 and 1.05; the base's own coefficient, not a whole rocket's."
 
 [[figure]]
 page = "docs/physics/log-readings.md"

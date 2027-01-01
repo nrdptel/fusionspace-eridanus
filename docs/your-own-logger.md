@@ -409,7 +409,7 @@ readings from the pressure, by the 1976 standard atmosphere, sampled every 0.200
 3 channels: Alt (ft) (altitude), Pressure (Pa) (pressure), Accel X (g) (acceleration)
 
 liftoff           1.20 s, within 1.67 s, 90% interval 0.08 to 1.60 s
-apogee            409.5 m (1344 ft) above the pad, within 39.0 m (128 ft), 90% interval 383.2 to 436.2 m (1257 to 1431 ft); at 10.60 s, within 1.00 s, 90% interval 10.37 to 10.98 s, 9.40 s after liftoff
+apogee            409.5 m (1344 ft) above the pad, within 39.0 m (128 ft), 90% interval 383.2 to 436.2 m (1257 to 1431 ft); at 10.60 s, within 1.00 s, 90% interval 10.39 to 10.98 s, 9.40 s after liftoff
 top speed         withheld: the climb's samples come every 0.200 s, too far apart for a 0.5 s fit of 5 samples. That fit needs them at most 0.125 s apart
 landing           48.60 s, within 3.47 s, 90% interval 46.99 to 50.50 s; 38.00 s from apogee, at 10.8 m/s (36 ft/s) on average, within 2.7 m/s (9 ft/s), 90% interval 9.1 to 12.4 m/s (30 to 41 ft/s)
 flight time       47.40 s, within 5.14 s, 90% interval 45.85 to 50.45 s
@@ -468,7 +468,7 @@ readings from the pressure, by the 1976 standard atmosphere, sampled every 0.200
 3 channels: Alt (ft) (altitude), Pressure (Pa) (pressure), Accel X (g) (acceleration)
 
 liftoff           1.20 s, within 1.67 s, 90% interval 0.08 to 1.60 s
-apogee            409.5 m (1344 ft) above the pad, within 39.0 m (128 ft), 90% interval 383.2 to 436.2 m (1257 to 1431 ft); at 10.60 s, within 1.00 s, 90% interval 10.37 to 10.98 s, 9.40 s after liftoff
+apogee            409.5 m (1344 ft) above the pad, within 39.0 m (128 ft), 90% interval 383.2 to 436.2 m (1257 to 1431 ft); at 10.60 s, within 1.00 s, 90% interval 10.39 to 10.98 s, 9.40 s after liftoff
 top speed         withheld: the climb's samples come every 0.200 s, too far apart for a 0.5 s fit of 5 samples. That fit needs them at most 0.125 s apart
 landing           48.60 s, within 3.47 s, 90% interval 46.99 to 50.50 s; 38.00 s from apogee, at 10.8 m/s (36 ft/s) on average, within 2.7 m/s (9 ft/s), 90% interval 9.1 to 12.4 m/s (30 to 41 ft/s)
 flight time       47.40 s, within 5.14 s, 90% interval 45.85 to 50.45 s

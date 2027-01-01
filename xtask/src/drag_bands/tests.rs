@@ -89,7 +89,7 @@ fn the_swap_reads_openrockets_table_in_its_bands_only() {
             ] {
                 for conditions in [
                     DragConditions::coasting(1.0e7),
-                    DragConditions::thrusting(1.0e7, 0.0),
+                    DragConditions::thrusting(1.0e7),
                 ] {
                     let drag = |model: &AeroModel| {
                         model
@@ -157,12 +157,12 @@ fn banded_public(public: &Public, flight: &Value) -> (SplitFlight, Banded) {
 /// What the documentation quotes for the two public designs, per cent of OpenRocket's apogee:
 /// the three bands' parts, slowest first, each held within [`PUBLIC_WITHIN`]. `pods-none` stays
 /// below Mach 0.8, so its drag part is all in the slowest band; `mach-probe` passes Mach 1.2 and
-/// has a part in each. On `pods-none` the three are 0.79%, 0% and 0%; on `mach-probe`, −0.08%,
-/// +0.55% and +3.73%, which sum to its drag part of 4.20%. Its nose is a cone, and past Mach 1.2
+/// has a part in each. On `pods-none` the three are −0.72%, 0% and 0%; on `mach-probe`, −0.26%,
+/// +0.70% and +0.72%, which sum, unrounded, to its drag part of 1.17%. Its nose is a cone, and past Mach 1.2
 /// HPR Sim's cone drags less than OpenRocket's (ADR-490).
 const PUBLIC_BANDS: [(&str, [f64; 3]); 2] = [
-    ("pods-none.ork", [0.79, 0.0, 0.0]),
-    ("mach-probe.ork", [-0.08, 0.55, 3.73]),
+    ("pods-none.ork", [-0.72, 0.0, 0.0]),
+    ("mach-probe.ork", [-0.26, 0.70, 0.72]),
 ];
 const PUBLIC_WITHIN: f64 = 0.01;
 

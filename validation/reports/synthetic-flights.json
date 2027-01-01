@@ -28,24 +28,24 @@
         "rrc3": 30
       },
       "apogee_m": {
-        "min": 472.0,
-        "median": 2850.0,
-        "max": 4420.0
+        "min": 469.0,
+        "median": 2830.0,
+        "max": 4310.0
       },
       "top_mach": {
-        "min": 0.28,
-        "median": 0.752,
-        "max": 1.12
+        "min": 0.279,
+        "median": 0.749,
+        "max": 1.11
       },
       "top_speed_m_s": {
-        "min": 90.3,
-        "median": 246.0,
-        "max": 367.0
+        "min": 90.1,
+        "median": 245.0,
+        "max": 362.0
       },
       "flight_time_s": {
-        "min": 36.2,
-        "median": 170.0,
-        "max": 611.0
+        "min": 36.0,
+        "median": 168.0,
+        "max": 607.0
       },
       "wind_m_s": {
         "min": 0.00513,
@@ -96,24 +96,24 @@
         "rrc3": 139
       },
       "apogee_m": {
-        "min": 411.0,
-        "median": 2800.0,
-        "max": 4740.0
+        "min": 408.0,
+        "median": 2760.0,
+        "max": 4600.0
       },
       "top_mach": {
         "min": 0.269,
-        "median": 0.738,
-        "max": 1.18
+        "median": 0.735,
+        "max": 1.14
       },
       "top_speed_m_s": {
-        "min": 82.9,
+        "min": 82.7,
         "median": 244.0,
-        "max": 375.0
+        "max": 370.0
       },
       "flight_time_s": {
-        "min": 32.1,
-        "median": 161.0,
-        "max": 620.0
+        "min": 31.9,
+        "median": 159.0,
+        "max": 616.0
       },
       "wind_m_s": {
         "min": 0.0288,
@@ -164,24 +164,24 @@
         "rrc3": 176
       },
       "apogee_m": {
-        "min": 440.0,
-        "median": 2800.0,
-        "max": 4810.0
+        "min": 436.0,
+        "median": 2780.0,
+        "max": 4620.0
       },
       "top_mach": {
-        "min": 0.27,
-        "median": 0.747,
-        "max": 1.15
+        "min": 0.269,
+        "median": 0.744,
+        "max": 1.14
       },
       "top_speed_m_s": {
-        "min": 84.6,
-        "median": 246.0,
-        "max": 375.0
+        "min": 84.4,
+        "median": 245.0,
+        "max": 371.0
       },
       "flight_time_s": {
-        "min": 33.3,
-        "median": 171.0,
-        "max": 606.0
+        "min": 33.1,
+        "median": 168.0,
+        "max": 604.0
       },
       "wind_m_s": {
         "min": 0.00837,
@@ -249,9 +249,9 @@
     {
       "log": "imu-500hz",
       "quantity": "top_speed",
-      "given": 14,
+      "given": 15,
       "withheld": {
-        "transonic": 24
+        "transonic": 23
       },
       "absent": 0,
       "worst": {
@@ -264,8 +264,10 @@
     {
       "log": "imu-500hz",
       "quantity": "landing",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 70,
@@ -277,8 +279,10 @@
     {
       "log": "imu-500hz",
       "quantity": "flight_time",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 70,
@@ -290,8 +294,10 @@
     {
       "log": "imu-500hz",
       "quantity": "descent_rate",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 73,
@@ -320,18 +326,20 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 31,
-        "error": 0.00603,
-        "bound": 0.07,
-        "share": 0.0861
+        "flight": 3,
+        "error": -0.0328,
+        "bound": 0.092,
+        "share": 0.357
       }
     },
     {
       "log": "imu-500hz",
       "quantity": "drogue_rate",
       "given": 16,
-      "withheld": {},
-      "absent": 22,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 21,
       "worst": {
         "flight": 73,
         "error": 0.89,
@@ -343,8 +351,10 @@
       "log": "imu-500hz",
       "quantity": "main_opening",
       "given": 16,
-      "withheld": {},
-      "absent": 22,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 21,
       "worst": {
         "flight": 5,
         "error": 0.489,
@@ -355,8 +365,10 @@
     {
       "log": "imu-500hz",
       "quantity": "main_rate",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 73,
@@ -386,7 +398,7 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -150.0,
+        "error": -149.0,
         "bound": 212.0,
         "share": 0.705
       }
@@ -399,24 +411,24 @@
       "absent": 0,
       "worst": {
         "flight": 87,
-        "error": -0.303,
+        "error": -0.274,
         "bound": 0.784,
-        "share": 0.387
+        "share": 0.349
       }
     },
     {
       "log": "500 Hz, altitude, no step",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 7.23,
-        "bound": 24.5,
-        "share": 0.296
+        "error": 7.19,
+        "bound": 24.4,
+        "share": 0.295
       }
     },
     {
@@ -428,10 +440,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 74,
-        "error": -0.209,
-        "bound": 0.52,
-        "share": 0.402
+        "flight": 66,
+        "error": -0.193,
+        "bound": 0.479,
+        "share": 0.403
       }
     },
     {
@@ -461,7 +473,7 @@
         "flight": 195,
         "error": -1.13,
         "bound": 1.96,
-        "share": 0.578
+        "share": 0.573
       }
     },
     {
@@ -477,9 +489,9 @@
     {
       "log": "500 Hz, altitude, no step",
       "quantity": "burnout",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
@@ -499,9 +511,9 @@
       "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.923,
+        "error": -0.92,
         "bound": 1.37,
-        "share": 0.672
+        "share": 0.671
       }
     },
     {
@@ -513,10 +525,10 @@
       },
       "absent": 83,
       "worst": {
-        "flight": 158,
-        "error": 0.512,
-        "bound": 0.824,
-        "share": 0.621
+        "flight": 15,
+        "error": 0.504,
+        "bound": 0.827,
+        "share": 0.609
       }
     },
     {
@@ -529,7 +541,7 @@
       "absent": 0,
       "worst": {
         "flight": 195,
-        "error": -1.17,
+        "error": -1.16,
         "bound": 1.71,
         "share": 0.685
       }
@@ -555,8 +567,8 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -150.0,
-        "bound": 213.0,
+        "error": -149.0,
+        "bound": 212.0,
         "share": 0.703
       }
     },
@@ -567,25 +579,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 100,
-        "error": -0.4,
+        "flight": 183,
+        "error": -0.342,
         "bound": 0.823,
-        "share": 0.486
+        "share": 0.416
       }
     },
     {
       "log": "500 Hz, altitude in 0.3048 m steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 7.23,
-        "bound": 24.5,
-        "share": 0.296
+        "error": 7.21,
+        "bound": 24.3,
+        "share": 0.297
       }
     },
     {
@@ -595,10 +607,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 61,
-        "error": -0.21,
-        "bound": 0.519,
-        "share": 0.404
+        "flight": 66,
+        "error": -0.225,
+        "bound": 0.532,
+        "share": 0.424
       }
     },
     {
@@ -640,16 +652,16 @@
     {
       "log": "500 Hz, altitude in 0.3048 m steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
         "flight": 149,
-        "error": 0.0599,
+        "error": 0.0539,
         "bound": 1.27,
-        "share": 0.0471
+        "share": 0.0424
       }
     },
     {
@@ -660,7 +672,7 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.921,
+        "error": -0.922,
         "bound": 1.38,
         "share": 0.669
       }
@@ -672,10 +684,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 59,
-        "error": 0.646,
-        "bound": 1.04,
-        "share": 0.622
+        "flight": 158,
+        "error": 0.501,
+        "bound": 0.827,
+        "share": 0.606
       }
     },
     {
@@ -686,7 +698,7 @@
       "absent": 0,
       "worst": {
         "flight": 195,
-        "error": -1.17,
+        "error": -1.16,
         "bound": 1.71,
         "share": 0.683
       }
@@ -711,10 +723,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 39,
-        "error": -163.0,
-        "bound": 253.0,
-        "share": 0.645
+        "flight": 195,
+        "error": -151.0,
+        "bound": 233.0,
+        "share": 0.649
       }
     },
     {
@@ -740,9 +752,9 @@
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 9.82,
-        "bound": 26.4,
-        "share": 0.372
+        "error": 9.38,
+        "bound": 26.7,
+        "share": 0.352
       }
     },
     {
@@ -753,9 +765,9 @@
       "absent": 0,
       "worst": {
         "flight": 84,
-        "error": -3.67,
-        "bound": 8.51,
-        "share": 0.431
+        "error": -3.72,
+        "bound": 8.53,
+        "share": 0.436
       }
     },
     {
@@ -779,9 +791,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.39,
-        "bound": 0.837,
-        "share": 0.467
+        "error": 0.388,
+        "bound": 0.838,
+        "share": 0.463
       }
     },
     {
@@ -804,9 +816,9 @@
       "absent": 0,
       "worst": {
         "flight": 149,
-        "error": 0.0719,
+        "error": 0.0739,
         "bound": 1.27,
-        "share": 0.0566
+        "share": 0.0581
       }
     },
     {
@@ -816,10 +828,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.925,
-        "bound": 1.53,
-        "share": 0.604
+        "flight": 181,
+        "error": 0.949,
+        "bound": 1.54,
+        "share": 0.615
       }
     },
     {
@@ -843,9 +855,9 @@
       "absent": 0,
       "worst": {
         "flight": 39,
-        "error": -5.77,
-        "bound": 8.57,
-        "share": 0.673
+        "error": -5.65,
+        "bound": 8.55,
+        "share": 0.662
       }
     },
     {
@@ -869,8 +881,8 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -150.0,
-        "bound": 213.0,
+        "error": -149.0,
+        "bound": 212.0,
         "share": 0.704
       }
     },
@@ -890,36 +902,40 @@
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 7.24,
-        "bound": 24.5,
-        "share": 0.296
+        "error": 7.2,
+        "bound": 24.4,
+        "share": 0.295
       }
     },
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
-        "flight": 61,
-        "error": -0.202,
-        "bound": 0.494,
+        "flight": 66,
+        "error": -0.201,
+        "bound": 0.493,
         "share": 0.409
       }
     },
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 61,
@@ -931,8 +947,10 @@
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -954,9 +972,9 @@
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
@@ -970,37 +988,43 @@
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.923,
+        "error": -0.92,
         "bound": 1.37,
-        "share": 0.672
+        "share": 0.67
       }
     },
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
-        "flight": 158,
-        "error": 0.512,
-        "bound": 0.824,
-        "share": 0.621
+        "flight": 15,
+        "error": 0.504,
+        "bound": 0.829,
+        "share": 0.608
       }
     },
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
-        "error": -1.17,
+        "error": -1.16,
         "bound": 1.71,
         "share": 0.684
       }
@@ -1027,8 +1051,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 215.0,
-        "share": 0.7
+        "bound": 214.0,
+        "share": 0.702
       }
     },
     {
@@ -1038,25 +1062,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 50,
-        "error": -0.577,
-        "bound": 0.934,
-        "share": 0.618
+        "flight": 10,
+        "error": -0.445,
+        "bound": 0.947,
+        "share": 0.47
       }
     },
     {
       "log": "500 Hz, pressure alone in 10 Pa steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 7.24,
-        "bound": 24.4,
-        "share": 0.297
+        "error": 7.11,
+        "bound": 24.2,
+        "share": 0.294
       }
     },
     {
@@ -1066,10 +1090,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 61,
-        "error": -0.278,
-        "bound": 0.584,
-        "share": 0.476
+        "flight": 93,
+        "error": -0.238,
+        "bound": 0.582,
+        "share": 0.409
       }
     },
     {
@@ -1111,16 +1135,16 @@
     {
       "log": "500 Hz, pressure alone in 10 Pa steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 56,
       "withheld": {
-        "transonic": 117
+        "transonic": 115
       },
       "absent": 0,
       "worst": {
-        "flight": 149,
-        "error": 0.0559,
+        "flight": 4,
+        "error": -0.176,
         "bound": 1.27,
-        "share": 0.044
+        "share": 0.0
       }
     },
     {
@@ -1131,9 +1155,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.919,
+        "error": -0.927,
         "bound": 1.39,
-        "share": 0.661
+        "share": 0.667
       }
     },
     {
@@ -1144,9 +1168,9 @@
       "absent": 84,
       "worst": {
         "flight": 158,
-        "error": 0.514,
-        "bound": 0.818,
-        "share": 0.628
+        "error": 0.515,
+        "bound": 0.819,
+        "share": 0.629
       }
     },
     {
@@ -1182,10 +1206,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -151.0,
-        "bound": 234.0,
-        "share": 0.648
+        "flight": 39,
+        "error": -162.0,
+        "bound": 254.0,
+        "share": 0.638
       }
     },
     {
@@ -1195,10 +1219,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 11,
-        "error": -0.486,
-        "bound": 1.72,
-        "share": 0.283
+        "flight": 177,
+        "error": -0.502,
+        "bound": 1.59,
+        "share": 0.316
       }
     },
     {
@@ -1211,9 +1235,9 @@
       "absent": 0,
       "worst": {
         "flight": 47,
-        "error": 6.14,
-        "bound": 18.8,
-        "share": 0.327
+        "error": 6.97,
+        "bound": 20.1,
+        "share": 0.347
       }
     },
     {
@@ -1223,10 +1247,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 28,
-        "error": -0.975,
+        "flight": 149,
+        "error": -0.938,
         "bound": 1.78,
-        "share": 0.549
+        "share": 0.528
       }
     },
     {
@@ -1250,9 +1274,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.395,
-        "bound": 0.837,
-        "share": 0.472
+        "error": 0.405,
+        "bound": 0.84,
+        "share": 0.482
       }
     },
     {
@@ -1274,10 +1298,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 154,
-        "error": 0.126,
+        "flight": 149,
+        "error": 0.0539,
         "bound": 1.27,
-        "share": 0.0989
+        "share": 0.0424
       }
     },
     {
@@ -1287,10 +1311,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.954,
+        "flight": 181,
+        "error": 0.922,
         "bound": 1.55,
-        "share": 0.617
+        "share": 0.596
       }
     },
     {
@@ -1315,8 +1339,8 @@
       "worst": {
         "flight": 39,
         "error": -5.4,
-        "bound": 8.64,
-        "share": 0.625
+        "bound": 8.6,
+        "share": 0.628
       }
     },
     {
@@ -1340,9 +1364,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -150.0,
+        "error": -149.0,
         "bound": 212.0,
-        "share": 0.704
+        "share": 0.706
       }
     },
     {
@@ -1352,25 +1376,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 174,
-        "error": 0.348,
+        "flight": 50,
+        "error": -0.434,
         "bound": 0.792,
-        "share": 0.44
+        "share": 0.547
       }
     },
     {
       "log": "100 Hz, altitude, no step",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.08,
-        "bound": 24.8,
-        "share": 0.326
+        "error": -8.09,
+        "bound": 24.5,
+        "share": 0.33
       }
     },
     {
@@ -1380,10 +1404,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 198,
-        "error": 2.21,
-        "bound": 4.9,
-        "share": 0.451
+        "flight": 159,
+        "error": -1.04,
+        "bound": 2.75,
+        "share": 0.38
       }
     },
     {
@@ -1425,9 +1449,9 @@
     {
       "log": "100 Hz, altitude, no step",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -1445,9 +1469,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.923,
+        "error": -0.924,
         "bound": 1.37,
-        "share": 0.673
+        "share": 0.674
       }
     },
     {
@@ -1457,10 +1481,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 160,
-        "error": 0.529,
-        "bound": 0.844,
-        "share": 0.627
+        "flight": 162,
+        "error": 0.625,
+        "bound": 1.06,
+        "share": 0.591
       }
     },
     {
@@ -1497,8 +1521,8 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -150.0,
-        "bound": 213.0,
+        "error": -149.0,
+        "bound": 212.0,
         "share": 0.703
       }
     },
@@ -1510,24 +1534,24 @@
       "absent": 0,
       "worst": {
         "flight": 50,
-        "error": -0.471,
+        "error": -0.434,
         "bound": 0.831,
-        "share": 0.567
+        "share": 0.522
       }
     },
     {
       "log": "100 Hz, altitude in 0.3048 m steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.2,
-        "bound": 24.5,
-        "share": 0.334
+        "error": -8.11,
+        "bound": 24.6,
+        "share": 0.329
       }
     },
     {
@@ -1537,10 +1561,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 66,
-        "error": -0.236,
-        "bound": 0.548,
-        "share": 0.43
+        "flight": 159,
+        "error": -1.11,
+        "bound": 2.91,
+        "share": 0.383
       }
     },
     {
@@ -1582,9 +1606,9 @@
     {
       "log": "100 Hz, altitude in 0.3048 m steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -1602,9 +1626,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.923,
+        "error": -0.924,
         "bound": 1.38,
-        "share": 0.671
+        "share": 0.672
       }
     },
     {
@@ -1614,10 +1638,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 160,
-        "error": 0.529,
-        "bound": 0.845,
-        "share": 0.626
+        "flight": 119,
+        "error": 0.63,
+        "bound": 1.07,
+        "share": 0.59
       }
     },
     {
@@ -1653,10 +1677,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 39,
-        "error": -163.0,
-        "bound": 253.0,
-        "share": 0.645
+        "flight": 195,
+        "error": -151.0,
+        "bound": 233.0,
+        "share": 0.649
       }
     },
     {
@@ -1666,25 +1690,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 64,
-        "error": -0.519,
+        "flight": 194,
+        "error": 0.242,
         "bound": 1.64,
-        "share": 0.317
+        "share": 0.148
       }
     },
     {
       "log": "100 Hz, altitude in 10 m steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 53,
       "withheld": {
-        "transonic": 117
+        "transonic": 118
       },
       "absent": 0,
       "worst": {
-        "flight": 105,
-        "error": 6.69,
-        "bound": 18.9,
-        "share": 0.353
+        "flight": 149,
+        "error": 7.76,
+        "bound": 21.8,
+        "share": 0.356
       }
     },
     {
@@ -1695,9 +1719,9 @@
       "absent": 0,
       "worst": {
         "flight": 159,
-        "error": -3.84,
-        "bound": 8.87,
-        "share": 0.433
+        "error": -3.77,
+        "bound": 8.81,
+        "share": 0.429
       }
     },
     {
@@ -1721,9 +1745,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.388,
-        "bound": 0.84,
-        "share": 0.462
+        "error": 0.39,
+        "bound": 0.837,
+        "share": 0.465
       }
     },
     {
@@ -1739,16 +1763,16 @@
     {
       "log": "100 Hz, altitude in 10 m steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 53,
       "withheld": {
-        "transonic": 117
+        "transonic": 118
       },
       "absent": 0,
       "worst": {
-        "flight": 159,
-        "error": 0.0448,
+        "flight": 51,
+        "error": 0.159,
         "bound": 1.28,
-        "share": 0.035
+        "share": 0.125
       }
     },
     {
@@ -1759,9 +1783,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.924,
+        "error": -0.938,
         "bound": 1.53,
-        "share": 0.604
+        "share": 0.613
       }
     },
     {
@@ -1785,9 +1809,9 @@
       "absent": 0,
       "worst": {
         "flight": 39,
-        "error": -5.47,
-        "bound": 8.61,
-        "share": 0.635
+        "error": -5.7,
+        "bound": 8.54,
+        "share": 0.667
       }
     },
     {
@@ -1811,9 +1835,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -150.0,
-        "bound": 213.0,
-        "share": 0.704
+        "error": -149.0,
+        "bound": 212.0,
+        "share": 0.705
       }
     },
     {
@@ -1823,25 +1847,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 65,
-        "error": -0.34,
-        "bound": 0.809,
-        "share": 0.421
+        "flight": 50,
+        "error": -0.434,
+        "bound": 0.808,
+        "share": 0.536
       }
     },
     {
       "log": "100 Hz, pressure alone in 1 Pa steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.1,
-        "bound": 24.8,
-        "share": 0.327
+        "error": -8.14,
+        "bound": 24.4,
+        "share": 0.333
       }
     },
     {
@@ -1851,10 +1875,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 198,
-        "error": 2.18,
-        "bound": 4.92,
-        "share": 0.444
+        "flight": 29,
+        "error": -1.07,
+        "bound": 2.72,
+        "share": 0.392
       }
     },
     {
@@ -1896,9 +1920,9 @@
     {
       "log": "100 Hz, pressure alone in 1 Pa steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -1916,9 +1940,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.922,
+        "error": -0.924,
         "bound": 1.37,
-        "share": 0.672
+        "share": 0.673
       }
     },
     {
@@ -1928,10 +1952,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 160,
-        "error": 0.539,
-        "bound": 0.843,
-        "share": 0.639
+        "flight": 119,
+        "error": 0.63,
+        "bound": 1.07,
+        "share": 0.59
       }
     },
     {
@@ -1969,8 +1993,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 215.0,
-        "share": 0.7
+        "bound": 214.0,
+        "share": 0.701
       }
     },
     {
@@ -1980,10 +2004,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 148,
-        "error": -0.391,
-        "bound": 0.933,
-        "share": 0.419
+        "flight": 65,
+        "error": -0.441,
+        "bound": 0.948,
+        "share": 0.465
       }
     },
     {
@@ -1996,9 +2020,9 @@
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.13,
-        "bound": 24.3,
-        "share": 0.335
+        "error": -8.1,
+        "bound": 24.4,
+        "share": 0.332
       }
     },
     {
@@ -2008,10 +2032,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 28,
-        "error": -0.241,
-        "bound": 0.592,
-        "share": 0.407
+        "flight": 96,
+        "error": -0.284,
+        "bound": 0.658,
+        "share": 0.432
       }
     },
     {
@@ -2073,9 +2097,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.926,
+        "error": -0.923,
         "bound": 1.39,
-        "share": 0.666
+        "share": 0.664
       }
     },
     {
@@ -2085,10 +2109,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 106,
-        "error": 0.525,
-        "bound": 0.838,
-        "share": 0.626
+        "flight": 162,
+        "error": 0.635,
+        "bound": 1.06,
+        "share": 0.598
       }
     },
     {
@@ -2101,7 +2125,7 @@
         "flight": 195,
         "error": -1.16,
         "bound": 1.72,
-        "share": 0.672
+        "share": 0.671
       }
     },
     {
@@ -2124,10 +2148,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -151.0,
-        "bound": 234.0,
-        "share": 0.648
+        "flight": 39,
+        "error": -162.0,
+        "bound": 254.0,
+        "share": 0.638
       }
     },
     {
@@ -2137,10 +2161,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 103,
-        "error": -1.06,
-        "bound": 1.81,
-        "share": 0.588
+        "flight": 188,
+        "error": -0.686,
+        "bound": 1.76,
+        "share": 0.389
       }
     },
     {
@@ -2152,10 +2176,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 24,
-        "error": 7.37,
-        "bound": 19.5,
-        "share": 0.378
+        "flight": 51,
+        "error": 6.81,
+        "bound": 20.1,
+        "share": 0.338
       }
     },
     {
@@ -2166,9 +2190,9 @@
       "absent": 0,
       "worst": {
         "flight": 159,
-        "error": -4.4,
-        "bound": 8.17,
-        "share": 0.538
+        "error": -4.37,
+        "bound": 8.12,
+        "share": 0.539
       }
     },
     {
@@ -2192,9 +2216,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.394,
+        "error": 0.379,
         "bound": 0.839,
-        "share": 0.47
+        "share": 0.452
       }
     },
     {
@@ -2229,10 +2253,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.952,
+        "flight": 181,
+        "error": 0.917,
         "bound": 1.55,
-        "share": 0.616
+        "share": 0.593
       }
     },
     {
@@ -2243,9 +2267,9 @@
       "absent": 84,
       "worst": {
         "flight": 164,
-        "error": 1.95,
+        "error": 1.97,
         "bound": 3.43,
-        "share": 0.569
+        "share": 0.575
       }
     },
     {
@@ -2257,8 +2281,8 @@
       "worst": {
         "flight": 39,
         "error": -5.41,
-        "bound": 8.65,
-        "share": 0.625
+        "bound": 8.61,
+        "share": 0.628
       }
     },
     {
@@ -2284,7 +2308,7 @@
         "flight": 43,
         "error": -151.0,
         "bound": 212.0,
-        "share": 0.71
+        "share": 0.711
       }
     },
     {
@@ -2303,16 +2327,16 @@
     {
       "log": "20 Hz, altitude, no step",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 7.26,
-        "bound": 20.6,
-        "share": 0.353
+        "error": 7.2,
+        "bound": 20.5,
+        "share": 0.351
       }
     },
     {
@@ -2324,10 +2348,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 82,
-        "error": -1.1,
-        "bound": 2.86,
-        "share": 0.386
+        "flight": 105,
+        "error": -0.194,
+        "bound": 0.549,
+        "share": 0.354
       }
     },
     {
@@ -2373,9 +2397,9 @@
     {
       "log": "20 Hz, altitude, no step",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -2395,9 +2419,9 @@
       "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.934,
+        "error": -0.94,
         "bound": 1.37,
-        "share": 0.681
+        "share": 0.687
       }
     },
     {
@@ -2409,10 +2433,10 @@
       },
       "absent": 83,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.12,
-        "share": 0.627
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.932,
+        "share": 0.602
       }
     },
     {
@@ -2452,8 +2476,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 213.0,
-        "share": 0.708
+        "bound": 212.0,
+        "share": 0.709
       }
     },
     {
@@ -2463,45 +2487,49 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 196,
-        "error": -0.279,
+        "flight": 105,
+        "error": -0.297,
         "bound": 0.871,
-        "share": 0.32
+        "share": 0.342
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 7.35,
-        "bound": 20.7,
-        "share": 0.354
+        "error": 7.31,
+        "bound": 20.6,
+        "share": 0.355
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
-        "flight": 82,
-        "error": -1.1,
-        "bound": 2.97,
-        "share": 0.371
+        "flight": 51,
+        "error": -0.22,
+        "bound": 0.64,
+        "share": 0.345
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 78,
@@ -2513,8 +2541,10 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -2536,9 +2566,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -2552,33 +2582,39 @@
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.934,
-        "bound": 1.38,
-        "share": 0.678
+        "error": -0.939,
+        "bound": 1.37,
+        "share": 0.683
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.11,
-        "share": 0.631
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.941,
+        "share": 0.597
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "main_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -2607,10 +2643,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -156.0,
-        "bound": 232.0,
-        "share": 0.67
+        "flight": 195,
+        "error": -151.0,
+        "bound": 234.0,
+        "share": 0.649
       }
     },
     {
@@ -2620,25 +2656,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 145,
-        "error": -0.81,
+        "flight": 74,
+        "error": -0.223,
         "bound": 1.68,
-        "share": 0.482
+        "share": 0.133
       }
     },
     {
       "log": "20 Hz, altitude in 10 m steps",
       "quantity": "top_speed",
-      "given": 52,
+      "given": 53,
       "withheld": {
-        "transonic": 119
+        "transonic": 118
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 11.5,
+        "error": 11.7,
         "bound": 23.2,
-        "share": 0.496
+        "share": 0.504
       }
     },
     {
@@ -2649,9 +2685,9 @@
       "absent": 0,
       "worst": {
         "flight": 82,
-        "error": -3.9,
-        "bound": 9.17,
-        "share": 0.425
+        "error": -3.88,
+        "bound": 9.24,
+        "share": 0.42
       }
     },
     {
@@ -2675,9 +2711,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.392,
-        "bound": 0.84,
-        "share": 0.466
+        "error": 0.389,
+        "bound": 0.839,
+        "share": 0.463
       }
     },
     {
@@ -2693,16 +2729,16 @@
     {
       "log": "20 Hz, altitude in 10 m steps",
       "quantity": "burnout",
-      "given": 52,
+      "given": 53,
       "withheld": {
-        "transonic": 119
+        "transonic": 118
       },
       "absent": 0,
       "worst": {
-        "flight": 136,
-        "error": 0.483,
+        "flight": 13,
+        "error": 0.56,
         "bound": 1.32,
-        "share": 0.366
+        "share": 0.425
       }
     },
     {
@@ -2712,10 +2748,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.928,
-        "bound": 1.53,
-        "share": 0.607
+        "flight": 181,
+        "error": 0.947,
+        "bound": 1.54,
+        "share": 0.614
       }
     },
     {
@@ -2739,9 +2775,9 @@
       "absent": 0,
       "worst": {
         "flight": 39,
-        "error": -5.44,
-        "bound": 8.57,
-        "share": 0.635
+        "error": -5.68,
+        "bound": 8.52,
+        "share": 0.667
       }
     },
     {
@@ -2766,8 +2802,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 213.0,
-        "share": 0.71
+        "bound": 212.0,
+        "share": 0.711
       }
     },
     {
@@ -2786,36 +2822,40 @@
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 7.3,
-        "bound": 20.6,
-        "share": 0.355
+        "error": 7.19,
+        "bound": 20.5,
+        "share": 0.351
       }
     },
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
-        "flight": 82,
-        "error": -1.1,
-        "bound": 2.96,
-        "share": 0.372
+        "flight": 56,
+        "error": -1.01,
+        "bound": 2.83,
+        "share": 0.357
       }
     },
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 159,
@@ -2827,12 +2867,14 @@
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
-        "error": -1.15,
+        "error": -1.19,
         "bound": 1.99,
         "share": 0.578
       }
@@ -2850,9 +2892,9 @@
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -2866,33 +2908,39 @@
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.934,
+        "error": -0.94,
         "bound": 1.37,
-        "share": 0.68
+        "share": 0.686
       }
     },
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.12,
-        "share": 0.627
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.933,
+        "share": 0.602
       }
     },
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -2922,9 +2970,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -151.0,
-        "bound": 215.0,
-        "share": 0.702
+        "error": -150.0,
+        "bound": 214.0,
+        "share": 0.703
       }
     },
     {
@@ -2934,25 +2982,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 65,
-        "error": -0.645,
-        "bound": 0.989,
-        "share": 0.653
+        "flight": 117,
+        "error": -0.457,
+        "bound": 0.963,
+        "share": 0.474
       }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 6.58,
-        "bound": 20.1,
-        "share": 0.328
+        "error": 6.77,
+        "bound": 20.0,
+        "share": 0.339
       }
     },
     {
@@ -2962,10 +3010,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 105,
-        "error": -0.292,
-        "bound": 0.721,
-        "share": 0.406
+        "flight": 51,
+        "error": -0.32,
+        "bound": 0.722,
+        "share": 0.444
       }
     },
     {
@@ -2989,7 +3037,7 @@
       "absent": 0,
       "worst": {
         "flight": 195,
-        "error": -1.18,
+        "error": -1.17,
         "bound": 2.07,
         "share": 0.573
       }
@@ -3007,9 +3055,9 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -3027,9 +3075,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.935,
+        "error": -0.937,
         "bound": 1.39,
-        "share": 0.674
+        "share": 0.676
       }
     },
     {
@@ -3039,10 +3087,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.1,
-        "share": 0.636
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.904,
+        "share": 0.621
       }
     },
     {
@@ -3055,7 +3103,7 @@
         "flight": 195,
         "error": -1.16,
         "bound": 1.72,
-        "share": 0.674
+        "share": 0.675
       }
     },
     {
@@ -3078,10 +3126,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -151.0,
-        "bound": 234.0,
-        "share": 0.648
+        "flight": 39,
+        "error": -162.0,
+        "bound": 254.0,
+        "share": 0.638
       }
     },
     {
@@ -3091,25 +3139,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 103,
-        "error": -1.04,
-        "bound": 1.85,
-        "share": 0.562
+        "flight": 65,
+        "error": -0.621,
+        "bound": 1.87,
+        "share": 0.333
       }
     },
     {
       "log": "20 Hz, pressure alone in 100 Pa steps",
       "quantity": "top_speed",
-      "given": 53,
+      "given": 54,
       "withheld": {
-        "transonic": 118
+        "transonic": 117
       },
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 13.8,
-        "bound": 25.1,
-        "share": 0.547
+        "error": 9.09,
+        "bound": 18.8,
+        "share": 0.485
       }
     },
     {
@@ -3119,10 +3167,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 70,
-        "error": -4.04,
-        "bound": 8.16,
-        "share": 0.496
+        "flight": 149,
+        "error": -0.938,
+        "bound": 1.87,
+        "share": 0.501
       }
     },
     {
@@ -3146,9 +3194,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.396,
-        "bound": 0.842,
-        "share": 0.47
+        "error": 0.38,
+        "bound": 0.84,
+        "share": 0.452
       }
     },
     {
@@ -3164,16 +3212,16 @@
     {
       "log": "20 Hz, pressure alone in 100 Pa steps",
       "quantity": "burnout",
-      "given": 53,
+      "given": 54,
       "withheld": {
-        "transonic": 118
+        "transonic": 117
       },
       "absent": 0,
       "worst": {
-        "flight": 28,
-        "error": 0.718,
+        "flight": 5,
+        "error": 0.831,
         "bound": 1.32,
-        "share": 0.544
+        "share": 0.629
       }
     },
     {
@@ -3183,10 +3231,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.951,
+        "flight": 181,
+        "error": 0.92,
         "bound": 1.55,
-        "share": 0.615
+        "share": 0.595
       }
     },
     {
@@ -3196,10 +3244,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 164,
-        "error": 1.97,
-        "bound": 3.49,
-        "share": 0.565
+        "flight": 5,
+        "error": 2.05,
+        "bound": 3.64,
+        "share": 0.564
       }
     },
     {
@@ -3211,8 +3259,8 @@
       "worst": {
         "flight": 39,
         "error": -5.39,
-        "bound": 8.63,
-        "share": 0.625
+        "bound": 8.58,
+        "share": 0.628
       }
     },
     {
@@ -3236,8 +3284,8 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -151.0,
-        "bound": 213.0,
+        "error": -150.0,
+        "bound": 212.0,
         "share": 0.708
       }
     },
@@ -3273,10 +3321,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 118,
-        "error": 0.185,
+        "flight": 10,
+        "error": 0.196,
         "bound": 0.453,
-        "share": 0.408
+        "share": 0.432
       }
     },
     {
@@ -3353,10 +3401,10 @@
       },
       "absent": 83,
       "worst": {
-        "flight": 101,
-        "error": 0.678,
-        "bound": 1.2,
-        "share": 0.565
+        "flight": 15,
+        "error": 0.648,
+        "bound": 1.18,
+        "share": 0.55
       }
     },
     {
@@ -3371,7 +3419,7 @@
         "flight": 195,
         "error": -1.16,
         "bound": 1.71,
-        "share": 0.681
+        "share": 0.678
       }
     },
     {
@@ -3395,7 +3443,7 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -151.0,
+        "error": -150.0,
         "bound": 213.0,
         "share": 0.706
       }
@@ -3432,10 +3480,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 118,
-        "error": 0.185,
+        "flight": 10,
+        "error": 0.196,
         "bound": 0.456,
-        "share": 0.405
+        "share": 0.429
       }
     },
     {
@@ -3498,9 +3546,9 @@
       "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.942,
+        "error": -0.944,
         "bound": 1.38,
-        "share": 0.684
+        "share": 0.686
       }
     },
     {
@@ -3512,10 +3560,10 @@
       },
       "absent": 83,
       "worst": {
-        "flight": 101,
-        "error": 0.678,
-        "bound": 1.2,
-        "share": 0.565
+        "flight": 19,
+        "error": 0.861,
+        "bound": 1.42,
+        "share": 0.608
       }
     },
     {
@@ -3530,7 +3578,7 @@
         "flight": 195,
         "error": -1.16,
         "bound": 1.71,
-        "share": 0.679
+        "share": 0.676
       }
     },
     {
@@ -3553,10 +3601,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -156.0,
-        "bound": 232.0,
-        "share": 0.669
+        "flight": 195,
+        "error": -151.0,
+        "bound": 234.0,
+        "share": 0.648
       }
     },
     {
@@ -3589,10 +3637,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 175,
-        "error": -3.67,
-        "bound": 8.99,
-        "share": 0.408
+        "flight": 43,
+        "error": -3.0,
+        "bound": 7.22,
+        "share": 0.415
       }
     },
     {
@@ -3616,9 +3664,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.39,
-        "bound": 0.847,
-        "share": 0.46
+        "error": 0.387,
+        "bound": 0.848,
+        "share": 0.456
       }
     },
     {
@@ -3648,10 +3696,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.934,
-        "bound": 1.53,
-        "share": 0.61
+        "flight": 1,
+        "error": -0.904,
+        "bound": 1.54,
+        "share": 0.586
       }
     },
     {
@@ -3661,10 +3709,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 15,
-        "error": 2.36,
-        "bound": 4.25,
-        "share": 0.556
+        "flight": 5,
+        "error": 2.2,
+        "bound": 3.97,
+        "share": 0.554
       }
     },
     {
@@ -3675,9 +3723,9 @@
       "absent": 0,
       "worst": {
         "flight": 39,
-        "error": -5.43,
-        "bound": 8.56,
-        "share": 0.634
+        "error": -5.37,
+        "bound": 8.57,
+        "share": 0.627
       }
     },
     {
@@ -3701,8 +3749,8 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -151.0,
-        "bound": 213.0,
+        "error": -150.0,
+        "bound": 212.0,
         "share": 0.707
       }
     },
@@ -3738,10 +3786,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 118,
-        "error": 0.185,
+        "flight": 10,
+        "error": 0.196,
         "bound": 0.454,
-        "share": 0.407
+        "share": 0.431
       }
     },
     {
@@ -3806,7 +3854,7 @@
         "flight": 43,
         "error": -0.943,
         "bound": 1.37,
-        "share": 0.686
+        "share": 0.687
       }
     },
     {
@@ -3818,10 +3866,10 @@
       },
       "absent": 83,
       "worst": {
-        "flight": 101,
-        "error": 0.678,
-        "bound": 1.2,
-        "share": 0.565
+        "flight": 184,
+        "error": 0.78,
+        "bound": 1.47,
+        "share": 0.531
       }
     },
     {
@@ -3836,7 +3884,7 @@
         "flight": 195,
         "error": -1.16,
         "bound": 1.71,
-        "share": 0.68
+        "share": 0.677
       }
     },
     {
@@ -3860,9 +3908,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -151.0,
-        "bound": 215.0,
-        "share": 0.7
+        "error": -149.0,
+        "bound": 214.0,
+        "share": 0.696
       }
     },
     {
@@ -3872,10 +3920,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 138,
-        "error": -0.779,
-        "bound": 1.13,
-        "share": 0.689
+        "flight": 7,
+        "error": 0.539,
+        "bound": 1.14,
+        "share": 0.475
       }
     },
     {
@@ -3895,10 +3943,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 118,
-        "error": 0.185,
-        "bound": 0.463,
-        "share": 0.399
+        "flight": 10,
+        "error": 0.196,
+        "bound": 0.464,
+        "share": 0.421
       }
     },
     {
@@ -3921,10 +3969,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -1.19,
-        "bound": 2.14,
-        "share": 0.558
+        "flight": 161,
+        "error": 0.384,
+        "bound": 0.692,
+        "share": 0.555
       }
     },
     {
@@ -3955,9 +4003,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.945,
+        "error": -0.942,
         "bound": 1.39,
-        "share": 0.681
+        "share": 0.678
       }
     },
     {
@@ -3967,10 +4015,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 162,
-        "error": 0.748,
-        "bound": 1.42,
-        "share": 0.528
+        "flight": 85,
+        "error": 0.912,
+        "bound": 1.4,
+        "share": 0.649
       }
     },
     {
@@ -3981,9 +4029,9 @@
       "absent": 0,
       "worst": {
         "flight": 195,
-        "error": -1.17,
+        "error": -1.15,
         "bound": 1.72,
-        "share": 0.678
+        "share": 0.67
       }
     },
     {
@@ -4006,10 +4054,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -151.0,
-        "bound": 234.0,
-        "share": 0.646
+        "flight": 39,
+        "error": -162.0,
+        "bound": 254.0,
+        "share": 0.637
       }
     },
     {
@@ -4019,10 +4067,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 31,
-        "error": 0.431,
-        "bound": 2.0,
-        "share": 0.216
+        "flight": 161,
+        "error": 0.391,
+        "bound": 2.07,
+        "share": 0.189
       }
     },
     {
@@ -4069,9 +4117,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.398,
-        "bound": 0.816,
-        "share": 0.487
+        "error": 0.379,
+        "bound": 0.819,
+        "share": 0.463
       }
     },
     {
@@ -4101,10 +4149,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 43,
-        "error": -0.947,
-        "bound": 1.55,
-        "share": 0.61
+        "flight": 73,
+        "error": 0.907,
+        "bound": 1.56,
+        "share": 0.581
       }
     },
     {
@@ -4114,10 +4162,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 164,
-        "error": 2.17,
-        "bound": 3.86,
-        "share": 0.562
+        "flight": 169,
+        "error": 2.15,
+        "bound": 3.84,
+        "share": 0.559
       }
     },
     {
@@ -4129,8 +4177,8 @@
       "worst": {
         "flight": 39,
         "error": -5.37,
-        "bound": 8.6,
-        "share": 0.624
+        "bound": 8.57,
+        "share": 0.627
       }
     },
     {
@@ -4156,9 +4204,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -155.0,
-        "bound": 223.0,
-        "share": 0.694
+        "error": -154.0,
+        "bound": 222.0,
+        "share": 0.692
       }
     },
     {
@@ -4169,9 +4217,9 @@
       "absent": 0,
       "worst": {
         "flight": 153,
-        "error": 0.652,
+        "error": 0.674,
         "bound": 1.78,
-        "share": 0.366
+        "share": 0.378
       }
     },
     {
@@ -4187,8 +4235,10 @@
     {
       "log": "1 Hz, altitude, no step",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 87,
@@ -4215,14 +4265,16 @@
     {
       "log": "1 Hz, altitude, no step",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -0.622,
+        "error": -0.639,
         "bound": 1.21,
-        "share": 0.512
+        "share": 0.528
       }
     },
     {
@@ -4250,7 +4302,8 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "ends_before_landing": 1,
+        "sampled_too_slowly": 170
       },
       "absent": 0,
       "worst": null
@@ -4260,7 +4313,8 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "ends_before_landing": 1,
+        "sampled_too_slowly": 170
       },
       "absent": 0,
       "worst": null
@@ -4270,7 +4324,8 @@
       "quantity": "main_rate",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "ends_before_landing": 1,
+        "sampled_too_slowly": 170
       },
       "absent": 0,
       "worst": null
@@ -4298,9 +4353,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -155.0,
-        "bound": 224.0,
-        "share": 0.692
+        "error": -154.0,
+        "bound": 223.0,
+        "share": 0.69
       }
     },
     {
@@ -4311,9 +4366,9 @@
       "absent": 0,
       "worst": {
         "flight": 153,
-        "error": 0.652,
+        "error": 0.674,
         "bound": 1.82,
-        "share": 0.358
+        "share": 0.37
       }
     },
     {
@@ -4362,9 +4417,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -0.623,
+        "error": -0.638,
         "bound": 1.22,
-        "share": 0.512
+        "share": 0.521
       }
     },
     {
@@ -4452,10 +4507,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 153,
-        "error": 0.652,
+        "flight": 31,
+        "error": 0.657,
         "bound": 2.63,
-        "share": 0.248
+        "share": 0.25
       }
     },
     {
@@ -4504,9 +4559,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.388,
-        "bound": 0.876,
-        "share": 0.443
+        "error": 0.376,
+        "bound": 0.875,
+        "share": 0.43
       }
     },
     {
@@ -4539,9 +4594,9 @@
       "absent": 20,
       "worst": {
         "flight": 43,
-        "error": -0.942,
+        "error": -0.974,
         "bound": 1.61,
-        "share": 0.583
+        "share": 0.606
       }
     },
     {
@@ -4553,10 +4608,10 @@
       },
       "absent": 20,
       "worst": {
-        "flight": 175,
-        "error": 3.49,
+        "flight": 70,
+        "error": 4.06,
         "bound": 6.31,
-        "share": 0.552
+        "share": 0.643
       }
     },
     {
@@ -4569,9 +4624,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.381,
-        "bound": 0.672,
-        "share": 0.566
+        "error": 0.374,
+        "bound": 0.671,
+        "share": 0.558
       }
     },
     {
@@ -4599,9 +4654,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -155.0,
+        "error": -154.0,
         "bound": 223.0,
-        "share": 0.693
+        "share": 0.692
       }
     },
     {
@@ -4614,9 +4669,9 @@
       "absent": 0,
       "worst": {
         "flight": 153,
-        "error": 0.652,
+        "error": 0.674,
         "bound": 1.8,
-        "share": 0.362
+        "share": 0.375
       }
     },
     {
@@ -4670,9 +4725,9 @@
       "absent": 0,
       "worst": {
         "flight": 43,
-        "error": -0.623,
+        "error": -0.639,
         "bound": 1.22,
-        "share": 0.51
+        "share": 0.526
       }
     },
     {
@@ -4769,9 +4824,9 @@
       "absent": 0,
       "worst": {
         "flight": 153,
-        "error": 0.652,
+        "error": 0.674,
         "bound": 1.95,
-        "share": 0.334
+        "share": 0.346
       }
     },
     {
@@ -4980,9 +5035,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.395,
-        "bound": 0.877,
-        "share": 0.45
+        "error": 0.374,
+        "bound": 0.886,
+        "share": 0.423
       }
     },
     {
@@ -5017,9 +5072,9 @@
       "absent": 18,
       "worst": {
         "flight": 43,
-        "error": -0.971,
-        "bound": 1.63,
-        "share": 0.595
+        "error": -0.984,
+        "bound": 1.64,
+        "share": 0.601
       }
     },
     {
@@ -5032,10 +5087,10 @@
       },
       "absent": 18,
       "worst": {
-        "flight": 83,
-        "error": 3.09,
-        "bound": 5.01,
-        "share": 0.617
+        "flight": 169,
+        "error": 3.15,
+        "bound": 5.51,
+        "share": 0.572
       }
     },
     {
@@ -5049,9 +5104,9 @@
       "absent": 0,
       "worst": {
         "flight": 161,
-        "error": 0.387,
-        "bound": 0.679,
-        "share": 0.57
+        "error": 0.367,
+        "bound": 0.677,
+        "share": 0.542
       }
     },
     {
@@ -5089,10 +5144,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": 1.18,
-        "bound": 2.79,
-        "share": 0.422
+        "flight": 157,
+        "error": 1.16,
+        "bound": 2.8,
+        "share": 0.415
       }
     },
     {
@@ -5108,9 +5163,9 @@
     {
       "log": "0.5 Hz, altitude, no step",
       "quantity": "landing",
-      "given": 152,
+      "given": 158,
       "withheld": {
-        "ends_before_landing": 19
+        "ends_before_landing": 13
       },
       "absent": 0,
       "worst": {
@@ -5139,9 +5194,9 @@
     {
       "log": "0.5 Hz, altitude, no step",
       "quantity": "descent_rate",
-      "given": 152,
+      "given": 158,
       "withheld": {
-        "ends_before_landing": 19
+        "ends_before_landing": 13
       },
       "absent": 0,
       "worst": {
@@ -5176,8 +5231,8 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 19,
-        "sampled_too_slowly": 152
+        "ends_before_landing": 13,
+        "sampled_too_slowly": 158
       },
       "absent": 0,
       "worst": null
@@ -5187,8 +5242,8 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 19,
-        "sampled_too_slowly": 152
+        "ends_before_landing": 13,
+        "sampled_too_slowly": 158
       },
       "absent": 0,
       "worst": null
@@ -5198,8 +5253,8 @@
       "quantity": "main_rate",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 19,
-        "sampled_too_slowly": 152
+        "ends_before_landing": 13,
+        "sampled_too_slowly": 158
       },
       "absent": 0,
       "worst": null
@@ -5239,10 +5294,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 109,
-        "error": 1.17,
+        "flight": 157,
+        "error": 1.16,
         "bound": 2.82,
-        "share": 0.415
+        "share": 0.411
       }
     },
     {
@@ -5258,9 +5313,9 @@
     {
       "log": "0.5 Hz, altitude in 0.3048 m steps",
       "quantity": "landing",
-      "given": 153,
+      "given": 159,
       "withheld": {
-        "ends_before_landing": 18
+        "ends_before_landing": 12
       },
       "absent": 0,
       "worst": {
@@ -5289,9 +5344,9 @@
     {
       "log": "0.5 Hz, altitude in 0.3048 m steps",
       "quantity": "descent_rate",
-      "given": 153,
+      "given": 159,
       "withheld": {
-        "ends_before_landing": 18
+        "ends_before_landing": 12
       },
       "absent": 0,
       "worst": {
@@ -5326,8 +5381,8 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 18,
-        "sampled_too_slowly": 153
+        "ends_before_landing": 12,
+        "sampled_too_slowly": 159
       },
       "absent": 0,
       "worst": null
@@ -5337,8 +5392,8 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 18,
-        "sampled_too_slowly": 153
+        "ends_before_landing": 12,
+        "sampled_too_slowly": 159
       },
       "absent": 0,
       "worst": null
@@ -5348,8 +5403,8 @@
       "quantity": "main_rate",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 18,
-        "sampled_too_slowly": 153
+        "ends_before_landing": 12,
+        "sampled_too_slowly": 159
       },
       "absent": 0,
       "worst": null
@@ -5373,10 +5428,8 @@
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "apogee_height",
-      "given": 170,
-      "withheld": {
-        "step_too_coarse": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 39,
@@ -5388,16 +5441,14 @@
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "apogee_time",
-      "given": 170,
-      "withheld": {
-        "step_too_coarse": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 31,
-        "error": 1.13,
+        "flight": 16,
+        "error": 1.12,
         "bound": 3.63,
-        "share": 0.312
+        "share": 0.309
       }
     },
     {
@@ -5405,8 +5456,7 @@
       "quantity": "top_speed",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 170,
-        "step_too_coarse": 1
+        "sampled_too_slowly": 171
       },
       "absent": 0,
       "worst": null
@@ -5416,8 +5466,7 @@
       "quantity": "landing",
       "given": 168,
       "withheld": {
-        "ends_before_landing": 2,
-        "step_too_coarse": 1
+        "ends_before_landing": 3
       },
       "absent": 0,
       "worst": {
@@ -5449,8 +5498,7 @@
       "quantity": "descent_rate",
       "given": 168,
       "withheld": {
-        "ends_before_landing": 2,
-        "step_too_coarse": 1
+        "ends_before_landing": 3
       },
       "absent": 0,
       "worst": {
@@ -5475,8 +5523,7 @@
       "quantity": "burnout",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 170,
-        "step_too_coarse": 1
+        "sampled_too_slowly": 171
       },
       "absent": 0,
       "worst": null
@@ -5484,52 +5531,49 @@
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "drogue_rate",
-      "given": 46,
+      "given": 45,
       "withheld": {
-        "ends_before_landing": 2,
-        "sampled_too_slowly": 122,
-        "step_too_coarse": 1
+        "ends_before_landing": 3,
+        "sampled_too_slowly": 123
       },
       "absent": 0,
       "worst": {
         "flight": 1,
-        "error": -0.935,
+        "error": -0.92,
         "bound": 1.89,
-        "share": 0.493
+        "share": 0.487
       }
     },
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "main_opening",
-      "given": 46,
+      "given": 45,
       "withheld": {
-        "ends_before_landing": 2,
-        "sampled_too_slowly": 122,
-        "step_too_coarse": 1
+        "ends_before_landing": 3,
+        "sampled_too_slowly": 123
       },
       "absent": 0,
       "worst": {
-        "flight": 84,
-        "error": 5.3,
-        "bound": 9.04,
-        "share": 0.586
+        "flight": 164,
+        "error": 5.18,
+        "bound": 8.38,
+        "share": 0.619
       }
     },
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "main_rate",
-      "given": 46,
+      "given": 45,
       "withheld": {
-        "ends_before_landing": 2,
-        "sampled_too_slowly": 122,
-        "step_too_coarse": 1
+        "ends_before_landing": 3,
+        "sampled_too_slowly": 123
       },
       "absent": 0,
       "worst": {
-        "flight": 181,
-        "error": 0.253,
-        "bound": 0.575,
-        "share": 0.44
+        "flight": 1,
+        "error": -0.308,
+        "bound": 0.594,
+        "share": 0.519
       }
     },
     {
@@ -5571,10 +5615,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": 1.18,
+        "flight": 157,
+        "error": 1.16,
         "bound": 2.8,
-        "share": 0.421
+        "share": 0.414
       }
     },
     {
@@ -6061,32 +6105,34 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 19,
-        "error": -0.458,
+        "flight": 162,
+        "error": -0.364,
         "bound": 0.803,
-        "share": 0.571
+        "share": 0.454
       }
     },
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "top_speed",
-      "given": 23,
+      "given": 25,
       "withheld": {
-        "transonic": 48
+        "transonic": 46
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.1,
-        "bound": 24.8,
-        "share": 0.327
+        "error": -8.14,
+        "bound": 24.4,
+        "share": 0.333
       }
     },
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "landing",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 103,
@@ -6113,8 +6159,10 @@
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "descent_rate",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6139,22 +6187,26 @@
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "burnout",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "transonic": 1
+      },
       "absent": 0,
       "worst": {
-        "flight": 31,
-        "error": 0.00603,
-        "bound": 0.07,
-        "share": 0.0861
+        "flight": 3,
+        "error": -0.0328,
+        "bound": 0.092,
+        "share": 0.357
       }
     },
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "drogue_rate",
       "given": 36,
-      "withheld": {},
-      "absent": 35,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 34,
       "worst": {
         "flight": 73,
         "error": 0.89,
@@ -6166,8 +6218,10 @@
       "log": "its accelerometer at 500 Hz",
       "quantity": "main_opening",
       "given": 36,
-      "withheld": {},
-      "absent": 35,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 34,
       "worst": {
         "flight": 169,
         "error": 0.614,
@@ -6178,8 +6232,10 @@
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "main_rate",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6223,32 +6279,34 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 19,
-        "error": -0.458,
+        "flight": 162,
+        "error": -0.364,
         "bound": 0.803,
-        "share": 0.571
+        "share": 0.454
       }
     },
     {
       "log": "its accelerometer at 100 Hz",
       "quantity": "top_speed",
-      "given": 23,
+      "given": 25,
       "withheld": {
-        "transonic": 48
+        "transonic": 46
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.1,
-        "bound": 24.8,
-        "share": 0.327
+        "error": -8.14,
+        "bound": 24.4,
+        "share": 0.333
       }
     },
     {
       "log": "its accelerometer at 100 Hz",
       "quantity": "landing",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 103,
@@ -6275,8 +6333,10 @@
     {
       "log": "its accelerometer at 100 Hz",
       "quantity": "descent_rate",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6307,18 +6367,20 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 31,
-        "error": 0.012,
-        "bound": 0.07,
-        "share": 0.172
+        "flight": 3,
+        "error": -0.0308,
+        "bound": 0.1,
+        "share": 0.308
       }
     },
     {
       "log": "its accelerometer at 100 Hz",
       "quantity": "drogue_rate",
       "given": 36,
-      "withheld": {},
-      "absent": 35,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 34,
       "worst": {
         "flight": 73,
         "error": 0.89,
@@ -6330,8 +6392,10 @@
       "log": "its accelerometer at 100 Hz",
       "quantity": "main_opening",
       "given": 36,
-      "withheld": {},
-      "absent": 35,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 34,
       "worst": {
         "flight": 169,
         "error": 0.614,
@@ -6342,8 +6406,10 @@
     {
       "log": "its accelerometer at 100 Hz",
       "quantity": "main_rate",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6387,32 +6453,34 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 19,
-        "error": -0.458,
+        "flight": 162,
+        "error": -0.364,
         "bound": 0.803,
-        "share": 0.571
+        "share": 0.454
       }
     },
     {
       "log": "its accelerometer at 20 Hz",
       "quantity": "top_speed",
-      "given": 23,
+      "given": 25,
       "withheld": {
-        "transonic": 48
+        "transonic": 46
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.1,
-        "bound": 24.8,
-        "share": 0.327
+        "error": -8.14,
+        "bound": 24.4,
+        "share": 0.333
       }
     },
     {
       "log": "its accelerometer at 20 Hz",
       "quantity": "landing",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 103,
@@ -6439,8 +6507,10 @@
     {
       "log": "its accelerometer at 20 Hz",
       "quantity": "descent_rate",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6471,18 +6541,20 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 190,
-        "error": 0.0393,
-        "bound": 0.15,
-        "share": 0.262
+        "flight": 162,
+        "error": -0.106,
+        "bound": 0.45,
+        "share": 0.235
       }
     },
     {
       "log": "its accelerometer at 20 Hz",
       "quantity": "drogue_rate",
       "given": 36,
-      "withheld": {},
-      "absent": 35,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 34,
       "worst": {
         "flight": 73,
         "error": 0.89,
@@ -6494,8 +6566,10 @@
       "log": "its accelerometer at 20 Hz",
       "quantity": "main_opening",
       "given": 36,
-      "withheld": {},
-      "absent": 35,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 34,
       "worst": {
         "flight": 169,
         "error": 0.614,
@@ -6506,8 +6580,10 @@
     {
       "log": "its accelerometer at 20 Hz",
       "quantity": "main_rate",
-      "given": 71,
-      "withheld": {},
+      "given": 70,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6558,9 +6634,9 @@
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "top_speed",
-      "given": 14,
+      "given": 15,
       "withheld": {
-        "transonic": 24
+        "transonic": 23
       },
       "absent": 0,
       "worst": {
@@ -6573,8 +6649,10 @@
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "landing",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 70,
@@ -6586,8 +6664,10 @@
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "flight_time",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 70,
@@ -6599,8 +6679,10 @@
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "descent_rate",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 73,
@@ -6629,18 +6711,20 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 31,
-        "error": 0.01,
-        "bound": 0.054,
-        "share": 0.186
+        "flight": 26,
+        "error": -0.33,
+        "bound": 0.38,
+        "share": 0.869
       }
     },
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "drogue_rate",
       "given": 16,
-      "withheld": {},
-      "absent": 22,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 21,
       "worst": {
         "flight": 73,
         "error": 0.89,
@@ -6652,8 +6736,10 @@
       "log": "its accelerometer set to ±8 g",
       "quantity": "main_opening",
       "given": 16,
-      "withheld": {},
-      "absent": 22,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 21,
       "worst": {
         "flight": 5,
         "error": 0.489,
@@ -6664,8 +6750,10 @@
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "main_rate",
-      "given": 38,
-      "withheld": {},
+      "given": 37,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 73,
@@ -6707,25 +6795,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 196,
-        "error": -0.279,
+        "flight": 105,
+        "error": -0.297,
         "bound": 0.871,
-        "share": 0.32
+        "share": 0.342
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 7.35,
-        "bound": 20.7,
-        "share": 0.354
+        "error": 7.31,
+        "bound": 20.6,
+        "share": 0.355
       }
     },
     {
@@ -6780,9 +6868,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -6800,9 +6888,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.934,
-        "bound": 1.38,
-        "share": 0.678
+        "error": -0.939,
+        "bound": 1.37,
+        "share": 0.683
       }
     },
     {
@@ -6812,10 +6900,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.11,
-        "share": 0.633
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.941,
+        "share": 0.597
       }
     },
     {
@@ -6866,32 +6954,34 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 196,
-        "error": -0.279,
+        "flight": 105,
+        "error": -0.297,
         "bound": 0.871,
-        "share": 0.32
+        "share": 0.342
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 7.35,
-        "bound": 20.7,
-        "share": 0.354
+        "error": 7.31,
+        "bound": 20.6,
+        "share": 0.355
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 103,
@@ -6918,8 +7008,10 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 161,
@@ -6941,9 +7033,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -6957,33 +7049,39 @@
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.934,
-        "bound": 1.38,
-        "share": 0.678
+        "error": -0.939,
+        "bound": 1.37,
+        "share": 0.683
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.11,
-        "share": 0.631
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.941,
+        "share": 0.597
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "main_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -7022,38 +7120,40 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 196,
-        "error": -0.279,
+        "flight": 105,
+        "error": -0.297,
         "bound": 0.871,
-        "share": 0.32
+        "share": 0.342
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 7.35,
-        "bound": 20.7,
-        "share": 0.354
+        "error": 7.31,
+        "bound": 20.6,
+        "share": 0.355
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
-        "flight": 103,
-        "error": 0.045,
-        "bound": 0.261,
-        "share": 0.172
+        "flight": 10,
+        "error": 0.0456,
+        "bound": 0.268,
+        "share": 0.17
       }
     },
     {
@@ -7069,8 +7169,10 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 161,
@@ -7092,9 +7194,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
-        "transonic": 117
+        "transonic": 116
       },
       "absent": 0,
       "worst": {
@@ -7108,33 +7210,39 @@
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
         "flight": 43,
-        "error": -0.934,
-        "bound": 1.38,
-        "share": 0.678
+        "error": -0.939,
+        "bound": 1.37,
+        "share": 0.683
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {},
-      "absent": 84,
+      "withheld": {
+        "ends_before_landing": 1
+      },
+      "absent": 83,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.11,
-        "share": 0.631
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.941,
+        "share": 0.597
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "main_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 170,
+      "withheld": {
+        "ends_before_landing": 1
+      },
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -7176,25 +7284,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 65,
-        "error": -0.645,
-        "bound": 0.989,
-        "share": 0.653
+        "flight": 117,
+        "error": -0.457,
+        "bound": 0.963,
+        "share": 0.474
       }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "top_speed",
-      "given": 54,
+      "given": 55,
       "withheld": {
         "transonic": 117
       },
       "absent": 0,
       "worst": {
         "flight": 51,
-        "error": 6.58,
-        "bound": 20.1,
-        "share": 0.328
+        "error": 6.77,
+        "bound": 20.0,
+        "share": 0.339
       }
     },
     {
@@ -7249,7 +7357,7 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "burnout",
-      "given": 54,
+      "given": 55,
       "withheld": {
         "transonic": 117
       },
@@ -7269,9 +7377,9 @@
       "absent": 84,
       "worst": {
         "flight": 43,
-        "error": -0.935,
+        "error": -0.937,
         "bound": 1.39,
-        "share": 0.674
+        "share": 0.676
       }
     },
     {
@@ -7281,10 +7389,10 @@
       "withheld": {},
       "absent": 84,
       "worst": {
-        "flight": 59,
-        "error": 0.702,
-        "bound": 1.1,
-        "share": 0.636
+        "flight": 175,
+        "error": 0.561,
+        "bound": 0.904,
+        "share": 0.621
       }
     },
     {
@@ -7297,7 +7405,7 @@
         "flight": 195,
         "error": -1.16,
         "bound": 1.72,
-        "share": 0.674
+        "share": 0.675
       }
     },
     {
@@ -7669,25 +7777,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 19,
-        "error": -0.458,
+        "flight": 162,
+        "error": -0.364,
         "bound": 0.803,
-        "share": 0.571
+        "share": 0.454
       }
     },
     {
       "log": "altos",
       "quantity": "top_speed",
-      "given": 9,
+      "given": 10,
       "withheld": {
-        "transonic": 24
+        "transonic": 23
       },
       "absent": 0,
       "worst": {
         "flight": 45,
-        "error": -8.1,
-        "bound": 24.8,
-        "share": 0.327
+        "error": -8.14,
+        "bound": 24.4,
+        "share": 0.333
       }
     },
     {
@@ -7753,10 +7861,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 153,
-        "error": -0.0354,
-        "bound": 0.52,
-        "share": 0.0682
+        "flight": 161,
+        "error": -0.0712,
+        "bound": 0.31,
+        "share": 0.23
       }
     },
     {
@@ -8455,9 +8563,9 @@
       "absent": 0,
       "worst": {
         "flight": 74,
-        "error": 6.24,
-        "bound": 21.1,
-        "share": 0.296
+        "error": 5.98,
+        "bound": 21.2,
+        "share": 0.282
       }
     },
     {
@@ -8591,10 +8699,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 192,
-        "error": -0.26,
+        "flight": 186,
+        "error": 0.212,
         "bound": 0.871,
-        "share": 0.298
+        "share": 0.244
       }
     },
     {
@@ -8607,9 +8715,9 @@
       "absent": 0,
       "worst": {
         "flight": 96,
-        "error": 6.41,
-        "bound": 20.4,
-        "share": 0.314
+        "error": 5.96,
+        "bound": 19.8,
+        "share": 0.301
       }
     },
     {
@@ -8686,9 +8794,9 @@
       "absent": 20,
       "worst": {
         "flight": 43,
-        "error": -0.934,
-        "bound": 1.38,
-        "share": 0.678
+        "error": -0.939,
+        "bound": 1.37,
+        "share": 0.683
       }
     },
     {
@@ -8747,10 +8855,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 194,
-        "error": -0.389,
+        "flight": 139,
+        "error": -0.316,
         "bound": 0.934,
-        "share": 0.416
+        "share": 0.338
       }
     },
     {
@@ -8762,10 +8870,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 36,
-        "error": -3.32,
-        "bound": 17.2,
-        "share": 0.193
+        "flight": 149,
+        "error": 4.8,
+        "bound": 32.9,
+        "share": 0.146
       }
     },
     {
@@ -8824,7 +8932,7 @@
       "absent": 0,
       "worst": {
         "flight": 36,
-        "error": -0.137,
+        "error": -0.587,
         "bound": 1.32,
         "share": 0.0
       }
@@ -8837,9 +8945,9 @@
       "absent": 13,
       "worst": {
         "flight": 116,
-        "error": 1.2,
+        "error": 1.19,
         "bound": 2.04,
-        "share": 0.586
+        "share": 0.584
       }
     },
     {
@@ -8909,8 +9017,8 @@
       "given": 1403,
       "spread": {
         "mean_error": 2.2,
-        "least_error": -9.49,
-        "most_error": 28.2,
+        "least_error": -9.21,
+        "most_error": 28.7,
         "mean_bound": 38.5
       }
     },
@@ -8985,9 +9093,9 @@
       "floor": true,
       "given": 1297,
       "spread": {
-        "mean_error": -0.24,
-        "least_error": -1.33,
-        "most_error": 0.718,
+        "mean_error": -0.27,
+        "least_error": -1.59,
+        "most_error": 0.831,
         "mean_bound": 1.3
       }
     },
@@ -9261,7 +9369,13 @@
         "cause": "range"
       },
       {
-        "flight": 78,
+        "flight": 85,
+        "profile": "altos",
+        "log": "its accelerometer at 20 Hz",
+        "cause": "flat"
+      },
+      {
+        "flight": 100,
         "profile": "altos",
         "log": "altos",
         "cause": "thrust_in_part"
@@ -10233,11 +10347,11 @@
               "state": "speed",
               "flights": 19,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.974,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                0.0000128
               ],
               "holds": true,
               "median_sd": 13.0,
@@ -10407,8 +10521,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 91.5,
-              "largest_sd": 132.0
+              "median_sd": 90.5,
+              "largest_sd": 131.0
             },
             {
               "moment": "apogee",
@@ -10437,8 +10551,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 30.6,
-              "largest_sd": 104.0
+              "median_sd": 29.4,
+              "largest_sd": 103.0
             },
             {
               "moment": "drawn",
@@ -10461,11 +10575,11 @@
               "moment": "burnout",
               "state": "height",
               "flights": 31,
-              "below": 3,
+              "below": 1,
               "above": 0,
-              "coverage": 0.903,
+              "coverage": 0.968,
               "lowest_miss_share": [
-                0.00498,
+                0.0000161,
                 0.0
               ],
               "holds": true,
@@ -10477,25 +10591,25 @@
               "state": "speed",
               "flights": 31,
               "below": 0,
-              "above": 3,
-              "coverage": 0.903,
+              "above": 1,
+              "coverage": 0.968,
               "lowest_miss_share": [
                 0.0,
-                0.00498
+                0.0000161
               ],
               "holds": true,
-              "median_sd": 16.7,
-              "largest_sd": 147.0
+              "median_sd": 16.5,
+              "largest_sd": 183.0
             },
             {
               "moment": "top-speed",
               "state": "height",
               "flights": 31,
-              "below": 3,
+              "below": 1,
               "above": 0,
-              "coverage": 0.903,
+              "coverage": 0.968,
               "lowest_miss_share": [
-                0.00498,
+                0.0000161,
                 0.0
               ],
               "holds": true,
@@ -10529,8 +10643,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 92.5,
-              "largest_sd": 140.0
+              "median_sd": 91.4,
+              "largest_sd": 139.0
             },
             {
               "moment": "apogee",
@@ -10559,8 +10673,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 30.0,
-              "largest_sd": 113.0
+              "median_sd": 29.9,
+              "largest_sd": 112.0
             },
             {
               "moment": "drawn",
@@ -10599,15 +10713,15 @@
               "state": "speed",
               "flights": 30,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.967,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                0.0000167
               ],
               "holds": true,
-              "median_sd": 19.4,
-              "largest_sd": 170.0
+              "median_sd": 17.9,
+              "largest_sd": 171.0
             },
             {
               "moment": "top-speed",
@@ -10636,8 +10750,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 21.9,
-              "largest_sd": 172.0
+              "median_sd": 22.1,
+              "largest_sd": 168.0
             },
             {
               "moment": "apogee",
@@ -10688,11 +10802,11 @@
               "moment": "drawn",
               "state": "speed",
               "flights": 30,
-              "below": 0,
+              "below": 1,
               "above": 0,
-              "coverage": 1.0,
+              "coverage": 0.967,
               "lowest_miss_share": [
-                0.0,
+                0.0000167,
                 0.0
               ],
               "holds": true,
@@ -10950,9 +11064,9 @@
             "flights": 142,
             "below": 0,
             "above": 0,
-            "coverage": 1.0,
+            "coverage": 0.994,
             "lowest_miss_share": [
-              0.0,
+              2.92e-6,
               0.0
             ],
             "holds": true,
@@ -11004,7 +11118,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 55.0,
+              "median_sd": 56.0,
               "largest_sd": 350.0
             },
             {
@@ -11012,15 +11126,15 @@
               "state": "speed",
               "flights": 24,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.97,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                0.0000152
               ],
               "holds": true,
               "median_sd": 16.0,
-              "largest_sd": 170.0
+              "largest_sd": 190.0
             },
             {
               "moment": "top-speed",
@@ -11034,8 +11148,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 62.0,
-              "largest_sd": 280.0
+              "median_sd": 67.0,
+              "largest_sd": 270.0
             },
             {
               "moment": "top-speed",
@@ -11064,7 +11178,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 29.0,
+              "median_sd": 28.0,
               "largest_sd": 110.0
             },
             {
@@ -11073,9 +11187,9 @@
               "flights": 24,
               "below": 0,
               "above": 0,
-              "coverage": 1.0,
+              "coverage": 0.97,
               "lowest_miss_share": [
-                0.0,
+                0.0000152,
                 0.0
               ],
               "holds": true,
@@ -11164,11 +11278,11 @@
               "state": "speed",
               "flights": 19,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.974,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                0.0000128
               ],
               "holds": true,
               "median_sd": 18.0,
@@ -11224,11 +11338,11 @@
               "state": "speed",
               "flights": 19,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.974,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                0.0000128
               ],
               "holds": true,
               "median_sd": 1.3,
@@ -11240,11 +11354,11 @@
               "moment": "burnout",
               "state": "height",
               "flights": 38,
-              "below": 4,
+              "below": 3,
               "above": 0,
-              "coverage": 0.895,
+              "coverage": 0.921,
               "lowest_miss_share": [
-                0.00969,
+                0.00404,
                 0.0
               ],
               "holds": true,
@@ -11293,6 +11407,21 @@
                 0.0
               ],
               "holds": true,
+              "median_sd": 64.0,
+              "largest_sd": 340.0
+            },
+            {
+              "moment": "top-speed",
+              "state": "speed",
+              "flights": 38,
+              "below": 3,
+              "above": 0,
+              "coverage": 0.921,
+              "lowest_miss_share": [
+                0.00404,
+                0.0
+              ],
+              "holds": true,
               "median_sd": 21.0,
               "largest_sd": 200.0
             },
@@ -11308,7 +11437,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 92.0,
+              "median_sd": 90.0,
               "largest_sd": 130.0
             },
             {
@@ -11338,7 +11467,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 31.0,
+              "median_sd": 29.0,
               "largest_sd": 100.0
             },
             {
@@ -11362,45 +11491,45 @@
               "moment": "burnout",
               "state": "height",
               "flights": 31,
-              "below": 3,
+              "below": 1,
               "above": 0,
-              "coverage": 0.903,
+              "coverage": 0.968,
               "lowest_miss_share": [
-                0.00498,
+                0.0000161,
                 0.0
               ],
               "holds": true,
-              "median_sd": 60.0,
-              "largest_sd": 350.0
+              "median_sd": 59.0,
+              "largest_sd": 360.0
             },
             {
               "moment": "burnout",
               "state": "speed",
               "flights": 31,
               "below": 0,
-              "above": 3,
-              "coverage": 0.903,
+              "above": 1,
+              "coverage": 0.968,
               "lowest_miss_share": [
                 0.0,
-                0.00498
+                0.0000161
               ],
               "holds": true,
-              "median_sd": 17.0,
-              "largest_sd": 150.0
+              "median_sd": 16.0,
+              "largest_sd": 180.0
             },
             {
               "moment": "top-speed",
               "state": "height",
               "flights": 31,
-              "below": 3,
+              "below": 1,
               "above": 0,
-              "coverage": 0.903,
+              "coverage": 0.968,
               "lowest_miss_share": [
-                0.00498,
+                0.0000161,
                 0.0
               ],
               "holds": true,
-              "median_sd": 61.0,
+              "median_sd": 63.0,
               "largest_sd": 300.0
             },
             {
@@ -11416,7 +11545,7 @@
               ],
               "holds": true,
               "median_sd": 18.0,
-              "largest_sd": 160.0
+              "largest_sd": 180.0
             },
             {
               "moment": "apogee",
@@ -11430,7 +11559,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 92.0,
+              "median_sd": 91.0,
               "largest_sd": 140.0
             },
             {
@@ -11500,14 +11629,14 @@
               "state": "speed",
               "flights": 30,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.967,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                0.0000167
               ],
               "holds": true,
-              "median_sd": 19.0,
+              "median_sd": 18.0,
               "largest_sd": 170.0
             },
             {
@@ -11568,7 +11697,7 @@
               ],
               "holds": true,
               "median_sd": 1.5,
-              "largest_sd": 2.0
+              "largest_sd": 1.8
             },
             {
               "moment": "drawn",
@@ -12073,26 +12202,26 @@
               "state": "height",
               "flights": 171,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.994,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                2.92e-6
               ],
               "holds": true,
-              "median_sd": 92.3,
-              "largest_sd": 159.0
+              "median_sd": 91.7,
+              "largest_sd": 153.0
             },
             {
               "moment": "apogee",
               "state": "speed",
               "flights": 171,
               "below": 0,
-              "above": 2,
-              "coverage": 0.988,
+              "above": 4,
+              "coverage": 0.977,
               "lowest_miss_share": [
                 0.0,
-                0.000187
+                0.00209
               ],
               "holds": true,
               "median_sd": 0.748,
@@ -12232,8 +12361,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 31.0,
-              "largest_sd": 137.0
+              "median_sd": 30.7,
+              "largest_sd": 133.0
             },
             {
               "moment": "drawn",
@@ -12248,7 +12377,7 @@
               ],
               "holds": true,
               "median_sd": 1.04,
-              "largest_sd": 46.3
+              "largest_sd": 44.8
             }
           ],
           "rrc3": [
@@ -12256,11 +12385,11 @@
               "moment": "burnout",
               "state": "height",
               "flights": 139,
-              "below": 3,
+              "below": 5,
               "above": 0,
-              "coverage": 0.978,
+              "coverage": 0.964,
               "lowest_miss_share": [
-                0.00108,
+                0.00461,
                 0.0
               ],
               "holds": true,
@@ -12600,7 +12729,7 @@
             ],
             "holds": true,
             "median_sd": 20.0,
-            "largest_sd": 210.0
+            "largest_sd": 200.0
           },
           {
             "moment": "apogee",
@@ -12614,8 +12743,8 @@
               0.0
             ],
             "holds": true,
-            "median_sd": 87.0,
-            "largest_sd": 160.0
+            "median_sd": 85.0,
+            "largest_sd": 150.0
           },
           {
             "moment": "apogee",
@@ -12692,8 +12821,8 @@
                 3.55e-6
               ],
               "holds": true,
-              "median_sd": 16.0,
-              "largest_sd": 180.0
+              "median_sd": 15.0,
+              "largest_sd": 210.0
             },
             {
               "moment": "top-speed",
@@ -12752,8 +12881,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 1.9,
-              "largest_sd": 2.4
+              "median_sd": 1.8,
+              "largest_sd": 2.2
             },
             {
               "moment": "drawn",
@@ -12767,7 +12896,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 11.0,
+              "median_sd": 12.0,
               "largest_sd": 220.0
             },
             {
@@ -12783,7 +12912,7 @@
               ],
               "holds": true,
               "median_sd": 1.0,
-              "largest_sd": 92.0
+              "largest_sd": 91.0
             }
           ],
           "eggtimer": [
@@ -12799,8 +12928,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 59.0,
-              "largest_sd": 410.0
+              "median_sd": 58.0,
+              "largest_sd": 400.0
             },
             {
               "moment": "burnout",
@@ -12823,14 +12952,14 @@
               "flights": 90,
               "below": 4,
               "above": 0,
-              "coverage": 0.956,
+              "coverage": 0.967,
               "lowest_miss_share": [
                 0.00401,
                 0.0
               ],
               "holds": true,
-              "median_sd": 61.0,
-              "largest_sd": 340.0
+              "median_sd": 60.0,
+              "largest_sd": 350.0
             },
             {
               "moment": "top-speed",
@@ -12958,12 +13087,12 @@
               "moment": "top-speed",
               "state": "speed",
               "flights": 171,
-              "below": 2,
-              "above": 1,
-              "coverage": 0.982,
+              "below": 0,
+              "above": 2,
+              "coverage": 0.988,
               "lowest_miss_share": [
-                0.000187,
-                2.92e-6
+                0.0,
+                0.000187
               ],
               "holds": true,
               "median_sd": 23.0,
@@ -12982,7 +13111,7 @@
               ],
               "holds": true,
               "median_sd": 92.0,
-              "largest_sd": 160.0
+              "largest_sd": 150.0
             },
             {
               "moment": "apogee",
@@ -13074,7 +13203,7 @@
               ],
               "holds": true,
               "median_sd": 63.0,
-              "largest_sd": 300.0
+              "largest_sd": 270.0
             },
             {
               "moment": "top-speed",
@@ -13134,7 +13263,7 @@
               ],
               "holds": true,
               "median_sd": 31.0,
-              "largest_sd": 140.0
+              "largest_sd": 130.0
             },
             {
               "moment": "drawn",
@@ -13181,7 +13310,7 @@
               ],
               "holds": true,
               "median_sd": 17.0,
-              "largest_sd": 160.0
+              "largest_sd": 150.0
             },
             {
               "moment": "top-speed",
@@ -13210,8 +13339,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 17.0,
-              "largest_sd": 210.0
+              "median_sd": 19.0,
+              "largest_sd": 180.0
             },
             {
               "moment": "apogee",
@@ -13283,7 +13412,7 @@
               "rejected": 8,
               "unweighed": 24000,
               "resets": 0,
-              "logs_rejecting": 4
+              "logs_rejecting": 5
             },
             "barometer": {
               "logs": 683,
@@ -13640,9 +13769,9 @@
               "flights": 110,
               "below": 0,
               "above": 0,
-              "coverage": 1.0,
+              "coverage": 0.994,
               "lowest_miss_share": [
-                0.0,
+                2.96e-6,
                 0.0
               ],
               "holds": true,
@@ -13685,11 +13814,11 @@
               "moment": "burnout",
               "state": "height",
               "flights": 182,
-              "below": 2,
+              "below": 1,
               "above": 0,
-              "coverage": 0.989,
+              "coverage": 0.995,
               "lowest_miss_share": [
-                0.000176,
+                2.75e-6,
                 0.0
               ],
               "holds": true,
@@ -13700,11 +13829,11 @@
               "moment": "burnout",
               "state": "speed",
               "flights": 182,
-              "below": 8,
+              "below": 7,
               "above": 0,
-              "coverage": 0.956,
+              "coverage": 0.962,
               "lowest_miss_share": [
-                0.00986,
+                0.00751,
                 0.0
               ],
               "holds": true,
@@ -13753,8 +13882,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 90.5,
-              "largest_sd": 156.0
+              "median_sd": 90.2,
+              "largest_sd": 150.0
             },
             {
               "moment": "apogee",
@@ -13807,11 +13936,11 @@
               "moment": "burnout",
               "state": "height",
               "flights": 132,
-              "below": 5,
+              "below": 4,
               "above": 0,
-              "coverage": 0.962,
+              "coverage": 0.97,
               "lowest_miss_share": [
-                0.00485,
+                0.00272,
                 0.0
               ],
               "holds": true,
@@ -13822,26 +13951,26 @@
               "moment": "burnout",
               "state": "speed",
               "flights": 132,
-              "below": 1,
-              "above": 2,
+              "below": 0,
+              "above": 3,
               "coverage": 0.977,
               "lowest_miss_share": [
-                3.79e-6,
-                0.000243
+                0.0,
+                0.00114
               ],
               "holds": true,
-              "median_sd": 23.4,
-              "largest_sd": 237.0
+              "median_sd": 19.6,
+              "largest_sd": 166.0
             },
             {
               "moment": "top-speed",
               "state": "height",
               "flights": 132,
-              "below": 3,
+              "below": 4,
               "above": 0,
-              "coverage": 0.977,
+              "coverage": 0.97,
               "lowest_miss_share": [
-                0.00114,
+                0.00272,
                 0.0
               ],
               "holds": true,
@@ -13860,23 +13989,23 @@
                 0.000243
               ],
               "holds": true,
-              "median_sd": 23.2,
-              "largest_sd": 213.0
+              "median_sd": 22.6,
+              "largest_sd": 178.0
             },
             {
               "moment": "apogee",
               "state": "height",
               "flights": 132,
               "below": 0,
-              "above": 2,
-              "coverage": 0.985,
+              "above": 1,
+              "coverage": 0.992,
               "lowest_miss_share": [
                 0.0,
-                0.000243
+                3.79e-6
               ],
               "holds": true,
-              "median_sd": 91.8,
-              "largest_sd": 153.0
+              "median_sd": 90.7,
+              "largest_sd": 147.0
             },
             {
               "moment": "apogee",
@@ -13905,19 +14034,19 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 21.4,
-              "largest_sd": 150.0
+              "median_sd": 21.3,
+              "largest_sd": 147.0
             },
             {
               "moment": "drawn",
               "state": "speed",
               "flights": 132,
               "below": 3,
-              "above": 2,
-              "coverage": 0.962,
+              "above": 4,
+              "coverage": 0.947,
               "lowest_miss_share": [
                 0.00114,
-                0.000243
+                0.00272
               ],
               "holds": true,
               "median_sd": 0.932,
@@ -13929,11 +14058,11 @@
               "moment": "burnout",
               "state": "height",
               "flights": 176,
-              "below": 9,
+              "below": 10,
               "above": 0,
-              "coverage": 0.949,
+              "coverage": 0.943,
               "lowest_miss_share": [
-                0.0128,
+                0.0156,
                 0.0
               ],
               "holds": true,
@@ -13945,11 +14074,11 @@
               "state": "speed",
               "flights": 176,
               "below": 0,
-              "above": 3,
-              "coverage": 0.983,
+              "above": 2,
+              "coverage": 0.989,
               "lowest_miss_share": [
                 0.0,
-                0.000855
+                0.000182
               ],
               "holds": true,
               "median_sd": 23.5,
@@ -13959,11 +14088,11 @@
               "moment": "top-speed",
               "state": "height",
               "flights": 176,
-              "below": 9,
+              "below": 8,
               "above": 0,
-              "coverage": 0.949,
+              "coverage": 0.955,
               "lowest_miss_share": [
-                0.0128,
+                0.0102,
                 0.0
               ],
               "holds": true,
@@ -13974,11 +14103,11 @@
               "moment": "top-speed",
               "state": "speed",
               "flights": 176,
-              "below": 7,
+              "below": 4,
               "above": 0,
-              "coverage": 0.96,
+              "coverage": 0.977,
               "lowest_miss_share": [
-                0.00776,
+                0.00203,
                 0.0
               ],
               "holds": true,
@@ -13990,11 +14119,11 @@
               "state": "height",
               "flights": 176,
               "below": 0,
-              "above": 0,
-              "coverage": 1.0,
+              "above": 1,
+              "coverage": 0.994,
               "lowest_miss_share": [
                 0.0,
-                0.0
+                2.84e-6
               ],
               "holds": true,
               "median_sd": 92.0,
@@ -14243,7 +14372,7 @@
             ],
             "holds": true,
             "median_sd": 20.0,
-            "largest_sd": 240.0
+            "largest_sd": 200.0
           },
           {
             "moment": "top-speed",
@@ -14287,8 +14416,8 @@
               0.0002
             ],
             "holds": true,
-            "median_sd": 87.0,
-            "largest_sd": 160.0
+            "median_sd": 85.0,
+            "largest_sd": 150.0
           },
           {
             "moment": "apogee",
@@ -14350,7 +14479,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 58.0,
+              "median_sd": 57.0,
               "largest_sd": 350.0
             },
             {
@@ -14365,8 +14494,8 @@
                 3.31e-6
               ],
               "holds": true,
-              "median_sd": 22.0,
-              "largest_sd": 170.0
+              "median_sd": 21.0,
+              "largest_sd": 180.0
             },
             {
               "moment": "top-speed",
@@ -14455,8 +14584,8 @@
                 0.00237
               ],
               "holds": true,
-              "median_sd": 1.1,
-              "largest_sd": 47.0
+              "median_sd": 1.0,
+              "largest_sd": 46.0
             }
           ],
           "eggtimer": [
@@ -14532,8 +14661,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 89.0,
-              "largest_sd": 160.0
+              "median_sd": 88.0,
+              "largest_sd": 150.0
             },
             {
               "moment": "apogee",
@@ -14541,9 +14670,9 @@
               "flights": 110,
               "below": 0,
               "above": 0,
-              "coverage": 1.0,
+              "coverage": 0.994,
               "lowest_miss_share": [
-                0.0,
+                2.96e-6,
                 0.0
               ],
               "holds": true,
@@ -14655,7 +14784,7 @@
               ],
               "holds": true,
               "median_sd": 90.0,
-              "largest_sd": 160.0
+              "largest_sd": 150.0
             },
             {
               "moment": "apogee",
@@ -14708,46 +14837,46 @@
               "moment": "burnout",
               "state": "height",
               "flights": 132,
-              "below": 5,
+              "below": 4,
               "above": 0,
-              "coverage": 0.962,
+              "coverage": 0.97,
               "lowest_miss_share": [
-                0.00485,
+                0.00272,
                 0.0
               ],
               "holds": true,
-              "median_sd": 61.0,
-              "largest_sd": 390.0
+              "median_sd": 60.0,
+              "largest_sd": 370.0
             },
             {
               "moment": "burnout",
               "state": "speed",
               "flights": 132,
-              "below": 1,
-              "above": 2,
+              "below": 0,
+              "above": 3,
               "coverage": 0.977,
               "lowest_miss_share": [
-                3.79e-6,
-                0.000243
+                0.0,
+                0.00114
               ],
               "holds": true,
-              "median_sd": 23.0,
-              "largest_sd": 240.0
+              "median_sd": 20.0,
+              "largest_sd": 170.0
             },
             {
               "moment": "top-speed",
               "state": "height",
               "flights": 132,
-              "below": 3,
+              "below": 4,
               "above": 0,
-              "coverage": 0.977,
+              "coverage": 0.97,
               "lowest_miss_share": [
-                0.00114,
+                0.00272,
                 0.0
               ],
               "holds": true,
-              "median_sd": 65.0,
-              "largest_sd": 350.0
+              "median_sd": 62.0,
+              "largest_sd": 320.0
             },
             {
               "moment": "top-speed",
@@ -14762,21 +14891,21 @@
               ],
               "holds": true,
               "median_sd": 23.0,
-              "largest_sd": 210.0
+              "largest_sd": 180.0
             },
             {
               "moment": "apogee",
               "state": "height",
               "flights": 132,
               "below": 0,
-              "above": 2,
-              "coverage": 0.985,
+              "above": 1,
+              "coverage": 0.992,
               "lowest_miss_share": [
                 0.0,
-                0.000243
+                3.79e-6
               ],
               "holds": true,
-              "median_sd": 92.0,
+              "median_sd": 91.0,
               "largest_sd": 150.0
             },
             {
@@ -14814,15 +14943,15 @@
               "state": "speed",
               "flights": 132,
               "below": 3,
-              "above": 2,
-              "coverage": 0.962,
+              "above": 4,
+              "coverage": 0.947,
               "lowest_miss_share": [
                 0.00114,
-                0.000243
+                0.00272
               ],
               "holds": true,
-              "median_sd": 0.93,
-              "largest_sd": 260.0
+              "median_sd": 0.96,
+              "largest_sd": 120.0
             }
           ],
           "rrc3": [
@@ -14846,15 +14975,15 @@
               "state": "speed",
               "flights": 176,
               "below": 0,
-              "above": 3,
-              "coverage": 0.983,
+              "above": 2,
+              "coverage": 0.989,
               "lowest_miss_share": [
                 0.0,
-                0.000855
+                0.000182
               ],
               "holds": true,
-              "median_sd": 24.0,
-              "largest_sd": 170.0
+              "median_sd": 20.0,
+              "largest_sd": 180.0
             },
             {
               "moment": "top-speed",
@@ -14875,16 +15004,16 @@
               "moment": "top-speed",
               "state": "speed",
               "flights": 176,
-              "below": 7,
+              "below": 4,
               "above": 0,
-              "coverage": 0.96,
+              "coverage": 0.977,
               "lowest_miss_share": [
-                0.00776,
+                0.00203,
                 0.0
               ],
               "holds": true,
-              "median_sd": 23.0,
-              "largest_sd": 200.0
+              "median_sd": 22.0,
+              "largest_sd": 180.0
             },
             {
               "moment": "apogee",
@@ -15335,7 +15464,7 @@
     "floor_shares": [
       {
         "quantity": "top_acceleration",
-        "stated": 348,
+        "stated": 350,
         "fitted": {
           "high": 0.245,
           "median": -0.13
@@ -15347,14 +15476,14 @@
       },
       {
         "quantity": "burnout",
-        "stated": 438,
+        "stated": 447,
         "fitted": {
-          "high": -0.0335,
-          "median": -0.193
+          "high": -0.0339,
+          "median": -0.195
         },
         "library": {
-          "high": -0.0335,
-          "median": -0.193
+          "high": -0.0339,
+          "median": -0.195
         }
       }
     ],
@@ -15427,14 +15556,14 @@
       {
         "quantity": "top_speed",
         "band": "warm",
-        "stated": 96,
+        "stated": 97,
         "fitted": {
-          "low": -0.055,
-          "high": 0.192
+          "low": -0.0468,
+          "high": 0.195
         },
         "library": {
-          "low": -0.055,
-          "high": 0.192
+          "low": -0.0468,
+          "high": 0.195
         }
       },
       {
@@ -16069,9 +16198,9 @@
                 },
                 "rocketpy-juno-iii": {
                   "given": 76,
-                  "below": 3,
+                  "below": 5,
                   "inside": 70,
-                  "above": 3
+                  "above": 1
                 },
                 "rocketpy-lince": {
                   "given": 73,
@@ -16273,10 +16402,10 @@
                   "above": 1
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
-                  "given": 4,
+                  "given": 5,
                   "below": 0,
-                  "inside": 3,
-                  "above": 1
+                  "inside": 2,
+                  "above": 3
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 1,
@@ -16285,10 +16414,10 @@
                   "above": 1
                 },
                 "rocketpy-juno-iii": {
-                  "given": 30,
+                  "given": 34,
                   "below": 2,
-                  "inside": 23,
-                  "above": 5
+                  "inside": 25,
+                  "above": 7
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 92,
@@ -16311,10 +16440,10 @@
                   "above": 2
                 },
                 "eggtimer": {
-                  "given": 67,
+                  "given": 71,
                   "below": 3,
-                  "inside": 60,
-                  "above": 4
+                  "inside": 61,
+                  "above": 7
                 },
                 "imu-500hz": {
                   "given": 54,
@@ -16323,16 +16452,16 @@
                   "above": 2
                 },
                 "perfectflite": {
-                  "given": 50,
+                  "given": 51,
                   "below": 1,
-                  "inside": 45,
-                  "above": 4
+                  "inside": 47,
+                  "above": 3
                 },
                 "rrc3": {
                   "given": 47,
                   "below": 2,
-                  "inside": 43,
-                  "above": 2
+                  "inside": 42,
+                  "above": 3
                 }
               },
               "others": {
@@ -16349,10 +16478,10 @@
                   "above": 0
                 },
                 "middle": {
-                  "given": 195,
-                  "below": 1,
-                  "inside": 194,
-                  "above": 0
+                  "given": 200,
+                  "below": 2,
+                  "inside": 197,
+                  "above": 1
                 },
                 "warm": {
                   "given": 56,
@@ -16480,8 +16609,8 @@
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 82,
                   "below": 0,
-                  "inside": 82,
-                  "above": 0
+                  "inside": 81,
+                  "above": 1
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 82,
@@ -17138,7 +17267,7 @@
                   ],
                   "rocketpy-prometheus-2022-generic-motor": [
                     16,
-                    0
+                    1
                   ],
                   "rocketpy-valetudo": [
                     16,
@@ -17370,28 +17499,28 @@
               "floors": 211,
               "floor": {
                 "test": {
-                  "given": 211,
-                  "below": 12,
+                  "given": 216,
+                  "below": 13,
                   "band": {
-                    "low": 0.018,
-                    "high": 0.129
+                    "low": 0.0201,
+                    "high": 0.132
                   }
                 },
                 "probes": {
                   "raised": {
-                    "given": 211,
-                    "below": 54,
+                    "given": 216,
+                    "below": 58,
                     "band": {
-                      "low": 0.165,
-                      "high": 0.365
+                      "low": 0.176,
+                      "high": 0.377
                     }
                   },
                   "lowered": {
-                    "given": 211,
+                    "given": 216,
                     "below": 0,
                     "band": {
                       "low": 0.0,
-                      "high": 0.0354
+                      "high": 0.0346
                     }
                   }
                 },
@@ -17401,16 +17530,16 @@
                     6
                   ],
                   "eggtimer": [
-                    67,
-                    1
+                    71,
+                    2
                   ],
                   "perfectflite": [
-                    50,
-                    3
+                    51,
+                    2
                   ],
                   "rrc3": [
                     47,
-                    2
+                    3
                   ]
                 },
                 "by_design": {
@@ -17419,11 +17548,15 @@
                     9
                   ],
                   "rocketpy-calisto-getting-started-motor-at-minus-1.255": [
-                    3,
+                    4,
+                    0
+                  ],
+                  "rocketpy-calisto-tests-motor-at-minus-1.373": [
+                    1,
                     0
                   ],
                   "rocketpy-juno-iii": [
-                    22,
+                    25,
                     0
                   ],
                   "rocketpy-ndrt-2020-nose-to-tail": [
@@ -17432,7 +17565,7 @@
                   ],
                   "rocketpy-valetudo": [
                     67,
-                    2
+                    3
                   ]
                 }
               },
@@ -17441,68 +17574,68 @@
               "whole_at_clip": 0,
               "whole_past_clip": 0,
               "withheld": {
-                "transonic": 302,
+                "transonic": 297,
                 "receiver_lag": 180
               },
               "test": {
                 "counts": {
                   "given": 307,
-                  "below": 10,
+                  "below": 13,
                   "inside": 286,
-                  "above": 11
+                  "above": 8
                 },
                 "below": {
-                  "low": 0.00888,
-                  "high": 0.0802
+                  "low": 0.0141,
+                  "high": 0.094
                 },
                 "inside": {
                   "low": 0.871,
                   "high": 0.97
                 },
                 "above": {
-                  "low": 0.0105,
-                  "high": 0.0849
+                  "low": 0.00581,
+                  "high": 0.0707
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
                     "given": 307,
-                    "below": 22,
-                    "inside": 257,
-                    "above": 28
+                    "below": 62,
+                    "inside": 222,
+                    "above": 23
                   },
                   "below": {
-                    "low": 0.0323,
-                    "high": 0.133
+                    "low": 0.133,
+                    "high": 0.286
                   },
                   "inside": {
-                    "low": 0.758,
-                    "high": 0.899
+                    "low": 0.633,
+                    "high": 0.802
                   },
                   "above": {
-                    "low": 0.0459,
-                    "high": 0.157
+                    "low": 0.0345,
+                    "high": 0.137
                   }
                 },
                 "widened": {
                   "counts": {
                     "given": 307,
-                    "below": 4,
-                    "inside": 303,
-                    "above": 0
+                    "below": 0,
+                    "inside": 306,
+                    "above": 1
                   },
                   "below": {
-                    "low": 0.00116,
-                    "high": 0.0502
-                  },
-                  "inside": {
-                    "low": 0.95,
-                    "high": 0.999
-                  },
-                  "above": {
                     "low": 0.0,
                     "high": 0.0245
+                  },
+                  "inside": {
+                    "low": 0.968,
+                    "high": 1.0
+                  },
+                  "above": {
+                    "low": 1.63e-6,
+                    "high": 0.0321
                   }
                 },
                 "shifted-down": {
@@ -17513,8 +17646,8 @@
                     "above": 156
                   },
                   "below": {
-                    "low": 1.63e-6,
-                    "high": 0.0321
+                    "low": 0.0,
+                    "high": 0.0245
                   },
                   "inside": {
                     "low": 0.394,
@@ -17535,51 +17668,51 @@
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 34,
-                  "below": 0,
-                  "inside": 34,
+                  "below": 1,
+                  "inside": 33,
                   "above": 0
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 37,
-                  "below": 0,
-                  "inside": 37,
+                  "below": 1,
+                  "inside": 36,
                   "above": 0
                 },
                 "rocketpy-cavour": {
                   "given": 33,
-                  "below": 2,
-                  "inside": 27,
-                  "above": 4
+                  "below": 0,
+                  "inside": 33,
+                  "above": 0
                 },
                 "rocketpy-genesis": {
                   "given": 39,
-                  "below": 2,
-                  "inside": 37,
+                  "below": 0,
+                  "inside": 39,
                   "above": 0
                 },
                 "rocketpy-juno-iii": {
                   "given": 24,
-                  "below": 0,
-                  "inside": 24,
+                  "below": 4,
+                  "inside": 20,
                   "above": 0
                 },
                 "rocketpy-lince": {
                   "given": 33,
-                  "below": 1,
-                  "inside": 26,
-                  "above": 6
+                  "below": 0,
+                  "inside": 28,
+                  "above": 5
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 34,
-                  "below": 0,
-                  "inside": 33,
-                  "above": 1
+                  "below": 7,
+                  "inside": 27,
+                  "above": 0
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 43,
-                  "below": 5,
-                  "inside": 38,
-                  "above": 0
+                  "below": 0,
+                  "inside": 40,
+                  "above": 3
                 },
                 "rocketpy-valetudo": {
                   "given": 15,
@@ -17591,15 +17724,15 @@
               "by_logger": {
                 "altos": {
                   "given": 136,
-                  "below": 0,
-                  "inside": 126,
-                  "above": 10
+                  "below": 13,
+                  "inside": 123,
+                  "above": 0
                 },
                 "imu-500hz": {
                   "given": 171,
-                  "below": 10,
-                  "inside": 160,
-                  "above": 1
+                  "below": 0,
+                  "inside": 163,
+                  "above": 8
                 }
               },
               "others": {
@@ -17611,25 +17744,25 @@
               "by_air": {
                 "cold": {
                   "given": 45,
-                  "below": 3,
-                  "inside": 39,
-                  "above": 3
+                  "below": 0,
+                  "inside": 43,
+                  "above": 2
                 },
                 "middle": {
                   "given": 204,
-                  "below": 5,
-                  "inside": 193,
+                  "below": 7,
+                  "inside": 191,
                   "above": 6
                 },
                 "warm": {
                   "given": 58,
-                  "below": 2,
-                  "inside": 54,
-                  "above": 2
+                  "below": 6,
+                  "inside": 52,
+                  "above": 0
                 }
               },
-              "mean_error": -0.0154,
-              "largest_error": 0.0893
+              "mean_error": -0.043,
+              "largest_error": 0.139
             }
           },
           {
@@ -18353,8 +18486,8 @@
               "by_design": {
                 "rocketpy-bella-lui": {
                   "given": 76,
-                  "below": 0,
-                  "inside": 76,
+                  "below": 1,
+                  "inside": 75,
                   "above": 0
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
@@ -18401,8 +18534,8 @@
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
-                  "below": 7,
-                  "inside": 69,
+                  "below": 6,
+                  "inside": 70,
                   "above": 7
                 },
                 "rocketpy-valetudo": {
@@ -18478,7 +18611,7 @@
             "holds": true,
             "probe_passes": {
               "narrowed": true,
-              "widened": false,
+              "widened": true,
               "shifted-down": false
             },
             "floor_passes": null,
@@ -18494,19 +18627,19 @@
               "whole_at_clip": 0,
               "whole_past_clip": 0,
               "withheld": {
-                "transonic": 551,
+                "transonic": 547,
                 "receiver_lag": 180
               },
               "test": {
                 "counts": {
-                  "given": 269,
+                  "given": 273,
                   "below": 8,
                   "inside": 252,
                   "above": 9
                 },
                 "below": {
-                  "low": 0.00664,
-                  "high": 0.0804
+                  "low": 0.00654,
+                  "high": 0.0793
                 },
                 "inside": {
                   "low": 0.873,
@@ -18534,8 +18667,8 @@
                     "high": 0.923
                   },
                   "above": {
-                    "low": 0.0296,
-                    "high": 0.136
+                    "low": 0.0465,
+                    "high": 0.167
                   }
                 },
                 "widened": {
@@ -18560,14 +18693,14 @@
                 },
                 "shifted-down": {
                   "counts": {
-                    "given": 269,
+                    "given": 273,
                     "below": 0,
                     "inside": 189,
                     "above": 80
                   },
                   "below": {
                     "low": 0.0,
-                    "high": 0.0279
+                    "high": 0.0275
                   },
                   "inside": {
                     "low": 0.604,
@@ -18583,39 +18716,39 @@
                 "rocketpy-bella-lui": {
                   "given": 76,
                   "below": 0,
-                  "inside": 69,
-                  "above": 7
+                  "inside": 68,
+                  "above": 8
                 },
                 "rocketpy-juno-iii": {
-                  "given": 19,
+                  "given": 23,
                   "below": 3,
                   "inside": 15,
                   "above": 1
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 92,
-                  "below": 4,
-                  "inside": 88,
+                  "below": 3,
+                  "inside": 89,
                   "above": 0
                 },
                 "rocketpy-valetudo": {
                   "given": 82,
-                  "below": 1,
-                  "inside": 80,
+                  "below": 2,
+                  "inside": 79,
                   "above": 1
                 }
               },
               "by_logger": {
                 "altos": {
-                  "given": 61,
+                  "given": 62,
                   "below": 0,
                   "inside": 59,
-                  "above": 2
+                  "above": 3
                 },
                 "eggtimer": {
-                  "given": 62,
-                  "below": 4,
-                  "inside": 57,
+                  "given": 64,
+                  "below": 5,
+                  "inside": 58,
                   "above": 1
                 },
                 "imu-500hz": {
@@ -18625,9 +18758,9 @@
                   "above": 1
                 },
                 "perfectflite": {
-                  "given": 49,
-                  "below": 2,
-                  "inside": 46,
+                  "given": 50,
+                  "below": 1,
+                  "inside": 48,
                   "above": 1
                 },
                 "rrc3": {
@@ -18651,20 +18784,20 @@
                   "above": 0
                 },
                 "middle": {
-                  "given": 190,
+                  "given": 193,
                   "below": 8,
                   "inside": 174,
                   "above": 8
                 },
                 "warm": {
-                  "given": 45,
+                  "given": 46,
                   "below": 0,
                   "inside": 44,
                   "above": 1
                 }
               },
               "mean_error": 2.1,
-              "largest_error": 16.7
+              "largest_error": 16.6
             }
           },
           {
@@ -18739,8 +18872,8 @@
                     "above": 13
                   },
                   "below": {
-                    "low": 0.000183,
-                    "high": 0.0169
+                    "low": 0.000434,
+                    "high": 0.019
                   },
                   "inside": {
                     "low": 0.959,
@@ -18775,8 +18908,8 @@
               "by_design": {
                 "rocketpy-bella-lui": {
                   "given": 76,
-                  "below": 0,
-                  "inside": 76,
+                  "below": 1,
+                  "inside": 75,
                   "above": 0
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
@@ -18887,9 +19020,9 @@
                 },
                 "warm": {
                   "given": 134,
-                  "below": 9,
-                  "inside": 121,
-                  "above": 4
+                  "below": 11,
+                  "inside": 120,
+                  "above": 3
                 }
               },
               "mean_error": -0.18,
@@ -19648,8 +19781,8 @@
                     "above": 225
                   },
                   "below": {
-                    "low": 0.0,
-                    "high": 0.00895
+                    "low": 5.92e-7,
+                    "high": 0.0118
                   },
                   "inside": {
                     "low": 0.681,
@@ -19899,10 +20032,10 @@
                   "above": 5
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
-                  "given": 5,
+                  "given": 7,
                   "below": 0,
-                  "inside": 2,
-                  "above": 3
+                  "inside": 5,
+                  "above": 2
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 5,
@@ -19911,10 +20044,10 @@
                   "above": 1
                 },
                 "rocketpy-juno-iii": {
-                  "given": 39,
+                  "given": 42,
                   "below": 2,
-                  "inside": 31,
-                  "above": 6
+                  "inside": 35,
+                  "above": 5
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 68,
@@ -19931,16 +20064,16 @@
               },
               "by_logger": {
                 "altos": {
-                  "given": 57,
+                  "given": 59,
                   "below": 3,
-                  "inside": 50,
+                  "inside": 52,
                   "above": 4
                 },
                 "eggtimer": {
-                  "given": 69,
+                  "given": 70,
                   "below": 2,
-                  "inside": 63,
-                  "above": 4
+                  "inside": 65,
+                  "above": 3
                 },
                 "imu-500hz": {
                   "given": 54,
@@ -19949,9 +20082,9 @@
                   "above": 2
                 },
                 "perfectflite": {
-                  "given": 42,
+                  "given": 43,
                   "below": 0,
-                  "inside": 38,
+                  "inside": 39,
                   "above": 4
                 },
                 "rrc3": {
@@ -19975,9 +20108,9 @@
                   "above": 0
                 },
                 "middle": {
-                  "given": 167,
+                  "given": 170,
                   "below": 2,
-                  "inside": 165,
+                  "inside": 168,
                   "above": 0
                 },
                 "warm": {
@@ -20472,8 +20605,8 @@
                   "above": 46
                 },
                 "below": {
-                  "low": 0.0259,
-                  "high": 0.0748
+                  "low": 0.0232,
+                  "high": 0.0704
                 },
                 "inside": {
                   "low": 0.861,
@@ -20649,8 +20782,8 @@
               "by_air": {
                 "cold": {
                   "given": 163,
-                  "below": 39,
-                  "inside": 124,
+                  "below": 36,
+                  "inside": 127,
                   "above": 0
                 },
                 "middle": {
@@ -20761,8 +20894,8 @@
                     1
                   ],
                   "rocketpy-prometheus-2022-generic-motor": [
-                    16,
-                    0
+                    17,
+                    1
                   ],
                   "rocketpy-valetudo": [
                     13,
@@ -21021,16 +21154,16 @@
                 },
                 "by_logger": {
                   "altos": [
-                    39,
+                    41,
                     2
                   ],
                   "eggtimer": [
-                    69,
+                    70,
                     2
                   ],
                   "perfectflite": [
-                    42,
-                    1
+                    43,
+                    2
                   ],
                   "rrc3": [
                     64,
@@ -21043,7 +21176,7 @@
                     6
                   ],
                   "rocketpy-calisto-getting-started-motor-at-minus-1.255": [
-                    4,
+                    6,
                     0
                   ],
                   "rocketpy-calisto-tests-motor-at-minus-1.373": [
@@ -21051,12 +21184,12 @@
                     0
                   ],
                   "rocketpy-juno-iii": [
-                    32,
+                    34,
                     0
                   ],
                   "rocketpy-ndrt-2020-nose-to-tail": [
                     43,
-                    1
+                    0
                   ],
                   "rocketpy-valetudo": [
                     70,
@@ -21075,63 +21208,63 @@
               },
               "test": {
                 "counts": {
-                  "given": 325,
-                  "below": 25,
-                  "inside": 281,
-                  "above": 19
+                  "given": 323,
+                  "below": 26,
+                  "inside": 277,
+                  "above": 20
                 },
                 "below": {
-                  "low": 0.0368,
-                  "high": 0.137
+                  "low": 0.0392,
+                  "high": 0.142
                 },
                 "inside": {
-                  "low": 0.792,
-                  "high": 0.92
+                  "low": 0.784,
+                  "high": 0.914
                 },
                 "above": {
-                  "low": 0.0245,
-                  "high": 0.114
+                  "low": 0.0266,
+                  "high": 0.118
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
-                    "given": 325,
-                    "below": 33,
-                    "inside": 249,
-                    "above": 43
+                    "given": 323,
+                    "below": 73,
+                    "inside": 223,
+                    "above": 27
                   },
                   "below": {
-                    "low": 0.0545,
-                    "high": 0.168
+                    "low": 0.155,
+                    "high": 0.31
                   },
                   "inside": {
-                    "low": 0.682,
-                    "high": 0.838
+                    "low": 0.6,
+                    "high": 0.771
                   },
                   "above": {
-                    "low": 0.0779,
-                    "high": 0.204
+                    "low": 0.0414,
+                    "high": 0.146
                   }
                 },
                 "widened": {
                   "counts": {
-                    "given": 325,
-                    "below": 13,
-                    "inside": 309,
-                    "above": 3
+                    "given": 323,
+                    "below": 0,
+                    "inside": 313,
+                    "above": 10
                   },
                   "below": {
-                    "low": 0.0133,
-                    "high": 0.0889
+                    "low": 0.0,
+                    "high": 0.0233
                   },
                   "inside": {
-                    "low": 0.899,
-                    "high": 0.981
+                    "low": 0.924,
+                    "high": 0.992
                   },
                   "above": {
-                    "low": 0.000462,
-                    "high": 0.0422
+                    "low": 0.00844,
+                    "high": 0.0764
                   }
                 },
                 "shifted-down": {
@@ -21142,8 +21275,8 @@
                     "above": 163
                   },
                   "below": {
-                    "low": 1.54e-6,
-                    "high": 0.0303
+                    "low": 0.0,
+                    "high": 0.0233
                   },
                   "inside": {
                     "low": 0.404,
@@ -21164,51 +21297,51 @@
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 46,
-                  "below": 0,
+                  "below": 1,
                   "inside": 45,
-                  "above": 1
+                  "above": 0
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 41,
-                  "below": 0,
-                  "inside": 41,
+                  "below": 9,
+                  "inside": 32,
                   "above": 0
                 },
                 "rocketpy-cavour": {
                   "given": 43,
-                  "below": 9,
-                  "inside": 29,
-                  "above": 5
+                  "below": 0,
+                  "inside": 43,
+                  "above": 0
                 },
                 "rocketpy-genesis": {
                   "given": 39,
-                  "below": 7,
-                  "inside": 32,
+                  "below": 0,
+                  "inside": 39,
                   "above": 0
                 },
                 "rocketpy-juno-iii": {
-                  "given": 26,
-                  "below": 0,
-                  "inside": 26,
+                  "given": 24,
+                  "below": 7,
+                  "inside": 17,
                   "above": 0
                 },
                 "rocketpy-lince": {
                   "given": 32,
-                  "below": 4,
-                  "inside": 15,
-                  "above": 13
+                  "below": 0,
+                  "inside": 20,
+                  "above": 12
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 25,
-                  "below": 0,
-                  "inside": 25,
+                  "below": 9,
+                  "inside": 16,
                   "above": 0
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 36,
-                  "below": 5,
-                  "inside": 31,
-                  "above": 0
+                  "below": 0,
+                  "inside": 28,
+                  "above": 8
                 },
                 "rocketpy-valetudo": {
                   "given": 13,
@@ -21219,16 +21352,16 @@
               },
               "by_logger": {
                 "altos": {
-                  "given": 143,
-                  "below": 0,
-                  "inside": 125,
-                  "above": 18
+                  "given": 141,
+                  "below": 26,
+                  "inside": 110,
+                  "above": 5
                 },
                 "imu-500hz": {
                   "given": 182,
-                  "below": 25,
-                  "inside": 156,
-                  "above": 1
+                  "below": 0,
+                  "inside": 167,
+                  "above": 15
                 }
               },
               "others": {
@@ -21239,26 +21372,26 @@
               },
               "by_air": {
                 "cold": {
-                  "given": 63,
-                  "below": 5,
-                  "inside": 56,
-                  "above": 2
+                  "given": 62,
+                  "below": 6,
+                  "inside": 49,
+                  "above": 7
                 },
                 "middle": {
-                  "given": 200,
+                  "given": 201,
                   "below": 15,
-                  "inside": 174,
+                  "inside": 175,
                   "above": 11
                 },
                 "warm": {
-                  "given": 62,
+                  "given": 60,
                   "below": 5,
-                  "inside": 51,
-                  "above": 6
+                  "inside": 53,
+                  "above": 2
                 }
               },
-              "mean_error": -0.016,
-              "largest_error": 0.114
+              "mean_error": -0.044,
+              "largest_error": 0.156
             }
           },
           {
@@ -21420,8 +21553,8 @@
                 "rrc3": {
                   "given": 90,
                   "below": 2,
-                  "inside": 82,
-                  "above": 6
+                  "inside": 83,
+                  "above": 5
                 }
               },
               "others": {
@@ -21902,16 +22035,16 @@
                   "above": 34
                 },
                 "below": {
-                  "low": 0.0173,
-                  "high": 0.06
+                  "low": 0.0232,
+                  "high": 0.0704
                 },
                 "inside": {
-                  "low": 0.891,
-                  "high": 0.952
+                  "low": 0.884,
+                  "high": 0.947
                 },
                 "above": {
-                  "low": 0.0215,
-                  "high": 0.0674
+                  "low": 0.0198,
+                  "high": 0.0645
                 }
               },
               "probes": {
@@ -21951,8 +22084,8 @@
                     "high": 0.994
                   },
                   "above": {
-                    "low": 0.00443,
-                    "high": 0.0331
+                    "low": 0.0038,
+                    "high": 0.0314
                   }
                 },
                 "shifted-down": {
@@ -22227,8 +22360,8 @@
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 68,
-                  "below": 1,
-                  "inside": 67,
+                  "below": 4,
+                  "inside": 64,
                   "above": 0
                 },
                 "rocketpy-valetudo": {
@@ -22493,8 +22626,8 @@
                 },
                 "rrc3": {
                   "given": 176,
-                  "below": 10,
-                  "inside": 161,
+                  "below": 11,
+                  "inside": 160,
                   "above": 5
                 }
               },

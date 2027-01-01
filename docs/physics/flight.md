@@ -32,7 +32,7 @@ as its motor burns.
   fin model. A sixth, Prometheus 2022, passes Mach 1 on its drag table and
   agrees as well. Its drifts again differ from RocketPy's through body lift. With HPR Sim's own
   drag, against RocketPy flying the drag its examples ship, HPR Sim's heights differ from
-  RocketPy's by −7.280% to +10.302% ([validation report][report]). The gaps are larger where the two drags differ most.
+  RocketPy's by −10.205% to +9.387% ([validation report][report]). The gaps are larger where the two drags differ most.
   HPR Sim's is well below the example's for two rockets. For Prometheus 2022 it is above the
   example's at high speed. That rocket has flown through Mach 1 on HPR Sim's drag since
   [the drag through Mach 1](../decisions-and-roadmap.md#m1-8b1) was built
@@ -255,9 +255,9 @@ $$
   taken in $L$'s axes.
 - The axial force is $-q A C_A \mathbf{z}_B$, from the whole rocket's drag. It is taken at the center of mass's
   airspeed, Mach number, angle of attack and Reynolds number per meter ($V/\nu$). The drag is power-on
-  (`DragConditions::thrusting`, with the burning motors' cross-section) while any motor burns in
-  the interval. `Simulation::with_full_base_drag_under_power` keeps the whole base's drag instead,
-  as OpenRocket does, for comparisons with it ([base drag under power](aero.md#drag)). The force
+  (`DragConditions::thrusting`) while any motor burns in
+  the interval. That picks a drag table's power-on curve; HPR Sim's own drag is the same either way
+  ([The flat base](aero.md#the-flat-base)). The force
   acts along the axis, so it has no moment about $O$.
 - Normal and side forces are taken component by component. Each body and fin set is evaluated at
   its own local flow: $\mathbf{v}_O - \mathbf{v}_{\mathrm{wind}} + \boldsymbol{\omega} \times \mathbf{p}_i$ at the station $\mathbf{p}_i$ the aerodynamics gives it
@@ -602,8 +602,8 @@ command, Python call or file option takes a history.
   to it again. It acts at the mean of the lit motors' nozzle exits, so a symmetric cluster's
   thrust turns the rocket no more than HPR Sim's own does. An asymmetric cluster's turning
   moment is left out.
-- **What stays HPR Sim's under a thrust history.** The motors still set the burnout event and the
-  base area a burning motor frees ([base drag](aero.md)). They also set the mass flow behind jet
+- **What stays HPR Sim's under a thrust history.** The motors still set the burnout event and
+  when the drag is power-on. They also set the mass flow behind jet
   damping and the nozzle terms $\dot m_k$ and $\ddot m_k$ of the equations above. So those
   terms' push, 21 N at Valetudo's liftoff ([internal momentum](../glossary.md#internal-momentum)),
   stays on top of the history's thrust.

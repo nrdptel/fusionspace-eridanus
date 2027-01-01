@@ -26,7 +26,7 @@
 use std::path::Path;
 
 use hpr_aero::blunt_tip::{wedge_detachment_angle_rad, wedge_pressure_coefficient};
-use hpr_aero::drag::{base_drag_coefficient, stagnation_drag_coefficient};
+use hpr_aero::drag::{stagnation_drag_coefficient, trailing_edge_drag_coefficient};
 use hpr_aero::{AeroModel, DragConditions, Flow};
 use hpr_design::{FinCrossSection, Rocket};
 use serde_json::{Value, json};
@@ -241,7 +241,7 @@ fn compare(
             )
             .map_err(at)?;
         let leading_edge = frontal * stagnation_drag_coefficient(mach).map_err(at)?;
-        let trailing_edge = frontal * base_drag_coefficient(mach).map_err(at)?;
+        let trailing_edge = frontal * trailing_edge_drag_coefficient(mach).map_err(at)?;
         let (faces, faces_low, faces_high, attached) =
             wedge_faces(wedge, mach, deflection, frontal)?;
         let (base_low, base_high) = trailing_edge_band(wedge, mach)?;

@@ -84,11 +84,27 @@
 //! falls steeply and the coast's drag eases slowly, so burnout lies near the first such sample:
 //! the reading is the first, less half the window, and its bound the span of those samples, an
 //! interval, as a part's filter spreads a thrust cut off at once over about a sample, and the
-//! window's `2h` intervals, or two intervals if that is more. The search runs from the fall
-//! through zero until the averaged trace climbs `4N` above its least so far, as the coast's easing
-//! drag lifts it. If it never does before apogee, or the least lies within `3N` of zero, too
-//! little drag to see, the accelerometer gives no burnout; nor after more than one burn, an air
-//! start's or a sustainer's, as the tuning set's flights burn once.
+//! window's `2h` intervals, or two intervals if that is more. The search for the least runs from the
+//! fall through zero until the averaged trace climbs `4N` above it, as the coast's easing drag lifts
+//! it. If it never does before apogee, or the least lies within `3N` of zero, too little drag to
+//! see, the accelerometer gives no burnout; nor after more than one burn, an air start's or a
+//! sustainer's, as the tuning set's flights burn once.
+//!
+//! **A second least.** The trace can fall as low again, within `2N` of that least or past it,
+//! before it is back to [`COAST_EASED_SHARE`] of its least. A thrust that holds nearly level for a
+//! moment as it tails off, below an easing drag, lifts the trace too, and its last fall then takes
+//! it lower: burnout is by the later least. An air brake, a stage's separation, a gust or an early
+//! charge's jolt lowers it after burnout: burnout is by the first. The trace doesn't say which. So
+//! the reading stays by the first, its bound and its 90% interval run on to the later one. Where that
+//! bound reaches apogee's earliest time, the accelerometer's burnout isn't given.
+//!
+//! Five kinds of trace are known to put burnout outside the bound still. A thrust that holds and then
+//! falls less than the drag has eased makes no second least, so burnout is read early. So it is where
+//! the thrust holds just under the drag: that least is shallow, and the trace is back to half of it
+//! before the thrust's last fall. So it is where a thrust holds and its last fall is lost in a gap in
+//! the samples so long that the drag has eased by its end, as nothing after the gap then shows a
+//! second least. A gust or a brake met before the first climb reads it late. So can a clock that
+//! speeds up just after burnout, as the average's window is sized by the climb's median interval.
 //!
 //! **From the speed's peak.** A rocket gains speed only while the thrust beats the drag and its
 //! weight, and after burnout its speed up falls at least as fast as gravity pulls it, so the top
@@ -101,10 +117,10 @@
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 
 use super::gaps::{self, Gap};
-use super::interval;
+use super::interval::{self, Interval};
 use super::{
     ACCEL_BIAS_M_S2, ACCEL_NOISE_SIGMAS, ACCEL_SCALE_SHARE, Accelerometer, Apogee, BURN_LEAST_S,
-    BURNOUT_MEAN_S, Burnout, COAST_SPAN_S, Clip, FLAT_TOP_M_S2, FLAT_TOP_S, FLAT_TOP_SAMPLES,
+    BURNOUT_MEAN_S, Burnout, COAST_EASED_SHARE, COAST_SPAN_S, Clip, FLAT_TOP_M_S2, FLAT_TOP_S, FLAT_TOP_SAMPLES,
     FLAT_TOP_SHARE, GRAVITY_TOLERANCE_G, Gravity, GravityBy, LIFTOFF_ACCELERATION_M_S2, Liftoff,
     MIN_INTERVAL_S, MaxAcceleration, Method, NOISE_SPAN_S, PAD_MIN_SAMPLES, PEAK_INTERVAL_S,
     Provenance, RAIL_TILT_DEG, Reading, Readings, Reason, SPEED_NOISE_M_S, SPEED_WINDOW_S,
@@ -767,7 +783,7 @@ pub(super) fn read(
             }
         )),
         _ => burnout(&time, &f, &mean, end, top_index, step, interval, &gaps).and_then(
-            |(time_s, bound_s)| match earliest_s {
+            |(time_s, bound_s, interval_s)| match earliest_s {
                 Some(earliest_s) if time_s < earliest_s => Err(format!(
                     "the accelerometer's burnout, {time_s:.2} s, would come before liftoff's \
                      earliest time by the heights, {earliest_s:.2} s"
@@ -776,20 +792,20 @@ pub(super) fn read(
                 // rocket's drag, and the least reading is then the jolt's.
                 _ if top_from_s.is_some_and(|top_from_s| time_s + bound_s > top_from_s) => {
                     Err(format!(
-                        "the accelerometer reads least by the top, at {time_s:.2} s within \
-                         {bound_s:.2} s, as a charge that fires there makes it. So the least can't be \
-                         told for burnout's"
+                        "the accelerometer's burnout, {time_s:.2} s within {bound_s:.2} s, may lie \
+                         as late as the top, where a charge that fires makes the trace read least. \
+                         So the least can't be told for burnout's"
                     ))
                 }
-                _ => Ok((time_s, bound_s)),
+                _ => Ok((time_s, bound_s, interval_s)),
             },
         ),
     };
     let burnout = match read {
-        Ok((time_s, bound_s)) => Reading::Read(Burnout {
+        Ok((time_s, bound_s, interval_s)) => Reading::Read(Burnout {
             time_s,
             bound_s,
-            interval_s: interval::BURNOUT_SHARES.interval(time_s, bound_s),
+            interval_s,
             lower_end_s: None,
             time_after_liftoff_s: heights.liftoff.value().map(|l| time_s - l.time_s),
             is_floor: false,
@@ -1358,7 +1374,8 @@ fn direction(
     }
 }
 
-/// Burnout from the accelerometer: its time and bound, or why the accelerometer gives none. `f`
+/// Burnout from the accelerometer: its time, its bound and its 90% interval, or why the
+/// accelerometer gives none. `f`
 /// is the trace, `mean` its cleaned twin averaged over [`BURNOUT_MEAN_S`] at `interval`, `end` the
 /// last sample before apogee, `top_index` the top acceleration's and `holes` the gaps in the
 /// trace's samples.
@@ -1375,7 +1392,7 @@ fn burnout(
     step: f64,
     interval: f64,
     holes: &[Gap],
-) -> Result<(f64, f64), String> {
+) -> Result<(f64, f64, Option<Interval>), String> {
     // The trace averaged over [`BURNOUT_MEAN_S`], `2h + 1` samples, which cuts its noise by
     // √(2h + 1) and spreads burnout over the window.
     let h = half_window(BURNOUT_MEAN_S, interval);
@@ -1396,36 +1413,43 @@ fn burnout(
     let averaged = ((2 * h + 1) as f64).sqrt();
     let n =
         ACCEL_NOISE_SIGMAS * noise(&f[top_index..noise_end.max(top_index + 1)]) / averaged + step;
-    let mut least = (f64::INFINITY, crossing);
-    let mut stop = None;
+    // The first least ends at the trace's first climb of `4N`. The trace can fall as low again
+    // before it is back to [`COAST_EASED_SHARE`] of its least: a thrust that held nearly level as
+    // it tailed off, or a drag that rose after burnout.
+    let mut least = f64::INFINITY;
+    let mut first_dip = None;
+    let mut stop = end + 1;
     for (k, value) in mean.iter().enumerate().take(end + 1).skip(crossing) {
-        if *value < least.0 {
-            least = (*value, k);
-        } else if *value > least.0 + 4.0 * n {
-            stop = Some(k);
-            break;
+        if *value < least {
+            least = *value;
+        } else if *value > least + 4.0 * n {
+            first_dip.get_or_insert((least, k));
+            if *value > COAST_EASED_SHARE * least {
+                stop = k;
+                break;
+            }
         }
     }
-    let Some(stop) = stop else {
+    let Some((first_least, climbed)) = first_dip else {
         return Err(format!(
             "the accelerometer's reading doesn't climb {:.2} m/s² back from its least, four times \
              its noise and step, before apogee. Burnout can't be told from the coast",
             4.0 * n
         ));
     };
-    if least.0 > -3.0 * n {
+    if first_least > -3.0 * n {
         return Err(format!(
             "the accelerometer's least reading after the thrust, {:.2} m/s², lies within {:.2} \
              m/s², three times its noise and step, of zero. That is too little drag to tell \
              burnout by",
-            least.0,
+            first_least,
             3.0 * n
         ));
     }
-    let near: Vec<usize> = (crossing..stop)
-        .filter(|&k| mean[k] <= least.0 + 2.0 * n)
+    let near: Vec<usize> = (crossing..climbed)
+        .filter(|&k| mean[k] <= first_least + 2.0 * n)
         .collect();
-    // Never empty: the least's own sample lies in `crossing..stop` and within `2N` of itself.
+    // Never empty: the least's own sample lies in `crossing..climbed` and within `2N` of itself.
     let (Some(&first), Some(&last)) = (near.first(), near.last()) else {
         return Err(
             "the accelerometer's least reading after the thrust can't be placed".to_owned(),
@@ -1452,6 +1476,18 @@ fn burnout(
     // near the first, where the average, reaching the coast's level only once its window has
     // passed a thrust cut off at once, reads it late by `w/2`: the reading is the first less
     // `w/2`, and the bound reaches back two intervals and on to the last, an interval and `w/2`.
+    // Where the trace falls as low again, burnout may lie by either least, so the last is by the
+    // later one. A coast alone doesn't: its drag has eased past `3N` by the climb, and only eases on.
+    let later_least = mean[climbed..stop]
+        .iter()
+        .fold(f64::INFINITY, |least, value| least.min(*value));
+    let later = if later_least <= first_least + 2.0 * n {
+        (climbed..stop)
+            .rev()
+            .find(|&k| mean[k] <= later_least + 2.0 * n)
+    } else {
+        None
+    };
     let interval = local_interval(time, first).max(local_interval(time, last));
     #[expect(
         clippy::cast_precision_loss,
@@ -1459,7 +1495,28 @@ fn burnout(
     )]
     let half_window_s = h as f64 * interval;
     let bound_s = (time[last] - time[first] + interval + 2.0 * half_window_s).max(2.0 * interval);
-    Ok((time[first] - half_window_s, bound_s))
+    let time_s = time[first] - half_window_s;
+    // The shares are taken of the bound about the first least alone. On a calibration flight with
+    // two, they were fitted on the wider bound below.
+    let stated = interval::BURNOUT_SHARES.interval(time_s, bound_s);
+    let Some(later) = later else {
+        return Ok((time_s, bound_s, stated));
+    };
+    // The bound reaches past the later least as it does past the first, by `w/2` and an interval:
+    // to the last sample that least's average takes in, and one more. Read off the clock, a gap in
+    // those samples is in the bound, once. The reading keeps the first least's own spacing, so an
+    // uneven clock by the later one can't move it. By which least burnout lies isn't known, so the
+    // 90% interval runs from the first's lower end to the end of the bound.
+    let reach = (later + h + 1).min(time.len() - 1);
+    let bound_s = bound_s.max(time[reach] - time_s);
+    Ok((
+        time_s,
+        bound_s,
+        stated.map(|stated| Interval {
+            high: time_s + bound_s,
+            ..stated
+        }),
+    ))
 }
 
 /// Burnout from the top speed's peak, a floor; or why it is withheld. `why` says why the
@@ -1797,7 +1854,7 @@ mod tests {
         );
         assert_eq!(
             burnout.lower_end_s,
-            Some(burnout.time_s + 0.0335 * burnout.bound_s)
+            Some(burnout.time_s + 0.0339 * burnout.bound_s)
         );
         assert!(burnout.interval_s.is_none());
     }
@@ -3487,6 +3544,161 @@ mod tests {
                 assert!((burnout.time_s - 4.1).abs() <= burnout.bound_s, "{case}");
             } else {
                 assert!(burnout.time_s - burnout.bound_s <= 4.1, "{case}");
+            }
+        }
+    }
+
+    /// A trace with a least as low after its first: a thrust that holds level for 0.1 s as it tails
+    /// off, ending at 4.3 s, and air brakes that open at 4.9 s, 0.8 s after burnout, and close before
+    /// the coast's last second, which the reader settles gravity by. Burnout is by
+    /// the later least in one and the first in the other, so the bound holds both, and the 90%
+    /// interval runs from the first to the bound's end: the last sample the later least's average
+    /// takes in, and one more. So a sample lost there moves that end by one, and a gap there by no
+    /// more than its own length. The reading stays where it was. With neither, or with brakes that open once the
+    /// trace is back to half its least, or whose dip stays `2.5N` above it, the bound is about one
+    /// least; a dip `1.6N` above it widens the bound.
+    #[test]
+    fn a_least_as_low_later_widens_burnouts_bound() {
+        /// A trace and what is read off it.
+        #[derive(Clone, Copy)]
+        struct Case {
+            step_s: f64,
+            jitter_m_s2: f64,
+            holds: bool,
+            /// When the brakes open, s, for a second, and the drag's multiple with them.
+            brakes: Option<(f64, f64)>,
+            /// The samples lost, all between these two, s.
+            lost_s: Option<(f64, f64)>,
+            widened: bool,
+            /// The bound's late end, s.
+            ends_s: f64,
+        }
+        let plain = Case {
+            step_s: 0.01,
+            jitter_m_s2: 0.02,
+            holds: false,
+            brakes: None,
+            lost_s: None,
+            widened: true,
+            ends_s: 4.37,
+        };
+        let held = Case {
+            holds: true,
+            ..plain
+        };
+        let braked = |from_s, times| Case {
+            brakes: Some((from_s, times)),
+            ends_s: 4.97,
+            ..plain
+        };
+        let cases = [
+            held,
+            Case {
+                lost_s: Some((4.33, 4.35)),
+                ends_s: 4.38,
+                ..held
+            },
+            Case {
+                lost_s: Some((4.26, 4.76)),
+                ends_s: 4.8,
+                ..held
+            },
+            Case {
+                brakes: Some((6.0, 4.0)),
+                ..held
+            },
+            braked(4.9, 2.5),
+            Case {
+                step_s: 0.004,
+                lost_s: Some((4.92, 5.42)),
+                ends_s: 5.448,
+                ..braked(4.9, 2.5)
+            },
+            Case {
+                jitter_m_s2: 0.1,
+                ..braked(4.9, 1.74)
+            },
+            Case {
+                jitter_m_s2: 0.1,
+                widened: false,
+                ends_s: 4.18,
+                ..braked(4.9, 1.735)
+            },
+            Case {
+                widened: false,
+                ends_s: 4.17,
+                ..braked(6.0, 4.0)
+            },
+            Case {
+                widened: false,
+                ends_s: 4.17,
+                ..plain
+            },
+        ];
+        for case in &cases {
+            let mut log = log(
+                LogFormat::GenericTable,
+                "Axial accel",
+                case.step_s,
+                |k, t| {
+                    // The drag, 2 g at 4 s, easing by 1 g/s, then to nothing by apogee, 8 s.
+                    let eased = if t < 5.0 {
+                        2.0 - (t - 4.0)
+                    } else {
+                        (8.0 - t) / 3.0
+                    };
+                    let drag = match case.brakes {
+                        Some((from_s, times)) if (from_s..from_s + 1.0).contains(&t) => {
+                            times * eased
+                        }
+                        _ => eased,
+                    };
+                    let held = if case.holds { 0.8 } else { 0.0 };
+                    let thrust = if t < 4.0 {
+                        8.0
+                    } else if t < 4.1 {
+                        8.0 - 10.0 * (8.0 - held) * (t - 4.0)
+                    } else if t < 4.2 {
+                        held
+                    } else {
+                        (held - 8.0 * (t - 4.2)).max(0.0)
+                    };
+                    let value = if (3.0..8.0).contains(&t) {
+                        (thrust - if t < 4.0 { 2.0 * (t - 3.0) } else { drag }) * G
+                    } else {
+                        G
+                    };
+                    value + jitter(k, case.jitter_m_s2)
+                },
+            );
+            if let Some((from_s, to_s)) = case.lost_s {
+                leave_out(&mut log.channels[0], from_s, to_s);
+            }
+            let read = read_all(&log);
+            let burnout = read.burnout.value().unwrap();
+            let said = format!(
+                "holds {}, brakes {:?}, lost {:?}: {burnout:?}",
+                case.holds, case.brakes, case.lost_s
+            );
+            assert_eq!(burnout.method, Method::LeastAfterThrust, "{said}");
+            assert!((burnout.time_s - 4.1).abs() < 1e-6, "{said}");
+            let end_s = burnout.time_s + burnout.bound_s;
+            assert!((end_s - case.ends_s).abs() < 1e-6, "{said}");
+            let true_burnout_s = if case.holds { 4.3 } else { 4.1 };
+            assert!(
+                (burnout.time_s - true_burnout_s).abs() <= burnout.bound_s,
+                "{said}"
+            );
+            // The interval's low end is the first least's own, 0.0239 of a bound of 0.05 to 0.08 s.
+            let stated = burnout.interval_s.unwrap();
+            assert!((4.1..4.102).contains(&stated.low), "{said}");
+            if case.widened {
+                assert!((stated.high - end_s).abs() < 1e-9, "{said}");
+            } else {
+                let own = interval::BURNOUT_SHARES
+                    .interval(burnout.time_s, burnout.bound_s)
+                    .unwrap();
+                assert_eq!(stated, own, "{said}");
             }
         }
     }

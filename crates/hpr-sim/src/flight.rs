@@ -578,7 +578,7 @@ impl Simulation {
 
     /// Flies `history`'s thrust in place of the motors' ([`crate::histories`]): along the axis, at
     /// the mean of the lit motors' nozzle exits, not corrected again for the air's pressure. The
-    /// motors still set the burnout, the base area a burning motor frees and the mass flow behind
+    /// motors still set the burnout, whether the drag is the powered one and the mass flow behind
     /// jet damping. For sizing a difference from another tool, as a drag table is
     /// ([ADR-349][adr-349]), not a model.
     ///
@@ -662,19 +662,6 @@ impl Simulation {
             h if h.mass.is_some() => Self::takes_history("mass", parts, moves),
             _ => Ok(()),
         }
-    }
-
-    /// Keeps the aft base's whole drag while a motor burns, as OpenRocket 24.12 does, instead of
-    /// taking the burning motor's cross-section off it
-    /// ([`hpr_aero::AeroModel::with_full_base_drag_under_power`]). A sustainer lit at a powered
-    /// separation keeps the same rule. For sizing a difference from OpenRocket, not a better model
-    /// ([ADR-097][adr-097]).
-    ///
-    /// [adr-097]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-097-a-cause-in-the-drag-sized-by-hpr-flying-openrockets-drag-2026-09-28
-    #[must_use]
-    pub fn with_full_base_drag_under_power(mut self) -> Self {
-        self.vehicle.aero = self.vehicle.aero.clone().with_full_base_drag_under_power();
-        self
     }
 
     /// Flies another tool's normal force and center of pressure, against Mach number and angle of
@@ -2325,12 +2312,7 @@ impl Simulation {
                         separation,
                     )?;
                     let lit_here = model.motors.iter().map(|&index| lit[index]).collect();
-                    let aero = if self.vehicle.aero.full_base_drag_under_power() {
-                        model.aero.with_full_base_drag_under_power()
-                    } else {
-                        model.aero
-                    }
-                    .with_drag_scale(self.vehicle.aero.drag_scale())?;
+                    let aero = model.aero.with_drag_scale(self.vehicle.aero.drag_scale())?;
                     let flown = Vehicle::lit(model.assembly, aero, lit_here)?;
                     // The part it drops is the next body, flown alone: the nose's flies on, and those
                     // dropped before have flown.

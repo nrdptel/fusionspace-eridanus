@@ -5189,8 +5189,7 @@ fn a_real_flight_explanation_that_stops_holding_fails() {
 /// `motor_area_fraction` while they all burn: at least 5% of the reference area on every flight
 /// compared and over 90% on one. One of them burns motors in pods. On every flight, the base
 /// column is what OpenRocket flies: the drag coefficient is the sum of its friction, pressure
-/// and base columns to 1e-12 while a motor burns. hpr's `with_full_base_drag_under_power` flies
-/// this rule; hpr's own takes the area off.
+/// and base columns to 1e-12 while a motor burns. hpr keeps the whole base too (ADR-491).
 #[test]
 fn openrocket_keeps_the_whole_base_drag_under_power() {
     let record: serde_json::Value = serde_json::from_str(include_str!(

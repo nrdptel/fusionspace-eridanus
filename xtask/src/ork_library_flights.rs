@@ -32,10 +32,9 @@ use serde_json::{Value, json};
 
 use crate::ork_flights::{
     DRAG_CURVES, DRAG_OVERRIDE, EARLY_CHUTE, METRICS, Mode, NO_NAMED_CAUSE, NOSE_COLUMN_PROBE,
-    NOSE_COLUMN_SKIPPED, NOSE_COLUMN_WHOLE_BASE_PROBE, OPENROCKET_DRAG_PROBE, OWN_DRAG,
-    WHOLE_BASE_PROBE, descent_lines, descent_row, descent_summary, drag_sizes, fixed, fly_design,
-    margin_at_openrocket_alpha_cal, mass_and_cg_differences, probe_percent, read_json, same,
-    signed, spread, summarize,
+    NOSE_COLUMN_SKIPPED, OPENROCKET_DRAG_PROBE, OWN_DRAG, descent_lines, descent_row,
+    descent_summary, drag_probed, drag_sizes, fixed, fly_design, margin_at_openrocket_alpha_cal,
+    mass_and_cg_differences, probe_percent, read_json, same, signed, spread, summarize,
 };
 use crate::ork_supply::sha256;
 
@@ -84,7 +83,7 @@ pub(crate) const MASS_DIGITS: i32 = 3;
 pub(crate) const CHUTE_DIGITS: i32 = 2;
 
 /// The keys a flight's row holds, and nothing else.
-const ROW_KEYS: [&str; 26] = [
+const ROW_KEYS: [&str; 24] = [
     "flight",
     "aborted",
     "termination",
@@ -104,10 +103,8 @@ const ROW_KEYS: [&str; 26] = [
     "reference_same",
     "chute_early_s",
     "drag_overrides_not_applied",
-    "whole_base_under_power",
     "on_openrocket_s_drag",
     "nose_column",
-    "nose_column_whole_base",
     "nose_column_skipped",
     "design_checks",
     "descent",
@@ -571,7 +568,12 @@ pub(crate) fn anonymized(flight: &Value) -> Value {
     let probed = |key: &str| {
         let probe = &flight[key];
         if probe.is_null() {
-            Value::Null
+            // Asked for, with no drag curve of OpenRocket's to fly.
+            if key == OPENROCKET_DRAG_PROBE && drag_probed(flight) {
+                json!({ "no_curve": true })
+            } else {
+                Value::Null
+            }
         } else if probe["failed"] == true {
             json!({ "failed": true })
         } else {
@@ -617,10 +619,8 @@ pub(crate) fn anonymized(flight: &Value) -> Value {
         "drag_overrides_not_applied": flight["drag_overrides_not_applied"]
             .as_array()
             .map(Vec::len),
-        "whole_base_under_power": probed(WHOLE_BASE_PROBE),
         "on_openrocket_s_drag": probed(OPENROCKET_DRAG_PROBE),
         "nose_column": probed(NOSE_COLUMN_PROBE),
-        "nose_column_whole_base": probed(NOSE_COLUMN_WHOLE_BASE_PROBE),
         "nose_column_skipped": flight[NOSE_COLUMN_SKIPPED],
         "design_checks": findings,
         "descent": descent_published(flight),
@@ -795,9 +795,7 @@ fn nose_column_part(report: &Value, rows: &[Value]) -> String {
          flight passes Mach 1 before its apogee, with a tangent-ogive nose at the front of its \
          airframe, is flown again with hpr's pressure drag of that nose replaced, above Mach 1, \
          by the pressure drag OpenRocket 24.12 reports for it against Mach number (its \
-         *column*): once with hpr's own base drag, and once \
-         with OpenRocket's base rule as well, the whole base's drag kept while a motor burns. A \
-         flight that can't be is counted under its reason \
+         *column*). A flight that can't be is counted under its reason \
          ([#1497](https://github.com/nrdptel/fusionspace-eridanus/issues/1497)). The flights \
          are on hpr's own thrust and mass, since the library holds no record of OpenRocket's \
          against time: this is not the nose's line of the [fixture report](fixture-flights.md), \
@@ -829,12 +827,12 @@ fn nose_column_part(report: &Value, rows: &[Value]) -> String {
         return out;
     }
     out.push_str(
-        "\nEach is the apogee Δ in per cent of OpenRocket's; *on OR's drag* and *with OR's base \
-         drag alone* are the probes of the table above; they are flown only for an apogee more \
-         than 5% off with no other named cause, or with an early parachute that, held, still \
-         leaves more than 5%, and are *not flown* otherwise.\n\n\
-         | flight | Mach | apogee Δ | on OR's drag | with OR's base drag alone | with OR's nose \
-         column | with OR's nose column and base drag |\n|---|---|---:|---:|---:|---:|---:|\n",
+        "\nEach is the apogee Δ in per cent of OpenRocket's; *on OR's drag* is the probe of the \
+         table above; it is flown only for an apogee more than 5% off with no other named \
+         cause, or with an early parachute that, held, still leaves more than 5%, and is *not \
+         flown* otherwise.\n\n\
+         | flight | Mach | apogee Δ | on OR's drag | with OR's nose column \
+         |\n|---|---|---:|---:|---:|\n",
     );
     for row in line {
         let probe = |key: &str| {
@@ -842,20 +840,16 @@ fn nose_column_part(report: &Value, rows: &[Value]) -> String {
                 .as_f64()
                 .map_or_else(|| "not flown".to_owned(), |p| format!("{p:+.2}%"))
         };
-        let (own, whole) = match row["nose_column_skipped"].as_str() {
-            Some(reason) => {
-                let skipped = format!("skipped: {}", nose_column_reason(reason));
-                (skipped.clone(), skipped)
-            }
-            None => (probe("nose_column"), probe("nose_column_whole_base")),
+        let swapped = match row["nose_column_skipped"].as_str() {
+            Some(reason) => format!("skipped: {}", nose_column_reason(reason)),
+            None => probe("nose_column"),
         };
         out.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {own} | {whole} |\n",
+            "| {} | {} | {} | {} | {swapped} |\n",
             row["flight"].as_str().unwrap_or_default(),
             row["mach"].as_str().unwrap_or_default(),
             cell(row, "apogee_percent", Some("apogee_outcome"), 2, "%"),
             probe("on_openrocket_s_drag"),
-            probe("whole_base_under_power"),
         ));
     }
     out
@@ -1064,7 +1058,10 @@ pub(crate) fn page(report: &Value) -> String {
                 .map(|(apogee, speed)| format!("{apogee:+.2}% and {speed:+.2}%"))
         };
         let on_drag = with("on_openrocket_s_drag");
-        if on_drag.is_some() || !row["whole_base_under_power"].is_null() {
+        // A flight that asks for the probe with no curve of OpenRocket's to fly says so, as the
+        // public report does.
+        let probe = &row["on_openrocket_s_drag"];
+        if !probe.is_null() {
             let sized = |key: &str| row_cause(row, key) == OWN_DRAG;
             let label = match (sized("apogee_percent"), sized("max_speed_percent")) {
                 // An early parachute is the apogee's cause, and the probes size what it leaves.
@@ -1074,23 +1071,14 @@ pub(crate) fn page(report: &Value) -> String {
                 (false, true) => format!("{OWN_DRAG} for the largest speed"),
                 (false, false) => NO_NAMED_CAUSE.to_owned(),
             };
-            let mut cause = format!(
-                "{label} (on OR's drag {}",
-                on_drag
-                    .as_deref()
-                    .unwrap_or(if row["on_openrocket_s_drag"]["failed"] == true {
-                        "failed"
-                    } else {
-                        "not flown"
-                    })
-            );
-            if let Some(whole) = with("whole_base_under_power") {
-                cause.push_str(&format!("; with OR's base drag alone {whole}"));
-            } else if row["whole_base_under_power"]["failed"] == true {
-                cause.push_str("; with OR's base drag alone failed");
-            }
-            cause.push(')');
-            causes.push(cause);
+            causes.push(format!(
+                "{label} (on OR's drag {})",
+                on_drag.as_deref().unwrap_or(if probe["failed"] == true {
+                    "failed"
+                } else {
+                    "not flown"
+                })
+            ));
         }
         out.push_str(&format!(
             "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
@@ -1132,19 +1120,17 @@ pub(crate) fn page(report: &Value) -> String {
     }
     if rows
         .iter()
-        .any(|row| !row["whole_base_under_power"].is_null())
+        .any(|row| !row["on_openrocket_s_drag"].is_null())
     {
         legend.push(
             "*hpr's own drag coefficient*: hpr flew the flight again on OpenRocket's drag \
              coefficient along OpenRocket's own flight (power on while a motor burns, power off \
-             after), and again with its own drag but OpenRocket's base drag under power, the \
-             whole base's while a motor burns where hpr takes the motor's cross-section off it; \
-             the brackets give each one's apogee and largest speed differences. The first names \
-             the cause of each metric within 5% on it; that says the gap is in the drag, not \
+             after); the brackets give its apogee and largest speed differences. It names the \
+             cause of each metric within 5% on it; that says the gap is in the drag, not \
              which drag is right, so each such flight also has a written breakdown \
              ([ADR-097](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-097-a-cause-in-the-drag-sized-by-hpr-flying-openrockets-drag-2026-09-28)). \
-             hpr flies both for an apogee more than 5% off with no other named cause, and for one \
-             whose early parachute, held, still leaves more than 5%: both fly nothing deployed, \
+             hpr flies it for an apogee more than 5% off with no other named cause, and for one \
+             whose early parachute, held, still leaves more than 5%: it flies nothing deployed, \
              so that row's apogee in brackets is against OpenRocket's flight with nothing \
              deployed, and it names no cause (*nothing deployed*); within 5%, what the parachute \
              leaves is in the drag coefficient."
@@ -1521,11 +1507,28 @@ mod tests {
                 "max_speed_m_s": { "relative_percent": speed },
             })
         };
-        probed[WHOLE_BASE_PROBE] = probe(-10.7123456, 0.1234567);
         let row = anonymized(&probed);
-        assert_eq!(row["whole_base_under_power"]["apogee_percent"], -10.712346);
-        assert!(row["on_openrocket_s_drag"].is_null());
+        assert_eq!(row["on_openrocket_s_drag"], json!({ "no_curve": true }));
+        assert!(unpublishable(&row).is_none());
         assert_eq!(row_cause(&row, "apogee_percent"), NO_NAMED_CAUSE);
+        // The page says that no curve of OpenRocket's was flown for it.
+        assert!(
+            page(&json!({ "flights": [row] })).contains("no named cause (on OR's drag not flown)")
+        );
+        // So does an early parachute's that, held, still leaves more than 5%; one that leaves
+        // less asks for no probe.
+        let mut early = probed.clone();
+        early["deployed_before_apogee_s"] = json!(0.12);
+        for (within, said) in [(false, true), (true, false)] {
+            early["apogee_with_the_causes_removed"] = json!({ "within_5_percent": within });
+            let row = anonymized(&early);
+            assert_eq!(row["on_openrocket_s_drag"].is_null(), !said);
+            assert_eq!(
+                page(&json!({ "flights": [row] }))
+                    .contains("nothing deployed (on OR's drag not flown)"),
+                said
+            );
+        }
         // Each metric's cause is its own number on OpenRocket's drag.
         for (apogee, speed, apogee_cause, speed_cause) in [
             (5.0, 0.1234567, OWN_DRAG, OWN_DRAG),
@@ -1590,29 +1593,25 @@ mod tests {
         assert!(!page.contains(NO_NAMED_CAUSE));
     }
 
-    /// Each committed flight of the nose's line is flown with OpenRocket's column for the nose
-    /// both without and with the whole base under power, or skipped under a reason the report
-    /// knows, never both; and the page lists exactly those flights (#1497).
+    /// Each committed flight of the nose's line is flown with OpenRocket's column for the nose,
+    /// or skipped under a reason the report knows, never both; and the page lists exactly those
+    /// flights (#1497).
     #[test]
-    fn every_flight_of_the_nose_s_line_is_swapped_twice_or_skipped_by_name() {
+    fn every_flight_of_the_nose_s_line_is_swapped_or_skipped_by_name() {
         let report = committed();
         let rows = report["flights"].as_array().unwrap();
         let mut line = Vec::new();
         for row in rows {
             let flight = row["flight"].as_str().unwrap();
             let own = &row["nose_column"];
-            let whole = &row["nose_column_whole_base"];
             let skipped = &row["nose_column_skipped"];
-            assert_eq!(own.is_null(), whole.is_null(), "{flight}");
             if !own.is_null() {
                 assert!(skipped.is_null(), "{flight}");
-                for probe in [own, whole] {
-                    for key in ["apogee_percent", "max_speed_percent"] {
-                        assert!(
-                            probe[key].as_f64().is_some_and(f64::is_finite),
-                            "{flight} {key}"
-                        );
-                    }
+                for key in ["apogee_percent", "max_speed_percent"] {
+                    assert!(
+                        own[key].as_f64().is_some_and(f64::is_finite),
+                        "{flight} {key}"
+                    );
                 }
                 line.push(flight);
             } else if let Some(reason) = skipped.as_str() {
@@ -1647,7 +1646,7 @@ mod tests {
         assert_eq!(listed, expected);
     }
 
-    /// A flight of the nose's line keeps its two flights' differences rounded, and a skipped one
+    /// A flight of the nose's line keeps its swapped flight's differences rounded, a skipped one
     /// its reason, which the page gives in words.
     #[test]
     fn a_nose_line_row_is_rounded_and_a_skip_is_named() {
@@ -1658,14 +1657,9 @@ mod tests {
                 "apogee_m": { "relative_percent": 31.734_818_4 },
                 "max_speed_m_s": { "relative_percent": 13.317_913_4 },
             },
-            NOSE_COLUMN_WHOLE_BASE_PROBE: {
-                "apogee_m": { "relative_percent": 0.448_123_4 },
-                "max_speed_m_s": { "relative_percent": 0.823_282_4 },
-            },
         });
         let row = anonymized(&flight);
         assert_eq!(row["nose_column"]["apogee_percent"], 31.734818);
-        assert_eq!(row["nose_column_whole_base"]["apogee_percent"], 0.448123);
         assert!(row["nose_column_skipped"].is_null());
         assert!(unpublishable(&row).is_none());
         let mut skipped = json!({ "motors": "C01/2", "metrics": {} });
@@ -1692,7 +1686,7 @@ mod tests {
         assert!(
             page.contains("In the line: 2 flights, 1 swapped; 1 skipped: the flight separates")
         );
-        assert!(page.contains("| +31.73% | +0.45% |"));
+        assert!(page.contains("| +31.73% |"));
         assert!(page.contains("| skipped: the flight separates, and the column is of the nose"));
     }
 
@@ -1731,7 +1725,11 @@ mod tests {
     /// Each flight with a metric put down to hpr's own drag, and the decision that writes its
     /// breakdown: flying on OpenRocket's drag says the gap is in the drag, not which drag is
     /// right, so each one needs its parts sized in writing (ADR-097).
-    const DRAG_CAUSES_WRITTEN: [(&str, &str); 1] = [("C06/1", "ADR-097")];
+    const DRAG_CAUSES_WRITTEN: [(&str, &str); 3] = [
+        ("C03/1", "ADR-491"),
+        ("C03/2", "ADR-491"),
+        ("C03/5", "ADR-491"),
+    ];
 
     #[test]
     fn every_flight_put_down_to_the_drag_has_a_written_breakdown() {

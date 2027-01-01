@@ -12,7 +12,7 @@ above it, as the parent note [cylinder-base-drag](cylinder-base-drag.md) found f
 layer lowers it, by 0.014 as δ/d goes from 0.107 to 0.171 at Mach 0.06. A rear sting lowers it by about 10–25% at low
 speed, so sting-held data read low. Two small transonic-tunnel models held from the side or upstream read 0.117 at
 Mach 0.6, 0.04 below the strut set; nothing here explains that gap. Every value is on the base's own area, positive as
-drag; "Inference" marks this note's own arithmetic.
+drag; "Inference" marks this note's own arithmetic. **Since this note,** [ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md) fits HPR Sim's rule to the full-scale body's four points. "The rule" below is the one before, which OpenRocket still uses.
 
 ## 1. The sets
 

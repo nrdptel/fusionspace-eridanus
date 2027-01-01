@@ -32,7 +32,7 @@
 //!
 //! [adr-011]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-011-rigid-body-flight-equations-of-motion-aerodynamic-coupling-rail-phases-and-termination-2026-09-17
 
-use hpr_aero::{AeroModel, DragConditions, Flow, MOTOR_POD_SETS};
+use hpr_aero::{AeroModel, DragConditions, Flow};
 use hpr_core::attitude::quaternion_derivative;
 use hpr_core::{DMat3, DQuat, DVec3};
 use hpr_design::Assembly;
@@ -87,16 +87,6 @@ pub(crate) struct Conditions {
     pub(crate) pivot: Option<crate::rail::Pivot>,
 }
 
-/// The burning motors' cross-section, m², by the base it comes off.
-#[derive(Debug, Clone, Copy, Default)]
-struct BurningAreas {
-    /// In the airframe's aft base.
-    airframe_m2: f64,
-    /// In each pod set holding motor mounts, in [`hpr_design::Layout::motor_pod_sets`]' order,
-    /// over its pods.
-    pods_m2: [f64; MOTOR_POD_SETS],
-}
-
 /// A motor's fixed data for the equations.
 #[derive(Debug, Clone, Copy)]
 struct MotorTerms {
@@ -104,12 +94,6 @@ struct MotorTerms {
     nozzle_m: DVec3,
     /// The nozzle exit radius, m (zero when the motor doesn't give one).
     exit_radius_m: f64,
-    /// The motor's cross-section, for power-on base drag, m².
-    area_m2: f64,
-    /// Where its mount's pod set is among those holding motor mounts
-    /// ([`hpr_design::Layout::motor_pod_sets`]), if its mount is in a pod: its area then comes off
-    /// that set's pods' bases, not the airframe's.
-    pod_set: Option<usize>,
     /// When it lights on the flight's clock, s: infinite for a motor that hasn't a known time.
     ignition_s: f64,
     /// The end of its thrust curve on the flight's clock, s: infinite for a motor unlit.
@@ -198,16 +182,6 @@ impl Vehicle {
                 value: ignition_s.len() as f64,
             });
         }
-        // The aerodynamic model refuses more motor pod sets than the drag tells apart; this check
-        // keeps each motor's place in the list a valid index of [`BurningAreas::pods_m2`] whatever
-        // model it flies on.
-        let motor_pod_sets = assembly.layout.motor_pod_sets();
-        if motor_pod_sets.len() > MOTOR_POD_SETS {
-            return Err(SimError::Domain {
-                what: "count of pod sets holding motor mounts",
-                value: motor_pod_sets.len() as f64,
-            });
-        }
         let motors = assembly
             .motors
             .iter()
@@ -219,13 +193,6 @@ impl Vehicle {
                     .motor
                     .nozzle()
                     .map_or(0.0, |nozzle| nozzle.exit_radius_m),
-                area_m2: std::f64::consts::PI * (0.5 * placed.mounted.diameter_m).powi(2),
-                // The assembly places a motor only in a mount it found, so `find` succeeds.
-                pod_set: assembly
-                    .layout
-                    .find(&placed.mount)
-                    .and_then(|(index, _)| assembly.layout.pod_set_of(index))
-                    .and_then(|set| motor_pod_sets.iter().position(|&s| s == set)),
                 ignition_s: ignition.unwrap_or(f64::INFINITY),
                 burnout_s: ignition.map_or(f64::INFINITY, |ignition_s| {
                     ignition_s + placed.mounted.motor.burnout_time_s()
@@ -454,9 +421,8 @@ impl Vehicle {
         let mut t03_jet = DVec3::ZERO;
         let mut t04_jet = DVec3::ZERO;
         let mut jet_gyration = DMat3::ZERO;
-        // The burning motors' cross-section in the airframe's base, and in each motor pod set's
-        // pods' bases.
-        let mut burning = BurningAreas::default();
+        // Whether a motor burns, for a drag table's power-on curve or a drag model.
+        let mut burning = false;
         for (terms, placed) in self.motors.iter().zip(&self.assembly.motors) {
             if a >= terms.burnout_s || b <= terms.ignition_s {
                 continue;
@@ -473,10 +439,7 @@ impl Vehicle {
             let force = DVec3::Z * motor.thrust_at_pressure_n(t, pressure_pa);
             thrust += force;
             thrust_moment += terms.nozzle_m.cross(force);
-            match terms.pod_set {
-                None => burning.airframe_m2 += terms.area_m2,
-                Some(set) => burning.pods_m2[set] += terms.area_m2,
-            }
+            burning = true;
             let mdot = -motor.mass_flow_kg_s(t);
             let mddot = if b - a < MIN_DERIVATIVE_INTERVAL_S {
                 0.0
@@ -497,7 +460,7 @@ impl Vehicle {
         }
 
         // A thrust history takes the motors' place, at the mean of their nozzle exits; their mass
-        // flow and the base area they free stay theirs ([`crate::histories`]).
+        // flow and whether the drag is the powered one stay theirs ([`crate::histories`]).
         if let Some(history) = &self.histories.thrust {
             thrust = DVec3::Z * history.thrust_n(t);
             thrust_moment = self.histories.nozzle_m.cross(thrust);
@@ -675,7 +638,7 @@ impl Vehicle {
         air_velocity_o_body: DVec3,
         omega: DVec3,
         cg_m: DVec3,
-        burning: BurningAreas,
+        burning: bool,
     ) -> Result<Aerodynamics, SimError> {
         let rho = air.density_kg_m3;
         let sound = air.speed_of_sound_m_s;
@@ -696,9 +659,8 @@ impl Vehicle {
         let q = 0.5 * rho * speed * speed;
         out.dynamic_pressure_pa = q;
         let reynolds_per_m = speed / air.kinematic_viscosity_m2_s();
-        let conditions = if burning.airframe_m2 > 0.0 || burning.pods_m2.iter().any(|&a| a > 0.0) {
-            DragConditions::thrusting(reynolds_per_m, burning.airframe_m2)
-                .with_pod_motors(burning.pods_m2)
+        let conditions = if burning {
+            DragConditions::thrusting(reynolds_per_m)
         } else {
             DragConditions::coasting(reynolds_per_m)
         };
@@ -971,13 +933,7 @@ mod tests {
             let omega = DVec3::new(2.0 * rate * speed / d, 0.0, 0.0);
             let along = DVec3::new(0.0, 0.0, speed);
             let out = vehicle
-                .aerodynamics(
-                    &air,
-                    along - omega.cross(cg),
-                    omega,
-                    cg,
-                    BurningAreas::default(),
-                )
+                .aerodynamics(&air, along - omega.cross(cg), omega, cg, false)
                 .unwrap();
             assert_eq!(out.angle_of_attack_rad, 0.0, "Mach {mach}");
             let about_cg = out.moment - cg.cross(out.force);
@@ -995,169 +951,184 @@ mod tests {
         }
     }
 
-    /// A motor in a pod burns into its pod's base, not the airframe's (ADR-092): Valetudo with
-    /// two pods, each its own motor tube, takes the pods' two motors apart from its own.
+    /// Motors burn in the airframe and in five pod sets, more than a flight could once tell apart
+    /// (ADR-168): every base keeps its coasting drag (ADR-491), so the axial coefficient is one
+    /// while any motor burns and after, and only a drag table with a power-on curve sees the
+    /// burn, a pod's motor's as the airframe's.
     #[test]
-    fn a_pod_s_motors_burn_into_the_pod_s_base() {
-        let mut rocket = serde_json::to_value(design("rocketpy-valetudo")).unwrap();
+    fn motors_in_any_pod_leave_every_base_whole_and_fly_the_powered_curve() {
         let material =
             serde_json::json!({ "name": "test", "density": { "kind": "bulk", "kg_m3": 1000.0 } });
-        let pods = serde_json::json!({
-            "id": "pods",
-            "part": { "pod_set": { "count": 2, "radial_offset_m": 0.1, "angle_rad": 0.0 } },
-            "position": { "from": "top", "aft_offset_m": 0.8 },
-            "children": [{
-                "id": "pod-tube",
-                "part": { "body_tube": {
-                    "length_m": 0.9, "outer_radius_m": 0.02, "thickness_m": 0.002,
-                    "material": material } },
-                "motor_mount": { "overhang_m": 0.0 }
-            }]
-        });
-        rocket["stages"][0]["components"][1]["children"]
-            .as_array_mut()
-            .unwrap()
-            .push(pods);
-        let mut pod_motor = rocket["configurations"][0]["motors"][0].clone();
-        pod_motor["mount"] = serde_json::json!("pod-tube");
-        rocket["configurations"][0]["motors"]
-            .as_array_mut()
-            .unwrap()
-            .push(pod_motor);
+        let mut rocket = serde_json::to_value(design("rocketpy-valetudo")).unwrap();
+        for k in 0..5 {
+            let tube = format!("tube-{k}");
+            rocket["stages"][0]["components"][1]["children"]
+                .as_array_mut()
+                .unwrap()
+                .push(serde_json::json!({
+                    "id": format!("pods-{k}"),
+                    "part": { "pod_set": {
+                        "count": 2, "radial_offset_m": 0.15, "angle_rad": 0.3 * f64::from(k) } },
+                    "position": { "from": "top", "aft_offset_m": 0.8 },
+                    "children": [{
+                        "id": tube,
+                        "part": { "body_tube": {
+                            "length_m": 0.9, "outer_radius_m": 0.02, "thickness_m": 0.002,
+                            "material": material } },
+                        "motor_mount": { "overhang_m": 0.0 }
+                    }]
+                }));
+            let mut motor = rocket["configurations"][0]["motors"][0].clone();
+            motor["mount"] = serde_json::json!(tube);
+            rocket["configurations"][0]["motors"]
+                .as_array_mut()
+                .unwrap()
+                .push(motor);
+        }
         let rocket: hpr_design::Rocket = serde_json::from_value(rocket).unwrap();
-        let assembly = rocket.assemble("example").unwrap();
-        let aero = AeroModel::new(&assembly.layout).unwrap();
-        let vehicle = Vehicle::new(assembly, aero).unwrap();
-        let pod_sets: Vec<_> = vehicle.motors.iter().map(|m| m.pod_set).collect();
-        assert_eq!(pod_sets, [None, Some(0), Some(0)]);
-        let area = vehicle.motors[1].area_m2;
-        assert!(area > 0.0 && vehicle.motors[2].area_m2 == area);
-
-        // The engine hands the pods' area to the pods' bases: its axial coefficient is the drag
-        // model's with the two pod motors, and not with them on the airframe's base. A base's drag
-        // is linear in its area until the base runs out, so the pods are narrower than their
-        // motors here, for the two to differ.
         let air = UniformAir::sea_level().0;
-        let speed = 50.0;
-        let v = DVec3::new(0.0, 0.0, speed);
-        let cg = vehicle.assembly.mass_properties(0.0).cg_m;
-        let axial = |[airframe_m2, pods_m2]: [f64; 2]| {
-            let areas = BurningAreas {
-                airframe_m2,
-                pods_m2: [pods_m2, 0.0, 0.0, 0.0],
-            };
+        let axial = |vehicle: &Vehicle, burning: bool| {
             vehicle
-                .aerodynamics(&air, v, DVec3::ZERO, cg, areas)
+                .aerodynamics(
+                    &air,
+                    DVec3::new(0.0, 0.0, 50.0),
+                    DVec3::ZERO,
+                    vehicle.assembly.mass_properties(0.0).cg_m,
+                    burning,
+                )
                 .unwrap()
                 .axial_coefficient
         };
-        let flow = Flow::new(speed / air.speed_of_sound_m_s, 0.0, 0.0);
-        let reynolds_per_m = speed / air.kinematic_viscosity_m2_s();
-        let pods = DragConditions::thrusting(reynolds_per_m, 0.0).with_pod_motors([
-            2.0 * area,
-            0.0,
-            0.0,
-            0.0,
-        ]);
-        let expected = vehicle.aero.drag(&flow, &pods).unwrap().axial_coefficient;
-        assert_eq!(axial([0.0, 2.0 * area]), expected);
-        assert!(std::f64::consts::PI * 0.02_f64.powi(2) < area);
-        assert!((axial([2.0 * area, 0.0]) - expected).abs() > 1e-3);
+        let vehicle = |table: Option<hpr_aero::DragTable>| {
+            let assembly = rocket.assemble("example").unwrap();
+            let aero = AeroModel::new(&assembly.layout).unwrap();
+            let aero = match table {
+                Some(table) => aero.with_drag_table(table),
+                None => aero,
+            };
+            Vehicle::new(assembly, aero).unwrap()
+        };
+        let own = vehicle(None);
+        assert_eq!(own.motors.len(), 11);
+        assert_eq!(axial(&own, true), axial(&own, false));
+        let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", Some("0,0.4\n1,0.4\n"));
+        let tabled = vehicle(Some(table.unwrap()));
+        let ratio = axial(&tabled, true) / axial(&tabled, false);
+        assert!((ratio - 0.8).abs() < 1e-12, "{ratio}");
+
+        // The equations of motion decide what burns themselves: with any one motor lit, the
+        // airframe's or a pod's, the powered curve flies, and with none the coasting one.
+        let environment = analytic_environment(UniformAir::sea_level(), 9.806_65);
+        let state = State {
+            position_enu_m: DVec3::new(0.0, 0.0, 10.0),
+            velocity_enu_m_s: DVec3::new(0.0, 0.0, 50.0),
+            attitude: DQuat::IDENTITY,
+            body_rate_rad_s: DVec3::ZERO,
+        };
+        let flown = |lit: Option<usize>| {
+            let ignition_s = (0..11).map(|k| (lit == Some(k)).then_some(0.0)).collect();
+            Vehicle::lit(tabled.assembly.clone(), tabled.aero.clone(), ignition_s)
+                .unwrap()
+                .evaluate(
+                    &environment,
+                    0.0,
+                    Conditions {
+                        phase: Phase::Free,
+                        window: (0.5, 1.0),
+                        drag_area_m2: 0.0,
+                        pivot: None,
+                    },
+                    0.75,
+                    &state.to_array(),
+                )
+                .unwrap()
+                .axial_coefficient
+        };
+        assert_eq!(flown(None), axial(&tabled, false));
+        for motor in 0..11 {
+            assert_eq!(flown(Some(motor)), axial(&tabled, true), "motor {motor}");
+        }
     }
 
-    /// Motors in two pod sets burn into their own sets' bases (ADR-168): Valetudo with a pair of
-    /// pods narrower than their motors and a single pod wider than its. Each set's area comes off
-    /// its own pods, so moving area between the sets moves the drag; past [`MOTOR_POD_SETS`] sets
-    /// the aerodynamic model refuses the rocket by name.
+    /// The base under a burning motor, held to Cubbage's cold sonic jets out of a flat base
+    /// (NACA RM L56C21, Fig. 13(a), total-pressure ratio 2: near the stream's pressure), from
+    /// `validation/fixtures/aero/flat-base-pressure.json` (issue #633).
+    ///
+    /// Two example rockets bracket the fit of a motor in its airframe: Genesis's case is 0.90 of
+    /// its base's diameter (nearly minimum diameter, so its nozzle's exit may be 0.25 to 0.65 of
+    /// the base), Andromeda's 0.50 (a wide airframe, 0.25 to 0.45). Each keeps its whole base's
+    /// coasting drag. At Mach 0.9 that reads 0.014 to 0.022 high: too much drag, an apogee that
+    /// reads low, the flattering side for a waiver's ceiling. At Mach 1.1 it reads 0.004 to 0.100
+    /// low. Taking the case off this base would leave Genesis 0.032 at Mach 0.9,
+    /// 0.118 to 0.126 low.
     #[test]
-    fn two_pod_sets_motors_burn_into_their_own_bases() {
-        let material =
-            serde_json::json!({ "name": "test", "density": { "kind": "bulk", "kg_m3": 1000.0 } });
-        let pod_set = |id: &str, count: u32, radius_m: f64, angle_rad: f64| {
-            serde_json::json!({
-                "id": id,
-                "part": { "pod_set": {
-                    "count": count, "radial_offset_m": 0.15, "angle_rad": angle_rad } },
-                "position": { "from": "top", "aft_offset_m": 0.8 },
-                "children": [{
-                    "id": format!("{id}-tube"),
-                    "part": { "body_tube": {
-                        "length_m": 0.9, "outer_radius_m": radius_m, "thickness_m": 0.002,
-                        "material": material } },
-                    "motor_mount": { "overhang_m": 0.0 }
-                }]
-            })
-        };
-        let with_sets = |sets: &[(&str, u32, f64)]| {
-            let mut rocket = serde_json::to_value(design("rocketpy-valetudo")).unwrap();
-            for (k, &(id, count, radius_m)) in sets.iter().enumerate() {
-                rocket["stages"][0]["components"][1]["children"]
-                    .as_array_mut()
-                    .unwrap()
-                    .push(pod_set(id, count, radius_m, 0.3 * k as f64));
-                let mut motor = rocket["configurations"][0]["motors"][0].clone();
-                motor["mount"] = serde_json::json!(format!("{id}-tube"));
-                rocket["configurations"][0]["motors"]
-                    .as_array_mut()
-                    .unwrap()
-                    .push(motor);
-            }
-            serde_json::from_value::<hpr_design::Rocket>(rocket).unwrap()
-        };
-        let rocket = with_sets(&[("pair", 2, 0.02), ("single", 1, 0.06)]);
-        let assembly = rocket.assemble("example").unwrap();
-        let aero = AeroModel::new(&assembly.layout).unwrap();
-        let vehicle = Vehicle::new(assembly, aero).unwrap();
-        let pod_sets: Vec<_> = vehicle.motors.iter().map(|m| m.pod_set).collect();
-        assert_eq!(pod_sets, [None, Some(0), Some(0), Some(1)]);
-        let area = vehicle.motors[1].area_m2;
-        assert!(std::f64::consts::PI * 0.02_f64.powi(2) < area);
-        assert!(area < std::f64::consts::PI * 0.06_f64.powi(2) - area);
-
-        let air = UniformAir::sea_level().0;
-        let speed = 50.0;
-        let v = DVec3::new(0.0, 0.0, speed);
-        let cg = vehicle.assembly.mass_properties(0.0).cg_m;
-        let axial = |pods_m2: [f64; MOTOR_POD_SETS]| {
-            let areas = BurningAreas {
-                airframe_m2: 0.0,
-                pods_m2,
-            };
-            vehicle
-                .aerodynamics(&air, v, DVec3::ZERO, cg, areas)
-                .unwrap()
-                .axial_coefficient
-        };
-        let flow = Flow::new(speed / air.speed_of_sound_m_s, 0.0, 0.0);
-        let reynolds_per_m = speed / air.kinematic_viscosity_m2_s();
-        let split = [2.0 * area, area, 0.0, 0.0];
-        let conditions = DragConditions::thrusting(reynolds_per_m, 0.0).with_pod_motors(split);
-        let expected = vehicle
-            .aero
-            .drag(&flow, &conditions)
-            .unwrap()
-            .axial_coefficient;
-        assert_eq!(axial(split), expected);
-        // All of it in the pair, whose bases are already used up, leaves the single pod's base
-        // whole; all of it in the single pod overfills that base.
-        assert!(axial([3.0 * area, 0.0, 0.0, 0.0]) - expected > 1e-4);
-        assert!((axial([0.0, 3.0 * area, 0.0, 0.0]) - expected).abs() > 1e-4);
-        // The single pod's own area moves its base; more on the pair, already used up, moves
-        // nothing.
-        assert!(axial([2.0 * area, 0.0, 0.0, 0.0]) > expected);
-        assert_eq!(axial([5.0 * area, area, 0.0, 0.0]), expected);
-
-        let five: Vec<(String, u32, f64)> = (0..5).map(|k| (format!("set-{k}"), 1, 0.06)).collect();
-        let five: Vec<(&str, u32, f64)> = five
+    fn the_powered_base_reads_near_cold_jets_measurements_on_a_tight_and_a_wide_airframe() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../validation/fixtures/aero/flat-base-pressure.json"
+        ))
+        .unwrap();
+        let sets = fixture["sets"].as_array().unwrap();
+        let jets = sets
             .iter()
-            .map(|(id, n, r)| (id.as_str(), *n, *r))
-            .collect();
-        let layout = with_sets(&five).assemble("example").unwrap().layout;
-        match AeroModel::new(&layout) {
-            Err(hpr_aero::AeroError::Unsupported(why)) => {
-                assert!(why.contains("motor mounts in 5 pod sets"), "{why}");
+            .find(|set| set["id"] == "cubbage-1956-sonic-jet")
+            .unwrap();
+        let measured = |mach: f64, exits: &[f64]| -> Vec<f64> {
+            let rows = jets["rows"].as_array().unwrap().iter();
+            rows.filter(|row| {
+                row["mach"] == mach
+                    && exits.contains(&row["jet_to_base_diameter"].as_f64().unwrap())
+            })
+            .map(|row| row["base_drag"].as_f64().unwrap())
+            .collect()
+        };
+        let air = UniformAir::sea_level().0;
+        for (name, body_radius_m, case_to_base, exits) in [
+            ("rocketpy-genesis", 0.047, 0.901, &[0.25, 0.45, 0.65][..]),
+            ("rocketpy-andromeda", 0.07535, 0.498, &[0.25, 0.45][..]),
+        ] {
+            let assembly = design(name).assemble("example").unwrap();
+            let aero = AeroModel::new(&assembly.layout).unwrap();
+            let vehicle = Vehicle::new(assembly, aero).unwrap();
+            let base_diameter_m = 2.0 * body_radius_m;
+            let case_m = vehicle.assembly.motors[0].mounted.diameter_m;
+            assert!(
+                (case_m / base_diameter_m - case_to_base).abs() < 5e-4,
+                "{name}"
+            );
+            for (mach, least, greatest) in [(0.9, 0.0145, 0.0225), (1.1, -0.0997, -0.0037)] {
+                let speed = mach * air.speed_of_sound_m_s;
+                let flow = Flow::axial(mach);
+                let burning = DragConditions::thrusting(speed / air.kinematic_viscosity_m2_s());
+                let drag = vehicle.aero.drag(&flow, &burning).unwrap();
+                // What the engine flies with a motor burning is this drag.
+                let flown = vehicle
+                    .aerodynamics(
+                        &air,
+                        DVec3::new(0.0, 0.0, speed),
+                        DVec3::ZERO,
+                        vehicle.assembly.mass_properties(0.0).cg_m,
+                        true,
+                    )
+                    .unwrap();
+                let whole = drag.axial_coefficient;
+                assert!(
+                    (flown.axial_coefficient / whole - 1.0).abs() < 1e-12,
+                    "{name}"
+                );
+                let base_area_m2 = std::f64::consts::PI * body_radius_m * body_radius_m;
+                let on_base = drag.base * vehicle.reference_area_m2 / base_area_m2;
+                for measured in measured(mach, exits) {
+                    let error = on_base - measured;
+                    println!(
+                        "{name} Mach {mach}: base {on_base:.4}, measured {measured}, {error:+.4}"
+                    );
+                    assert!(
+                        (least - 1e-4..=greatest + 1e-4).contains(&error),
+                        "{name} at Mach {mach}: {error:+.4}"
+                    );
+                }
+                assert_eq!(measured(mach, exits).len(), exits.len());
             }
-            other => panic!("not refused: {other:?}"),
         }
     }
 
@@ -1180,7 +1151,7 @@ mod tests {
             let speed = mach * air.speed_of_sound_m_s;
             let v = DVec3::new(alpha.sin(), 0.0, alpha.cos()) * speed;
             let out = vehicle
-                .aerodynamics(&air, v, DVec3::ZERO, cg, BurningAreas::default())
+                .aerodynamics(&air, v, DVec3::ZERO, cg, false)
                 .unwrap();
             let q_area = 0.5 * air.density_kg_m3 * speed * speed * vehicle.reference_area_m2;
             let angles = flow_angles(v);

@@ -346,6 +346,33 @@ license = "US government work"
 mode = "fetched"
 
 [[file]]
+name = "nasa-tp-2638-powers-1986"
+title = "S. G. Powers, J. K. Huffman and C. H. Fox Jr., Flight and wind-tunnel measurements showing base drag reduction provided by a trailing disk for high Reynolds number turbulent flow for subsonic and transonic Mach numbers, NASA TP-2638, 1986"
+url = "https://ntrs.nasa.gov/api/citations/19880004917/downloads/19880004917.pdf"
+sha256 = "ae143028212e8c2c19db04428726158e711389781462eee0c1b4074b005a9db9"
+dest = "refs/papers/nasa-tp-powers-huffman-fox-1988-trailing-disk-base-drag.pdf"
+license = "US government work"
+mode = "fetched"
+
+[[file]]
+name = "naca-rm-l56c21-cubbage-1956"
+title = "J. M. Cubbage Jr., Jet effects on base and afterbody pressures of a cylindrical afterbody at transonic speeds, NACA RM L56C21, 1956"
+url = "https://ntrs.nasa.gov/api/citations/19930089150/downloads/19930089150.pdf"
+sha256 = "df9bdc2b9d19d5a7617444ba04b5bb7d9d9dbb439f4fd8b41c4fd6dd8620b20b"
+dest = "refs/papers/naca-rm-l56c21-cubbage-1956-cylindrical-afterbody-jet.pdf"
+license = "US government work"
+mode = "fetched"
+
+[[file]]
+name = "naca-rm-l52e06-hart-1952"
+title = "R. G. Hart, Effects of stabilizing fins and a rear-support sting on the base pressures of a body of revolution in free flight at Mach numbers from 0.7 to 1.3, NACA RM L52E06, 1952"
+url = "https://ntrs.nasa.gov/api/citations/19930087048/downloads/19930087048.pdf"
+sha256 = "41ee049369954cbf850a47a17c47fe717859d501d61f936710a51733a02e70b6"
+dest = "refs/papers/naca-rm-l52e06-hart-1952-fins-sting-base-pressure.pdf"
+license = "US government work"
+mode = "fetched"
+
+[[file]]
 name = "naca-tn-2972-jack-1953"
 title = "J. R. Jack, Theoretical pressure distributions and wave drags for conical boattails, NACA TN 2972, 1953"
 url = "https://ntrs.nasa.gov/api/citations/19930083638/downloads/19930083638.pdf"
