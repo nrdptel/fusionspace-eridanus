@@ -544,23 +544,23 @@ before the file ([#2220](https://github.com/nrdptel/fusionspace-eridanus/issues/
 [The collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
-rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.7 percentage
+rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +7.4 percentage
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
-the larger share on 9 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
-that deployed something before apogee it is +10.2 and +11.9 points. The prediction's own mean error is near zero,
-+0.2% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
+the larger share on 9 of the 12 flights. On the held-out half it averages +13.7 points and is the larger share on all 9. Without the flights
+that deployed something before apogee it is +8.8 and +10.7 points. The prediction's own mean error is near zero,
+−0.6% and −0.02%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 
 Each fit is told the motor delivers its rated impulse to a chosen standard deviation of 0.033, and that pulls its impulse
 scale toward 1. So each calibration log is fitted again with that range made 100 times wider, and the log alone
-speaks. The 12 impulse scales then average a factor of 0.937, with a standard error of 0.014 on that mean, and 11 of them are below 1.
+speaks. The 12 impulse scales then average a factor of 0.948, with a standard error of 0.013 on that mean, and 11 of them are below 1.
 That is 12 flights of one half of one collection: it says what these logs show, not what motors deliver. A
 barometer's boost can't tell a motor that delivered less from a rocket built heavier than its files. That scale
 carries both, and whatever the model gets wrong in the boost.
 
-One of the 12 flights is flagged: its log and its files disagree by more than the limit below.
-The cause could be the files, the motor or the model of the boost. The limit is 13.1%. Past that, NAR, one of the
+A flight is flagged when its log and its files disagree by more than the limit below. None of the 12 is.
+The cause of a flag could be the files, the motor or the model of the boost. The limit is 13.1%. Past that, NAR, one of the
 bodies that certify motors, tests a motor again as a new type. NAR's rule is for a test firing against the certified
 mean. Using it for a flown motor against its rated impulse is this project's inference, and the report gives the
 source. The scale's distance from 1, less two of its own standard errors, must be more than the limit. A flagged
@@ -578,26 +578,25 @@ from the boosts, refitted at that drag. It is their weighted mean, and its inter
 ([Merkatas and others, *Metrologia*, 2019](https://arxiv.org/abs/1905.09551), §3.1). A scale counts only if its interval excludes 1, and it is
 rounded to two decimals.
 
-Without the flagged flight, the drag's interval holds 1, so the drag stays as the model has it. The impulse scale
+Two fits were planned, with and without the flagged flights. None of the 12 is flagged on the simulator as it
+is now, so the two are the same. The drag's interval holds 1, so the drag stays as the model has it. The impulse scale
 is 0.94: the boosts, on the files' masses, climb as if every motor gave 94% of its rated impulse. That correction
 takes the held-out half's mean absolute error from 14.5% to 9.5%, and its mean error from +11.3% to +3.9%.
 On the 12 public flights it takes the mean absolute error from 9.4% to 12.6%, and the mean error from −5.4%
 to −12.6%. These are the report's figures on the simulator as it is now: the report flies the correction again
-whenever the model changes, and the verdict's decision record keeps those of the day it was judged. The rule said the public flights must get no worse, so the verdict is a fail and nothing ships. The fit
-over every calibration flight fails the same way.
+whenever the model changes, and the verdict's decision record keeps those of the day it was judged. The rule said the public flights must get no worse, so the verdict is a fail and nothing ships.
 [ADR-348](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md)
 records it. No correction ships, so the simulator's flight results are unchanged. The collection reads high and the
-public flights read low, and one scale didn't serve both. The 12 public flights are few. For the fit without the
-flagged flight, the bootstrap interval of their error's growth, −0.39 to 6.23 points, holds 0, so the harm is not
-shown with confidence; for the fit over every calibration flight it is 0.44 to 7.46 points and excludes 0, though the
-exact sign-flip interval, −0.13 to 8.39 points, just holds it. Either way they give no support to one bias shared by
+public flights read low, and one scale didn't serve both. The 12 public flights are few. The
+bootstrap interval of their error's growth, −0.30 to 6.39 points, holds 0, and so does the exact sign-flip
+interval, −0.87 to 7.40 points. So the harm is not shown with confidence. Nor do they give support to one bias shared by
 both sets of flights. It doesn't say where the collection's high reading comes from. The report keeps the measurement
 for the work on causes. Some of its numbers are held back: the terms the owners shared these flights under allow only
 aggregates, figures over several flights, and two figures over sets that differ by one or two flights would give
 those flights' own values by subtraction.
 
 The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists the
-calibration half's mean absolute apogee error, 3.2%, as `accuracy.from-boost`, with which flights it counts
+calibration half's mean absolute apogee error, 3.1%, as `accuracy.from-boost`, with which flights it counts
 ([ADR-330](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0330-m7-3d7-the-from-boost-scoreboard-row.md), the row).
 
 **The cut.** The library follows the climb speed: a straight line fitted to each half second of

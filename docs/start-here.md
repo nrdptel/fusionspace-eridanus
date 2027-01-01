@@ -397,7 +397,7 @@ to one of them to Mach 0.82. On the others it reads up to 0.053 high to Mach 0.9
 of the base's drag, so an apogee reads low.
 Faster it follows a body NACA flew, to about Mach 1.05. From Mach 1.5 to 2 it reads 5% to 17% low against a
 published fit to many measured bases. While a motor burns
-it keeps the same drag. Tests with a jet near the outside air's pressure put that within 0.07 from Mach 0.6 to 0.9. Faster, they
+it keeps the same drag. Tests with a jet near the outside air's pressure put that within 0.07 from Mach 0.6 to 0.9. Faster, to Mach 2.4, they
 put it from 0.13 low to 0.12 high. A jet at a higher pressure can leave far less drag. None is a hobby motor's, and slower
 than Mach 0.6, where most of those burn, nothing has been checked ([The flat base](physics/aero.md#the-flat-base);
 [issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68)).
@@ -415,7 +415,7 @@ HPR Sim's models are for small angles of attack: its accuracy work assumes 15° 
 ([the operating envelope](VALIDATION.md#operating-envelope)). Below about Mach 1.2, the fins' force follows a
 published curve at every angle. It takes them through their [stall](glossary.md#stall), the loss of lift at a large
 angle of attack.
-It is checked in wind tunnels to 28° and against no real flight
+It is checked in wind tunnels to 28° at Mach 0.8 and slower, and against no real flight
 ([Fins at large angles](physics/aero.md#fins-at-large-angles)). So results near rail exit in a strong
 crosswind, and near apogee, are the least trustworthy.
 

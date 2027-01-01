@@ -455,7 +455,7 @@ tables below keep them, since those releases have them:
   has checked the force just off the rail, so #1538 stays open and the flight still warns. A badly unstable rocket can now
   settle into a climb where it turned over before, and its apogee reads too high: it is no prediction, as the warning says.
   A rocket with no parachute open can now glide down tail first, so its landing speed, or the speed at a main that opens late,
-  can read far too slow: 16.4 m/s (54 ft/s) on the level 1 guide rocket, where 0.2.3 gave 70.8 m/s (232 ft/s). The warnings say so.
+  can read far too slow: 16.4 m/s (54 ft/s) on the level 1 guide rocket, where the small-angle rule gave 70.8 m/s (232 ft/s). The warnings say so.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high

@@ -85,8 +85,8 @@ has what the tests and the report hold: over the motor catalog's 910 curves of 0
   the 66 in the report's sample. The shares are fitted on the bound as given and applied to the bound about the least alone. Fitting on the second too would undo this, and is left. It is still
   twice as wide a share as release 0.2.2's, 0.27 of the bound against 0.13. Sets A and B, which the fit never sees, hold it:
   of 308 and 323 burnouts read off an accelerometer, 11 and 22 come before the interval and 9 and 17 after.
-- **On the synthetic tuning set the mean bound grows.** Before the log reader's changes were joined to it, this rule alone took it from 0.608 to 0.844 s over 295 burnouts read off an accelerometer.
-  No reading moved or was lost, and the largest share of its bound an error took fell from 0.869 to 0.357. With them it is 0.877 s over 373 burnouts, and the largest share is still 0.357.
+- **On the synthetic tuning set the mean bound grows.** Before the log reader's changes were joined to it, this rule alone took it from 0.608 to 0.844 s over 295 burnouts read off an accelerometer (measured once, not kept).
+  No reading moved or was lost, and the largest share of its bound an error took fell from 0.869 (the same run) to 0.357. With them it is 0.877 s over 373 burnouts, and the largest share is still 0.357.
 - **What is left:** two kinds of thrust. One, which may be strong, dies away about as slowly as the drag eases: its trace is the same as a drag coefficient that rises while the
   rocket slows, so the accelerometer alone can't tell them apart. The other goes on until the rocket has lost half its speed. [The page][page] gives the count over the motor catalog, and the smaller limits.
 - Noise that runs from sample to sample still makes the bound too narrow ([#787][i-787]).

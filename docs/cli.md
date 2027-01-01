@@ -1789,9 +1789,8 @@ to the table that count the failed flights, `5%, at worst` and `95%, at worst`. 
 placed below every flown flight, and for the `95%` above every one. That makes the `5%` the lowest
 and the `95%` the highest they could be, whatever the failed flights would have done. This run's
 mass scatter is 45%, chosen so that now and then a flight draws a negative mass and fails. The design
-has no parachute, so each flight falls on its airframe. A light one can
-turn tail-heavy, fall broadside and glide far from the pad, which stretches the landing distance's
-`95%`. None of these falls is a prediction:
+has no parachute, so each flight falls on its airframe.
+None of these falls is a prediction:
 
 <!-- cli: example `hpr mc validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --runs 100 --mass-sd 0.45` -->
 

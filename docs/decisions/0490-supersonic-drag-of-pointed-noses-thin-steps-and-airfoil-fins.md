@@ -135,13 +135,14 @@ fins are taken square and it has no step up. Its curve is another code's, on fin
   J295, which keeps nearly every design below Mach 1.2.
 - The Basic Finner's whole drag reads further low than it did, since its nose was high and hid part of
   what [#1513][i1513] is missing. That issue stays open and its figures move with this change.
-- `KnownIssue::SupersonicPressureDrag`, `KnownIssue::OgiveWaveDrag` and `KnownIssue::StepDrag` are gone from
-  the library, and their names from the JSON output's schemas. So are `hpr_sim::issues`'s
-  `boundary_layer_thickness_m`, `STEP_LAYER_VISCOSITY_M2_S` and `OGIVE_WAVE_DRAG_LOW_MACH`, which only they used.
+- `KnownIssue::SupersonicPressureDrag`, `KnownIssue::OgiveWaveDrag` and `KnownIssue::StepDrag` are retired: no flight raises
+  them now, and the JSON output's schemas no longer name them. They stay in the library (`RETIRED_ISSUES`) so a flight saved by an
+  earlier release still reads back. `hpr_sim::issues`'s `boundary_layer_thickness_m`, `STEP_LAYER_VISCOSITY_M2_S` and
+  `OGIVE_WAVE_DRAG_LOW_MACH`, which only they used, are gone.
 - The ring around a motor tube that sticks out of a flat tail is a step down, however little of the tube shows,
   where behind a short stub it is really part of the base. So its drag now reads low there. On the base's rule at this record, a 98 mm body 1.3 m long, without fins, loses
   0.046 of its drag coefficient to 1 mm of 54 mm tube at Mach 0.8, 12% of it, 3% at Mach 0.5, and nothing at
-  Mach 0.3 or from Mach 1.1. That puts the apogee high, the side that flatters. A rule for how much tube the law needs behind
+  Mach 0.3 or from Mach 1.1 (worked out once, not kept). That puts the apogee high, the side that flatters. A rule for how much tube the law needs behind
   a step wants a source, so it is left as its own issue.
 - Not modeled still: a sharp or beveled fin's wave drag ([#70][i70]); a blunted tip's own drag; a blunt
   probe's relief of the face behind it; and anything between Mach 0.8 and 1.2 for a cone or ogive.

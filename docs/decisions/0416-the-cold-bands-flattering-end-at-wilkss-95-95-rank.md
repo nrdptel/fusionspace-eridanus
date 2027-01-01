@@ -150,7 +150,7 @@ failed on one end. On days colder than −10 K the truth lay above the corrected
 - **What it gives.** The truth lies above on none of the 85. On the second seeds, which didn't lead to it, it lies above on none of 87 ([ADR-409][adr-409] had counted 6 there, on the flights before),
   and the check now asks 1 in 20 of this end there too.
 - **It can't be told from chance.** A true 5% gives 5 or more of 85 in 42% of draws. With 81 shares the rank is the lowest of all, so the
-  end rests on one flight. Three of the band's five lowest shares are of one design near 200 m/s (656 ft/s), so it may be that design that reads low there. That isn't looked into.
+  end rests on one flight. Three of the band's five lowest shares are of one design near 200 m/s (656 ft/s) (read once off the census, not kept), so it may be that design that reads low there. That isn't looked into.
 - **The middle band's end** keeps the 13th lowest of 393, and is −0.0625 again. The truth lies above on 12 of 365 on A and B, and on 17 of 372 on the second seeds.
 - **What it costs.** On cold days, and within 2.1 K of that band's edge, the interval reaches farther above its reading. On cold days it holds 171 of the four sets' 172
   truths, 99%, not 90%. Each set passes its own test since its 34 or 51 cold days are too few to show that. That one flight's log is an

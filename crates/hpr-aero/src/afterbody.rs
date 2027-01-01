@@ -34,7 +34,8 @@
 //!   near-sonic end is not used: from Mach 1 to 1.2 the attached drag is held at its Mach 1.2
 //!   value, below Mach 1 it falls on a straight line to the rule's value at Mach 0.8, where the
 //!   buildup's other transonic terms start (Niskanen p. 47), and the rule holds below. The
-//!   separated share of a steep boattail follows the base drag's own curve instead (ADR-491). The
+//!   separated share of a steep boattail follows the base drag's own curve instead
+//!   ([ADR-491, the flat base held to its measurements](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)). The
 //!   line is half-way up at Mach 0.9; measured boattails are half-way up by 0.89 (Compton, NASA
 //!   TN D-6789) to 0.92 to 0.96 (Cubbage), peak at Mach 1.0 to 1.1, and at 1.2 are 0.83 to 0.90
 //!   of that peak (Cubbage), so holding the Mach 1.2 value reads under the peak.
@@ -516,7 +517,8 @@ impl Boattail {
     /// rule to Mach 0.8; from Mach 1, the attached drag (held at its Mach 1.2 value to Mach 1.2)
     /// blended toward the separated value at the Mach number itself. Between, the attached part
     /// runs on a straight line, and the separated part follows the base drag, which doesn't
-    /// (ADR-491). So a boattail steep enough to separate completely drags like the step it tends to.
+    /// ([ADR-491, the flat base held to its measurements](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)).
+    /// So a boattail steep enough to separate completely drags like the step it tends to.
     ///
     /// # Errors
     ///

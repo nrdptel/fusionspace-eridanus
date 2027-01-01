@@ -748,7 +748,7 @@ pub fn markdown(report: &Value) -> Result<String, String> {
 }
 
 /// How far an apogee, a landing place or the difference of two may stand from the committed one on
-/// another platform, m: 1e-7 of a 500 m flight, the lowest the reports fly. That is the room a height
+/// another platform, m: 1e-7 of a 500 m flight, about the lowest the reports fly. That is the room a height
 /// of 500 m has already. A place near the pad, or the difference of two flights' heights or places, is
 /// small beside the flights it comes from, and 1e-7 of the number itself asks for more than they
 /// hold. When the fins' force came to follow its curve through the stall, the first gaps CI named on
@@ -760,9 +760,17 @@ const PLACE_ROOM_PERCENT: f64 = 1e-5;
 
 /// The room a number at `path` has whatever its size: 2e-6, or an apogee's or a landing place's own.
 fn room(path: &str) -> f64 {
-    let key = path.rsplit('.').next().unwrap_or(path);
+    let mut parts = path.rsplit('.');
+    let key = parts.next().unwrap_or(path);
+    let parent = parts.next().unwrap_or("").split('[').next().unwrap_or("");
     let place = key.starts_with("landing_") || key.starts_with("apogee_");
-    if place && key.ends_with("_m") {
+    // A reading repeats a flight's move, a percent, as `landing_move[0].apart` or
+    // `largest_landing_move.value`.
+    if matches!(key, "apart" | "value")
+        && (parent.ends_with("apogee_move") || parent.ends_with("landing_move"))
+    {
+        PLACE_ROOM_PERCENT
+    } else if place && key.ends_with("_m") {
         PLACE_ROOM_M
     } else if place && key.contains("percent") && !key.contains("_bar_") {
         PLACE_ROOM_PERCENT
@@ -1252,7 +1260,7 @@ mod tests {
         );
         let missing = json!({ "a": [1.0, 2500.0], "b": "still" });
         assert!(differs(&committed, &missing, "").is_some());
-        // A place has its own room, and no other number has it. Linux read the first and the third.
+        // A place has its own room, and no other number has it. Linux read the first and `apogee_m`'s.
         for (key, committed, near, far) in [
             (
                 "landing_move_percent_of_apogee",
@@ -1274,6 +1282,18 @@ mod tests {
             let held = |made: f64| differs(&json!({ key: committed }), &json!({ key: made }), "");
             assert_eq!(held(near), None, "{key}");
             assert!(held(far).is_some(), "{key}");
+        }
+        // The reading's copy of a flight's move has the move's room, and its bar has none.
+        for (parent, key, near, held) in [
+            ("landing_move", "apart", 2.247_572_6, true),
+            ("landing_move", "apart", 2.247_581, false),
+            ("landing_move", "bar", 2.247_572_6, false),
+            ("largest_landing_move", "value", 2.247_572_6, true),
+            ("pitch_rate", "apart", 2.247_572_6, false),
+        ] {
+            let reading = |made: f64| json!({ parent: [{ key: made }] });
+            let found = differs(&reading(2.247_569_8), &reading(near), "");
+            assert_eq!(found.is_none(), held, "{parent} {key} {near}");
         }
     }
 }

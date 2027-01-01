@@ -1192,14 +1192,17 @@ pub enum KnownIssue {
     /// soon after apogee the deployment speed low. No measurement sizes it on a hobby fin
     /// ([`issue_warnings`]).
     ThickFinJunctionDrag,
-    /// [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222), fixed in ADR-490: the
+    /// [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
+    /// fixed in [ADR-490, supersonic drag](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md): the
     /// supersonic drag of an ogive nose or an airfoil fin. Kept so that a flight an earlier
     /// release saved reads back ([`RETIRED_ISSUES`]); no flight flown now meets it.
     SupersonicPressureDrag,
-    /// [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706), fixed in ADR-490: an
+    /// [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706),
+    /// fixed in [ADR-490, supersonic drag](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md): an
     /// ogive's drag past Mach 1.2. Kept for a saved flight, as [`Self::SupersonicPressureDrag`].
     OgiveWaveDrag,
-    /// [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864), fixed in ADR-490: a thin
+    /// [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864),
+    /// fixed in [ADR-490, supersonic drag](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md): a thin
     /// step's drag. Kept for a saved flight, as [`Self::SupersonicPressureDrag`].
     StepDrag,
 }
@@ -1599,7 +1602,8 @@ pub enum IssueDetail {
         time_s: f64,
     },
     /// #667: a flight saved by a release whose base lost the motor case's area while a motor
-    /// burned (#633, before ADR-491). No flight flown now has it. A saved one reads back with it,
+    /// burned (#633, before
+    /// [ADR-491, the flat base held to its measurements](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)). No flight flown now has it. A saved one reads back with it,
     /// and its message says what its drag had.
     #[serde(rename = "motor_burned")]
     MotorCaseOffTheBase,
@@ -2303,13 +2307,16 @@ impl IssueWarning {
             KnownIssue::SupersonicPressureDrag => format!(
                 "an earlier release flew this flight. Faster than sound it gave an ogive nose its \
                  equivalent cone's pressure drag, and an airfoil fin a blunt edge as thick as the \
-                 fin. Both read high against measurements: {low}. Flown again, the flight takes \
+                 fin. The fin's read high against measurements. The nose's read high to Mach 1.5, \
+                 either way at Mach 2 and low near Mach 3. Where it read low, {high}. Where it \
+                 read high, {low}. Flown again, the flight takes \
                  rules held to them"
             ),
             KnownIssue::OgiveWaveDrag => format!(
                 "an earlier release flew this flight. Past Mach 1.2 it gave an ogive nose or \
-                 shoulder its equivalent cone's pressure drag. That read high against measured \
-                 ogives to Mach 2: {low}. Flown again, the flight takes an ogive's own"
+                 shoulder its equivalent cone's pressure drag. Against measured ogives that read \
+                 high to Mach 1.5, either way at Mach 2 and low near Mach 3. Where it read low, \
+                 {high}. Where it read high, {low}. Flown again, the flight takes an ogive's own"
             ),
             KnownIssue::StepDrag => format!(
                 "an earlier release flew this flight. It gave a step in radius, however thin, a \
@@ -2442,7 +2449,7 @@ impl IssueWarning {
                 format!(
                     "{falls}, after the stages part: it is unstable. HPR Sim flies it on, but no logged flight of an \
                      unstable sustainer checks how it turns. How the fins' force grows with the \
-                     angle decides it. One such sustainer settles about 7° off its path in HPR \
+                     angle decides it. One such sustainer settles at an angle to its path in HPR \
                      Sim and turns over in OpenRocket. So its apogee and drift may read high or low"
                 )
             }
@@ -9700,7 +9707,7 @@ mod tests {
         // The margin rounds down, the side that warns more.
         for needle in [
             "issue #670: the sustainer's static margin falls to -0.26 calibers at 1.25 s",
-            "settles about 7° off its path in HPR Sim and turns over in OpenRocket",
+            "settles at an angle to its path in HPR Sim and turns over in OpenRocket",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }

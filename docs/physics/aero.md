@@ -2697,7 +2697,7 @@ Three more:
   flatters. The roll forcing and roll damping keep their small-angle slopes.
 - **How deep the stall is.** For unswept fins that taper to a third of the root or less, at aspect
   ratios of 3 to 4, the curve's force falls by about two
-  thirds to nine tenths past the stall at low speed. No unswept fin was measured here. The wings of
+  thirds to nine tenths past the stall at low speed. That was worked out once, and no test keeps it. No unswept fin was measured here. The wings of
   aspect ratio 2 and 3 in
   [the note on fins alone](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle-fins.md)
   lose no more than a third. Too little fin force reads a rocket less stable, the cautious side.

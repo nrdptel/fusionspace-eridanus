@@ -170,8 +170,8 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   nose first and land at 70.8 m/s (232 ft/s). Now its stalled fins hold it tail first, 144° off its path, and it
   glides: it comes down at 10.3 m/s (34 ft/s) and hits at 16.4 m/s (54 ft/s), about 1.2 km (0.8 mi) from the pad in still air at sea level. Nothing here measured fins past
   90°, so which is right is open, and the slow one flatters. A main that opens low with no drogue is in the same fall:
-  on that rocket, one set for 100 m (328 ft) opens at 16.5 m/s (54 ft/s), 88 s after apogee. So the speed and load at that opening can read far too
-  low. Both warnings now say so, and that the speed can read far too slow. Tests pin the fall's
+  on that rocket, one set for 100 m (328 ft) opens at 16.5 m/s (54 ft/s). So the speed and load at that opening can read far too
+  low. The warning on such an opening now says both are not a prediction, and both warnings say the speed can read far too slow. Tests pin the fall's
   speeds and angle, the late opening's speed, and both warnings.
 - **Another platform's flights.** The curve bends where a fin stalls, so the last digits that differ between platforms now
   reach a little further. Three checks that hold a committed report to another platform's run take it:

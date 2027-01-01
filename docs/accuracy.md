@@ -2229,7 +2229,7 @@ test
 `the_base_rule_reads_high_coasting_and_under_power`, with mutation probes in
 [ADR-362](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md)):
 
-- **Under power, HPR Sim reads high**, by 0.008 to 0.016: 1.3 to 1.8 times the measured. Too much drag gives too
+- **Under power, HPR Sim reads high**, by 0.008 to 0.016: 1.2 to 1.8 times the measured. Too much drag gives too
   low an apogee, the side that flatters a flight near a waiver's ceiling
   ([which error flatters](drag-through-mach-1.md#which-error-flatters);
   [fixture report][fixture-report]). The ring around the nozzle exit alone would come within 0.006,

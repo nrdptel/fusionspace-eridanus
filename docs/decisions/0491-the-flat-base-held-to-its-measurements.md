@@ -165,7 +165,7 @@ whole base at Mach 1.62, 1.94 and 2.41: at 1.62, five points put it 0.044 off an
   Below about Mach 0.5 this rule is the higher, by up to 25% at rest. Over the 36 flights of OpenRocket's examples that had no named
   cause, the median apogee goes from 0.18% low to 2.62% low, and the mean size of the gap from 1.00% to 2.57%. Over all 35 private
   flights the median goes from 0.25% to 1.59% low, and the mean size from 2.26% to 2.64%. On OpenRocket's base rule, the whole base
-  kept, the two medians are 0.94% and 0.99% low: the rest of each move is the coefficient. The two that fly past Mach 1.2 come nearer:
+  kept, the two medians are 0.94% and 0.99% low (measured once, not kept): the rest of each move is the coefficient. The two that fly past Mach 1.2 come nearer:
   `C06/1`, which the drag missing under power held 30.13% high, to 0.53% low, and the public `mach-probe` from 4.23% high to 1.20%.
   The tube fin rocket, 6.95% high, comes to 3.78% high.
   Measurements choose the rule here, not this comparison. At the speeds of the slowest flights, Mach 0.08 to 0.19, two bodies held by

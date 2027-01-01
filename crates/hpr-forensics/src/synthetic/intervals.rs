@@ -1500,7 +1500,8 @@ pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
 /// flattering end, past which the truth lies above the interval. These are the four ends where, at
 /// the split-conformal rank, more than 1 in 20 truths lay above the interval on test sets A and B
 /// together: 17 of 292 for the first two (#1786), 19 of 365 for the middle band's top speed, once base drag and the
-/// fins' force had moved the flights, and 5 of 85 for the cold band's, once the log reader had changed too (ADR-416 and its
+/// fins' force had moved the flights, and 5 of 85 for the cold band's, once the log reader had changed too
+/// ([ADR-416, the cold band's flattering end](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md), and its
 /// amendments). The choice follows that
 /// count and no property of a band's air: a flight's lapse error is drawn for its band,
 /// not for the day's offset inside it ([`lapse_error_share`]), and every other end carries a
