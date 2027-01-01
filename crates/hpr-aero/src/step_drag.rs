@@ -246,7 +246,8 @@ const LONGEST_REATTACHMENT: f64 = 11.4;
 const WALL_REATTACHMENTS: f64 = 2.0;
 
 /// The distance behind a rearward step at which the flow comes back to the wall, over the step's
-/// height: [`REATTACHMENT`]'s points joined by straight lines, held at the ends.
+/// height: Nash, Quincey and Callinan's points (ARC R&M 3427, 1963, Fig. 33) joined by straight lines and held at
+/// the ends.
 ///
 /// It is two-dimensional. Around a body the flow comes back sooner: 3.5 to 4.0 step heights from Mach 0.48 to 0.79
 /// behind a step on a cylinder (Saile, Kühl and Gülhan 2019, in
