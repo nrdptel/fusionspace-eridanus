@@ -7519,7 +7519,7 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         .collect();
     assert_eq!(numbers, [1814, 1815, 1878]);
     let edge = |range: &Value, name: &str| range[name].as_f64().unwrap();
-    for (range, (level, held)) in ranges.iter().zip([(0.5, 18), (0.9, 50)]) {
+    for (range, (level, held)) in ranges.iter().zip([(0.5, 23), (0.9, 51)]) {
         assert_eq!(range["level"], level);
         assert_eq!(range["logs_held"], held);
         assert_eq!(range["logs"], 60);

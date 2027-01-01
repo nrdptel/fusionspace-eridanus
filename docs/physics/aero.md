@@ -4613,6 +4613,9 @@ other programs.
 - **Broadside and tail first.** At $\alpha = 90^\circ$ hobby fins take about a sixth to three
   fifths of their slope's force, by [DATCOM]'s 1.2 for a flat plate square to the air. Past 90° they mirror: air from
   30° off the tail pushes them as hard as air from 30° off the nose. No measurement here checks that.
+  It can hold a falling rocket tail first. The level 1 guide rocket, flown with no parachute, lands at
+  10.3 m/s (34 ft/s) instead of the 70.8 m/s (232 ft/s) of a nose-first fall. So never read a fall
+  with nothing open as a slow one: HPR Sim warns that its landing is not a prediction.
 - **Speed.** The normal force and the drag buildup cover $0 \le M < 5$; a drag table covers any
   Mach number.
   - The drag buildup's transonic and supersonic terms are [N09]'s semi-empirical ones. [N09]

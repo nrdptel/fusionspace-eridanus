@@ -301,16 +301,16 @@ print(f"above Mach 0.8 from {fast[0]:.2f} s to {fast[-1]:.2f} s, in the recordin
 
 ```text
 Level 1 guide rocket
-apogee           1065.1 m at 11.62 s
+apogee           1043.3 m at 11.48 s
 rail exit speed  26.3 m/s
-top speed        285.6 m/s, Mach 0.842
-landing          0.7 m from the pad at 245.86 s
+top speed        281.1 m/s, Mach 0.829
+landing          0.7 m from the pad at 241.02 s
 warning: issue #67, drag
 warning: issue #68, drag
 warning: issue #858, drag
 warning: issue #69, drag
 warning: issue #18, drag
-warning: issue #913, drag
+warning: issue #667, drag
 warning: issue #741, drag
 warning: issue #756, drag
 warning: issue #1038, drag
@@ -323,7 +323,7 @@ warning: issue #2134, flight
 warning: issue #2137, flight
 warning: issue #1521, flight
 warning: issue #1019, flight
-above Mach 0.8 from 1.45 s to 1.89 s, in the recording
+above Mach 0.8 from 1.50 s to 1.85 s, in the recording
 ```
 
 <!-- python: end -->

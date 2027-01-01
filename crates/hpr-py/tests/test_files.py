@@ -1,6 +1,7 @@
 """Motors and rockets read from files: the repository's public ones."""
 
 import json
+import math
 import re
 import struct
 import subprocess
@@ -88,7 +89,13 @@ def test_a_files_parachute_flies_with_recovery(repo):
     falls, descends = hpr.Flight(unslowed, site, 1.5), hpr.Flight(slowed, site, 1.5)
     # `hpr sim` lands it at 4.4 m/s under `Parachute`, opened at the charge, 11.92 s.
     assert descends.landing["descent_rate_m_s"] == pytest.approx(4.4, abs=0.05)
-    assert falls.landing["descent_rate_m_s"] > 20.0
+    # With nothing open it settles tail first, 144° off its path, and glides down at 10.3 m/s.
+    # The small-angle rule had it fall nose first at 70.8 m/s. No measurement says which is right, and
+    # the slow one flatters (ADR-494), so the flight warns that its landing is not a prediction.
+    assert not [event for event in falls.events if event["kind"] == "deployment"]
+    assert falls.landing["descent_rate_m_s"] == pytest.approx(10.3, abs=0.05)
+    assert any("on its airframe alone" in note for note in falls.notes)
+    assert falls["angle_of_attack_rad"][-2] == pytest.approx(math.radians(144.5), abs=0.01)
     (deployment,) = [event for event in descends.events if event["kind"] == "deployment"]
     assert deployment["time_s"] == pytest.approx(11.92, abs=0.005)
     # The file's parachute is parachute 0, so one added after it can be released by it.

@@ -409,14 +409,14 @@ print(len(fitted["issue_warnings"]), "known issues met")
 ```
 
 ```text
-drag_scale: 1.036, 0.982 to 1.078
-impulse_scale: 0.955, 0.921 to 0.990
-burn_time_scale: 1.035, not_asked
-wind_east_m_s: 0.014, height_alone
-wind_north_m_s: -6.375, height_alone
+drag_scale: 1.035, 0.978 to 1.082
+impulse_scale: 0.957, 0.924 to 0.993
+burn_time_scale: 1.039, not_asked
+wind_east_m_s: 0.005, height_alone
+wind_north_m_s: -6.333, height_alone
 mass_scale: 1.003, 0.985 to 1.021
 76 of 1000 truths lay below the drag's
-19 known issues met
+18 known issues met
 ```
 <!-- python: end -->
 

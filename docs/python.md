@@ -140,9 +140,9 @@ It prints:
 
 ```text
 Stability at liftoff: 2.09 calibers
-Apogee:    1117.0 m at 13.42 s
-Top speed: 190 m/s (Mach 0.57)
-Landing:   909 m from the pad, descending at 4.6 m/s
+Apogee:    1074.3 m at 13.33 s
+Top speed: 187 m/s (Mach 0.56)
+Landing:   842 m from the pad, descending at 4.6 m/s
 ```
 
 Line by line:
@@ -225,7 +225,7 @@ for event in flight.events[:4]:
 
 ```text
 30 columns: time_s, position_east_m, position_north_m ...
-Highest recorded height: 1117.0 m at 13.42 s
+Highest recorded height: 1074.3 m at 13.33 s
    liftoff at  0.001 s
  rail_exit at  0.174 s
    burnout at  3.500 s
@@ -396,7 +396,7 @@ print(f"{calisto.configuration}: apogee {flight.apogee_m:.0f} m, landing at {fli
 ```
 
 ```text
-example: apogee 2839 m, landing at 5.2 m/s
+example: apogee 2826 m, landing at 5.2 m/s
 ```
 
 This flight uses HPR Sim's own drag, in calm air. The validation suite flies the same design with
@@ -578,7 +578,7 @@ except LookupError as error:
 ```
 
 ```text
-apogee 1108 m, landed 1962 m east
+apogee 1107 m, landed 1946 m east
 True
 LookupError no drag measured past Mach 0.3
 ```
@@ -657,8 +657,8 @@ print(f"mean landing: {numpy.nanmean(run['landing_east_m']):.0f} m east of the p
 
 ```text
 200 of 200 flights flown, 0 failed
-apogee: mean 1069 m, 5% to 95% 1002 to 1134 m
-mean landing: 843 m east of the pad
+apogee: mean 1047 m, 5% to 95% 979 to 1113 m
+mean landing: 816 m east of the pad
 ```
 
 The command line flies the same run: `hpr mc validation/fixtures/ork/guides/level-1.ork --runs

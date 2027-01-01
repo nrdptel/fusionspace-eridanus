@@ -163,6 +163,11 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   2.05 s off the record's 0.15 m (0.49 ft) rod and not off `hpr sim`'s own 1.5 m (4.9 ft) rail. Now neither configuration
   turns over off either, nor in a wind of 3 m/s (6.7 mph). Up to 1 s before apogee their largest angle of attack is 8° to 14°.
   The test that holds the staged examples within 5% names this flight, for both figures.
+- **A fall with no parachute open.** The level 1 guide rocket, flown with its parachute left out, used to fall
+  nose first and land at 70.8 m/s (232 ft/s). Now its stalled fins hold it tail first, 144° off its path, and it
+  glides down at 10.3 m/s (34 ft/s), in still air and in winds to 5 m/s (11 mph). Nothing here measured fins past
+  90°, so which is right is open, and the slow one flatters. The flight still warns that a landing with nothing open is not a
+  prediction. A Python test pins the speed, the angle and the warning.
 - On a rod tilted 5° to 20°, HPR Sim's margin reads further above OpenRocket's, the side that reads a rocket more
   stable. At the small angle of attack OpenRocket records as the rocket clears the rod, 0.06° to 0.23°, it now reads up to
   0.011 calibers above, where it read up to 0.0048. OpenRocket's fins keep the small-angle slope there. So the test's

@@ -86,8 +86,11 @@ def test_a_wind_function_is_asked_heights_above_sea_level():
     assert heights[0] == pytest.approx(1400.0, abs=1.0)
     assert min(heights) > 1400.0 - 10.0
     assert max(heights) == pytest.approx(1400.0 + windy.apogee_m, abs=50.0)
-    # Blown east, as a west wind blows.
-    assert windy.landing["east_m"] > 10.0
+    # Blown east on the way down, as a west wind blows. On the way up the rocket turns into the
+    # wind, so its apogee lies west of the pad.
+    at_apogee = int(np.argmax(windy["cg_up_m"]))
+    assert windy["cg_east_m"][at_apogee] < 0.0
+    assert windy.landing["east_m"] - windy["cg_east_m"][at_apogee] > 40.0
 
 
 def test_exceptions_reach_python_as_they_were_raised():
