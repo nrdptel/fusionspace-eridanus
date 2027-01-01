@@ -395,7 +395,7 @@ drag reads low faster than sound, so for your rocket expect neither side
 Its base drag, on the flat aft end, is held to measured bases with nothing behind them. It is fitted
 to one of them to Mach 0.82. On the others it reads up to 0.054 high to Mach 0.95. That is about a third
 of the base's drag, so an apogee reads low.
-From there to Mach 1.05 its shape is taken from a body NACA flew, so that body is no test of it there. From Mach 1.5 to 2 it reads 5% to 17% low against a
+From Mach 0.82 to 1.05 its shape is taken from a body NACA flew, so that body is no test of it there. From Mach 1.5 to 2 it reads 5% to 17% low against a
 published fit to many measured bases. While a motor burns
 it keeps the same drag. Tests with a jet near the outside air's pressure put that within 0.08 from Mach 0.6 to 0.9. Faster, to Mach 2.4, they
 put it from 0.13 low to 0.12 high. A jet at a higher pressure can leave far less drag. None is a hobby motor's, and slower
@@ -421,7 +421,7 @@ crosswind, and near apogee, are the least trustworthy.
 
 So is a fall with nothing open. HPR Sim can glide the rocket down tail first. The speed it lands at, or the
 speed when a late main opens, can then read far too slow. The level 1 guide rocket hits at 16.4 m/s
-(54 ft/s) so, where nose first it hit at 70.8 m/s (232 ft/s). Never read it as a safe speed
+(54 ft/s) so. The model before this one had it fall nose first and hit at 70.8 m/s (232 ft/s). Never read it as a safe speed
 ([Broadside and tail first](physics/aero.md#validity-and-open-questions)).
 
 ### Staging, two-stage rockets, clusters and air starts

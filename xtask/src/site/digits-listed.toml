@@ -9688,10 +9688,10 @@ why = "The smallest of nine errors around Mach 2 jets with exits 0.2 to 0.6 of t
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.12"
+figure = "0.13"
 near = "where nine readings put HPR Sim"
 is = "a difference from a tunnel's, a test's or a published figure"
-why = "The largest of nine errors around Mach 2 jets with exits 0.2 to 0.6 of the base: a difference from a measured figure."
+why = "The largest of nine errors around Mach 2 jets with exits 0.2 to 0.6 of the base, rounded up: a difference from a measured figure."
 
 [[figure]]
 page = "docs/physics/aero.md"

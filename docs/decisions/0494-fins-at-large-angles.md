@@ -151,8 +151,13 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   and 11.1. Only the last flight is kept in a test; the others were fitted once. The last two's intervals miss the true wind and nothing is said. Told a wind of 11.5 m/s, the fit
   finds it. These winds are past the 8.9 m/s (20 mph) the safety codes stop at and the intervals were
   tested to. `fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow` pins the gap at 11.5 m/s.
-- **Three test bounds moved with these forces,** none on a number a flight prints:
-  - On the 54 mm design's log with a track, flown past the wind scan's reach, the second answer's misfit is held under half
+- **Five test bounds moved with these forces:**
+  - On the 54 mm design's log with a track, flown past the wind scan's reach, the answer the fit stands on is the wrong one. It
+    used to be a wind the other way, held under −4 m/s. It is now too slow a wind the right way, held under half the flown one:
+    5.3 m/s in 12.5 and 4.5 m/s in 13. The notice of a second answer is what tells a reader.
+  - Told the day's temperature, a fit of that design's flights landed within 0.02 of the flown scale. It lands within 0.025, with
+    the flown scale inside its 90% interval: the most off is 1.021, for the impulse at 35 °C off a barometer.
+  - On those two flights the second answer's misfit is held under half
     the standing one's. It was held under a quarter. In 12.5 m/s it is 20.3 against 46.5, where it was 15.2 against 127.8, and
     in 13 m/s 21.4 against 59.5, where it was 12.9 against 126.9. The notice still gives the better answer.
   - The test of a log that isn't the design's now fits a dual-deploy rocket's. It passes to about 2.1 m (6.9 ft), held under 2.5 m;

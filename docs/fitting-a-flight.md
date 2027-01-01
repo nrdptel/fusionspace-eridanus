@@ -254,7 +254,7 @@ given `--weather` or `--launch-time` prints the caveat without its last line of 
 `--wind` can't be given beside either. To fit again there, give `--wind` and `--wind-from` in
 place of that option. The refit then flies without that option's air.
 
-The fitted wind on that flight was 5.4 m/s (12 mph), less than half the flight's, and its interval
+The fitted wind on that flight was 5.3 m/s (12 mph), less than half the flight's, and its interval
 missed the flight's wind. Fitted again with those two options, the fitted wind agrees with the
 flight's to within 0.5 m/s (2 ft/s), and the fit says no second answer
 (`fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach`, which also holds the block

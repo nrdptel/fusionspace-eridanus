@@ -19,9 +19,9 @@
 # misses, and why:
 #
 # - apogee_agl_m (-11.37%), apogee_time_s (-6.71%),
-#   flight_time_s (-7.68%) and landing_drift_m (-12.46%): the drag. hpr flies this rocket through Mach 1 since M1.8b1 (ADR-028), and its
-#   coasting C_D0 is 0.44 at Mach 0.1 (the example's 0.42), 0.46 at Mach 0.8 and 0.50 at Mach 1,
-#   where the example's falls to 0.30 at Mach 0.82 and is 0.37 at 0.99. The base keeps its drag
+#   flight_time_s (-7.68%) and landing_drift_m (-12.46%): the drag. hpr flies this rocket through Mach 1 since M1.8b1 (ADR-028), and
+#   its coasting drag rises toward Mach 1, where the example's falls to 0.30 at Mach 0.82 and is
+#   0.37 at 0.99. The base keeps its drag
 #   under power (ADR-491), where the example's drag is 1.02 times its coasting
 #   one. So hpr burns out 3.0% slower and peaks at Mach 1.018 against 1.048 (both within target),
 #   then coasts to an apogee 488 m lower. Flown on the same drag the two codes agree on the apogee

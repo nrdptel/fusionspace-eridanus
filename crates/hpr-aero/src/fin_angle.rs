@@ -51,8 +51,8 @@
 //! square to it; its part in the plane of the flow is `|sin Λ|` of it.
 //!
 //! **A set of fins** of three or more takes the mean of that over roll, so it keeps the same force
-//! at any roll, as its slope has it. The sum over four fins at one roll differs from the mean by up
-//! to a tenth of it below 8° and about a quarter below 15°. Past the stall it can be half of it
+//! at any roll, as its slope has it. Worked out once, and held by no test: the sum over four fins at
+//! one roll differs from the mean by up to a tenth of it below 8° and about a quarter below 15°. Past the stall it can be half of it
 //! less with two fins square to the crossing air, and 60% more with all four at 45° to it, where the
 //! tip is 0.3 of the root or more; two thirds less and 85% more on a pointed fin. A set of one or
 //! two fins takes the factor of a fin square to the crossing air, where it carries the most.
@@ -581,7 +581,7 @@ impl PairCurve {
 /// integrator keeps its order; between Mach numbers it is linear.
 ///
 /// A set of one or two fins has no mean over roll to smooth the corner at the stall, so the table
-/// is further from the sum it stands for there, and reads high.
+/// is further from the sum it stands for there.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct FinAngleFactor {
     /// The pair of fins it was worked from.

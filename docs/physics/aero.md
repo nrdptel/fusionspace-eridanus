@@ -3590,7 +3590,7 @@ $$
     base, down to zero ([N09] pp. 50–51, after Fleeman's *Tactical Missile Design*). Tests with a jet
     put that 0.11 to 0.30 too low on a base the case nearly fills
     ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). On one private design's supersonic flight,
-    `C06/1`, it alone was worth 31.1 percentage points of apogee
+    `C06/1`, it alone was worth 31.1 percentage points of apogee. That flight now reads 0.53% below OpenRocket's
     ([a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag)).
   - **OpenRocket 24.12 keeps the whole base too.** A committed probe measures this.
     `validation/oracles/openrocket/base_drag.py` records OpenRocket's base drag on its own
@@ -3808,7 +3808,7 @@ The last column is the other common rule, the nozzle-exit rule: it takes only th
 | 1.6 to 2.4 | 0.75 and 0.8 | 57 | +0.003 to +0.086 | 0.048 | 0.038 |
 
 A hobby motor's exit is 0.19 to 0.68 of a minimum-diameter airframe's base, and less of a wider one's. At those sizes
-the whole base is the nearer rule to Mach 1.2, and at Mach 2, where nine readings put HPR Sim 0.02 to 0.12 low. Sonic
+the whole base is the nearer rule to Mach 1.2, and at Mach 2, where nine readings put HPR Sim 0.02 to 0.13 low. Sonic
 jets from an exit half the base across, left out as drawn too small to read well, favor it too from Mach 1.62 to 2.41. Around a wider exit the
 rule that takes the exit off is nearer over the last band: from Mach 1.94, not at 1.62.
 Six of the 154 are solid motors firing, at Mach 0.9 and 1.2. The rest blow cold gas, nearly all of it air.

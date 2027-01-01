@@ -178,8 +178,8 @@ HPR Sim's body lift has been checked against wind-tunnel tests of bodies without
 ([Body lift](physics/aero.md#body-lift)), and its whole rocket against seven finned models
 ([How the curve compares](physics/aero.md#how-the-curve-compares)). Averaged over each band of
 angles, its center of pressure read ahead of the tunnel's on six of the seven, so the margin at an
-angle reads low there, the cautious side. Not every point does. On the model with the longest fins
-it read aft until they stalled. On the two Arcas Robin models it read a little aft a few degrees
+angle reads low there, the cautious side. Not every point does. The seventh, the model with the
+longest fins, read aft until they stalled. And on the two Arcas Robin models it read a little aft a few degrees
 off the path, below the speed of sound. Aft reads a margin high.
 
 ## What this guide leaves out

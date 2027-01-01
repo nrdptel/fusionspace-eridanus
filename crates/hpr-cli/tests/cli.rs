@@ -17906,11 +17906,12 @@ fn a_fit_given_no_temperature_leans_as_its_note_says() {
                 let interval = &row["interval_90"];
                 [&row["value"], &interval["low"], &interval["high"]].map(|v| v.as_f64().unwrap())
             };
-            // Told the temperature, the flown scale, 1, lies inside the fit's own 90% interval. The fit has
-            // the wind and the burn time free too, so it needn't land on 1 itself.
+            // Told the temperature, the fit lands within 0.025 of the flown scale, 1, which lies inside
+            // its own 90% interval. The fit has the wind and the burn time free too, so it needn't land on
+            // 1 itself: the most off is 0.021, on the warm day's barometer (ADR-494).
             let ([told, low, high], [untold, ..]) = (scale(&air), scale(&[]));
             assert!(
-                low < 1.0 && 1.0 < high,
+                (told - 1.0).abs() < 0.025 && low < 1.0 && 1.0 < high,
                 "{reads} at {day_c}: told {told}, {low} to {high}"
             );
             assert!(

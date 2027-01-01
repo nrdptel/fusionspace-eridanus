@@ -784,7 +784,7 @@ title = "Fly NASA's tabulated four-fin body (TM-2005-213541) at Mach 0.6, 0.9 an
 sort = "unknown"
 bears_on = "stability margin through Mach 1"
 side = "CP sign not given"
-evidence = "Arcas slope reads +29.7% at Mach 0.9 and CP up to 2.41 calibers off with no sign stated; the NASA four-fin body is not yet flown."
+evidence = "Arcas slope reads +29.7% at Mach 0.9 and CP up to 2.42 calibers off with no sign stated; the NASA four-fin body is not yet flown."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on its condition, a margin past Mach 0.8, though this measurement starts at Mach 0.6; a margin from Mach 0.6 to 0.8 warns of #1290 without naming it (M10.2b15)"
 

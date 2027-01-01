@@ -5405,8 +5405,7 @@ mod tests {
                     first_high = first_high.min(mach);
                 }
                 if mach >= BASE_DRAG_HIGH_MACH {
-                    // Level on the base the rule is fitted to, high on the rest.
-                    assert!(error > -0.001, "{set} at Mach {mach}: {error:+.3}");
+                    assert!(error > 0.0, "{set} at Mach {mach}: {error:+.3}");
                     inside.push(error);
                 }
             }

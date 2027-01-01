@@ -47,7 +47,7 @@ part drifts and lands.
 - **What it leaves out:**
   - A fall with nothing open can read far too slow. HPR Sim can glide the rocket down tail first, and no
     measurement here checks that. The level 1 guide rocket, flown with no parachute, hits at 16.4 m/s
-    (54 ft/s), where nose first it hit at 70.8 m/s (232 ft/s). A main that opens late with no drogue opens in
+    (54 ft/s). The model before this one had it fall nose first and hit at 70.8 m/s (232 ft/s). A main that opens late with no drogue opens in
     that fall too, so its speed and load can read far too low. Never read either as a safe speed
     ([Broadside and tail first](aero.md#validity-and-open-questions)).
   - Three effects on the [opening load](../glossary.md#opening-load) are left out. One is the drag
