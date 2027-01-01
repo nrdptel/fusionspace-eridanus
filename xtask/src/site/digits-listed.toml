@@ -3888,7 +3888,7 @@ why = "A logging rate, samples a second, the limit is stated for; a setting, not
 [[figure]]
 page = "docs/physics/log-readings.md"
 figure = "1 g"
-near = "the top then reads 1 g low"
+near = "the top would then read 1 g low"
 is = "constant"
 why = "Gravity's 1 g, by which the top reads low where gravity is wrongly taken as in; a constant, not a measured difference."
 
@@ -3898,6 +3898,41 @@ figure = "10%"
 near = "ADXL375 datasheet"
 is = "a measurement quoted from a published source"
 why = "The ADXL375 accelerometer's sensitivity tolerance as Analog Devices' datasheet states it (p. 3), quoted as it gives it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.15 s"
+near = "leaves no level trace between the two"
+is = "chosen"
+why = "About the time the rule needs the trace level for, its 0.1 s look ahead and an averaging window; a limit the rule sets, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.05 g"
+near = "can end unseen"
+is = "chosen"
+why = "The bias the rule allows an accelerometer after its pad zero, a level the rule sets (ADR-492), not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.4 s"
+near = "holds that fell in 0.15 s or less ended after the bound"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The most an invented hold near Mach 1 ended after burnout's bound in ADR-492's sweep: a time off an invented flight."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.9 s"
+near = "19 of 400 did, by up to"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The most an invented hold with a slower fall ended after burnout's bound in ADR-492's second sweep: a time off an invented flight."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.32 s"
+near = "0.831 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its burnout time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"

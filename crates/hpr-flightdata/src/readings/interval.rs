@@ -5,9 +5,9 @@
 //! bound: the interval runs from the reading less [`Shares::high`] of its bound to the reading
 //! less [`Shares::low`] of it. The main's opening, where the split is earlier than the walk's
 //! start, takes it about each of the two places, with the bound about one place
-//! ([ADR-374][adr-374], the opening's bound over both places). Burnout, where the trace falls as
-//! low twice, takes its low end by the first least, with the bound about that one alone, and runs
-//! on to the end of the wider bound that holds both. The
+//! ([ADR-374][adr-374], the opening's bound over both places). Burnout, where its bound runs
+//! on to where the thrust may have ended, takes its interval by the least, with the bound about that
+//! alone, and runs it on to the same end. Its shares are of the bound as given, the wider ones among them. The
 //! two shares are the 5% and 95% points of the reading's error as a share of its bound,
 //! `(reading − truth)/bound`, measured on the synthetic flights' own calibration set (2,000
 //! flights on a seed of their own, each flight's own logger's log) and

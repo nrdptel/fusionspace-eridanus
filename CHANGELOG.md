@@ -533,9 +533,15 @@ tables below keep them, since those releases have them:
   on an unstable sustainer ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)) no longer suggests a rail
   keeps one upright. It turns over from `hpr sim`'s default site too, and it can do so late there, with
   an apogee above a slightly tipped launch's. Two pages asked for release 0.1 of the library, and the first example in `hpr motors fetch`'s help was refused.
-- **Burnout's bound reaches on to a second dip in the trace as deep as the first,** if it comes before the trace is back to half of that depth. A motor's
-  thrust can hold nearly level as it tails off. Off a quiet accelerometer, 0.2.0 to 0.2.3 can read burnout at that
-  hold, early by more than the bound they print: by 0.33 s against 0.06 s on one synthetic flight. The burn then reads short. No issue named this one, so the tables don't.
+- **Burnout's bound runs on to where the thrust may have ended.** A motor's thrust can hold nearly level as it tails off, an air brake can open after it, and lost
+  samples can hide its end. Off an accelerometer, 0.2.0 to 0.2.3 can then read burnout early or late by more than the bound they print: by up to 1 s against
+  0.41 s on invented traces, and by 0.33 s against 0.06 s on one synthetic flight. So the burn read short or long. The bound is now wider on such a
+  log. Its 90% interval is wider there too. If the bound reaches the top, or the samples stop in a fast coast, burnout comes from the top speed,
+  or isn't given where that is withheld. It still
+  misses a thrust that dies away very slowly, or that goes on weakly until the rocket has lost half its speed. No issue named this one, so the tables don't.
+- **A motor still burning in the last second before the top no longer makes the top acceleration read 1 g low**
+  ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). On a log that doesn't say whether gravity is in its readings, 0.2.0 to 0.2.3 can take that push for a
+  coast. The top is now withheld, and the reason says why.
 - **The warning that a log's barometer may be off by its gain starts lower,** at 4,600 m (15,092 ft) above the pad, not 4,800 m
   (15,748 ft): the highest synthetic flight that tests the analyzer now reaches 4,620 m (15,157 ft), not 4,810 m
   (15,781 ft)

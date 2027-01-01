@@ -382,12 +382,6 @@ pub const ACCEL_NOISE_SIGMAS: f64 = 5.0;
 /// half the span in intervals, rounded half away from zero, a tie that a clock's float times leave
 /// a hair short included, so 27 at 500 Hz, 7 at 100 Hz and 3 at 20 Hz.
 pub const BURNOUT_MEAN_S: f64 = 0.05;
-/// How far a coast's drag must ease before a lower reading no longer bears on burnout: the averaged
-/// trace back to this share of its least. If that least was a coast's, the rocket has then lost about
-/// 30% of its speed, at one drag coefficient. If it was a thrust's held just under the drag, a small
-/// easing gets there, and the thrust's last fall is missed. A choice, not a measurement: a second
-/// least before it widens burnout's bound, and one after it is taken for the coast's.
-pub const COAST_EASED_SHARE: f64 = 0.5;
 /// The span either side of the top acceleration its noise is measured over, s.
 pub const NOISE_SPAN_S: f64 = 0.5;
 /// The window of the Hampel filter the accelerometer's trace is cleaned with before the thrust's
@@ -545,6 +539,7 @@ mod day_air;
 mod issues;
 pub mod known_air;
 mod sensor_temperature;
+mod thrust_end;
 
 pub(crate) use day_air::standard_temperature_k;
 pub use day_air::{
@@ -994,14 +989,13 @@ pub struct Burnout {
     /// When, s on the clock of the track it came from.
     pub time_s: f64,
     /// The bound on its error, s. From the accelerometer: the span of the samples within twice
-    /// the noise of the least reading and an interval, or two intervals if that is more, on to a
-    /// second reading as low before the trace is back to [`COAST_EASED_SHARE`] of its least. From the
-    /// speed's peak, a floor:
+    /// the noise of the least reading and an interval, or two intervals if that is more, on to every
+    /// time at which the trace leaves open that the thrust ended. From the speed's peak, a floor:
     /// the time a coast slowing at g takes to lose twice [`SPEED_NOISE_M_S`], half the speed's
     /// fit and an interval, by which the peak can read late.
     pub bound_s: f64,
     /// Its 90% interval, s on the same clock ([`interval::BURNOUT_SHARES`]); `None` on a floor.
-    /// Where a second reading as low follows the least, it runs on to the bound's late end.
+    /// Where the thrust may have ended sooner or later than the least alone says, it runs on to that end of the bound.
     pub interval_s: Option<Interval>,
     /// A floor's lower end, s on the same clock ([`interval::BURNOUT_FLOOR_SHARES`]); `None` where
     /// it isn't a floor.

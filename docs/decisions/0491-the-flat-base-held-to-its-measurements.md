@@ -195,6 +195,7 @@ whole base at Mach 1.62, 1.94 and 2.41: at 1.62, five points put it 0.044 off an
   as low again, before it is back to half its least, its bound and its 90% interval now run on to that second least
   ([how it is read][log-readings]). Where that wider bound reaches apogee, the top speed's floor stands in for it, or
   no burnout is given where that speed is withheld.
+  [ADR-492](0492-burnouts-bound-runs-on-to-where-the-thrust-may-have-ended.md) replaces this rule.
   Reading burnout by the second least was tried and rejected: air brakes that open in the coast make one too.
 - Every reading's 90% interval is fitted again on the calibration set, as after any change to the flights. Most ends
   move by 0.02 of the bound or less. Burnout's lies from 0.02 to 0.31 of its bound after the reading, where it lay about it.

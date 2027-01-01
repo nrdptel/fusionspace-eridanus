@@ -702,12 +702,14 @@ nothing. Gravity is settled when at least one witness says and none disagrees, w
 a coast at about −1 g doesn't settle it alone. A part that holds gravity reads its drag there, and
 a rocket still fast at apogee, arcing over, can drag about 1 g, which reads as gravity out would.
 Putting 1 g back on that log would read its top 1 g high
-([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). A coast at about 0 still
-settles it alone: without gravity a coasting part reads −1 g or below, drag only pushing it further
-down, so reading 0 within the 0.25 g tolerance takes a net push forward, thrust less drag, of between about
-0.75 and 1.25 g. A motor still burning in the coast's second gives such a push. On a part that
-takes gravity out, with no family word and no pad, that reads gravity in and the top 1 g low,
-outside its bound: a risk left open, and no test pins it ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)).
+([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). A coast at about 0 can
+still settle it alone: without gravity a coasting part reads −1 g or below, drag only pushing it further
+down. So reading 0 within the 0.25 g tolerance takes a net push forward, thrust less drag, of between about
+0.75 and 1.25 g. A motor still burning in the coast's second gives such a push
+([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). But it stops before the top, and a part
+that takes gravity out then reads −1 g until the top. So a lone coast at 0 counts only where the averaged trace is seen to stay
+above −0.75 g from there to apogee, with no gap in it. A charge that jolts the logger back before the top can break that too, and
+the top acceleration is then withheld although gravity was in.
 Otherwise the top acceleration is withheld (`gravity_unstated`), and burnout comes from the top
 speed. The 0.25 g is HPR Sim's choice, set out in [What each bound holds](#what-each-bound-holds).
 The pad is read off the accelerometer rather than as the samples before liftoff's earliest time by
@@ -857,41 +859,80 @@ fires earlier can still be read as burnout. Nor does the accelerometer give one 
 burn. The tuning set's ten designs each fly one motor in one stage, so it holds no bound for the end of
 a second.
 
-**A second least.** Sometimes the trace climbs $4N$, then falls as low again or lower. Two things can do
-that, and the trace doesn't say which:
+**When the thrust may have ended.** The least alone can miss burnout, early or late:
 
-- **A thrust that holds nearly level for a moment as it tails off,** below a drag that is easing. The drag lifts the
-  trace a little, then the thrust's last fall takes it lower. Burnout is by the second least.
-- **A drag that rises after burnout:** air brakes, a stage's separation, a gust, or the jolt of a charge fired early.
-  Burnout is by the first.
+- **A thrust that holds for a moment as it tails off** ends later than the least. If the drag eases by more than the
+  thrust's last fall, the trace never reads as low again. A gap in the samples can hide that fall too.
+- **A drag that rises after burnout** can put the least later than burnout. Air brakes, a stage's separation or a gust do it.
 
-So the reading stays by the first least. If the second comes before the trace is back to half of its least, the bound
-and the 90% interval run on to it. By then a coasting rocket has lost about 30% of its speed. The half is a
-choice, not a measurement. A synthetic flight of RocketPy's Cavour example is of the first kind. Its motor's thrust falls
-only from 119 N to 114 N (26.8 to 25.6 lbf) over 0.07 s, about 0.3 s before it ends. The trace climbs by 0.2 m/s²
-(0.6 ft/s²) there, then falls to nearly twice as low. On a quiet accelerometer burnout reads 0.33 s early, and the
-bound now reaches it. Releases 0.2.0 to 0.2.2 state 0.06 s.
+So the reading stays by the least, and its bound runs on to where the thrust may have ended. That takes the *apparent
+drag*: the reading, turned positive, over the speed's square. In a coast it stays about level, as the drag goes as
+the speed squared. A thrust still burning holds the reading up, so the apparent drag is short by the thrust and rises when
+the thrust ends.
 
-The wider bound can reach apogee's earliest time, on a jolt late in the coast. The accelerometer's burnout isn't
-given then, as with a charge's jolt above, and the floor from the top speed stands in its place. Where the top speed is
+The speed is the trace's own, less gravity, summed from the burn's start. A part that clips, a log that starts in the thrust or a
+lean each make that sum fall short. A rocket still climbs until apogee, so the sum is lifted by whatever it takes to reach apogee no slower than zero.
+
+A real drag coefficient isn't quite level, so a coast is allowed to ease its drag as slowly as this, as it slows:
+
+- **Slower than 295 m/s (968 ft/s),** the least speed of sound in the standard atmosphere, as $v^{1.6}$. A drag of turbulent friction
+  alone goes as $v^{1.8}$, and its correction for compressibility brings that to 1.6 by Mach 0.95.
+- **Faster,** as $v$. That is a drag whose coefficient falls as $1/M$, as [the flat base's](aero.md#the-flat-base) does. A fin's wave drag can
+  fall faster near Mach 1. Where that is most of a rocket's drag, the bound grows for nothing: too wide, not too narrow.
+
+Take the last moment after which some later sample reads more drag than such a coast could reach. A thrust may still have been burning then, so the bound runs on to the first sample
+that shows it. The excess has to pass $2N$, and what an offset of the part's bias could fake as the rocket slows. That bias is 0.05 g and however far its pad strays.
+
+Within the half second after that moment, a sample must also read more drag for its speed, by $2N$, than any in the half second before it. Otherwise a charge's jolt
+forward would count, as the trace drops back from it to the same coast. Up to 236 m/s (774 ft/s), Mach 0.8 in the coldest air, a coast's drag is taken to go as $v^2$ there. Faster, it is taken to go
+as $v^5$, as the drag coefficient falls while the rocket slows through Mach 1. One that doubles between Mach 0.8 and 1.1 stays within that. The cost is that a jolt at those speeds does widen the bound,
+to the jolt, by seconds.
+
+The search ends once the rocket has lost half its speed since the fall through
+zero, when its drag is about a quarter.
+
+Two more times go in the bound:
+
+- **The end of a gap** in those samples, unless the drag either side of it leaves no room for a thrust of $4N$ to have ended in it. That takes the
+  drag to go as $v^5$ at most, at any speed. On a quiet
+  accelerometer almost any gap leaves room, so the bound runs to its end.
+- **The first time the fall stops,** when the trace falls by less than $2N$ over the next 0.1 s. Burnout may be there, with the least by a
+  drag that rose later.
+
+The bound then reaches past those times by half the averaging window and a sample, or by the whole window and a sample past a gap, read off the clock itself. So a clock that speeds up just after burnout is in
+it too. The 90% interval runs on to the bound's end on the side that grew.
+
+The accelerometer's burnout isn't given if the bound reaches apogee's earliest time, as with a charge's jolt above. Nor is it if the samples
+stop before apogee while the rocket still has over half the speed it had as the reading fell through zero. The floor from the top speed stands in its place. If the top speed is
 withheld too, as from 227.7 m/s (747 ft/s) up, no burnout is given.
 
-Five cases are known to pass the bound still:
+> **What this can't see.** Two kinds of thrust can end after the bound. One, which may be strong, dies away about as slowly as the drag eases, so the trace shows no end.
+> The other goes on until the rocket has lost half its speed, as a weak sustaining thrust can. The search has stopped by then, and on an invented flight the bound was 5 s short.
 
-- **A thrust that holds and then falls by less than the drag has eased** leaves no second least, so burnout reads early.
-- **A thrust that holds just under the drag** leaves a shallow least. The trace is back to half of it before the thrust's
-  last fall, so burnout reads early.
-- **A thrust that holds, then a gap in the samples over its last fall,** shows no second least either if the drag has eased
-  enough by the gap's end, so burnout reads early.
-- **A drag that rises before the trace has climbed $4N$,** as on a noisy part, moves the first least, so burnout reads late.
-- **A clock that speeds up just after burnout,** say from 100 samples a second to 500, can read burnout late. The window is
-  sized by the climb's median interval, so it is too wide over the slower samples.
+Each of the 910 thrust curves in HPR Sim's motor catalog that last from 0.1 to 12 s was flown on three invented rockets, each with a level drag coefficient, and read at two noise levels.
+Of 5,342 burnouts read off the accelerometer, 145 (2.7%) lay outside the bound. Each was read early, and the true one came up to 2.1 s after the bound. So burnout can still
+read early on a motor with a long tail.
+
+Some smaller limits follow from the rule:
+
+- **A thrust that stops, then burns again for under half a second,** reads as a charge's jolt does. Slower than 236 m/s (774 ft/s) its end lies outside the bound.
+- **A drag that starts to rise within about 0.15 s of burnout** leaves no level trace between the two. Burnout then reads late by as long as the
+  drag goes on rising.
+- **A hold weaker than $4N$ or the part's bias,** 0.05 g and however far its pad strays, can end unseen.
+- **A part that clips for most of the burn** shows a flat top with no noise in it. $N$ then falls to about one step of the part, and the bound grows for nothing, by seconds.
+- **A hold that ends near Mach 1** can be covered by a drag that eases faster than the least a coast is allowed. On two invented drag rises, 4 of 1,152 holds that fell in 0.15 s or less
+  ended after the bound, by up to 0.4 s. With falls of up to 0.3 s, 19 of 400 did, by up to 0.9 s.
+
+**An example.** A synthetic flight of RocketPy's Cavour example has a motor whose thrust falls
+only from 119 N to 114 N (26.8 to 25.6 lbf) over 0.07 s, about 0.3 s before it ends. The trace climbs by 0.2 m/s²
+(0.7 ft/s²) there, then falls to nearly twice as low. On a quiet accelerometer burnout reads 0.33 s early. The
+bound reaches the true time. Releases 0.2.0 to 0.2.2 state 0.06 s.
 
 **A worked example.** Take the tests' trace again, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
-through zero to −0.6 g at burnout, 4.1 s. The drag eases to nothing by apogee, 8 s. Averaged
-over seven samples, $N = 5 \times 0.087/\sqrt{7}$, 0.16 m/s². The drag eases by 0.6 g over 3.9 s,
-1.5 m/s² a second. So the samples within $2N$ of the least span about 0.22 s. With an interval
-and the window's 0.06 s, the bound is about 0.3 s. The reading falls within a sample, 0.01 s, of 4.1
+through zero to −0.6 g at burnout, 4.1 s, at 46.7 m/s (153 ft/s). The drag then eases as the speed's square. Averaged
+over seven samples, $N = 5 \times 0.087/\sqrt{7}$, 0.16 m/s². The drag eases at 4 m/s² a second at
+first. So the samples within $2N$ of the least span about 0.08 s. With an interval
+and the window's 0.06 s, the bound is about 0.15 s. The reading falls within a sample, 0.01 s, of 4.1
 s.
 
 **Burnout from the top speed.** A rocket gains speed only while the thrust beats the drag and its
@@ -1260,9 +1301,9 @@ is the day's air.
   strays. A tilted rail's share for a part that took gravity out. Last, five times the noise,
   a step and the jump to a neighboring sample ([The accelerometer](#the-accelerometer)). A clipped top's bound
   is one-sided: the truth is no lower than the reading less it.
-- **Burnout.** From the accelerometer, the span of the averaged samples within $2N$ of the least. Where a second least
-  as low follows, the span runs on to it.
-  Add an interval and the averaging window, or two intervals if that is more. From the top speed, a
+- **Burnout.** From the accelerometer, the span of the averaged samples within $2N$ of the least.
+  Add an interval and the averaging window, or two intervals if that is more. Where [the thrust may have ended](#the-accelerometer) sooner
+  or later, the bound runs on to that time. From the top speed, a
   floor: $2 \times 5\,\mathrm{m/s}/g$, half the fit and an interval.
 - **Each canopy's rate.** The day's air and the barometer's gain as shares of the height the leg
   loses. The gain's share is its slope $G \exp(h/H_p)$ at the leg's top. The noise at either end, the drift over the leg and a step at either end. For a leg from
@@ -1374,9 +1415,9 @@ Each point is the $\lfloor 0.05 (n + 1) \rfloor$-th from its end of the $n$ sort
 split-conformal rank (Lei and colleagues, 2018): the 81st of 1,638, the 48th of 964 and the 28th of the 578 top
 speeds. Each tail then misses about 5% on average over flights drawn as those are. The main's
 opening, where the split and the walk differ, takes the interval about each of the two places
-([The canopies](#the-canopies)). Burnout, where the trace falls as low twice, starts its interval by the
-first least alone and runs it on to the end of its wider bound (*A second least*, under
-[The accelerometer](#the-accelerometer)).
+([The canopies](#the-canopies)). Burnout, where its bound runs on to where [the thrust may have ended](#the-accelerometer), has
+its interval by the least alone, run on to the same end. Its two shares are fitted on the bound as given.
+The wider bounds in that fit make them smaller, so the interval is a little short on a log whose bound didn't grow. Both test sets below still hold it.
 
 Most of those flights' logs start within half a second of liftoff, as real ones do. They stand on a zero the
 logger took on the pad, so they carry no pad error. An RRC3's does ([a short pad](#before-the-first-sample)): its
@@ -2703,9 +2744,10 @@ and its JSON:
 | top speed | 0.504 | 20 samples a second, heights in 10 m (33 ft) steps | 11.7 m/s (38.4 ft/s) within 23.2 m/s (76.1 ft/s) |
 | landing | 0.549 | 500 samples a second, pressure in 100 Pa steps | −0.975 s within 1.78 s |
 | flight time | 0.488 | 100 samples a second, pressure in 100 Pa steps | −5.06 s within 10.4 s |
-| descent rate | 0.601 | 20 samples a second, heights 10 no step | −1.2 m/s (−3.94 ft/s) within 2.04 m/s (6.69 ft/s) |
+| descent rate | 0.601 | 20 samples a second, heights with no step | −1.2 m/s (−3.94 ft/s) within 2.04 m/s (6.69 ft/s) |
 | top acceleration | 0.622 | its accelerometer at 100 samples a second | −10.9 m/s² within 17.5 m/s² |
-| burnout | 0.869 | its accelerometer set to ±8 g | −0.33 s within 0.38 s |
+| burnout, from the speed's peak | 0.629 | 20 samples a second, pressure in 100 Pa steps | 0.831 s within 1.32 s |
+| burnout, from the accelerometer | 0.357 | its accelerometer at 500 samples a second | −0.0328 s within 0.092 s |
 | drogue rate | 0.688 | 5 samples a second, heights with no step | −0.943 m/s (−3.09 ft/s) within 1.37 m/s (4.5 ft/s) |
 | main opening | 0.649 | 5 samples a second, pressure in 10 Pa steps | 0.912 s within 1.4 s |
 | main rate | 0.685 | 20 samples a second, heights with no step | −1.16 m/s (−3.81 ft/s) within 1.7 m/s (5.61 ft/s) |
@@ -3004,9 +3046,9 @@ These counts come from one-off runs that aren't in the repository, so no test re
   under 0.25 g. A rocket still fast at apogee, arcing over, reads its drag there. The witness then
   says nothing or, past 0.75 g, can disagree with a family's word and withhold the top
   acceleration ([ADR-283][adr-283]). Alone at −1 g it settles nothing
-  ([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). A net push forward of
-  between about 0.75 and 1.25 g (thrust less drag) still acting in that second reads as gravity in,
-  and the top then reads 1 g low ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131), untested).
+  ([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). Alone at 0 it settles gravity only where the
+  trace stays near 0 to apogee ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). Only a motor that pushes about as hard as gravity right up to
+  the apogee's reading could still pass, and the top would then read 1 g low.
 - **A board's three axes.** A log whose accelerometers don't say which lies along the rocket gives
   no top acceleration (`axis_unstated`), and its burnout comes from the top speed's time. The
   axes' magnitude could give a top acceleration, but not burnout, as it never falls below zero
@@ -3174,8 +3216,7 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   its interval holding it. Pads that stand up to a second and a half into the climb, with every
   interval holding their error whole.
 - `hpr_flightdata::readings::accelerometer`: a noisy axial trace's top and burnout read within
-  their bounds, burnout within a sample of the thrust's end. A thrust that holds as it tails off, and air brakes that open in the
-  coast, each held by the bound. A part mounted nose down, with
+  their bounds, burnout within a sample of the thrust's end. A part mounted nose down, with
   gravity taken out, read alike. A dip, and a knock with its rebound first, on the pad not
   turning the trace over. A short burn before a heavy drag read nose up, gravity in and out, and
   nose down when mirrored. A pad that disagrees with the thrust withheld. A weak thrust on a log
@@ -3185,10 +3226,20 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   coast's levels, each way they say. A top held at the part's range marked clipped at the range, the truth
   above the reading less its bound, and a quiet plateau not. An accelerometer that ends in the
   thrust giving its top as a floor and no burnout. Gravity left unsettled withholding the
-  top acceleration and sending burnout to the top speed's floor. The coast settling gravity where the log holds no pad. A repeated time keeping its
+  top acceleration and sending burnout to the top speed's floor. The coast settling gravity where the log holds no pad, and
+  not where a motor still pushes in its second ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). A repeated time keeping its
   first sample, and one after a sample with no time left out. A peak between two samples within
   the top's bound. A trace that never falls below zero giving burnout as a floor from the top speed.
   The noise measured as the scatter about the curve, a straight line's as 0.
+- `hpr_flightdata::readings::thrust_end`: flights flown straight up in steps of 1 ms, their burnout known. A
+  thrust that holds as it tails off, one held just under the drag, and one whose last fall is lost in a gap, each
+  held by the bound. So too brakes that open on a noisy trace, and a clock that speeds up just after burnout. A sweep of 520 holds, gaps
+  and brakes. Plain coasts, level, eased as slowly as the rule allows and past Mach 1, leaving the bound alone. So do a
+  charge's jolt forward, a clipped part, one with an offset, a log that starts in the thrust and a gap on a loud trace. Holds on a fast coast's gap, on a draggy
+  rocket, near Mach 1 and in a log that starts late, each held. Samples that stop in a fast coast giving no burnout. A thrust that stops and burns
+  again, and one that sustains past half the speed, pinned as outside.
+- `crates/hpr-forensics/tests/burnout_on_every_motor.rs`: every bundled motor's curve flown on three invented rockets, with the
+  count of burnouts outside their bounds pinned.
 - `hpr_flightdata::readings::canopies`: a drogue to 150 m (492 ft) at 25 m/s (82 ft/s), then a
   main at 6 m/s (20 ft/s). Each leg's rate and the opening read within their bounds. The opening's
   bound holding the main's slowing time to its 9.6 m/s (31.5 ft/s) mark beside half the fit. One canopy withholding the drogue and reading the
