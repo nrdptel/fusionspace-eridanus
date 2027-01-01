@@ -219,7 +219,7 @@ pub(crate) mod tests {
         let root = root();
         let read = |path: &str| fs::read_to_string(root.join(path)).unwrap();
         let cli = number_after(&read("scripts/release/smoke-cli.sh"), "abs(apogee - ");
-        // SI first, then feet in brackets: `apogee                846.1 m (2776 ft) above the site`.
+        // SI first, then feet in brackets: `apogee                820.7 m (2693 ft) above the site`.
         // The feet are the apogee's own: whole feet of a height that prints as `cli` to a tenth of
         // a meter, so either end of its half-tenth band, and a stale feet figure fails.
         let apogee_m: f64 = cli.parse().unwrap();

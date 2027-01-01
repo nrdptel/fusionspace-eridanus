@@ -96,7 +96,7 @@ From the .eng file: I377CT by Loki, 38 mm by 292 mm, 560 g loaded, 250 g of prop
 
 Valetudo on the I377CT: 8.82 kg at liftoff
   leaves the 3 m rail at 17.7 m/s
-  apogee 151.7 m above the pad, at 6.09 s
+  apogee 151.4 m above the pad, at 6.08 s
 Not yet validated: see the Accuracy page before trusting these numbers.
 ```
 
@@ -358,11 +358,11 @@ difference from the run with the right masses.
 
 | motor's masses | light rocket: apogee's difference | heavy rocket: apogee's difference |
 |---|---:|---:|
-| loaded mass 10% heavy, all of it burnout mass | +1.9% | −2.1% |
-| loaded mass 10% light, all of it burnout mass | −2.2% | +2.1% |
+| loaded mass 10% heavy, all of it burnout mass | +2.1% | −2.1% |
+| loaded mass 10% light, all of it burnout mass | −2.4% | +2.1% |
 | propellant 12% heavy, burnout mass right | −0.8% | −0.6% |
-| propellant 12% light, burnout mass right | +0.9% | +0.6% |
-| propellant 5% light, loaded mass right | +0.8% | −0.2% |
+| propellant 12% light, burnout mass right | +0.8% | +0.6% |
+| propellant 5% light, loaded mass right | +0.9% | −0.2% |
 
 In the last row the missing propellant is counted as case, so both parts are wrong.
 
@@ -445,7 +445,7 @@ holding one [`MountedMotor`](../api/hpr_design/config/struct.MountedMotor.html).
 Valetudo's mount is 43 mm (1.7 in) inside, so this 38 mm motor fits. `Simulation::new(&rocket,
 "from-file", ...)` then flies the configuration by its id: straight up from a 3 m (9.8 ft) rail, in calm
 air, with no parachutes. The rocket weighs 8.82 kg at liftoff and leaves the rail at 17.7 m/s
-(58 ft/s). It reaches 152 m (499 ft) above the pad at 6.09 s. These flight numbers are not
+(58 ft/s). It reaches 151 m (495 ft) above the pad at 6.08 s. These flight numbers are not
 validated ([evidence row G24](../evidence.md#g24)). See [Accuracy](../accuracy.md) before
 trusting them.
 
@@ -865,7 +865,7 @@ $$
   ([ADR-021][adr-021]). Take the Valetudo of [Getting started](../getting-started.md), at a site
   1,400 m (4,593 ft) above sea level. With the sea-level stand-in it carried about 23 N of thrust
   (15.7 kPa × 0.00147 m²) that RocketPy's example never flies. With it the flight reaches
-  about 880 m (2,890 ft); as committed, with no correction, 780 m (2,560 ft)
+  about 870 m (2,850 ft); as committed, with no correction, 770 m (2,530 ft)
   ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints both). A design must say which it means. The key is required, `null` for none, so
   leaving it out is an error rather than a silent choice. The unit test
   `hpr_motor::motor::tests::pressure_correction_uses_the_exit_area` pins both forms and the

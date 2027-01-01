@@ -290,8 +290,8 @@ mod tests {
             Some(apogee.time_s - liftoff.time_s)
         );
         assert!((apogee.height_m - truth.apogee_m).abs() <= apogee.bound_m);
-        // The 90% intervals, as the guide's worked example gives them: 390.144 m less 0.619 and
-        // plus 0.629 of its 31.858 m bound, 370.42 to 410.18 m, holding the truth's 390.31 m.
+        // The 90% intervals, as the guide's worked example gives them: 390.144 m less 0.618 and
+        // plus 0.626 of its 31.858 m bound, 370.45 to 410.09 m, holding the truth's 390.31 m.
         // The bound's gain term is the growing share at 390 m, 0.2578% (#1741).
         assert!(
             (apogee.bound_m - 31.858).abs() < 0.001,
@@ -299,8 +299,8 @@ mod tests {
             apogee.bound_m
         );
         let height = apogee.height_interval_m.unwrap();
-        assert!((height.low - 370.424).abs() < 0.01, "{height:?}");
-        assert!((height.high - 410.183).abs() < 0.01, "{height:?}");
+        assert!((height.low - 370.456).abs() < 0.01, "{height:?}");
+        assert!((height.high - 410.087).abs() < 0.01, "{height:?}");
         assert!(height.low <= truth.apogee_m && truth.apogee_m <= height.high);
         let time = apogee.time_interval_s.unwrap();
         assert!(

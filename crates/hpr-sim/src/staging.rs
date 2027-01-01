@@ -170,6 +170,7 @@ mod tests {
     use crate::environment::Environment;
     use crate::error::SimError;
     use crate::flight::{EventKind, FlightResult, FlightSettings, Simulation, Termination};
+    use crate::integrator::{Adaptive, Method};
     use crate::rail::Rail;
     use crate::recorder::{FlightStep, Observer, Sample};
     use crate::recovery::{CanopyType, Device, DeviceDrag, Separation, Trigger};
@@ -233,12 +234,23 @@ mod tests {
         booster: Trigger,
         separation: impl Fn(&Simulation) -> Separation,
     ) -> Result<Simulation, SimError> {
+        staged_at(rocket, rail, FlightSettings::default(), booster, separation)
+    }
+
+    /// As [`staged_with`], integrated by `settings`.
+    fn staged_at(
+        rocket: &Rocket,
+        rail: Rail,
+        settings: FlightSettings,
+        booster: Trigger,
+        separation: impl Fn(&Simulation) -> Separation,
+    ) -> Result<Simulation, SimError> {
         let sim = Simulation::new(
             rocket,
             CONFIGURATION,
             Environment::standard(site()).unwrap(),
             rail,
-            FlightSettings::default(),
+            settings,
         )
         .unwrap();
         let tumble = DeviceDrag::tumbling_stages(sim.assembly(), (1, 1)).unwrap();
@@ -288,6 +300,18 @@ mod tests {
     impl Observer for StepStarts {
         fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
             self.0.push(step.sample(step.start_s())?);
+            Ok(())
+        }
+    }
+
+    /// The flight's samples at the start and the end of every accepted step.
+    #[derive(Default)]
+    struct StepEnds(Vec<(Sample, Sample)>);
+
+    impl Observer for StepEnds {
+        fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
+            self.0
+                .push((step.sample(step.start_s())?, step.sample(step.end_s())?));
             Ok(())
         }
     }
@@ -1195,54 +1219,42 @@ mod tests {
     }
 
     #[test]
-    fn a_whole_base_under_power_holds_through_a_powered_separation() {
-        // OpenRocket's rule (ADR-097): the base keeps its whole drag while a motor burns, so the
-        // axial coefficient doesn't step at a burnout, the booster's or the sustainer's lit after
-        // the separation. hpr's own rule takes the burning motor's area off the base, so the
-        // coefficient steps up at each burnout.
+    fn the_base_keeps_its_drag_through_every_burn_of_a_powered_separation() {
+        // The whole base keeps its coasting drag while a motor burns (ADR-491), so the axial
+        // coefficient doesn't step at a burnout, the booster's or the sustainer's lit after the
+        // separation. With the motor's area taken off the base, it stepped up 13% and 15%.
         let rocket = two_stage(Ignition::Burnout {
             mount: BOOSTER_MOUNT.to_owned(),
             delay_s: 1.0,
         });
-        let steps = |whole: bool| {
-            let sim = staged(&rocket, |sim| {
-                Separation::new(
-                    Trigger::Burnout {
-                        motor: motor_index(sim, BOOSTER_MOUNT),
-                        delay_s: 0.5,
-                    },
-                    0,
-                )
-            });
-            let sim = if whole {
-                sim.with_full_base_drag_under_power()
-            } else {
-                sim
-            };
-            let mut starts = StepStarts::default();
-            let result = sim.run(&mut starts).unwrap();
-            let burnouts = [
-                booster_burnout_s(&sim),
-                time_of(&result, EventKind::Burnout),
-            ];
-            // The coefficient's relative step across each burnout, from the last step start
-            // before it to the first at or after it.
-            burnouts
-                .iter()
-                .map(|&t| {
-                    let before = starts.0.iter().rfind(|s| s.time_s < t).unwrap();
-                    let after = starts.0.iter().find(|s| s.time_s >= t).unwrap();
-                    assert!(before.thrust_n > 0.0 && after.thrust_n == 0.0);
-                    after.axial_coefficient / before.axial_coefficient - 1.0
-                })
-                .collect::<Vec<f64>>()
-        };
-        // The airspeed changes over the few milliseconds between the samples, so even the whole
-        // base's coefficient moves a little: 0.25% and 0.29% here, against 13% and 15%.
-        let (relieved, whole) = (steps(false), steps(true));
-        for (relieved, whole) in relieved.into_iter().zip(whole) {
-            assert!(relieved > 0.1, "{relieved}");
-            assert!(whole.abs() < 0.005, "{whole}");
+        let sim = staged(&rocket, |sim| {
+            Separation::new(
+                Trigger::Burnout {
+                    motor: motor_index(sim, BOOSTER_MOUNT),
+                    delay_s: 0.5,
+                },
+                0,
+            )
+        });
+        let mut starts = StepStarts::default();
+        let result = sim.run(&mut starts).unwrap();
+        for burnout_s in [
+            booster_burnout_s(&sim),
+            time_of(&result, EventKind::Burnout),
+        ] {
+            // The coefficient's relative step across the burnout, from the last step start before
+            // it to the first at or after it. The airspeed changes between the two, and near
+            // Mach 1 the coefficient with it, so the second is carried to the first's Mach number
+            // along the coasting curve's slope to the step start after it.
+            let at = starts.0.iter().position(|s| s.time_s >= burnout_s).unwrap();
+            let (before, after, next) = (&starts.0[at - 1], &starts.0[at], &starts.0[at + 1]);
+            assert!(before.thrust_n > 0.0);
+            assert!(after.thrust_n == 0.0 && next.thrust_n == 0.0);
+            let slope =
+                (next.axial_coefficient - after.axial_coefficient) / (next.mach - after.mach);
+            let carried = after.axial_coefficient + slope * (before.mach - after.mach);
+            let step = carried / before.axial_coefficient - 1.0;
+            assert!(step.abs() < 0.002, "{step} at {burnout_s} s");
         }
     }
 
@@ -1250,42 +1262,72 @@ mod tests {
     fn a_drag_scale_holds_through_a_powered_separation() {
         // A drag scale isn't the whole stack's, as a table is: the sustainer lit after the
         // separation keeps it. Across the separation the axial coefficient steps from the stack's
-        // to the sustainer's, a few milliseconds apart at one Mach number. Scaled on both sides,
-        // the step is the unscaled flight's; dropped at the separation, it would be smaller by
-        // the scale: −4.5% here, with the scale left off the sustainer. The two flights reach
-        // the separation at Mach 1.037 and 1.009, which moves the step by 0.25%.
+        // to the sustainer's, both read at the instant itself. Scaled on both sides, the step is
+        // the unscaled flight's; dropped at the separation, it would be smaller by the scale:
+        // −4.8% here, with the scale left off the sustainer. The step moves with the Mach number,
+        // and the draggier flight is slower, so it is read at the unscaled flight's Mach number
+        // between two separations, one sooner after the burnout.
         let rocket = two_stage(Ignition::Burnout {
             mount: BOOSTER_MOUNT.to_owned(),
             delay_s: 1.0,
         });
-        let step = |scale: f64| {
+        let step = |scale: f64, delay_s: f64| {
             let sim = staged(&rocket, |sim| {
                 Separation::new(
                     Trigger::Burnout {
                         motor: motor_index(sim, BOOSTER_MOUNT),
-                        delay_s: 0.5,
+                        delay_s,
                     },
                     0,
                 )
             })
             .with_drag_scale(scale)
             .unwrap();
-            let mut starts = StepStarts::default();
-            let result = sim.run(&mut starts).unwrap();
+            let mut ends = StepEnds::default();
+            let result = sim.run(&mut ends).unwrap();
+            // The step that ends at the separation, and the one that starts there.
             let separated_s = time_of(&result, EventKind::Separation);
-            let before = starts.0.iter().rfind(|s| s.time_s < separated_s).unwrap();
-            let after = starts.0.iter().find(|s| s.time_s > separated_s).unwrap();
+            let at = ends
+                .0
+                .iter()
+                .position(|(start, _)| start.time_s >= separated_s)
+                .unwrap();
+            let (before, after) = (&ends.0[at - 1].1, &ends.0[at].0);
+            // One instant, with the booster aboard and then without it. The samples are at each
+            // body's own center of mass, and the sustainer's is higher, where the air is colder:
+            // 6.5 K/km (the standard atmosphere's) is 1.1e-5 of the Mach number a meter.
+            assert_eq!(before.time_s, after.time_s);
+            assert!(
+                after.mass_kg < 0.9 * before.mass_kg,
+                "{} kg, then {} kg",
+                before.mass_kg,
+                after.mass_kg
+            );
+            let climbed_m = after.height_above_ground_m - before.height_above_ground_m;
+            assert!((0.0..5.0).contains(&climbed_m), "{climbed_m} m");
+            let warmer = after.mach / before.mach - 1.0;
+            assert!(
+                (warmer - 1.1e-5 * climbed_m).abs() < 2e-6,
+                "{warmer} over {climbed_m} m"
+            );
             (
                 after.axial_coefficient / before.axial_coefficient,
                 before.mach,
             )
         };
-        let (plain, plain_mach) = step(1.0);
-        let (scaled, scaled_mach) = step(1.05);
+        let (plain, plain_mach) = step(1.0, 0.5);
+        let (early, early_mach) = step(1.05, 0.44);
+        let (late, late_mach) = step(1.05, 0.5);
+        assert!(
+            late_mach < plain_mach && plain_mach < early_mach,
+            "{late_mach} {plain_mach} {early_mach}"
+        );
+        let share = (plain_mach - late_mach) / (early_mach - late_mach);
+        let scaled = late + share * (early - late);
         let change = scaled / plain - 1.0;
         assert!(
-            change.abs() < 0.005,
-            "{change}: {plain} {scaled} at Mach {plain_mach} and {scaled_mach}"
+            change.abs() < 0.001,
+            "{change}: {plain} at Mach {plain_mach}, {early} at {early_mach} and {late} at {late_mach}"
         );
     }
 
@@ -1445,6 +1487,27 @@ mod tests {
             .run(&mut ())
             .expect_err("a booster whose device opens after the split");
         assert!(nothing_open(&error), "{error:?}");
+
+        // A rule of its own for the fins at an angle is the whole stack's: the sustainer flown on
+        // the default one instead would be neither.
+        let error = staged_with(&rocket, Rail::vertical(6.0), BOOSTER_AT_SEPARATION, |_| {
+            Separation::new(
+                Trigger::Burnout {
+                    motor: booster,
+                    delay_s: 0.5,
+                },
+                0,
+            )
+        })
+        .unwrap()
+        .with_fins_at_angle(hpr_aero::FinsAtAngle::SinAlpha)
+        .run(&mut ())
+        .expect_err("a sustainer on another rule than its stack's");
+        assert!(
+            matches!(error, SimError::Domain { what, .. }
+                if what.contains("a rule of your own for the fins")),
+            "{error:?}"
+        );
 
         // A separation timed from the sustainer it lights could never fire.
         let lit_by_it = two_stage(Ignition::Separation { delay_s: 0.0 });
@@ -1613,8 +1676,8 @@ mod tests {
             top.value > apogee.height_above_ground_m + 100.0 && top.time_s > lit_s,
             "{top:?} against {apogee:?}"
         );
-        // The staging page's figures: 2,140 m (7,021 ft) at 17.0 s, then 3,300 m (10,800 ft) at
-        // 32.1 s, the flight's to three and two significant digits, the feet converted from the
+        // The staging page's figures: 2,150 m (7,054 ft) at 17.0 s, then 3,200 m (10,500 ft) at
+        // 32.0 s, the flight's to three and two significant digits, the feet converted from the
         // meters printed.
         let to_digits = |value: f64, digits: i32| {
             let unit = 10_f64.powf(value.abs().log10().floor() + 1.0 - f64::from(digits));
@@ -1622,17 +1685,17 @@ mod tests {
         };
         assert_eq!(
             to_digits(apogee.height_above_ground_m, 3),
-            2140.0,
-            "{apogee:?}"
+            2150.0,
+            "{apogee:?}, {top:?}"
         );
-        assert_eq!((2140.0_f64 / 0.3048).round(), 7021.0);
-        assert_eq!(to_digits(top.value, 2), 3300.0, "{top:?}");
-        assert_eq!(to_digits(3300.0 / 0.3048, 3), 10_800.0);
-        // Their times, 17.0 s and 32.1 s.
-        for (value, page, within) in [(apogee.time_s, 17.0, 0.05), (top.time_s, 32.1, 0.05)] {
+        assert_eq!((2150.0_f64 / 0.3048).round(), 7054.0);
+        assert_eq!(to_digits(top.value, 2), 3200.0, "{top:?}");
+        assert_eq!(to_digits(3200.0 / 0.3048, 3), 10_500.0);
+        // Their times, 17.0 s and 32.0 s.
+        for (value, page, within) in [(apogee.time_s, 17.0, 0.05), (top.time_s, 32.0, 0.05)] {
             assert!(
                 (value - page).abs() < within,
-                "{value} against the page's {page}"
+                "{value} against the page's {page}: {top:?}"
             );
         }
         // The flight's highest height takes the second peak; without the ignition it is the
@@ -2129,16 +2192,32 @@ mod tests {
             mount: BOOSTER_MOUNT.to_owned(),
             delay_s: 1.0,
         });
+        // Integrated at a hundredth of the default tolerance, so the two can be held closely.
+        let settings = FlightSettings {
+            method: Method::DormandPrince54(Adaptive {
+                relative_tolerance: 1e-10,
+                absolute_tolerance: 1e-10,
+                ..Adaptive::default()
+            }),
+            ..FlightSettings::default()
+        };
         let with_delay = |delay_s: f64| {
-            staged(&rocket, |sim| {
-                Separation::new(
-                    Trigger::Burnout {
-                        motor: motor_index(sim, SUSTAINER_MOUNT),
-                        delay_s,
-                    },
-                    0,
-                )
-            })
+            staged_at(
+                &rocket,
+                Rail::vertical(6.0),
+                settings,
+                BOOSTER_AT_SEPARATION,
+                |sim| {
+                    Separation::new(
+                        Trigger::Burnout {
+                            motor: motor_index(sim, SUSTAINER_MOUNT),
+                            delay_s,
+                        },
+                        0,
+                    )
+                },
+            )
+            .unwrap()
         };
         let (short, long) = (with_delay(3.0), with_delay(30.0));
         let flown = short.run(&mut ()).unwrap();
@@ -2148,11 +2227,12 @@ mod tests {
         assert_eq!(a.len(), 2);
         assert_eq!(b.len(), 2);
         // Each flight still stops its steps at its own separation time, so the two agree to the
-        // integration's tolerance rather than bit for bit: the apogee is where the vertical speed
-        // crosses zero at g, so 3e-5 m/s of it is 3e-6 s.
+        // integration's tolerance rather than bit for bit. The apogee is the vertical speed
+        // crossing zero at g, so 1e-6 s is 1e-5 m/s of it. At a tenth of the default tolerance
+        // they part by 3.7e-6 s, as the fins' curve (ADR-494) bends within a step.
         for (a, b) in a.iter().zip(&b) {
             assert_eq!((a.motor, a.burnout_s), (b.motor, b.burnout_s));
-            assert!((a.delay_s - b.delay_s).abs() < 1e-5, "{a:?} vs {b:?}");
+            assert!((a.delay_s - b.delay_s).abs() < 1e-6, "{a:?} vs {b:?}");
         }
         // The short delay's separation came before that apogee.
         assert!(time_of(&flown, EventKind::Separation) < a[0].apogee_s);

@@ -275,9 +275,9 @@ RAP   level (hPa)   height (m)   temperature (°C)   humidity (%)   wind (m/s)  
               100        16739              -70.8             10         13.0        211
 
 Calisto to apogee      apogee (m above the pad)   east of the pad (m)   north (m)
-GFS                                        2876.2                -250.8      -130.1
-RAP                                        2874.4                -204.6       -83.4
-standard, calm                             2860.0                  -5.3         0.0
+GFS                                        2861.8                -261.2      -135.5
+RAP                                        2860.6                -211.0       -86.1
+standard, calm                             2847.7                  -5.2         0.0
 ```
 
 `freshness: Fetched` means the answer came from the transport, not the cache. A second call within
@@ -288,16 +288,16 @@ The two models agree closely aloft: at the 500 hPa pressure level their heights 
 (6.6 ft) and their temperatures by 0.9 °C. Near the ground they differ more. GFS's ground is higher
 by 47 m (154 ft) and warmer by 2.4 °C. Its wind at the ground is 1.8 m/s (4.0 mph) stronger.
 
-Calisto climbs 14–16 m (46–52 ft) higher in either forecast than in the standard atmosphere with no
+Calisto climbs 13–14 m (42–46 ft) higher in either forecast than in the standard atmosphere with no
 wind. At apogee it's west-southwest of the pad, upwind. The wind at the ground blows from the
 west-southwest. The two soundings put it at 242° and 246°. A rocket just off the rail, still slow,
 turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.
 
-GFS's stronger wind near the ground turns Calisto further into the wind. Calisto ends 46 m (151 ft)
-further west of the pad and 47 m (154 ft) further south than in RAP's forecast. How much of that
+GFS's stronger wind near the ground turns Calisto further into the wind. Calisto ends 50 m (164 ft)
+further west of the pad and 49 m (161 ft) further south than in RAP's forecast. How much of that
 comes from the ground's wind and how much from the winds aloft isn't separated.
 
-The calm flight's 5.3 m (17 ft) west of the pad is Earth's rotation, as on the
+The calm flight's 5.2 m (17 ft) west of the pad is Earth's rotation, as on the
 [Launch-day weather](weather.md#an-example) page. A climbing rocket is pushed west (the Coriolis
 effect). Which model is nearer the air Calisto would have met isn't measured.
 

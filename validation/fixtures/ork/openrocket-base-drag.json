@@ -1012,7 +1012,7 @@
  ],
  "generated": "2026-09-28",
  "inputs_sha256": {
-  "base_drag.py": "a8f58cc678cc25ce3bd7ccf36c1fb6e1f462019171d961b7d13dde41feecefa0",
+  "base_drag.py": "10009780be466f275c2910c9641b42842bd95685a29e3eeafdc80b11eae55312",
   "events.py": "313b72db4daae061e476be01cd429db7c2f34432ae45d314f1bbb1586e1f585d",
   "flights.py": "73b0dd1fd62bcaca0803fd5634b569cffc34a6172e964c8e97be3a24c61a4c82"
  },

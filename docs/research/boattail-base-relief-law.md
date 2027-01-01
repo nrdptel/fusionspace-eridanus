@@ -24,7 +24,7 @@ C_pb is the base pressure coefficient, (p_b − p∞)/q∞, on the base area; ba
 −C_pb (d_B/d)² on the largest cross-section. K is a boattailed base's C_pb over a flat base's, from the same rig at
 the same Mach number: K = 1 is no relief, K = 0 no base drag, and K below 0 a base pushed forward.
 
-HPR Sim's flat base is C_b = 0.12 + 0.13 M² (Niskanen 2009, eq. 3.94; `drag.rs:238`). Below Mach 0.8, since ADR-362,
+HPR Sim's flat base was C_b = 0.12 + 0.13 M² (Niskanen 2009, eq. 3.94) when this note was written; [ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md) has since given it another rule below Mach 1.05. Below Mach 0.8, since ADR-362,
 a boattail's base keeps K = d_B/d₁ of it (`afterbody.rs:396`), blended toward 1 from 16° to 30° (`afterbody.rs:456`,
 `:552`); from 0.8 to 1 it ramps toward the supersonic value. This is Stoney's rule from NASA TR R-100 [1], C_D,b =
 C_D,cyl (r_b/R)³ on the largest cross-section (printed p. 11). Stoney rests it on "some published wind-tunnel data

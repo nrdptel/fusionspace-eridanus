@@ -125,8 +125,7 @@ impl<'a> DragQuery<'a> {
     }
 
     /// The drag conditions: the Reynolds number per meter, and whether a motor is thrusting,
-    /// which a model with a power-on curve reads. They are as HPR Sim's buildup reads them: under
-    /// [`AeroModel::with_full_base_drag_under_power`] the thrusting motors' areas are zero.
+    /// which a model with a power-on curve reads.
     pub fn conditions(&self) -> &DragConditions {
         self.conditions
     }
@@ -250,7 +249,7 @@ mod tests {
                 let flow = Flow::new(mach, f64::to_radians(alpha_deg), 0.3);
                 for conditions in [
                     DragConditions::coasting(5.0e6),
-                    DragConditions::thrusting(5.0e6, 0.0005),
+                    DragConditions::thrusting(5.0e6),
                 ] {
                     assert_eq!(
                         custom.drag(&flow, &conditions).unwrap(),
@@ -309,7 +308,7 @@ mod tests {
     #[test]
     fn a_drag_scale_multiplies_the_buildup_a_table_and_a_model() {
         let table = DragTable::from_csv("0,0.45\n1,0.45\n", None).unwrap();
-        let conditions = DragConditions::thrusting(5.0e6, 0.0005);
+        let conditions = DragConditions::thrusting(5.0e6);
         let flow = Flow::new(0.6, f64::to_radians(7.0), 0.2);
         for own in [
             model(),
@@ -378,28 +377,17 @@ mod tests {
     fn a_model_is_asked_the_conditions_the_buildup_reads() {
         let spy = Arc::new(Spy::default());
         let asked = || spy.0.lock().unwrap().pop().unwrap();
-        let conditions =
-            DragConditions::thrusting(1.0e6, 0.0005).with_pod_motors([0.0, 0.0002, 0.0, 0.0]);
         let flow = Flow::axial(0.5);
-        model()
-            .with_shared_drag_model(spy.clone())
-            .drag(&flow, &conditions)
-            .unwrap();
-        assert_eq!(asked(), conditions);
-        // With the base kept whole, the motors' areas are read as zero, for the model as for the
-        // buildup; it still hears that a motor burns.
-        model()
-            .with_full_base_drag_under_power()
-            .with_shared_drag_model(spy.clone())
-            .drag(&flow, &conditions)
-            .unwrap();
-        let read = asked();
-        assert!(read.thrusting);
-        assert_eq!(read.thrusting_motor_area_m2, 0.0);
-        assert_eq!(
-            read.thrusting_pod_motor_areas_m2,
-            [0.0; crate::MOTOR_POD_SETS]
-        );
+        for conditions in [
+            DragConditions::thrusting(1.0e6),
+            DragConditions::coasting(1.0e6),
+        ] {
+            model()
+                .with_shared_drag_model(spy.clone())
+                .drag(&flow, &conditions)
+                .unwrap();
+            assert_eq!(asked(), conditions);
+        }
     }
 
     #[test]

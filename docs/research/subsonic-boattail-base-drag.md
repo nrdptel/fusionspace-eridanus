@@ -39,7 +39,7 @@ here), so the rule gives 0.0247 to 0.0249.
 
 Its mean absolute error over the four rows is 0.0144, against HPR Sim's 0.0574 (Inference: the means of the table's
 columns). A test holds that Hoerner's rule reads high past ±0.006 on every row, by less than a third of HPR Sim's
-(`the_power_off_rule_reads_high_the_flown_power_on_rule_low`; the old rule's column is `flat_base_rule_power_off`).
+(`the_base_rule_reads_high_coasting_and_under_power`; the old rule's column is `flat_base_rule_power_off`).
 
 ## 3. What is open for M1.14i3
 

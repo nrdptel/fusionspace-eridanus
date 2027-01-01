@@ -23,7 +23,8 @@
 //!   HPR Sim's, so where its drag is known to read wrong ([`hpr_sim::issues`]) the fitted scale
 //!   takes that error in.
 //! - **A caveat on an interval that fails its test** ([`Caveat`]): the drag scale's does, on
-//!   synthetic flights flown with a model unlike the fit's own ([ADR-368][adr-368]).
+//!   synthetic flights flown with a model unlike the fit's own ([ADR-368][adr-368]), and the wind
+//!   toward the east's, on flights flown with the fit's own ([ADR-495][adr-495]).
 //! - **The known issues the fit itself meets** ([`LogFit::fit_issues`]): where a fitted value or
 //!   its interval is known to lean or isn't checked, such as the wind fitted from a track, which
 //!   reads slow on noise-free synthetic logs.
@@ -34,6 +35,7 @@
 //!
 //! [m7-3f]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-3f
 //! [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
+//! [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 //! [adr-381]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0381-m7-3f-the-fit-on-the-command-line-and-in-python.md
 
 use hpr_analysis::montecarlo::{FlightInputs, dispersed_motor};
@@ -56,6 +58,10 @@ use crate::flight::{Flight, FlightBuilder};
 
 /// The issue that holds the fix for the drag scale's interval ([`Caveat`]).
 pub const INTERVAL_ISSUE_URL: &str = "https://github.com/nrdptel/fusionspace-eridanus/issues/1108";
+
+/// The issue that holds the failing interval on the wind toward the east.
+pub const WIND_INTERVAL_ISSUE_URL: &str =
+    "https://github.com/nrdptel/fusionspace-eridanus/issues/2297";
 
 /// The heights the launch's wind is averaged over for the fit's stated wind, evenly from the pad
 /// to the stated flight's apogee.
@@ -161,21 +167,24 @@ pub const MASS_REPEATS: &str =
     "The structure mass scale mostly repeats what the fit was told: a climb can't weigh a rocket.";
 
 /// The caveat an interval carries when it fails its test ([ADR-257][adr-257] §1) and is recorded
-/// as failing ([ADR-368][adr-368], [`hpr_forensics::synthetic::fits::KNOWN_GAPS`]): on synthetic
-/// flights flown with a model unlike the fit's own, too many truths lay below the interval.
+/// as failing ([`hpr_forensics::synthetic::fits::KNOWN_GAPS`]): on one set of synthetic flights
+/// too many truths lay below the interval. Two do: the drag scale's, on flights flown with a model
+/// unlike the fit's own ([ADR-368][adr-368]), and the wind toward the east's, on flights flown with
+/// the fit's own ([ADR-495][adr-495]).
 ///
 /// **Which way it errs.** The truths lie below the interval too often, so the interval's lower
-/// end reads too high, and the fitted value with it. For the drag scale that is drag read high:
-/// a flight predicted again with that scale comes out low, the wrong side for someone sizing a
-/// flight to a waiver's ceiling.
+/// end reads too high. For the drag scale the fitted value reads high with it: a flight predicted
+/// again with that scale comes out low, the wrong side for someone sizing a flight to a waiver's
+/// ceiling. For the wind, the true one can be further toward the west than the interval says.
 ///
 /// [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 /// [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
+/// [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Caveat {
     /// The synthetic flights whose truth lay below the interval, as recorded.
     pub below: u64,
-    /// The flights of the set.
+    /// The flights counted: the set's, or for a wind those of the logger with a track.
     pub flights: u64,
     /// How many a 90% interval is meant to leave below it: 5% of the flights.
     pub meant: u64,
@@ -183,27 +192,42 @@ pub struct Caveat {
 
 impl Caveat {
     /// The caveat `asked`'s least-squares interval carries; `None` for one that passes its test.
-    fn of(asked: Asked) -> Option<Self> {
-        calibrated::known_gap_of(asked).map(|(set, below)| Self {
-            below,
-            flights: set.count(),
-            meant: set.count() / 20,
+    pub(crate) fn of(asked: Asked) -> Option<Self> {
+        calibrated::known_gap_of(asked).map(|gap| Self {
+            below: gap.below,
+            flights: gap.given,
+            meant: gap.given / 20,
         })
     }
 
     /// The caveat on `parameter`'s interval, in sentences.
     #[must_use]
     pub fn message(&self, parameter: Parameter) -> String {
+        let name = parameter.name();
+        let flights = grouped(self.flights);
+        let below = grouped(self.below);
+        let meant = grouped(self.meant);
+        if parameter.is_speed() {
+            // The truths lie below the interval: west of an east wind's, south of a north wind's.
+            let toward = if parameter == Parameter::WindNorth {
+                "south"
+            } else {
+                "west"
+            };
+            return format!(
+                "The 90% interval on the {name} fails its test. On {flights} synthetic flights \
+                 flown with the fit's own model, {below} truths lay below the interval, where a \
+                 90% interval leaves {meant}. So its lower end can read too high: the wind flown \
+                 in can be further toward the {toward} than the interval says. Recorded, not fixed: \
+                 {WIND_INTERVAL_ISSUE_URL}"
+            );
+        }
         format!(
             "The {name}'s 90% interval fails its test. On {flights} synthetic flights flown with \
              a model unlike the fit's own, {below} truths lay below the interval, where a 90% \
              interval leaves {meant}. So its lower end can read too high: take the fitted \
              {name} as reading high, and a flight predicted with it as reading low. Recorded, \
-             not fixed: {INTERVAL_ISSUE_URL}",
-            name = parameter.name(),
-            flights = grouped(self.flights),
-            below = grouped(self.below),
-            meant = grouped(self.meant),
+             not fixed: {INTERVAL_ISSUE_URL}"
         )
     }
 }
@@ -211,7 +235,7 @@ impl Caveat {
 /// A known issue a fit meets, by its number on GitHub: where a fitted value or its interval is
 /// known to lean, or isn't checked ([`LogFit::fit_issues`]; [ADR-414][adr-414]). These are the
 /// fit's own. The fitted flight's, where HPR Sim's model is known to read wrong on it, are
-/// [`LogFit::issue_warnings`], and the drag scale's failed test is its [`Caveat`].
+/// [`LogFit::issue_warnings`], and a failed test of an interval is its [`Caveat`].
 ///
 /// | issue | what it says | where it warns |
 /// |---|---|---|
@@ -331,11 +355,12 @@ impl FitIssue {
             Self::LooseHeights => {
                 "issue #1108: the fitted flight misses the log's heights by 1 m RMS or more. On \
                  synthetic flights fitted no closer than that, the 90% intervals held fewer \
-                 truths than 90 in 100: the drag scale's 542 of 661, and with a track the wind's 774 \
-                 of 911 toward the east and 795 of 911 toward the north, with misses on both \
-                 sides. Read the drag scale's and the wind's as about 8 in 10. The impulse scale's \
-                 held 586 of 661, within the sampling of 90 in 100. No fit counted missed by more \
-                 than 2.0% of its heights' spread, so past that the intervals are untested"
+                 truths than 90 in 100: the drag scale's 514 of 649, the impulse scale's 564 of \
+                 649, and with a track the wind's 768 of 906 toward the east and 780 of 906 \
+                 toward the north, with misses on both sides. Read the drag scale's as about 8 in \
+                 10, and the impulse scale's and the wind's as about 85 in 100. No fit counted \
+                 missed by more than 3.0% of its heights' spread, so past that the intervals are \
+                 untested"
             }
             Self::ImpulseInterval => {
                 "issue #1221: on some designs of one synthetic set the impulse scale's 90% \
@@ -363,7 +388,7 @@ impl FitIssue {
                  of the answer it didn't keep. How far that moves them isn't measured"
             }
             Self::GainHigherUp => {
-                "issue #1752: the log's apogee is past 4,800 m above its pad; the fit's allowance \
+                "issue #1752: the log's apogee is past 4,600 m above its pad; the fit's allowance \
                  for the barometer's gain falls short of the gain's error by more the higher the \
                  flight, so on a high flight the rest can go into the fitted parameters"
             }
@@ -671,8 +696,9 @@ impl LogFit {
     /// flight wasn't flown ([`fitted_max_mach`][Self::fitted_max_mach]).
     #[must_use]
     pub fn faster_than_reported(&self) -> Option<f64> {
-        self.fitted_max_mach
-            .filter(|&mach| (100.0 * mach).round() > 100.0 * calibrated::TOP_MACH_REPORTED)
+        self.fitted_max_mach.filter(|&mach| {
+            (100.0 * mach).round() > (100.0 * calibrated::TOP_MACH_REPORTED).round()
+        })
     }
 
     /// The parameter's row.

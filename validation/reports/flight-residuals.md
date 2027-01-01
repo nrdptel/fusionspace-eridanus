@@ -30,29 +30,29 @@ Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 10.39 | 176 | -0.6 | 3.5 | +9.3 | 1.86 |
-| descent | 10.39 | 34.32 | 393 | -10.4 | 11.5 | -20.4 | 28.62 |
+| ascent | 0.00 | 10.39 | 176 | +0.7 | 2.8 | +9.4 | 1.86 |
+| descent | 10.39 | 34.32 | 393 | -5.9 | 7.8 | -15.9 | 28.62 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 10.39 | 176 | -0.5 | 1.7 | +7.2 | 1.50 |
-| descent | 10.39 | 34.32 | 393 | -0.5 | 2.0 | -5.0 | 26.40 |
+| ascent | 0.00 | 10.39 | 176 | -0.2 | 1.6 | +7.3 | 1.50 |
+| descent | 10.39 | 34.32 | 393 | -0.4 | 1.9 | -5.1 | 26.40 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 458.96 | 416.61 to 501.66 | measured | 464.01 | -5.06 |
-| time to apogee (s) | 10.39 | none stated | measured | 10.41 | -0.02 |
-| top vertical speed (m/s) | 91.54 | 85.14 to 96.53 | derived | 85.72 | +5.82 |
+| apogee (m) | 458.96 | 416.65 to 501.56 | measured | 460.69 | -1.73 |
+| time to apogee (s) | 10.39 | none stated | measured | 10.35 | +0.04 |
+| top vertical speed (m/s) | 91.54 | 85.25 to 96.60 | derived | 85.49 | +6.05 |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | at least 1.86 | none stated | derived | at least 2.04 |  |
-| flight time (s) | 34.32 | 31.90 to 37.37 | measured | 35.22 | -0.90 |
+| flight time (s) | 34.32 | 31.87 to 37.36 | measured | 34.98 | -0.66 |
 | descent under the drogue (m/s) | withheld |  |  | withheld |  |
 | main's opening (m) | withheld |  |  | withheld |  |
-| descent under the main (m/s) | 19.16 | 18.22 to 20.12 | derived | 18.65 | +0.51 |
+| descent under the main (m/s) | 19.16 | 18.21 to 20.12 | derived | 18.64 | +0.52 |
 
 ## NDRT 2020, Notre Dame Rocketry Team (L1395)
 
@@ -62,62 +62,62 @@ Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 16.80 | 336 | -87.1 | 95.2 | -134.6 | 16.75 |
-| descent | 16.80 | 84.55 | 1356 | -67.6 | 81.9 | -154.4 | 19.60 |
+| ascent | 0.00 | 16.80 | 336 | -82.0 | 89.1 | -121.7 | 16.75 |
+| descent | 16.80 | 84.55 | 1356 | -55.3 | 71.1 | -139.3 | 18.65 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 16.80 | 336 | -8.1 | 11.7 | -41.6 | 4.30 |
-| descent | 16.80 | 84.55 | 1356 | +1.3 | 5.1 | -16.3 | 67.25 |
+| ascent | 0.00 | 16.80 | 336 | -7.3 | 11.3 | -41.0 | 4.30 |
+| descent | 16.80 | 84.55 | 1356 | +1.2 | 5.3 | -18.1 | 64.85 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 1320.36 | 1259.02 to 1382.69 | measured | 1457.46 | -137.11 |
-| time to apogee (s) | 16.80 | none stated | measured | 17.48 | -0.68 |
-| top vertical speed (m/s) | 168.48 | 151.40 to 181.79 | derived | 180.24 | -11.76 |
-| top acceleration (m/s²) | 105.91 | 71.06 to 140.26 | measured | 77.41 | +28.50 |
+| apogee (m) | 1320.36 | 1259.12 to 1382.39 | measured | 1443.88 | -123.52 |
+| time to apogee (s) | 16.80 | none stated | measured | 17.38 | -0.58 |
+| top vertical speed (m/s) | 168.48 | 151.70 to 181.97 | derived | 179.61 | -11.13 |
+| top acceleration (m/s²) | 105.91 | 71.00 to 138.81 | measured | 77.41 | +28.50 |
 | burnout (s) | at least 4.65 | none stated | derived | 3.19 |  |
-| flight time (s) | 84.55 | 84.95 to 86.38 | measured | 94.35 | -9.80 |
-| descent under the drogue (m/s) | 24.09 | 21.30 to 25.24 | derived | 27.54 | -3.45 |
-| main's opening (m) | at least 40.55 | none stated | derived | 137.62 |  |
+| flight time (s) | 84.55 | 84.85 to 86.35 | measured | 93.80 | -9.25 |
+| descent under the drogue (m/s) | 24.09 | 21.30 to 25.25 | derived | 27.54 | -3.45 |
+| main's opening (m) | at least 40.55 | none stated | derived | 137.81 |  |
 | descent under the main (m/s) | 3.61 | 3.10 to 4.14 | derived | 4.69 | -1.07 |
 
 ## Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520)
 
-Altimeter: barometric, read as a barometer. 5712 log samples; clocks lined up within 1.63 s; the log reads a landing; 273 samples after the simulated flight had ended.
+Altimeter: barometric, read as a barometer. 5712 log samples; clocks lined up within 1.63 s; the log reads a landing; 312 samples after the simulated flight had ended.
 
 Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| boost | 0.00 | 4.67 | 467 | -126.8 | 165.1 | -309.2 | 4.54 |
-| coast | 4.67 | 28.69 | 2402 | +108.6 | 214.2 | +366.1 | 28.64 |
-| descent | 28.69 | 223.01 | 2319 | +301.5 | 322.2 | +418.6 | 37.87 |
+| boost | 0.00 | 4.67 | 467 | -124.1 | 161.0 | -297.6 | 4.54 |
+| coast | 4.67 | 28.69 | 2402 | +162.7 | 259.7 | +448.2 | 28.64 |
+| descent | 28.69 | 223.01 | 2280 | +365.3 | 390.5 | +504.3 | 37.87 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| boost | 0.00 | 4.67 | 467 | -78.9 | 87.8 | -119.0 | 4.14 |
-| coast | 4.67 | 28.69 | 2402 | +30.5 | 42.8 | +100.5 | 8.35 |
-| descent | 28.69 | 223.01 | 2319 | -0.8 | 6.3 | -21.5 | 157.51 |
+| boost | 0.00 | 4.67 | 467 | -76.1 | 84.4 | -111.9 | 3.96 |
+| coast | 4.67 | 28.69 | 2402 | +33.4 | 44.7 | +104.1 | 8.33 |
+| descent | 28.69 | 223.01 | 2280 | -1.1 | 6.8 | -21.5 | 157.51 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 3892.09 | 3714.25 to 4072.80 | measured | 3536.60 | +355.49 |
-| time to apogee (s) | 28.69 | none stated | measured | 27.21 | +1.48 |
+| apogee (m) | 3892.09 | 3714.53 to 4071.94 | measured | 3457.43 | +434.66 |
+| time to apogee (s) | 28.69 | none stated | measured | 26.96 | +1.73 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
-| top acceleration (m/s²) | 99.40 | 90.35 to 108.31 | measured | 92.99 | +6.41 |
+| top acceleration (m/s²) | 99.40 | 90.33 to 107.94 | measured | 92.21 | +7.19 |
 | burnout (s) | 4.67 | none stated | measured | 4.63 | +0.04 |
-| flight time (s) | 223.01 | 223.10 to 224.33 | measured | 202.30 | +20.71 |
-| descent under the drogue (m/s) | 26.50 | 25.31 to 27.74 | derived | 26.70 | -0.20 |
-| main's opening (m) | 411.51 | none stated | derived | 418.85 | -7.34 |
+| flight time (s) | 223.01 | 223.04 to 224.31 | measured | 199.38 | +23.63 |
+| descent under the drogue (m/s) | 26.50 | 25.31 to 27.75 | derived | 26.63 | -0.13 |
+| main's opening (m) | 411.51 | none stated | derived | 418.88 | -7.37 |
 | descent under the main (m/s) | 6.50 | 6.17 to 6.84 | derived | 7.15 | -0.64 |
 
 ## Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor)
@@ -128,58 +128,58 @@ Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| flight | 0.00 | 29.95 | 600 | +254.1 | 467.1 | +7756.8 | 29.90 |
+| flight | 0.00 | 29.95 | 600 | +279.6 | 481.2 | +7809.1 | 29.90 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| flight | 0.00 | 29.95 | 600 | -0.2 | 25.3 | -122.9 | 3.10 |
+| flight | 0.00 | 29.95 | 600 | +1.6 | 25.1 | -122.0 | 3.10 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | withheld |  |  | 2976.66 |  |
-| time to apogee (s) | withheld |  |  | 26.73 |  |
-| top vertical speed (m/s) | withheld |  |  | withheld |  |
+| apogee (m) | withheld |  |  | 2927.89 |  |
+| time to apogee (s) | withheld |  |  | 26.53 |  |
+| top vertical speed (m/s) | withheld |  |  | 225.62 |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
-| burnout (s) | withheld |  |  | withheld |  |
-| flight time (s) | withheld |  |  | 157.80 |  |
+| burnout (s) | withheld |  |  | at least 4.50 |  |
+| flight time (s) | withheld |  |  | 155.70 |  |
 | descent under the drogue (m/s) | withheld |  |  | withheld |  |
 | main's opening (m) | withheld |  |  | withheld |  |
-| descent under the main (m/s) | withheld |  |  | 22.69 |  |
+| descent under the main (m/s) | withheld |  |  | 22.66 |  |
 
 ## Genesis, EuRoC 2023 (L995)
 
-Altimeter: barometric, assumed, read as a barometer. 17933 log samples; clocks lined up within 1.90 s; the log reads a landing; 157 samples after the simulated flight had ended.
+Altimeter: barometric, assumed, read as a barometer. 17933 log samples; clocks lined up within 1.90 s; the log reads a landing; 402 samples after the simulated flight had ended.
 
 Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 23.69 | 2369 | +54.8 | 97.1 | +171.8 | 23.68 |
-| descent | 23.69 | 175.53 | 15028 | +66.1 | 89.7 | +209.4 | 28.94 |
+| ascent | 0.00 | 23.69 | 2369 | +86.0 | 129.4 | +230.0 | 23.68 |
+| descent | 23.69 | 175.53 | 14783 | +112.1 | 134.7 | +271.4 | 28.94 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 23.69 | 2369 | +7.0 | 27.7 | -122.1 | 3.24 |
-| descent | 23.69 | 175.53 | 15028 | -1.0 | 3.8 | -16.1 | 104.42 |
+| ascent | 0.00 | 23.69 | 2369 | +9.5 | 28.5 | -116.6 | 3.24 |
+| descent | 23.69 | 175.53 | 14783 | -1.2 | 4.4 | -27.2 | 104.43 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 2915.34 | 2779.38 to 3053.45 | measured | 2745.16 | +170.18 |
-| time to apogee (s) | 23.69 | none stated | measured | 23.04 | +0.65 |
+| apogee (m) | 2915.34 | 2779.59 to 3052.80 | measured | 2688.46 | +226.88 |
+| time to apogee (s) | 23.69 | none stated | measured | 22.82 | +0.88 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | withheld |  |  | withheld |  |
-| flight time (s) | 175.53 | 175.04 to 176.79 | measured | 173.72 | +1.81 |
-| descent under the drogue (m/s) | 25.68 | 24.52 to 26.88 | derived | 23.73 | +1.95 |
-| main's opening (m) | withheld |  |  | 797.30 |  |
+| flight time (s) | 175.53 | 175.00 to 176.78 | measured | 171.28 | +4.25 |
+| descent under the drogue (m/s) | 25.68 | 24.52 to 26.89 | derived | 23.68 | +2.00 |
+| main's opening (m) | withheld |  |  | 797.36 |  |
 | descent under the main (m/s) | withheld |  |  | 11.60 |  |
 
 ## Lince, EuRoC 2023 (M1101)
@@ -190,15 +190,15 @@ Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 25.91 | 2591 | -3.1 | 67.4 | -134.2 | 25.89 |
-| descent | 25.91 | 430.91 | 40501 | -525.2 | 550.5 | -902.9 | 27.63 |
+| ascent | 0.00 | 25.91 | 2591 | +7.3 | 67.1 | +136.9 | 8.17 |
+| descent | 25.91 | 430.91 | 40501 | -511.6 | 537.8 | -888.5 | 27.63 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 25.91 | 2591 | +158.4 | 785.9 | +5777.4 | 11.32 |
-| descent | 25.91 | 430.91 | 40501 | +4.8 | 118.2 | +2388.4 | 28.91 |
+| ascent | 0.00 | 25.91 | 2591 | +158.9 | 785.9 | +5777.2 | 11.32 |
+| descent | 25.91 | 430.91 | 40501 | +4.8 | 118.2 | +2388.5 | 28.91 |
 
 Don't go by these speeds: the smoother goes wrong on this log ([issue #1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). It puts the apogee at 5776 m, past the bound of the reading below.
 
@@ -206,12 +206,12 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 3586.66 | 3420.24 to 3755.72 | measured | 3728.01 | -141.34 |
-| time to apogee (s) | 25.91 | none stated | measured | 27.13 | -1.22 |
+| apogee (m) | 3586.66 | 3420.51 to 3754.93 | measured | 3713.69 | -127.03 |
+| time to apogee (s) | 25.91 | none stated | measured | 27.11 | -1.20 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | withheld |  |  | withheld |  |
-| flight time (s) | 430.91 | 430.26 to 432.94 | measured | 551.86 | -120.95 |
+| flight time (s) | 430.91 | 430.20 to 432.93 | measured | 550.00 | -119.09 |
 | descent under the drogue (m/s) | withheld |  |  | withheld |  |
 | main's opening (m) | 3403.33 | none stated | derived | withheld |  |
 | descent under the main (m/s) | 8.59 | 8.21 to 8.97 | derived | 7.10 | +1.49 |

@@ -40,7 +40,7 @@ learn something the next person needs. Each bullet is one topic; keep the file u
   works in variables ÷ steps), private `eigen` (Jacobi), `benchmark`;
 - `tests/optimize.rs` holds it to `tests/fixtures/cmaes/pycma.json`
   (`validation/oracles/cmaes/pycma_runs.py`, pycma 4.5.0); example
-  `crates/hpr/examples/optimization.rs` (the 3,048 m J760 rocket), page `docs/optimization.md`.
+  `crates/hpr/examples/optimization.rs` (the 3,048 m J295 rocket), page `docs/optimization.md`.
 - Speed (ADR-137): `crates/hpr/benches/ten_thousand.rs` (`cargo bench -p fusionspace-hpr --features parallel
   --bench ten_thousand`) times 10,000 flights; samples share the nominal's layout (`Rocket::lay_out`
   → `LaidOut`, `relay`, `Simulation::from_laid_out`) and supersonic table

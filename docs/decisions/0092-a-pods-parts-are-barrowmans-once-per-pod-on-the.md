@@ -1,6 +1,6 @@
 # ADR-092: A pod's parts are Barrowman's, once per pod, on the axis (2026-09-27)
 
-- **Status:** accepted
+- **Status:** accepted; its motor areas taken off the bases superseded by [ADR-491](0491-the-flat-base-held-to-its-measurements.md)
 - **Summary:** A pod's parts are Barrowman's, once per pod, on the axis
 
 **Context.** M1.13c asks for each pod's normal force and drag, and its interference with the body,

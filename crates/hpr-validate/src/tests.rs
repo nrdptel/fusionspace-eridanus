@@ -225,9 +225,11 @@ fn no_committed_gate_is_looser_than_the_milestone_says() {
     // Valetudo's and NDRT 2020's landing drift, and Juno III's two in calm air. M1.8a flies
     // Prometheus 2022 on the declared drag: 12 point metrics and 2 RMS rows (its drifts and its
     // main opening are not scored). M1.8b1 flies it on its own drag: 15 point targets and 2 RMS.
+    // M1.14e scores Prometheus 2022's two drifts and NDRT 2020's at apogee, now within the 3%
+    // (ADR-026's rule).
     assert_eq!(
         bounded.clone().count(),
-        94 + 10 + 75 + 10 + 42 + 6 + 6 + 14 + 17
+        94 + 10 + 75 + 10 + 42 + 6 + 6 + 14 + 17 + 3
     );
     for comparison in bounded {
         let allowed = comparison.tolerance.allowed(comparison.reference);
@@ -251,7 +253,7 @@ fn same_drag_speeds_and_cause_free_apogees_hold_adr_289s_bounds() {
     // ADR-289 holds the burnout and largest speeds of the same-drag flights to 0.2%, and held the
     // apogee of the six flights with no written model difference to 0.5%: the largest differences
     // measured were 0.056% and 0.112%, and RocketPy's own solver moves them by at most 0.0032% and
-    // 0.00064%. ADR-318 holds those six apogees to 0.35%, 3.1 times the largest (+0.1123%,
+    // 0.00064%. ADR-318 holds those six apogees to 0.35%, 3.2 times the largest (+0.1102%,
     // Valetudo). Juno III, Bella Lui and Prometheus 2022 in wind keep 3% on their apogee for the
     // causes their case files measure (hpr's rail release and body lift, and Juno III's fins). A
     // case file widened back, or a new same-drag case added at the old bound, fails here. The
@@ -350,11 +352,16 @@ fn descents_hold_adr_319s_bounds() {
 #[test]
 fn no_same_drag_apogee_reads_low_adr_318() {
     // Too low an apogee is the flattering side for a waiver: it tells a flyer the rocket stays
-    // under a ceiling it may pass. All nine same-drag flights read high (+0.038% to +1.21%), so the
-    // two-sided bounds above would let one swing to reading low unnoticed. None may read low by
-    // more than RocketPy's largest solver movement on the metric, 0.000635% between `rtol` 1e-6
-    // and 1e-8, rounded up (ADR-318).
+    // under a ceiling it may pass. The two-sided bounds above would let a flight that reads high
+    // swing to reading low unnoticed. None may read low by more than RocketPy's largest solver
+    // movement on the metric, 0.000635% between `rtol` 1e-6 and 1e-8, rounded up (ADR-318).
     const MOST_LOW: f64 = -0.00001;
+    // But Prometheus 2022, in wind. HPR Sim's fins push harder than their small-angle slope as it
+    // turns into the wind (ADR-494), which RocketPy's don't, and its apogee reads 0.0819% low.
+    // Given HPR Sim's rail release, body lift and fins, RocketPy's own apogee is 3,676.1 m against
+    // HPR Sim's 3,676.17 (`wind_response.py`), so nothing else puts it low. The stop is that
+    // reading, rounded up.
+    const PROMETHEUS: (&str, f64) = ("flight-prometheus-2022-generic-motor", -0.00085);
     // The stop stays outside the reference's own noise: a regenerated fixture whose solver moves
     // an apogee by more than 0.001% fails here, not silently inside the stop.
     let fixture = "validation/fixtures/flight/rocketpy-whole-flight.json";
@@ -384,9 +391,14 @@ fn no_same_drag_apogee_reads_low_adr_318() {
     assert_eq!(same_drag.len(), 9);
     for comparison in same_drag {
         let relative = comparison.relative.expect("the reference is not zero");
+        let stop = if comparison.case == PROMETHEUS.0 {
+            PROMETHEUS.1
+        } else {
+            MOST_LOW
+        };
         assert!(
-            relative >= MOST_LOW,
-            "{}'s apogee reads {relative} low, past {MOST_LOW} (ADR-318)",
+            relative >= stop,
+            "{}'s apogee reads {relative} low, past {stop} (ADR-318, ADR-494)",
             comparison.case
         );
     }
@@ -574,8 +586,8 @@ fn same_drag_times_burnout_heights_and_traces_hold_adr_294s_bounds() {
 fn same_drag_peaks_hold_adr_303s_bounds() {
     // ADR-303 holds the largest Mach number of the nine same-drag flights to 1%, and the largest
     // acceleration under power, with the whole flight's where it is scored, to 1% in the seven
-    // that aren't Bella Lui's. The largest differences measured were -0.235% (Prometheus 2022's
-    // Mach) and +0.248% (Valetudo's acceleration), 4.3 and 4.0 times inside 1%. Bella Lui keeps
+    // that aren't Bella Lui's. The largest differences measured were -0.184% (Juno III's Mach)
+    // and +0.248% (Valetudo's acceleration), 5.4 and 4.0 times inside 1%. Bella Lui keeps
     // 3% on its accelerations for the rail's variable-mass terms at its ignition spike (+1.78%).
     // A case file widened back, given a floor or marked not scored, or a new same-drag case added
     // at the old bound, fails here.
@@ -641,11 +653,11 @@ fn the_metrics_that_are_not_scored_are_these_and_no_others() {
     // - NDRT 2020's whole-flight maximum is the main opening, where RocketPy has added mass and hpr
     //   has none (ADR-012); the power-on maximum and the opening's time are gated.
     // - The drifts in wind where the two codes' models, not an error in either, carry them past 3%
-    //   (ADR-026): Juno III's and Bella Lui's, NDRT 2020's apogee drift and, since hpr flies it
-    //   (M1.8a, ADR-027), Prometheus 2022's two. hpr's body lift at the rail exit's angle of
-    //   attack, which RocketPy's linear normal force leaves out, its release at the last rail
-    //   button, and Juno III's flat-plate fin slope; with all three added to RocketPy
-    //   (`wind_response.py`) the drifts land within 1.3% of hpr's. Every other drift is gated.
+    //   (ADR-026): Juno III's and Bella Lui's. hpr's body lift and its fins' curve at the rail
+    //   exit's angle of attack, which RocketPy's linear normal force leaves out, its release at
+    //   the last rail button, and Juno III's flat-plate fin slope; with all four added to RocketPy
+    //   (`wind_response.py`) the drifts land within 1.1% of hpr's. Every other drift is gated:
+    //   NDRT 2020's apogee drift and Prometheus 2022's two since the fins' curve (ADR-494).
     // - Prometheus 2022's whole-flight maximum is its main opening, as NDRT 2020's is.
     // - In calm air (M2.1d2), Calisto's acceleration time for the same reason as in wind.
     //
@@ -655,9 +667,7 @@ fn the_metrics_that_are_not_scored_are_these_and_no_others() {
         "flight-calisto-tests-motor-at-minus-1.373",
         "max_acceleration_time_s",
     )];
-    expected.push(("flight-ndrt-2020-nose-to-tail", "apogee_drift_m"));
     expected.push(("flight-ndrt-2020-nose-to-tail", "max_acceleration_m_s2"));
-    expected.extend(drifts("flight-prometheus-2022-generic-motor"));
     expected.push((
         "flight-prometheus-2022-generic-motor",
         "max_acceleration_m_s2",
@@ -1030,8 +1040,9 @@ fn the_committed_cases_all_pass_and_the_report_says_so() {
     // seventeen fly in same-drag mode only (ADR-025).
     assert_eq!(report.comparisons.len(), 285);
     // Six drifts that M2.1b2 and M2.1d2 left unscored are gated since M2.1d3 (ADR-026);
-    // Prometheus 2022 adds its two drifts and its main opening (M1.8a).
-    assert_eq!(report.not_scored().len(), 11, "argued in the case files");
+    // Prometheus 2022 adds its two drifts and its main opening (M1.8a). M1.14e gates three of
+    // the drifts that were left, Prometheus 2022's two and NDRT 2020's at apogee.
+    assert_eq!(report.not_scored().len(), 8, "argued in the case files");
     assert!(report.gaps.is_empty());
     // Predicted mode's 102 rows are reported against a target and never count towards the verdict.
     let targeted = report
@@ -1058,7 +1069,7 @@ fn the_committed_cases_all_pass_and_the_report_says_so() {
     );
     let markdown = report.to_markdown();
     assert!(
-        markdown.contains("172 scored, all within tolerance"),
+        markdown.contains("175 scored, all within tolerance"),
         "{markdown}"
     );
     assert!(!markdown.contains("## Known gaps"), "{markdown}");
@@ -3389,9 +3400,9 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
         );
     }
     // Each row's reason is its revision's in the code's list, and the means on the merged
-    // predictions are given exactly when that list holds one. Today it holds three: Astra,
-    // Andromeda and Erebus 11, each revised by the tip-off phase's becoming the default
-    // (M1.14b15, ADR-363), Erebus 11 by M1.14i3's base drag behind a boattail too (ADR-362).
+    // predictions are given exactly when that list holds one. Today it holds all five: each
+    // was revised by the base drag of ADR-491 and the fins' force of ADR-494, the first four by an
+    // earlier change too.
     for row in &report.predicted_first {
         let listed = REVISIONS.iter().find(|revision| revision.id == row.id);
         assert_eq!(
@@ -3411,8 +3422,14 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
     );
     assert_eq!(
         REVISIONS.map(|revision| revision.id),
-        ["astra", "andromeda", "erebus-11", "macie-xl-1"],
-        "this record: three revised when written, and the masses a design's file names since"
+        [
+            "astra",
+            "andromeda",
+            "erebus-11",
+            "macie-xl-1",
+            "macie-xl-2"
+        ],
+        "every merged prediction has been revised since"
     );
 
     // The means, worked here from the rows: over all 12, and over each part.
@@ -3564,15 +3581,11 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
 
     // A prediction moved off its merged number, with no revision, does not hold together
     // either, whichever way it moves: the mechanism the comparison must have (ADR-328 §1b). Nor
-    // does a revised one moved off its revision's number. Astra, the first row, is revised (the
-    // tip-off phase, M1.14b15); the first row with no revision is held to its merged number.
-    let unrevised = report
-        .predicted_first
-        .iter()
-        .position(|row| REVISIONS.iter().all(|revision| revision.id != row.id))
-        .expect("a row that flies as it was merged");
-    assert_eq!(report.predicted_first[0].id, "astra");
-    for (index, says) in [(unrevised, "REVISIONS"), (0, "its revision says")] {
+    // does a revised one moved off its revision's number. Every row is revised now, so each is held
+    // to its revision; `held_to`'s own test holds an unrevised one to its merged number.
+    for (index, row) in report.predicted_first.iter().enumerate() {
+        assert!(REVISIONS.iter().any(|revision| revision.id == row.id));
+        let says = "its revision says";
         for moved_m in [-1.0, 1.0] {
             let mut moved = report.clone();
             let row = &mut moved.predicted_first[index];
@@ -3635,7 +3648,8 @@ fn a_revised_prediction_gives_the_means_on_the_merged_ones_beside_todays() {
         astra.merged_apogee_error_percent,
         astra.apogee_error_percent,
     );
-    assert!((todays_m - merged_m - 100.0).abs() < 0.1);
+    // Astra flies 18.7 m below its merged prediction today (its revision, ADR-491 and ADR-494).
+    assert!((todays_m - merged_m - 81.3).abs() < 0.1);
 
     let summary = summarize(&report.flights, &report.predicted_first);
     let seven = report.flights.iter().map(|row| row.apogee_error_percent);
@@ -4057,32 +4071,24 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
     );
     // A prediction moved from the number first merged, however it got into the file: the writer
     // checks the same thing before it writes, so it refuses a flown one that moved too.
-    // Astra's is revised (the tip-off phase, M1.14b15), so it is held to its revision's number;
-    // the second design-file flight, with no revision, is held to its merged one.
+    // Astra's is revised, so it is held to its revision's number, and so is the second design-file
+    // flight's.
     let moved = altered(&|report| report.flights[0].predicted_apogee_m += 0.5);
     let error = moved.check_consistent(&moved.to_markdown()).unwrap_err();
     assert!(
-        error.contains("astra") && error.contains("its revision says 3037.1 m"),
+        error.contains("astra") && error.contains("its revision says 3018.4 m"),
         "{error}"
     );
     let id = report.design_file_flights[1].id.clone();
-    assert!(
-        crate::public_predictions::REVISIONS
-            .iter()
-            .all(|revision| revision.id != id),
-        "{id} flies as it was merged"
-    );
-    let merged_m = crate::public_predictions::MERGED
+    let revised_m = crate::public_predictions::REVISIONS
         .iter()
-        .find(|merged| merged.id == id)
-        .expect("its merged prediction")
+        .find(|revision| revision.id == id)
+        .expect("its revision")
         .apogee_m;
-    let unrevised = altered(&|report| report.design_file_flights[1].predicted_apogee_m += 0.5);
-    let error = unrevised
-        .check_consistent(&unrevised.to_markdown())
-        .unwrap_err();
+    let second = altered(&|report| report.design_file_flights[1].predicted_apogee_m += 0.5);
+    let error = second.check_consistent(&second.to_markdown()).unwrap_err();
     assert!(
-        error.contains(&id) && error.contains(&format!("merged prediction is {merged_m} m")),
+        error.contains(&id) && error.contains(&format!("its revision says {revised_m} m")),
         "{error}"
     );
     // Erebus 11 is held to its revision's height (ADR-362, then the tip-off default), not the
@@ -4092,7 +4098,7 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
         lower
             .check_consistent(&lower.to_markdown())
             .unwrap_err()
-            .contains("its revision says 2856 m"),
+            .contains("its revision says 2833.5 m"),
         "{}",
         lower.check_consistent(&lower.to_markdown()).unwrap_err()
     );
@@ -4109,7 +4115,7 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
         .check_consistent(&recurved.to_markdown())
         .unwrap_err();
     assert!(
-        error.contains("catalog curve's apogee") && error.contains("its revision says 3050 m"),
+        error.contains("catalog curve's apogee") && error.contains("its revision says 3049.5 m"),
         "{error}"
     );
     let uncurved = altered(&|report| report.flights[1].catalog_curve = None);
@@ -4467,11 +4473,11 @@ fn a_design_file_prediction_that_changes_or_stops_holding_fails() {
     let moved = altered(&|report| report.design_file_flights[0].predicted_apogee_m += 0.5);
     let error = fails(&moved);
     assert!(
-        error.contains("macie-xl-1") && error.contains("its revision says 706 m"),
+        error.contains("macie-xl-1") && error.contains("its revision says 700.2 m"),
         "{error}"
     );
     let lower = altered(&|report| report.design_file_flights[1].predicted_height_apogee_m -= 0.2);
-    assert!(fails(&lower).contains("merged prediction is 692.7 m"));
+    assert!(fails(&lower).contains("its revision says 687.6 m"));
     let nan = altered(&|report| report.design_file_flights[1].predicted_apogee_m = f64::NAN);
     assert!(fails(&nan).contains("predicted apogee"));
     let light = altered(&|report| report.design_file_flights[0].liftoff_mass_kg = 3.0);
@@ -5189,8 +5195,7 @@ fn a_real_flight_explanation_that_stops_holding_fails() {
 /// `motor_area_fraction` while they all burn: at least 5% of the reference area on every flight
 /// compared and over 90% on one. One of them burns motors in pods. On every flight, the base
 /// column is what OpenRocket flies: the drag coefficient is the sum of its friction, pressure
-/// and base columns to 1e-12 while a motor burns. hpr's `with_full_base_drag_under_power` flies
-/// this rule; hpr's own takes the area off.
+/// and base columns to 1e-12 while a motor burns. hpr keeps the whole base too (ADR-491).
 #[test]
 fn openrocket_keeps_the_whole_base_drag_under_power() {
     let record: serde_json::Value = serde_json::from_str(include_str!(
@@ -5670,6 +5675,10 @@ fn the_validated_range_is_the_fastest_public_reference() {
         // The open benchmark's scores (M2.6): each simulator's apogee on the flights
         // `real-flights.json` already holds, and its error: no Mach number in it.
         "benchmark.json",
+        // Finned models held at an angle in wind tunnels (M1.14e), Mach 0.12 to 0.8: none of them
+        // a flight, and each slower than the whole flights read below, so none sets the fastest
+        // reference.
+        "large-angles.json",
     ];
     // Only committed files: `latest-fast.json` is a local partial run, never committed.
     let listed = std::process::Command::new("git")

@@ -19,7 +19,7 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 
 The analyzer has read 6 public teams' logs, each beside HPR Sim's flight of the team's design in
 its day's reanalyzed weather ([report][residuals]). It read the apogee from 5 of them and
-withheld the other's. HPR Sim's apogees missed those 5 by −9.1% to +10.4% one by one, 6.1% on
+withheld the other's. HPR Sim's apogees missed those 5 by −11.2% to +9.4% one by one, 6.4% on
 average without signs. A seventh log starts at launch, too late for its
 liftoff to be read, so nothing lines its clock up with a flight.
 
@@ -42,8 +42,10 @@ fetch a motor's curve when neither the design file nor the bundled catalog has i
   ([Comparing a flight with its simulation](comparing-a-flight.md)).
 - `hpr fit` moves the simulation's drag, impulse, wind and mass until it passes through the log's
   heights. It gives most of them an interval
-  ([Fitting a simulation to a flight](fitting-a-flight.md)). The drag's interval fails one of its
-  synthetic tests, so the fitted drag can read high ([the caveat](fitting-a-flight.md#the-caveat)).
+  ([Fitting a simulation to a flight](fitting-a-flight.md)). Two of them, on the drag and on
+  the wind toward the east, each fail a synthetic test. The fitted drag can read high, and the real
+  wind can be further toward the west than its interval says
+  ([the caveat](fitting-a-flight.md#the-caveat)).
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
 the analyzer prints the known gaps that bear on what it read, each naming the issue that tracks

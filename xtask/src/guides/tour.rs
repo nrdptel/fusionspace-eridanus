@@ -212,7 +212,8 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                 Ok(vec![
                     meters(it.simulated, 1),
                     fixed(it.simulated_s, 1),
-                    signed_percent(it.miss, 2),
+                    // To the tenth, as a reader's subtraction of the two readings gives it.
+                    signed_percent(it.miss, 1),
                     read(it.miss).to_owned(),
                 ])
             },
@@ -240,18 +241,24 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
             holes: |r| {
                 let flight = median_flight(r)?;
                 let kind = r.text(REAL, &format!("{flight}/explanation_kind"))?;
-                if kind != "drag" {
+                if kind != "thrust" {
                     return Err(format!(
-                        "the report explains the median flight's miss by `{kind}`, not the drag: \
+                        "the report explains the median flight's miss by `{kind}`, not the thrust: \
                          reword the page and this quote"
                     ));
                 }
-                let example =
+                let recorded = r.number(
+                    REAL,
+                    &format!("{flight}/recorded_thrust/apogee_error_percent"),
+                )?;
+                let drag =
                     r.number(REAL, &format!("{flight}/example_drag_apogee_error_percent"))?;
                 Ok(vec![format!(
-                    "down to HPR Sim's drag: flown on the drag the team's example gives, the \
-                     apogee missed by {}",
-                    signed_percent(example, 2)
+                    "down to the motor's thrust. The team's example cuts its own thrust curve to \
+                     less impulse, and HPR Sim flew that. On the curve as recorded the apogee \
+                     missed by {}, and on the team's drag by {}",
+                    signed_percent(recorded, 2),
+                    signed_percent(drag, 2)
                 )])
             },
         },
@@ -376,7 +383,7 @@ mod tests {
         assert!(median_flight(&with_misses(&[])).is_err());
     }
 
-    /// On the committed report the rule picks Genesis today; and a reader's subtraction of the
+    /// On the committed report the rule picks Juno III today; and a reader's subtraction of the
     /// two readings as the page writes them gives the report's miss at the page's precision.
     #[test]
     fn the_median_flights_miss_follows_from_its_readings_as_written() {
@@ -390,7 +397,7 @@ mod tests {
         let it = median(&r).unwrap();
         let (logged, simulated) = (written(it.logged, 1), written(it.simulated, 1));
         let miss = (simulated - logged) / logged * 100.0;
-        assert_eq!(signed_percent(miss, 2), signed_percent(it.miss, 2));
+        assert_eq!(signed_percent(miss, 1), signed_percent(it.miss, 1));
         // The quotes say "read low" from the sign; the sign is the readings'.
         assert_eq!(read(it.miss) == "low", simulated < logged);
     }

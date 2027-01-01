@@ -53,11 +53,12 @@
 //! **How far to trust it.** The errors are linearized about the solution, so they say nothing of a
 //! second solution elsewhere; the wind's scan looks for one, and can miss one between its points. The 90% intervals are tested on synthetic flights
 //! ([`crate::synthetic::fits`] and the committed report), where the fit knows the design, rail,
-//! site and day's air. They hold there but for the drag scale's on the set flown with a model
-//! unlike the fit's own: too many of its truths lie below the interval, so the fitted drag reads
-//! high ([ADR-368][adr-368], a recorded gap). Those are the least-squares fit's. The Bayesian
-//! option's fail on five of its ten: the drag scale's on both sets, the impulse scale's on the set
-//! flown with the fit's own model, and the wind's two on the other. On a real
+//! site and day's air. They hold there but for two, each with too many truths below the interval.
+//! One is the drag scale's on the set flown with a model unlike the fit's own, so the fitted drag
+//! reads high ([ADR-368][adr-368], a recorded gap). The other is the wind toward the east's on the
+//! set flown with the fit's own model ([ADR-495][adr-495], another). Those are the least-squares
+//! fit's. The Bayesian option's fail on three of its ten: the drag scale's on the set flown with
+//! the fit's own model, and the wind's two on the other. On a real
 //! flight its model's errors go into the scales with nothing to say so. A scale is the factor that
 //! best fits one flight, not the rocket's drag at every Mach.
 //!
@@ -67,6 +68,7 @@
 //! [adr-317]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0317-m7-3c-in-two-the-sampler-then-the-test.md
 //! [adr-320]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0320-m7-3c2-the-bayesian-option-in-two-blocks.md
 //! [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
+//! [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 
 use std::cell::{Cell, RefCell};
 
@@ -548,11 +550,11 @@ pub struct Fit {
 /// the answer that stands.
 ///
 /// The fit can't tell which of the two is the flight's. Past the scan's reach lie lows the scan
-/// never saw: on a synthetic flight flown in 6.5 m/s such a search ended at 14.0 m/s, and it was
-/// wrong (set A's flight 1305 in the fit report's slice). On the 54 mm synthetic design flown in
+/// never saw: on a synthetic flight flown in 6.4 m/s such a search ended at 12.2 m/s, and it was
+/// wrong (set B's flight 14569 in the fit report's slice). On the 54 mm synthetic design flown in
 /// 12.5 m/s and fitted from calm air it
 /// ended within 0.5 m/s of the flight's own wind, where the answer that stands lay more than
-/// 16 m/s from it. So the fit keeps the answer within the scan's reach and says what it left.
+/// 7 m/s from it. So the fit keeps the answer within the scan's reach and says what it left.
 ///
 /// [adr-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -2029,9 +2031,9 @@ mod tests {
                 standing_chi2,
             })
         };
-        // The flight of the issue's follow-up: flown in 12.5 m/s, the search from calm air ends
-        // more than 4 m/s the other way, and the search from a low of the scan ends past its
-        // reach.
+        // The flight of the issue's follow-up, as the fit first saw it: flown in 12.5 m/s, the
+        // search from calm air ends more than 4 m/s the other way, and the search from a low of
+        // the scan ends past its reach.
         let calm = end(-4.8, -0.6, 128.0);
         assert_eq!(
             stands(&[calm, end(12.1, 0.0, 15.2)]),

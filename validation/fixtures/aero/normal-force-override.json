@@ -99,44 +99,44 @@
   "design": "rocketpy-calisto-tests-motor-at-minus-1.373.json",
   "flights": [
     {
-      "apogee_east_m": -242.42447914470762,
-      "apogee_m": 2826.8352539088364,
-      "apogee_north_m": 509.69462546357414,
-      "apogee_time_s": 23.988800433321867,
-      "burnout_angle_of_attack_deg": 0.0456137716619976,
-      "max_mach": 0.7473681179128004,
+      "apogee_east_m": -260.627597003652,
+      "apogee_m": 2812.457097708012,
+      "apogee_north_m": 506.8083478457679,
+      "apogee_time_s": 23.91329121335845,
+      "burnout_angle_of_attack_deg": 0.0440320040896835,
+      "max_mach": 0.7446605463524946,
       "normal_force": "hpr's own",
-      "past_4_degrees_s": 2.0958168478364283
+      "past_4_degrees_s": 2.0741383209720747
     },
     {
-      "apogee_east_m": -242.41239006175027,
-      "apogee_m": 2826.834933801516,
-      "apogee_north_m": 509.69723007431384,
-      "apogee_time_s": 23.988747747303098,
-      "burnout_angle_of_attack_deg": 0.045320490039345636,
-      "max_mach": 0.7473681360258077,
+      "apogee_east_m": -262.19188910450384,
+      "apogee_m": 2812.340163429043,
+      "apogee_north_m": 506.797336750437,
+      "apogee_time_s": 23.91270193772834,
+      "burnout_angle_of_attack_deg": 0.043649599791726244,
+      "max_mach": 0.7446639340951591,
       "normal_force": "hpr's own as a table at the export's angles and Mach numbers",
-      "past_4_degrees_s": 2.1252833205298933
+      "past_4_degrees_s": 2.0221294656794147
     },
     {
-      "apogee_east_m": -259.376013403729,
-      "apogee_m": 2825.4475422687483,
-      "apogee_north_m": 509.4167759031634,
-      "apogee_time_s": 23.969516562042262,
-      "burnout_angle_of_attack_deg": 0.04556521329540624,
-      "max_mach": 0.7474019861778699,
+      "apogee_east_m": -257.1292297744985,
+      "apogee_m": 2812.6615228833707,
+      "apogee_north_m": 506.5244154217275,
+      "apogee_time_s": 23.90409666685806,
+      "burnout_angle_of_attack_deg": 0.04795227685270978,
+      "max_mach": 0.744661237892578,
       "normal_force": "the RASAero II export",
-      "past_4_degrees_s": 2.1827419196873645
+      "past_4_degrees_s": 2.1697061997007197
     },
     {
-      "apogee_east_m": -259.3070523864864,
-      "apogee_m": 2825.452934199743,
-      "apogee_north_m": 509.41639383134066,
-      "apogee_time_s": 23.969529115907726,
-      "burnout_angle_of_attack_deg": 0.04558180170604425,
-      "max_mach": 0.7474018784648644,
+      "apogee_east_m": -257.0607538325099,
+      "apogee_m": 2812.666836521692,
+      "apogee_north_m": 506.5240203214846,
+      "apogee_time_s": 23.90410893229887,
+      "burnout_angle_of_attack_deg": 0.04796600597697551,
+      "max_mach": 0.7446611418947002,
       "normal_force": "the export's 0 degree column at the compared Mach numbers",
-      "past_4_degrees_s": 2.18651175800714
+      "past_4_degrees_s": 2.167789302306839
     }
   ],
   "generator": "cargo xtask aero",

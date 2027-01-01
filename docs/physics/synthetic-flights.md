@@ -31,7 +31,7 @@ are tested.
   ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725);
   [evidence row G32](../evidence.md#g32)).
 - **What it leaves out:** the bay's vent lag, a temperature term, clock drift, vibration and the
-  logger's own speed column, and flights at Mach 1.18 or more, which none of the 2,200 reaches
+  logger's own speed column, and flights at Mach 1.14 or more, which none of the 2,200 reaches
   ([What it leaves out](#what-it-leaves-out)).
 
 ## Why simulated flights
@@ -147,7 +147,7 @@ does ([the height formulas note][heights]). The two differ by about 0.83 m (2.7 
 ### Two loggers and stages
 
 Four more sets check [two logs on one timeline](log-readings.md#two-logs-on-one-timeline). None
-joins the census:
+is one of the census's three:
 
 | Set | Flights | What it flies |
 |---|--:|---|
@@ -161,6 +161,11 @@ flight is flown only if both loggers' files may hold a liftoff. An RRC3's starts
 tracker's holds no pressure, so a pair with either has no offset to check. The loggers' noise is on streams
 of their own, and each log's clock moved by up to 300 s either way, as a board's is by when it was
 switched on. A flight's truth says where each clock stood, so an offset can be held to it.
+
+The two-logger sets A and B have a second use. The first logger's log of each flight, read alone,
+is 1,000 more flights of set A's model and of set B's. They double the flights that test
+[the readings corrected for the day's air](log-readings.md#with-the-days-air-given), whose top speed
+is given on too few of A's and B's.
 
 A staged flight's booster burns out, the stack parts 0.5 s later and the sustainer lights 0.5 s
 after that. The sustainer comes down under a canopy. The booster tumbles from the split, as HPR Sim
@@ -265,8 +270,8 @@ every charge after it:
 At sea level the largest, an overpressure of 3.4 kPa, is a dip of about 280 m (920 ft). The sizes are drawn evenly in their logarithm, a choice. Those logs' samples are 0.05 s
 apart, so a dip of one or two samples may have lasted less or more than is drawn. The deepest of the ten, on a subscale, isn't drawn: it is the first of the three below.
 
-**Three larger transients** are written on every tuning flight that has a barometer and fires a charge, at its
-first charge and beside what it draws. The readings must hold their bounds on each, or withhold the
+**Three larger transients** are written on every tuning flight that has a barometer and fires a charge. They stand at its
+first charge, beside what it draws. The readings must hold their bounds on each, or withhold the
 reading by name:
 
 | Transient | What it adds | Where it was logged |
@@ -418,15 +423,15 @@ offset.
 the span measured on its family's files, both as drawn and in the log it writes. A log starting 2 to 10 s
 before liftoff, as each did before, fails for every family but the tracker's.
 
-**What the census shows.** Every one of the 2,200 draws flew. Apogees above the pad run from 411
-to 4,810 m (1,348 to 15,781 ft), and top speeds from Mach 0.269 to under 1.18. Values are kept
+**What the census shows.** Every one of the 2,200 draws flew. Apogees above the pad run from 404
+to 4,620 m (1,325 to 15,157 ft), and top speeds from Mach 0.269 to 1.14. Values are kept
 to three significant figures, the digits every platform shares, each range's ends rounded
 outward.
 Each night CI flies every flight again on macOS, Windows and Linux and holds the census to them.
 
 ### What it leaves out
 
-- **Fast flights.** None of the 2,200 reaches Mach 1.18 (the census rounds its greatest up). So
+- **Fast flights.** None of the 2,200 reaches Mach 1.14 (the census rounds its greatest up). So
   from there to the Mach 3.5 HPR Sim is built for ([the operating envelope](../VALIDATION.md#operating-envelope))
   there is no synthetic flight.
 - **The bay's vent lag.** A bay's pressure lags the outside air through its vent holes. In an
@@ -438,10 +443,10 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   0.72 m (2.4 ft) on every site and day drawn. The most is at that height above a 1,500 m (4,921 ft)
   pad on a +15 K day. From a sea-level pad on a standard day it is 0.60 m (2.0 ft) there. Both take
   a sensor 0.6 K off its pad value at apogee. No altimeter log that peaked that low moved more than
-  0.56 K. The census reaches 4,810 m (15,781 ft) above the pad. Logs that peaked higher warm by
+  0.56 K. The census reaches 4,620 m (15,157 ft) above the pad. Logs that peaked higher warm by
   +2.48 K at their 90th percentile. At the census's top, above a 1,500 m (4,921 ft) pad on a +15 K
-  day, that makes the term about 3.2 m (10.6 ft). The largest logged warming, +6.73 K on a faster
-  and higher flight, would make it about 8.8 m (29 ft). All of these take 8 Pa/K, which is no
+  day, that makes the term about 3.2 m (10.4 ft). The largest logged warming, +6.73 K on a faster
+  and higher flight, would make it about 8.6 m (28 ft). All of these take 8 Pa/K, which is no
   ceiling. It is the mean slope over 25 K that the MS5607's error bands allow below 700 hPa, where
   each of these apogees sits. At higher pressure it is 6 Pa/K, and a shorter span allows a steeper
   slope ([bay temperature][baytemp] §2, §5 and §7, an inference).

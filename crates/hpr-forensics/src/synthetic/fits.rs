@@ -811,7 +811,7 @@ pub const RESIDUAL_SPLIT_M: f64 = 1.0;
 /// (`validation/reports/synthetic-flights.md`). The fit's 90% intervals were counted on those and
 /// some later ones, whose speeds are in no report, so on a faster flight's fit they aren't shown
 /// to hold.
-pub const TOP_MACH_REPORTED: f64 = 1.18;
+pub const TOP_MACH_REPORTED: f64 = 1.14;
 
 /// One parameter's check on one set.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -956,31 +956,63 @@ pub fn fitted(asked: Asked, drift: bool, fits: &[FlightFit]) -> Option<Shares> {
 #[must_use]
 pub fn shares(asked: Asked, drift: bool) -> Shares {
     let (low, high) = match (asked, drift) {
-        (Asked::DragScale, false) => (-1.14, 1.45),
-        (Asked::ImpulseScale, false) => (-1.6, 1.52),
-        (Asked::WindEast, false) => (-0.432, 3.27),
-        (Asked::WindNorth, false) => (-1.79, 1.75),
-        (Asked::MassScale, false) => (-1.67, 1.67),
-        (Asked::DragScale, true) => (-1.23, 1.98),
-        (Asked::ImpulseScale, true) => (-1.54, 1.75),
-        (Asked::WindEast, true) => (-1.82, 1.78),
-        (Asked::WindNorth, true) => (-1.88, 1.77),
-        (Asked::MassScale, true) => (-1.68, 1.65),
+        (Asked::DragScale, false) => (-1.13, 1.35),
+        (Asked::ImpulseScale, false) => (-1.57, 1.46),
+        (Asked::WindEast, false) => (-0.367, 3.23),
+        (Asked::WindNorth, false) => (-1.71, 1.7),
+        (Asked::MassScale, false) => (-1.67, 1.66),
+        (Asked::DragScale, true) => (-1.21, 2.02),
+        (Asked::ImpulseScale, true) => (-1.51, 1.79),
+        (Asked::WindEast, true) => (-1.95, 1.85),
+        (Asked::WindNorth, true) => (-2.01, 1.76),
+        (Asked::MassScale, true) => (-1.69, 1.58),
     };
     Shares { low, high }
 }
 
+/// A least-squares interval that fails [ADR-257][adr-257] §1's test on one set and is recorded as
+/// failing ([`KNOWN_GAPS`]).
+///
+/// [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KnownGap {
+    /// The set it fails on.
+    pub set: Set,
+    /// The parameter.
+    pub asked: Asked,
+    /// The truths below the interval, as recorded.
+    pub below: u64,
+    /// The flights the cell counts: the set's [`Set::count`], or for a wind the flights of the
+    /// logger with a track.
+    pub given: u64,
+}
+
 /// Least-squares intervals that fail [ADR-257][adr-257] §1's test and are recorded as failing
-/// ([ADR-368][adr-368]): each has more truths below it than the 5% a 90% interval allows, on the
-/// set named, and holds its other two counts. The number is the count below as recorded, of the
-/// set's [`Set::count`] flights. `cargo xtask fit` holds each cell to its entry: the run stops if
+/// ([ADR-368][adr-368] for set B's drag scale, [ADR-495][adr-495] for set A's wind toward the
+/// east): each has more truths below it than the 5% a 90% interval allows, on the set named, and
+/// holds its other two counts. `cargo xtask fit` holds each cell to its entry: the run stops if
 /// the cell passes, so that a gap that closes leaves the list, if it fails on another count, or
-/// if the count below grows. A surface that prints such an interval reads this list for the
+/// if the count below grows. On a platform that didn't write the report, a count may stand 5
+/// flights off, so there a cell that near may pass. A surface that prints such an interval reads this list for the
 /// caveat it must carry ([`known_gap_of`]).
 ///
 /// [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 /// [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
-pub const KNOWN_GAPS: [(Set, Asked, u64); 1] = [(Set::B, Asked::DragScale, 76)];
+/// [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
+pub const KNOWN_GAPS: [KnownGap; 2] = [
+    KnownGap {
+        set: Set::A,
+        asked: Asked::WindEast,
+        below: 106,
+        given: 1_500,
+    },
+    KnownGap {
+        set: Set::B,
+        asked: Asked::DragScale,
+        below: 75,
+        given: 1_000,
+    },
+];
 
 /// The recorded count below of a known gap ([`KNOWN_GAPS`]), for a least-squares cell on the
 /// list.
@@ -988,18 +1020,15 @@ pub const KNOWN_GAPS: [(Set, Asked, u64); 1] = [(Set::B, Asked::DragScale, 76)];
 pub fn known_gap(set: Set, asked: Asked) -> Option<u64> {
     KNOWN_GAPS
         .iter()
-        .find(|gap| (gap.0, gap.1) == (set, asked))
-        .map(|gap| gap.2)
+        .find(|gap| (gap.set, gap.asked) == (set, asked))
+        .map(|gap| gap.below)
 }
 
-/// The known gap of `asked`'s least-squares interval, on whichever set it fails: the set and the
-/// recorded count of truths below the interval. `None` for an interval that passes on every set.
+/// The known gap of `asked`'s least-squares interval, on whichever set it fails. `None` for an
+/// interval that passes on every set.
 #[must_use]
-pub fn known_gap_of(asked: Asked) -> Option<(Set, u64)> {
-    KNOWN_GAPS
-        .iter()
-        .find(|gap| gap.1 == asked)
-        .map(|gap| (gap.0, gap.2))
+pub fn known_gap_of(asked: Asked) -> Option<KnownGap> {
+    KNOWN_GAPS.into_iter().find(|gap| gap.asked == asked)
 }
 
 #[cfg(test)]

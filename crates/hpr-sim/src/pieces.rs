@@ -925,21 +925,31 @@ mod tests {
         for landing in &landings {
             assert!(landing.height_above_ground_m.abs() < 1e-6, "{landing:?}");
         }
-        // Measured, on the default flight, which tips off the rail: apogee at 14.987 s; the nose
-        // cone (0.063 kg) lands at 559.33 s, 2 052 m downwind, the airframe (0.556 kg) at
-        // 331.82 s and the payload (0.250 kg), let out at 261.23 s, at 331.40 s, both near
-        // 1 139 m.
+        // Measured, on the default flight, which tips off the rail: apogee at 14.852 s; the nose
+        // cone (0.063 kg) lands at 550.61 s, 2 006 m downwind, the airframe (0.556 kg) at
+        // 326.90 s and the payload (0.250 kg), let out at 256.31 s, at 326.47 s, both near
+        // 1 109 m.
         let pinned = [
-            (559.330, 2_052.04),
-            (331.824, 1_140.22),
-            (331.396, 1_138.51),
+            (550.609, 2_006.11),
+            (326.898, 1_109.38),
+            (326.470, 1_107.67),
         ];
         for (landing, (time_s, east_m)) in landings.iter().zip(pinned) {
-            assert!((landing.time_s - time_s).abs() < 0.05, "{landing:?}");
-            assert!((landing.cg_enu_m.x - east_m).abs() < 0.5, "{landing:?}");
+            assert!(
+                (landing.time_s - time_s).abs() < 0.05 && (landing.cg_enu_m.x - east_m).abs() < 0.5,
+                "{:.3?} let out at {:.2} s, apogee {:.3} s",
+                landings
+                    .iter()
+                    .map(|l| (l.time_s, l.cg_enu_m.x))
+                    .collect::<Vec<_>>(),
+                parting.time_s,
+                result
+                    .event(EventKind::Apogee)
+                    .map_or(f64::NAN, |e| e.sample.time_s),
+            );
         }
         // Under a canopy a piece drifts with the wind, so the nose cone's extra time aloft puts it
-        // that many seconds of wind further on: 911.6 m against 4 m/s × 227.5 s = 909.8 m.
+        // that many seconds of wind further on: 897.5 m against 4 m/s × 223.9 s = 895.7 m.
         let apart_m = landings[0].cg_enu_m.x - landings[1].cg_enu_m.x;
         let drift_m = 4.0 * (landings[0].time_s - landings[1].time_s);
         close(apart_m, drift_m, 0.01, "the nose cone's extra drift");

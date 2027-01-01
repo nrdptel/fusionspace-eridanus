@@ -13,9 +13,9 @@ rocketeer who knows some physics and some code, but not this project.
 
 > **How far to trust it.** Every number HPR Sim produces is an estimate from a model, not a
 > measurement, and never a go/no-go verdict. Against 60 logged flights of fliers' own designs, its
-> apogee missed the logged one by 12.1% on average, either way. That's the mean absolute miss,
+> apogee missed the logged one by 10.9% on average, either way. That's the mean absolute miss,
 > outside the 5% target ([the register's row on these misses](evidence.md#g24)). With signs kept, it
-> averaged 8.0% above the logged one. It was within 10% on 31 and read low on 15, by at
+> averaged 6.2% above the logged one. It was within 10% on 31 and read low on 16, by at
 > most 20%
 > ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md)),
 > and [Accuracy so far](#accuracy-so-far) gives the rest. Your motor's printed data, your
@@ -87,8 +87,8 @@ one holds and how likely each goal is:
 - Release 0.2, the flight analyzer, out as 0.2.0: it reads the common altimeters' logs on their own, with no design
   file. Then it compares a log with its simulation and draws the two together, and fits the
   simulation to the log from the command line and Python. Those work today
-  ([Fitting a simulation to a flight](fitting-a-flight.md)). The fit's drag interval fails one
-  synthetic test ([how well it holds](physics/flight-fit.md#how-well-it-holds)). Three written
+  ([Fitting a simulation to a flight](fitting-a-flight.md)). Two of the fit's intervals each fail a
+  synthetic test, the drag's and the one on the wind toward the east ([how well it holds](physics/flight-fit.md#how-well-it-holds)). Three written
   flyers did the analyzer guide's tasks from the release's files alone
   ([the flyers' pass](analyzer-flyers-pass.md)).
 - Release 0.3, accuracy, diagnosis and the competition kit: the simulator measured against logged
@@ -188,8 +188,8 @@ run from [Mach](glossary.md#mach-number) 0 to 5. Both are checked against a wind
 `.ork` file, flies as OpenRocket flies it
 ([A part's stated drag coefficient](physics/aero.md#a-parts-stated-drag-coefficient)). OpenRocket's
 *Base drag hack* example relies on that. With recovery in both programs, it flies inside the 5%
-bar on OpenRocket's apogee on two of its three motors. On the third it's 7.80% high, which misses
-it ([the table](format/ork.md#the-simulators-flights-against-openrockets)). The detail is in
+bar on OpenRocket's apogee on all three of its motors
+([the table](format/ork.md#the-simulators-flights-against-openrockets)). The detail is in
 [Aerodynamics](physics/aero.md).
 
 ### Flight
@@ -237,9 +237,9 @@ positions are checked against OpenRocket alone ([`.ork` design files](format/ork
 OpenRocket 24.12 ([Mass properties](physics/mass.md#checked-against-openrocket)). Pods and fins on a
 nose cone are read, weighed and flown ([Pods](physics/aero.md#pods)). So are parallel stages on a
 rocket of one stage on the axis ([Parallel stages](physics/design.md#parallel-stages)). Three results on OpenRocket's examples with these parts stand apart. A pod
-example's sustainer reads 37.93% below OpenRocket's apogee; it turns over before apogee in both
-programs. OpenRocket aborts its own flight of that example's first configuration, so that one is
-compared only up to the abort. And on two pod examples the stability margin reads about 0.07
+example's unstable sustainer reads 53.83% above OpenRocket's apogee; it turns over in OpenRocket and
+climbs in HPR Sim, and no logged flight checks either. OpenRocket aborts its own flight of that
+example's first configuration, so that one is compared only up to the abort. And on two pod examples the stability margin reads about 0.07
 calibers high, the flattering side. A part HPR Sim can't shape honestly is left out with a
 warning. A file from OpenRocket's development line flies its motors' nozzle exits
 ([the nozzle exit](format/ork.md#where-the-thrust-curve-comes-from)). One whose stored simulation
@@ -288,8 +288,8 @@ bound, unless the reading is a floor, which has no upper figure ([The
 90% intervals](physics/log-readings.md#the-90-intervals); not yet checked on a real flight,
 [evidence row G34](evidence.md#g34)). The library's smoother fuses a log's barometer, accelerometer
 and GNSS receiver into the height and vertical speed at every sample, each with a 90% interval. At
-four moments of each synthetic flight with a barometer, the three sets' intervals hold between 95.1%
-and 100% of the truths, and no logger's fewer than 90.3%. Those sets
+four moments of each synthetic flight with a barometer, the three sets' intervals hold between 95.7%
+and 100% of the truths, and no logger's fewer than 91.7%. Those sets
 were seen while its rules were set. It isn't yet checked against a real flight's ([The
 smoother](physics/smoother.md)).
 
@@ -302,9 +302,9 @@ Open-Meteo's archive at the log's own site and time, or from values you enter
 [known issue](VALIDATION.md#operating-envelope) the simulated flight meets, as `hpr sim` does.
 `hpr fit` goes further, and so does `FlightLog.fit` in Python ([Fitting a simulation to a flight](fitting-a-flight.md)).
 Their [least-squares fit](physics/flight-fit.md) fits the drag, the impulse, a constant wind and the mass to a log. Each has a 90% interval tested on the synthetic
-flights (the wind's on logs with a track), on sets seen while its model was chosen. All pass but one. On the set flown with a model unlike the simulator's own, the true drag falls below its interval too often. There the fitted drag reads high, and a flight predicted with it would come out low ([how well it holds](physics/flight-fit.md#how-well-it-holds)). The command prints that caveat with the interval. No real flight has checked its intervals.
+flights (the wind's on logs with a track), on sets seen while its model was chosen. All pass but two. One is the wind toward the east's, on the set flown with the simulator's own model: its lower end reads too high, so the real wind can be further toward the west. The other is the drag's. On the set flown with a model unlike the simulator's own, the true drag falls below its interval too often. There the fitted drag reads high, and a flight predicted with it would come out low ([how well it holds](physics/flight-fit.md#how-well-it-holds)). The command prints each caveat with its interval. No real flight has checked its intervals.
 A [Bayesian option](physics/flight-fit.md#the-bayesian-option) gives a second kind of interval from the same fit; it doesn't pass its test yet, so use the least-squares ones.
-The library also [predicts apogee from a log cut after burnout](physics/flight-fit.md#apogee-from-the-boost), on a barometer's log whose climb stays under 227.7 m/s (747 ft/s). It is run on 7 of the 12 public flights, those compared along their climb. It predicts 2 of the 7, too few to say whether it beats the forward simulation: Bella Lui at +1.2% (forward +1.1%) and NDRT 2020 at −3.5% (forward +10.4%), both cut after the burn. The other 5 reach that speed before a cut ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)). In the private collection it predicts the 21 flights it can cut and fit, the slower ones: 38 others reach that speed before a cut. It reads each log up to the cut, which the forward simulation doesn't. Its mean absolute apogee error is 3.2% against the forward simulation's 9.4% on the 12 flights of the calibration half. On the 9 held out from later model choices (but not blind), its mean is 3.5% against 16.8%. Without the flights that deployed something before apogee, its mean is 3.0% against 10.1% on the calibration half's 8 and 3.0% against 10.4% on the held-out half's 3, too few for an interval ([the errors](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)). The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists it as `accuracy.from-boost`.
+The library also [predicts apogee from a log cut after burnout](physics/flight-fit.md#apogee-from-the-boost), on a barometer's log whose climb stays under 227.7 m/s (747 ft/s). It is run on 7 of the 12 public flights, those compared along their climb. It predicts 2 of the 7, too few to say whether it beats the forward simulation: Bella Lui at +0.9% (forward +0.4%) and NDRT 2020 at −3.4% (forward +9.4%), both cut after the burn. The other 5 reach that speed before a cut ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)). In the private collection it predicts the 21 flights it can cut and fit, the slower ones: 38 others reach that speed before a cut. It reads each log up to the cut, which the forward simulation doesn't. Its mean absolute apogee error is 3.1% against the forward simulation's 7.7% on the 12 flights of the calibration half. On the 9 held out from later model choices (but not blind), its mean is 3.3% against 15.0%. Without the flights that deployed something before apogee, its mean is 2.8% against 8.3% on the calibration half's 8 and 3.5% against 8.6% on the held-out half's 3, too few for an interval ([the errors](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)). The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists it as `accuracy.from-boost`.
 
 Open issues bear on these numbers. The [public flights' report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) and the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list each with the flights it covers. Bad readings that run past ignition, and a barometer that stalls in the coast, can move the cut early or late. On logs built to test it, the moved cut shifts the predicted apogee by 3% at most. The fit reads the bad readings too, though the cut's rules pass over them ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)): the runs shift it from 12.0% low to 13.1% high and the stalls from 27.5% low to 6.5% high, and some of the logs get no prediction ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774), [what a moved cut does](physics/flight-fit.md#what-a-moved-cut-does)). No flight is held out from every choice of model, and which way that moves the errors isn't measured ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)). Bella Lui's altimeter is taken as barometric without evidence of how it made its height ([#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674)).
 
@@ -381,28 +381,26 @@ Sim's own drag flies from Mach 0 to 5. One that reaches Mach 5, the top of the m
 an error.
 
 Near and above the speed of sound, the
-[transonic and supersonic](glossary.md#transonic-and-supersonic) speeds, the drag is Niskanen's
-2009 method. It's semi-empirical: formulas fitted to measurements. Against NASA's wind-tunnel tests
-of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. It's
-highest with fins past Mach 1
+[transonic and supersonic](glossary.md#transonic-and-supersonic) speeds, the drag is mostly Niskanen's
+2009 method. It's semi-empirical: formulas fitted to measurements. From Mach 1.2 a cone's or an
+ogive's nose, and an airfoil fin, take other published methods, and the noses are held to
+[24 measurements](physics/aero.md#a-noses-drag-against-measured-ones). Against NASA's wind-tunnel tests
+of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. With its fins
+on it's 12% to 32% high from Mach 1.5
 ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So for a rocket
 of that shape that goes past Mach 1, HPR Sim's apogee would read low, and the real one could climb higher. Against other references the
 drag reads low faster than sound, so for your rocket expect neither side
-([the other comparisons](drag-through-mach-1.md#what-this-guide-leaves-out)). The base drag, on the
-flat aft end, has been compared with several references. The first is
-MIL-HDBK-762's worked example, a handbook calculation from Mach 0.5 to 3.2. The second is Love's
-correlation of measured bases. The base drag reads high from Mach 0.7 to 1.2 against the first,
-and low from Mach 1.5 against the second. See
-[issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68), and
-[the handbook's calculation](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation).
-Below Mach 0.8 the third, one long-boattailed NACA missile model's measured flight, checks it
-coasting and with the motor burning: coasting it reads high, and under power the rule as flown
-reads low ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)). Two
-other models, flown from Mach 0.8 to 1.8 with their motors burning, put it high under power
-([its limits](physics/aero.md#drag-limits)).
-A [research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cylinder-base-drag.md)
-reads more measured bases. Against them the base drag reads high from Mach 0.6 to 0.9, and against one
-of them it reads low by Mach 1.28.
+([the other comparisons](drag-through-mach-1.md#what-this-guide-leaves-out)).
+
+Its base drag, on the flat aft end, is held to measured bases with nothing behind them. It is fitted
+to one of them to Mach 0.82. On the others it reads up to 0.054 high to Mach 0.95. That is about a third
+of the base's drag, so an apogee reads low.
+From Mach 0.82 to 1.05 its shape is taken from a body NACA flew, so that body is no test of it there. From Mach 1.5 to 2 it reads 5% to 17% low against a
+published fit to many measured bases. While a motor burns
+it keeps the same drag. Tests with a jet near the outside air's pressure put that within 0.08 from Mach 0.6 to 0.9. Faster, to Mach 2.4, they
+put it from 0.13 low to 0.12 high. A jet at a higher pressure can leave far less drag. None is a hobby motor's, and slower
+than Mach 0.6, where most of those burn, nothing has been checked ([The flat base](physics/aero.md#the-flat-base);
+[issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68)).
 
 It's also been compared with [RASAero II](glossary.md#rasaero-ii)'s drag near Mach 1, and that
 comparison isn't within the 10% target everywhere. [Accuracy](accuracy.md) has the cases and
@@ -413,10 +411,18 @@ The normal force still has gaps near Mach 1 and on some supersonic bodies. The c
 Arcas Robin comparisons, with their measured error ranges, are in
 [Aerodynamics](physics/aero.md) and [Accuracy](accuracy.md).
 
-HPR Sim's models are for small angles of attack: its accuracy work assumes 15° or less
-([the operating envelope](VALIDATION.md#operating-envelope)). Nothing models [stall](glossary.md#stall), the loss of lift
-at a large angle of attack, yet a flight uses the same models at every angle. So results near
-rail exit in a strong crosswind, and near apogee, are the least trustworthy.
+HPR Sim is checked most at small angles of attack: its accuracy work assumes 15° or less
+([the operating envelope](VALIDATION.md#operating-envelope)). Below about Mach 1.2, the fins' force follows a
+published curve at every angle. It takes them through their [stall](glossary.md#stall), the loss of lift at a large
+angle of attack.
+It is checked in wind tunnels to 28° at Mach 0.8 and slower, and against no real flight
+([Fins at large angles](physics/aero.md#fins-at-large-angles)). So results near rail exit in a strong
+crosswind, and near apogee, are the least trustworthy.
+
+So is a fall with nothing open. HPR Sim can glide the rocket down tail first. The speed it lands at, or the
+speed when a late main opens, can then read far too slow. The level 1 guide rocket hits at 16.4 m/s
+(54 ft/s) so. The model before this one had it fall nose first and hit at 70.8 m/s (232 ft/s). Never read it as a safe speed
+([Broadside and tail first](physics/aero.md#validity-and-open-questions)).
 
 ### Staging, two-stage rockets, clusters and air starts
 
@@ -424,8 +430,11 @@ Staging is new, and it's checked against OpenRocket on OpenRocket's own examples
 lights at its own time, an [air start](glossary.md#air-start) included. A
 [sustainer](glossary.md#sustainer) flies on after dropping its [booster](glossary.md#booster),
 which lands on its own ([Staging](physics/staging.md)). Tests check the bookkeeping. OpenRocket's
-two-stage, three-stage, cluster and air-start examples make 15 flights in all. Each is within 5%
-of OpenRocket's apogee and largest speed. In OpenRocket's flights of five of them, three of the
+two-stage, three-stage, cluster and air-start examples make 15 flights in all. Every one is within 5%
+of OpenRocket's largest speed, and 14 are within 5% of its apogee. *Three stage low power rocket* on
+C6-7, C6-0, C6-0 isn't: its apogee reads 5.39% low, the flattering side for a waiver's ceiling. HPR
+Sim's base drag, set on measured bases, is higher than OpenRocket's at low speed
+([the flight past the tolerance](physics/staging.md#past-the-tolerance)). In OpenRocket's flights of five of them, three of the
 cluster's and two of the three-stage example's, the parachute opened before apogee. Those five
 apogees are compared with OpenRocket's flight with no parachute
 ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c);
@@ -567,8 +576,7 @@ These are left out of a flight, or approximated:
   drag, motor, wind and rail scattered. It's seeded and reproducible
   ([Monte Carlo dispersion](monte-carlo.md)), and it draws the ellipse its landings fall in
   ([Landing ellipses](monte-carlo.md#landing-ellipses)). On 60 logged flights, with wide spreads
-  from published figures, a run's 90% apogee range held the log on 50. Its 50% range held it on
-  18. Most misses were flights that ended below the range
+  from published figures, a run's 90% apogee range held the log on 51. Its 50% range held it on 23. Most misses were flights that ended below the range
   ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
   `hpr sim` prints both ranges under its apogee, each with that count, and draws them as a band
   on its plot ([the apogee's ranges](cli.md#the-apogees-ranges)).
@@ -708,19 +716,19 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
 - **Whole flights match RocketPy's in height, speed and time when both codes fly the same drag.**
   Six of RocketPy's example rockets agree within 3% on apogee, speeds, burnout and flight time
   ([the whole-flight cases](decisions-and-roadmap.md#m2-1b2)). So does where they go, except for
-  rockets that leave the rail slowly in a wind. There, three things move HPR Sim's drift: its
-  [body lift](glossary.md#body-lift), which RocketPy leaves out, its later release from the rail,
-  and for one rocket its simpler fin model. They put the apogee's drift −4.333% to −38.158% from
-  RocketPy's, and the landing's −21.686% to +36.678% ([report][report];
-  [Accuracy](accuracy.md#whole-flights-against-rocketpy)). With HPR Sim's own drag, against
-  RocketPy flying the drag its examples ship, HPR Sim's heights differ from RocketPy's by −7.280%
-  to +10.302% ([report][report]). The larger gaps are where the two drags differ most. HPR Sim's
+  two rockets that leave the rail slowly in a wind. There, four things move HPR Sim's drift. Two
+  RocketPy leaves out: its [body lift](glossary.md#body-lift) and its fins' force at a steep angle.
+  The others are its later release from the rail and, for one rocket, its simpler fin model. They put the
+  apogee's drift −5.048% and −16.417% from RocketPy's, and the landing's −11.204% and +15.710%
+  ([report][report]; [Accuracy](accuracy.md#whole-flights-against-rocketpy)). With HPR Sim's own drag, against
+  RocketPy flying the drag its examples ship, HPR Sim's heights differ from RocketPy's by
+  −11.371% to +9.381% ([report][report]). The larger gaps are where the two drags differ most. HPR Sim's
   drag is well below the example's for two rockets. It's above it at high speed for Prometheus
   2022, which flies through Mach 1
   ([Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)).
-- **Against 12 public real flights, HPR Sim's apogees miss by 8.8% on average,** outside the 5%
+- **Against 12 public real flights, HPR Sim's apogees miss by 9.4% on average,** outside the 5%
   target ([the register's row on these misses](evidence.md#g24)). One by one they miss by
-  −29.16% to +10.39%. HPR Sim's
+  −29.68% to +9.36%. HPR Sim's
   height is read the way each log's barometric altimeter reads the air. Seven of the 12
   altimeters are assumed to be barometric. Four are from the seven flights compared first
   ([the register's row on those altimeters](evidence.md#g21)), and three from EuRoC 2022
@@ -730,27 +738,28 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   [real flights](accuracy.md#real-flights),
   [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
 - **OpenRocket's apogees miss the same 12 flights by 9.3% on average.** That's too close to HPR
-  Sim's for 12 flights to say which is better. HPR Sim was also developed with these flights in
-  view, which favors it. Their designs and weather are published, with links to their logs. Any
-  simulator can be scored on them by the same rule ([The open benchmark](benchmark.md)).
+  Sim's for 12 flights to say which is better. OpenRocket's average is the smaller, by 0.1 points.
+  HPR Sim was also developed with these flights in view, which favors it. Their designs and
+  weather are published, with links to their logs. Any simulator can be scored on them by the same
+  rule ([The open benchmark](benchmark.md)).
 - **Against 60 more real flights, from a private collection, HPR Sim and OpenRocket both
-  over-predict the logged apogee.** HPR Sim reads 8.0% above the logs on average and OpenRocket 6.7%, and
-  they agree with each other within 5% on 59 of them. Neither meets the 5% target. Each flight was
+  over-predict the logged apogee.** HPR Sim reads 6.2% above the logs on average and OpenRocket 6.7%,
+  and they agree with each other within 5% on all 60. HPR Sim's average miss is the smaller, 10.9%
+  against 11.3%. Neither meets the 5% target. Each flight was
   rechecked against the collection's own catalog of its sources
   ([the collection rechecked](decisions-and-roadmap.md#m2-3c5)). On the 68 flights both fly, the
-  gap between the two codes is split by cause, and drag is the largest part on 61
+  gap between the two codes is split by cause, and drag is the largest part on 62
   ([the split](accuracy.md#the-gap-between-the-two-codes-by-cause)). By Mach number, the
   largest share of that drag difference, in mean absolute value, is below Mach 0.8
   ([the bands](accuracy.md#the-drag-part-by-mach-band)). The largest term in that share is the
-  base drag, four fifths of it while the motor burns ([by term](accuracy.md#the-slowest-band-by-term)).
-  On a NACA missile model's measured flight below Mach 0.8, HPR Sim's rule leaves no base drag
-  under power, too little. Coasting, behind its long boattail, HPR Sim read the base 5 to 8 times
-  the measured. Behind a boattail it now keeps $d_B/d_1$ of the flat-base value, on Stoney's rule.
-  Here $d_B$ is the base's diameter and $d_1$ the boattail's fore diameter. Coasting, its base now
-  reads 3.0 to 5.1 times the measured
+  base drag ([by term](accuracy.md#the-slowest-band-by-term)).
+  On a NACA missile model's measured flight below Mach 0.8, HPR Sim's base drag reads high behind its
+  long boattail. It is 1.2 to 1.8 times the measured under power, and 2.7 to 4.3 times coasting. Too much
+  drag, so an apogee that reads low. Behind a boattail it keeps $d_B/d_1$ of the flat-base value, on
+  Stoney's rule. Here $d_B$ is the base's diameter and $d_1$ the boattail's fore diameter
   ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)).
-  On the 5 that only just pass Mach 1 (1.06 on average) with a tangent-ogive nose, flying OpenRocket's nose pressure
-  drag in HPR Sim lifts its apogee by 1.28% of OpenRocket's on average. That sizes a
+  On the 3 that only just pass Mach 1 (1.08 on average) with a tangent-ogive nose, flying OpenRocket's
+  nose pressure drag in HPR Sim lifts its apogee by 1.32% of OpenRocket's on average. That sizes a
   difference between the codes, not which is right
   ([the nose's line](accuracy.md#the-tangent-ogive-noses-line)). The flights' owners allow only
   aggregate numbers
@@ -788,13 +797,13 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   worked examples where it prints them. Several parts are also tested against RocketPy. Each test
   states its [tolerance](glossary.md#tolerance). The largest known gaps:
   - The drag was checked at Mach 0.3 against other programs' curves (below), and from Mach 0.6 to
-    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, most of all
-    with fins past Mach 1. Only 2 of 44 measurements are within the 10% target set before measuring
+    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, 12% to 32%
+    from Mach 1.5 with its fins on. Only 3 of 44 measurements are within the 10% target set before measuring
     ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). The normal force
     and center of pressure were checked at Mach 0 against Barrowman's worked examples. From Mach
     0.6 to 4.63, against the same wind tunnel, they miss at Mach 0.8, 0.9, 0.95 and 1.2 on the
     short model, and at 0.9, 1.0, 1.2, 1.8 and 2.3 on the long one. Where the center of pressure
-    misses up to Mach 1.2, it reads 0.67 to 2.36 calibers aft of the tunnel's, the flattering side
+    misses up to Mach 1.2, it reads 0.67 to 2.42 calibers aft of the tunnel's, the flattering side
     for the margin; the short model's miss at Mach 1.2 is on lift alone. At Mach 1.8 and 2.3 the long model's
     center of pressure reads 0.52 to 0.53 calibers forward, the cautious side. From Mach 2.96 up,
     both are within target.
@@ -803,15 +812,14 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   - The drag was compared with drag curves that come with RocketPy's example rockets, labeled as
     [RASAero II](glossary.md#rasaero-ii)'s (another rocket aerodynamics program). The curves don't
     record the fins' edges or the surface finish, so HPR Sim's copies of the designs follow a
-    declared guess. HPR Sim is within 10% in two of the seven cases.
-  - HPR Sim's drag is 18% low for Cavour, another of RocketPy's examples, while its motor burns
-    ([power-on drag](glossary.md#power-on-and-power-off-drag)). The cause isn't known yet.
-  - HPR Sim's drag is 47% to 50% below Valetudo's example curve. Valetudo is the rocket that
+    declared guess. HPR Sim is within 10% in five of the seven cases.
+  - HPR Sim's drag is 19% low for Cavour, another of RocketPy's examples, near Mach 0.85. The cause isn't known yet.
+  - HPR Sim's drag is 45% below Valetudo's example curve at Mach 0.3. Valetudo is the rocket that
     [Getting started](getting-started.md) flies. Its references disagree with each other, though.
     At Mach 0.3 the example curve gives a [drag coefficient](glossary.md#drag-coefficient) of
     1.05, 1.44 times the 0.73 in an [OpenRocket](glossary.md#openrocket) file of the same rocket.
-    With that file's own surface finish, launch lugs and shape, HPR Sim's drag coefficient is 0.76,
-    about 4% over the file's 0.73 ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints it;
+    With that file's own surface finish, launch lugs and shape, HPR Sim's drag coefficient is 0.78,
+    about 7% over the file's 0.73 ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints it;
     [Aerodynamics](physics/aero.md#drag-verification)).
   - The Recruiter is a six-fin model rocket that J. S. Barrowman works through in his 1970 report
     Centuri TIR-33. HPR Sim follows his [method](glossary.md#barrowmans-method) for the normal

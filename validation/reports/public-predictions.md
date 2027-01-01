@@ -21,20 +21,21 @@ Written by `cargo xtask public-predictions` ([the EuRoC 2022 predictions, M2.3d3
 
 A merged prediction is never edited. Each of these changed, and is kept beside the number first merged; the real-flights report gives both errors.
 
-- **`astra`:** merged 3037.1 m, now 3037.1 m. Revised, because M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Astra has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed.
-- **`andromeda`:** merged 3581.0 m, now 3580.6 m. Revised, because M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Andromeda has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed.
-- **`erebus-11`:** merged 2714.1 m, now 2759.6 m. Revised, because Two changes to HPR Sim. M1.14i3 (ADR-362) changed its base drag below Mach 0.8: behind a boattail the base is d_B/d of a flat base's value (NASA TR R-100, 1961, p. 11), set on the Hermes A-3A's measured base drag (NACA RM SL55F15), where the old rule read 0.050 to 0.064 high on its largest cross-section and the new one 0.025 to 0.035. Erebus 11 has a boattail, and its apogee rose 46.0 m to 2760.1 m. Then M1.14b15 (ADR-363, decision 1) made the tip-off phase the default: Erebus 11 has two rail buttons and leaves the rail turning (ADR-357, ADR-358), which took 0.5 m off. Nothing in its design or inputs changed.
-- **`macie-xl-1`:** merged 706.2 m, now 706.0 m. Revised, because M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose digest names a bundled curve file now flies that file's own masses, 310.016 g of propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged prediction flew that file's thrust with the masses of the motor's first file, 313.6 g and 555.52 g.
+- **`astra`:** merged 3037.1 m, now 3018.4 m. Revised, because M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Astra has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed. Then three changes to HPR Sim's aerodynamics moved it again, from 3037.1 m to 3018.4 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).
+- **`andromeda`:** merged 3581.0 m, now 3616.3 m. Revised, because M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Andromeda has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed. Then three changes to HPR Sim's aerodynamics moved it again, from 3580.6 m to 3616.3 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).
+- **`erebus-11`:** merged 2714.1 m, now 2738.0 m. Revised, because Two changes to HPR Sim. M1.14i3 (ADR-362) changed its base drag below Mach 0.8: behind a boattail the base is d_B/d of a flat base's value (NASA TR R-100, 1961, p. 11), set on the Hermes A-3A's measured base drag (NACA RM SL55F15), where the old rule read 0.050 to 0.064 high on its largest cross-section and the new one 0.025 to 0.035. Erebus 11 has a boattail, and its apogee rose 46.0 m to 2760.1 m. Then M1.14b15 (ADR-363, decision 1) made the tip-off phase the default: Erebus 11 has two rail buttons and leaves the rail turning (ADR-357, ADR-358), which took 0.5 m off. Nothing in its design or inputs changed. Then three changes to HPR Sim's aerodynamics moved it again, from 2759.6 m to 2738.0 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).
+- **`macie-xl-1`:** merged 706.2 m, now 700.2 m. Revised, because M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose digest names a bundled curve file now flies that file's own masses, 310.016 g of propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged prediction flew that file's thrust with the masses of the motor's first file, 313.6 g and 555.52 g. Then three changes to HPR Sim's aerodynamics moved it again, from 706.0 m to 700.2 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).
+- **`macie-xl-2`:** merged 692.6 m, now 687.6 m. Revised, because Two changes to HPR Sim's aerodynamics: base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494). Nothing in its design or inputs changed.
 
 ## Predictions
 
 | flight | impulse flown (N s) | liftoff mass (kg) | predicted apogee (m) | as a height (m) | time to apogee (s) | largest Mach | every input traced |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Astra, Faraday Rocketry UPV, EuRoC 2022 (L1350) | 4280.2 | 12.670 | 3037.1 | 3155.3 | 24.40 | 0.911 | yes |
-| Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 (the team's curve) | 9866.7 | 25.323 | 3580.6 | 3729.1 | 26.30 | 1.019 | no |
-| Erebus 11, BME Suborbitals, EuRoC 2022 (a Cesaroni Pro54 K) | 2418.2 | 6.996 | 2759.6 | 2856.0 | 22.69 | 0.877 | yes |
-| Macie XL, flight 1 (AeroTech I284W) | 599.5 | 4.277 | 706.0 | 706.1 | 12.20 | 0.354 | no |
-| Macie XL, flight 2 (Cesaroni 601I350-16A) | 600.8 | 4.338 | 692.6 | 692.7 | 12.12 | 0.362 | no |
+| Astra, Faraday Rocketry UPV, EuRoC 2022 (L1350) | 4280.2 | 12.670 | 3018.4 | 3135.8 | 24.33 | 0.901 | yes |
+| Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 (the team's curve) | 9866.7 | 25.323 | 3616.3 | 3766.5 | 26.42 | 1.014 | no |
+| Erebus 11, BME Suborbitals, EuRoC 2022 (a Cesaroni Pro54 K) | 2418.2 | 6.996 | 2738.0 | 2833.5 | 22.61 | 0.870 | yes |
+| Macie XL, flight 1 (AeroTech I284W) | 599.5 | 4.277 | 700.2 | 700.3 | 12.14 | 0.353 | no |
+| Macie XL, flight 2 (Cesaroni 601I350-16A) | 600.8 | 4.338 | 687.6 | 687.6 | 12.07 | 0.361 | no |
 
 ## On the catalog curve, never counted
 
@@ -42,7 +43,7 @@ The same design, at the same mass, on the bundled certified curve of the motor i
 
 | flight | catalog motor | impulse flown (N s) | liftoff mass (kg) | predicted apogee (m) | as a height (m) |
 |---|---|---:|---:|---:|---:|
-| Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 | Cesaroni 8429M2020-P | 8428.7 | 25.323 | 3050.0 | 3175.7 |
+| Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 | Cesaroni 8429M2020-P | 8428.7 | 25.323 | 3049.5 | 3175.2 |
 
 - **Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022:** the reload the notebook names, on its certified curve as bundled, whole. Shown beside the counted prediction and never counted: every RocketPy flight here is counted on its example's own thrust file.
 

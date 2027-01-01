@@ -1,6 +1,6 @@
 # ADR-009: Subsonic drag buildup, surface finishes and drag override tables (2026-09-17)
 
-- **Status:** accepted; the held nose drag and the `M ≥ 1` refusal superseded by ADR-028
+- **Status:** accepted; the held nose drag and the `M ≥ 1` refusal superseded by ADR-028; its flat-base coefficient, and its rule that a burning motor's area comes off the base, superseded by [ADR-491](0491-the-flat-base-held-to-its-measurements.md)
 - **Summary:** Subsonic drag buildup, surface finishes and drag override tables
 
 **Context.** M1.5b adds drag. Niskanen's thesis (2009, §3.4 and appendix B) is the primary

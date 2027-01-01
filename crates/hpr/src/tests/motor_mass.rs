@@ -75,25 +75,26 @@ fn a_wrong_motor_mass_moves_the_apogee_by_the_rocket() {
     let burnout = loaded - propellant;
     let by_propellant = |factor: f64| h128(factor * propellant, burnout + factor * propellant);
     for (ballast, share, changes) in [
-        (0.02, 0.286, [0.83, 1.93, -2.20, -0.84, 0.87]),
-        (1.5, 0.052, [-0.23, -2.07, 2.13, -0.61, 0.62]),
+        (0.02, 0.286, [0.865, 2.114, -2.407, -0.814, 0.838]),
+        (1.5, 0.052, [-0.232, -2.056, 2.112, -0.607, 0.614]),
     ] {
         let (right, flown_share) = flown(ballast, h128(propellant, loaded));
         assert!(
             (flown_share - share).abs() < 0.001,
             "{ballast} kg: the propellant is {flown_share:.4} of the liftoff mass"
         );
-        for (expected, motor) in changes.into_iter().zip([
+        let found = [
             h128(0.95 * propellant, loaded),
             h128(propellant, 1.1 * loaded),
             h128(propellant, 0.9 * loaded),
             by_propellant(1.12),
             by_propellant(0.88),
-        ]) {
-            let change = (flown(ballast, motor).0 / right - 1.0) * 100.0;
+        ]
+        .map(|motor| (flown(ballast, motor).0 / right - 1.0) * 100.0);
+        for (change, expected) in found.iter().zip(changes) {
             assert!(
                 (change - expected).abs() < 0.01,
-                "{ballast} kg: {change:+.3}%, not {expected:+.2}%"
+                "{ballast} kg: {found:+.3?}%, not {changes:+.3?}%"
             );
         }
     }

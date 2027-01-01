@@ -258,9 +258,9 @@ fn the_builder_makes_the_rocket_own_rocket_builds_by_hand() {
     .run(&mut ())
     .unwrap();
     assert_eq!(flight.result(), &by_hand);
-    // And the example's printed apogee, 1142.7 m at 13.67 s.
-    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1142.7");
-    assert_eq!(format!("{:.2}", flight.apogee_time_s().unwrap()), "13.67");
+    // And the example's printed apogee, 1106.6 m at 13.60 s.
+    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1106.6");
+    assert_eq!(format!("{:.2}", flight.apogee_time_s().unwrap()), "13.60");
     let apogee = by_hand.event(EventKind::Apogee).unwrap().sample;
     assert_eq!(flight.apogee_m(), Some(apogee.height_above_ground_m));
 }
@@ -399,7 +399,7 @@ fn parts_out_of_order_are_refused() {
     // A read design flies as it is, with the recovery devices added to it.
     read.add_parachute(parachute());
     let flight = Flight::builder(&read, &environment(), 1.8).fly().unwrap();
-    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1142.7");
+    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1106.6");
 }
 
 /// A catalog motor carries its default curve file's warnings, the ones `hpr sim --motor` prints
@@ -979,7 +979,7 @@ fn a_fall_with_no_device_open_is_noted() {
     let bare = note(&[]).unwrap();
     assert!(
         bare.starts_with("no recovery device opened, so the rocket falls from apogee on its")
-            && bare.ends_with("are not a prediction"),
+            && bare.ends_with("are not a prediction. The speed can read far too slow"),
         "{bare}"
     );
 }
@@ -1038,12 +1038,12 @@ impl hpr_aero::DragModel for ConstantDrag {
 
 /// Whether `flight`, flown on a drag of its own, is `own`, flown on hpr's, bit for bit: the same
 /// result, summary and warnings, less the warnings of hpr's drag buildup, which a drag of the
-/// flight's own never meets: #18 (fully turbulent friction), #913 (the base rule) and its fins'
+/// flight's own never meets: #18 (fully turbulent friction), #667 (the base while a motor burns) and its fins'
 /// #858 and #69.
 fn same_flight_less_the_buildups(flight: &Flight, own: &Flight) {
     assert_eq!(flight.result(), own.result());
     assert_eq!(flight.summary(), own.summary());
-    let buildups = [18, 913, 858, 69];
+    let buildups = [18, 667, 858, 69];
     let mut warnings = own.issue_warnings().to_vec();
     for number in buildups {
         let at = warnings
@@ -2268,7 +2268,7 @@ fn a_flight_warns_of_its_fins_carryover() {
         .unwrap();
     let slower = fly(&slower);
     let top = slower.max_mach().unwrap();
-    assert!((1.1..1.14).contains(&top), "{top}");
+    assert!((1.09..1.14).contains(&top), "{top}");
     assert_eq!(parts(&slower, 1020), None);
     let faster = fly(&flush);
     assert!(faster.max_mach().unwrap() > 1.2, "{:?}", faster.max_mach());
@@ -2752,11 +2752,11 @@ fn a_staged_flight_is_dispersed_with_its_separation() {
     }
 }
 
-/// A flight from the pad burns its motor, so the base rule's warning (#913) names the case taken
-/// off the base under power (#633) and the powered flights that measured a base thrust (#667);
-/// the top Mach number's (#1019) comes last, on hpr's drag and on a drag of the flight's own.
+/// A flight from the pad burns its motor, so it meets the powered base's warning (#667); the top
+/// Mach number's (#1019) comes last, on hpr's drag and on a drag of the flight's own, which meets
+/// no #667.
 #[test]
-fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
+fn a_flight_that_burns_its_motor_meets_667_on_hprs_drag_alone() {
     let environment = environment();
     let rocket = built();
     let launch = Flight::builder(&rocket, &environment, 1.8);
@@ -2768,29 +2768,25 @@ fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
             .iter()
             .any(|event| event.kind == EventKind::Liftoff)
     );
-    let base = flight
-        .issue_warnings()
-        .iter()
-        .find(|warning| warning.number() == 913)
-        .unwrap();
-    assert_eq!(base.detail, Some(hpr_sim::issues::IssueDetail::MotorBurned));
-    let message = base.message();
-    assert!(
-        message.contains("(#633)") && message.contains("(#667)"),
-        "{message}"
-    );
-    for flown in [flight, launch.clone().drag_model(HprsOwn).fly().unwrap()] {
+    let carries = |flight: &Flight| {
+        flight
+            .issue_warnings()
+            .iter()
+            .any(|warning| warning.number() == 667)
+    };
+    assert!(carries(&flight));
+    let own_drag = launch.clone().drag_model(HprsOwn).fly().unwrap();
+    assert!(!carries(&own_drag));
+    for flown in [flight, own_drag] {
         let last = flown.issue_warnings().last().unwrap();
         assert_eq!(last.number(), 1019);
     }
 }
 
-/// A run that stops before liftoff has no top Mach number, which counts from liftoff on, so it
-/// meets no base rule warning (#913) at all. A flight hpr flies starts on the pad, so every #913
-/// warning it gives follows a liftoff and names the power-on base (#633, #667): the detail's
-/// false side shows only through `base_rule_issue_warnings`, whose test pins it.
+/// A run that stops before liftoff burns no motor and has no top Mach number, which counts from
+/// liftoff on, so it meets no powered base warning (#667).
 #[test]
-fn a_run_that_stops_before_liftoff_meets_no_913_so_hprs_913_always_names_the_power_on_base() {
+fn a_run_that_stops_before_liftoff_meets_no_667() {
     let environment = environment();
     let rocket = built();
     let settings = FlightSettings {
@@ -2810,7 +2806,7 @@ fn a_run_that_stops_before_liftoff_meets_no_913_so_hprs_913_always_names_the_pow
         !flight
             .issue_warnings()
             .iter()
-            .any(|warning| warning.number() == 913)
+            .any(|warning| warning.number() == 667)
     );
 }
 
@@ -2840,8 +2836,8 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
             .map(hpr_sim::issues::IssueWarning::number)
             .collect()
     };
-    // hpr's drag adds the fins' #858 and #69, #18 (fully turbulent friction) and #913 (the base
-    // rule); a drag of the flight's own drops them, and keeps #1019, the top Mach number's, the
+    // hpr's drag adds the fins' #858 and #69, #18 (fully turbulent friction) and #667 (the base
+    // while a motor burns); a drag of the flight's own drops them, and keeps #1019, the top Mach number's, the
     // parachute's #741, #756 and #1038 and the motor's #1264, which are no part of the drag's
     // buildup, #1201, as the rocket has no rail button or launch lug, and #1521, as the Earth
     // turns in its flight. So are #2134, as it leaves the rail, and #2137, the pitch damping
@@ -2849,7 +2845,7 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
     assert_eq!(
         numbers(&launch.fly().unwrap()),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
+            858, 69, 18, 667, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
@@ -2861,12 +2857,12 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
         numbers(&launch.clone().drag_table(table).fly().unwrap()),
         [741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019]
     );
-    // The rocket as built, one fin set: its #858 and #69, #18, #913, #741, #756, #1264, #172,
+    // The rocket as built, one fin set: its #858 and #69, #18, #667, #741, #756, #1264, #172,
     // #1201 and #1019.
     assert_eq!(
         numbers(&Flight::builder(&built(), &environment, 1.8).fly().unwrap()),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
+            858, 69, 18, 667, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
 }
@@ -3315,15 +3311,15 @@ fn joins(flight: &Flight) -> Vec<hpr_sim::issues::SupersonicJoin> {
 
 /// #106 and #219 on a two-stage flight are each vehicle's (M10.1d6, ADR-201): on a J450DM the
 /// stack peaks below Mach 1.2, where every join starts, but the sustainer, lit by the separation
-/// on an H170M, peaks at Mach 1.33 at 4.36 s, after the 2.61 s split. The warning quotes the
+/// on an H170M, peaks at Mach 1.29 at 4.33 s, after the 2.61 s split. The warning quotes the
 /// sustainer's span, by name, and the sustainer's center of gravity, farther off the axis than
 /// the stack's ever is.
 #[test]
 fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
     let flight = two_stage_flight("J450DM", "H170M", 0.3);
     let top = flight.summary().max_mach.unwrap();
-    assert!((top.value - 1.3295).abs() < 5e-4, "{top:?}");
-    assert!((top.time_s - 4.36).abs() < 0.01, "{top:?}");
+    assert!((top.value - 1.2907).abs() < 5e-4, "{top:?}");
+    assert!((top.time_s - 4.33).abs() < 0.01, "{top:?}");
     let split_s = flight
         .result()
         .event(EventKind::Separation)
@@ -3370,12 +3366,12 @@ fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
 }
 
 /// A sustainer that stays below its own join start adds no #106 (M10.1d6, ADR-201). On a J760
-/// the stack passes its own join and warns alone, its span unnamed, under an H54 or an H125CT.
+/// or a J670LB, each with an H54, the stack passes its own join and warns alone, its span unnamed.
 #[test]
 fn a_sustainer_below_its_own_join_adds_no_106() {
     let stacked = two_stage_flight("J760", "H54", 2.0);
     let top = stacked.summary().max_mach.unwrap();
-    assert!(top.value > 1.43 && top.time_s < 2.0, "{top:?}");
+    assert!(top.value > 1.39 && top.time_s < 2.0, "{top:?}");
     let [join] = joins(&stacked)[..] else {
         panic!("{:?}", joins(&stacked))
     };
@@ -3391,7 +3387,7 @@ fn a_sustainer_below_its_own_join_adds_no_106() {
         warning(&stacked, 106).parts,
         ["nose", "sustainer-airframe", "interstage"]
     );
-    let short = two_stage_flight("J760", "H125CT", 2.0);
+    let short = two_stage_flight("J670LB", "H54", 2.0);
     let top = short.summary().max_mach.unwrap().value;
     assert!(top > 1.2 && top < 1.5, "{top}");
     let [join] = joins(&short)[..] else {

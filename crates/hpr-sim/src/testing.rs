@@ -288,6 +288,8 @@ pub(crate) fn design(name: &str) -> Rocket {
             include_str!("../../../validation/designs/rocketpy-prometheus-2022-generic-motor.json")
         }
         "rocketpy-juno-iii" => include_str!("../../../validation/designs/rocketpy-juno-iii.json"),
+        "rocketpy-genesis" => include_str!("../../../validation/designs/rocketpy-genesis.json"),
+        "rocketpy-andromeda" => include_str!("../../../validation/designs/rocketpy-andromeda.json"),
         "synthetic-two-stage-75mm-54mm" => {
             include_str!("../../../validation/designs/synthetic-two-stage-75mm-54mm.json")
         }
@@ -306,10 +308,8 @@ pub(crate) fn design(name: &str) -> Rocket {
         "wind-tunnel-arcas-robin-short" => {
             include_str!("../../../validation/designs/wind-tunnel-arcas-robin-short.json")
         }
-        "rocketpy-andromeda" => include_str!("../../../validation/designs/rocketpy-andromeda.json"),
         "rocketpy-astra" => include_str!("../../../validation/designs/rocketpy-astra.json"),
         "rocketpy-erebus-11" => include_str!("../../../validation/designs/rocketpy-erebus-11.json"),
-        "rocketpy-genesis" => include_str!("../../../validation/designs/rocketpy-genesis.json"),
         "rocketpy-lince" => include_str!("../../../validation/designs/rocketpy-lince.json"),
         _ => panic!("no design {name}"),
     };

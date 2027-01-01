@@ -37,7 +37,7 @@ use std::fmt;
 use std::ops::ControlFlow;
 use std::sync::Arc;
 
-use hpr_aero::{AeroModel, DragModel, DragTable, NormalForceTable};
+use hpr_aero::{AeroModel, BodyLift, DragModel, DragTable, FinsAtAngle, NormalForceTable};
 use hpr_core::DVec3;
 use hpr_design::checks::has_errors;
 use hpr_design::{LaidOut, Rocket};
@@ -578,7 +578,7 @@ impl Simulation {
 
     /// Flies `history`'s thrust in place of the motors' ([`crate::histories`]): along the axis, at
     /// the mean of the lit motors' nozzle exits, not corrected again for the air's pressure. The
-    /// motors still set the burnout, the base area a burning motor frees and the mass flow behind
+    /// motors still set the burnout, whether the drag is the powered one and the mass flow behind
     /// jet damping. For sizing a difference from another tool, as a drag table is
     /// ([ADR-349][adr-349]), not a model.
     ///
@@ -664,19 +664,6 @@ impl Simulation {
         }
     }
 
-    /// Keeps the aft base's whole drag while a motor burns, as OpenRocket 24.12 does, instead of
-    /// taking the burning motor's cross-section off it
-    /// ([`hpr_aero::AeroModel::with_full_base_drag_under_power`]). A sustainer lit at a powered
-    /// separation keeps the same rule. For sizing a difference from OpenRocket, not a better model
-    /// ([ADR-097][adr-097]).
-    ///
-    /// [adr-097]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-097-a-cause-in-the-drag-sized-by-hpr-flying-openrockets-drag-2026-09-28
-    #[must_use]
-    pub fn with_full_base_drag_under_power(mut self) -> Self {
-        self.vehicle.aero = self.vehicle.aero.clone().with_full_base_drag_under_power();
-        self
-    }
-
     /// Flies another tool's normal force and center of pressure, against Mach number and angle of
     /// attack, instead of HPR Sim's own ([`hpr_aero::NormalForceTable`], read from a RASAero II
     /// export). The table sets the static normal force at the center of mass's airflow; the pitch
@@ -731,6 +718,32 @@ impl Simulation {
     pub fn with_normal_force_table(mut self, table: NormalForceTable) -> Result<Self, SimError> {
         self.vehicle.aero = self.vehicle.aero.clone().with_normal_force_table(table)?;
         self.aero_overridden = true;
+        Ok(self)
+    }
+
+    /// Flies the fin sets' normal force past small angles of attack by `fins_at_angle`
+    /// ([`hpr_aero::fin_angle`]), to reproduce a result from before the current rule or to ask
+    /// what a flight owes to it. It is the whole stack's, as a table is.
+    #[must_use]
+    pub fn with_fins_at_angle(mut self, fins_at_angle: FinsAtAngle) -> Self {
+        if self.vehicle.aero.fins_at_angle() != fins_at_angle {
+            self.vehicle.aero = self.vehicle.aero.clone().with_fins_at_angle(fins_at_angle);
+            self.aero_overridden = true;
+        }
+        self
+    }
+
+    /// Flies the bodies' lift sized by `body_lift` ([`hpr_aero::crossflow`]), to ask what a
+    /// flight owes to it. It is the whole stack's, as a table is.
+    ///
+    /// # Errors
+    ///
+    /// [`SimError::Aero`] for a `K` that isn't finite and non-negative.
+    pub fn with_body_lift(mut self, body_lift: BodyLift) -> Result<Self, SimError> {
+        if self.vehicle.aero.body_model().body_lift != body_lift {
+            self.vehicle.aero = self.vehicle.aero.clone().with_body_lift(body_lift)?;
+            self.aero_overridden = true;
+        }
         Ok(self)
     }
 
@@ -2311,8 +2324,9 @@ impl Simulation {
                     }
                     if self.aero_overridden {
                         return Err(SimError::Domain {
-                            what: "time of a powered separation (a drag table or drag model, \
-                                   or a normal-force table, is the whole stack's, and the \
+                            what: "time of a powered separation (a drag table or drag model, a \
+                                   normal-force table, or a rule of your own for the fins or \
+                                   the body's lift at an angle, is the whole stack's, and the \
                                    sustainer has none)",
                             value: t,
                         });
@@ -2325,12 +2339,7 @@ impl Simulation {
                         separation,
                     )?;
                     let lit_here = model.motors.iter().map(|&index| lit[index]).collect();
-                    let aero = if self.vehicle.aero.full_base_drag_under_power() {
-                        model.aero.with_full_base_drag_under_power()
-                    } else {
-                        model.aero
-                    }
-                    .with_drag_scale(self.vehicle.aero.drag_scale())?;
+                    let aero = model.aero.with_drag_scale(self.vehicle.aero.drag_scale())?;
                     let flown = Vehicle::lit(model.assembly, aero, lit_here)?;
                     // The part it drops is the next body, flown alone: the nose's flies on, and those
                     // dropped before have flown.

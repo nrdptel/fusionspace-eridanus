@@ -4324,15 +4324,15 @@ mod tests {
         assert_eq!(
             report,
             "2.158 m long, 0.0809 m across, side area 0.1746 m2\n\
-             12 in (0.109 m2): 20.2 s under it, lands 80 m at 48.9 s\n  \
-             airframe 0.105 m2: ratio 1.40, flown 1.31; lands 141 m at 56.0 s (+61 m)\n  \
-             airframe 0.209 m2: ratio 1.71, flown 1.57; lands 184 m at 61.8 s (+104 m)\n\
-             18 in (0.246 m2): 28.2 s under it, lands 155 m at 57.9 s\n  \
-             airframe 0.105 m2: ratio 1.19, flown 1.17; lands 195 m at 63.4 s (+40 m)\n  \
-             airframe 0.209 m2: ratio 1.36, flown 1.32; lands 228 m at 68.3 s (+73 m)\n\
-             24 in (0.438 m2): 36.6 s under it, lands 223 m at 67.5 s\n  \
-             airframe 0.105 m2: ratio 1.11, flown 1.11; lands 253 m at 71.9 s (+30 m)\n  \
-             airframe 0.209 m2: ratio 1.22, flown 1.20; lands 280 m at 76.0 s (+57 m)\n"
+             12 in (0.109 m2): 20.0 s under it, lands 95 m at 48.7 s\n  \
+             airframe 0.105 m2: ratio 1.40, flown 1.31; lands 154 m at 55.7 s (+59 m)\n  \
+             airframe 0.209 m2: ratio 1.71, flown 1.57; lands 196 m at 61.5 s (+101 m)\n\
+             18 in (0.246 m2): 28.0 s under it, lands 168 m at 57.6 s\n  \
+             airframe 0.105 m2: ratio 1.19, flown 1.17; lands 208 m at 63.1 s (+39 m)\n  \
+             airframe 0.209 m2: ratio 1.36, flown 1.32; lands 240 m at 67.9 s (+72 m)\n\
+             24 in (0.438 m2): 36.3 s under it, lands 235 m at 67.1 s\n  \
+             airframe 0.105 m2: ratio 1.11, flown 1.11; lands 264 m at 71.5 s (+29 m)\n  \
+             airframe 0.209 m2: ratio 1.22, flown 1.20; lands 291 m at 75.5 s (+56 m)\n"
         );
     }
 

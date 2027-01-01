@@ -1,9 +1,9 @@
 //! The tangent-ogive nose's line inside the drag part of the gap to OpenRocket (M2.3c13, ADR-349).
 //!
 //! From Mach 1.3 up, OpenRocket 24.12 gives a tangent-ogive nose almost no pressure drag, where
-//! HPR Sim gives it the equivalent cone's (M2.3c10; OpenRocket's issue #3391). Between Mach 1 and
-//! 1.3 each joins that value to its own at Mach 1. This line sizes what the two noses' difference
-//! above Mach 1 does to the apogee. On OpenRocket's thrust, mass and center of mass, HPR Sim
+//! HPR Sim gives it the USAF DATCOM chart's (M2.3c10; ADR-490; OpenRocket's issue #3391). Between
+//! Mach 1 and 1.3 each joins that value to its own at Mach 1, HPR Sim by Mach 1.2. This line
+//! sizes what the two noses' difference above Mach 1 does to the apogee. On OpenRocket's thrust, mass and center of mass, HPR Sim
 //! flies once more with its own pressure drag of the nose replaced, above Mach 1, by the column
 //! OpenRocket's public interface reports for the nose ([`NoseSwap`]):
 //!
@@ -85,7 +85,7 @@ pub(crate) const SKIPPED: [(&str, &str); 5] = [
 
 /// The Mach number from which M2.3c10's public probe shows OpenRocket 24.12 giving a
 /// tangent-ogive nose almost no pressure drag (its probe from Mach 1, #1500, shows OpenRocket's
-/// value at 0.6% to 32.2% of HPR Sim's below it). The report counts the swapped flights that
+/// value at 0.9% to 48.4% of HPR Sim's below it). The report counts the swapped flights that
 /// pass it.
 const PROBE_FROM_MACH: f64 = 1.3;
 
@@ -596,16 +596,15 @@ impl LibraryColumns {
 }
 
 /// What [`library_flight`] gives of a flight: `None` when it is not one of the line's; else
-/// its two flights with the column swapped in, or the reason it is skipped.
-pub(crate) type LibraryDecision = Option<Result<[Value; 2], &'static str>>;
+/// its flight with the column swapped in, or the reason it is skipped.
+pub(crate) type LibraryDecision = Option<Result<Value, &'static str>>;
 
 /// A flight of the design library's report, as the line counts it, from what [`own_facts`]
 /// read of HPR Sim's own flight: `None` when it is not one of the line's flights (its top Mach
 /// number not above 1, or no tangent-ogive nose at the front of its airframe, as [`in_line`]
 /// has it); else the reason it is skipped, the first of [`LIBRARY_SKIPPED`] that applies, or what
-/// `fly` gives of it flown with the nose's column swapped in, on HPR Sim's own thrust and mass,
-/// without and then with the whole base under power. `separates` says whether the flight
-/// separates; `column` gives the record's entry for the flight.
+/// `fly` gives of it flown with the nose's column swapped in, on HPR Sim's own thrust and mass.
+/// `separates` says whether the flight separates; `column` gives the record's entry for the flight.
 ///
 /// The library has no record of OpenRocket's thrust and mass against time, so this is not the
 /// nose's line of the fixture report ([`flight`]), which is taken on them.
@@ -619,7 +618,7 @@ pub(crate) fn library_flight(
     facts: &Value,
     separates: bool,
     column: impl FnOnce() -> Result<Value, String>,
-    fly: &mut dyn FnMut(NoseSwap, bool) -> Result<Value, String>,
+    fly: &mut dyn FnMut(NoseSwap) -> Result<Value, String>,
 ) -> Result<LibraryDecision, String> {
     let nose = &facts["nose"];
     let Some(nose_id) = nose["id"].as_str() else {
@@ -656,15 +655,10 @@ pub(crate) fn library_flight(
     if nose["stated"] != Value::Bool(false) {
         return skipped("stated");
     }
-    let mut flown = Vec::with_capacity(2);
-    for whole_base in [false, true] {
-        match fly(NoseSwap::new(nose_id, column.clone()), whole_base) {
-            Ok(probe) => flown.push(probe),
-            Err(_) => return skipped("refused"),
-        }
+    match fly(NoseSwap::new(nose_id, column)) {
+        Ok(swapped) => Ok(Some(Ok(swapped))),
+        Err(_) => skipped("refused"),
     }
-    let [own, whole] = <[Value; 2]>::try_from(flown).map_err(|_| "two flights, not two")?;
-    Ok(Some(Ok([own, whole])))
 }
 
 /// The report's lines on the nose: counts, and sizes over the flights swapped.
@@ -832,8 +826,8 @@ impl NoseLine {
             "\n### The tangent-ogive nose's line\n\nFor [M2.3c13](https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-3c13) \
              ([ADR-349](../../docs/decisions/0349-m2-3c6-in-four-the-public-nose-probe-first.md), [ADR-350](../../docs/decisions/0350-m2-3c13-the-nose-s-line-and-why-222-s-flight-is-not-in-it.md)), the drag part is \
              split once more. From Mach 1.3 up, OpenRocket 24.12 gives a tangent-ogive nose almost \
-             no pressure drag, where HPR Sim gives it the drag of the cone of its length and \
-             base; between Mach 1 and 1.3 each joins that to its own value at Mach 1 \
+             no pressure drag, where HPR Sim gives it the USAF DATCOM chart's; \
+             between Mach 1 and 1.3 each joins that to its own value at Mach 1 \
              (OpenRocket's issue #3391, fixed on its development line; no release carried the \
              fix by 2026-11-14). On \
              OpenRocket's thrust and mass, HPR Sim flies once more with its own pressure drag of \

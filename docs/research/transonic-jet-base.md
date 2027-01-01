@@ -12,7 +12,7 @@ tunnel's. On one tunnel body a hot aluminized jet reads 0.06 to 0.09 higher than
 to +0.06 at Mach 0.9. For HPR exits this note's band is ΔC_pb 0 to −0.30 at Mach 1.0 to 1.2, most likely −0.10 to
 −0.20. On the most-likely band the whole-base rule errs by −0.12 to +0.08 on the base area and the exit-annulus rule
 reads low by up to 0.16 (full band: −0.19 to +0.12, and 0.24); HPR Sim's case rule reads lower still. Plot readings
-carry their read-off error; "Inference" marks this note's arithmetic. Sources read 2026-10-29 and 2026-11-02.
+carry their read-off error; "Inference" marks this note's arithmetic. Sources read 2026-10-29 and 2026-11-02. **Since this note,** [ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md) has HPR Sim keep the whole base while a motor burns. Its "case rule" below is the one before.
 
 It follows [power-on base drag](power-on-base-drag.md) ("parent"), which found both rules low near Mach 1.1 by up to
 0.11 and 0.19, and serves #222's supersonic case C06/1 and M1.14f's power-on item. It builds on [hot jets below Mach

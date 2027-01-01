@@ -49,12 +49,17 @@
 //! `dv/dt = −g (v²/v_m² − 1)` (J. R. Taylor, *Classical Mechanics*, 2005, §2.4), from any speed
 //! to the mark `v₁` within
 //! `τ = (v_m / 2g) ln((v₁ + v_m)/(v₁ − v_m))`, where `v_m` is the main's rate at the opening's
-//! height: the rate near the ground grown by `exp(h/2H)`, since a canopy's rate goes as the air's
+//! height, or at the higher place where a main that opened slowly let go of the drogue's rate: the rate near the ground grown by `exp(h/2H)`, since a canopy's rate goes as the air's
 //! density to the −½ and the troposphere's density scale height `H` is no less than
-//! [`DENSITY_SCALE_HEIGHT_M`]. So the run starts no later than `τ`, half a window and a sample
-//! after the opening; the bound adds a second interval as margin. A canopy's filling time isn't
-//! in it: the synthetic flights open each canopy at once. Where the rates go from fast to slow
-//! once, the split is the walk's start and that is the bound. Where they change more often, the
+//! [`DENSITY_SCALE_HEIGHT_M`]. The rate near the ground is read over the last
+//! [`DESCENT_TAIL_S`], and on a coarse log, or under a swinging rocket, its fits can read slow.
+//! The main's whole leg gives its rate over far longer, so `v_m` is the faster of the two
+//! ([ADR-493][adr-493]). The leg is taken from the walk's start, where every rate to the ground is
+//! the main's: from an earlier split it could hold a fast stretch of the drogue. So, but for the
+//! rates' own scatter near the mark, the run starts no later than `τ`, half a window and a sample
+//! after the opening; the bound adds a second interval as margin. A canopy's filling time isn't in
+//! it: the synthetic flights open each canopy at once. Where the rates go from fast to slow once,
+//! the split is the walk's start and that is the bound. Where they change more often, the
 //! split can be earlier than the walk's start, and either can be the opening: a swing under the
 //! main makes the walk's start late
 //! ([#903](https://github.com/nrdptel/fusionspace-eridanus/issues/903)), and a drogue slow for a
@@ -85,6 +90,7 @@
 //!
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 //! [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
+//! [adr-493]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0493-the-mains-opening-bound-takes-the-faster-of-two-rates.md
 //! [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
 //! [adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 //! [adr-457]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0457-a-gap-in-a-flight-log-goes-in-the-bound.md
@@ -183,6 +189,15 @@ const SPLIT_TIE: f64 = 1e-9;
 fn side(slow: f64, rates: f64) -> f64 {
     let x_ln_x = |x: f64| if x > 0.0 { x * x.ln() } else { 0.0 };
     x_ln_x(slow) + x_ln_x(rates - slow) - x_ln_x(rates)
+}
+
+/// The rate a canopy falls at the top of a leg that loses `drop_m` in `over_s`, m/s: its rate goes
+/// as the air's density to the −½, so `v = v_top exp(−u/2H)` a distance `u` below the top, the leg
+/// takes `(2H/v_top)(exp(h/2H) − 1)` to lose `h`, and `v_top = (2H/T)(exp(h/2H) − 1)`. `H` is the
+/// least scale height, [`DENSITY_SCALE_HEIGHT_M`], which gives the fastest top.
+fn rate_at_the_legs_top(drop_m: f64, over_s: f64) -> f64 {
+    let twice = 2.0 * DENSITY_SCALE_HEIGHT_M;
+    twice / over_s * (drop_m / twice).exp_m1()
 }
 
 /// The half window, in samples, of the running median the descent's rates are walked back on: the
@@ -763,11 +778,30 @@ pub(super) fn read(
         hides: Hides::Lost,
     }));
     // The main's rate at the opening's height, and the time it takes to slow the descent to the
-    // mark; past twice the scale height's log of the mark's ratio no time is bounded, and the
-    // opening is placed no closer than after apogee.
-    let height = (filtered[start] - pad).max(0.0);
-    let main_there = main_rate * (height / (2.0 * DENSITY_SCALE_HEIGHT_M)).exp();
-    let slowing_s = if mark > main_there {
+    // mark. Where that rate is past the mark, no time is bounded, and the opening is placed no
+    // closer than after apogee: 6.6 km up for a mark of 1.6 times a rate near the ground read true,
+    // and lower the slower that rate reads against the leg's. The rate near the ground is read over the
+    // last seconds alone and can read slow, which would make the slowing time short. So the faster
+    // of it and the main's leg's own rate is taken. The leg runs from the walk's start: from an
+    // earlier split it could hold a fast stretch of the drogue, and read no main's rate. Where gaps
+    // hide the opening it runs from the first sample known to be under the main, for the same reason.
+    // One no longer than those last seconds averages no more of the scatter out, so it isn't asked.
+    // A main that opened slowly may have begun as high as where the descent left the drogue's rate, and
+    // falls faster there. `f64::max` passes over a height the filter has none for.
+    let opens_m = filtered[start].max(filtered[let_go]);
+    let height = (opens_m - pad).max(0.0);
+    let grown = |up_m: f64| (up_m / (2.0 * DENSITY_SCALE_HEIGHT_M)).exp();
+    let by_the_ground = main_rate * grown(height);
+    let under = walked.max(seen);
+    let by_the_leg = if landing_s - time[under] > tail_s {
+        rate_at_the_legs_top(filtered[under] - filtered[landing], landing_s - time[under])
+            * grown((opens_m - filtered[under]).max(0.0))
+    } else {
+        0.0
+    };
+    let main_there = by_the_ground.max(by_the_leg);
+    let bounded = mark > main_there;
+    let slowing_s = if bounded {
         main_there / (2.0 * STANDARD_GRAVITY_MPS2)
             * ((mark + main_there) / (mark - main_there)).ln()
     } else {
@@ -817,11 +851,12 @@ pub(super) fn read(
     let between_s = (walked_s - opens_by_s).max(opens_by_s - time[let_go].min(opened_s));
     // The 90% interval's shares were fitted on the bound about one place, which puts it wholly
     // before that place's reading. So it is taken about the split and about the walk's start,
-    // and runs from the first's lower end to the second's upper end. They were fitted on logs with no
-    // gap, so the bound they are taken of holds none; one met on the way back from the split
-    // counts whole, as the clock may have jumped by it. The opening may lie anywhere in one it may
-    // lie in, or past it: a fit with the samples on one side of its center lost is centered up to a
-    // quarter of its span further on, so the reading comes up to that much sooner.
+    // and runs from the first's lower end to the second's upper end. They are shares of a slowing
+    // time, and say nothing of the time since apogee, so where that is the bound none is given. They
+    // were fitted on logs with no gap, so the bound they are taken of holds none; one met on the way
+    // back from the split counts whole, as the clock may have jumped by it. The opening may lie
+    // anywhere in one it may lie in, or past it: a fit with the samples on one side of its center lost
+    // is centered up to a quarter of its span further on, so the reading comes up to that much sooner.
     let shares = interval::MAIN_OPENING_SHARES;
     let own_sampling_s = [start, walked]
         .iter()
@@ -831,6 +866,7 @@ pub(super) fn read(
     let interval_s = shares
         .interval(opened_s, own_s)
         .zip(shares.interval(walked_s, own_s))
+        .filter(|_| bounded)
         .map(|(at_split, at_walk)| Interval {
             low: at_split.low - gaps::met_s(gaps, opened_s, at_split.low - opened_s),
             high: at_walk.high,
@@ -844,8 +880,15 @@ pub(super) fn read(
                 })
         })
         .map(|stated| {
+            let let_go_s = time[let_go].min(opened_s);
+            // The place where a main that opens slowly let go is read late as the split is, so the shares are
+            // taken about it too.
+            let at_let_go = shares.interval(let_go_s, own_s).filter(|_| let_go < start);
             if hidden || let_go < start || opens_by > seen {
-                stated.reaching(time[let_go].min(opened_s), opens_by_s)
+                stated.reaching(
+                    at_let_go.map_or(let_go_s, |i| i.low.min(let_go_s)),
+                    opens_by_s,
+                )
             } else {
                 stated
             }
@@ -2354,6 +2397,98 @@ mod tests {
         assert_eq!(flight_time.method, Method::LiftoffToLanding);
     }
 
+    /// The last seconds read slower than the main's leg: a main at 8 m/s that slows the drogue's
+    /// 25 m/s as quadratic drag does, its last 3 s at 5.2 m/s, as a coarse log's scatter can read
+    /// them. The mark is then 8.32 m/s, 4% over the main's true rate, which the fall takes long
+    /// to reach. A slowing time from the 5.2 m/s bounds the opening within 1.00 s, and it reads
+    /// 1.31 s late. The bound takes the leg's own rate, and holds it.
+    #[test]
+    fn a_last_stretch_read_slow_keeps_the_opening_in_its_bound() {
+        let (drogue, main, last) = (25.0_f64, 8.0_f64, 5.2_f64);
+        let (opened, falls) = (11.0 + (40.0 * G - 250.0) / drogue, 250.0);
+        // The main's fall since it opened: `v = v_m coth(φ + g t/v_m)` and its integral.
+        let phase = (main / drogue).atanh();
+        let fallen = move |since: f64| {
+            main * main / G * ((phase + G * since / main).sinh() / phase.sinh()).ln()
+        };
+        // The last stretch starts where 3 s at its rate are left to the ground.
+        let mut slows = 0.0;
+        while fallen(slows) < falls - 3.0 * last {
+            slows += 1e-3;
+        }
+        let before = flight(drogue, 250.0, main);
+        let flown = move |t: f64| {
+            let since = t - opened;
+            if since <= 0.0 {
+                before(t)
+            } else if since <= slows {
+                falls - fallen(since)
+            } else {
+                (falls - fallen(slows) - last * (since - slows)).max(0.0)
+            }
+        };
+        let readings = read_all(&log(0.05, 0.0, flown));
+        let leg = readings.main_descent.value().unwrap();
+        let opening = leg.opening.unwrap();
+        let late = opening.time_s - opened;
+        assert!((1.2..1.4).contains(&late), "{late}, {opening:?}");
+        assert!(late <= opening.bound_s, "{late}, {opening:?}");
+        // The slowing time from each rate at the opening's height, to the mark. The bound is the
+        // leg's: its mean, 7.76 m/s with its slow last 3 s, at its top.
+        let grown = (opening.height_m / (2.0 * DENSITY_SCALE_HEIGHT_M)).exp();
+        let mark = (last * MAIN_TOLERANCE_SHARE).max(last + MAIN_TOLERANCE_M_S);
+        let bound =
+            |v: f64| v / (2.0 * G) * ((mark + v) / (mark - v)).ln() + 0.5 * DESCENT_WINDOW_S + 0.1;
+        assert!(bound(last * grown) < late, "{}", bound(last * grown));
+        let top = rate_at_the_legs_top(leg.from_height_m - leg.to_height_m, leg.to_s - leg.from_s);
+        assert!((7.7..main).contains(&top), "{top}, {leg:?}");
+        assert!(
+            (bound(top) - opening.bound_s).abs() < 0.05,
+            "{} against {opening:?}, {leg:?}",
+            bound(top)
+        );
+    }
+
+    /// A main opened 3,000 m up falls at 7 m/s near the ground, but its last 3 s read 5.2 m/s. The
+    /// mark is then 8.32 m/s, and the leg's rate at the opening's height is past it, so no slowing
+    /// time is bounded. The bound holds the time since apogee, and no 90% interval is given: the shares
+    /// of 62 s would put it seconds before the opening.
+    #[test]
+    fn a_main_past_its_mark_where_it_opened_gets_no_interval() {
+        let (climbed, opened, from_m, last) = (26.0, 26.0 + 60.0, 3000.0_f64, 5.2_f64);
+        // One canopy in air of a 9 km scale height: `dh/dt = −7 exp(h/18,000)`.
+        let twice = 18_000.0;
+        let slows = twice / 7.0 * ((-3.0 * last / twice).exp() - (-from_m / twice).exp());
+        let top = from_m + 25.0 * 60.0;
+        let flown = move |t: f64| {
+            let h = if t <= 1.0 {
+                0.0
+            } else if t < climbed {
+                top * (1.0 - ((climbed - t) / 25.0).powi(2))
+            } else if t < opened {
+                top - 25.0 * (t - climbed)
+            } else if t - opened < slows {
+                -twice * ((-from_m / twice).exp() + 7.0 * (t - opened) / twice).ln()
+            } else {
+                last * (3.0 - (t - opened - slows))
+            };
+            h.max(0.0)
+        };
+        let readings = read_all(&long_log(0.2, 0.0, opened + slows + 25.0, flown));
+        let opening = readings.main_descent.value().unwrap().opening.unwrap();
+        assert!((opening.time_s - opened).abs() < 1.0, "{opening:?}");
+        assert!(opening.bound_s > opening.time_s - 27.0, "{opening:?}");
+        assert_eq!(opening.interval_s, None);
+    }
+
+    /// The rate at a leg's top by hand: 700 m lost in 100 s under one canopy, 7 m/s on average,
+    /// is `140 (e^0.05 − 1)` = 7.178 m/s at the top; near the ground, the leg's mean itself.
+    #[test]
+    fn a_legs_top_falls_faster_than_its_mean() {
+        assert!((rate_at_the_legs_top(700.0, 100.0) - 7.177_95).abs() < 1e-5);
+        assert!((rate_at_the_legs_top(1.0, 0.2) - 5.0).abs() < 1e-3);
+    }
+
     /// One canopy all the way down: no drogue, and the main's rate from apogee.
     #[test]
     fn one_canopy_withholds_the_drogue() {
@@ -2715,6 +2850,53 @@ mod tests {
                 "{dt} s, {step_m} m: {drogue:?} against {leg_m_s}"
             );
         }
+    }
+
+    /// The same shape with the main low: 40 s under a drogue at 30 m/s, 8 s at 5 m/s, 5 s at
+    /// 30 m/s, then the main at 5 m/s from 120 m. From the split to the ground is 310 m, 150 m of
+    /// it that fast stretch, and the mean rate over it is past the main's mark. Taken as the main's
+    /// rate it would bound no slowing time, and end the 90% interval 5 s before the opening. The leg
+    /// from the walk's start is the main's alone, and the bound and the interval hold the opening.
+    #[test]
+    fn a_fast_stretch_of_the_drogue_is_not_in_the_mains_leg() {
+        let (climbed, slow_from) = (26.0, 26.0 + 40.0);
+        let slow_to = slow_from + 8.0;
+        let opened = slow_to + 5.0;
+        let top = 30.0 * 40.0 + 5.0 * 8.0 + 30.0 * 5.0 + 120.0;
+        let phase = (5.0_f64 / 30.0).atanh();
+        let flown = move |t: f64| {
+            let h = if t <= 1.0 {
+                0.0
+            } else if t < climbed {
+                top * (1.0 - ((climbed - t) / 25.0).powi(2))
+            } else if t < slow_from {
+                top - 30.0 * (t - climbed)
+            } else if t < slow_to {
+                120.0 + 150.0 + 40.0 - 5.0 * (t - slow_from)
+            } else if t < opened {
+                120.0 + 150.0 - 30.0 * (t - slow_to)
+            } else {
+                let turned = phase + G * (t - opened) / 5.0;
+                120.0 - 25.0 / G * (turned.sinh() / phase.sinh()).ln()
+            };
+            h.max(0.0)
+        };
+        let readings = read_all(&long_log(0.05, 0.0, opened + 45.0, flown));
+        let main = readings.main_descent.value().unwrap();
+        let opening = main.opening.unwrap();
+        assert!((opening.time_s - slow_from).abs() < 1.0, "{opening:?}");
+        let past = main.rate_m_s;
+        assert!(past > 5.0 + MAIN_TOLERANCE_M_S, "{main:?}");
+        assert!(
+            opening.time_s + opening.bound_s >= opened
+                && opening.time_s + opening.bound_s < opened + 2.0,
+            "{opening:?} against {opened}"
+        );
+        let interval = opening.interval_s.unwrap();
+        assert!(
+            interval.low < opening.time_s && (opened..opened + 1.0).contains(&interval.high),
+            "{opening:?} against {opened}"
+        );
     }
 
     /// #903's shape: under the open main the rocket holds its height for 2.25 s and then falls

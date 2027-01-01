@@ -6,8 +6,8 @@
       "set": "pair-calibration",
       "index": 1,
       "made": [
-        "altos: 4951 samples, highest 2830 m",
-        "eggtimer: 993 samples, highest 2820 m",
+        "altos: 4937 samples, highest 2820 m",
+        "eggtimer: 990 samples, highest 2800 m",
         "offset: 117 s, truth 117 s, 0.012 of 1.46 s, inside"
       ]
     },
@@ -15,8 +15,8 @@
       "set": "pair-calibration",
       "index": 42,
       "made": [
-        "perfectflite: 5695 samples, highest 2650 m",
-        "imu-500hz: 14446 samples, highest 2650 m",
+        "perfectflite: 5674 samples, highest 2630 m",
+        "imu-500hz: 14393 samples, highest 2630 m",
         "offset: -13.6 s, truth -13.6 s, 0.002 of 1.5 s, inside"
       ]
     },
@@ -24,8 +24,8 @@
       "set": "pair-calibration",
       "index": 100,
       "made": [
-        "imu-500hz: 11019 samples, highest 3960 m",
-        "perfectflite: 4316 samples, highest 3950 m",
+        "imu-500hz: 10783 samples, highest 3820 m",
+        "perfectflite: 4222 samples, highest 3820 m",
         "offset: 97.9 s, truth 97.9 s, -0.040 of 1.49 s, inside"
       ]
     },
@@ -33,8 +33,8 @@
       "set": "pair-calibration",
       "index": 163,
       "made": [
-        "perfectflite: 3991 samples, highest 3600 m",
-        "perfectflite: 4061 samples, highest 3580 m",
+        "perfectflite: 3945 samples, highest 3540 m",
+        "perfectflite: 4015 samples, highest 3520 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -42,8 +42,8 @@
       "set": "pair-calibration",
       "index": 207,
       "made": [
-        "eggtimer: 267 samples, highest 437 m",
-        "altos: 1329 samples, highest 455 m",
+        "eggtimer: 266 samples, highest 430 m",
+        "altos: 1319 samples, highest 449 m",
         "offset: -259 s, truth -259 s, -0.005 of 1.46 s, inside"
       ]
     },
@@ -51,8 +51,8 @@
       "set": "pair-calibration",
       "index": 260,
       "made": [
-        "eggtimer: 1050 samples, highest 2860 m",
-        "altos: 5267 samples, highest 2880 m",
+        "eggtimer: 1047 samples, highest 2850 m",
+        "altos: 5250 samples, highest 2860 m",
         "offset: -209 s, truth -209 s, -0.014 of 1.46 s, inside"
       ]
     },
@@ -60,8 +60,8 @@
       "set": "pair-calibration",
       "index": 304,
       "made": [
-        "eggtimer: 581 samples, highest 3430 m",
-        "eggtimer: 560 samples, highest 3430 m",
+        "eggtimer: 808 samples, highest 3420 m",
+        "eggtimer: 787 samples, highest 3420 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -69,8 +69,8 @@
       "set": "pair-calibration",
       "index": 344,
       "made": [
-        "altos: 3855 samples, highest 2810 m",
-        "perfectflite: 3050 samples, highest 2780 m",
+        "altos: 3827 samples, highest 2780 m",
+        "perfectflite: 3021 samples, highest 2750 m",
         "offset: -249 s, truth -249 s, -0.043 of 1.47 s, inside"
       ]
     },
@@ -78,8 +78,8 @@
       "set": "pair-calibration",
       "index": 381,
       "made": [
-        "imu-500hz: 28341 samples, highest 4150 m",
-        "altos: 8184 samples, highest 4160 m",
+        "imu-500hz: 28165 samples, highest 4120 m",
+        "altos: 8143 samples, highest 4130 m",
         "offset: -320 s, truth -320 s, 0.002 of 1.38 s, inside"
       ]
     },
@@ -87,8 +87,8 @@
       "set": "pair-calibration",
       "index": 428,
       "made": [
-        "eggtimer: 1005 samples, highest 2700 m",
-        "eggtimer: 998 samples, highest 2690 m",
+        "eggtimer: 1001 samples, highest 2680 m",
+        "eggtimer: 994 samples, highest 2680 m",
         "offset: -319 s, truth -319 s, -0.009 of 1.59 s, inside"
       ]
     },
@@ -96,8 +96,8 @@
       "set": "pair-calibration",
       "index": 475,
       "made": [
-        "perfectflite: 1090 samples, highest 2760 m",
-        "altos: 2438 samples, highest 2770 m",
+        "perfectflite: 1088 samples, highest 2740 m",
+        "altos: 2428 samples, highest 2740 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -105,8 +105,8 @@
       "set": "pair-calibration",
       "index": 526,
       "made": [
-        "eggtimer: 388 samples, highest 842 m",
-        "eggtimer: 376 samples, highest 842 m",
+        "eggtimer: 386 samples, highest 835 m",
+        "eggtimer: 375 samples, highest 836 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -114,8 +114,8 @@
       "set": "pair-calibration",
       "index": 569,
       "made": [
-        "eggtimer: 1584 samples, highest 4120 m",
-        "altos: 7968 samples, highest 4140 m",
+        "eggtimer: 1577 samples, highest 4090 m",
+        "altos: 7932 samples, highest 4110 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -123,8 +123,8 @@
       "set": "pair-calibration",
       "index": 629,
       "made": [
-        "altos: 4847 samples, highest 2480 m",
-        "altos: 4798 samples, highest 2490 m",
+        "altos: 4827 samples, highest 2460 m",
+        "altos: 4779 samples, highest 2470 m",
         "offset: -36.1 s, truth -36 s, -0.012 of 1.34 s, inside"
       ]
     },
@@ -132,8 +132,8 @@
       "set": "pair-calibration",
       "index": 675,
       "made": [
-        "altos: 4418 samples, highest 3480 m",
-        "perfectflite: 4147 samples, highest 3480 m",
+        "altos: 4303 samples, highest 3310 m",
+        "perfectflite: 4019 samples, highest 3310 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -141,8 +141,8 @@
       "set": "pair-calibration",
       "index": 720,
       "made": [
-        "eggtimer: 492 samples, highest 1500 m",
-        "eggtimer: 489 samples, highest 1500 m",
+        "eggtimer: 490 samples, highest 1500 m",
+        "eggtimer: 486 samples, highest 1490 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -150,8 +150,8 @@
       "set": "pair-calibration",
       "index": 763,
       "made": [
-        "altos: 7805 samples, highest 3900 m",
-        "altos: 7794 samples, highest 3900 m",
+        "altos: 7761 samples, highest 3870 m",
+        "altos: 7750 samples, highest 3870 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -159,8 +159,8 @@
       "set": "pair-calibration",
       "index": 813,
       "made": [
-        "imu-500hz: 3170 samples, highest 3400 m",
-        "eggtimer: 534 samples, highest 3400 m",
+        "imu-500hz: 3165 samples, highest 3380 m",
+        "eggtimer: 533 samples, highest 3380 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -168,8 +168,8 @@
       "set": "pair-calibration",
       "index": 863,
       "made": [
-        "imu-500hz: 2924 samples, highest 695 m",
-        "eggtimer: 351 samples, highest 693 m",
+        "imu-500hz: 2907 samples, highest 690 m",
+        "eggtimer: 350 samples, highest 689 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -177,8 +177,8 @@
       "set": "pair-calibration",
       "index": 909,
       "made": [
-        "eggtimer: 297 samples, highest 527 m",
-        "altos: 1414 samples, highest 528 m",
+        "eggtimer: 297 samples, highest 523 m",
+        "altos: 1407 samples, highest 525 m",
         "offset: -12.8 s, truth -12.8 s, 0 of 1.61 s, inside"
       ]
     },
@@ -186,8 +186,8 @@
       "set": "pair-calibration",
       "index": 961,
       "made": [
-        "eggtimer: 998 samples, highest 2650 m",
-        "altos: 4945 samples, highest 2660 m",
+        "eggtimer: 994 samples, highest 2640 m",
+        "altos: 4927 samples, highest 2640 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -195,8 +195,8 @@
       "set": "pair-calibration",
       "index": 1001,
       "made": [
-        "eggtimer: 996 samples, highest 4130 m",
-        "eggtimer: 998 samples, highest 4130 m",
+        "eggtimer: 981 samples, highest 4010 m",
+        "eggtimer: 983 samples, highest 4010 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -204,8 +204,8 @@
       "set": "pair-calibration",
       "index": 1039,
       "made": [
-        "altos: 4909 samples, highest 4160 m",
-        "imu-500hz: 11918 samples, highest 4140 m",
+        "altos: 4768 samples, highest 3940 m",
+        "imu-500hz: 11525 samples, highest 3920 m",
         "offset: -129 s, truth -129 s, -0.009 of 1.41 s, inside"
       ]
     },
@@ -213,8 +213,8 @@
       "set": "pair-calibration",
       "index": 1069,
       "made": [
-        "altos: 5081 samples, highest 2780 m",
-        "perfectflite: 5857 samples, highest 2800 m",
+        "altos: 5062 samples, highest 2760 m",
+        "perfectflite: 5836 samples, highest 2780 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -222,8 +222,8 @@
       "set": "pair-calibration",
       "index": 1112,
       "made": [
-        "eggtimer: 787 samples, highest 2790 m",
-        "perfectflite: 3289 samples, highest 2800 m",
+        "eggtimer: 781 samples, highest 2760 m",
+        "perfectflite: 3260 samples, highest 2770 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -231,8 +231,8 @@
       "set": "pair-calibration",
       "index": 1174,
       "made": [
-        "eggtimer: 758 samples, highest 2750 m",
-        "altos: 3787 samples, highest 2750 m",
+        "eggtimer: 748 samples, highest 2680 m",
+        "altos: 3735 samples, highest 2680 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -240,8 +240,8 @@
       "set": "pair-calibration",
       "index": 1214,
       "made": [
-        "altos: 3820 samples, highest 2780 m",
-        "altos: 3830 samples, highest 2800 m",
+        "altos: 3767 samples, highest 2720 m",
+        "altos: 3777 samples, highest 2730 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -249,8 +249,8 @@
       "set": "pair-calibration",
       "index": 1270,
       "made": [
-        "imu-500hz: 9007 samples, highest 2870 m",
-        "imu-500hz: 9327 samples, highest 2880 m",
+        "imu-500hz: 8854 samples, highest 2800 m",
+        "imu-500hz: 9174 samples, highest 2810 m",
         "offset: -55 s, truth -55.1 s, 0.046 of 1.41 s, inside"
       ]
     },
@@ -258,8 +258,8 @@
       "set": "pair-calibration",
       "index": 1321,
       "made": [
-        "altos: 3829 samples, highest 2940 m",
-        "imu-500hz: 8962 samples, highest 2930 m",
+        "altos: 3777 samples, highest 2860 m",
+        "imu-500hz: 8818 samples, highest 2860 m",
         "offset: 21 s, truth 21 s, 0.007 of 1.38 s, inside"
       ]
     },
@@ -267,8 +267,8 @@
       "set": "pair-calibration",
       "index": 1375,
       "made": [
-        "altos: 4215 samples, highest 3460 m",
-        "eggtimer: 852 samples, highest 3450 m",
+        "altos: 4177 samples, highest 3410 m",
+        "eggtimer: 844 samples, highest 3390 m",
         "offset: 499 s, truth 499 s, 0.018 of 1.46 s, inside"
       ]
     },
@@ -276,8 +276,8 @@
       "set": "pair-calibration",
       "index": 1408,
       "made": [
-        "altos: 4797 samples, highest 2670 m",
-        "imu-500hz: 14078 samples, highest 2680 m",
+        "altos: 4779 samples, highest 2660 m",
+        "imu-500hz: 14028 samples, highest 2660 m",
         "offset: 24.1 s, truth 24 s, 0.025 of 1.38 s, inside"
       ]
     },
@@ -285,8 +285,8 @@
       "set": "pair-calibration",
       "index": 1458,
       "made": [
-        "imu-500hz: 2381 samples, highest 595 m",
-        "eggtimer: 308 samples, highest 594 m",
+        "imu-500hz: 2370 samples, highest 590 m",
+        "eggtimer: 307 samples, highest 590 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -294,8 +294,8 @@
       "set": "pair-calibration",
       "index": 1504,
       "made": [
-        "altos: 4990 samples, highest 2820 m",
-        "perfectflite: 5822 samples, highest 2820 m",
+        "altos: 4977 samples, highest 2800 m",
+        "perfectflite: 5807 samples, highest 2800 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -303,8 +303,8 @@
       "set": "pair-calibration",
       "index": 1542,
       "made": [
-        "imu-500hz: 8306 samples, highest 2900 m",
-        "altos: 3963 samples, highest 2870 m",
+        "imu-500hz: 8179 samples, highest 2840 m",
+        "altos: 3915 samples, highest 2810 m",
         "offset: 163 s, truth 162 s, 0.047 of 1.38 s, inside"
       ]
     },
@@ -312,8 +312,8 @@
       "set": "pair-calibration",
       "index": 1587,
       "made": [
-        "imu-500hz: 9423 samples, highest 3150 m",
-        "altos: 3982 samples, highest 3160 m",
+        "imu-500hz: 9288 samples, highest 3080 m",
+        "altos: 3934 samples, highest 3090 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -321,8 +321,8 @@
       "set": "pair-calibration",
       "index": 1629,
       "made": [
-        "imu-500hz: 9075 samples, highest 2870 m",
-        "eggtimer: 765 samples, highest 2840 m",
+        "imu-500hz: 8947 samples, highest 2810 m",
+        "eggtimer: 756 samples, highest 2780 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -330,8 +330,8 @@
       "set": "pair-calibration",
       "index": 1687,
       "made": [
-        "imu-500hz: 2226 samples, highest 529 m",
-        "eggtimer: 297 samples, highest 503 m",
+        "imu-500hz: 2213 samples, highest 523 m",
+        "eggtimer: 296 samples, highest 498 m",
         "offset: 393 s, truth 393 s, -0.014 of 1.54 s, inside"
       ]
     },
@@ -339,8 +339,8 @@
       "set": "pair-calibration",
       "index": 1744,
       "made": [
-        "eggtimer: 976 samples, highest 2520 m",
-        "eggtimer: 972 samples, highest 2520 m",
+        "eggtimer: 973 samples, highest 2510 m",
+        "eggtimer: 968 samples, highest 2510 m",
         "offset: 41.4 s, truth 41.4 s, 0.007 of 1.57 s, inside"
       ]
     },
@@ -348,8 +348,8 @@
       "set": "pair-calibration",
       "index": 1806,
       "made": [
-        "altos: 7493 samples, highest 3700 m",
-        "eggtimer: 1489 samples, highest 3660 m",
+        "altos: 7462 samples, highest 3680 m",
+        "eggtimer: 1483 samples, highest 3640 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -357,8 +357,8 @@
       "set": "pair-calibration",
       "index": 1866,
       "made": [
-        "eggtimer: 991 samples, highest 2970 m",
-        "imu-500hz: 14369 samples, highest 3000 m",
+        "eggtimer: 989 samples, highest 2960 m",
+        "imu-500hz: 14335 samples, highest 2990 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -366,8 +366,8 @@
       "set": "pair-calibration",
       "index": 1919,
       "made": [
-        "perfectflite: 1204 samples, highest 746 m",
-        "imu-500hz: 3174 samples, highest 757 m",
+        "perfectflite: 1196 samples, highest 741 m",
+        "imu-500hz: 3155 samples, highest 749 m",
         "offset: -124 s, truth -124 s, 0.052 of 1.58 s, below"
       ]
     },
@@ -375,8 +375,8 @@
       "set": "pair-calibration",
       "index": 1960,
       "made": [
-        "altos: 1916 samples, highest 803 m",
-        "perfectflite: 1234 samples, highest 779 m",
+        "altos: 1908 samples, highest 798 m",
+        "perfectflite: 1227 samples, highest 774 m",
         "offset: -40.1 s, truth -40 s, -0.038 of 1.46 s, inside"
       ]
     },
@@ -384,8 +384,8 @@
       "set": "pair-calibration",
       "index": 2008,
       "made": [
-        "eggtimer: 288 samples, highest 525 m",
-        "imu-500hz: 2289 samples, highest 536 m",
+        "eggtimer: 286 samples, highest 522 m",
+        "imu-500hz: 2278 samples, highest 532 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -393,8 +393,8 @@
       "set": "pair-calibration",
       "index": 2064,
       "made": [
-        "perfectflite: 3883 samples, highest 3290 m",
-        "perfectflite: 3926 samples, highest 3300 m",
+        "perfectflite: 3837 samples, highest 3240 m",
+        "perfectflite: 3879 samples, highest 3240 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -402,8 +402,8 @@
       "set": "pair-calibration",
       "index": 2117,
       "made": [
-        "eggtimer: 805 samples, highest 2890 m",
-        "altos: 4012 samples, highest 2910 m",
+        "eggtimer: 799 samples, highest 2860 m",
+        "altos: 3985 samples, highest 2880 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -411,8 +411,8 @@
       "set": "pair-calibration",
       "index": 2168,
       "made": [
-        "altos: 3980 samples, highest 2830 m",
-        "imu-500hz: 8201 samples, highest 2840 m",
+        "altos: 3956 samples, highest 2800 m",
+        "imu-500hz: 8137 samples, highest 2810 m",
         "offset: -183 s, truth -183 s, 0.029 of 1.38 s, inside"
       ]
     },
@@ -420,8 +420,8 @@
       "set": "pair-calibration",
       "index": 2215,
       "made": [
-        "perfectflite: 1218 samples, highest 3190 m",
-        "perfectflite: 1181 samples, highest 3190 m",
+        "perfectflite: 1217 samples, highest 3180 m",
+        "perfectflite: 1180 samples, highest 3180 m",
         "offset: -358 s, truth -358 s, -0.041 of 1.57 s, inside"
       ]
     },
@@ -429,8 +429,8 @@
       "set": "pair-calibration",
       "index": 2268,
       "made": [
-        "imu-500hz: 15181 samples, highest 3040 m",
-        "altos: 5240 samples, highest 3020 m",
+        "imu-500hz: 15158 samples, highest 3030 m",
+        "altos: 5232 samples, highest 3010 m",
         "offset: 197 s, truth 197 s, 0.029 of 1.38 s, inside"
       ]
     },
@@ -438,8 +438,8 @@
       "set": "pair-calibration",
       "index": 2319,
       "made": [
-        "altos: 1956 samples, highest 815 m",
-        "perfectflite: 1377 samples, highest 825 m",
+        "altos: 1946 samples, highest 807 m",
+        "perfectflite: 1368 samples, highest 820 m",
         "offset: -397 s, truth -397 s, 0.030 of 1.46 s, inside"
       ]
     },
@@ -447,8 +447,8 @@
       "set": "pair-calibration",
       "index": 2363,
       "made": [
-        "imu-500hz: 3079 samples, highest 777 m",
-        "perfectflite: 1300 samples, highest 775 m",
+        "imu-500hz: 3063 samples, highest 772 m",
+        "perfectflite: 1293 samples, highest 771 m",
         "offset: -163 s, truth -163 s, -0.058 of 1.55 s, above"
       ]
     },
@@ -456,8 +456,8 @@
       "set": "pair-calibration",
       "index": 2422,
       "made": [
-        "altos: 7438 samples, highest 3610 m",
-        "perfectflite: 10141 samples, highest 3620 m",
+        "altos: 7406 samples, highest 3590 m",
+        "perfectflite: 10087 samples, highest 3600 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -465,8 +465,8 @@
       "set": "pair-calibration",
       "index": 2461,
       "made": [
-        "altos: 4904 samples, highest 2840 m",
-        "imu-500hz: 13905 samples, highest 2850 m",
+        "altos: 4889 samples, highest 2830 m",
+        "imu-500hz: 13865 samples, highest 2840 m",
         "offset: 121 s, truth 121 s, -0.009 of 1.38 s, inside"
       ]
     },
@@ -474,8 +474,8 @@
       "set": "pair-calibration",
       "index": 2527,
       "made": [
-        "perfectflite: 4349 samples, highest 3720 m",
-        "altos: 4538 samples, highest 3750 m",
+        "perfectflite: 4218 samples, highest 3540 m",
+        "altos: 4422 samples, highest 3570 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -483,8 +483,8 @@
       "set": "pair-calibration",
       "index": 2564,
       "made": [
-        "perfectflite: 4400 samples, highest 3900 m",
-        "perfectflite: 4416 samples, highest 3870 m",
+        "perfectflite: 4302 samples, highest 3760 m",
+        "perfectflite: 4319 samples, highest 3740 m",
         "offset: -65.9 s, truth -65.9 s, -0.014 of 1.57 s, inside"
       ]
     },
@@ -492,8 +492,8 @@
       "set": "pair-calibration",
       "index": 2612,
       "made": [
-        "eggtimer: 1023 samples, highest 4370 m",
-        "eggtimer: 1028 samples, highest 4370 m",
+        "eggtimer: 998 samples, highest 4180 m",
+        "eggtimer: 1004 samples, highest 4180 m",
         "offset: 15.8 s, truth 15.8 s, -0.045 of 1.57 s, inside"
       ]
     },
@@ -501,8 +501,8 @@
       "set": "pair-calibration",
       "index": 2668,
       "made": [
-        "imu-500hz: 4776 samples, highest 1390 m",
-        "altos: 2410 samples, highest 1380 m",
+        "imu-500hz: 4751 samples, highest 1380 m",
+        "altos: 2396 samples, highest 1360 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -510,8 +510,8 @@
       "set": "pair-calibration",
       "index": 2707,
       "made": [
-        "eggtimer: 529 samples, highest 3150 m",
-        "perfectflite: 1197 samples, highest 3140 m",
+        "eggtimer: 525 samples, highest 3100 m",
+        "perfectflite: 1190 samples, highest 3100 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -519,8 +519,8 @@
       "set": "pair-calibration",
       "index": 2771,
       "made": [
-        "perfectflite: 5423 samples, highest 2550 m",
-        "perfectflite: 5403 samples, highest 2550 m",
+        "perfectflite: 5403 samples, highest 2530 m",
+        "perfectflite: 5383 samples, highest 2530 m",
         "offset: 509 s, truth 509 s, 0.018 of 1.57 s, inside"
       ]
     },
@@ -528,8 +528,8 @@
       "set": "pair-calibration",
       "index": 2823,
       "made": [
-        "altos: 4415 samples, highest 3520 m",
-        "altos: 4343 samples, highest 3520 m",
+        "altos: 4335 samples, highest 3390 m",
+        "altos: 4264 samples, highest 3400 m",
         "offset: -71.2 s, truth -71.1 s, -0.033 of 1.34 s, inside"
       ]
     },
@@ -537,8 +537,8 @@
       "set": "pair-calibration",
       "index": 2875,
       "made": [
-        "imu-500hz: 2479 samples, highest 568 m",
-        "perfectflite: 989 samples, highest 573 m",
+        "imu-500hz: 2462 samples, highest 561 m",
+        "perfectflite: 982 samples, highest 567 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -546,8 +546,8 @@
       "set": "pair-calibration",
       "index": 2921,
       "made": [
-        "eggtimer: 941 samples, highest 3930 m",
-        "perfectflite: 4351 samples, highest 3950 m",
+        "eggtimer: 923 samples, highest 3790 m",
+        "perfectflite: 4251 samples, highest 3810 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -555,8 +555,8 @@
       "set": "pair-calibration",
       "index": 2981,
       "made": [
-        "eggtimer: 803 samples, highest 3110 m",
-        "perfectflite: 3340 samples, highest 3130 m",
+        "eggtimer: 798 samples, highest 3070 m",
+        "perfectflite: 3309 samples, highest 3090 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -564,8 +564,8 @@
       "set": "pair-calibration",
       "index": 3030,
       "made": [
-        "altos: 3932 samples, highest 3010 m",
-        "imu-500hz: 9269 samples, highest 3020 m",
+        "altos: 3891 samples, highest 2950 m",
+        "imu-500hz: 9153 samples, highest 2960 m",
         "offset: -227 s, truth -227 s, -0.018 of 1.67 s, inside"
       ]
     },
@@ -573,8 +573,8 @@
       "set": "pair-calibration",
       "index": 3072,
       "made": [
-        "altos: 7639 samples, highest 3760 m",
-        "altos: 7695 samples, highest 3740 m",
+        "altos: 7607 samples, highest 3730 m",
+        "altos: 7662 samples, highest 3720 m",
         "offset: -120 s, truth -120 s, -0.004 of 1.34 s, inside"
       ]
     },
@@ -582,8 +582,8 @@
       "set": "pair-calibration",
       "index": 3134,
       "made": [
-        "eggtimer: 1022 samples, highest 2800 m",
-        "eggtimer: 1023 samples, highest 2800 m",
+        "eggtimer: 1019 samples, highest 2790 m",
+        "eggtimer: 1020 samples, highest 2790 m",
         "offset: 305 s, truth 305 s, 0.006 of 1.57 s, inside"
       ]
     },
@@ -591,8 +591,8 @@
       "set": "pair-calibration",
       "index": 3185,
       "made": [
-        "eggtimer: 986 samples, highest 2670 m",
-        "imu-500hz: 14142 samples, highest 2680 m",
+        "eggtimer: 982 samples, highest 2660 m",
+        "imu-500hz: 14094 samples, highest 2670 m",
         "offset: 430 s, truth 430 s, 0.016 of 1.49 s, inside"
       ]
     },
@@ -600,8 +600,8 @@
       "set": "pair-calibration",
       "index": 3237,
       "made": [
-        "altos: 2545 samples, highest 1520 m",
-        "perfectflite: 1939 samples, highest 1520 m",
+        "altos: 2533 samples, highest 1510 m",
+        "perfectflite: 1931 samples, highest 1510 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -609,8 +609,8 @@
       "set": "pair-calibration",
       "index": 3284,
       "made": [
-        "perfectflite: 2841 samples, highest 2560 m",
-        "altos: 3671 samples, highest 2550 m",
+        "perfectflite: 2815 samples, highest 2530 m",
+        "altos: 3646 samples, highest 2520 m",
         "offset: -477 s, truth -477 s, -0.008 of 1.46 s, inside"
       ]
     },
@@ -618,8 +618,8 @@
       "set": "pair-calibration",
       "index": 3331,
       "made": [
-        "eggtimer: 1009 samples, highest 2800 m",
-        "altos: 5055 samples, highest 2810 m",
+        "eggtimer: 1006 samples, highest 2780 m",
+        "altos: 5040 samples, highest 2790 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -627,8 +627,8 @@
       "set": "pair-calibration",
       "index": 3381,
       "made": [
-        "altos: 1821 samples, highest 733 m",
-        "eggtimer: 346 samples, highest 733 m",
+        "altos: 1812 samples, highest 727 m",
+        "eggtimer: 345 samples, highest 728 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -636,8 +636,8 @@
       "set": "pair-calibration",
       "index": 3432,
       "made": [
-        "eggtimer: 353 samples, highest 678 m",
-        "altos: 1756 samples, highest 704 m",
+        "eggtimer: 352 samples, highest 674 m",
+        "altos: 1748 samples, highest 699 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -645,8 +645,8 @@
       "set": "pair-calibration",
       "index": 3476,
       "made": [
-        "eggtimer: 365 samples, highest 783 m",
-        "imu-500hz: 3389 samples, highest 807 m",
+        "eggtimer: 363 samples, highest 778 m",
+        "imu-500hz: 3373 samples, highest 803 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -654,8 +654,8 @@
       "set": "pair-calibration",
       "index": 3516,
       "made": [
-        "perfectflite: 1165 samples, highest 3090 m",
-        "perfectflite: 1185 samples, highest 3090 m",
+        "perfectflite: 1164 samples, highest 3070 m",
+        "perfectflite: 1184 samples, highest 3080 m",
         "offset: 164 s, truth 164 s, 0.006 of 1.57 s, inside"
       ]
     },
@@ -663,8 +663,8 @@
       "set": "pair-calibration",
       "index": 3556,
       "made": [
-        "altos: 3820 samples, highest 2580 m",
-        "imu-500hz: 7335 samples, highest 2560 m",
+        "altos: 3791 samples, highest 2550 m",
+        "imu-500hz: 7262 samples, highest 2520 m",
         "offset: -531 s, truth -531 s, -0.045 of 1.43 s, inside"
       ]
     },
@@ -672,8 +672,8 @@
       "set": "pair-calibration",
       "index": 3599,
       "made": [
-        "perfectflite: 866 samples, highest 497 m",
-        "eggtimer: 283 samples, highest 490 m",
+        "perfectflite: 861 samples, highest 492 m",
+        "eggtimer: 281 samples, highest 487 m",
         "offset: -187 s, truth -187 s, -0.012 of 1.57 s, inside"
       ]
     },
@@ -681,8 +681,8 @@
       "set": "pair-calibration",
       "index": 3656,
       "made": [
-        "altos: 4819 samples, highest 2640 m",
-        "imu-500hz: 14046 samples, highest 2650 m",
+        "altos: 4802 samples, highest 2630 m",
+        "imu-500hz: 13996 samples, highest 2640 m",
         "offset: 367 s, truth 367 s, -0.012 of 1.38 s, inside"
       ]
     },
@@ -690,8 +690,8 @@
       "set": "pair-calibration",
       "index": 3691,
       "made": [
-        "imu-500hz: 14029 samples, highest 2530 m",
-        "eggtimer: 971 samples, highest 2530 m",
+        "imu-500hz: 13964 samples, highest 2510 m",
+        "eggtimer: 966 samples, highest 2510 m",
         "offset: -51.8 s, truth -51.8 s, 0.005 of 1.59 s, inside"
       ]
     },
@@ -699,8 +699,8 @@
       "set": "pair-calibration",
       "index": 3736,
       "made": [
-        "imu-500hz: 14558 samples, highest 2950 m",
-        "eggtimer: 1011 samples, highest 2940 m",
+        "imu-500hz: 14517 samples, highest 2930 m",
+        "eggtimer: 1007 samples, highest 2920 m",
         "offset: 205 s, truth 205 s, -0.022 of 1.52 s, inside"
       ]
     },
@@ -708,8 +708,8 @@
       "set": "pair-calibration",
       "index": 3786,
       "made": [
-        "perfectflite: 4842 samples, highest 4590 m",
-        "eggtimer: 1028 samples, highest 4570 m",
+        "perfectflite: 4734 samples, highest 4430 m",
+        "eggtimer: 1010 samples, highest 4410 m",
         "offset: -353 s, truth -353 s, 0.027 of 1.68 s, inside"
       ]
     },
@@ -717,8 +717,8 @@
       "set": "pair-calibration",
       "index": 3826,
       "made": [
-        "imu-500hz: 14120 samples, highest 2760 m",
-        "altos: 4974 samples, highest 2770 m",
+        "imu-500hz: 14089 samples, highest 2750 m",
+        "altos: 4963 samples, highest 2760 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -726,8 +726,8 @@
       "set": "pair-calibration",
       "index": 3877,
       "made": [
-        "eggtimer: 960 samples, highest 2700 m",
-        "imu-500hz: 13740 samples, highest 2710 m",
+        "eggtimer: 958 samples, highest 2690 m",
+        "imu-500hz: 13698 samples, highest 2700 m",
         "offset: -82.1 s, truth -82.1 s, 0.023 of 1.54 s, inside"
       ]
     },
@@ -735,8 +735,8 @@
       "set": "pair-calibration",
       "index": 3917,
       "made": [
-        "perfectflite: 5756 samples, highest 2810 m",
-        "eggtimer: 987 samples, highest 2790 m",
+        "perfectflite: 5739 samples, highest 2790 m",
+        "eggtimer: 984 samples, highest 2780 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -744,8 +744,8 @@
       "set": "pair-calibration",
       "index": 3958,
       "made": [
-        "eggtimer: 1555 samples, highest 3730 m",
-        "imu-500hz: 27281 samples, highest 3750 m",
+        "eggtimer: 1543 samples, highest 3690 m",
+        "imu-500hz: 27035 samples, highest 3710 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -753,8 +753,8 @@
       "set": "pair-calibration",
       "index": 4001,
       "made": [
-        "imu-500hz: 14370 samples, highest 2800 m",
-        "eggtimer: 977 samples, highest 2800 m",
+        "imu-500hz: 14331 samples, highest 2780 m",
+        "eggtimer: 974 samples, highest 2790 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -762,8 +762,8 @@
       "set": "pair-calibration",
       "index": 4030,
       "made": [
-        "altos: 3833 samples, highest 2900 m",
-        "perfectflite: 3218 samples, highest 2900 m",
+        "altos: 3806 samples, highest 2870 m",
+        "perfectflite: 3190 samples, highest 2870 m",
         "offset: -83.4 s, truth -83.4 s, 0.018 of 1.52 s, inside"
       ]
     },
@@ -771,8 +771,8 @@
       "set": "pair-calibration",
       "index": 4084,
       "made": [
-        "imu-500hz: 7383 samples, highest 2580 m",
-        "eggtimer: 746 samples, highest 2580 m",
+        "imu-500hz: 7311 samples, highest 2550 m",
+        "eggtimer: 740 samples, highest 2550 m",
         "offset: 213 s, truth 213 s, -0.046 of 1.49 s, inside"
       ]
     },
@@ -780,8 +780,8 @@
       "set": "pair-calibration",
       "index": 4147,
       "made": [
-        "perfectflite: 2812 samples, highest 2560 m",
-        "perfectflite: 2864 samples, highest 2560 m",
+        "perfectflite: 2777 samples, highest 2530 m",
+        "perfectflite: 2829 samples, highest 2530 m",
         "offset: -178 s, truth -178 s, -0.022 of 1.59 s, inside"
       ]
     },
@@ -789,8 +789,8 @@
       "set": "pair-calibration",
       "index": 4200,
       "made": [
-        "perfectflite: 3287 samples, highest 3020 m",
-        "altos: 3963 samples, highest 3030 m",
+        "perfectflite: 3247 samples, highest 2980 m",
+        "altos: 3925 samples, highest 2980 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -798,8 +798,8 @@
       "set": "pair-calibration",
       "index": 4249,
       "made": [
-        "altos: 7563 samples, highest 3830 m",
-        "perfectflite: 10382 samples, highest 3830 m",
+        "altos: 7495 samples, highest 3790 m",
+        "perfectflite: 10268 samples, highest 3780 m",
         "offset: -70 s, truth -69.9 s, -0.055 of 1.46 s, above"
       ]
     },
@@ -807,8 +807,8 @@
       "set": "pair-calibration",
       "index": 4297,
       "made": [
-        "perfectflite: 1255 samples, highest 3210 m",
-        "imu-500hz: 2966 samples, highest 3220 m",
+        "perfectflite: 1255 samples, highest 3200 m",
+        "imu-500hz: 2968 samples, highest 3210 m",
         "offset: 235 s, truth 235 s, 0.022 of 1.49 s, inside"
       ]
     },
@@ -816,8 +816,8 @@
       "set": "pair-calibration",
       "index": 4339,
       "made": [
-        "imu-500hz: 2980 samples, highest 729 m",
-        "perfectflite: 1255 samples, highest 720 m",
+        "imu-500hz: 2961 samples, highest 724 m",
+        "perfectflite: 1248 samples, highest 714 m",
         "offset: 22.8 s, truth 22.8 s, -0.011 of 1.58 s, inside"
       ]
     },
@@ -825,8 +825,8 @@
       "set": "pair-calibration",
       "index": 4390,
       "made": [
-        "eggtimer: 1558 samples, highest 3810 m",
-        "perfectflite: 10857 samples, highest 3810 m",
+        "eggtimer: 1550 samples, highest 3790 m",
+        "perfectflite: 10789 samples, highest 3780 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -834,8 +834,8 @@
       "set": "pair-calibration",
       "index": 4437,
       "made": [
-        "imu-500hz: 14872 samples, highest 3200 m",
-        "eggtimer: 1030 samples, highest 3180 m",
+        "imu-500hz: 14861 samples, highest 3200 m",
+        "eggtimer: 1028 samples, highest 3180 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -843,8 +843,8 @@
       "set": "pair-calibration",
       "index": 4473,
       "made": [
-        "altos: 7342 samples, highest 3520 m",
-        "perfectflite: 10116 samples, highest 3550 m",
+        "altos: 7305 samples, highest 3500 m",
+        "perfectflite: 10054 samples, highest 3520 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -852,8 +852,8 @@
       "set": "pair-calibration",
       "index": 4512,
       "made": [
-        "eggtimer: 759 samples, highest 2740 m",
-        "perfectflite: 3410 samples, highest 2750 m",
+        "eggtimer: 750 samples, highest 2680 m",
+        "perfectflite: 3357 samples, highest 2690 m",
         "offset: 271 s, truth 271 s, -0.009 of 1.57 s, inside"
       ]
     },
@@ -861,8 +861,8 @@
       "set": "pair-calibration",
       "index": 4562,
       "made": [
-        "perfectflite: 1813 samples, highest 1280 m",
-        "imu-500hz: 4674 samples, highest 1280 m",
+        "perfectflite: 1802 samples, highest 1270 m",
+        "imu-500hz: 4647 samples, highest 1270 m",
         "offset: 213 s, truth 213 s, 0.053 of 1.49 s, below"
       ]
     },
@@ -870,8 +870,8 @@
       "set": "pair-a",
       "index": 0,
       "made": [
-        "altos: 5013 samples, highest 2770 m",
-        "eggtimer: 997 samples, highest 2750 m",
+        "altos: 4994 samples, highest 2760 m",
+        "eggtimer: 993 samples, highest 2740 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -879,8 +879,8 @@
       "set": "pair-a",
       "index": 40,
       "made": [
-        "imu-500hz: 14459 samples, highest 2660 m",
-        "eggtimer: 990 samples, highest 2650 m",
+        "imu-500hz: 14406 samples, highest 2640 m",
+        "eggtimer: 986 samples, highest 2630 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -888,8 +888,8 @@
       "set": "pair-a",
       "index": 84,
       "made": [
-        "eggtimer: 799 samples, highest 2890 m",
-        "perfectflite: 3678 samples, highest 2910 m",
+        "eggtimer: 789 samples, highest 2830 m",
+        "perfectflite: 3622 samples, highest 2850 m",
         "offset: -49.6 s, truth -49.7 s, 0.058 of 1.57 s, below"
       ]
     },
@@ -897,8 +897,8 @@
       "set": "pair-a",
       "index": 126,
       "made": [
-        "altos: 2433 samples, highest 1320 m",
-        "altos: 2343 samples, highest 1330 m",
+        "altos: 2418 samples, highest 1310 m",
+        "altos: 2329 samples, highest 1310 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -906,8 +906,8 @@
       "set": "pair-a",
       "index": 170,
       "made": [
-        "imu-500hz: 2415 samples, highest 535 m",
-        "perfectflite: 919 samples, highest 546 m",
+        "imu-500hz: 2398 samples, highest 530 m",
+        "perfectflite: 913 samples, highest 541 m",
         "offset: -19.9 s, truth -19.9 s, -0.007 of 1.5 s, inside"
       ]
     },
@@ -915,8 +915,8 @@
       "set": "pair-a",
       "index": 232,
       "made": [
-        "perfectflite: 1216 samples, highest 3290 m",
-        "eggtimer: 556 samples, highest 3290 m",
+        "perfectflite: 1220 samples, highest 3280 m",
+        "eggtimer: 555 samples, highest 3280 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -924,8 +924,8 @@
       "set": "pair-a",
       "index": 287,
       "made": [
-        "eggtimer: 999 samples, highest 2730 m",
-        "altos: 4990 samples, highest 2740 m",
+        "eggtimer: 995 samples, highest 2710 m",
+        "altos: 4974 samples, highest 2730 m",
         "offset: 141 s, truth 141 s, 0.043 of 1.8 s, inside"
       ]
     },
@@ -933,8 +933,8 @@
       "set": "pair-a",
       "index": 330,
       "made": [
-        "eggtimer: 986 samples, highest 2830 m",
-        "altos: 4943 samples, highest 2830 m",
+        "eggtimer: 983 samples, highest 2810 m",
+        "altos: 4929 samples, highest 2820 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -942,8 +942,8 @@
       "set": "pair-a",
       "index": 385,
       "made": [
-        "eggtimer: 984 samples, highest 2640 m",
-        "altos: 4914 samples, highest 2650 m",
+        "eggtimer: 980 samples, highest 2620 m",
+        "altos: 4895 samples, highest 2630 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -951,8 +951,8 @@
       "set": "pair-a",
       "index": 435,
       "made": [
-        "imu-500hz: 9107 samples, highest 2940 m",
-        "imu-500hz: 9355 samples, highest 2950 m",
+        "imu-500hz: 8946 samples, highest 2860 m",
+        "imu-500hz: 9194 samples, highest 2870 m",
         "offset: -42.1 s, truth -42.1 s, 0.002 of 1.41 s, inside"
       ]
     },
@@ -960,8 +960,8 @@
       "set": "pair-a",
       "index": 486,
       "made": [
-        "eggtimer: 554 samples, highest 3290 m",
-        "eggtimer: 551 samples, highest 3290 m",
+        "eggtimer: 553 samples, highest 3270 m",
+        "eggtimer: 550 samples, highest 3270 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -969,8 +969,8 @@
       "set": "pair-a",
       "index": 530,
       "made": [
-        "perfectflite: 9670 samples, highest 3470 m",
-        "eggtimer: 1414 samples, highest 3460 m",
+        "perfectflite: 9545 samples, highest 3420 m",
+        "eggtimer: 1398 samples, highest 3410 m",
         "offset: 200 s, truth 200 s, -0.037 of 1.57 s, inside"
       ]
     },
@@ -978,8 +978,8 @@
       "set": "pair-a",
       "index": 571,
       "made": [
-        "eggtimer: 765 samples, highest 2900 m",
-        "imu-500hz: 8034 samples, highest 2920 m",
+        "eggtimer: 758 samples, highest 2860 m",
+        "imu-500hz: 7933 samples, highest 2880 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -987,8 +987,8 @@
       "set": "pair-a",
       "index": 625,
       "made": [
-        "altos: 3895 samples, highest 2830 m",
-        "perfectflite: 3249 samples, highest 2840 m",
+        "altos: 3868 samples, highest 2800 m",
+        "perfectflite: 3220 samples, highest 2810 m",
         "offset: 428 s, truth 428 s, 0.045 of 1.46 s, inside"
       ]
     },
@@ -996,8 +996,8 @@
       "set": "pair-a",
       "index": 676,
       "made": [
-        "eggtimer: 951 samples, highest 2430 m",
-        "altos: 4720 samples, highest 2450 m",
+        "eggtimer: 947 samples, highest 2410 m",
+        "altos: 4698 samples, highest 2430 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1005,8 +1005,8 @@
       "set": "pair-a",
       "index": 726,
       "made": [
-        "altos: 8330 samples, highest 4330 m",
-        "perfectflite: 11757 samples, highest 4330 m",
+        "altos: 8271 samples, highest 4290 m",
+        "perfectflite: 11658 samples, highest 4280 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1014,8 +1014,8 @@
       "set": "pair-a",
       "index": 767,
       "made": [
-        "imu-500hz: 5084 samples, highest 1540 m",
-        "altos: 2558 samples, highest 1560 m",
+        "imu-500hz: 5065 samples, highest 1530 m",
+        "altos: 2547 samples, highest 1550 m",
         "offset: 314 s, truth 314 s, -0.020 of 1.38 s, inside"
       ]
     },
@@ -1023,8 +1023,8 @@
       "set": "pair-a",
       "index": 813,
       "made": [
-        "eggtimer: 1032 samples, highest 2990 m",
-        "eggtimer: 1038 samples, highest 2990 m",
+        "eggtimer: 1030 samples, highest 2980 m",
+        "eggtimer: 1036 samples, highest 2980 m",
         "offset: 43.2 s, truth 43.2 s, -0.030 of 1.57 s, inside"
       ]
     },
@@ -1032,8 +1032,8 @@
       "set": "pair-a",
       "index": 848,
       "made": [
-        "eggtimer: 498 samples, highest 1320 m",
-        "imu-500hz: 4783 samples, highest 1350 m",
+        "eggtimer: 495 samples, highest 1310 m",
+        "imu-500hz: 4761 samples, highest 1340 m",
         "offset: -331 s, truth -331 s, -0.032 of 1.49 s, inside"
       ]
     },
@@ -1041,8 +1041,8 @@
       "set": "pair-a",
       "index": 892,
       "made": [
-        "imu-500hz: 3250 samples, highest 3270 m",
-        "perfectflite: 1187 samples, highest 3260 m",
+        "imu-500hz: 3242 samples, highest 3240 m",
+        "perfectflite: 1184 samples, highest 3240 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1050,8 +1050,8 @@
       "set": "pair-a",
       "index": 944,
       "made": [
-        "imu-500hz: 14496 samples, highest 2910 m",
-        "eggtimer: 1016 samples, highest 2890 m",
+        "imu-500hz: 14449 samples, highest 2890 m",
+        "eggtimer: 1013 samples, highest 2870 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1059,8 +1059,8 @@
       "set": "pair-a",
       "index": 999,
       "made": [
-        "perfectflite: 5870 samples, highest 2930 m",
-        "eggtimer: 1006 samples, highest 2930 m",
+        "perfectflite: 5855 samples, highest 2920 m",
+        "eggtimer: 1002 samples, highest 2910 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1068,8 +1068,8 @@
       "set": "pair-a",
       "index": 1043,
       "made": [
-        "perfectflite: 1255 samples, highest 3530 m",
-        "imu-500hz: 3278 samples, highest 3530 m",
+        "perfectflite: 1255 samples, highest 3510 m",
+        "imu-500hz: 3277 samples, highest 3520 m",
         "offset: 437 s, truth 437 s, 0.006 of 1.49 s, inside"
       ]
     },
@@ -1077,8 +1077,8 @@
       "set": "pair-a",
       "index": 1098,
       "made": [
-        "perfectflite: 1858 samples, highest 1370 m",
-        "eggtimer: 486 samples, highest 1360 m",
+        "perfectflite: 1849 samples, highest 1360 m",
+        "eggtimer: 484 samples, highest 1350 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1086,8 +1086,8 @@
       "set": "pair-a",
       "index": 1144,
       "made": [
-        "perfectflite: 1330 samples, highest 865 m",
-        "perfectflite: 1342 samples, highest 845 m",
+        "perfectflite: 1322 samples, highest 858 m",
+        "perfectflite: 1333 samples, highest 837 m",
         "offset: -342 s, truth -342 s, 0.021 of 1.57 s, inside"
       ]
     },
@@ -1095,8 +1095,8 @@
       "set": "pair-a",
       "index": 1200,
       "made": [
-        "altos: 7969 samples, highest 4150 m",
-        "perfectflite: 11063 samples, highest 4130 m",
+        "altos: 7938 samples, highest 4130 m",
+        "perfectflite: 11009 samples, highest 4110 m",
         "offset: 38.7 s, truth 38.7 s, -0.022 of 1.55 s, inside"
       ]
     },
@@ -1104,8 +1104,8 @@
       "set": "pair-a",
       "index": 1245,
       "made": [
-        "altos: 4922 samples, highest 2610 m",
-        "imu-500hz: 14340 samples, highest 2620 m",
+        "altos: 4902 samples, highest 2590 m",
+        "imu-500hz: 14282 samples, highest 2600 m",
         "offset: -303 s, truth -303 s, 0.014 of 1.38 s, inside"
       ]
     },
@@ -1113,8 +1113,8 @@
       "set": "pair-a",
       "index": 1284,
       "made": [
-        "imu-500hz: 14612 samples, highest 2800 m",
-        "perfectflite: 5815 samples, highest 2800 m",
+        "imu-500hz: 14565 samples, highest 2790 m",
+        "perfectflite: 5796 samples, highest 2790 m",
         "offset: -275 s, truth -275 s, -0.020 of 1.52 s, inside"
       ]
     },
@@ -1122,8 +1122,8 @@
       "set": "pair-a",
       "index": 1321,
       "made": [
-        "imu-500hz: 11832 samples, highest 4180 m",
-        "perfectflite: 4727 samples, highest 4180 m",
+        "imu-500hz: 11635 samples, highest 4060 m",
+        "perfectflite: 4648 samples, highest 4060 m",
         "offset: -474 s, truth -474 s, 0.022 of 1.49 s, inside"
       ]
     },
@@ -1131,8 +1131,8 @@
       "set": "pair-a",
       "index": 1368,
       "made": [
-        "altos: 5066 samples, highest 2820 m",
-        "eggtimer: 990 samples, highest 2820 m",
+        "altos: 5054 samples, highest 2810 m",
+        "eggtimer: 987 samples, highest 2810 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1140,8 +1140,8 @@
       "set": "pair-a",
       "index": 1424,
       "made": [
-        "eggtimer: 943 samples, highest 4010 m",
-        "perfectflite: 4621 samples, highest 4020 m",
+        "eggtimer: 921 samples, highest 3830 m",
+        "perfectflite: 4493 samples, highest 3840 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1149,8 +1149,8 @@
       "set": "pair-a",
       "index": 1467,
       "made": [
-        "eggtimer: 1010 samples, highest 2750 m",
-        "imu-500hz: 14643 samples, highest 2750 m",
+        "eggtimer: 1007 samples, highest 2740 m",
+        "imu-500hz: 14600 samples, highest 2740 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1158,8 +1158,8 @@
       "set": "pair-a",
       "index": 1530,
       "made": [
-        "eggtimer: 483 samples, highest 1390 m",
-        "eggtimer: 479 samples, highest 1390 m",
+        "eggtimer: 480 samples, highest 1380 m",
+        "eggtimer: 477 samples, highest 1380 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1167,8 +1167,8 @@
       "set": "pair-a",
       "index": 1565,
       "made": [
-        "altos: 1779 samples, highest 749 m",
-        "imu-500hz: 3226 samples, highest 744 m",
+        "altos: 1772 samples, highest 746 m",
+        "imu-500hz: 3211 samples, highest 738 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1176,8 +1176,8 @@
       "set": "pair-a",
       "index": 1607,
       "made": [
-        "perfectflite: 1194 samples, highest 2960 m",
-        "altos: 2640 samples, highest 2960 m",
+        "perfectflite: 1192 samples, highest 2940 m",
+        "altos: 2632 samples, highest 2940 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1185,8 +1185,8 @@
       "set": "pair-a",
       "index": 1666,
       "made": [
-        "eggtimer: 523 samples, highest 2910 m",
-        "perfectflite: 1217 samples, highest 2900 m",
+        "eggtimer: 521 samples, highest 2880 m",
+        "perfectflite: 1214 samples, highest 2870 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1194,8 +1194,8 @@
       "set": "pair-a",
       "index": 1704,
       "made": [
-        "altos: 4934 samples, highest 2840 m",
-        "altos: 4908 samples, highest 2850 m",
+        "altos: 4918 samples, highest 2830 m",
+        "altos: 4892 samples, highest 2840 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1203,8 +1203,8 @@
       "set": "pair-a",
       "index": 1745,
       "made": [
-        "imu-500hz: 4893 samples, highest 1330 m",
-        "eggtimer: 476 samples, highest 1320 m",
+        "imu-500hz: 4869 samples, highest 1320 m",
+        "eggtimer: 473 samples, highest 1310 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1212,8 +1212,8 @@
       "set": "pair-a",
       "index": 1785,
       "made": [
-        "eggtimer: 961 samples, highest 2530 m",
-        "eggtimer: 961 samples, highest 2530 m",
+        "eggtimer: 957 samples, highest 2510 m",
+        "eggtimer: 956 samples, highest 2500 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1221,8 +1221,8 @@
       "set": "pair-a",
       "index": 1837,
       "made": [
-        "eggtimer: 510 samples, highest 1450 m",
-        "altos: 2564 samples, highest 1460 m",
+        "eggtimer: 508 samples, highest 1440 m",
+        "altos: 2550 samples, highest 1450 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1230,8 +1230,8 @@
       "set": "pair-a",
       "index": 1879,
       "made": [
-        "imu-500hz: 3198 samples, highest 784 m",
-        "imu-500hz: 3258 samples, highest 796 m",
+        "imu-500hz: 3178 samples, highest 777 m",
+        "imu-500hz: 3238 samples, highest 789 m",
         "offset: 57 s, truth 57 s, 0.012 of 1.41 s, inside"
       ]
     },
@@ -1239,8 +1239,8 @@
       "set": "pair-a",
       "index": 1917,
       "made": [
-        "altos: 4514 samples, highest 3560 m",
-        "imu-500hz: 10679 samples, highest 3570 m",
+        "altos: 4442 samples, highest 3460 m",
+        "imu-500hz: 10475 samples, highest 3450 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1248,8 +1248,8 @@
       "set": "pair-a",
       "index": 1970,
       "made": [
-        "perfectflite: 1803 samples, highest 1340 m",
-        "imu-500hz: 4659 samples, highest 1360 m",
+        "perfectflite: 1794 samples, highest 1330 m",
+        "imu-500hz: 4637 samples, highest 1340 m",
         "offset: -414 s, truth -414 s, 0.017 of 1.49 s, inside"
       ]
     },
@@ -1257,8 +1257,8 @@
       "set": "pair-a",
       "index": 2010,
       "made": [
-        "altos: 4926 samples, highest 2720 m",
-        "eggtimer: 980 samples, highest 2720 m",
+        "altos: 4912 samples, highest 2710 m",
+        "eggtimer: 978 samples, highest 2710 m",
         "offset: 482 s, truth 482 s, 0.005 of 1.46 s, inside"
       ]
     },
@@ -1266,8 +1266,8 @@
       "set": "pair-a",
       "index": 2056,
       "made": [
-        "perfectflite: 5640 samples, highest 2720 m",
-        "altos: 4874 samples, highest 2730 m",
+        "perfectflite: 5616 samples, highest 2700 m",
+        "altos: 4853 samples, highest 2700 m",
         "offset: -148 s, truth -148 s, -0.032 of 1.46 s, inside"
       ]
     },
@@ -1275,8 +1275,8 @@
       "set": "pair-a",
       "index": 2112,
       "made": [
-        "altos: 3742 samples, highest 2790 m",
-        "altos: 3770 samples, highest 2810 m",
+        "altos: 3692 samples, highest 2720 m",
+        "altos: 3719 samples, highest 2740 m",
         "offset: 230 s, truth 230 s, 0.009 of 1.34 s, inside"
       ]
     },
@@ -1284,8 +1284,8 @@
       "set": "pair-a",
       "index": 2156,
       "made": [
-        "imu-500hz: 5263 samples, highest 1620 m",
-        "imu-500hz: 5019 samples, highest 1620 m",
+        "imu-500hz: 5242 samples, highest 1610 m",
+        "imu-500hz: 4998 samples, highest 1610 m",
         "offset: 302 s, truth 302 s, 0.011 of 1.41 s, inside"
       ]
     },
@@ -1293,8 +1293,8 @@
       "set": "pair-a",
       "index": 2198,
       "made": [
-        "eggtimer: 968 samples, highest 2590 m",
-        "imu-500hz: 13708 samples, highest 2610 m",
+        "eggtimer: 965 samples, highest 2580 m",
+        "imu-500hz: 13663 samples, highest 2600 m",
         "offset: 297 s, truth 297 s, 0.024 of 1.49 s, inside"
       ]
     },
@@ -1302,8 +1302,8 @@
       "set": "pair-b",
       "index": 0,
       "made": [
-        "perfectflite: 5660 samples, highest 2840 m",
-        "perfectflite: 5592 samples, highest 2840 m",
+        "perfectflite: 5649 samples, highest 2830 m",
+        "perfectflite: 5582 samples, highest 2830 m",
         "offset: -384 s, truth -384 s, 0.045 of 1.57 s, inside"
       ]
     },
@@ -1311,8 +1311,8 @@
       "set": "pair-b",
       "index": 37,
       "made": [
-        "eggtimer: 1016 samples, highest 2850 m",
-        "eggtimer: 1016 samples, highest 2850 m",
+        "eggtimer: 1013 samples, highest 2840 m",
+        "eggtimer: 1014 samples, highest 2840 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1320,8 +1320,8 @@
       "set": "pair-b",
       "index": 85,
       "made": [
-        "eggtimer: 775 samples, highest 2800 m",
-        "eggtimer: 763 samples, highest 2800 m",
+        "eggtimer: 765 samples, highest 2740 m",
+        "eggtimer: 753 samples, highest 2740 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1329,8 +1329,8 @@
       "set": "pair-b",
       "index": 131,
       "made": [
-        "eggtimer: 366 samples, highest 728 m",
-        "eggtimer: 357 samples, highest 729 m",
+        "eggtimer: 364 samples, highest 723 m",
+        "eggtimer: 356 samples, highest 724 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1338,8 +1338,8 @@
       "set": "pair-b",
       "index": 184,
       "made": [
-        "eggtimer: 979 samples, highest 2730 m",
-        "perfectflite: 5670 samples, highest 2730 m",
+        "eggtimer: 976 samples, highest 2720 m",
+        "perfectflite: 5656 samples, highest 2710 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1347,8 +1347,8 @@
       "set": "pair-b",
       "index": 245,
       "made": [
-        "perfectflite: 11168 samples, highest 3940 m",
-        "eggtimer: 1590 samples, highest 3910 m",
+        "perfectflite: 11096 samples, highest 3910 m",
+        "eggtimer: 1581 samples, highest 3880 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1356,8 +1356,8 @@
       "set": "pair-b",
       "index": 299,
       "made": [
-        "imu-500hz: 9618 samples, highest 3200 m",
-        "imu-500hz: 9372 samples, highest 3220 m",
+        "imu-500hz: 9515 samples, highest 3150 m",
+        "imu-500hz: 9269 samples, highest 3160 m",
         "offset: -419 s, truth -419 s, 0.014 of 1.41 s, inside"
       ]
     },
@@ -1365,8 +1365,8 @@
       "set": "pair-b",
       "index": 344,
       "made": [
-        "altos: 4848 samples, highest 2690 m",
-        "eggtimer: 982 samples, highest 2670 m",
+        "altos: 4825 samples, highest 2670 m",
+        "eggtimer: 976 samples, highest 2650 m",
         "offset: -32.6 s, truth -32.5 s, -0.020 of 1.46 s, inside"
       ]
     },
@@ -1374,8 +1374,8 @@
       "set": "pair-b",
       "index": 382,
       "made": [
-        "eggtimer: 788 samples, highest 2850 m",
-        "imu-500hz: 9153 samples, highest 2860 m",
+        "eggtimer: 776 samples, highest 2780 m",
+        "imu-500hz: 9001 samples, highest 2780 m",
         "offset: -282 s, truth -282 s, -0.005 of 1.49 s, inside"
       ]
     },
@@ -1383,8 +1383,8 @@
       "set": "pair-b",
       "index": 436,
       "made": [
-        "altos: 4104 samples, highest 3330 m",
-        "eggtimer: 825 samples, highest 3320 m",
+        "altos: 4068 samples, highest 3270 m",
+        "eggtimer: 817 samples, highest 3260 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1392,8 +1392,8 @@
       "set": "pair-b",
       "index": 490,
       "made": [
-        "perfectflite: 2149 samples, highest 1600 m",
-        "imu-500hz: 5381 samples, highest 1610 m",
+        "perfectflite: 2142 samples, highest 1590 m",
+        "imu-500hz: 5362 samples, highest 1610 m",
         "offset: -288 s, truth -288 s, -0.057 of 1.62 s, inside"
       ]
     },
@@ -1401,8 +1401,8 @@
       "set": "pair-b",
       "index": 530,
       "made": [
-        "imu-500hz: 4543 samples, highest 1360 m",
-        "altos: 2433 samples, highest 1360 m",
+        "imu-500hz: 4520 samples, highest 1350 m",
+        "altos: 2421 samples, highest 1340 m",
         "offset: 68.6 s, truth 68.7 s, -0.045 of 1.38 s, inside"
       ]
     },
@@ -1410,8 +1410,8 @@
       "set": "pair-b",
       "index": 577,
       "made": [
-        "perfectflite: 1122 samples, highest 700 m",
-        "perfectflite: 1158 samples, highest 709 m",
+        "perfectflite: 1118 samples, highest 696 m",
+        "perfectflite: 1153 samples, highest 706 m",
         "offset: -106 s, truth -106 s, -0.007 of 1.7 s, inside"
       ]
     },
@@ -1419,8 +1419,8 @@
       "set": "pair-b",
       "index": 616,
       "made": [
-        "eggtimer: 986 samples, highest 2750 m",
-        "eggtimer: 977 samples, highest 2750 m",
+        "eggtimer: 983 samples, highest 2740 m",
+        "eggtimer: 973 samples, highest 2740 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1428,8 +1428,8 @@
       "set": "pair-b",
       "index": 666,
       "made": [
-        "eggtimer: 297 samples, highest 550 m",
-        "eggtimer: 315 samples, highest 552 m",
+        "eggtimer: 294 samples, highest 543 m",
+        "eggtimer: 312 samples, highest 544 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1437,8 +1437,8 @@
       "set": "pair-b",
       "index": 719,
       "made": [
-        "perfectflite: 1304 samples, highest 750 m",
-        "altos: 1805 samples, highest 750 m",
+        "perfectflite: 1296 samples, highest 742 m",
+        "altos: 1795 samples, highest 745 m",
         "offset: -533 s, truth -533 s, -0.016 of 1.46 s, inside"
       ]
     },
@@ -1446,8 +1446,8 @@
       "set": "pair-b",
       "index": 760,
       "made": [
-        "eggtimer: 725 samples, highest 2550 m",
-        "eggtimer: 723 samples, highest 2550 m",
+        "eggtimer: 718 samples, highest 2510 m",
+        "eggtimer: 716 samples, highest 2510 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1455,8 +1455,8 @@
       "set": "pair-b",
       "index": 812,
       "made": [
-        "imu-500hz: 26138 samples, highest 3540 m",
-        "imu-500hz: 26214 samples, highest 3550 m",
+        "imu-500hz: 25976 samples, highest 3520 m",
+        "imu-500hz: 26052 samples, highest 3530 m",
         "offset: -179 s, truth -179 s, -0.011 of 1.41 s, inside"
       ]
     },
@@ -1464,8 +1464,8 @@
       "set": "pair-b",
       "index": 857,
       "made": [
-        "imu-500hz: 4628 samples, highest 1300 m",
-        "perfectflite: 1810 samples, highest 1310 m",
+        "imu-500hz: 4603 samples, highest 1290 m",
+        "perfectflite: 1800 samples, highest 1300 m",
         "offset: -453 s, truth -453 s, 0.004 of 1.49 s, inside"
       ]
     },
@@ -1473,8 +1473,8 @@
       "set": "pair-b",
       "index": 898,
       "made": [
-        "perfectflite: 3216 samples, highest 2990 m",
-        "eggtimer: 765 samples, highest 2970 m",
+        "perfectflite: 3180 samples, highest 2950 m",
+        "eggtimer: 759 samples, highest 2920 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1482,8 +1482,8 @@
       "set": "pair-b",
       "index": 945,
       "made": [
-        "perfectflite: 1024 samples, highest 584 m",
-        "altos: 1486 samples, highest 598 m",
+        "perfectflite: 1017 samples, highest 577 m",
+        "altos: 1478 samples, highest 593 m",
         "offset: 348 s, truth 348 s, 0.001 of 1.46 s, inside"
       ]
     },
@@ -1491,8 +1491,8 @@
       "set": "pair-b",
       "index": 1012,
       "made": [
-        "altos: 1812 samples, highest 727 m",
-        "eggtimer: 350 samples, highest 722 m",
+        "altos: 1805 samples, highest 722 m",
+        "eggtimer: 348 samples, highest 717 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1500,8 +1500,8 @@
       "set": "pair-b",
       "index": 1063,
       "made": [
-        "altos: 3765 samples, highest 2800 m",
-        "perfectflite: 3017 samples, highest 2810 m",
+        "altos: 3723 samples, highest 2750 m",
+        "perfectflite: 2972 samples, highest 2760 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1509,8 +1509,8 @@
       "set": "pair-b",
       "index": 1119,
       "made": [
-        "perfectflite: 5476 samples, highest 2510 m",
-        "eggtimer: 954 samples, highest 2510 m",
+        "perfectflite: 5452 samples, highest 2490 m",
+        "eggtimer: 949 samples, highest 2490 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1518,8 +1518,8 @@
       "set": "pair-b",
       "index": 1153,
       "made": [
-        "imu-500hz: 7130 samples, highest 2600 m",
-        "altos: 3509 samples, highest 2600 m",
+        "imu-500hz: 7018 samples, highest 2550 m",
+        "altos: 3466 samples, highest 2540 m",
         "offset: 98.5 s, truth 98.6 s, -0.061 of 1.42 s, inside"
       ]
     },
@@ -1527,8 +1527,8 @@
       "set": "pair-b",
       "index": 1197,
       "made": [
-        "imu-500hz: 2922 samples, highest 3060 m",
-        "imu-500hz: 3031 samples, highest 3060 m",
+        "imu-500hz: 2918 samples, highest 3050 m",
+        "imu-500hz: 3028 samples, highest 3050 m",
         "offset: -44.3 s, truth -44.4 s, 0.045 of 1.41 s, inside"
       ]
     },
@@ -1536,8 +1536,8 @@
       "set": "pair-b",
       "index": 1257,
       "made": [
-        "perfectflite: 1940 samples, highest 1360 m",
-        "eggtimer: 499 samples, highest 1340 m",
+        "perfectflite: 1931 samples, highest 1350 m",
+        "eggtimer: 496 samples, highest 1330 m",
         "offset: -353 s, truth -353 s, -0.010 of 1.57 s, inside"
       ]
     },
@@ -1545,8 +1545,8 @@
       "set": "pair-b",
       "index": 1302,
       "made": [
-        "eggtimer: 1611 samples, highest 3960 m",
-        "perfectflite: 11439 samples, highest 3990 m",
+        "eggtimer: 1604 samples, highest 3940 m",
+        "perfectflite: 11380 samples, highest 3970 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1554,8 +1554,8 @@
       "set": "pair-b",
       "index": 1349,
       "made": [
-        "altos: 2387 samples, highest 1370 m",
-        "imu-500hz: 4721 samples, highest 1370 m",
+        "altos: 2374 samples, highest 1350 m",
+        "imu-500hz: 4699 samples, highest 1360 m",
         "offset: -222 s, truth -222 s, 0.008 of 1.38 s, inside"
       ]
     },
@@ -1563,8 +1563,8 @@
       "set": "pair-b",
       "index": 1403,
       "made": [
-        "perfectflite: 1363 samples, highest 871 m",
-        "eggtimer: 390 samples, highest 860 m",
+        "perfectflite: 1355 samples, highest 863 m",
+        "eggtimer: 389 samples, highest 853 m",
         "offset: -432 s, truth -432 s, -0.039 of 1.57 s, inside"
       ]
     },
@@ -1572,8 +1572,8 @@
       "set": "pair-b",
       "index": 1452,
       "made": [
-        "perfectflite: 1224 samples, highest 694 m",
-        "altos: 1822 samples, highest 712 m",
+        "perfectflite: 1217 samples, highest 689 m",
+        "altos: 1813 samples, highest 707 m",
         "offset: -105 s, truth -105 s, 0.003 of 1.49 s, inside"
       ]
     },
@@ -1581,8 +1581,8 @@
       "set": "pair-b",
       "index": 1492,
       "made": [
-        "perfectflite: 3948 samples, highest 3410 m",
-        "imu-500hz: 10045 samples, highest 3410 m",
+        "perfectflite: 3900 samples, highest 3340 m",
+        "imu-500hz: 9925 samples, highest 3350 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1590,8 +1590,8 @@
       "set": "pair-b",
       "index": 1530,
       "made": [
-        "perfectflite: 11881 samples, highest 4330 m",
-        "altos: 8565 samples, highest 4310 m",
+        "perfectflite: 11832 samples, highest 4310 m",
+        "altos: 8538 samples, highest 4290 m",
         "offset: -94.6 s, truth -94.6 s, -0.032 of 1.46 s, inside"
       ]
     },
@@ -1599,8 +1599,8 @@
       "set": "pair-b",
       "index": 1572,
       "made": [
-        "eggtimer: 961 samples, highest 4190 m",
-        "imu-500hz: 11182 samples, highest 4200 m",
+        "eggtimer: 947 samples, highest 4070 m",
+        "imu-500hz: 10982 samples, highest 4080 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1608,8 +1608,8 @@
       "set": "pair-b",
       "index": 1623,
       "made": [
-        "perfectflite: 3141 samples, highest 2830 m",
-        "perfectflite: 3056 samples, highest 2840 m",
+        "perfectflite: 3106 samples, highest 2800 m",
+        "perfectflite: 3021 samples, highest 2800 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1617,8 +1617,8 @@
       "set": "pair-b",
       "index": 1676,
       "made": [
-        "eggtimer: 276 samples, highest 481 m",
-        "altos: 1408 samples, highest 492 m",
+        "eggtimer: 274 samples, highest 477 m",
+        "altos: 1400 samples, highest 488 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1626,8 +1626,8 @@
       "set": "pair-b",
       "index": 1727,
       "made": [
-        "eggtimer: 476 samples, highest 1320 m",
-        "perfectflite: 1997 samples, highest 1340 m",
+        "eggtimer: 473 samples, highest 1310 m",
+        "perfectflite: 1988 samples, highest 1330 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1635,8 +1635,8 @@
       "set": "pair-b",
       "index": 1776,
       "made": [
-        "altos: 4814 samples, highest 2560 m",
-        "altos: 4798 samples, highest 2560 m",
+        "altos: 4801 samples, highest 2550 m",
+        "altos: 4784 samples, highest 2550 m",
         "offset: 248 s, truth 248 s, 0.007 of 1.34 s, inside"
       ]
     },
@@ -1644,8 +1644,8 @@
       "set": "pair-b",
       "index": 1848,
       "made": [
-        "altos: 5261 samples, highest 2960 m",
-        "imu-500hz: 15081 samples, highest 2960 m",
+        "altos: 5245 samples, highest 2940 m",
+        "imu-500hz: 15039 samples, highest 2940 m",
         "offset: -30.4 s, truth -30.4 s, -0.025 of 1.38 s, inside"
       ]
     },
@@ -1653,8 +1653,8 @@
       "set": "pair-b",
       "index": 1897,
       "made": [
-        "altos: 4143 samples, highest 3250 m",
-        "altos: 4150 samples, highest 3290 m",
+        "altos: 4106 samples, highest 3200 m",
+        "altos: 4112 samples, highest 3230 m",
         "offset: 318 s, truth 318 s, -0.039 of 1.34 s, inside"
       ]
     },
@@ -1662,8 +1662,8 @@
       "set": "pair-b",
       "index": 1952,
       "made": [
-        "altos: 1829 samples, highest 729 m",
-        "altos: 1830 samples, highest 747 m",
+        "altos: 1822 samples, highest 725 m",
+        "altos: 1823 samples, highest 742 m",
         "offset: 25.4 s, truth 25.5 s, -0.017 of 1.34 s, inside"
       ]
     },
@@ -1671,8 +1671,8 @@
       "set": "pair-b",
       "index": 1998,
       "made": [
-        "imu-500hz: 14440 samples, highest 2840 m",
-        "eggtimer: 998 samples, highest 2830 m",
+        "imu-500hz: 14395 samples, highest 2820 m",
+        "eggtimer: 995 samples, highest 2810 m",
         "offset: -21.8 s, truth -21.8 s, -0.032 of 1.49 s, inside"
       ]
     },
@@ -1680,8 +1680,8 @@
       "set": "pair-b",
       "index": 2051,
       "made": [
-        "perfectflite: 3160 samples, highest 2780 m",
-        "altos: 3826 samples, highest 2740 m",
+        "perfectflite: 3123 samples, highest 2740 m",
+        "altos: 3790 samples, highest 2700 m",
         "offset: -182 s, truth -182 s, 0.007 of 1.54 s, inside"
       ]
     },
@@ -1689,8 +1689,8 @@
       "set": "pair-b",
       "index": 2104,
       "made": [
-        "altos: 4178 samples, highest 3280 m",
-        "imu-500hz: 9770 samples, highest 3310 m",
+        "altos: 4142 samples, highest 3230 m",
+        "imu-500hz: 9671 samples, highest 3250 m",
         "offset: -59.3 s, truth -59.3 s, 0.042 of 1.38 s, inside"
       ]
     },
@@ -1698,8 +1698,8 @@
       "set": "pair-b",
       "index": 2148,
       "made": [
-        "imu-500hz: 3339 samples, highest 3670 m",
-        "eggtimer: 574 samples, highest 3670 m",
+        "imu-500hz: 3335 samples, highest 3650 m",
+        "eggtimer: 573 samples, highest 3650 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1707,8 +1707,8 @@
       "set": "pair-b",
       "index": 2206,
       "made": [
-        "eggtimer: 956 samples, highest 3970 m",
-        "perfectflite: 4490 samples, highest 3980 m",
+        "eggtimer: 941 samples, highest 3850 m",
+        "perfectflite: 4400 samples, highest 3850 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1716,8 +1716,8 @@
       "set": "pair-b",
       "index": 2251,
       "made": [
-        "eggtimer: 352 samples, highest 659 m",
-        "eggtimer: 342 samples, highest 658 m",
+        "eggtimer: 351 samples, highest 654 m",
+        "eggtimer: 340 samples, highest 653 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1725,8 +1725,8 @@
       "set": "pair-b",
       "index": 2301,
       "made": [
-        "perfectflite: 1846 samples, highest 1410 m",
-        "altos: 2404 samples, highest 1430 m",
+        "perfectflite: 1837 samples, highest 1400 m",
+        "altos: 2390 samples, highest 1420 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1734,8 +1734,8 @@
       "set": "staged",
       "index": 0,
       "made": [
-        "rrc3: 13493 samples, highest 2840 m",
-        "altos: 948 samples, highest 712 m",
+        "rrc3: 13310 samples, highest 2800 m",
+        "altos: 944 samples, highest 705 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1743,8 +1743,8 @@
       "set": "staged",
       "index": 21,
       "made": [
-        "altos: 9135 samples, highest 3110 m",
-        "eggtimer: 198 samples, highest 715 m",
+        "altos: 9034 samples, highest 3070 m",
+        "eggtimer: 197 samples, highest 710 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1752,8 +1752,8 @@
       "set": "staged",
       "index": 42,
       "made": [
-        "altos: 8516 samples, highest 2800 m",
-        "imu-500hz: 2655 samples, highest 690 m",
+        "altos: 8417 samples, highest 2760 m",
+        "imu-500hz: 2638 samples, highest 684 m",
         "offset: -479 s, truth -479 s, 0.009 of 1.38 s, inside"
       ]
     },
@@ -1762,7 +1762,7 @@
       "index": 63,
       "made": [
         "gnss-tracker: 0 samples, no height",
-        "imu-500hz: 2741 samples, highest 687 m",
+        "imu-500hz: 2721 samples, highest 680 m",
         "offset: withheld (ReceiverDropout)"
       ]
     },
@@ -1770,7 +1770,7 @@
       "set": "staged",
       "index": 84,
       "made": [
-        "perfectflite: 16739 samples, highest 3390 m",
+        "perfectflite: 16527 samples, highest 3350 m",
         "gnss-tracker: 0 samples, no height",
         "offset: withheld (ShortPad)"
       ]
@@ -1779,8 +1779,8 @@
       "set": "staged",
       "index": 105,
       "made": [
-        "eggtimer: 1595 samples, highest 2650 m",
-        "rrc3: 976 samples, highest 703 m",
+        "eggtimer: 1575 samples, highest 2610 m",
+        "rrc3: 969 samples, highest 696 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1788,8 +1788,8 @@
       "set": "staged",
       "index": 126,
       "made": [
-        "perfectflite: 13125 samples, highest 2630 m",
-        "eggtimer: 197 samples, highest 679 m",
+        "perfectflite: 12963 samples, highest 2590 m",
+        "eggtimer: 196 samples, highest 674 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1797,8 +1797,8 @@
       "set": "staged",
       "index": 147,
       "made": [
-        "perfectflite: 15420 samples, highest 3260 m",
-        "imu-500hz: 2876 samples, highest 995 m",
+        "perfectflite: 15243 samples, highest 3220 m",
+        "imu-500hz: 2860 samples, highest 989 m",
         "offset: -353 s, truth -353 s, 0.014 of 1.52 s, inside"
       ]
     },
@@ -1806,8 +1806,8 @@
       "set": "staged",
       "index": 168,
       "made": [
-        "rrc3: 13770 samples, highest 2750 m",
-        "perfectflite: 982 samples, highest 729 m",
+        "rrc3: 13604 samples, highest 2710 m",
+        "perfectflite: 976 samples, highest 703 m",
         "offset: withheld (ShortPad)"
       ]
     },
@@ -1815,7 +1815,7 @@
       "set": "staged",
       "index": 189,
       "made": [
-        "altos: 8708 samples, highest 2830 m",
+        "altos: 8606 samples, highest 2790 m",
         "gnss-tracker: 0 samples, no height",
         "offset: withheld (ReceiverDropout)"
       ]

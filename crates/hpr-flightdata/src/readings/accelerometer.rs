@@ -48,9 +48,10 @@
 //! the thrust, says nothing. Gravity is settled when one witness or more says and none
 //! disagrees, except that a coast at about −1 g doesn't settle it alone: a part that holds
 //! gravity reads its drag there, and a rocket still fast at apogee, arcing over, can drag about 1 g
-//! ([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). Its about 0 can
-//! stand alone, as a part without gravity reads −1 g or below in a coast, unless a net push
-//! forward (thrust less drag) of between about 0.75 and 1.25 g still acts in that second.
+//! ([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). Its about 0
+//! stands alone only where the trace stays above −0.75 g, −1 g and the tolerance, from there to apogee
+//! ([`falls_by_apogee`]): a part without gravity reads 0 while a motor pushes at 1 g net, and −1 g or below once
+//! it stops ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)).
 //! Otherwise nothing is read ([`Reason::GravityUnstated`]). A sample that repeats the time before
 //! it is left out, as the primary track leaves it ([`first_at_each_time`]).
 //!
@@ -84,11 +85,19 @@
 //! falls steeply and the coast's drag eases slowly, so burnout lies near the first such sample:
 //! the reading is the first, less half the window, and its bound the span of those samples, an
 //! interval, as a part's filter spreads a thrust cut off at once over about a sample, and the
-//! window's `2h` intervals, or two intervals if that is more. The search runs from the fall
-//! through zero until the averaged trace climbs `4N` above its least so far, as the coast's easing
-//! drag lifts it. If it never does before apogee, or the least lies within `3N` of zero, too
-//! little drag to see, the accelerometer gives no burnout; nor after more than one burn, an air
-//! start's or a sustainer's, as the tuning set's flights burn once.
+//! window's `2h` intervals, or two intervals if that is more. The search for the least runs from the
+//! fall through zero until the averaged trace climbs `4N` above it, as the coast's easing drag lifts
+//! it. If it never does before apogee, or the least lies within `3N` of zero, too little drag to
+//! see, the accelerometer gives no burnout; nor after more than one burn, an air start's or a
+//! sustainer's, as the tuning set's flights burn once.
+//!
+//! **When the thrust may have ended.** A thrust that holds for a moment as it tails off, below an easing
+//! drag, ends after that least, and need not read as low again. A drag that rises after burnout, by a
+//! brake, a stage's separation or a gust, can put the least after it. So the reading stays by the least,
+//! and its bound and its 90% interval run on to every time the trace leaves open: from the first the
+//! fall stops at to the last a coast can't write, or the end of a gap that may hide one
+//! ([`thrust_end`](super::thrust_end), which says what it can't see). Where that bound reaches apogee's earliest time,
+//! the accelerometer's burnout isn't given.
 //!
 //! **From the speed's peak.** A rocket gains speed only while the thrust beats the drag and its
 //! weight, and after burnout its speed up falls at least as fast as gravity pulls it, so the top
@@ -101,7 +110,8 @@
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 
 use super::gaps::{self, Gap};
-use super::interval;
+use super::interval::{self, Interval};
+use super::thrust_end::Fall;
 use super::{
     ACCEL_BIAS_M_S2, ACCEL_NOISE_SIGMAS, ACCEL_SCALE_SHARE, Accelerometer, Apogee, BURN_LEAST_S,
     BURNOUT_MEAN_S, Burnout, COAST_SPAN_S, Clip, FLAT_TOP_M_S2, FLAT_TOP_S, FLAT_TOP_SAMPLES,
@@ -478,15 +488,36 @@ pub(super) fn read(
         .collect();
     // A coast at about −1 g says gravity is out only beside another witness (#806). A part that
     // holds gravity reads its drag there, `−D/m`, and a rocket still fast at apogee, arcing over,
-    // can drag about 1 g. Its about 0 stands alone, as before: without gravity a coasting part
-    // reads `−D/m − g`, drag only pushing it further below −1 g, so reading within the tolerance
-    // of 0 takes a net forward push (thrust less drag) of between about 0.75 and 1.25 g. A thrust
-    // still burning in that second gives one, a risk left open and untested (#1131): on a part
-    // that takes gravity out, with no family word and no pad, it reads gravity in and the top
-    // 1 g low.
+    // can drag about 1 g. Its about 0 can stand alone: without gravity a coasting part reads
+    // `−D/m − g`, drag only pushing it further below −1 g, so reading within the tolerance of 0 takes
+    // a net forward push (thrust less drag) of between about 0.75 and 1.25 g. A thrust still burning
+    // in that second gives one (#1131). But it ends before the top, and a part without gravity reads
+    // −1 g or less from there on. So the coast stands alone only where the trace is seen to stay above
+    // that until apogee ([`falls_by_apogee`]).
+    let holes = gaps::holes(&time, &raw, GAP_S);
     let lone_coast_out = matches!(said.as_slice(), [(Gravity::Out, GravityBy::Coast)]);
+    let fallen = match (said.as_slice(), top_from_s) {
+        ([(Gravity::In, GravityBy::Coast)], Some(top_from_s)) => {
+            let from = time[..=end].partition_point(|t| *t < top_from_s - COAST_SPAN_S);
+            falls_by_apogee(
+                &time,
+                &running_mean(&turned_clean, half_mean),
+                (from.min(end), end),
+                apogee_s,
+                interval,
+                &holes,
+            )
+        }
+        _ => None,
+    };
     let gravity = match said.first() {
-        Some(&first) if !lone_coast_out && said.iter().all(|(word, _)| *word == first.0) => first,
+        Some(&first)
+            if !lone_coast_out
+                && fallen.is_none()
+                && said.iter().all(|(word, _)| *word == first.0) =>
+        {
+            first
+        }
         _ => {
             let family = match stated.gravity {
                 Some(Gravity::In) => "says its readings hold gravity",
@@ -508,8 +539,15 @@ pub(super) fn read(
                 "only the coast says, and a coast at −1 g says gravity is out only beside \
                  another witness: a part that holds gravity reads its drag there, and a rocket \
                  still fast at apogee, arcing over, can drag about 1 g"
+                    .to_owned()
+            } else if let Some(fallen) = fallen {
+                format!(
+                    "only the coast says, and a coast at 0 says gravity is in only where the trace \
+                     stays near it to apogee: {fallen}. A part that takes gravity out reads 0 while a \
+                     motor pushes at 1 g, and −1 g once it stops"
+                )
             } else {
-                "they don't settle it, or disagree"
+                "they don't settle it, or disagree".to_owned()
             };
             return withheld(
                 Reason::GravityUnstated,
@@ -571,7 +609,6 @@ pub(super) fn read(
         );
     }
     let gaps = gaps::gaps(&time, &raw, GAP_S);
-    let holes = gaps::holes(&time, &raw, GAP_S);
     // A gap in the accelerometer's own samples that meets the thrust, from the sample before its rise
     // to its fall.
     let meets = |span: &Span| {
@@ -755,7 +792,34 @@ pub(super) fn read(
             LIFTOFF_ACCELERATION_M_S2 / g,
             time[last.rise]
         )),
-        _ if !ended => Err(format!(
+        [burn] if ended => burnout(
+            &time,
+            &f,
+            &f_clean,
+            &mean,
+            (burn.rise, end, apogee_s),
+            top_index,
+            (step, ACCEL_BIAS_M_S2 + strayed_m_s2),
+            interval,
+            (&gaps, &holes),
+        )
+        .and_then(|(time_s, bound_s, interval_s)| match earliest_s {
+            Some(earliest_s) if time_s < earliest_s => Err(format!(
+                "the accelerometer's burnout, {time_s:.2} s, would come before liftoff's \
+                     earliest time by the heights, {earliest_s:.2} s"
+            )),
+            // A charge that fires by the top jolts the part backward by more than a slow
+            // rocket's drag, and the least reading is then the jolt's.
+            _ if top_from_s.is_some_and(|top_from_s| time_s + bound_s > top_from_s) => {
+                Err(format!(
+                    "the accelerometer's burnout, {time_s:.2} s within {bound_s:.2} s, may lie \
+                         as late as the top, where a charge that fires makes the trace read least. \
+                         So the least can't be told for burnout's"
+                ))
+            }
+            _ => Ok((time_s, bound_s, interval_s)),
+        }),
+        _ => Err(format!(
             "the accelerometer's thrust, past {:.0} g from {:.2} s, never falls through zero \
              before {}. The thrust doesn't end on the channel, so it shows no burnout",
             LIFTOFF_ACCELERATION_M_S2 / g,
@@ -766,30 +830,12 @@ pub(super) fn read(
                 "apogee"
             }
         )),
-        _ => burnout(&time, &f, &mean, end, top_index, step, interval, &gaps).and_then(
-            |(time_s, bound_s)| match earliest_s {
-                Some(earliest_s) if time_s < earliest_s => Err(format!(
-                    "the accelerometer's burnout, {time_s:.2} s, would come before liftoff's \
-                     earliest time by the heights, {earliest_s:.2} s"
-                )),
-                // A charge that fires by the top jolts the part backward by more than a slow
-                // rocket's drag, and the least reading is then the jolt's.
-                _ if top_from_s.is_some_and(|top_from_s| time_s + bound_s > top_from_s) => {
-                    Err(format!(
-                        "the accelerometer reads least by the top, at {time_s:.2} s within \
-                         {bound_s:.2} s, as a charge that fires there makes it. So the least can't be \
-                         told for burnout's"
-                    ))
-                }
-                _ => Ok((time_s, bound_s)),
-            },
-        ),
     };
     let burnout = match read {
-        Ok((time_s, bound_s)) => Reading::Read(Burnout {
+        Ok((time_s, bound_s, interval_s)) => Reading::Read(Burnout {
             time_s,
             bound_s,
-            interval_s: interval::BURNOUT_SHARES.interval(time_s, bound_s),
+            interval_s,
             lower_end_s: None,
             time_after_liftoff_s: heights.liftoff.value().map(|l| time_s - l.time_s),
             is_floor: false,
@@ -888,7 +934,7 @@ const TIE_SHARE: f64 = 1e-9;
 
 /// The longest stretch with no sample that is still the accelerometer's rate and not a gap in it, s,
 /// HPR Sim's choice: an ignition spike lasts about a tenth of a second.
-const GAP_S: f64 = 0.1;
+pub(super) const GAP_S: f64 = 0.1;
 
 /// The most of [`Liftoff::unfitted_s`] the search for the thrust starts earlier by, s: more than the
 /// noise that swings about liftoff adds on any step read (0.14 s at the least rise).
@@ -1117,6 +1163,42 @@ fn coast_level(
     } else {
         None
     }
+}
+
+/// Why a coast near 0 may be a thrust still burning on a part that takes gravity out, or `None` where
+/// the trace rules one out: `mean`, the turned trace averaged at `interval`, stays above −1 g and
+/// [`GRAVITY_TOLERANCE_G`], −0.75 g, over its samples `(from, end)`, the coast's second to apogee's time
+/// `apogee_s`, with none of the gaps in its samples `holes` there. A thrust ends before the top, as a
+/// rocket slows to a stop only once it has, and such a part reads −1 g or less from then on.
+fn falls_by_apogee(
+    time: &[f64],
+    mean: &[f64],
+    (from, end): (usize, usize),
+    apogee_s: f64,
+    interval: f64,
+    holes: &[Gap],
+) -> Option<String> {
+    let least = -(1.0 - GRAVITY_TOLERANCE_G) * STANDARD_GRAVITY_MPS2;
+    if let Some(low) = (from..=end).find(|&k| mean[k] <= least) {
+        return Some(format!(
+            "it falls to {:.2} g at {:.2} s",
+            mean[low] / STANDARD_GRAVITY_MPS2,
+            time[low]
+        ));
+    }
+    let hole = &holes[holes.partition_point(|hole| hole.after <= from)..];
+    if let Some(hole) = hole.first().filter(|hole| hole.before <= end) {
+        return Some(format!(
+            "it holds no sample from {:.2} s to {:.2} s",
+            hole.from_s, hole.to_s
+        ));
+    }
+    (end + 1 == time.len() && apogee_s - time[end] > GAP_S.max(2.0 * interval)).then(|| {
+        format!(
+            "it ends at {:.2} s, before apogee's {apogee_s:.2} s",
+            time[end]
+        )
+    })
 }
 
 /// The thrust's witness to which way up the accelerometer reads, from its cleaned trace `clean`
@@ -1358,10 +1440,12 @@ fn direction(
     }
 }
 
-/// Burnout from the accelerometer: its time and bound, or why the accelerometer gives none. `f`
-/// is the trace, `mean` its cleaned twin averaged over [`BURNOUT_MEAN_S`] at `interval`, `end` the
-/// last sample before apogee, `top_index` the top acceleration's and `holes` the gaps in the
-/// trace's samples.
+/// Burnout from the accelerometer: its time, its bound and its 90% interval, or why the
+/// accelerometer gives none. `f` is the trace, `clean` its cleaned twin and `mean` that averaged over
+/// [`BURNOUT_MEAN_S`] at `interval`. `rise` is where the burn rises, `end` the last sample before
+/// apogee at `apogee_s`, `top_index` the top acceleration's. `step` is the trace's and `bias` how far
+/// the part may read off all along, m/s². `gaps` and `holes` are the trace's ([`gaps::gaps`],
+/// [`gaps::holes`]).
 #[expect(
     clippy::too_many_arguments,
     reason = "the trace, its marks and its gaps, each read once"
@@ -1369,13 +1453,14 @@ fn direction(
 fn burnout(
     time: &[f64],
     f: &[f64],
+    clean: &[f64],
     mean: &[f64],
-    end: usize,
+    (rise, end, apogee_s): (usize, usize, f64),
     top_index: usize,
-    step: f64,
+    (step, bias): (f64, f64),
     interval: f64,
-    holes: &[Gap],
-) -> Result<(f64, f64), String> {
+    (gaps, holes): (&[Gap], &[Gap]),
+) -> Result<(f64, f64, Option<Interval>), String> {
     // The trace averaged over [`BURNOUT_MEAN_S`], `2h + 1` samples, which cuts its noise by
     // √(2h + 1) and spreads burnout over the window.
     let h = half_window(BURNOUT_MEAN_S, interval);
@@ -1396,36 +1481,36 @@ fn burnout(
     let averaged = ((2 * h + 1) as f64).sqrt();
     let n =
         ACCEL_NOISE_SIGMAS * noise(&f[top_index..noise_end.max(top_index + 1)]) / averaged + step;
-    let mut least = (f64::INFINITY, crossing);
-    let mut stop = None;
+    let mut least = f64::INFINITY;
+    let mut first_dip = None;
     for (k, value) in mean.iter().enumerate().take(end + 1).skip(crossing) {
-        if *value < least.0 {
-            least = (*value, k);
-        } else if *value > least.0 + 4.0 * n {
-            stop = Some(k);
+        if *value < least {
+            least = *value;
+        } else if *value > least + 4.0 * n {
+            first_dip = Some((least, k));
             break;
         }
     }
-    let Some(stop) = stop else {
+    let Some((first_least, climbed)) = first_dip else {
         return Err(format!(
             "the accelerometer's reading doesn't climb {:.2} m/s² back from its least, four times \
              its noise and step, before apogee. Burnout can't be told from the coast",
             4.0 * n
         ));
     };
-    if least.0 > -3.0 * n {
+    if first_least > -3.0 * n {
         return Err(format!(
             "the accelerometer's least reading after the thrust, {:.2} m/s², lies within {:.2} \
              m/s², three times its noise and step, of zero. That is too little drag to tell \
              burnout by",
-            least.0,
+            first_least,
             3.0 * n
         ));
     }
-    let near: Vec<usize> = (crossing..stop)
-        .filter(|&k| mean[k] <= least.0 + 2.0 * n)
+    let near: Vec<usize> = (crossing..climbed)
+        .filter(|&k| mean[k] <= first_least + 2.0 * n)
         .collect();
-    // Never empty: the least's own sample lies in `crossing..stop` and within `2N` of itself.
+    // Never empty: the least's own sample lies in `crossing..climbed` and within `2N` of itself.
     let (Some(&first), Some(&last)) = (near.first(), near.last()) else {
         return Err(
             "the accelerometer's least reading after the thrust can't be placed".to_owned(),
@@ -1433,7 +1518,7 @@ fn burnout(
     };
     // The thrust ends between the last average that shows it and the first by the least. Where the
     // samples of those averages and of the ones between hold a gap, it may have ended anywhere in it.
-    let hole = holes
+    let hole = gaps
         .iter()
         .find(|gap| gap.after + h + 1 > crossing && gap.before < first + h);
     if let Some(gap) = hole {
@@ -1452,6 +1537,7 @@ fn burnout(
     // near the first, where the average, reaching the coast's level only once its window has
     // passed a thrust cut off at once, reads it late by `w/2`: the reading is the first less
     // `w/2`, and the bound reaches back two intervals and on to the last, an interval and `w/2`.
+    let climbs_interval = interval;
     let interval = local_interval(time, first).max(local_interval(time, last));
     #[expect(
         clippy::cast_precision_loss,
@@ -1459,7 +1545,48 @@ fn burnout(
     )]
     let half_window_s = h as f64 * interval;
     let bound_s = (time[last] - time[first] + interval + 2.0 * half_window_s).max(2.0 * interval);
-    Ok((time[first] - half_window_s, bound_s))
+    let time_s = time[first] - half_window_s;
+    // Where the trace holds a thrust that ends later, or a drag that rises after one that ended
+    // sooner, burnout may lie by either, so the bound runs on to it: to the first or the last sample
+    // that one's average takes in, and one more, read off the clock. So a clock that speeds up by
+    // burnout, on which that average spans more time than its samples say, is in it too. The reading
+    // stays by the least.
+    let fall = Fall {
+        time,
+        clean,
+        mean,
+        half: h,
+        interval_s: climbs_interval,
+        noise: n,
+        bias,
+        rise,
+        crossing,
+        first,
+        end,
+        apogee_s,
+    };
+    let from_s = time[fall.earliest().saturating_sub(h + 1)];
+    let to_s = fall
+        .latest(holes)?
+        .filter(|&latest| latest > last)
+        .map_or(time_s, |latest| time[(latest + h + 1).min(time.len() - 1)]);
+    // A hair, so that a clock's float times don't move a bound.
+    let past = bound_s * (1.0 + 1e-9);
+    let stated = interval::BURNOUT_SHARES.interval(time_s, bound_s);
+    let stated = stated.map(|stated| Interval {
+        low: if time_s - from_s > past {
+            from_s
+        } else {
+            stated.low
+        },
+        high: if to_s - time_s > past {
+            to_s
+        } else {
+            stated.high
+        },
+    });
+    let widest = (time_s - from_s).max(to_s - time_s);
+    Ok((time_s, if widest > past { widest } else { bound_s }, stated))
 }
 
 /// Burnout from the top speed's peak, a floor; or why it is withheld. `why` says why the
@@ -1499,7 +1626,7 @@ fn from_speed(heights: &Readings, why: Option<String>) -> Reading<Burnout> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::read as read_all;
     use super::*;
     use crate::log::{Channel, Stated};
@@ -1534,7 +1661,7 @@ mod tests {
 
     /// The specific force along the axis, gravity in: 1 g on the pad, a thrust rising to 6 g at
     /// 3.5 s, falling through zero to −0.6 g at burnout, 4.1 s, as the drag pulls back, the
-    /// drag's pull easing to nothing at apogee, then 1 g again under a canopy.
+    /// drag's pull easing as the speed's square to about nothing at apogee, then 1 g again under a canopy.
     fn specific_force(t: f64) -> f64 {
         if t < 3.0 {
             G
@@ -1543,9 +1670,49 @@ mod tests {
         } else if t < 4.1 {
             5.0 * G - 5.6 * G * (t - 4.0) / 0.1
         } else if t < 8.0 {
-            -0.6 * G * (8.0 - t) / 3.9
+            coasting(t - 4.1)
         } else {
             G
+        }
+    }
+
+    /// The speed the trace above gains by burnout, over g, s: `4 + 2/π` in its first second and 0.12
+    /// in the fall.
+    const BURNOUT_SPEED_S: f64 = 4.12 + 2.0 / std::f64::consts::PI;
+
+    /// The coast's trace `t` s after burnout: `v' = −g − k v²` from that speed with a drag of 0.6 g,
+    /// solved, so the drag is `g tan²` of an angle that falls steadily.
+    fn coasting(t: f64) -> f64 {
+        let start = 0.6_f64.sqrt();
+        let angle = start.atan() - start / BURNOUT_SPEED_S * t;
+        -G * angle.max(0.0).tan().powi(2)
+    }
+
+    /// A table of a height track and an axial accelerometer, each its times, s, and its values.
+    pub(in super::super) fn log_of(
+        (time_s, altitude_m): (Vec<f64>, Vec<f64>),
+        (accel_s, values): (Vec<f64>, Vec<f64>),
+    ) -> FlightLog {
+        FlightLog {
+            format: LogFormat::GenericTable,
+            logger: "test".to_owned(),
+            serial_number: None,
+            firmware: None,
+            flight_number: None,
+            stated: Stated::default(),
+            altitude_m,
+            time_s,
+            vertical_speed_m_s: None,
+            temperature_k: None,
+            battery_v: None,
+            channels: vec![Channel::new(
+                "Axial accel",
+                Quantity::Acceleration,
+                accel_s,
+                values,
+            )],
+            events: Vec::new(),
+            notes: Vec::new(),
         }
     }
 
@@ -1650,13 +1817,13 @@ mod tests {
         // The least lies at the thrust's end, to a sample.
         assert!((burnout.time_s - 4.1).abs() <= 0.01, "{burnout:?}");
         // The bound is the samples within 2N of the least: N is 5σ over √7 samples averaged and
-        // a step, 0.16 m/s², and the coast's drag eases 1.5 m/s² a second, so they span about
-        // 0.22 s; with an interval and the 0.07 s window, 0.30 s.
+        // a step, 0.16 m/s², and the coast's drag eases 4 m/s² a second at first, so they span about
+        // 0.08 s; with an interval and the 0.06 s window, 0.15 s.
         let sigma = 0.3 / 12.0_f64.sqrt();
         let n = ACCEL_NOISE_SIGMAS * sigma / 7.0_f64.sqrt();
-        let span = 2.0 * n / (0.6 * G / 3.9);
+        let span = 2.0 * n * 0.1 / (coasting(0.1) - coasting(0.0));
         assert!(
-            (burnout.bound_s - (span + 0.01 + 0.07)).abs() < 0.03,
+            (burnout.bound_s - (span + 0.01 + 0.06)).abs() < 0.03,
             "{burnout:?}, span {span}"
         );
     }
@@ -1711,7 +1878,7 @@ mod tests {
         // interval.
         assert_eq!(
             top.lower_end_m_s2,
-            Some(top.acceleration_m_s2 - 0.245 * top.bound_m_s2)
+            Some(top.acceleration_m_s2 - 0.25 * top.bound_m_s2)
         );
         assert!(top.interval_m_s2.is_none());
         // Below the range, the same family's part reads its top, measured.
@@ -1797,7 +1964,7 @@ mod tests {
         );
         assert_eq!(
             burnout.lower_end_s,
-            Some(burnout.time_s + 0.0335 * burnout.bound_s)
+            Some(burnout.time_s + 0.0411 * burnout.bound_s)
         );
         assert!(burnout.interval_s.is_none());
     }
@@ -2535,7 +2702,20 @@ mod tests {
                 .collect();
             let mean = running_mean(&f, half_window(BURNOUT_MEAN_S, dt));
             let top = (0..f.len()).max_by(|a, b| f[*a].total_cmp(&f[*b])).unwrap();
-            burnout(&time, &f, &mean, time.len() - 1, top, 0.0, dt, &[])
+            let from = (300, time.len() - 1);
+            let (rise, end) = from;
+            let marks = (rise, end, time[end]);
+            burnout(
+                &time,
+                &f,
+                &f,
+                &mean,
+                marks,
+                top,
+                (0.0, ACCEL_BIAS_M_S2),
+                dt,
+                (&[], &[]),
+            )
         };
         // A steady drag to the log's end: no climb back.
         let error = try_burnout(0.6, false).unwrap_err();
@@ -3488,6 +3668,108 @@ mod tests {
             } else {
                 assert!(burnout.time_s - burnout.bound_s <= 4.1, "{case}");
             }
+        }
+    }
+
+    /// A thrust still burning at about 1 g net in the coast's second, on a part that takes gravity out,
+    /// reads about 0 there, as a coast does on a part that holds gravity. With no family word and no pad,
+    /// that coast alone settled it, and the top read 1 g low, past its bound (#1131). Once the motor stops the
+    /// part reads −1 g until the top, so the coast no longer stands alone, and the top is withheld. On a part that
+    /// holds gravity, with the motor long stopped, the coast stands alone still, unless the trace is lost
+    /// before the top.
+    #[test]
+    fn a_thrust_in_the_coasts_second_doesnt_say_gravity_is_in() {
+        /// A boost of 6 g for 0.5 s from 3 s, which leaves the rocket at 2.5 g·s, then `net` g of thrust
+        /// less drag until a coast of `coast_s` is left; the accelerometer starts 0.1 s into the boost. The
+        /// log, and the top's time, s.
+        fn flight(net: f64, coast_s: f64, gravity_out: bool) -> (FlightLog, f64) {
+            let stops_s = 3.5 + (coast_s - 2.5) / (net - 1.0);
+            let top_s = stops_s + coast_s;
+            let force = |t: f64| match t {
+                t if t < 3.0 || t >= top_s => 1.0,
+                t if t < 3.5 => 6.0,
+                t if t < stops_s => net,
+                _ => 0.0,
+            };
+            let clock = |dt: f64| {
+                (0..)
+                    .map(move |k| f64::from(k) * dt)
+                    .take_while(|t| *t <= 30.0)
+            };
+            let (mut v, mut h) = (0.0, 0.0);
+            let mut height_m = Vec::new();
+            for (k, t) in clock(0.001).enumerate() {
+                if k % 50 == 0 {
+                    height_m.push(h);
+                }
+                v = if t < top_s {
+                    v + 0.001 * G * (force(t) - 1.0)
+                } else {
+                    -5.0
+                };
+                h = f64::max(h + 0.001 * v, 0.0);
+            }
+            let time: Vec<f64> = clock(0.01).filter(|t| *t >= 3.1).collect();
+            let out = if gravity_out { 1.0 } else { 0.0 };
+            let values = time
+                .iter()
+                .enumerate()
+                .map(|(k, &t)| (force(t) - out) * G + jitter(k, 0.3))
+                .collect();
+            (
+                log_of((clock(0.05).collect(), height_m), (time, values)),
+                top_s,
+            )
+        }
+        // Under 1 g net the rocket slows until 0.8 s of coast is left; over it, it gains, and the heights are
+        // taken to be so coarse that the top's earliest time lies before the motor stops.
+        for (net, coast_s) in [
+            (0.78, 0.8),
+            (0.9, 0.8),
+            (0.95, 1.5),
+            (1.05, 2.8),
+            (1.2, 3.5),
+        ] {
+            let (log, top_s) = flight(net, coast_s, true);
+            let mut heights = super::super::heights(&log, &mut Default::default());
+            let Reading::Read(apogee) = &mut heights.apogee else {
+                panic!("{:?}", heights.apogee);
+            };
+            apogee.time_bound_s = coast_s + 0.2;
+            let (accelerometer, top, _) = read(&log, &heights);
+            let case = format!("{net} g net, a coast of {coast_s} s to {top_s:.2} s");
+            assert!(accelerometer.is_none(), "{case}: {top:?}");
+            let Reading::Withheld(withheld) = top else {
+                panic!("{case}: {top:?}");
+            };
+            assert_eq!(withheld.reason, Reason::GravityUnstated, "{case}");
+            assert!(
+                withheld.detail.contains("it falls to"),
+                "{case}: {withheld:?}"
+            );
+        }
+        let (log, top_s) = flight(0.0, 2.5, false);
+        let whole = read_all(&log);
+        assert_eq!(whole.accelerometer.unwrap().gravity_by, GravityBy::Coast);
+        let top = whole.max_acceleration.value().unwrap();
+        assert!(
+            (top.acceleration_m_s2 - 6.0 * G).abs() <= top.bound_m_s2,
+            "{top:?}"
+        );
+        // With the samples lost for the last 0.6 s before the top, or from then on, nothing rules a thrust
+        // out.
+        for (to_s, says) in [
+            (top_s + 0.3, "it holds no sample from"),
+            (31.0, "it ends at"),
+        ] {
+            let mut log = log.clone();
+            let channel = &mut log.channels[0];
+            leave_out(channel, top_s - 0.6, to_s);
+            let read = read_all(&log);
+            let Reading::Withheld(withheld) = &read.max_acceleration else {
+                panic!("to {to_s} s: {:?}", read.max_acceleration);
+            };
+            assert!(withheld.detail.contains(says), "to {to_s} s: {withheld:?}");
         }
     }
 

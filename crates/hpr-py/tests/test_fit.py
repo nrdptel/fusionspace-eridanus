@@ -47,8 +47,8 @@ def ndrt_log(repo):
     return repo / NDRT_LOG
 
 
-def hpr_fit(cli, log, design, *options):
-    """`hpr fit --json` of `log` by `design`, flown from `SITE` off a `RAIL_M` rail."""
+def hpr_fit(cli, log, design, *options, rail_m=RAIL_M):
+    """`hpr fit --json` of `log` by `design`, flown from `SITE` off a rail of `rail_m`."""
     latitude, longitude, elevation = SITE
     command = [
         str(cli),
@@ -60,7 +60,7 @@ def hpr_fit(cli, log, design, *options):
         f"--latitude={latitude!r}",
         f"--longitude={longitude!r}",
         f"--elevation={elevation!r}",
-        f"--rail-length={RAIL_M!r}",
+        f"--rail-length={rail_m!r}",
         *options,
     ]
     done = subprocess.run(command, capture_output=True, text=True, check=False)
@@ -187,9 +187,9 @@ def test_the_interval_that_fails_its_test_carries_the_caveat(repo):
     log = hpr.FlightLog.read(repo / LEVEL_1_LOG, mapping=mapping)
     fitted = log.fit(hpr.Rocket.from_file(repo / LEVEL_1), hpr.Environment(*SITE), RAIL_M)
     rows = by_name(fitted)
-    # ADR-368: the drag scale's interval left 76 of 1,000 truths below it, where 50 are meant.
+    # ADR-368: the drag scale's interval left 75 of 1,000 truths below it, where 50 are meant.
     caveat = rows["drag_scale"]["caveat"]
-    assert (caveat["below"], caveat["flights"], caveat["meant"]) == (76, 1000, 50)
+    assert (caveat["below"], caveat["flights"], caveat["meant"]) == (75, 1000, 50)
     # The committed report of the intervals' test holds the same count.
     report = json.loads((repo / "validation/reports/fit-intervals.json").read_text())
     (set_b,) = [row for row in report["sets"] if row["set"] == "b"]
@@ -198,7 +198,7 @@ def test_the_interval_that_fails_its_test_carries_the_caveat(repo):
     assert (counts["below"], counts["given"]) == (caveat["below"], caveat["flights"])
     # Which way it errs: the fitted drag high, a flight predicted with it low.
     assert (
-        "76 truths lay below the interval, where a 90% interval leaves 50. So its lower end can "
+        "75 truths lay below the interval, where a 90% interval leaves 50. So its lower end can "
         "read too high: take the fitted drag scale as reading high, and a flight predicted with "
         "it as reading low." in caveat["message"]
     )
@@ -317,7 +317,7 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
     drag = rows["drag_scale"]
     assert abs(drag["value"] - 0.71) < 0.1
     assert drag["interval_90"]["high"] < 1.0
-    assert drag["caveat"]["below"] == 76
+    assert drag["caveat"]["below"] == 75
     # Below the 0.8 the intervals were tested down to, and marked so.
     assert drag["outside_tested_range"] and drag["value"] < drag["tested_range"]["low"]
     assert not rows["mass_scale"]["outside_tested_range"]
@@ -328,7 +328,7 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
     assert fitted["readings"]["apogee"]["source"] == "barometer"
     assert fitted["readings"]["apogee"]["provenance"] == "measured"
     assert [w["issue"] for w in fitted["issue_warnings"]] == [
-        73, 858, 69, 18, 913, 1264, 172, 1538, 2134, 2137, 1521, 1019
+        73, 858, 69, 18, 667, 1264, 172, 1538, 2134, 2137, 1521, 1019
     ]
     assert fitted["misfit_share"] < 0.03
     print(fitted["text"])
@@ -337,7 +337,9 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
 def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cli, tmp_path):
     # The 54 mm design flown in 13 m/s toward the east, past the 12 m/s the fit's scan of the wind
     # reaches, and fitted from calm air (issue #1646, ADR-382 §7). `hpr sim` flies it; its heights
-    # and its track, as latitude and longitude about the site, are the log.
+    # and its track, as latitude and longitude about the site, are the log. Off a 1.5 m rail, as
+    # the command's own test flies it: off this file's longer one the fit finds the wind (ADR-494).
+    wind_m_s, rail_m = 13.0, 1.5
     design = repo / SYNTHETIC
     latitude, longitude, elevation = SITE
     export = tmp_path / "flown.csv"
@@ -349,14 +351,14 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
             "--no-spread",
             str(design),
             "--offline",
-            "--wind=13",
+            f"--wind={wind_m_s!r}",
             "--wind-from=270",
             f"--export={export}",
             "--interval=0.05",
             f"--latitude={latitude!r}",
             f"--longitude={longitude!r}",
             f"--elevation={elevation!r}",
-            f"--rail-length={RAIL_M!r}",
+            f"--rail-length={rail_m!r}",
         ],
         capture_output=True,
         text=True,
@@ -410,12 +412,14 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
     mapping_path.write_text(json.dumps(mapping))
 
     log = hpr.FlightLog.read(log_path, mapping=mapping)
-    fitted = log.fit(hpr.Rocket.from_file(design), hpr.Environment(*SITE), RAIL_M)
-    printed = hpr_fit(hpr_cli, log_path, design, f"--mapping={mapping_path}")
+    fitted = log.fit(hpr.Rocket.from_file(design), hpr.Environment(*SITE), rail_m)
+    printed = hpr_fit(
+        hpr_cli, log_path, design, f"--mapping={mapping_path}", rail_m=rail_m
+    )
     assert same_fit(fitted, printed)
-    # Which way it errs: the fitted wind blows the other way, and its interval misses the flight's.
+    # Which way it errs: the fitted wind is under half the flight's, and its interval misses it.
     east = by_name(fitted)["wind_east_m_s"]
-    assert east["value"] < 0 and east["interval_90"]["high"] < 13.0
+    assert east["value"] < 0.5 * wind_m_s and east["interval_90"]["high"] < 0.5 * wind_m_s
     # So the fit gives the answer it left, which lies by the flight's wind and fits far better.
     past, theirs = fitted["wind_past_scan"], printed["wind_past_scan"]
     assert set(past) == set(theirs) == {
@@ -429,10 +433,11 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
     }
     for number in set(past) - {"message"}:
         assert past[number] == theirs[number], number
-    assert abs(past["wind_east_m_s"] - 13.0) < 1.0 and abs(past["wind_north_m_s"]) < 0.5
-    assert past["speed_m_s"] == math.hypot(past["wind_east_m_s"], past["wind_north_m_s"]) > 12.0
+    assert abs(past["wind_east_m_s"] - wind_m_s) < 0.5 and abs(past["wind_north_m_s"]) < 0.5
+    speed = math.hypot(past["wind_east_m_s"], past["wind_north_m_s"])
+    assert past["speed_m_s"] == pytest.approx(speed, rel=1e-12) and speed > 12.0
     assert abs(past["from_deg"] - 270.0) < 1.0
-    assert past["chi2"] < 0.25 * past["standing_chi2"]
+    assert past["chi2"] < 0.5 * past["standing_chi2"]
     assert past["message"].startswith("The wind has a second answer, which the fit didn't take.")
     assert f"\n\nCaveat. {past['message']}\n" in fitted["text"] + "\n"
     # The command adds how to fit again from that wind on its own line of options.

@@ -9,8 +9,8 @@
 //! [`ApogeeRanges::of`] then reads the ranges off the climbs.
 //!
 //! > **How far to trust it.** A "90% range" here is the middle nine tenths of the scattered
-//! > flights, not of real ones. Of 60 logged flights, 50 had their logged apogee inside such a
-//! > range and 18 inside the 50% one ([`LOGS_HELD`], from
+//! > flights, not of real ones. Of 60 logged flights, 51 had their logged apogee inside such a
+//! > range and 23 inside the 50% one ([`LOGS_HELD`], from
 //! > `validation/reports/apogee-ranges.json`). Show the count beside the range, always.
 //!
 //! A scattered flight that reaches no apogee widens a range and never narrows it: it counts beyond
@@ -36,7 +36,7 @@ pub const LOGS: usize = 60;
 
 /// Each range's level and, of [`LOGS`] logged flights, how many had their logged apogee inside
 /// their run's range at that level.
-pub const LOGS_HELD: [(f64, usize); 2] = [(0.5, 18), (0.9, 50)];
+pub const LOGS_HELD: [(f64, usize); 2] = [(0.5, 23), (0.9, 51)];
 
 /// The run's seed: `hpr mc`'s default, so that `hpr mc --runs 1000` with the design file's six
 /// standard deviations flies the same flights, on to the ground.
@@ -479,8 +479,10 @@ pub enum RangesIssue {
     /// on them in `validation/reports/apogee-ranges.md` are exact only for independent flights
     /// with one common share. Flights of one design or one owner share its errors
     /// ([the held-out flights' record][adr-332] says the same), so the share a range holds is known less
-    /// closely than the count reads: the bounds are too narrow, the flattering side. The issue's exact binomial sums: the 90% range's 50 of 60
-    /// has bounds of 71.47% to 91.71%, which widen to 65.2% to 94.4% at 30 independent flights.
+    /// closely than the count reads: the bounds are too narrow, the flattering side.
+    /// By the same exact binomial bounds the issue works out, the 90% range's 51 of 60 is held to
+    /// 73.42% to 92.91%, which widens to 67.2% to 95.4% at 30 independent flights with the same
+    /// share held (25.5 of them, which the bounds' beta quantiles take as it is).
     ///
     /// [adr-332]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0332-m2-7-in-two-the-halves-and-the-fits-guard-then-predictions-first.md
     CountsTakeFlightsAsIndependent,
@@ -532,8 +534,8 @@ impl RangesIssue {
                 "issue #1814: the counts of logged flights such a range held treat the 60 \
                  flights as independent, but flights of one design or one owner share their \
                  errors, so how often such a range holds is known less closely than the count \
-                 reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen \
-                 to 65.2% to 94.4% if the flights count as 30 independent ones"
+                 reads. For the 90% range's 51 of 60, the 95% bounds of 73.42% to 92.91% widen \
+                 to 67.2% to 95.4% if the flights count as 30 independent ones"
             }
             Self::BurnTimeSpreadAtItsLowEnd => {
                 "issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \

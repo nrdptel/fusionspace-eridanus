@@ -12,15 +12,15 @@
       "seed": 2026103101,
       "drawn": 1000,
       "check": {
-        "given": 568,
-        "within_bound": 568,
+        "given": 569,
+        "within_bound": 569,
         "largest_share": 0.129,
         "median_error_s": 0.0322,
         "p90_error_s": 0.0788,
         "largest_error_s": 0.198,
         "median_bound_s": 1.49,
         "withheld": {
-          "short_pad": 432
+          "short_pad": 431
         },
         "by_loggers": {
           "altos + altos": {
@@ -60,7 +60,7 @@
             "largest_share": 0.0891
           },
           "perfectflite + perfectflite": {
-            "given": 44,
+            "given": 45,
             "largest_share": 0.0717
           }
         },
@@ -147,9 +147,9 @@
           }
         },
         "widened": {
-          "given": 158,
+          "given": 159,
           "below": 2,
-          "inside": 155,
+          "inside": 156,
           "above": 1
         }
       }
@@ -163,7 +163,7 @@
         "within_bound": 570,
         "largest_share": 0.142,
         "median_error_s": 0.0313,
-        "p90_error_s": 0.0714,
+        "p90_error_s": 0.0717,
         "largest_error_s": 0.195,
         "median_bound_s": 1.49,
         "withheld": {
@@ -214,17 +214,17 @@
         "test": {
           "counts": {
             "given": 441,
-            "below": 16,
-            "inside": 408,
+            "below": 17,
+            "inside": 407,
             "above": 17
           },
           "below": {
-            "low": 0.0137,
-            "high": 0.0753
+            "low": 0.0151,
+            "high": 0.0784
           },
           "inside": {
-            "low": 0.875,
-            "high": 0.96
+            "low": 0.872,
+            "high": 0.958
           },
           "above": {
             "low": 0.0151,
@@ -235,17 +235,17 @@
           "narrowed": {
             "counts": {
               "given": 441,
-              "below": 40,
-              "inside": 370,
+              "below": 41,
+              "inside": 369,
               "above": 31
             },
             "below": {
-              "low": 0.0518,
-              "high": 0.144
+              "low": 0.0535,
+              "high": 0.147
             },
             "inside": {
-              "low": 0.775,
-              "high": 0.892
+              "low": 0.772,
+              "high": 0.89
             },
             "above": {
               "low": 0.0366,

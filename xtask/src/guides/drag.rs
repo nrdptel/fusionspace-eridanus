@@ -532,8 +532,8 @@ pub(super) fn quotes() -> Vec<Quote> {
                 }
                 Ok(vec![
                     rocket_mach(r, 2)?,
-                    coefficient(rocket(r, 9, "nose_pressure")?),
-                    rocket_mach(r, 9)?,
+                    coefficient(rocket(r, 8, "nose_pressure")?),
+                    rocket_mach(r, 8)?,
                 ])
             },
         },
@@ -541,21 +541,22 @@ pub(super) fn quotes() -> Vec<Quote> {
             template: "The base's part of the drag coefficient grows from {} at Mach {} to {} \
                        at Mach {}, then falls",
             holes: |r| {
-                let at_one = rocket(r, 7, "base")?;
-                // It rises at every row to Mach 1 and falls at every row after.
+                let peak = rocket(r, 8, "base")?;
+                // It never falls to Mach 1.05, where the measured rise ends (ADR-491), and falls at
+                // every row after. From Mach 0.82 to 0.9 it is held.
                 for at in 2..12 {
                     let (this, next) = (rocket(r, at, "base")?, rocket(r, at + 1, "base")?);
-                    if (at < 7 && next <= this) || (at >= 7 && next >= this) {
+                    if (at < 8 && next < this) || (at >= 8 && next >= this) {
                         return Err(
-                            "the guide rocket's base drag doesn't peak at Mach 1".to_owned()
+                            "the guide rocket's base drag doesn't peak at Mach 1.05".to_owned()
                         );
                     }
                 }
                 Ok(vec![
                     coefficient(rocket(r, 2, "base")?),
                     rocket_mach(r, 2)?,
-                    coefficient(at_one),
-                    rocket_mach(r, 7)?,
+                    coefficient(peak),
+                    rocket_mach(r, 8)?,
                 ])
             },
         },
@@ -673,35 +674,33 @@ pub(super) fn quotes() -> Vec<Quote> {
         },
         Quote {
             template: "HPR Sim's read {} against the tunnel's at Mach {}. It read {} at Mach {}, \
-                       the most of the readings below the speed of sound. It read {} at Mach {}, \
-                       the least. Then it read more at every faster speed, to {} at Mach {}",
+                       the most, and {} at Mach 1, the least. Faster than sound, from Mach {} to \
+                       {}, it read {} to {}",
             holes: |r| {
                 let rows = r.drawn_rows()?;
                 let first = rows.first().ok_or("no rows")?;
-                let below = rows
-                    .iter()
-                    .filter(|row| row.mach < 1.0)
-                    .max_by(|a, b| a.error.total_cmp(&b.error))
-                    .ok_or("no row below Mach 1")?;
+                let last = rows.last().ok_or("no rows")?;
                 let (low, high) = extremes(&rows)?;
-                let after: Vec<&TunnelRow> =
-                    rows.iter().filter(|row| row.mach > low.mach).collect();
-                if after.windows(2).any(|pair| pair[1].error <= pair[0].error)
-                    || after.first().is_some_and(|row| row.error <= low.error)
-                {
-                    return Err(
-                        "HPR Sim's error doesn't grow at every speed past its least".to_owned()
-                    );
+                // The page puts the most just under the speed of sound and the least at it.
+                if high.mach >= 1.0 || low.mach != 1.0 {
+                    return Err(format!(
+                        "HPR Sim's error is most at Mach {} and least at Mach {}",
+                        high.mach, low.mach
+                    ));
                 }
+                let past = &rows[rows.partition_point(|row| row.mach <= 1.0)..];
+                let slowest = past.first().ok_or("no row past Mach 1")?;
+                let (past_low, past_high) = extremes(past)?;
                 Ok(vec![
                     error(first.error),
                     mach(first.mach),
-                    error(below.error),
-                    mach(below.mach),
-                    error(low.error),
-                    mach(low.mach),
                     error(high.error),
                     mach(high.mach),
+                    error(low.error),
+                    mach(slowest.mach),
+                    mach(last.mach),
+                    least(past_low.error),
+                    most(past_high.error),
                 ])
             },
         },
@@ -734,7 +733,7 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "{} of the {} readings, both models' with their fins on and off, are within {}",
+            template: "Of the {} readings, both models' with their fins on and off, only {} are within {}",
             holes: |r| {
                 let target = r.number(TUNNEL, "/target_rel")?;
                 let mut rows = Vec::new();
@@ -745,8 +744,8 @@ pub(super) fn quotes() -> Vec<Quote> {
                 }
                 let within = rows.iter().filter(|row| row.error.abs() <= target).count();
                 Ok(vec![
-                    within.to_string(),
                     rows.len().to_string(),
+                    within.to_string(),
                     share(target),
                 ])
             },

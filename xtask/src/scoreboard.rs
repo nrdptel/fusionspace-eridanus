@@ -2046,14 +2046,14 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
 /// include ones whose altimeter is assumed, compared first and predicted first; [#676] and
-/// [#633] on every real flight's apogee error, public, private and past Mach 1 once measured; and
+/// [#667] on every real flight's apogee error, public, private and past Mach 1 once measured; and
 /// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
 /// and aren't covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
 /// [#676]: known_issues::NOT_HELD_OUT
-/// [#633]: known_issues::BASE_UNDER_POWER
+/// [#667]: known_issues::BASE_UNDER_POWER
 /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
 fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     use hpr_validate::real_flight::assumed_altimeters;
@@ -2115,10 +2115,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
         warnings.push(Warning::new(
             known_issues::BASE_UNDER_POWER,
             format!(
-                "{}, and HPR Sim's place beside OpenRocket wherever both have a number. On \
-                 `accuracy.from-boost.hpr`, fitted to the boost's log, which way the rule moves it \
-                 isn't measured. For the public flights, [the open benchmark's report](benchmark.md) scores HPR Sim without \
-                 this rule too",
+                "{}. OpenRocket keeps the whole base too, on a coefficient of its own",
                 cells(&every)
             ),
         ));
@@ -2284,7 +2281,7 @@ mod tests {
     use super::*;
 
     /// M10.2b20 (ADR-420), and M2.6 for #633: the page warns of #674 and #1403 on the public
-    /// flights' cells, of #676 and #633 on those, the collection's, the held-out flights' and the
+    /// flights' cells, of #676 and #667 on those, the collection's, the held-out flights' and the
     /// apogee predicted from the boost, and of #1774 on that last (#1979, fixed, no longer), each
     /// while its cell is measured; an unmeasured cell warns of nothing.
     #[test]
@@ -2324,14 +2321,12 @@ mod tests {
         );
         assert_eq!(on(&committed, 1979), None);
         assert_eq!(
-            on(&committed, 633).as_deref(),
+            on(&committed, 667).as_deref(),
             Some(
                 "`accuracy.public.hpr`, `bias.public.hpr`, `accuracy.collection.hpr`, \
                  `accuracy.held-out.hpr`, `bias.collection.hpr`, `bias.held-out.hpr` and \
-                 `accuracy.from-boost.hpr`, and HPR Sim's place beside OpenRocket wherever both have \
-                 a number. On `accuracy.from-boost.hpr`, fitted to the boost's log, which way the \
-                 rule moves it isn't measured. For the public flights, [the open benchmark's report](benchmark.md) \
-                 scores HPR Sim without this rule too"
+                 `accuracy.from-boost.hpr`. OpenRocket keeps the whole base too, on a coefficient of \
+                 its own"
             )
         );
         let page = render(&committed);
@@ -2362,7 +2357,7 @@ mod tests {
             .iter()
             .map(|warning| warning.issue.number)
             .collect();
-        assert_eq!(numbers, [676, 633, 1774]);
+        assert_eq!(numbers, [676, 667, 1774]);
     }
 
     /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee

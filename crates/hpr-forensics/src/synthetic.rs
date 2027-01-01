@@ -133,6 +133,21 @@ impl Set {
         }
     }
 
+    /// The set of as many flights of the same model on a second seed: set A's is [`Self::PairA`]
+    /// and B's is [`Self::PairB`], each flight's own log, the first of its two, read alone. Their
+    /// seeds were fixed on 2026-10-31, before any reading was corrected for a given day's air, and
+    /// no single log's reading is fitted on them, so they can double the flights of a test of one
+    /// ([ADR-409][adr-409]'s amendment).
+    ///
+    /// [adr-409]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md
+    pub fn second_seed(self) -> Option<Self> {
+        match self {
+            Self::A => Some(Self::PairA),
+            Self::B => Some(Self::PairB),
+            _ => None,
+        }
+    }
+
     /// Whether flight `index` draws set B's model.
     fn other_model(self, index: u64) -> bool {
         match self {
@@ -518,6 +533,14 @@ mod tests {
         assert_eq!(Set::Calibration.seed(), 2_026_102_900);
         assert_eq!(Set::Calibration.count(), 2_000);
         assert!(!Set::ALL.contains(&Set::Calibration));
+        // A second seed doubles a test set's flights: as many, of the same model, none the same.
+        for (set, again) in [(Set::A, Set::PairA), (Set::B, Set::PairB)] {
+            assert_eq!(set.second_seed(), Some(again));
+            assert_eq!(set.count(), again.count());
+            assert_eq!(set.other_model(0), again.other_model(0));
+            assert_ne!(set.seed(), again.seed());
+        }
+        assert_eq!(Set::Calibration.second_seed(), None);
         // The same index in two sets draws two different flights.
         let (a, b) = (draw(Set::A, 3), draw(Set::B, 3));
         assert_ne!(a.impulse_scale, b.impulse_scale);

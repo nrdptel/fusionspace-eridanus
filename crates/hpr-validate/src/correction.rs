@@ -82,12 +82,6 @@ pub struct Variant {
     /// [adr-373]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0373-m1-14b7-in-three-the-numerical-part-first.md
     #[serde(default)]
     pub step_halved: bool,
-    /// Whether the whole base's drag is kept while a motor burns
-    /// (`Simulation::with_full_base_drag_under_power`), where HPR Sim's default takes the motor
-    /// case's cross-section off it
-    /// ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)).
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub whole_base: bool,
     /// The flight's inputs moved from the report's values, or none: one flight of its input
     /// uncertainty ([`crate::input_uncertainty`]; [the decision on the input part][adr-376]).
     ///
@@ -113,7 +107,6 @@ impl Variant {
         tip_off: false,
         still_air: false,
         step_halved: false,
-        whole_base: false,
         inputs: None,
     };
 
@@ -123,20 +116,12 @@ impl Variant {
         tip_off: true,
         still_air: false,
         step_halved: false,
-        whole_base: false,
         inputs: None,
     };
 
     /// [`Variant::TIP_OFF`], the report's own flight, with the time step halved.
     pub const STEP_HALVED: Self = Self {
         step_halved: true,
-        ..Self::TIP_OFF
-    };
-
-    /// [`Variant::TIP_OFF`], the report's own flight, with the whole base's drag kept while a motor
-    /// burns.
-    pub const WHOLE_BASE: Self = Self {
-        whole_base: true,
         ..Self::TIP_OFF
     };
 
@@ -226,8 +211,7 @@ impl Variant {
         FlightSettings { method, ..settings }
     }
 
-    /// `simulation` with the correction's drag scale, if any, the whole base's drag under power if
-    /// asked, and the tip-off phase if asked.
+    /// `simulation` with the correction's drag scale, if any, and the tip-off phase if asked.
     ///
     /// # Errors
     ///
@@ -236,11 +220,6 @@ impl Variant {
         let simulation = match self.correction {
             Some(correction) => correction.simulation(simulation)?,
             None => simulation,
-        };
-        let simulation = if self.whole_base {
-            simulation.with_full_base_drag_under_power()
-        } else {
-            simulation
         };
         Ok(if self.tip_off {
             simulation.with_tip_off()

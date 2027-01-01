@@ -13,6 +13,7 @@
 [adr-184]: 0184-logged-apogees-of-the-private-collection.md
 [adr-328]: 0328-the-2026-11-08-review-twelve-public-flights-predictions-first.md
 [adr-357]: 0357-tip-off-measured-with-rocketpys-past-the-plans-bar-the-model-in-two-more-increments.md
+[adr-494]: 0494-fins-at-large-angles.md
 [adr-358]: 0358-m1-14b9-in-two-the-tip-off-phase-on-rocketpys-normal-force-first.md
 [report]: ../../validation/reports/tip-off.md
 [report-moved]: ../../validation/reports/tip-off.md#between-the-two-pins
@@ -139,6 +140,8 @@ depend on the rest.
      the apogee in the landing-point move against 1%. At that rounding they are the figures
      [ADR-358][adr-358] recorded on the earlier pin. On HPR Sim's own normal force the 13
      still-air flights are inside every bar and the 13 crosswind flights are not, as before.
+     Since [ADR-494][adr-494] gave the fins a curve at large angles, the last difference is
+     0.030% of the apogee in the landing-point move against 1%, and 2 of the 13 are inside.
    - **What the differences are, and are not.** They are differences between two commits
      of RocketPy, 26 commits apart by `git rev-list` and 45 changed files apart, 15 of them
      under `rocketpy/`. They are not the measured effect of the rewrite, and the report does

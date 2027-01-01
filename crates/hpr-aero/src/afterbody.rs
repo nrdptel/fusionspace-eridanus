@@ -32,8 +32,10 @@
 //!   advises extrapolating the supersonic drag "to peak value at a Mach number range of 1.0 ≤ M∞
 //!   ≤ 1.2, with a sharp reduction to a lower value at subsonic speeds" (p. 5-47). The chart's
 //!   near-sonic end is not used: from Mach 1 to 1.2 the attached drag is held at its Mach 1.2
-//!   value, below Mach 1 the drag falls on a straight line to the rule's value at Mach 0.8, where
-//!   the buildup's other transonic terms start (Niskanen p. 47), and the rule holds below. The
+//!   value, below Mach 1 it falls on a straight line to the rule's value at Mach 0.8, where the
+//!   buildup's other transonic terms start (Niskanen p. 47), and the rule holds below. The
+//!   separated share of a steep boattail follows the base drag's own curve instead
+//!   ([ADR-491, the flat base held to its measurements](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)). The
 //!   line is half-way up at Mach 0.9; measured boattails are half-way up by 0.89 (Compton, NASA
 //!   TN D-6789) to 0.92 to 0.96 (Cubbage), peak at Mach 1.0 to 1.1, and at 1.2 are 0.83 to 0.90
 //!   of that peak (Cubbage), so holding the Mach 1.2 value reads under the peak.
@@ -369,8 +371,8 @@ fn love_base_pressure(mach: f64) -> f64 {
 ///   (*Fluid-Dynamic Drag*, 1965, p. 3-20, eq. 35). So the base keeps `d_B/d₁` of the flat-base
 ///   value: 1 at a flat base. Stoney warns that the rule does not allow for the negative base
 ///   drags seen at subsonic speeds. On the Hermes A-3A's measured flight below Mach 0.8 (NACA RM
-///   SL55F15, Fig. 20) it reads high by 0.025 to 0.035 on the largest cross-section, power off,
-///   where 1 read high by 0.050 to 0.064 (`validation/fixtures/aero/base-drag-under-power.json`).
+///   SL55F15, Fig. 20) it reads high by 0.022 to 0.028 on the largest cross-section, power off,
+///   where 1 would read high by 0.045 to 0.052 (`validation/fixtures/aero/base-drag-under-power.json`).
 /// - From Mach 0.8 to 1, a straight line from `√a_b` to the value at Mach 1.
 ///
 /// # Errors
@@ -513,7 +515,9 @@ impl Boattail {
 
     /// The boattail's pressure drag on its fore area at any Mach number (module docs): Niskanen's
     /// rule to Mach 0.8; from Mach 1, the attached drag (held at its Mach 1.2 value to Mach 1.2)
-    /// blended toward the separated value at the Mach number itself; a straight line between.
+    /// blended toward the separated value at the Mach number itself. Between, the attached part
+    /// runs on a straight line, and the separated part follows the base drag, which doesn't
+    /// ([ADR-491, the flat base held to its measurements](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)).
     /// So a boattail steep enough to separate completely drags like the step it tends to.
     ///
     /// # Errors
@@ -522,19 +526,21 @@ impl Boattail {
     pub fn pressure_drag_coefficient(&self, mach: f64) -> Result<f64, AeroError> {
         check_mach_any(mach)?;
         let annulus = 1.0 - self.area_ratio;
+        let w = self.separation_weight;
+        let separated =
+            |m: f64| -> Result<f64, AeroError> { Ok(w * base_drag_coefficient(m)? * annulus) };
         let supersonic = |m: f64| -> Result<f64, AeroError> {
-            let separated = base_drag_coefficient(m)? * annulus;
-            let w = self.separation_weight;
             let attached = self.attached_pressure_drag(m.max(SUPERSONIC_MODEL_MACH))?;
-            Ok((1.0 - w) * attached + w * separated)
+            Ok((1.0 - w) * attached + separated(m)?)
         };
         if mach <= TRANSONIC_ONSET_MACH {
             Ok(self.rule_factor * base_drag_coefficient(mach)? * annulus)
         } else if mach < SUPERSONIC_MACH {
-            let low = self.rule_factor * base_drag_coefficient(TRANSONIC_ONSET_MACH)? * annulus;
-            let high = supersonic(SUPERSONIC_MACH)?;
+            let rule = self.rule_factor * base_drag_coefficient(TRANSONIC_ONSET_MACH)? * annulus;
+            let low = rule - separated(TRANSONIC_ONSET_MACH)?;
+            let high = supersonic(SUPERSONIC_MACH)? - separated(SUPERSONIC_MACH)?;
             let t = (mach - TRANSONIC_ONSET_MACH) / (SUPERSONIC_MACH - TRANSONIC_ONSET_MACH);
-            Ok(low + (high - low) * t)
+            Ok(low + (high - low) * t + separated(mach)?)
         } else {
             supersonic(mach)
         }
@@ -689,22 +695,26 @@ mod tests {
         // From Mach 1 to 1.2 the attached part is held at its Mach 1.2 value, and the separated
         // part follows the base drag at the Mach number itself.
         let attached = b.attached_pressure_drag(1.2).unwrap();
-        let held = |m: f64| (1.0 - w) * attached + w * 0.25 / m * (1.0 - b.area_ratio);
+        // By hand (ADR-491): 0.15 (1 - M²)^(-1/8) is 0.170433 at Mach 0.8 and 0.172454 at 0.82, held
+        // to 0.9; two thirds of the way on to 0.25/1.05 it is 0.216215 at Mach 1.
+        let shed = |base: f64| w * base * (1.0 - b.area_ratio);
         close(
             b.pressure_drag_coefficient(1.0).unwrap(),
-            held(1.0),
+            (1.0 - w) * attached + shed(0.216_214_825_438_719_6),
             1e-12,
             "held from 1",
         );
         close(
             b.pressure_drag_coefficient(1.1).unwrap(),
-            held(1.1),
+            (1.0 - w) * attached + shed(0.25 / 1.1),
             1e-12,
             "held to 1.2",
         );
+        // The attached part's line is half-way at 0.9; the separated part is the base's there.
         close(
             b.pressure_drag_coefficient(0.9).unwrap(),
-            0.5 * (rule(0.8) + held(1.0)),
+            0.5 * (rule(0.8) - shed(0.170_432_904_970_124_9) + (1.0 - w) * attached)
+                + shed(0.172_454_000_125_682_5),
             1e-12,
             "half-way at 0.9",
         );
@@ -769,12 +779,7 @@ mod tests {
             let mach = f64::from(step) / 100.0;
             let step_drag = base_drag_coefficient(mach).unwrap() * annulus;
             let got = b.pressure_drag_coefficient(mach).unwrap();
-            let tol = if mach > TRANSONIC_ONSET_MACH && mach < SUPERSONIC_MACH {
-                6e-3
-            } else {
-                1e-12
-            };
-            close(got, step_drag, tol * step_drag, "step");
+            close(got, step_drag, 1e-12 * step_drag, "step");
         }
     }
 

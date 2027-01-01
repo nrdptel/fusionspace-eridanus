@@ -10,7 +10,7 @@
 //!   barometric without evidence, on its apogee error and on any mean that includes it.
 //! - [`ASSUMED_ALTIMETER_PREDICTED_FIRST`] (#1403): the same, for a flight predicted first.
 //! - [`NOT_HELD_OUT`] (#676): every real flight's apogee error, and every mean of them.
-//! - [`BASE_UNDER_POWER`] (#633): HPR Sim's apogee error on a scoreboard or a benchmark.
+//! - [`BASE_UNDER_POWER`] (#667): HPR Sim's apogee error on a scoreboard or a benchmark.
 //! - [`PORT_AND_VENT`] (#1344): the climb's RMS, or its residuals, against a barometric log.
 //! - [`BOOST_CUT_LONG_RUN`] (#1774): every apogee predicted from the boost cut, and every mean
 //!   of them.
@@ -39,13 +39,13 @@ pub struct ReportIssue {
     pub text: &'static str,
 }
 
-/// [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): HPR Sim's base drag while a
+/// [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667): HPR Sim's base drag while a
 /// motor burns, beside HPR Sim's apogee errors on the scoreboard and in the open benchmark.
 pub const BASE_UNDER_POWER: ReportIssue = ReportIssue {
-    number: 633,
-    text: "issue #633: while a motor burns, HPR Sim takes the motor case's whole cross-section off \
-           its base drag. The wind-tunnel tests the issue cites don't support that, and too little \
-           drag raises HPR Sim's apogees",
+    number: 667,
+    text: "issue #667: while a motor burns, HPR Sim keeps the whole base's coasting drag. Tests with \
+           a jet put that off either way, and none is a hobby motor's, so HPR Sim's apogees may \
+           read low or high for it",
 };
 
 /// [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674), evidence row G21: a flight

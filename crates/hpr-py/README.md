@@ -15,8 +15,8 @@ flights as NumPy arrays.
 
 Every figure it gives is an estimate from a model, not a measurement, and never a go/no-go
 verdict. Against 60 logged flights of fliers' own designs, the simulated apogee
-missed by 12.1% on average (mean absolute), outside the 5% target. On average the apogee read high
-by 8.0%. It can err either way. From about Mach 0.8 to Mach 1 the drag reads high, so a fast rocket's
+missed by 10.9% on average (mean absolute), outside the 5% target. On average the apogee read high
+by 6.2%. It can err either way. From about Mach 0.8 to Mach 1 the drag reads high, so a fast rocket's
 apogee can read low. Past Mach 1 the drag can read high or low
 ([Accuracy](https://hpr.fusionspace.co/accuracy.html)). On a day warmer than the standard atmosphere
 the apogee reads low unless `Environment` is given the pad's `temperature_c`.

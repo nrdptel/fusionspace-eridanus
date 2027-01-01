@@ -1199,7 +1199,7 @@ pub struct SimFlag {
 /// A known error in HPR Sim's drag, stability or flight path that the flight meets.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimIssue {
-    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913,
+    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 228, 667, 858, 870,
     /// 1513, 1514, 1572 or 1984 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,
     /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139,
     /// 2140 or 2169 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,
@@ -1217,9 +1217,8 @@ pub struct SimIssue {
     /// apogee before it, of kind flight. Some messages name another
     /// issue on the same condition: 18's names 585 and 782, 67's names 1828, 68's names 635, 709
     /// and 1812, 69's names 484, 70's names 1826, 72's names 1827, 1201's names 2114,
-    /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
-    /// 633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678,
-    /// 1514's names 622, 1033's names 2138, 1348's names 2080, 1424's names 2078, and 2137's names
+    /// 228's names 767, 679's names 228, 234 and 767, 858's names 614, 1198's names 618, 619, 710
+    /// and 1346, 219's names 668, 1513's names 678, 1514's names 622, 1033's names 2138, 1348's names 2080, 1424's names 2078, and 2137's names
     /// 2136 past Mach 1.
     pub issue: u32,
     /// Which numbers it bears on.
@@ -1228,7 +1227,7 @@ pub struct SimIssue {
     pub url: String,
     /// The flight's top Mach number.
     pub max_mach: Peak,
-    /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68, 913),
+    /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68, 667),
     /// friction (18) and the whole drag faster than sound (1513), which every rocket has, for 121,
     /// 172, 672, 1019, 1198, 1290 and 2169, for a separated part's (179, 354, 666) and a pushed parting's
     /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), for the wind's
@@ -1237,8 +1236,8 @@ pub struct SimIssue {
     /// drogue beside a main (2133), and for a design with no rail guides (1201). For 1033 and 1348
     /// the canted fin sets, for 1236 and 2124 the mounts of the motors lit late, for 2127 the flare, for 2139 and 2140 the
     /// nose, for 213
-    /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
-    /// aft of each step, for 1572 the bases behind a boattail, and for 1424 and 1432 the stages
+    /// the single pod sets, for 106 the body parts the supersonic join covers,
+    /// for 1572 the bases behind a boattail, and for 1424 and 1432 the stages
     /// whose overrides meet it.
     pub parts: Vec<String>,
     /// What the issue means for this flight, with which way its numbers lean.
@@ -1674,8 +1673,8 @@ pub struct Summary {
     /// no motor lit after the apogee.
     pub max_height_after_late_ignition_m: Option<Peak>,
     /// Where and how fast the rocket landed. With no recovery device opened, the fall from apogee
-    /// rests on small-angle aerodynamics far outside their range: not a prediction (the notes say
-    /// so).
+    /// rests on aerodynamics far outside the angles they were checked at: not a prediction (the
+    /// notes say so).
     pub landing: Option<Landing>,
     /// Where each part that came apart from the rocket landed, if any did.
     pub body_landings: Vec<Landing>,
@@ -1722,8 +1721,8 @@ pub struct Peak {
     /// The height above the launch site then, m.
     pub height_above_ground_m: f64,
     /// Whether it came after apogee, in the fall. With no recovery device opened, a peak in the
-    /// fall is not a prediction: the fall rests on small-angle aerodynamics far outside their
-    /// range.
+    /// fall is not a prediction: the fall rests on aerodynamics far outside the angles they were
+    /// checked at.
     pub after_apogee: bool,
 }
 
@@ -2885,7 +2884,7 @@ pub enum FitNoInterval {
 pub struct FitCaveat {
     /// The synthetic flights whose truth lay below the interval, as recorded.
     pub below: u64,
-    /// The flights of the set.
+    /// The flights counted: the set's, or for a wind those of the logger with a track.
     pub flights: u64,
     /// How many a 90% interval is meant to leave below it.
     pub meant: u64,

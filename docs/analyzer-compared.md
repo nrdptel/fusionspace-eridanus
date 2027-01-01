@@ -87,7 +87,7 @@ brings it.
   - FlightLab (Jolly Logic) (no): it lists no drag figure or fit.
   - Featherweight UI (no): its summary gives the largest drag deceleration in the coast as a reading, and fits nothing.
 - Fits drag and impulse to a log, with an interval on each:
-  - HPR Sim (yes): both intervals have a known limit. The drag's fails one of its synthetic tests. The impulse's held the true value fewer than 90 times in 100 on at least one design of one synthetic set. So either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track.
+  - HPR Sim (yes): both intervals have a known limit. The drag's fails one of its synthetic tests. The impulse's held the true value fewer than 90 times in 100 on at least one design of one synthetic set. So either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track, and the one on the wind toward the east fails a synthetic test too.
   - RocketPy (no): its comparison reports differences and fits nothing.
   - Pocket Rocket Flight Lab (no): it calibrates drag only, with no interval on it.
   - Astraea (no): it fits a drag scale only, with no interval on it.
@@ -158,7 +158,7 @@ tool's documentation, not a measured win.
 
 What has been compared is the analyzer's readings with HPR Sim's flights, and its bounds with
 synthetic logs. It has read 6 public teams' logs, each beside HPR Sim's flight of the
-team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.1%
+team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.4%
 on average without signs. That's the simulator's error against the logs, not the analyzer's
 ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
 A seventh log starts at launch, too late for its

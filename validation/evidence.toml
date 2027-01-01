@@ -490,14 +490,15 @@ found = "nothing that meets the want: the new Carby V4 directory (GPL-3.0) names
 [[row]]
 id = "G14"
 surface = "Aerodynamics"
-claim = "Base drag with the motor burning takes the motor case off the base"
+claim = "Base drag with the motor burning is the whole base's coasting drag"
 pages = [
   "accuracy.md#results-by-model",
   "physics/aero.md#in-short",
+  "physics/aero.md#the-flat-base",
 ]
-kind = "reasoning"
+kind = "sibling"
 wanted = "real"
-not_checked = "any measurement of base drag under power on a hobby rocket; on the one missile model's flight checked, whose motor case is wider than its base, the rule leaves no base drag under power and reads low; two RM-10 models measured a base thrust from Mach 0.8 to 1.8, where the rule reads high"
+not_checked = "base drag under power on a hobby rocket; the bases measured around a jet are wind tunnel cylinders' with cold air jets, a 1.5 in body's with solid motors firing at Mach 0.9 and 1.2, and one missile model's in flight; two RM-10 models measured a base thrust from Mach 0.8 to 1.8, which the rule doesn't give"
 issue = 667
 
 [[row.searched]]
@@ -588,7 +589,7 @@ found = "nothing new: the file specification defines `radialdirection` only as a
 [[row]]
 id = "G17"
 surface = "Flight models"
-claim = "When an unstable sustainer turns over depends on what first tips it, and `hpr sim`'s default launch tips it in one plane only: one whose fins hold that plane steady can turn over late, and its apogee then comes out above a slightly tipped launch's"
+claim = "The apogee printed for an unstable sustainer rests on how its fins' force grows with the angle, and one such sustainer climbs in HPR Sim and turns over in OpenRocket"
 pages = [
   "cli.md#separation",
   "physics/staging.md#against-openrocket",
@@ -598,7 +599,7 @@ pages = [
 ]
 kind = "reasoning"
 wanted = "real"
-not_checked = "an unstable sustainer's real flight"
+not_checked = "whether an unstable sustainer turns over in a real flight"
 issue = 670
 
 [[row.searched]]
@@ -838,7 +839,7 @@ found = "no license for the motor records: swagger.json still names ISC for the 
 [[row]]
 id = "G24"
 surface = "Accuracy against real flights"
-claim = "The simulation's apogees miss 12 public real flights by 8.8% on average and 60 private ones by 12.1%, both outside the 5% target"
+claim = "The simulation's apogees miss 12 public real flights by 9.4% on average and 60 private ones by 10.9%, both outside the 5% target"
 pages = [
   "start-here.md#accuracy-so-far",
   "getting-started.md#getting-started",
@@ -1178,7 +1179,7 @@ found = "nothing for a family without a profile: the new files are Blue Raven an
 [[row]]
 id = "G33"
 surface = "The smoother"
-claim = "At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 95.1% and 100% of the synthetic flights' truths in the three sets' cells, and at least 90.3% in each logger's, on the 142, 683 and 751 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.9% to 99.9% overall on A and B, on the logger's own zero)"
+claim = "At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 95.7% and 100% of the synthetic flights' truths in the three sets' cells, and at least 91.7% in each logger's, on the 142, 683 and 751 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.6% to 99.9% overall on A and B, on the logger's own zero)"
 pages = ["physics/smoother.md#in-short", "accuracy.md#where-each-model-stands", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
@@ -1204,7 +1205,7 @@ found = "two flights with no license stated (cite only), each recorded by a seco
 [[row]]
 id = "G34"
 surface = "Flight-log readings' 90% intervals"
-claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most on days over 10 K from standard (#1055, #1061), times by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
+claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most over 10 K from standard (#1055, #1061), times and burnout by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
 pages = ["physics/log-readings.md#the-90-intervals", "start-here.md#flight-logs", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
@@ -1506,7 +1507,7 @@ found = "no new log: RocketPy's `data/` has no commits since November 2, 2026."
 [[row]]
 id = "G38"
 surface = "The least-squares fit"
-claim = "Each of the drag scale, impulse scale, wind on logs with a track, and mass has a 90% interval tested on two sets of synthetic flights, seen while its model was chosen. All pass on both sets but the drag scale's on set B, which fails on its lower tail: too many truths lie below it, so its fitted drag reads high there"
+claim = "Each of the drag scale, impulse scale, wind on logs with a track, and mass has a 90% interval tested on two sets of synthetic flights, seen while its model was chosen. All pass but two, which fail on their lower tails: the drag scale's on set B, where the fitted drag reads high, and the one on the wind toward the east on set A"
 pages = ["physics/flight-fit.md#in-short", "fitting-a-flight.md#what-it-leaves-out", "accuracy.md#where-each-model-stands"]
 kind = "calibration"
 wanted = "real"
@@ -1575,15 +1576,15 @@ found = "the competition's rule: EuRoC 2022's guide requires single-stage rocket
 [[row]]
 id = "G40"
 surface = "Aerodynamics"
-claim = "A tangent-ogive nose's pressure drag past Mach 1 is its equivalent cone's by the method in Niskanen's thesis, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1"
+claim = "A tangent-ogive nose's pressure drag is the USAF DATCOM's chart from Mach 1.2, joined to the cone's value at Mach 1 by a cubic, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 3 logged flights just past Mach 1"
 pages = [
   "accuracy.md#the-tangent-ogive-noses-line",
   "physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412",
 ]
 kind = "code-to-code"
 wanted = "real"
-not_checked = "a measured pressure drag of a tangent ogive past Mach 1, including between Mach 1 and 1.3, committed as data with a test that scores HPR Sim's nose against it"
-issue = 616
+not_checked = "a measured pressure drag of a tangent ogive between Mach 1 and 1.24; from Mach 1.24 to 3.06 a test scores HPR Sim's nose against measured ones, committed as data"
+issue = 67
 
 [[row.searched]]
 on = "2026-10-16"

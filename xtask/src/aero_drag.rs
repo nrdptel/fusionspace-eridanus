@@ -21,12 +21,17 @@
 //! And it compares hpr's boattail pressure drag and base pressure behind a boattail with measured
 //! conical boattails, and the boattail chart with Jack's second-order theory (M1.8b3, ADR-030),
 //! transcribed into `validation/fixtures/aero/measured-boattails.json`.
+//!
+//! And it scores hpr's nose pressure drag faster than sound against measured sharp tangent ogives
+//! and a cone (M1.14d, #616, #706), typed into `validation/fixtures/aero/measured-noses.json`,
+//! with the rule it replaced beside it.
 
 use std::fs;
 use std::path::Path;
 
+use hpr_aero::nose_drag::PressureDragCurve;
 use hpr_aero::{AeroModel, Boattail, DragConditions, Flow};
-use hpr_design::Rocket;
+use hpr_design::{NoseShape, Rocket};
 use serde_json::{Value, json};
 
 pub const FIXTURE: &str = "validation/fixtures/aero/drag-vs-mach.json";
@@ -72,6 +77,16 @@ pub fn generate(root: &Path) -> Result<Value, String> {
                            error is hpr's \
                            over the measured value, minus 1.",
         "boattails": boattail_rows(&references, "boattails", boattail_drag)?,
+        "noses_note": "hpr's nose pressure drag on the base area (hpr_aero::nose_drag) faster \
+                       than sound, against measured sharp tangent ogives and a cone at zero angle \
+                       of attack (validation/fixtures/aero/measured-noses.json). error is hpr's \
+                       over the measured value, minus 1, and inside_the_spread whether hpr lies \
+                       between the row's low and high; where upper_bound is true the measurement \
+                       can only be too high. equivalent_cone_rule and its error are the rule this \
+                       one replaced at M1.14d: Niskanen 2009's eq. B.4, 2.1 sin^2 e + 0.5 sin e / \
+                       sqrt(M^2 - 1), for the cone of the same length, which eq. B.8 gives a \
+                       tangent ogive too; it is null below Mach 1.3, where that rule was a cubic.",
+        "noses": nose_rows(root)?,
         "base_pressures_note": "hpr's base-pressure ratio k = C_p,bt/C_p,cyl behind a boattail \
                                 (hpr_aero::afterbody::Boattail::base_pressure_ratio) against the \
                                 measured ratio, each report's boattail base pressure over its own \
@@ -143,6 +158,78 @@ fn boattail_rows(
         rows.push(out);
     }
     Ok(json!({ "source": references[section]["source"], "rows": rows }))
+}
+
+/// The measured noses ([`crate::aero_drag`]'s last comparison), typed from their reports.
+const NOSES: &str = "validation/fixtures/aero/measured-noses.json";
+
+/// Niskanen 2009's eq. B.4 for the cone of fineness `f`, from Mach 1.3: the rule
+/// `hpr_aero::nose_drag` had until M1.14d.
+fn equivalent_cone_rule(fineness_ratio: f64, mach: f64) -> f64 {
+    let sin2 = 0.25 / (fineness_ratio * fineness_ratio + 0.25);
+    2.1 * sin2 + 0.5 * (sin2 / (mach * mach - 1.0)).sqrt()
+}
+
+/// Each measured nose with hpr's drag, the replaced rule's, and their errors.
+fn nose_rows(root: &Path) -> Result<Value, String> {
+    let text = fs::read_to_string(root.join(NOSES)).map_err(|e| format!("{NOSES}: {e}"))?;
+    let references: Value = serde_json::from_str(&text).map_err(|e| format!("{NOSES}: {e}"))?;
+    let mut rows = Vec::new();
+    for (index, row) in references["noses"]["rows"]
+        .as_array()
+        .ok_or(format!("{NOSES} has no `noses`"))?
+        .iter()
+        .enumerate()
+    {
+        let what = format!("{NOSES}: row {}", index + 1);
+        let field = |key: &str| {
+            row[key]
+                .as_f64()
+                .filter(|v| *v > 0.0)
+                .ok_or(format!("{what}: no positive `{key}`"))
+        };
+        let (fineness, mach) = (field("fineness_ratio")?, field("mach")?);
+        let (cd, low, high) = (field("cd")?, field("low")?, field("high")?);
+        if !(low <= cd && cd <= high) {
+            return Err(format!("{what}: `cd` {cd} is not between {low} and {high}"));
+        }
+        // A tangent ogive meets its tube with no corner, a cone at its half-angle.
+        let (shape, joint) = match row["shape"].as_str() {
+            Some("tangent ogive") => (NoseShape::TANGENT_OGIVE, 0.0),
+            Some("cone") => (NoseShape::Conical {}, (0.5 / fineness).atan()),
+            other => return Err(format!("{what}: an unknown shape {other:?}")),
+        };
+        let hpr = PressureDragCurve::new(shape, fineness, joint)
+            .and_then(|curve| curve.coefficient(mach))
+            .map_err(|e| format!("{what}: {e}"))?;
+        let replaced = (mach >= 1.3).then(|| equivalent_cone_rule(fineness, mach));
+        println!(
+            "nose {:<13} f {fineness:<4} Mach {mach:<5} {hpr:.4} against {cd:.4} ({:+.1}%){}",
+            row["shape"].as_str().unwrap_or_default(),
+            100.0 * (hpr / cd - 1.0),
+            replaced.map_or(String::new(), |old| format!(
+                "; eq. B.4 {:+.1}%",
+                100.0 * (old / cd - 1.0)
+            )),
+        );
+        let mut out = row.clone();
+        if let Some(fields) = out.as_object_mut() {
+            for (key, value) in [
+                ("hpr", json!(hpr)),
+                ("error", json!(hpr / cd - 1.0)),
+                ("inside_the_spread", json!(low <= hpr && hpr <= high)),
+                ("equivalent_cone_rule", json!(replaced)),
+                (
+                    "equivalent_cone_rule_error",
+                    json!(replaced.map(|old| old / cd - 1.0)),
+                ),
+            ] {
+                fields.insert(key.into(), value);
+            }
+        }
+        rows.push(out);
+    }
+    Ok(json!({ "source": references["noses"]["source"], "rows": rows }))
 }
 
 fn boattail_drag(row: &Value, boattail: &Boattail) -> Result<Value, String> {

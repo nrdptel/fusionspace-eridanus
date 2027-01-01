@@ -560,7 +560,10 @@ fn a_parachute_that_never_opens_or_opens_late_is_said() {
         assert_eq!(said.len(), 2, "{said:?}");
         assert_eq!(said[0], "`main` never opened before the flight ended");
         assert!(said[1].starts_with("no recovery device opened"), "{said:?}");
-        assert!(said[1].ends_with("are not a prediction"), "{said:?}");
+        assert!(
+            said[1].ends_with("The speed can read far too slow"),
+            "{said:?}"
+        );
     }
     let late = recovery(json!({"kind": "apogee"}), 3.0);
     assert_eq!(late.len(), 1, "{late:?}");
@@ -569,7 +572,10 @@ fn a_parachute_that_never_opens_or_opens_late_is_said() {
     let none = warnings(&without, WarningKind::Recovery);
     assert_eq!(none.len(), 1, "{none:?}");
     assert!(none[0].starts_with("no recovery device flies"), "{none:?}");
-    assert!(none[0].ends_with("are not a prediction"), "{none:?}");
+    assert!(
+        none[0].ends_with("The speed can read far too slow"),
+        "{none:?}"
+    );
     // A motor too weak to lift the rocket leaves nothing to fall, with a parachute or without.
     let mut with_one = plain();
     for request in [&mut without, &mut with_one] {

@@ -114,7 +114,7 @@ Check each one on crates.io before adding it, and record any change in an ADR.
 - **Motors:**
   - Thrust curve with interpolation.
   - Propellant mass tracking impulse fraction (the default) or a grain-geometry model.
-  - CG and inertia evolution; nozzle exit area for power-on base drag.
+  - CG and inertia evolution.
   - Ejection delay; ambient-pressure correction as an option.
   - Clusters and staging/airstarts (COTS only).
 - **Recovery:** drogue and main, streamers, deployment triggers (apogee, altitude, timer, motor

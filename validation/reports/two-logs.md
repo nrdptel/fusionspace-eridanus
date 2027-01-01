@@ -6,8 +6,8 @@ The offset's 90% interval takes the shares -0.0532 and 0.0498 of its bound, fitt
 
 | Set | Flights | Offsets given | Within the bound | Largest share of the bound | Median error, s | 90% of errors under, s | Largest error, s | Median bound, s |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| pair-a | 1000 | 568 | 568 | 0.129 | 0.0322 | 0.0788 | 0.198 | 1.49 |
-| pair-b | 1000 | 570 | 570 | 0.142 | 0.0313 | 0.0714 | 0.195 | 1.49 |
+| pair-a | 1000 | 569 | 569 | 0.129 | 0.0322 | 0.0788 | 0.198 | 1.49 |
+| pair-b | 1000 | 570 | 570 | 0.142 | 0.0313 | 0.0717 | 0.195 | 1.49 |
 | staged | 200 | 33 | 33 | 0.0481 | 0.0128 | 0.0426 | 0.0662 | 1.49 |
 
 ## The 90% interval
@@ -16,8 +16,8 @@ ADR-257's test: per tail a 99.9% Clopper–Pearson band holding 5%, the count in
 
 | Set | Below | Inside | Above | Passes | narrowed to 0.8 | widened to 1.25 | shifted down one standard error | Wider ones, below / inside / above |
 |---|--:|--:|--:|---|---|---|---|---|
-| pair-a | 23 | 372 | 15 | passes | fails | fails | fails | 2 / 155 / 1 |
-| pair-b | 16 | 408 | 17 | passes | fails | fails | fails | 0 / 128 / 1 |
+| pair-a | 23 | 372 | 15 | passes | fails | fails | fails | 2 / 156 / 1 |
+| pair-b | 17 | 407 | 17 | passes | fails | fails | fails | 0 / 128 / 1 |
 
 ## Offsets withheld
 
@@ -26,7 +26,7 @@ A log with no liftoff sits on no timeline.
 | Set | Reason | Flights |
 |---|---|--:|
 | pair-calibration | ShortPad | 881 |
-| pair-a | ShortPad | 432 |
+| pair-a | ShortPad | 431 |
 | pair-b | ShortPad | 430 |
 | staged | ReceiverDropout | 51 |
 | staged | ShortPad | 116 |
@@ -44,7 +44,7 @@ A log with no liftoff sits on no timeline.
 | pair-a | eggtimer + perfectflite | 49 | 0.126 |
 | pair-a | imu-500hz + imu-500hz | 58 | 0.07 |
 | pair-a | imu-500hz + perfectflite | 111 | 0.0891 |
-| pair-a | perfectflite + perfectflite | 44 | 0.0717 |
+| pair-a | perfectflite + perfectflite | 45 | 0.0717 |
 | pair-b | altos + altos | 36 | 0.0655 |
 | pair-b | altos + eggtimer | 33 | 0.071 |
 | pair-b | altos + imu-500hz | 97 | 0.142 |

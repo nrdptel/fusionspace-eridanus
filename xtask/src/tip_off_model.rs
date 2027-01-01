@@ -77,7 +77,7 @@ const FIGURES: [(&str, &str); 4] = [
     ("landing_move", "landing-point move"),
 ];
 
-fn sha256(bytes: &[u8]) -> String {
+pub(crate) fn sha256(bytes: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     Sha256::digest(bytes)
         .iter()
@@ -725,8 +725,9 @@ pub fn markdown(report: &Value) -> Result<String, String> {
              {} to {} deg/s. Which of the two forces is nearer a real rocket's at these angles, \
              no reference here says.",
             cause["flights"],
-            fixed(number(cause, "coefficient_ratio_least")?, 2),
-            fixed(number(cause, "coefficient_ratio_greatest")?, 2),
+            // The range rounded outward.
+            fixed((number(cause, "coefficient_ratio_least")? * 100.0).floor() / 100.0, 2),
+            fixed((number(cause, "coefficient_ratio_greatest")? * 100.0).ceil() / 100.0, 2),
             fixed(number(cause, "moment_ratio_least")?, 2),
             fixed(number(cause, "moment_ratio_greatest")?, 2),
             fixed(number(cause, "nose_right_rate_ratio_least")?, 2),
@@ -746,30 +747,72 @@ pub fn markdown(report: &Value) -> Result<String, String> {
     Ok(out)
 }
 
-/// Whether a regenerated report is the committed one: every number within 2e-6, or 1e-7 of
-/// itself, whichever is larger, and everything else the same. HPR Sim is bit-identical on one
-/// platform, not across three, so this is the rule `cargo xtask validate --check` holds its own
-/// report to. Returns where the two first differ.
-fn differs(committed: &Value, fresh: &Value, path: &str) -> Option<String> {
+/// How far an apogee, a landing place or the difference of two may stand from the committed one on
+/// another platform, m: 1e-7 of a 500 m flight, about the lowest the reports fly. That is the room a height
+/// of 500 m has already. A place near the pad, or the difference of two flights' heights or places, is
+/// small beside the flights it comes from, and 1e-7 of the number itself asks for more than they
+/// hold. When the fins' force came to follow its curve through the stall, the first gaps CI named on
+/// each platform were 1.4e-5 m at most (ADR-494).
+const PLACE_ROOM_M: f64 = 5e-5;
+
+/// [`PLACE_ROOM_M`] as a share of the apogee, percent, on that 500 m flight.
+const PLACE_ROOM_PERCENT: f64 = 1e-5;
+
+/// The room a number at `path` has whatever its size: 2e-6, or an apogee's or a landing place's own.
+fn room(path: &str) -> f64 {
+    let mut parts = path.rsplit('.');
+    let key = parts.next().unwrap_or(path);
+    let parent = parts.next().unwrap_or("").split('[').next().unwrap_or("");
+    let place = key.starts_with("landing_") || key.starts_with("apogee_");
+    // A reading repeats a flight's move, a percent, as `landing_move[0].apart` or
+    // `largest_landing_move.value`.
+    if matches!(key, "apart" | "value")
+        && (parent.ends_with("apogee_move") || parent.ends_with("landing_move"))
+    {
+        PLACE_ROOM_PERCENT
+    } else if place && key.ends_with("_m") {
+        PLACE_ROOM_M
+    } else if place && key.contains("percent") && !key.contains("_bar_") {
+        PLACE_ROOM_PERCENT
+    } else {
+        2e-6
+    }
+}
+
+/// Whether a regenerated report is the committed one: every number within 2e-6 (a place's
+/// own room, [`PLACE_ROOM_M`]), or 1e-7 of itself, whichever is larger, and everything else the
+/// same. HPR Sim is bit-identical on one platform, not across three, so but for the places this is
+/// the rule `cargo xtask validate --check` holds its own report to. Returns each place the two differ,
+/// in the report's order, so one run on another platform names them all.
+pub(crate) fn differs(committed: &Value, fresh: &Value, path: &str) -> Option<String> {
+    let mut found = Vec::new();
+    add_differences(committed, fresh, path, &mut found);
+    (!found.is_empty()).then(|| found.join("; "))
+}
+
+/// Adds each place `committed` and `fresh` differ to `found` ([`differs`]).
+fn add_differences(committed: &Value, fresh: &Value, path: &str, found: &mut Vec<String>) {
     match (committed, fresh) {
         (Value::Number(a), Value::Number(b)) => match (a.as_f64(), b.as_f64()) {
-            (Some(x), Some(y)) if (x - y).abs() <= (2e-6_f64).max(1e-7 * y.abs()) => None,
-            _ if a == b => None,
-            _ => Some(format!("{path}: {a} committed, {b} flown")),
+            (Some(x), Some(y)) if (x - y).abs() <= room(path).max(1e-7 * y.abs()) => {}
+            _ if a == b => {}
+            _ => found.push(format!("{path}: {a} committed, {b} flown")),
         },
-        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => a
-            .iter()
-            .zip(b)
-            .enumerate()
-            .find_map(|(index, (a, b))| differs(a, b, &format!("{path}[{index}]"))),
-        (Value::Object(a), Value::Object(b)) if a.len() == b.len() => {
-            a.iter().find_map(|(key, a)| match b.get(key) {
-                Some(b) => differs(a, b, &format!("{path}.{key}")),
-                None => Some(format!("{path}.{key}: committed, not flown")),
-            })
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => {
+            for (index, (a, b)) in a.iter().zip(b).enumerate() {
+                add_differences(a, b, &format!("{path}[{index}]"), found);
+            }
         }
-        _ if committed == fresh => None,
-        _ => Some(format!("{path}: {committed} committed, {fresh} flown")),
+        (Value::Object(a), Value::Object(b)) if a.len() == b.len() => {
+            for (key, a) in a {
+                match b.get(key) {
+                    Some(b) => add_differences(a, b, &format!("{path}.{key}"), found),
+                    None => found.push(format!("{path}.{key}: committed, not flown")),
+                }
+            }
+        }
+        _ if committed == fresh => {}
+        _ => found.push(format!("{path}: {committed} committed, {fresh} flown")),
     }
 }
 
@@ -1012,9 +1055,10 @@ mod tests {
     #[test]
     fn the_phase_is_held_on_rocketpys_normal_force_and_in_still_air_on_its_own() {
         // What ADR-358 holds of ADR-357 decision 4's bars: all 26 flights on RocketPy's normal
-        // force inside every bar, and the 13 still-air flights on HPR Sim's own. The crosswind
-        // flights on its own normal force are past the turning rate's bar, every one: the
-        // report keeps them, and they are the open increment's.
+        // force inside every bar, and the 13 still-air flights on HPR Sim's own. Of the crosswind
+        // flights on its own normal force 11 are past the turning rate's bar (all 13 before the
+        // fins' curve at large angles, ADR-494): the report keeps them, and they are the open
+        // increment's.
         let report = committed();
         let reading = &report["reading"];
         assert_eq!(reading["held_on_the_recorded_normal_force"], true);
@@ -1029,12 +1073,12 @@ mod tests {
         assert_eq!(inside("recorded_normal_force", "still"), (13, 13));
         assert_eq!(inside("recorded_normal_force", "crosswind"), (13, 13));
         assert_eq!(inside("own_normal_force", "still"), (13, 13));
-        assert_eq!(inside("own_normal_force", "crosswind"), (0, 13));
+        assert_eq!(inside("own_normal_force", "crosswind"), (2, 13));
         assert_eq!(
             list(&reading["own_normal_force"]["past"], "pitch_rate")
                 .unwrap()
                 .len(),
-            13
+            11
         );
         // A figure past its bar is counted, whichever figure it is: one flight's landing-point
         // difference set past its bar turns the reading.
@@ -1060,7 +1104,9 @@ mod tests {
         // The cause's size and sign are the committed flights': 13 crosswind flights, HPR
         // Sim's own normal force the larger on every one. The turn follows the force's moment
         // about the guide: on 10 the force acts ahead of the guide and the nose turns downwind,
-        // farther on HPR Sim's own; on 3 it acts behind and the nose turns upwind, less far.
+        // farther on HPR Sim's own; on 2 it acts behind and the nose turns upwind, less far. On
+        // NDRT 2020 it acts ahead on HPR Sim's own and behind on RocketPy's, so the nose turns
+        // opposite ways (all 3 were behind before the fins' curve at large angles, ADR-494).
         let cause = &reading["crosswind_normal_force"];
         assert_eq!(cause["flights"], 13);
         assert_eq!(cause["farther_nose_right"], 13);
@@ -1073,9 +1119,25 @@ mod tests {
                 &cause["force_behind_the_guide_in_both"],
                 &cause["turning_upwind_less_far"],
             ),
-            (&json!(10), &json!(10), &json!(3), &json!(3))
+            (&json!(10), &json!(10), &json!(2), &json!(2))
         );
-        assert_eq!(cause["force_behind_and_nearer_the_guide_on_its_own"], 3);
+        assert_eq!(cause["force_behind_and_nearer_the_guide_on_its_own"], 2);
+        let moment = |flight: &Value, force: &str| {
+            flight[force]["guided"]["last_guide_leaves"]["pivot_moment_m"]
+                .as_f64()
+                .unwrap()
+        };
+        let opposite: Vec<&Value> = list(&report, "flights")
+            .unwrap()
+            .iter()
+            .filter(|flight| flight["wind"] == "crosswind")
+            .filter(|flight| {
+                moment(flight, "own_normal_force") > 0.0
+                    && moment(flight, "recorded_normal_force") < 0.0
+            })
+            .map(|flight| &flight["case"])
+            .collect();
+        assert_eq!(opposite, ["ndrt-2020-nose-to-tail"]);
         // The rate's ratio keeps to the moment's, far from the coefficient's: each end within
         // a third of the moment's end.
         for end in ["least", "greatest"] {
@@ -1198,5 +1260,40 @@ mod tests {
         );
         let missing = json!({ "a": [1.0, 2500.0], "b": "still" });
         assert!(differs(&committed, &missing, "").is_some());
+        // A place has its own room, and no other number has it. Linux read the first and `apogee_m`'s.
+        for (key, committed, near, far) in [
+            (
+                "landing_move_percent_of_apogee",
+                2.247_569_8,
+                2.247_572_6,
+                2.247_581,
+            ),
+            ("landing_east_m", -38.586_92, -38.586_96, -38.586_98),
+            (
+                "landing_move_bar_percent_of_apogee",
+                1.0,
+                1.000_001,
+                1.000_003,
+            ),
+            ("apogee_m", 2.552_274, 2.552_278, 2.552_33),
+            ("pivot_moment_m", 2.863_623, 2.863_624, 2.863_627),
+            ("speed_m_s", 18.645_59, 18.645_591, 18.645_6),
+        ] {
+            let held = |made: f64| differs(&json!({ key: committed }), &json!({ key: made }), "");
+            assert_eq!(held(near), None, "{key}");
+            assert!(held(far).is_some(), "{key}");
+        }
+        // The reading's copy of a flight's move has the move's room, and its bar has none.
+        for (parent, key, near, held) in [
+            ("landing_move", "apart", 2.247_572_6, true),
+            ("landing_move", "apart", 2.247_581, false),
+            ("landing_move", "bar", 2.247_572_6, false),
+            ("largest_landing_move", "value", 2.247_572_6, true),
+            ("pitch_rate", "apart", 2.247_572_6, false),
+        ] {
+            let reading = |made: f64| json!({ parent: [{ key: made }] });
+            let found = differs(&reading(2.247_569_8), &reading(near), "");
+            assert_eq!(found.is_none(), held, "{parent} {key} {near}");
+        }
     }
 }

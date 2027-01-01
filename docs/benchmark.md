@@ -12,9 +12,9 @@ same way. HPR Sim's own claims about its accuracy can be checked here, and beate
 > flights are few, so a small gap between two simulators may be luck. Seven of the 12 altimeters
 > are assumed to be barometric (evidence rows [G21](evidence.md#g21) and [G39](evidence.md#g39)),
 > and none is calibrated. The logged apogees are public, so a score can't show how a simulator does
-> on a flight nobody has seen. HPR Sim was developed with these flights in view, which favors it,
-> and so does [one rule in its drag](#scores). Some inputs [aren't known](#the-flights). No score
-> says a rocket is safe to fly: that's for the safety code and your range safety officer.
+> on a flight nobody has seen. HPR Sim was developed with these flights in view, which favors it.
+> Some inputs [aren't known](#the-flights). No score says a rocket is safe to fly: that's for the
+> safety code and your range safety officer.
 
 ## Scores
 
@@ -26,19 +26,10 @@ is too low. The full figures are in the [committed report][report].
 
 | Simulator | Flights flown | Mean absolute apogee error, % | Mean apogee error, % | Flights within 5% |
 |---|---:|---:|---:|---:|
-| HPR Sim 0.2.3 | 12 | 8.8 | −4.6 | 3 |
 | OpenRocket 24.12 | 12 | 9.3 | −6.0 | 4 |
+| HPR Sim 0.2.3 | 12 | 9.4 | −5.4 | 2 |
 
-On the 12 flights flown by both, of 11 rockets, HPR Sim's mean absolute error is 0.4 points smaller than OpenRocket's. HPR Sim came closer on 7 and OpenRocket on 5. The 95% interval on that difference runs from 1.6 points in HPR Sim's favor to 0.6 points in OpenRocket's. It holds zero, so these flights don't settle which one is closer.
-
-**One rule in HPR Sim's drag favors it here.** While a motor burns, HPR Sim takes the motor case's area off the drag of the rocket's base. OpenRocket keeps the whole base, and wind-tunnel tests don't support HPR Sim's rule. It makes HPR Sim's apogees higher, and most of them here are too low. Changing the rule is [open work](https://github.com/nrdptel/fusionspace-eridanus/issues/633). With the whole base kept, HPR Sim would have scored:
-
-| With the whole base kept | Mean absolute apogee error, % | Mean apogee error, % | Flights it came closer on |
-|---|---:|---:|---:|
-| HPR Sim | 9.3 | −6.1 | 4 |
-| OpenRocket, as above | 9.3 | −6.0 | 8 |
-
-The two are then level, so that rule is all of HPR Sim's lead.
+On the 12 flights flown by both, of 11 rockets, OpenRocket's mean absolute error is 0.1 points smaller than HPR Sim's. OpenRocket came closer on 8 and HPR Sim on 4. The 95% interval on that difference runs from 0.7 points in OpenRocket's favor to 0.6 points in HPR Sim's. It holds zero, so these flights don't settle which one is closer.
 
 <!-- benchmark: scores end -->
 
@@ -55,15 +46,15 @@ Macie XL's `.ork`.
 
 HPR Sim has had these logs' help. A correction fitted to other flights, a 0.94 scale on every
 motor's impulse, was turned down because these flights got worse with it. It would have taken HPR
-Sim's average miss here from 8.8% to 11.9%, behind OpenRocket's
+Sim's average miss here from 9.4% to 12.6%, behind OpenRocket's
 ([how it was fitted and judged](physics/flight-fit.md#apogee-from-the-boost)). So HPR Sim's file
 names all 12 logs as used. OpenRocket's file names none: this project flew it and set nothing by
 them. What its developers used isn't known here.
 
 How the flights are counted matters too. The report also scores the nine flights flown in their own
-day's air, and every log read as a true height. HPR Sim flies its own base-drag rule in all of
-these. HPR Sim's average miss is the smaller on each of those, by no more than 0.2 points. With both
-changes at once, OpenRocket's is, by 0.3 points ([the scores table][report]).
+day's air, and every log read as a true height. OpenRocket's average miss is the smaller on
+each of those, by no more than 0.3 points, and with both changes at once, by 0.4 points
+([the scores table][report]).
 
 Simulators are listed by flights flown, then by mean absolute error. One that flew fewer flights
 can't pass one that flew more.
@@ -74,20 +65,20 @@ EuRoC is the European Rocketry Challenge, held in Portugal.
 
 <!-- benchmark: flights; written by `cargo xtask benchmark` from validation/reports/benchmark.json; do not edit -->
 
-| Flight | Logged apogee, m (ft) | HPR Sim's apogee error, % | OpenRocket's apogee error, % |
+| Flight | Logged apogee, m (ft) | OpenRocket's apogee error, % | HPR Sim's apogee error, % |
 |---|---:|---:|---:|
-| Bella Lui, EPFL Rocket Team, 2020 | 459 (1,506) | +1.1 | +0.6 |
-| NDRT 2020, Notre Dame Rocketry Team | 1,320 (4,331) | +10.4 | +8.0 |
-| Prometheus, Western Engineering, Spaceport America Cup 2022 | 3,896 (12,782) | −9.2 | −12.4 |
-| Juno III, Projeto Jupiter, Spaceport America Cup 2023 | 3,152 (10,341) | −5.5 | −10.1 |
-| Cavour, Politecnico di Torino, EuRoC 2023 | 2,785 (9,137) | +5.8 | +4.6 |
-| Genesis, EuRoC 2023 | 2,917 (9,570) | −5.9 | −7.4 |
-| Lince, EuRoC 2023 | 3,588 (11,772) | +3.9 | +2.4 |
-| Astra, Faraday Rocketry UPV, EuRoC 2022 | 3,249 (10,659) | −6.5 | −6.8 |
-| Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 | 3,439 (11,283) | +4.1 | +3.8 |
-| Erebus 11, BME Suborbitals, EuRoC 2022 | 3,002 (9,849) | −8.1 | −9.3 |
-| Macie XL, flight 1 | 843 (2,766) | −16.2 | −16.4 |
-| Macie XL, flight 2 | 978 (3,209) | −29.2 | −29.3 |
+| Bella Lui, EPFL Rocket Team, 2020 | 459 (1,506) | +0.6 | +0.4 |
+| NDRT 2020, Notre Dame Rocketry Team | 1,320 (4,331) | +8.0 | +9.4 |
+| Prometheus, Western Engineering, Spaceport America Cup 2022 | 3,896 (12,782) | −12.4 | −11.3 |
+| Juno III, Projeto Jupiter, Spaceport America Cup 2023 | 3,152 (10,341) | −10.1 | −7.1 |
+| Cavour, Politecnico di Torino, EuRoC 2023 | 2,785 (9,137) | +4.6 | +5.3 |
+| Genesis, EuRoC 2023 | 2,917 (9,570) | −7.4 | −7.8 |
+| Lince, EuRoC 2023 | 3,588 (11,772) | +2.4 | +3.5 |
+| Astra, Faraday Rocketry UPV, EuRoC 2022 | 3,249 (10,659) | −6.8 | −7.1 |
+| Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 | 3,439 (11,283) | +3.8 | +5.2 |
+| Erebus 11, BME Suborbitals, EuRoC 2022 | 3,002 (9,849) | −9.3 | −8.8 |
+| Macie XL, flight 1 | 843 (2,766) | −16.4 | −16.9 |
+| Macie XL, flight 2 | 978 (3,209) | −29.3 | −29.7 |
 
 <!-- benchmark: flights end -->
 
@@ -213,7 +204,7 @@ rule changes. Scores on different versions don't compare.
   ([held-out flights](decisions-and-roadmap.md#m2-7)).
 - Speed, stability, drift and descent.
 - Fast flights. None of the 12 is clearly supersonic. The fastest in HPR Sim, Andromeda, reaches
-  Mach 1.02 ([real flights' report][real-report]). So a score says nothing about drag well past
+  Mach 1.01 ([real flights' report][real-report]). So a score says nothing about drag well past
   the speed of sound.
 - What the designs get wrong. The examples give no finish, no fin thickness and no size for the
   rail buttons. So in the ten made here these are filled in, with nearly all the fins' edges

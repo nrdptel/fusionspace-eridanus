@@ -1,6 +1,6 @@
 # ADR-094: A tilted launch rod flown as OpenRocket records it (2026-09-27)
 
-- **Status:** accepted
+- **Status:** accepted; its bound on the margin, 0.006 calibers, amended to 0.012 by [ADR-494](0494-fins-at-large-angles.md)
 - **Summary:** A tilted launch rod flown as OpenRocket records it
 
 **Context.** `cargo xtask ork-flights` flew only a vertical rod, so one private design (`C12`,

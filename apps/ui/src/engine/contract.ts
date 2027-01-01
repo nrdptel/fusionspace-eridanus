@@ -5,14 +5,14 @@ import { problem, replaced, type Engine } from './engine';
 /** The Level 1 guide's rocket, in its file's own units, and what `hpr sim` prints for it. */
 const EXAMPLE = { name: 'Level 1 guide rocket', motor: /H170/, length_m: 1.18 };
 const PRINTED = {
-  apogee_m: 1065.1,
+  apogee_m: 1043.3,
   pad_margin_cal: 1.63,
   off_margin_cal: 1.69,
   cg_m: 0.811,
   cp_m: 0.923,
   rail_speed_m_s: 26.3,
-  half_m: [988.3, 1139.4],
-  most_m: [915.9, 1281.2],
+  half_m: [967.1, 1119.7],
+  most_m: [893.4, 1265.9],
 };
 
 /** Whether `value` is the one printed as `printed`, whichever way its last digit was rounded. */

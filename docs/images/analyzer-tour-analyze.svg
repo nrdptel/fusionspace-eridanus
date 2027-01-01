@@ -6,37 +6,37 @@
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping</text>
 <text x="52" y="55" xml:space="preserve" font-weight="600" fill="#0B0F1C">    validation/fixtures/logs/compare/level-1.mapping.json</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">level-1-flown.csv: read by the mapping level-1.mapping.json</text>
-<text x="52" y="87" xml:space="preserve" fill="#0B0F1C">2596 samples, from 0.00 s to 259.50 s</text>
+<text x="52" y="87" xml:space="preserve" fill="#0B0F1C">2544 samples, from 0.00 s to 254.30 s</text>
 <text x="52" y="103" xml:space="preserve" fill="#0B0F1C">readings from the logger&apos;s barometric altitude, sampled every 0.100 s in steps of 0.305 m, after a</text>
 <text x="52" y="119" xml:space="preserve" fill="#0B0F1C">    0.40 s running median</text>
 <text x="52" y="135" xml:space="preserve" fill="#0B0F1C">1 channel: Altitude (ft) (altitude above ground)</text>
 <text x="52" y="167" xml:space="preserve" fill="#0B0F1C">liftoff           10.10 s, within 1.04 s, 90% interval 9.67 to 9.93 s</text>
-<text x="52" y="183" xml:space="preserve" fill="#0B0F1C">apogee            1015.6 m (3332 ft) above the pad, within 77.2 m (253 ft), 90% interval 967.8 to</text>
-<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1064.1 m (3175 to 3492 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 22.00 s, 11.55 s</text>
+<text x="52" y="183" xml:space="preserve" fill="#0B0F1C">apogee            992.7 m (3257 ft) above the pad, within 75.5 m (248 ft), 90% interval 946.0 to</text>
+<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1040.0 m (3103 to 3412 ft); at 21.45 s, within 0.93 s, 90% interval 21.24 to 21.81 s, 11.35 s</text>
 <text x="52" y="215" xml:space="preserve" fill="#0B0F1C">    after liftoff</text>
-<text x="52" y="231" xml:space="preserve" fill="#0B0F1C">top speed         withheld: the climb&apos;s speed reaches 269.4 m/s, at or above 227.7 m/s, where the</text>
+<text x="52" y="231" xml:space="preserve" fill="#0B0F1C">top speed         withheld: the climb&apos;s speed reaches 264.3 m/s, at or above 227.7 m/s, where the</text>
 <text x="52" y="247" xml:space="preserve" fill="#0B0F1C">    barometer&apos;s port may read the transonic flow over the nose</text>
-<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">landing           254.00 s, within 4.06 s, 90% interval 253.27 to 255.25 s; 232.35 s from apogee,</text>
+<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">landing           248.70 s, within 4.04 s, 90% interval 247.98 to 249.92 s; 227.25 s from apogee,</text>
 <text x="52" y="279" xml:space="preserve" fill="#0B0F1C">    at 4.4 m/s (15 ft/s) on average, within 0.5 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16</text>
 <text x="52" y="295" xml:space="preserve" fill="#0B0F1C">    ft/s)</text>
-<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">flight time       243.90 s, within 5.10 s, 90% interval 244.29 to 245.74 s</text>
+<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">flight time       238.60 s, within 5.08 s, 90% interval 238.90 to 240.41 s</text>
 <text x="52" y="327" xml:space="preserve" fill="#0B0F1C">drogue descent    withheld: the descent shows no drogue&apos;s leg, which at the ground&apos;s density falls</text>
 <text x="52" y="343" xml:space="preserve" fill="#0B0F1C">    faster than 7.2 m/s up to the main&apos;s opening. That mark is 1.6 times the rate near the ground,</text>
 <text x="52" y="359" xml:space="preserve" fill="#0B0F1C">    4.2 m/s, or 3 m/s more if that is more. A drogue&apos;s leg would also fall on median faster than</text>
 <text x="52" y="375" xml:space="preserve" fill="#0B0F1C">    1.4 times the rate near the ground. So the rocket came down under one canopy, or under a drogue</text>
 <text x="52" y="391" xml:space="preserve" fill="#0B0F1C">    no faster than the mark, which reads as one. The main&apos;s descent is then the whole descent&apos;s,</text>
 <text x="52" y="407" xml:space="preserve" fill="#0B0F1C">    from apogee</text>
-<text x="52" y="423" xml:space="preserve" fill="#0B0F1C">main descent      4.4 m/s (15 ft/s), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16</text>
-<text x="52" y="439" xml:space="preserve" fill="#0B0F1C">    ft/s), from apogee at 21.65 s to landing at 254.00 s, 1015.6 m (3332 ft) to 1.8 m (6 ft) up;</text>
-<text x="52" y="455" xml:space="preserve" fill="#0B0F1C">    the mean rate from apogee: height lost over time taken, so the fall from rest there is included</text>
+<text x="52" y="423" xml:space="preserve" fill="#0B0F1C">main descent      4.4 m/s (15 ft/s), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15</text>
+<text x="52" y="439" xml:space="preserve" fill="#0B0F1C">    ft/s), from apogee at 21.45 s to landing at 248.70 s, 992.7 m (3257 ft) to 2.1 m (7 ft) up; the</text>
+<text x="52" y="455" xml:space="preserve" fill="#0B0F1C">    mean rate from apogee: height lost over time taken, so the fall from rest there is included</text>
 <text x="52" y="471" xml:space="preserve" fill="#0B0F1C">top acceleration  withheld: the log has no accelerometer; HPR Sim doesn&apos;t difference a height twice</text>
 <text x="52" y="487" xml:space="preserve" fill="#0B0F1C">    to make one, as its steps would read as spikes of many g</text>
 <text x="52" y="503" xml:space="preserve" fill="#0B0F1C">burnout           withheld: burnout from the speed&apos;s peak needs the top speed, which is withheld</text>
 <text x="52" y="519" xml:space="preserve" fill="#0B0F1C">    above</text>
-<text x="52" y="535" xml:space="preserve" fill="#0B0F1C">smoothed apogee   1016.1 m (3334 ft), 90% interval 962.7 to 1069.5 m (3158 to 3509 ft), at 21.70 s</text>
-<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">health card       barometer: 2596 samples, 2596 fused, 0 rejected, 0 not weighed, 0 resets; 100.0%</text>
-<text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    inside the gate; mean NIS 0.0273; largest test ratio 0.0315 at 10.2 s, Mach 0.03</text>
-<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">                  barometer de-weighted: transonic 11.3–13.0 s, charge 20.6–23.6 s</text>
+<text x="52" y="535" xml:space="preserve" fill="#0B0F1C">smoothed apogee   993.1 m (3258 ft), 90% interval 940.9 to 1045.2 m (3087 to 3430 ft), at 21.50 s</text>
+<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">health card       barometer: 2544 samples, 2544 fused, 0 rejected, 0 not weighed, 0 resets; 100.0%</text>
+<text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    inside the gate; mean NIS 0.0360; largest test ratio 0.109 at 15.3 s, Mach 0.22</text>
+<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">                  barometer de-weighted: transonic 11.3–12.0 s, charge 20.5–23.4 s</text>
 <text x="52" y="599" xml:space="preserve" fill="#0B0F1C">                  pass back: every step smoothed</text>
 <text x="52" y="631" xml:space="preserve" fill="#0B0F1C">How far to trust it. The logger&apos;s own samples, read by HPR Sim in the units your mapping, layout or</text>
 <text x="52" y="647" xml:space="preserve" fill="#0B0F1C">FIP header states, not simulated. They are as right as those units are. Each reading states the</text>
@@ -74,9 +74,9 @@
 <text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">    or a ground tracker&apos;s record, has checked them, and a real logger&apos;s port, noise or day&apos;s air</text>
 <text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    may make them miss more often than they say. A warm day does: on the synthetic flights flown</text>
 <text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">    more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the</text>
-<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    apogee&apos;s height, the top speed and the rates of descent lay above their intervals more often</text>
-<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    than 1 time in 5. Give hpr analyze the day&apos;s --temperature: without it their bounds allow for</text>
-<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    15 K, about 30 °C at sea level, and a hotter day can pass even those</text>
+<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    apogee&apos;s height, the top speed and the rates of descent lay above their intervals about 1 time</text>
+<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    in 5 or more. Give hpr analyze the day&apos;s --temperature: without it their bounds allow for 15 K,</text>
+<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    about 30 °C at sea level, and a hotter day can pass even those</text>
 <text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1056: the apogee time&apos;s 90% interval is fitted over the synthetic loggers</text>
 <text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">    together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops</text>
 <text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">    at apogee, the truth lay later than the interval more often than 1 time in 20, and on another</text>

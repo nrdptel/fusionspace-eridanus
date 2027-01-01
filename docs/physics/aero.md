@@ -15,60 +15,51 @@ and, less certainly, supersonic.
 - **Sources:** Barrowman's 1966 report, 1967 thesis and Centuri TIR-33 (1970), the basis of
   [Barrowman's method](../glossary.md#barrowmans-method). Supersonic linear theory for fins past
   Mach 1. For drag, mainly Niskanen's 2009 OpenRocket thesis. Stoney's 1961 NASA measurements of
-  noses through Mach 1 and MIL-HDBK-762 (1990) for boattails faster than sound add to it. For tube
+  noses through Mach 1 and MIL-HDBK-762 (1990) for boattails faster than sound add to it. From Mach 1.2, noses and airfoil fins follow
+  exact cone theory (Taylor and Maccoll, 1933) and the USAF's design handbook, the DATCOM. A step in radius
+  follows Gaudet and Winter's 1973 tunnel measurements. For tube
   fins, Weissinger's ring-wing formula and Fletcher's 1957 NACA measurements.
 - **How well it is validated:**
   - *Faster than sound, drag is only partly validated, and it misses both ways.* It reads high
-    against a wind tunnel, most of all for thin, sharp fins. The body alone reads a little low
+    against a wind tunnel, most of it a steep boattail's. The body alone reads a little low
     against a handbook's worked example. A rocket with a short, steep boattail reads 5% to 15% low
     against RASAero II. Treat a supersonic flight's drag, and its apogee, as rough.
-  - *Against OpenRocket, faster than sound,* HPR Sim's supersonic pressure drag (mostly [wave
-    drag](../glossary.md#wave-drag)) is about twice OpenRocket's on the one supersonic flight
-    whose parts were compared. Above Mach 1.2 its whole drag is the lower on all 7 private logged flights
-    whose drag reaches that band ([by band](../accuracy.md#the-drag-part-by-mach-band)). The comparison by part was read from OpenRocket's per-component output, not kept as a record
-    ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
-    [a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag)). For the nose
-    alone a public probe keeps a record: at Mach 1.3, 1.5 and 2, OpenRocket 24.12 gives a tangent ogive
-    of fineness ratio 3 under 1% of the pressure drag its own documented method gives. That is a
-    confirmed defect in OpenRocket 24.12, and most of the nose's gap there. At Mach 1 and 1.1 most of the
-    gap is HPR Sim's nose reading high. HPR Sim's value still reads high at Mach 1.5, by 10% to 22% against a tunnel test and theory. By Mach 2, on that nose, it is within
-    6% of NACA's tests and theory, though 16% under the Air Force's test, which a later note finds biased
-    high ([the ogive drag note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md),
-    [its references' spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-drag-reference-spread.md)).
-    No committed fixture or report row scores that yet, and the fins' share is open
+  - *A pointed nose's drag is held to measurements from Mach 1.2 to 3.06.* On 24 readings of 11 cones and
+    tangent ogives from Mach 1.2 to 3.06 HPR Sim reads within 15% of every one up to Mach 1.5. Past that it
+    reads from 13% under to 6% over NACA's at fineness 3, 18% under at fineness 7, and up to 26% under one other set, the Air Force's.
+    From Mach 0.8 to 1.1 a cone still reads 22% to 105% over a measured one, so there the apogee reads low
+    ([A nose's drag against measured ones](#a-noses-drag-against-measured-ones)). Above Mach 1.2 HPR Sim's whole drag is the lower on all 7 private logged flights
+    whose drag reaches that band ([by band](../accuracy.md#the-drag-part-by-mach-band)). OpenRocket 24.12 gives a tangent
+    ogive under 1% of the pressure drag its own documented method gives from Mach 1.3, a confirmed defect
     ([a tangent ogive past Mach 1](#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
-  - *Base drag under power reads low against one measured flight below Mach 0.8, and high against
-    two from Mach 0.8 to 1.8.* HPR
-    Sim takes the burning motor case's area off the base (Niskanen); OpenRocket keeps the whole
-    base. On a NACA missile model's flight below Mach 0.8, whose motor case is wider than its
-    base, HPR Sim's rule leaves no base drag under power: too little drag, so too high an apogee
-    ([which error flatters](../drag-through-mach-1.md#which-error-flatters)).
-    The whole base reads high, and the jet raised the base drag where either rule lowers or keeps
-    it
-    ([Base drag under power against the Hermes A-3A's flight](#base-drag-under-power-against-the-hermes-a-3as-flight)).
-    Two NACA RM-10 models measured a base thrust from Mach 0.8 to 1.8, so against those the rule reads high
-    ([Drag limits](#drag-limits)).
-    No hobby rocket's has been measured ([evidence row G14](../evidence.md#g14)). On one private
-    supersonic flight the choice moves the apogee by about 24 percentage points
-    ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222), [Drag](#drag)).
-  - *A boattail's own drag faster than sound* against 58 readings of 20 measured boattails of 3° to 10°, Mach 1.2 to 3.12: −21.9% to +28.3%. It is within 0.0123 in drag coefficient. Through Mach 1 it reads low, and under Niskanen's subsonic rule long boattails get almost nothing. Steeper ones in a thick [boundary layer](../glossary.md#boundary-layer) read high: +26.4% to +54.2% for 16°. The drag of the base behind a boattail is within 0.0102 of 12 measured bases. Behind a small base, that difference can be 40% of the base's own drag ([Boattails faster than sound](#boattails-faster-than-sound)).
-  - *Drag reads high against a wind tunnel.* NASA's wind-tunnel tests of the Arcas Robin sounding rocket, Mach 0.6 to 4.63, measured the [forebody](../glossary.md#forebody) only (the models' bases sat on a [sting](../glossary.md#sting)). Against them every reading is high, and 2 of 44 are within 10%, both at Mach 1.0 with the fins on. With the fins on, from Mach 1.5 up, HPR Sim reads +39.4% to +154.0% high: the fins take a blunt edge's formula. With the fins off it reads +13.5% to +24.1% from Mach 1.5 and +12.0% to +54.1% below. Most of that fins-off excess is the models' 15° boattail. HPR Sim over-predicts that boattail's drag in a [boundary layer](../glossary.md#boundary-layer) thicker than the boattail is deep. No committed fixture or report row checks HPR Sim's base drag behind a plain cylinder faster than Mach 0.3. Measured bases read in [a research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cylinder-base-drag.md) put it high from Mach 0.6 to 0.9 ([Drag against the Arcas Robin wind tunnel](#drag-against-the-arcas-robin-wind-tunnel)).
-  - *Drag reads low against [RASAero II](../glossary.md#rasaero-ii) from Mach 1.05, by more than 10% there and from Mach 1.6*, missing [M1.8](../decisions-and-roadmap.md#m1-8)'s 10% there. The curves labeled RASAero in [RocketPy](../glossary.md#rocketpy)'s [example rockets](../glossary.md#example-rockets) don't record their fins or surface finish, so HPR Sim uses stated guesses. Against Calisto's, the one real RASAero II export, HPR Sim is within 10% at every Mach number up to 0.8. It is within 10% at 5 of the 7 between and at 8 of 17 from 1.2 to 2.0. There it reads −14.9% to −5.1%, lowest at Mach 2 ([evidence row G26](../evidence.md#g26)). Other plausible fins bring 14 to 17 of the 17 within 10%, though none puts every row of every band within it. Before HPR Sim modeled the boattail's wave drag, it read −29.8% to −24.4% there ([Drag against RASAero II through Mach 2](#drag-against-rasaero-ii-through-mach-2)).
-  - *Drag at Mach 0.3* against the same curves: two of seven cases within 10%; two boattailed ones fell just outside when the base behind a boattail was relieved ([ADR-362][adr-362]). Cavour [under power](../glossary.md#power-on-and-power-off-drag) (motor burning) is −18.3%, cause open, and Valetudo's table is 1.44 times its own [OpenRocket](../glossary.md#openrocket) export.
-  - *Against [MIL-HDBK-762](../glossary.md#mil-hdbk-762)'s worked example*, a rocket whose drag the U.S. Army's handbook calculates term by term with every input known. With the fins left out, HPR Sim is within 10% at 6 of 12 Mach numbers. It reads +12.3% to +31.9% from Mach 0.9 to 1.2 (the nose and the base). From Mach 1.6 it reads −6.0% to −9.6% (friction and the base) ([Drag against MIL-HDBK-762's sample calculation](#drag-against-mil-hdbk-762s-sample-calculation)).
+  - *Below Mach 1.05 the base's drag is held to measured bases, none of them a hobby rocket's.* Faster it is a
+    textbook rule, 17% low at Mach 2, so the apogee there reads high. Hart's finless body puts it 11% low by Mach 1.28. Coasting, it is
+    fitted to a full-scale flat base to Mach 0.82, and reads up to 0.054 high on three others from
+    Mach 0.6 to 0.95. That is more drag than measured, so the apogee reads too low
+    ([which error flatters](../drag-through-mach-1.md#which-error-flatters)). While a motor burns the whole
+    base keeps the same drag. Tests with a jet near the outside air's pressure put that up to 0.08 off either way from Mach 0.6 to 0.9, and
+    from 0.13 low to 0.12 high from Mach 0.98 to 1.2. A jet at a higher pressure can leave far less drag: two NACA RM-10 models measured a push from Mach 0.8 to 1.8 ([Drag limits](#drag-limits)). Slower
+    than Mach 0.6, where every burn starts, no flat base with a jet has been checked ([The flat base](#the-flat-base)). A small motor's jet has not been measured on a hobby rocket's base
+    ([evidence row G14](../evidence.md#g14)).
+  - *A boattail's own drag faster than sound* against 58 readings of 20 measured boattails of 3° to 10°, Mach 1.2 to 3.12: −21.9% to +28.3%. It is within 0.0123 in drag coefficient. Through Mach 1 it reads low, and under Niskanen's subsonic rule long boattails get almost nothing. Steeper ones in a thick [boundary layer](../glossary.md#boundary-layer) read high: +26.4% to +54.1% for 16°. The drag of the base behind a boattail is within 0.0102 of 12 measured bases. Behind a small base, that difference can be 40% of the base's own drag ([Boattails faster than sound](#boattails-faster-than-sound)).
+  - *Drag reads high against a wind tunnel.* NASA's wind-tunnel tests of the Arcas Robin sounding rocket, Mach 0.6 to 4.63, measured the [forebody](../glossary.md#forebody) only (the models' bases sat on a [sting](../glossary.md#sting)). Against them every reading is high, and 3 of 44 are within 10%: both models at Mach 1.0 with the fins on, and one at Mach 0.8 with them off. With the fins on, from Mach 1.5 up, HPR Sim reads +12.6% to +31.2% high. It read +39.4% to +154.0% while the fins, thin double wedges, took a blunt edge's formula. With the fins off it reads +13.5% to +24.1% from Mach 1.5 and +6.7% to +51.8% below. Most of that fins-off excess is the models' 15° boattail. HPR Sim over-predicts that boattail's drag in a [boundary layer](../glossary.md#boundary-layer) thicker than the boattail is deep. HPR Sim's base drag behind a plain cylinder is checked against other measured bases, to Mach 1.25 ([The flat base](#the-flat-base)) ([Drag against the Arcas Robin wind tunnel](#drag-against-the-arcas-robin-wind-tunnel)).
+  - *Drag reads low against [RASAero II](../glossary.md#rasaero-ii) past Mach 1.6*, missing [M1.8](../decisions-and-roadmap.md#m1-8)'s 10% there. The curves labeled RASAero in [RocketPy](../glossary.md#rocketpy)'s [example rockets](../glossary.md#example-rockets) don't record their fins or surface finish, so HPR Sim uses stated guesses. Against Calisto's, the one real RASAero II export, HPR Sim is within 10% at every Mach number up to 0.8. It is within 10% at 6 of the 7 between and at 8 of 17 from 1.2 to 2.0. There it reads −14.9% to −5.1%, lowest at Mach 2 ([evidence row G26](../evidence.md#g26)). Other plausible fins, square or rounded, bring 14 to 17 of the 17 within 10%, though none puts every row of every band within it. Before HPR Sim modeled the boattail's wave drag, it read −29.8% to −24.4% there ([Drag against RASAero II through Mach 2](#drag-against-rasaero-ii-through-mach-2)).
+  - *Drag at Mach 0.3* against the same curves: five of seven cases within 10%. The other two are Valetudo's, [motor burning and not](../glossary.md#power-on-and-power-off-drag), and its table is 1.44 times its own [OpenRocket](../glossary.md#openrocket) export.
+  - *Against [MIL-HDBK-762](../glossary.md#mil-hdbk-762)'s worked example*, a rocket whose drag the U.S. Army's handbook calculates term by term with every input known. With the fins left out, HPR Sim is within 10% at 10 of 12 Mach numbers. It reads +21.3% and +23.8% at Mach 0.95 and 1.0 (the nose and the base). From Mach 1.2 it reads −4.8% to −9.9% (friction, and from Mach 1.6 the base) ([Drag against MIL-HDBK-762's sample calculation](#drag-against-mil-hdbk-762s-sample-calculation)).
   - *The normal force and center of pressure* at Mach 0 against Barrowman's worked examples (rockets
     he calculated by hand). Every center of pressure agrees within 1%, and so does every
     [normal-force slope](../glossary.md#normal-force-slope) but his six-fin Recruiter's. It is
     +2.87% high for the rocket and +3.42% for its fins, mostly from a different six-fin rule.
-    Against the same wind tunnel, Mach 0.6 to 4.63, from Mach 1.5: slope within +9.3% to −3.4% and
+    Against the same wind tunnel, Mach 0.6 to 4.63, from Mach 1.5: slope within +9.2% to −3.4% and
     center of pressure within 0.54 [calibers](../glossary.md#caliber). The long model misses the
     half-caliber target at Mach 1.8 and 2.3, where its body reads high. From Mach 0.8 to 1.2 the short model misses a target at four of five rows. The long one misses at all three from 0.9 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - *On a second measured body, the Basic Finner,* free flights in a Canadian range from Mach
     1.08 to 3.15 show HPR Sim's slope 9.3% to 24.9% low and its center of pressure 0.03 to 0.34
-    calibers forward, the side that understates stability. The cause is not found
-    ([The Basic Finner's normal force against DREV's range](#the-basic-finners-normal-force-against-drevs-range)).
+    calibers forward, the side that understates stability. From Mach 1.83 up, two effects the model
+    leaves out account for more than half of it, worked beside the model
+    ([Where the miss comes from](#where-the-miss-comes-from); [The Basic Finner's normal force against DREV's range](#the-basic-finners-normal-force-against-drevs-range)).
     Against the same flights, with its wedge fins' drag modeled from published figures, HPR Sim's
-    zero-lift drag reads 16.5% to 21.3% low from Mach 1.83 to 3.15, cause not found. Its pitch
+    zero-lift drag reads 18.3% to 22.8% low from Mach 1.83 to 3.15, cause not found. Its pitch
     damping reads 24.7% to 39.6% low there, and 25.4% high at Mach 1.077
     ([The Basic Finner's drag and pitch damping](#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
   - *The body faster than sound*, by the method a flight blends in over a band of 0.3 in Mach from Mach 1.2 at
@@ -102,22 +93,23 @@ and, less certainly, supersonic.
     ([The normal force from RASAero II](#the-normal-force-from-rasaero-ii)).
   - *[Pods](../glossary.md#pod)* take each pod's parts on Barrowman's rules, once per pod. They
     are checked against hand-worked numbers, and against OpenRocket on six probe designs, within
-    1% of its apogee below Mach 0.81. No measured flight checks them. Both codes leave out the
+    2% of its apogee below Mach 0.81. No measured flight checks them. Both codes leave out the
     pods' and the body's effect on each other's flow, and HPR Sim a single pod's off-axis moments
     ([Pods](#pods)).
   - *[Tube fins](../glossary.md#tube-fin)*, each tube a ring wing below Mach 0.8: the slope is
     within 3% of five rings measured in a wind tunnel. No tube fin rocket's margin has been checked
     against a flight. The one weak measurement of the tubes' center, a blower-jet test of four small
-    models, can't tell HPR Sim and OpenRocket apart. On OpenRocket's example, HPR Sim's apogee is 6.95% higher, a net gap in the drag.
+    models, can't tell HPR Sim and OpenRocket apart. On OpenRocket's example, HPR Sim's apogee is 3.78% higher, a net gap in the drag.
     OpenRocket's tube-fin drag was refined against real flights, so HPR Sim's probably reads
     low. The center of pressure rests on a judgment that moves that example's margin from 0.29 to
     0.79 calibers, against OpenRocket's 1.87. The gap to OpenRocket is measured on 14 probe
     designs and pinned by a test; nothing measured says which code is nearer
     ([Tube fins](#tube-fins), [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)).
-- **What it leaves out:** large angles and [stall](../glossary.md#stall), though a flight uses these models at every angle. Faster than sound ([transonic and supersonic](../glossary.md#transonic-and-supersonic)):
+- **What it leaves out:** the fins' [stall](../glossary.md#stall) past Mach 1.2, and how it moves their center of pressure at any speed ([Fins at large angles](#fins-at-large-angles)). Faster than sound ([transonic and supersonic](../glossary.md#transonic-and-supersonic)):
   - A steep boattail's drag in a thick boundary layer reads high, and nothing corrects for it.
-  - The fins' drag takes a blunt edge's formula, which reads far high for thin, sharp fins.
-  - Nothing models a thin fin's own wave drag or the drag where fins meet the body.
+  - A square or rounded fin's drag takes a blunt edge's formula, which reads far high for thin, sharp fins. An airfoil fin's doesn't, past Mach 1. On one measured airfoil it reads 11% high at Mach 1.65 and 2% low at Mach 2.4, or 4% and 21% low given that section's own, sharper edge. On thin double wedges it reads up to 70% high ([Airfoil fins faster than sound](#airfoil-fins-faster-than-sound)).
+  - An airfoil fin's lift sits further forward than a flat plate's. The shift is a share of about 4% of its chord at Mach 2, on a section with a thickness ratio of 5%. HPR Sim leaves that out, so the stability margin reads high, the side that flatters.
+  - Nothing models a sharp or beveled fin's own wave drag or the drag where fins meet the body.
   - A flight takes a pointed nose and its cylinder from the shock-expansion method, which marches along the body and adds the cylinder's lift.
   - A boattail behind them comes from a measured correlation of boattails of 4° to 9.5°, an extrapolation for steeper ones. HPR Sim stops reading it past the angle where the flow separates ([The body faster than sound in a flight](#the-body-faster-than-sound-in-a-flight)).
 
@@ -135,6 +127,7 @@ Code:
 - [`hpr_aero::body`](../api/hpr_aero/body/index.html) (bodies of revolution)
 - [`hpr_aero::crossflow`](../api/hpr_aero/crossflow/index.html) (body lift)
 - [`hpr_aero::fins`](../api/hpr_aero/fins/index.html) (fin sets)
+- [`hpr_aero::fin_angle`](../api/hpr_aero/fin_angle/index.html) (fin sets at large angles)
 - [`hpr_aero::nose_drag`](../api/hpr_aero/nose_drag/index.html) (noses' drag through Mach 1)
 - [`hpr_aero::afterbody`](../api/hpr_aero/afterbody/index.html) (boattails faster than sound)
 - [`hpr_aero::shock_expansion`](../api/hpr_aero/shock_expansion/index.html) (the body faster than
@@ -196,6 +189,14 @@ Sources:
 - **[DREV]** A. D. Dupuis and W. Hathaway. *Aeroballistic Range Tests of the Basic Finner Reference
   Projectile at Supersonic Velocities*, DREV-TM-9703, DREV (Valcartier, Canada), 1997
   (DTIC ADA636861).
+- **[P86]** S. G. Powers, J. K. Huffman and C. H. Fox Jr. *Flight and Wind-Tunnel Measurements
+  Showing Base Drag Reduction Provided by a Trailing Disk for High Reynolds Number Turbulent Flow
+  for Subsonic and Transonic Mach Numbers*, NASA TP-2638, 1986, Table 4(a), p. 45.
+- **[H52]** R. G. Hart. *Effects of Stabilizing Fins and a Rear-Support Sting on the Base Pressures
+  of a Body of Revolution in Free Flight at Mach Numbers from 0.7 to 1.3*, NACA RM L52E06, 1952,
+  Fig. 8, p. 16.
+- **[C56]** J. M. Cubbage Jr. *Jet Effects on Base and Afterbody Pressures of a Cylindrical
+  Afterbody at Transonic Speeds*, NACA RM L56C21, 1956, Figs. 7 and 13(a).
 - **[S61]** W. E. Stoney. *Collection of Zero-Lift Drag Data on Bodies of Revolution from
   Free-Flight Investigations*, NASA TR R-100, 1961 (`nasa-tr-r-100-stoney-1961`); p. 11, the
   base drag of a conical afterbody.
@@ -255,9 +256,29 @@ Sources:
 - **[W21]** N. Wagner. *Theoretical and Experimental Investigation into the Flight of an X-Zylo*,
   arXiv:2102.02647, 2021, eq. 15, quoting J. Weissinger, *Zur Aerodynamik des Ringflügels*, 1955
   (`arxiv-2102.02647-x-zylo-ring-wing`).
+- **[DATCOM]** R. D. Finck. *USAF Stability and Control DATCOM*, AFWAL-TR-83-3048, revised 1978
+  (DTIC ADB072483), sections 2.2.1, 4.1.3.3 and 4.1.3.4.
+- **[HN83]** M. J. Hemsch and J. N. Nielsen. *Equivalent Angle-of-Attack Method for Estimating
+  Nonlinear Aerodynamics of Missile Fins*, Journal of Spacecraft and Rockets 20(4), 1983.
+- **[A01]** J. M. Allen. *Parametric Fin-Body and Fin-Plate Database for a Series of 12 Missile
+  Fins*, NASA TM-2001-210652, 2001.
 - **[PNK57]** W. C. Pitts, J. N. Nielsen and G. E. Kaattari. *Lift and Center of Pressure of
   Wing-Body-Tail Combinations at Subsonic, Transonic, and Supersonic Speeds*, NACA Report 1307,
   1957 (`naca-report-1307-pitts-nielsen-kaattari-1957-wing-body-tail-lift`).
+- **[TM33]** G. I. Taylor and J. W. Maccoll. *The Air Pressure on a Cone Moving at High Speeds*,
+  Proceedings of the Royal Society A 139, 1933, pp. 278–311: the exact flow around a cone.
+- **[DATCOM]** R. D. Finck. *USAF Stability and Control DATCOM*, AFWAL-TR-83-3048, 1978 revision:
+  §4.2.3.1, the wave drag of ogive noses, and §4.1.5.1, a wing's
+  (`usaf-datcom-1978-afwal-tr-83-3048`).
+- **[GW73]** L. Gaudet and K. G. Winter. *Measurements of the Drag of Some Characteristic Aircraft
+  Excrescences Immersed in Turbulent Boundary Layers*, Royal Aircraft Establishment, RAE-TM-AERO-1538, 1973.
+- **[H52]** R. N. Hopko. *Preliminary Free-Flight Investigation of the Effects of Rivets and Lap
+  Joints on the Drag of Bodies at Zero Lift at Supersonic Mach Numbers to 2.1*, NACA RM L52F09, 1952.
+- **[ARP33]** E. N. Jacobs, K. E. Ward and R. M. Pinkerton. *The Characteristics of 78 Related Airfoil
+  Sections from Tests in the Variable-Density Wind Tunnel*, NACA Report 460, 1933: the four-digit
+  sections and their edge radius.
+- **[AD45]** I. H. Abbott, A. E. von Doenhoff and L. S. Stivers. *Summary of Airfoil Data*, NACA Report
+  824, 1945: the NACA 65-009's edge radius.
 
 ### Conventions
 
@@ -342,8 +363,9 @@ What changes it:
 
   `Flow::axial(0.0)` gives the low-speed CP that Barrowman's method gives by hand.
 - **Angle.** `Flow::axial` gives the small-angle CP. At an angle of attack, body lift adds a force
-  at each body's side-view centroid (the center of its outline seen from the side). The CP moves
-  with it (*Bodies of revolution*, below).
+  at each body's side-view centroid (the center of its outline seen from the side), and the fins'
+  force follows a curve through their stall. The CP moves with both (*Bodies of revolution* and
+  [Fins at large angles](#fins-at-large-angles), below).
 - **Stability.** A rocket is statically stable when its CP is aft of its
   [center of gravity](../glossary.md#center-of-gravity-cg) (CG).
   - [`Assembly::mass_properties`](../api/hpr_design/config/struct.Assembly.html#method.mass_properties)
@@ -1707,7 +1729,7 @@ that, and both are gone:
 
 | drawing this | made the reading differ by | makes it differ by |
 |---|---|---|
-| a flare of 0.05882052°, the band's steep edge, at Mach 3 and 4° | −8.30% of the normal force and 1.16 [calibers](../glossary.md#caliber) | nothing |
+| a flare of 0.05882052°, the band's steep edge, at Mach 3 and 4° | −8.31% of the normal force and 1.16 [calibers](../glossary.md#caliber) | nothing |
 | a flare of 0.00090182°, which lifted the table's start from Mach 1.2 to Mach 2.2, at Mach 2 and 4° | −4.62% of the normal force and 0.75 calibers | nothing |
 
 The middle column's sizes are still measured, because they are the size of the fallback the
@@ -2519,6 +2541,168 @@ HPR Sim gives, per fin:
 - *Tuning the join to the wind tunnel* below would shrink its misses by fitting the model to its
   own check. The join's ends come from the sources' speed regions, set before measuring.
 
+#### Fins at large angles
+
+*New in [M1.14e](../decisions-and-roadmap.md#m1-14e)* ([ADR-494][adr-494]): until then a fin's force
+was its small-angle slope times $\sin\alpha$ at every angle, with no
+[stall](../glossary.md#stall).
+
+> **How far to trust it.** The curve is a published method's, with nothing fitted to a rocket. On
+> six rocket models in wind tunnels, from Mach 0.12 to 0.8, it puts the center of pressure nearer
+> the measured one than the old rule did ([how it compares](#how-the-curve-compares)). It read
+> high for the low, long fins of one test, those whose span is half their mean chord or less. No real
+> flight checks it.
+
+A rocket's fins are short wings. As the angle of attack grows, air spills around a fin's edges and
+rolls into vortices, which pull on the fin and add to its force. Past some angle the fin stalls:
+its force stops growing, then falls. Barrowman's slope has neither.
+
+HPR Sim multiplies a fin set's $C_{N\alpha} \sin\alpha$ by a factor $g(\alpha, M)$. It is 1 at zero
+angle, so the slope, center of pressure and static margin there don't change. It rises above 1,
+then falls past the stall.
+
+**Two fins alone.** Join a fin to its mirror image at the root and the pair is a wing. Its aspect
+ratio is $A = 2s^2/A_{\mathrm{fin}}$. The U.S. Air Force's handbook of methods ([DATCOM], section
+4.1.3.3) writes such a wing's normal force, on its own area, as
+
+$$
+C_N' = \tfrac12 C_{N\alpha}' \sin 2\alpha + C_{N\alpha\alpha} \sin^2\alpha,
+$$
+
+with $C_{N\alpha}'$ the slope at zero angle, which is HPR Sim's own for the fin. The coefficient
+$C_{N\alpha\alpha}$ changes with the angle. It comes from the handbook's charts:
+
+- The angle of the most lift, and how much lift that is, are in section 4.1.3.4 (its method 3). They
+  depend on the pair's aspect ratio, taper and sweep, and on how blunt the leading edge is.
+- Below that angle, $C_{N\alpha\alpha}$ is the value that gives that lift there, plus a correction
+  from Fig. 4.1.3.3-55a.
+- Past it, the force follows a second curve to 1.2 at 90°, a flat plate square to the air.
+
+That method is for short pairs, up to an aspect ratio of about 3 to 5 by their taper and sweep:
+$(C_1 + 1) A \cos\Lambda_{LE} = 4$, with $C_1$ from the handbook's chart against taper. The handbook
+calls 3 to 4 on that scale borderline. A longer fin stalls as its section does, which takes data a
+design file doesn't hold. HPR Sim gives it the curve of the longest pair the method covers, with the
+same taper and sweep. Very swept fins stop sooner, where a chart ends.
+
+A design's fin cross-section sets the bluntness $\Delta y$: how much higher the surface is at 6% of the
+chord than at 0.15%, in percent of the chord. A square edge has none, so it counts as sharp. A rounded
+edge is taken as a half circle. An airfoil's is 26.3 times its thickness ratio.
+
+**On a body.** The body speeds up the air crossing a fin, which the slope counts as $K_T(B)$. At
+an angle, the fin meets the air at a steeper angle than the rocket does:
+
+$$
+\tan\alpha_{\mathrm{eq}} = K_T(B)\, \tan\alpha\, \lvert\sin\Lambda\rvert,
+$$
+
+where $\Lambda$ is the angle between the fin and the crossing air. So a fin on a rocket stalls sooner
+than the same fin alone. This is the idea of the equivalent-angle method for missiles' fins
+([HN83]), whose abstract is all that was read here; the form above follows from the geometry. A set of three or more fins takes the mean over every roll angle; one or
+two fins take the factor of a fin square to the crossing air.
+
+**Near Mach 1.** The curve is for Mach numbers to 0.6. HPR Sim holds it to Mach 0.8, then lets the
+factor fade in a straight line to 1 at Mach 1.2. Both are HPR Sim's own choices. At Mach 1.2 measured
+fins fit $\sin\alpha$ better than a curve kept to that speed
+([below](#how-the-curve-compares)).
+
+**Worked example.** Cranfield's rocket model has a 2.35 in (59.7 mm) body and square-edged plate
+fins: root 3.25 in (82.6 mm), tip 1.55 in (39.4 mm), span 1.7 in (43.2 mm), the leading edge swept
+45°. It was tested at Mach 0.118. The pair's aspect ratio is 1.42 and its slope 1.96 per radian. The
+charts give a maximum lift coefficient of 1.17, at 31.1°.
+
+At $\alpha = 10^\circ$, $K_T(B) = 1.41$, so a fin square to the crossing air meets it at 13.9°. The
+mean over roll gives $g = 1.33$: the four fins push 33% harder than the slope says. At 45° the
+factor is 0.64. A test holds these numbers.
+
+##### How the curve compares
+
+`cargo xtask large-angles` scores both rules on seven models in wind tunnels, 4° to 28° at Mach
+0.12 to 0.8, and writes [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/large-angles.md).
+The points are read off the reports' plots and tables, and nothing is fitted to them. The curve was
+chosen on the first six, all rockets; the seventh, a winged body, was scored afterwards.
+
+- **The center of pressure** is nearer the measured one on all six rockets, taken over all their
+  angles. Past 15° the two Arcas models gain nothing. By band of angle it reads from
+  1.14 calibers ahead of the measured to 0.37 aft; with the old rule it was
+  1.62 ahead to 0.84 aft. Aft is the side that reads a rocket more stable than it is.
+- **It reads aft at single points on three models.** On Trailblazer the center of
+  pressure does from 4° to 20°, by up to 0.45 calibers. The old rule's read up to 0.97 calibers aft
+  there. On the two Arcas models the center of pressure does at 4° and Mach 0.8, by up to 0.28
+  calibers. The old rule was about right there. So a few degrees off its path, near Mach 0.8, a flight
+  is held steadier than before ([the table through Mach 1](#normal-force-through-mach-1)). The margins
+  HPR Sim prints are at zero angle and don't change.
+- **The normal force** reads −12% to +32%. Trailblazer's fins, the longest of the six, stall inside
+  the test: past 15° the old rule reads 47% high and the curve 4%. On Cranfield's three models it now
+  reads high, by up to 32%, where the old rule read low, and on two of them it misses by more than
+  before. Their bodies alone need three tenths to a half
+  of HPR Sim's [body lift](#body-lift).
+- **The winged body** gets worse in two figures, root mean square: its center of pressure misses by
+  0.21 calibers against 0.17, and its restoring moment by 19.1% against 16.9%. Its force misses by 10%
+  against 29%.
+- **How much body lift** is the open question. With the least that bodies alone have shown in tunnels,
+  about three tenths of Jorgensen's, the center of pressure would sit nearer on five of the seven. But it
+  would sit aft of the measured one, the side that flatters, in 14 of the 21 bands, and the Arcas
+  models' force would read 13% to 31% low. HPR Sim keeps Jorgensen's ([the decision][adr-494]).
+
+**Fins measured on a body.** NASA weighed six fins, one pair at a time, on a body 3 in (76 mm)
+across ([A01]). The ratio of each load to its own measured small-angle slope times $\sin\alpha$ is
+what $g$ stands for. A test holds these mean differences, from about 5° to 25°
+([`fins-on-body-at-angle.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/fins-on-body-at-angle.json)):
+
+| pair's aspect ratio | Mach | with the factor | with $\sin\alpha$ alone | the factor, never faded |
+|---|--:|--:|--:|--:|
+| 1.33 to 3 | 0.6 | +1% | −3% | +1% |
+| 1.33 to 3 | 0.9 | −2% | +1% | −4% |
+| 1.33 to 3 | 1.2 | −8% | −8% | −9% |
+| 0.67 and 1 | 0.6 | +42% | −28% | +42% |
+| 0.67 and 1 | 0.9 | +27% | −27% | +45% |
+| 0.67 and 1 | 1.2 | −15% | −15% | +71% |
+
+For the wider pairs the means hide the gain: the old rule reads low before the stall and high
+after it. Their root-mean-square difference falls from 21% to 11% at Mach 0.6, and from 19% to
+12% at Mach 0.9. A flight has HPR Sim's slope rather than the measured one. With that, at Mach 0.6,
+it falls from 30% to 15%, and the mean goes from +8% to +11%. For the two low fins it goes from 34%
+to 35%, and the mean from −31% to +34%.
+
+For the two narrow pairs the factor reads high at Mach 0.6 and 0.9, by as much as $\sin\alpha$ alone
+reads low or more.
+Published wings of aspect ratio 1 disagree with each other as much
+([the note on fins alone](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle-fins.md)).
+Cranfield's fins, whose pairs run from 0.59 to 1.42, side with the charts, so HPR Sim keeps them.
+Too much fin force puts the center of pressure too far aft, the side that flatters.
+
+**What it leaves out.** Each of these can leave real fins with less force than the model's, so its
+center of pressure can sit too far aft: the side that flatters.
+
+- **A small rocket's air.** The charts are for a [Reynolds number](../glossary.md#reynolds-number) of
+  1 to 10 million on the chord. A hobby fin leaving the rail is at a tenth to a half of a million,
+  where wings stall sooner.
+- **A square edge.** It counts as sharp, which has the most lift of all. If a real one acts like a
+  well-rounded edge instead, the model reads up to 11% high at 20° for aspect ratios of 1.4 to 3, and
+  up to 18% high for 1, on fins swept 45° or less whose tip is 0.3 to 0.6 of the root. On other shapes
+  it is more: 26% for an aspect ratio of 0.6 with no taper. These were worked out once from the charts, and no test keeps them.
+- **The nose's vortices.** At a steep angle the nose sheds vortices, which take some of the lift of
+  the fins they pass.
+- **A long fin.** Past the method's limit a real fin stalls sooner than the pair HPR Sim reads.
+
+Three more:
+
+- **The fins' own center of pressure** stays at the quarter chord. It moves aft as a fin stalls, so
+  leaving that out reads a rocket less stable there, the cautious side.
+- **The roll angle.** Below 8° four fins at one roll angle are within a tenth of the mean over roll, and
+  below 15° within about a quarter. Past the stall they can be half below it with two fins square to
+  the crossing air, or 60% above it with all four at 45°. That is for a tip at least 0.3 of the root.
+  Pointed fins can be two thirds below it, or 85% above. Unswept fins of aspect ratio 3 to 4 differ
+  most. Those shares were worked out once from the charts, and no test keeps them. Where they fall below it, the model's center of pressure is too far aft, the side that
+  flatters. The roll forcing and roll damping keep their small-angle slopes.
+- **How deep the stall is.** For unswept fins that taper to a third of the root or less, at aspect
+  ratios of 3 to 4, the curve's force falls by about two
+  thirds to nine tenths past the stall at low speed. That was worked out once, and no test keeps it. No unswept fin was measured here. The wings of
+  aspect ratio 2 and 3 in
+  [the note on fins alone](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle-fins.md)
+  lose no more than a third. Too little fin force reads a rocket less stable, the cautious side.
+- **[Tube fins](#tube-fins)** keep $\sin\alpha$.
+
 #### Roll: forcing and damping
 
 Fins set at a small angle to the rocket's axis, [cant](../glossary.md#cant), each push sideways as
@@ -2565,8 +2749,9 @@ C_l &= -N C_{l\delta}\, k_T(B)\, \delta \\
 $$
 
 The minus sign is the cant's direction. A positive cant turns fin 0's leading edge toward $-y_B$, so its lift pushes toward $-y_B$. That turns the rocket about $-z_B$ (a negative $C_l$), clockwise
-seen from ahead of the nose, looking aft. Its first term, summed over the sets, is $C_{l0}$. In flight the cant's forcing is scaled by $\cos\alpha$. The cant meets the air as it runs along the axis. So there is none broadside, and it reverses tail first, as the fins' normal force follows $\sin\alpha$
-([Rigid-body flight](flight.md#aerodynamics-in-flight)).
+seen from ahead of the nose, looking aft. Its first term, summed over the sets, is $C_{l0}$. In flight the cant's forcing is scaled by $\cos\alpha$. The cant meets the air as it runs along the axis. So there is none broadside, and it reverses tail first ([Rigid-body flight](flight.md#aerodynamics-in-flight)).
+The fins' normal force goes as $\sin\alpha$ times [a curve for large angles](#fins-at-large-angles). The cant's
+forcing has no such curve.
 Bodies of revolution add nothing, and fin-fin interference is left out, as in [N09] eq. 3.66.
 
 **Below Mach 0.8.** The cant is an angle of attack for each fin, so its lift is the fin's own normal force. It acts at its mean aerodynamic chord: $C_{l\delta} = (C_{N\alpha})_1 (r_t + y_{\mathrm{MAC}})/d$ ([B67] eq.
@@ -2672,9 +2857,9 @@ A [pod](../glossary.md#pod) is a body beside the airframe: a side pod, or an out
 on the airframe, once per pod, and adds them to the airframe's. **No measured flight checks it.**
 The formulas are checked against hand-worked numbers. They are also checked against OpenRocket
 24.12 on six *probe designs*, small designs written only to test pods ([pod designs against OpenRocket](../decisions-and-roadmap.md#m1-13c2)). Five carry pods of bodies, fins, a tail cone, winglets or motors, and one is the same airframe without pods. Below Mach
-0.81, HPR Sim's apogee is within 1% of OpenRocket's, and its
+0.81, HPR Sim's apogee is within 2% of OpenRocket's, and its
 [stability margin](../glossary.md#stability-margin) within 0.002
-[calibers](../glossary.md#caliber). What the pods change agrees to 0.4 percentage points
+[calibers](../glossary.md#caliber). What the pods change agrees to 0.6 percentage points
 of apogee (table below). That shows the two codes compute the same thing, not that either is right. Both leave out how the pods and the body disturb each other's flow, whose size is given
 below. Faster than sound a pod keeps slender-body theory's slope, which nothing checks.
 
@@ -2696,14 +2881,8 @@ $C_{N\alpha} = 2(A_{\mathrm{aft}} - A_{\mathrm{fore}})/A_{\mathrm{ref}}$, on the
 - **Drag.** Each pod adds its own drag buildup ([Drag](#drag)): friction on its surface, with the body form factor at its own fineness. It has its nose's or shoulder's pressure drag, its steps, its boattails and its own base, the last part's aft area. A pod's fins, lugs and buttons drag once
   per pod too. The [Reynolds number](../glossary.md#reynolds-number) stays the rocket's, as for
   every part ([N09] §3.4).
-- **Motors in pods.** A burning motor's cross-section comes off the base of the body it sits in. The airframe's motors come off the airframe's base, and a pod's off its own pod's
-  ([N09] pp. 50–51 for the base). This is worked out per pod set. Each pod set that holds motor
-  mounts has its own total of thrusting motor area
-  (`DragConditions::thrusting_pod_motor_areas_m2`, in the order of `Layout::motor_pod_sets`). Each of its pods takes an even share of that total. A base smaller than its motors has no base
-  drag left, never less. Up to `MOTOR_POD_SETS`, 4, pod sets may hold motor mounts; a rocket with
-  more is refused by name. Until [M4.5i](../decisions-and-roadmap.md#m4-5i), motor mounts in two
-  different pod sets were refused ([ADR-168][adr-168]). Worked example: two pod sets of one pod
-  each, both holding a burning 18 mm motor (2.54 cm² each). Each pod's own base loses 2.54 cm²; the airframe's base keeps its own motors' relief alone.
+- **Motors in pods.** Any number of pod sets may hold motor mounts. A burning motor changes no
+  base's drag, its own pod's or the airframe's ([The flat base](#the-flat-base)).
 - **Roll.** In HPR Sim a pod adds no rolling moment of its own (but see *A single pod's moments*
   below); it damps a roll. Rolling at $p$, a part at distance $\rho$ from the axis crosses the air
   at $p\rho$, so it meets it at the angle $p\rho/V$. Its normal force acts about the axis with the
@@ -2724,16 +2903,16 @@ Reynolds number $5 \times 10^6$ per meter:
 
 | rocket | one cone's slope, per rad | its CP, m | rocket's normal-force slope, per rad | rocket's CP, m aft of the tip | zero-lift drag coefficient | pods' share of drag coefficient | roll damping coefficient $C_{lp}$ |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| without pods | | | 12.374 | 1.0662 | 0.505 | | −35.215 |
-| with three pods | 0.2743 | 0.3833 m (1.258 ft) | 13.197 ($+3 \times 0.2743$) | 1.0237 | 0.64 | 0.0074, 0.0127, 0.0592, 0.0542 | −36.118 (−0.903) |
+| without pods | | | 12.374 | 1.0662 | 0.518 | | −35.215 |
+| with three pods | 0.2743 | 0.3833 m (1.258 ft) | 13.197 ($+3 \times 0.2743$) | 1.0237 | 0.66 | 0.0074, 0.0127, 0.0592, 0.0625 | −36.118 (−0.903) |
 
 One cone's slope is $2(10/27)^2$ per radian and its center of pressure $0.35 + \tfrac23 \cdot 0.05\,\mathrm{m}$. The pods' share of drag is the cones' friction and pressure, then the tubes' friction and base. Their share of roll damping is $-2 \cdot 0.2743 \cdot 3 \cdot 0.04^2/0.054^2$.
 
 The pods move the center of pressure about 43 mm (1.7 in), 0.79 [calibers](../glossary.md#caliber),
-forward, and add 26% to the drag, by the unrounded coefficients. The test `the_aero_page_s_pod_example` holds this table to the
+forward, and add 27% to the drag, by the unrounded coefficients. The test `the_aero_page_s_pod_example` holds this table to the
 digits printed, and its zero-lift drag coefficients to four decimals. The tests `a_pod_adds_its_bodies_slopes_once_per_pod`,
 `a_pod_s_body_lift_takes_its_own_fineness`, `a_pod_drags_once_per_pod`,
-`a_pod_s_base_takes_its_own_motors_area`, `a_pod_s_bodies_damp_the_roll`,
+`a_pod_s_base_keeps_its_drag_under_power`, `a_pod_s_bodies_damp_the_roll`,
 `a_pod_s_fins_turn_with_their_pod` and `a_pod_s_fins_are_the_pod_s_turned_with_it` hold the rules to hand-worked values. They hold the fins' damping to Barrowman's strips summed by hand over two pods with a
 fin pointing each way. In the flight engine's tests,
 `pods_damp_the_spin_of_canted_fins_by_their_cones` flies [Valetudo](../glossary.md#example-rockets)
@@ -2753,15 +2932,15 @@ rounded ones in the table:
 
 | probe | its pods | apogee, OpenRocket | HPR Sim's apogee, % from OpenRocket | pods' change of apogee in OpenRocket, % | pods' change of apogee in HPR Sim, % | margin, OpenRocket | margin, HPR Sim |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `pods-none` | none | 780 m (2,560 ft) | +0.81% |  |  | 2.76 cal | 2.76 cal |
-| `pods-bodies-3` | three: a cone and a tube | 663 m (2,175 ft) | +0.48% | −14.53% | −14.81% | 2.36 cal | 2.36 cal |
-| `pods-fins-2` | two: a cone, a tube, three fins | 614 m (2,014 ft) | +0.49% | −20.93% | −21.18% | 2.65 cal | 2.65 cal |
-| `pods-fins-tail-4` | four: a cone, a tube, four fins, a tail cone | 533 m (1,749 ft) | +0.91% | −31.28% | −31.21% | 2.47 cal | 2.47 cal |
-| `pods-winglets-2` | two of no length, two fins each | 700 m (2,300 ft) | +0.71% | −9.84% | −9.92% | 2.62 cal | 2.62 cal |
-| `pods-motors-2` | two: a cone, a tube, three fins and an H128W each | 880 m (2,890 ft) | +0.53% | +12.98% | +12.66% | 2.99 cal | 2.99 cal |
+| `pods-none` | none | 780 m (2,560 ft) | −0.70% |  |  | 2.76 cal | 2.76 cal |
+| `pods-bodies-3` | three: a cone and a tube | 663 m (2,175 ft) | −1.32% | −14.53% | −15.07% | 2.36 cal | 2.36 cal |
+| `pods-fins-2` | two: a cone, a tube, three fins | 614 m (2,014 ft) | −1.15% | −20.93% | −21.29% | 2.65 cal | 2.65 cal |
+| `pods-fins-tail-4` | four: a cone, a tube, four fins, a tail cone | 533 m (1,749 ft) | −0.49% | −31.28% | −31.14% | 2.47 cal | 2.47 cal |
+| `pods-winglets-2` | two of no length, two fins each | 700 m (2,300 ft) | −0.78% | −9.84% | −9.92% | 2.62 cal | 2.62 cal |
+| `pods-motors-2` | two: a cone, a tube, three fins and an H128W each | 880 m (2,890 ft) | −0.86% | +12.98% | +12.79% | 2.99 cal | 2.99 cal |
 
 `pods-motors-2` flies an H128W in each of its two pods and none in the airframe, twice the impulse. It has 0.35 kg of nose ballast instead of 0.15 kg, so its change is not its pods' alone. HPR Sim's
-largest speed is 0.73% to 1.24% above OpenRocket's, its margin 0.0011 to 0.0014 calibers above OpenRocket's, which the table's two decimals don't show. The pods' change of margin agrees to 0.0004 calibers. The launch masses agree within 0.0001%.
+largest speed is 0.03% to 0.34% above OpenRocket's, its margin 0.0011 to 0.0014 calibers above OpenRocket's, which the table's two decimals don't show. The pods' change of margin agrees to 0.0004 calibers. The launch masses agree within 0.0001%.
 The test `pod_designs_are_within_5_percent_of_openrocket` holds every probe within 5% of
 OpenRocket's apogee and largest speed, the bar every flight against OpenRocket is held to
 ([ADR-076][adr-076]). It also holds each margin within 0.005 calibers, and the pods' change within
@@ -2777,17 +2956,19 @@ run). The probes now state their finish.
 One private design flies with pods too: `C02`, an anonymized design of the library
 ([HPR Sim's flights of the private designs](../format/ork.md#the-simulators-flights-of-the-private-designs)).
 Its pods hold only a launch lug each, on a tube of no length, so they add the lugs' drag and
-nothing else. Over its 5 configurations HPR Sim's apogee is −0.94% to +2.15% from OpenRocket's. 3 of them are compared with an OpenRocket flight whose parachute opened before apogee, including the +2.15%. Of OpenRocket's own pod examples, *Pods-\-airframes and winglets* flies, its cockpit fin
+nothing else. Over its 5 configurations HPR Sim's apogee is −2.64% to +0.87% from OpenRocket's. 3 of them are compared with an OpenRocket flight whose parachute opened before apogee, including the +0.87%. Of OpenRocket's own pod examples, *Pods-\-airframes and winglets* flies, its cockpit fin
 read on the nose cone
-([fins on a nose cone](../format/ork.md#fins-on-a-nose-cone-or-a-transition)). Every apogee is within 0.5% of OpenRocket's, with the margin 0.071 to 0.076 calibers above it, the flattering side
+([fins on a nose cone](../format/ork.md#fins-on-a-nose-cone-or-a-transition)). Every apogee is 1.08% to 2.83% below OpenRocket's, with the margin 0.071 to 0.076 calibers above it, the flattering side
 ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325),
 [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). *Pods-\-powered with recovery deployment*
 flies since [M4.5i](../decisions-and-roadmap.md#m4-5i), as saved since [M4.5k](../decisions-and-roadmap.md#m4-5k). As saved, the design weighs its rail buttons' screw heads and takes each of its two pod sets' motors off that set's own pods ([ADR-168][adr-168]). With
-only the sustainer's motor it reads 0.36% below OpenRocket's apogee, and with only the booster's
-motors 1.86% below. Its staged flight reads 37.93% low because its sustainer is unstable when the air
-crosses it edge-on to its two-fin strake set. In the conditions of OpenRocket's record it turns over before apogee in both codes. That record's site is at 28.61° N, where the Earth's
-rotation tips HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.25 s
+only the sustainer's motor it reads 1.61% below OpenRocket's apogee, and with only the booster's
+motors 3.20% below. Its staged flight reads 53.83% high. The sustainer is unstable when the air
+crosses it edge-on to its two-fin strake set. It turns over before apogee in OpenRocket. In HPR Sim
+its fins' force grows faster than the angle ([fins at large angles](#fins-at-large-angles)), so it
+settles at an angle to its path and climbs
 ([HPR Sim's flights against OpenRocket's](../format/ork.md#the-simulators-flights-against-openrockets)).
+No logged flight checks either.
 
 **What neither code models.** OpenRocket documents no pod model of its own. On the probes its answer is HPR Sim's. Neither code
 turns the flow around the body, then. On `pods-fins-2` the upwash beside the body (below) would add
@@ -2806,12 +2987,12 @@ and neither code's roll is compared.
   considered") and Niskanen for the whole rocket ([N09] §3.4).
 - **A single pod's moments.** One pod's drag acts off the axis and pitches the rocket; its normal
   force, and its fins', act off the axis and roll it. HPR Sim applies them on the axis, so it drops
-  those moments ([issue #213](https://github.com/nrdptel/fusionspace-eridanus/issues/213)). The worked example with one pod has drag coefficient 0.0445 at 40 mm (1.6 in). With a one-caliber margin, the pitch moment would trim the rocket at about
+  those moments ([issue #213](https://github.com/nrdptel/fusionspace-eridanus/issues/213)). The worked example with one pod has drag coefficient 0.0472 at 40 mm (1.6 in). With a one-caliber margin, the pitch moment would trim the rocket at about
 
   $$
   \begin{aligned}
-  \frac{0.0445 \cdot 0.04}{12.65 \cdot 0.054} &= 0.0026\,\mathrm{rad} \\
-  &= 0.15^\circ.
+  \frac{0.0472 \cdot 0.04}{12.65 \cdot 0.054} &= 0.0028\,\mathrm{rad} \\
+  &= 0.16^\circ.
   \end{aligned}
   $$
 
@@ -2948,24 +3129,24 @@ above.
 | center, at $A = 1/\lambda = 0.321$ | $0.0689\,L$, 5.2 mm (0.20 in) aft of the leading edge |
 | friction area, six tubes inside and out | 145.6 times the reference area |
 | wall area | 0.315 times the reference area |
-| drag at Mach 0.2, friction and wall | 0.741 and 0.310, of the rocket's 1.654 |
+| drag at Mach 0.2, friction and wall | 0.741 and 0.310, of the rocket's 1.680 |
 | OpenRocket 24.12's slope for the set, at every Mach number | 37.85 per radian |
 | OpenRocket's center, to Mach 0.5 | $0.25\,L$, 19.05 mm (0.75 in) aft of the leading edge |
 
 **Against OpenRocket.** The *Tube fin rocket* is in the
 [flight report](../format/ork.md#the-simulators-flights-against-openrockets). Flown on HPR Sim's own drag, its
-apogee is 302 m (991 ft) against OpenRocket's 283 m (928 ft), 6.95% above it by the unrounded apogees. On OpenRocket's recorded drag,
-HPR Sim's apogee is within 0.03% of OpenRocket's ([ADR-097][adr-097]). So the net gap is the drag's,
+apogee is 294 m (963 ft) against OpenRocket's 283 m (928 ft), 3.78% above it by the unrounded apogees. On OpenRocket's recorded drag,
+HPR Sim's apogee came within 0.03% of OpenRocket's when it was last flown so ([ADR-097][adr-097]). So the net gap is the drag's,
 though parts of it could cancel, and the rest of the flight agrees. OpenRocket's per-component
 drag, read through its public API but not kept as a record, points to where. These are leads
 for [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), not measurements the repository
 reproduces:
 
-- The nose, the body and the lug agree within 0.005.
+- The nose, the body and the lug take 0.63 in HPR Sim's total and 0.60 in OpenRocket's, as HPR Sim's
+  flat base now reads higher ([The flat base](#the-flat-base)).
 - The tube fins take 1.18 in OpenRocket's total and 1.05 in HPR Sim's.
-- Keeping the whole base while the motor burns, as OpenRocket does, closes 2.3 of the 6.95
-  points. This one is in the report: HPR Sim flew it. That rule is not specific to tube fins
-  ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)).
+- The gap was 6.95% before [ADR-491][adr-491]. Keeping the whole base while the motor burns, as
+  OpenRocket does, closed 2.3 points of it. That part is gone.
 
 **HPR Sim's tube-fin drag probably reads low.** OpenRocket refined its tube-fin drag against
 measured flights of two tube-fin rockets. A table in a comment on the change that last revised
@@ -3089,7 +3270,7 @@ one weak measurement of a tube fin's center is discussed, and #234, the body's i
 out. The drag warning,
 [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), says the drag may read low: a near
 twin of the worked example, flown five times without drag inserts (blades set in some tubes to add
-drag), reached apogees that put its drag coefficient near 2.5, on the body's cross-section, against HPR Sim's 1.65 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
+drag), reached apogees that put its drag coefficient near 2.5, on the body's cross-section, against HPR Sim's 1.68 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
 the choking above ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 ### The normal force from RASAero II
@@ -3194,8 +3375,9 @@ A flight looks up the table at its Mach number and angle of attack:
   with the angle plus one in its square. That is RASAero II's own shape through Mach 1.3 ($\alpha^2$ is within
   0.2% of $\sin^2\alpha$ to 4°), and an assumption faster than that.
 - **Past the largest angle** $\alpha_n$, the normal force splits in two. The linear share is the
-  slope at 0° times $\alpha_n$, at the 0° center of pressure. The share grows as $\sin\alpha$, as HPR Sim's own fins
-  do ([Aerodynamics in flight](flight.md#aerodynamics-in-flight)). The rest of the force, with the
+  slope at 0° times $\alpha_n$, at the 0° center of pressure. The share grows as $\sin\alpha$, as a
+  small-angle slope does. So a table's fins never stall, where HPR Sim's own do
+  ([Fins at large angles](#fins-at-large-angles)). The rest of the force, with the
   rest of the moment, grows as $\sin^2\alpha$. This is the form of the air crossing the body that HPR Sim's
   [body lift](#bodies-of-revolution) also takes ([G] p. 1; [N09] eq. 3.26). The force and center
   of pressure are continuous at $\alpha_n$, and the force is zero when the air comes from the tail.
@@ -3243,9 +3425,9 @@ gives no side force: RASAero II's rockets are symmetric.
 | Calisto's export, every row at 2° and 4° read again apart from the library | 4,999 rows; `CN` within 3e-16 relative, `CP` exact; columns at 0°, 2° and 4° of 2,500, 2,500 and 2,499 Mach numbers, from Mach 0.01 to 25 (to 24.99 in the last column) | [`normal-force-override.json`][override-fixture] |
 | The 0° column at 15 Mach numbers against the reading of the export made for [M1.8a](../decisions-and-roadmap.md#m1-8a), the normal force through Mach 1, which [`normal-force-vs-mach.json`][mach-fixture] holds | the same to 1e-12 relative. That reading applies the same 0° rule, so this checks the reading, not the rule | both files |
 | [Valetudo](../glossary.md#example-rockets) at 100 m/s (328 ft/s) on a table of 1.5 times HPR Sim's slope with the center of pressure 5 cm (2.0 in) further aft, against the small-angle equations of motion, in pitch and in yaw | period 1.104077 s against 1.104073 s, within the test's 3e-5 (1.44965 s on HPR Sim's own); the decay within 0.03%, the test's bound 1% | `hpr_sim::tests::pitch_oscillation_follows_a_normal_force_table` |
-| Tables of HPR Sim's own normal force flown in a crosswind: every 0.5° and every Mach 0.01, and at 0°, 2° and 4° only, where the flight uses the continuation past 4° | apogee within 1 cm (0.4 in) and 6 cm (3 in) of HPR Sim's own flight, the test's bounds 5 cm (2.0 in) and 10 cm (3.9 in) | `hpr_sim::tests::a_table_of_hpr_s_own_normal_force_flies_as_hpr_does` |
+| Tables of HPR Sim's own normal force flown in a crosswind: every 0.5° and every Mach 0.01, and at 0°, 2° and 4° only, where the flight uses the continuation past 4° | apogee within the test's 5 cm (2.0 in) of HPR Sim's own flight for the first. For the second, within 10 cm (3.9 in) of a flight whose fins follow $\sin\alpha$ as the continuation does, and 5 m (16 ft) to 8 m (26 ft) from one with the fins' curve | `hpr_sim::tests::a_table_of_hpr_s_own_normal_force_flies_as_hpr_does` |
 | The continuation past the last angle: a table shaped as RASAero II's (a part linear in the angle, one as $\sin^2\alpha$), and random tables | the $\sin^2\alpha$ part continues to 1e-12; the force never turns round, the center of pressure stays within the rocket, and nothing jumps as the table's values change with Mach number | `hpr_aero::table::tests` |
-| Calisto from a 5.2 m (17 ft) rail at 85° in a 5 m/s (16 ft/s) crosswind, up to Mach 0.747: on the export, on HPR Sim's own normal force, and on HPR Sim's own as a table at the export's angles | the export: apogee 1.39 m (4.56 ft) below HPR Sim's own, both near 2,830 m (9,280 ft), and 17.0 m (56 ft) further into the wind. HPR Sim's own as a table moves it 0.01 m (0.033 ft): the table's method, apart from its numbers. Each flight spends 2.1 to 2.2 s past 4° before apogee | [`normal-force-override.json`][override-fixture] |
+| Calisto from a 5.2 m (17 ft) rail at 85° in a 5 m/s (16 ft/s) crosswind, up to Mach 0.745: on the export, on HPR Sim's own normal force, and on HPR Sim's own as a table at the export's angles | the export: apogee 0.20 m (0.67 ft) above HPR Sim's own, both near 2,810 m (9,220 ft), and 3.5 m (11 ft) less far into the wind. HPR Sim's own as a table moves it 0.12 m (0.38 ft) down and 1.6 m (5.1 ft) further into the wind. That is the table's method, apart from its numbers: past 4° its fins never stall. Each flight spends 2.0 to 2.2 s past 4° before apogee | [`normal-force-override.json`][override-fixture] |
 
 The Calisto flights show how much the change matters. They are not a check of accuracy: nothing
 measured flew. `cargo xtask aero` writes the fixture from the export, which isn't committed, and
@@ -3325,11 +3507,12 @@ The axial coefficient is $C_A = C_{D0}\, f(\alpha)$.
 | roughness limit | $R_{\mathrm{crit}} = 51\,(R_s/L)^{-1.039}$ | | [N09] eq. 3.79, [B67] eq. 4-7 |
 | compressibility | $C_f\,(1 - 0.1\,M^2)$ for $M < 1$; $C_f/(1 + 0.15\,M^2)^{0.58}$ turbulent and $C_f/(1 + 0.18\,M^2)$ rough (not below turbulent) above | | [N09] eq. 3.82–3.84 |
 | friction drag | below the table | body: $\pi A_{\mathrm{plan}}$; fins: both sides | [N09] eq. 3.85 |
-| nose, shoulder | $0.8\sin^2\varphi$ at rest, $\varphi$ the joint angle at the aft end; through Mach 1 as under *Drag through Mach 1* | base area; increase in area | [N09] eq. 3.86–3.87, appendix B |
-| boattail | to Mach 0.8, $(C_{D\bullet})_{\mathrm{base}}$ × 1 ($\gamma \le 1$), $(3 - \gamma)/2$, 0 ($\gamma \ge 3$); $\gamma = l/(d_1 - d_2)$; faster, as under *Boattails faster than sound* | decrease in area | [N09] eq. 3.88; [762] Fig. 5-122 |
-| base | $0.12 + 0.13\,M^2$ below Mach 1, $0.25/M$ above; behind a boattail, times its base-pressure ratio: $d_B/d_1$ to Mach 0.8, then *Boattails faster than sound* | aft base less thrusting motors | [N09] eq. 3.94, p. 50; [S61] p. 11; [762] Fig. 5-141 |
+| nose, shoulder | $0.8\sin^2\varphi$ at rest, $\varphi$ the joint angle at the aft end; through Mach 1 as under *Drag through Mach 1*; a step up as under *Steps in radius* | base area; increase in area | [N09] eq. 3.86–3.87, appendix B; [GW73] |
+| boattail | to Mach 0.8, $(C_{D\bullet})_{\mathrm{base}}$ × 1 ($\gamma \le 1$), $(3 - \gamma)/2$, 0 ($\gamma \ge 3$); $\gamma = l/(d_1 - d_2)$; faster, as under *Boattails faster than sound*; a step down as under *Steps in radius* | decrease in area | [N09] eq. 3.88; [762] Fig. 5-122; [GW73] |
+| base | $0.15\,(1 - M^2)^{-1/8}$ to Mach 0.82, 0.1725 to Mach 0.9, a straight line to 0.238 at Mach 1.05, then $0.25/M$ ([The flat base](#the-flat-base)); behind a boattail, times its base-pressure ratio: $d_B/d_1$ to Mach 0.8, then *Boattails faster than sound* | aft base, motor burning or not | [P86] Table 4(a); [H52] Fig. 8; [N09] eq. 3.94, p. 50; [S61] p. 11; [762] Fig. 5-141 |
 | fin leading edge | square: $0.85\,q_{\mathrm{stag}}/q$; rounded, airfoil: $(1 - M^2)^{-0.417} - 1$ (to Mach 0.9), $1 - 1.785(M - 0.9)$ (to Mach 1), $1.214 - 0.502/M^2 + 0.1095/M^4$; times $\cos^2\Gamma_L$ | $N t s$ | [N09] eq. 3.89–3.91, B.2 |
-| fin trailing edge | square: base; rounded: half base; airfoil: 0 | $N t s$ | [N09] eq. 3.92–3.93 |
+| airfoil fin past Mach 1 | $2.204\,(t/c)$ of the airfoil's leading-edge row, plus $\tfrac{16}{3}(t/c)/\max(\sqrt{M^2 - 1},\ \tan\Gamma_L)$, from Mach 1.2; a straight line from Mach 1 ([below](#airfoil-fins-faster-than-sound)) | $N t s$ | [DATCOM] eqs. 4.1.5.1-n and -o |
+| fin trailing edge | square: $0.12 + 0.13\,M^2$ below Mach 1, $0.25/M$ above; rounded: half that; airfoil: 0 | $N t s$ | [N09] eq. 3.92–3.94 |
 | stagnation pressure | $q_{\mathrm{stag}}/q = 1 + M^2/4 + M^4/40$ below Mach 1; above, below the table | | [N09] eq. B.1 |
 | launch lug | below the table | below the table | [N09] eq. 3.95–3.96 |
 | rail button | $0.85\,q_{\mathrm{stag}}/q$ (a rail pin) | side profile | [N09] p. 52 |
@@ -3384,11 +3567,12 @@ $$
   stay about $C_{fc}\,\Delta A/A_{\mathrm{ref}}$ above it. No comparison with OpenRocket has sized the
   difference.
 - **Steps in radius.** Where one body component meets the next with a different radius, a step up
-  is a zero-length shoulder. It is a flat face ($0.85\,\Delta A$ at rest, rising with Mach as under *Drag
-  through Mach 1*). A step down is a zero-length boattail, the base drag of the uncovered area. A
+  is a zero-length shoulder. In open air it would be a flat face ($0.85\,\Delta A$ at rest, rising with Mach as under *Drag
+  through Mach 1*). A step down is a zero-length boattail, the base drag of the uncovered area. The wall beside a
+  step and the slow air on it leave a part of either, by a measured law ([Steps in radius](#steps-in-radius)). A
   body with no nose cone gets the same flat face on its front. Each is the limit of the
   transition it replaces ([Loft lesson L15](../decisions-and-roadmap.md#l15)), and it is reported with the aft component.
-  A step up just behind a step down is sheltered by the step's corner at every speed. An example is a motor retainer behind the step to the motor tube. The shelter depends on how far the step up rises and how much motor tube shows ahead of it. It is gone once the motor tube showing ahead of the step is as long as the step's drop in diameter. This is unmeasured. For a 98 mm (3.9 in) airframe with a 62 mm (2.4 in) retainer, 12 mm (0.47 in) of a 54 mm motor tube shows. There the shelter lowers the rocket's $C_{D0}$ 12% to 23% from Mach 0.3 to 2.5
+  A step up just behind a step down is sheltered by the step's corner at every speed. An example is a motor retainer behind the step to the motor tube. The shelter depends on how far the step up rises and how much motor tube shows ahead of it. It is gone once the motor tube showing ahead of the step is as long as the step's drop in diameter. This is unmeasured. For a 98 mm (3.9 in) airframe with a 62 mm (2.4 in) retainer, 12 mm (0.47 in) of a 54 mm motor tube shows. There the shelter lowers the $C_{D0}$ of that rocket, drawn without fins, 3% to 5% from Mach 0.3 to 2.5
   ([Boattails faster than sound](#boattails-faster-than-sound)).
 - **Boattails.** [N09] eq. 3.88 writes $A_{\mathrm{base}}/A_{\mathrm{boattail}}$ without defining the areas, and p. 48
   says a zero-length boattail drags like "the total base drag". Taking $A_{\mathrm{base}}$ as the aft base
@@ -3398,46 +3582,36 @@ $$
   A lip (a short step up or flare) just behind a boattail or a step down is in its wake at every
   speed. From Mach 0.8 a boattail's drag rises to its supersonic wave drag
   ([Boattails faster than sound](#boattails-faster-than-sound)).
-- **Base drag under power** subtracts the thrusting motors' cross-section from the aft base, down to zero ([N09] pp. 50–51; [Loft lesson L13](../decisions-and-roadmap.md#l13)). Eq. 3.94 is on p. 50. On p. 51, "if the base is the same size as the motor itself, no base drag" is Niskanen's rule from Fleeman's *Tactical Missile Design*. On the Hermes A-3A's measured flight below
-  Mach 0.8, whose motor case is wider than its base, this rule leaves no base drag under power and
-  reads low; given only the nozzle exit it reads high, as OpenRocket's below does. The jet more
-  than doubled the base drag, where this rule lowers it
-  ([Base drag under power against the Hermes A-3A's flight](#base-drag-under-power-against-the-hermes-a-3as-flight)). On one private design's supersonic flight, `C06/1`,
-  the choice moves HPR Sim's apogee difference from OpenRocket's from +13.60% to −10.71%. That is about 24
-  percentage points, more than any other known cause
-  ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222), open on this and on the fins' supersonic
-  pressure drag).
-  `DragConditions::thrusting(reynolds_per_m, motor_area_m2)` takes the cross-section of the
-  burning motors from the flight engine (zero when unknown: no relief). The base belongs to the
-  last body component.
-  - **OpenRocket's rule, for comparisons.** OpenRocket 24.12 does not take the motor off. While a
-    motor burns, its base drag is the whole base's. A committed probe measures this. `validation/oracles/openrocket/base_drag.py` records OpenRocket's base drag on its own
+- **Base drag under power** is the whole base's, with nothing taken off for the motor's case or its
+  nozzle ([The flat base](#the-flat-base); [Loft lesson L13](../decisions-and-roadmap.md#l13)).
+  `DragConditions::thrusting(reynolds_per_m)` says only that a motor burns, which picks a drag
+  table's power-on curve where a design has one. The base belongs to the last body component.
+  - **The rule before.** Until [ADR-491][adr-491] HPR Sim took the burning motors' cross-section off the
+    base, down to zero ([N09] pp. 50–51, after Fleeman's *Tactical Missile Design*). Tests with a jet
+    put that 0.11 to 0.30 too low on a base the case nearly fills
+    ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). On one private design's supersonic flight,
+    `C06/1`, it alone was worth 31.1 percentage points of apogee. That flight now reads 0.53% below OpenRocket's
+    ([a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag)).
+  - **OpenRocket 24.12 keeps the whole base too.** A committed probe measures this.
+    `validation/oracles/openrocket/base_drag.py` records OpenRocket's base drag on its own
     example designs, the rows while a motor burns against the rows after, in
     `validation/fixtures/ork/openrocket-base-drag.json`. A test in `hpr-validate` holds it
     ([ADR-097][adr-097], the decision on sizing a drag cause). On all 42 of its flights of one
     data branch (nothing separating), the base drag under power is
-    exactly the whole base's, to 1e-12. Their motors cover 9% to 94% of the reference area,
-    and one flight's motors are in pods. On a rocket whose motor fills most of the base, the rule is a
-    large difference under power. On `C06/1`, switching HPR Sim to OpenRocket's base rule alone
-    lowers its apogee from +13.60% to −10.71%, 24.3 percentage points. Switching the rest of the
-    drag to OpenRocket's then raises it to +1.11%, 11.8 percentage points. The second number is by
-    subtraction, and the split depends on which change is made first
-    ([a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag)).
-    `AeroModel::with_full_base_drag_under_power()` and
-    `Simulation::with_full_base_drag_under_power()` fly OpenRocket's rule. A sustainer lit after a
-    powered separation keeps it. They exist to size a difference from OpenRocket, not as a better
-    model. HPR Sim keeps Niskanen's rule of taking the motor's area off the base by default.
+    exactly the whole base's, to 1e-12. Its coefficient is still eq. 3.94's, with no relief behind a
+    boattail, so the two programs' base drags differ by that.
   - **Supersonic pressure drag against OpenRocket.** Faster than sound, the pressure on the nose,
     the fins' edges and any step is mostly [wave drag](../glossary.md#wave-drag). On that flight
-    HPR Sim's supersonic pressure drag is about twice OpenRocket's. OpenRocket gives the nose almost
-    none well above Mach 1, and the fins about a quarter of HPR Sim's
-    ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). A public probe has since recorded
-    the nose's part: OpenRocket 24.12's is a confirmed defect
-    ([a tangent ogive past Mach 1](#a-tangent-ogive-past-mach-1-beside-openrocket-2412)). HPR Sim's
-    nose still reads 10% to 22% high at Mach 1.5. For the fins, no test of a whole airfoil fin has
-    settled which code is right. Scaled from tests of a 9% thick airfoil section, a thin fin's drag is below HPR
-    Sim's. A thick one's isn't sized
-    ([the fin wave drag note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-wave-drag.md)).
+    HPR Sim's supersonic pressure drag was about twice OpenRocket's. OpenRocket gave the nose almost
+    none well above Mach 1, and the airfoil fins about a quarter of HPR Sim's. The nose's part is
+    OpenRocket 24.12's confirmed defect
+    ([a tangent ogive past Mach 1](#a-tangent-ogive-past-mach-1-beside-openrocket-2412)). The fins'
+    part was HPR Sim's: it charged an airfoil's whole thickness as a blunt edge
+    ([Airfoil fins faster than sound](#airfoil-fins-faster-than-sound)). Since the
+    [supersonic drag increment](../decisions-and-roadmap.md#m1-14d) the nose is held
+    to 24 measurements, and airfoil fins take a published method, 4% and 21% low on the one measured section it was
+    checked on, given that section's own edge ([ADR-490][adr-490],
+    [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)).
 - **Fins.** Each fin set is its own term with its own thickness, chord and cross-section, so their
   order doesn't matter ([Loft lesson L11](../decisions-and-roadmap.md#l11)). $\bar{c}$ is the mean aerodynamic chord and $\Gamma_L$
   the leading-edge sweep. The sweep is $\arctan(x_t/s)$ for a trapezoid and the span average for freeform outlines ([N09] p. 50). For an ellipse it is $\pi/2 - \arccos(k)/\sqrt{1 - k^2}$, $k = c_r/(2s)$ (the closed-form
@@ -3456,8 +3630,7 @@ $$
   with OpenRocket's, whose polynomial may differ.
 - **Refusals, not clamps ([Loft lesson L16](../decisions-and-roadmap.md#l16)).** Geometry the terms can't use is an error naming the component. Examples are a lug wall
   thicker than its radius and a button's base and flange taller than the button. Another is a negative roughness,
-  which `Rocket::layout` already refuses. A coasting condition
-  (no motor burning) with a motor area is an error, and so is a non-finite result. Large coefficients are
+  which `Rocket::layout` already refuses. A non-finite result is an error too. Large coefficients are
   returned as they are.
 - **Override tables** ([`DragTable`](../api/hpr_aero/table/struct.DragTable.html)) replace
   HPR Sim's own $C_{D0}$ with curves of $C_{D0}$ against Mach number from another tool, power-off and power-on. They are read from CSV text in one of two layouts. One is two columns, optionally under a header (RocketPy's curves; `\r\n`, a
@@ -3512,17 +3685,19 @@ cone is stated at 0. HPR Sim's $C_{D0}$ at Mach 0.3, from the example file:
 |---|---:|---:|
 | the cone's friction | 0.030 | 0 |
 | the cone's pressure drag, as it widens | 0.020 | 0 |
-| the cone's own base, a second base | 0.132 | 0 |
-| the tube's base, the step down to the cone's point | 0.132 | 0.132 (the tube's aft face, so it stays) |
+| the cone's own base, a second base | 0.152 | 0 |
+| the tube's base, the step down to the cone's point | 0.152 | 0.152 (the tube's aft face, so it stays) |
 | the nose's and tube's friction | 0.062 | 0.062 |
 | fins and lug | 0.015 | 0.015 |
-| **total** | **0.390** (rounded terms sum to 0.391) | **0.209** |
+| **total** | **0.430** (rounded terms sum to 0.431) | **0.229** |
 
 **Checked against OpenRocket.** On every probe, the change in the rocket's drag from the same
 airframe with nothing stated is held to OpenRocket's
 ([`a_stated_drag_coefficient_moves_the_drag_as_openrocket_s`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-validate/src/openrocket.rs)).
 The stated number is the same in both, so what differs is each code's own drag of the parts it
-replaces.
+replaces. Four of HPR Sim's rules differ from OpenRocket's on purpose: a cone past Mach 1.2, [a step
+in radius](#steps-in-radius), [the flat base's coefficient](#the-flat-base) below Mach 1.05, and the base
+behind a boattail. Those differences are worked by hand and taken off first.
 
 | probes | held to | a wrong rule would move it by |
 |---|---|---|
@@ -3534,23 +3709,137 @@ replaces.
 | fins | 1e-4 | 1.0: three fins counted once |
 | a stage alone, an inner part | 1e-9 | none |
 
-Faster than Mach 0.6, the two codes' own drag of a nose and a boattail differs by up to 0.3 and
-0.07. That is the [drag buildups'](#drag-through-mach-1) difference, not the setting's.
+Faster than Mach 0.6, the two codes' own drag of a nose and a boattail differs by as much as 0.15 and
+0.061. The step up's differs by 0.20 to 0.38 before it is taken off. That is the [drag buildups'](#drag-through-mach-1) difference, not the setting's.
 
 **What it leaves out.** When an aft part is stated, OpenRocket also raises the friction of the
 parts left. On the *Base drag hack* example the rise is 6.8% of their friction (about 1% of its $C_{D0}$),
 as though the body were shorter. HPR Sim keeps each part's friction as its shape gives it: the parts
 are all still there.
 
-**On the example's flights.** With recovery in both, *Base drag hack* reads +1.95% and +4.52% on OpenRocket's apogee on C11-5 and D12-3 motors, and +7.80% on an E12-4 (the report's `descent.apogee_m`, [tabled](../format/ork.md#the-simulators-flights-against-openrockets)). Flown on OpenRocket's
-own drag curve, HPR Sim comes within 0.1% of OpenRocket's flight with nothing deployed. So what is
-left is the drag coefficient: by OpenRocket's breakdown, the stubby ellipsoid nose (0.58
+**On the example's flights.** With recovery in both, *Base drag hack* reads −2.04% and +0.25% on OpenRocket's apogee on C11-5 and D12-3 motors, and +2.56% on an E12-4 (the report's `descent.apogee_m`, [tabled](../format/ork.md#the-simulators-flights-against-openrockets)). All
+three are within 5%. The E12-4 read +7.80% before [ADR-491][adr-491] raised the base's drag. Flown on OpenRocket's
+own drag curve then, HPR Sim came within 0.1% of OpenRocket's flight with nothing deployed. So the
+gap was in the drag coefficient: by OpenRocket's breakdown, the stubby ellipsoid nose (0.58
 [calibers](../glossary.md#caliber) long). OpenRocket gives it 0.064 at Mach 0.3. HPR Sim gives it 0.0008, read off a straight line
 between Hoerner's two measured round heads. These are a hemisphere at 0.01 and a longer head at −0.05
-([blunt ellipsoids](#blunt-ellipsoids-below-mach-08)). A one-off probe, not committed, found that
-about 0.013 to 0.015 would bring the E12-4 within 5%, more than the hemisphere's 0.01. The gap
-stays, and the 5% bar is not met. Nothing here measures which program's nose drag is nearer the truth. But the measurement puts a head this long at or below the hemisphere's ([ADR-173][adr-173],
+([blunt ellipsoids](#blunt-ellipsoids-below-mach-08)). That difference stays. The base's higher
+drag now offsets part of it, so a flight within 5% doesn't show that the nose is right. Nothing here measures which program's nose drag is nearer the truth. But the measurement puts a head this long at or below the hemisphere's ([ADR-173][adr-173],
 a blunt ellipsoid's measured drag; [#177](https://github.com/nrdptel/fusionspace-eridanus/issues/177)).
+
+### The flat base
+
+The air behind a flat base sits at a lower pressure than the air around the rocket, and that pulls
+back on it: the [base drag](../glossary.md#base-drag). Below Mach 1.05 HPR Sim holds its coefficient to measured
+bases, coasting and with a motor burning. Faster it is a textbook rule, 17% low at Mach 2, so an apogee there reads
+high. The measured bases are wind tunnel and flight models. None is a hobby rocket's. Six of the readings had a solid
+motor firing, in a tunnel model 38 mm (1.5 in) across. Code:
+[`hpr_aero::drag`](../api/hpr_aero/drag/index.html). Decision: [ADR-491][adr-491].
+
+On the base's own area, at Mach number $M$, the coefficient $(C_{D\bullet})_{\mathrm{base}}$ is:
+
+| Mach number | Coefficient (no unit) |
+|---|---|
+| to 0.82 | $0.15\,(1 - M^2)^{-1/8}$ |
+| 0.82 to 0.9 | 0.1725 |
+| 0.9 to 1.05 | a straight line from 0.1725 to 0.238 |
+| from 1.05 | $0.25/M$ |
+
+**Worked example.** At Mach 0.6, $1 - M^2 = 0.64$ and $0.64^{-1/8} = 1.057$, so the coefficient is
+$0.15 \times 1.057 = 0.159$. On a plain 66 mm (2.6 in) airframe the base is the whole reference
+area, so this is what the rocket's $C_D$ gains, with the motor burning or not. Behind a boattail the base keeps a share of
+it ([Boattails faster than sound](#boattails-faster-than-sound)).
+
+**Where each piece comes from.**
+
+- **To Mach 0.82:** a full-scale body with a flat base 20.3 cm (8 in) across, held from the side by a strut, so
+  nothing stood behind the base ([P86]). It measured 0.1531, 0.1576, 0.1615 and 0.1720 at Mach 0.30, 0.50, 0.71 and
+  0.82. The two constants, 0.15 and the power, were chosen on those four points. The rule meets them within 0.003, so they don't test it.
+- **To Mach 1.05:** the shape, not the height, of Hart's body in free flight ([H52]). Its base drag is level to Mach 0.9, then
+  climbs to a peak of 0.240 at Mach 1.05. So that body doesn't test the rule there.
+- **From Mach 1.05:** $0.25/M$, Niskanen's eq. 3.94 after Fleeman, unchanged. It reads 5% under Love's
+  correlation of measured bases at Mach 1.5, and 17% at Mach 2 ([Love57]).
+
+**Against the measured bases, coasting.** Each error is HPR Sim's value less the measured. Before is $0.12 + 0.13\,M^2$ to Mach 1,
+the rule this one replaced.
+
+| measured base | Mach number | error in the base drag coefficient, before | error in the base drag coefficient, now |
+|---|--:|--:|--:|
+| the full-scale base, fitted ([P86]) | 0.30 to 0.82 | −0.021 to +0.035 | −0.002 to +0.002 |
+| Hart's body with no fins, flown free ([H52]) | 0.7 to 0.95 | +0.028 to +0.071 | +0.007 to +0.027 |
+| Hart's body with four fins ([H52]) | 0.7 to 0.95 | +0.067 to +0.102 | +0.046 to +0.054 |
+| a cylinder in a small tunnel ([C56]) | 0.6 to 0.9 | +0.049 to +0.086 | +0.033 to +0.043 |
+| the last three | 1.0 | +0.032 to +0.080 | −0.002 to +0.046 |
+| Hart's two bodies | 1.05 to 1.25 | the same | −0.023 to +0.024 |
+
+So a coasting base with fins just ahead of it may drag up to 0.054 less than HPR Sim says. That is about a third
+of HPR Sim's base drag at Mach 0.8. The measurements are loose too. Hart gives his error as up to 0.03 at Mach 0.8, and two flights of
+one finned shape differed by up to 0.06. Against MIL-HDBK-762's curve HPR Sim reads 0.016 high at Mach 0.9 and 0.033 at Mach 1.
+
+Those last three bases have a hole in them: a hollow body, a dummy rocket chamber and a nozzle with no flow. A closed one may drag more. Closing
+Hart's hole might raise its readings by 0.013 to 0.020, going by his rim. HPR Sim would then read 0.013 low on it at
+Mach 0.7 and up to 0.010 high at Mach 0.95
+([open bases](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/base-cavity-pressure.md)).
+
+**While a motor burns, the whole base keeps the same drag.** The jet covers part of the base, but it also
+pulls the pressure down on the ring around it. Below Mach 1 the tests have the two about cancel, so
+long as the jet leaves near the outside air's pressure. Against cold air jets from a cylinder's base ([C56], Fig. 13(a)):
+
+| nozzle exit to base diameter ratio | measured base drag coefficient, at Mach 0.9 | error in HPR Sim's base drag coefficient, at Mach 0.9 | measured base drag coefficient, at Mach 1.1 | error in HPR Sim's base drag coefficient, at Mach 1.1 |
+|--:|--:|--:|--:|--:|
+| 0.25 | 0.150 | +0.022 | 0.231 | −0.004 |
+| 0.45 | 0.155 | +0.017 | 0.327 | −0.100 |
+| 0.65 | 0.158 | +0.014 | 0.310 | −0.083 |
+| 0.75 | 0.130 | +0.042 | 0.245 | −0.018 |
+
+Until [ADR-491][adr-491] HPR Sim took the motor case's area off the base first. A case filling 0.95 of the base
+then left 0.11 to 0.14 too little at Mach 0.9, and 0.21 to 0.30 too little at Mach 1.1.
+
+Those eight are one kind of jet. Across 154 readings of jets, the eight among them, HPR Sim's value is off by more. They leave a flat
+base at 0.5 to 1.6 times the outside pressure and at up to Mach 3.5, where seven of nine hobby motors worked out
+in the notes sit near sea level.
+The last column is the other common rule, the nozzle-exit rule: it takes only the nozzle's exit off the base.
+
+| Mach number | nozzle exit to base diameter ratio | readings | error in HPR Sim's base drag coefficient | root mean square of that error in base drag coefficient | the nozzle-exit rule's root mean square error in base drag coefficient |
+|--:|---|--:|--:|--:|--:|
+| 0.6 to 0.9 | 0.225 to 0.75 | 39 | −0.071 to +0.067 | 0.035 | 0.061 |
+| 0.98 to 1.2 | 0.225 to 0.75 | 49 | −0.130 to +0.114 | 0.060 | 0.128 |
+| 2 | 0.2 to 0.6 | 9 | −0.122 to −0.023 | 0.081 | 0.101 |
+| 1.6 to 2.4 | 0.75 and 0.8 | 57 | +0.003 to +0.086 | 0.048 | 0.038 |
+
+A hobby motor's exit is 0.19 to 0.68 of a minimum-diameter airframe's base, and less of a wider one's. At those sizes
+the whole base is the nearer rule to Mach 1.2, and at Mach 2, where nine readings put HPR Sim 0.02 to 0.13 low. Sonic
+jets from an exit half the base across, left out as drawn too small to read well, favor it too from Mach 1.62 to 2.41. Around a wider exit the
+rule that takes the exit off is nearer over the last band: from Mach 1.94, not at 1.62.
+Six of the 154 are solid motors firing, at Mach 0.9 and 1.2. The rest blow cold gas, nearly all of it air.
+
+**What it leaves out.**
+
+- **A nozzle past Mach 3.5.** On one of Mach 3.8 through a 35° cone, HPR Sim would read from 0.08 low to 0.15 high at
+  Mach 0.9. There the nozzle-exit rule is a little nearer ([ADR-491][adr-491]).
+- **A slow burn.** The jets' readings start at Mach 0.6. Every burn starts slower than that, and many end there, where no flat base
+  with a jet has been checked. One correlation of cold jets puts their suction there above HPR Sim's rule, by up to 5% of
+  the thrust ([hot jets](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-jet-subsonic-base.md)).
+- **The jet's pressure.** Against the outside air's it grows as the rocket climbs, and two of nine hobby motors worked
+  out leave at 2.4 and 3.9 times it near sea level. Two hot firings whose jets left at 2.4 and 3.5 times the outside pressure measured 0.114 and
+  0.027 at Mach 0.9, well under the rule ([hot jets](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-jet-subsonic-base.md)). NACA's RM-10 models measured a base thrust under power
+  ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)).
+- **How the nozzle is shaped, near Mach 1.** With Mach 2 nozzles of one exit size at Mach 1.1, their jets at the outside pressure, HPR Sim reads
+  0.02 high for a 5° cone and 0.11 high for a 25° one. A sonic jet from a hole 0.45 of the base across puts it 0.10 low.
+- **A hot jet faster than Mach 1.2.** Every flat-base reading there is cold. On one boattailed base at Mach 1.91, with
+  jets at 2.5 times the outside pressure, a hot one left 0.05 less drag than a cold one ([the base under power](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md)).
+- **The fins.** Hart's body with fins read 0.03 to 0.04 lower than the one without from Mach 0.7 to 0.9, though the
+  two differ in more than fins. HPR Sim gives a base the same drag with or without them
+  ([#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68)).
+- **A small motor on a small rocket.** The readings come from other sizes and other jets ([evidence row G14](../evidence.md#g14)).
+
+The readings and their pages are in
+[`flat-base-pressure.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/flat-base-pressure.json).
+`drag::tests::the_flat_base_reads_near_its_measurements_and_high_before_mach_1` holds the coasting table,
+`the_whole_base_reads_nearer_the_jets_than_its_exit_s_ring_or_its_case_s` the 154 readings, and
+`the_powered_base_reads_near_cold_jets_measurements_on_a_tight_and_a_wide_airframe` in `fusionspace-hpr-sim` the eight, on two
+of its example rockets.
+A fin's square trailing edge is not a base of this kind, and keeps the old rule (the table above).
 
 ### Drag through Mach 1
 
@@ -3558,18 +3847,22 @@ Near the speed of sound a nose starts to push shock waves ahead, and the pressur
 surface climbs: the transonic drag rise. Past Mach 1 this pressure drag, called
 [wave drag](../glossary.md#wave-drag), settles
 to a value set mostly by the nose's shape and how slender it is. HPR Sim follows Niskanen's method
-([N09] §3.4.3 and appendix B, pp. 47–48 and 106–110) for noses, shoulders and steps. The other
-terms already had faster-than-sound forms in the table above. These are friction's Mach correction,
-base drag's $0.25/M$, the fins' leading and trailing edges, and the stagnation pressure on blunt
+([N09] §3.4.3 and appendix B, pp. 47–48 and 106–110) for noses, shoulders and steps, except that
+from Mach 1.2 a cone takes the exact flow around it and an ogive a measured chart
+([ADR-490][adr-490]). The other
+terms have faster-than-sound forms in the table above. These are friction's Mach correction,
+base drag's rise to $0.25/M$, the fins' leading and trailing edges, and the stagnation pressure on blunt
 faces. The code is [`hpr_aero::nose_drag`](../api/hpr_aero/nose_drag/index.html); the decision
-record is [ADR-028][adr-028]. How far it holds against a wind tunnel is under
-[Verification](#drag-against-the-arcas-robin-wind-tunnel). In the tunnel HPR Sim's drag reads high at every row: least with fins on at Mach 1.0, most with fins on past Mach 1.2.
+record is [ADR-028][adr-028]. How far a nose's drag holds against measured noses is under
+[A nose's drag against measured ones](#a-noses-drag-against-measured-ones), and a rocket's against a
+wind tunnel under [Verification](#drag-against-the-arcas-robin-wind-tunnel). In the tunnel HPR Sim's drag reads high at every row: least at Mach 1.0 with fins on, most at Mach 0.9.
 
 A nose's or shoulder's pressure-drag coefficient, on the area it adds, has three parts:
 
 - **At rest**, eq. 3.86's $0.8\sin^2\varphi$, with $\varphi$ the joint angle at the aft end (the table above).
-  A step, or a bare front face, has no length, and takes the flat face's $0.85\,q_{\mathrm{stag}}/q$ at every
-  Mach number instead (below).
+  A bare front face has no length, and takes the flat face's $0.85\,q_{\mathrm{stag}}/q$ at every
+  Mach number instead (below). A step up takes a measured law, never more than that face
+  ([Steps in radius](#steps-in-radius)).
 - **From $M_L$**, the Mach number where the transonic formula takes over, a transonic and supersonic value $C_T(M)$.
   $M_L$ is 0.8 or 1 by shape, in the table below. An ellipsoid has its own curve at every Mach number. $C_T$ depends on the shape
   and the [fineness ratio](../glossary.md#fineness-ratio) $f = l/(d_{\mathrm{aft}} - d_{\mathrm{fore}})$. For a nose, $f$ is its
@@ -3583,15 +3876,44 @@ A nose's or shoulder's pressure-drag coefficient, on the area it adds, has three
 
 | shape | $C_T(M)$ | $M_L$ | source |
 |---|---|---|---|
-| step up in radius, or a bare front face | a flat face: $0.85\,q_{\mathrm{stag}}/q$, at every Mach number | n/a | [N09] eq. B.1–B.2 |
-| cone | $\sin\varepsilon$ at Mach 1 with slope $4/(\gamma + 1)(1 - \sin\varepsilon/2)$; $2.1\sin^2\varepsilon + 0.5\sin\varepsilon/\sqrt{M^2 - 1}$ from Mach 1.3; a cubic between, meeting both ends' values and slopes; $\tan\varepsilon = 1/(2f)$ | 1 | [N09] eq. B.3–B.6 |
-| ogive | the cone of the same length and diameter, times $0.72\,(\kappa - \tfrac12)^2 + 0.82$, $\kappa$ the tangent ogive's arc radius over this one's (0 for a cone, 1 for a tangent ogive) | 1 | [N09] eq. B.8 |
+| bare front face, and the most a [step up in radius](#steps-in-radius) takes | a flat face: $0.85\,q_{\mathrm{stag}}/q$, at every Mach number | n/a | [N09] eq. B.1–B.2 |
+| cone | $\sin\varepsilon$ at Mach 1 with slope $4/(\gamma + 1)(1 - \sin\varepsilon/2)$, $\tan\varepsilon = 1/(2f)$; the exact cone's surface pressure from the join, Mach 1.2 for $f \ge 1.75$; a cubic between, meeting both ends' values and slopes | 1 | [N09] eq. B.3, B.5–B.6; [TM33] |
+| tangent ogive | the cone's value and slope at Mach 1; the USAF DATCOM's chart of ogive noses from the same join; a cubic between | 1 | [N09] eq. B.5–B.6; [DATCOM] Fig. 4.2.3.1-61 |
+| secant ogive | the cone and the tangent ogive of the same length, averaged with weights $1 - \kappa$ and $\kappa$, times $0.72\,(\kappa - \tfrac12)^2 + 0.82$; $\kappa$ is the tangent ogive's arc radius over this one's (0 for a cone, 1 for a tangent ogive) | 1 | [N09] eq. B.8 |
 | power series, parabolic series, Haack series | Stoney's measured curve at fineness 3, $C_3(M)$, scaled to the nose's fineness by $C_0\,(C_3/C_0)^n$, $n = \log_4(f + 1)$, with $C_0$ the flat face's $0.85\,q_{\mathrm{stag}}/q$ | 0.8 | [N09] eq. B.7, B.9; [S61] Fig. 12 |
 | elliptical | below Mach 0.8, Hoerner's low-speed forebody drag, interpolated in fineness; from Mach 1.2, Stoney's ellipsoid scaled as above; a straight line between ([blunt ellipsoids](#blunt-ellipsoids-below-mach-08), below) | none: its own curve throughout | [H65] p. 3-12, Fig. 20; [N09] eq. B.9; [S61] Fig. 12; [ADR-173][adr-173] |
 
 Here $\gamma = 1.4$ is the ratio of specific heats of air and $q_{\mathrm{stag}}/q$ the stagnation-pressure ratio of the table above. The fineness scaling is the curve $a/(f + 1)^b$ through a flat face at
 fineness 0 and the measured nose at fineness 3 (eq. B.7). Stoney's report suggested that fineness
 and Mach number act separately ([N09] p. 108).
+
+**Cones and ogives faster than sound.** The pressure on a sharp cone is the same all over it, and
+Taylor and Maccoll's equations give it exactly for air with no friction
+([TM33]; HPR Sim already solves them for
+[bodies faster than sound](#bodies-faster-than-sound)). The drag on the base area is that pressure
+coefficient. HPR Sim reads it from a table of its own solutions. The table differs from them by no
+more than 0.5% from fineness 1.75 up, and by as much as 1.3% below it.
+
+A tangent ogive is blunter than its cone at the tip and has no corner at its base. The USAF DATCOM
+plots its drag, from tests with slender-body and Newtonian theory beyond them ([DATCOM]
+p. 4.2.3.1-11). One curve serves every fineness ratio from 4 up; five more serve fineness 1 to 3.
+HPR Sim read the chart at 300 dpi to about ±0.5%:
+
+$$
+C_D = \frac{g(\sqrt{M^2 - 1}/f,\ f)}{(f^2 + \tfrac14)\,K_N}
+$$
+
+Here $g$ is the chart and $K_N$ a small correction factor for the tip's angle ([DATCOM] Fig. 4.2.3.1-63),
+1.016 at 20°. $K_N$ agrees with Newtonian theory's within 0.5%.
+
+The join is at Mach 1.2, the lowest Mach number of the chart and of the measured noses it was
+checked against. A nose under fineness 1.75 joins later, up to Mach 1.5 at fineness 1. That leaves a
+margin: a cone that steep holds its shock attached from about Mach 1.38.
+
+Before this, HPR Sim gave a cone Niskanen's eq. B.4, $2.1\sin^2\varepsilon + 0.5\sin\varepsilon/\sqrt{M^2 - 1}$,
+from Mach 1.3, and a tangent ogive the same. On a slender nose that differs a lot from the exact
+cone: it reads 32% above it at fineness 5 and Mach 1.5. Too much drag makes the predicted apogee too low, the
+wrong side for an altitude waiver.
 
 **Stoney's curves.** Stoney's 1961 NASA report collected the drag of about 200 bodies flown on
 rockets at NASA Langley ([S61]). Its Figure 12 plots the pressure drag of noses of fineness 3
@@ -3646,18 +3968,24 @@ $$
 \end{aligned}
 $$
 
-on its base area. A 5:1 cone drags 0.0653 there, from
-eq. B.4, so the von Kármán's wave drag is 38% lower. The test
-`nose_drag::tests::the_guides_worked_example` pins these numbers.
+on its base area. The exact 5:1 cone drags 0.0494 there, so the von Kármán's wave drag is 18%
+lower. The test `nose_drag::tests::the_guides_worked_example` pins these numbers.
+
+A 3:1 tangent ogive at the same speed: $\sqrt{1.5^2 - 1}/3 = 0.3727$, where the chart reads 1.0152.
+The tip's half-angle is 18.92°, so $K_N = 1.0147$, and the nose drags
+$1.0152/(9.25 \times 1.0147) = 0.108$ (`nose_drag::tests::a_tangent_ogive_reads_datcoms_chart`).
 
 **Where HPR Sim departs from, or adds to, the source** ([ADR-028][adr-028]):
 
-- **Short cones and ogives.** Below fineness 1 the cone formula runs past a flat face's drag. As the cone flattens, eq. B.4 tends to 2.39 at Mach 2 against the flat face's 1.41. So below
+- **Cones and ogives from Mach 1.2** take the exact cone and the DATCOM's chart in place of eq. B.4
+  (above).
+- **Short cones and ogives.** Below fineness 1 a cone's bow shock stands off to Mach 1.4 and past it, further the blunter the cone,
+  so there is no exact cone to use, and eq. B.6's value at Mach 1 runs toward 1 as the cone flattens. So below
   fineness 1 HPR Sim scales between a flat face at fineness 0 and the whole
   curve of the cone at fineness 1. It does so at every Mach number, as eq. B.9 scales the measured shapes. A shoulder then tends to
-  a bare step as it shortens ([Loft lesson L15](../decisions-and-roadmap.md#l15)), and above
-  fineness 1 Niskanen's cone is unchanged.
-- **Steps.** A step up in radius, or a body with no nose cone, is a flat face, the blunt
+  a bare step as it shortens ([Loft lesson L15](../decisions-and-roadmap.md#l15)).
+- **Flat faces.** A body with no nose cone is a flat face, and a step up in radius takes at most the same drag
+  ([Steps in radius](#steps-in-radius)). It's the blunt
   cylinder's $0.85\,q_{\mathrm{stag}}/q$ at every Mach number. The value is 0.85 at rest, 0.9947 at Mach 0.8, 1.0888 at
   Mach 1 and 1.4118 at Mach 2. Eq. 3.86 "does not take into account the effect of extremely blunt
   nose cones (length less than half of the diameter)" ([N09] p. 47). A step has no length, so eq. 3.86 does not cover it.
@@ -3719,15 +4047,208 @@ The test
 > length for the round head. Drawn 1.4 calibers long instead of one, the head would give this nose 0.005.
 > No measurement covers such a head between Mach 0.3 and 1.2.
 
-**Cross-check against a measured cone.** Stoney's Figure 12(a) also has a 3:1 cone. Niskanen's
-closed form reads high through the whole rise. It reads +87% at Mach 0.8 and +105% at 0.85, where eq. 3.87
-carries its Mach 1 value down. It reads +49% at Mach 1 and +48% at 1.1, where the cubic join is near its
-peak, 0.234 against the measured 0.158. Then it reads +15% at Mach 1.5 and +4% at Mach 1.94, the curve's end
-(`nose_drag::tests::niskanens_cone_against_stoneys_measured_cone`). Ogives inherit this. So a
+**Cross-check against a measured cone.** Stoney's Figure 12(a) also has a 3:1 cone. Near Mach 1
+HPR Sim reads high. It reads +87% at Mach 0.8 and +105% at 0.85, where eq. 3.87 carries its Mach 1
+value down. It reads +49% at Mach 1 and +22% at 1.1. From Mach 1.2 the exact cone takes over: within
+1% to Mach 1.5, 3% low at 1.8 and 5% low at Mach 1.94, the curve's end
+(`nose_drag::tests::the_cone_against_stoneys_measured_cone`). Ogives inherit the high reading near
+Mach 1. So a
 stubby cone or ogive gains the most drag at high subsonic speeds. Bella Lui's 1.55:1 tangent ogive
 takes its whole rocket's $C_{D0}$ at Mach 0.9 38% above the model before
 [M1.8b1](../decisions-and-roadmap.md#m1-8b1). That model held the nose at its value at rest. That change moves $C_{D0}$ under 1% on Calisto and Prometheus, with
 von Kármán noses ([ADR-028][adr-028]).
+
+### Steps in radius
+
+**In short: a step in radius drags far less than a flat face or a base in the open, because friction
+has slowed the air it stands in. HPR Sim now takes its drag from tunnel measurements.** A band
+standing 0.5 mm (0.020 in) proud, 1 m (3.3 ft) behind the tip, drags 0.12 on its own area at Mach 0.3
+and 0.16 at Mach 0.8. A flat face drags 0.87 and 0.99.
+
+**Why.** Friction slows the air next to the skin. A meter behind a rocket's tip that slow layer, the
+[boundary layer](../glossary.md#boundary-layer), is 12 to 16 mm (0.5 to 0.6 in) thick, and it is
+slowest at the wall. A switch band, or one tube a few tenths of a millimeter wider than the next, sits
+deep inside it. Even a step taller than the layer makes the flow leave the skin ahead of it, so it
+never meets the open air as a flat-nosed rocket's front does.
+
+**The law.** Gaudet and Winter weighed steps on balances in a tunnel's wall from Mach 0.2 to 2.8
+([GW73] eq. 1 and its table, pp. 8–9). The steps were 1.27 to 3.81 mm (0.05 to 0.15 in) tall, up to
+5% of the layer. The drag on a step's own front area, over the local skin-friction coefficient
+$c_f$, follows the logarithm of its height:
+
+$$
+\begin{aligned}
+\frac{C_D}{c_f} &= C \log_{10} h^+ + D, \\
+h^+ &= \frac{h\,u_\tau}{\nu}
+\end{aligned}
+$$
+
+$h^+$ is the step's height $h$ in *wall units*: $u_\tau$ is the speed that sets the friction,
+$V\sqrt{(c_f/2)(T_w/T)}$, and $\nu$ the air's kinematic viscosity at the wall. The wall is at the temperature $T_w$ it takes
+with no heat crossing it, $T_w/T = 1 + 0.178\,M^2$ over the air's $T$. $C$ and $D$ are the report's:
+
+| Mach | step up, $C$ and $D$ (coefficient) | step down, $C$ and $D$ (coefficient) |
+|--:|--:|--:|
+| 0.2 | 60, −80 | 16, −6 |
+| 0.8 | 60, −70 | 20, −13 |
+| 1.4 | 80, −65 | 48, −18 |
+| 2.2 | 80, −65 | 50, −30 |
+| 2.8 | 80, −65 | 35, −12 |
+
+HPR Sim reads $C$ and $D$ in a straight line between those Mach numbers and holds the ends. The
+friction is a smooth flat plate's from the body's front, at the step's station $x$:
+$c_f = 0.036\,\mathrm{Re}_x^{-1/6}/(1 + 0.15\,M^2)^{0.58}$. The first part is [H65] p. 2-5 eq. 28. The second is the
+fall the [friction](#drag) above takes past Mach 1, used here at every speed.
+
+**One law at every height.** HPR Sim runs the law for every step, however tall, and never lets it pass
+the old rule: a flat face's drag for a step up, the base drag for a step down. The report cites fences
+whose front face's drag keeps rising with the same logarithm past the layer's whole thickness, about
+50% above its own steps ([GW73] p. 6). Under a height $h^+$ of 2
+to 22, by Mach number and facing, the line gives less than nothing, and the step drags nothing beyond the
+friction already counted. That zero is HPR Sim's choice: the report expects the line to bend there.
+
+**Behind a thin stem.** A step much taller than the radius ahead of it isn't a step in a wall. Up to
+Mach 1.2 a flat face flown behind a thin stem kept its whole drag ([S61] p. 126, below). So as the radius
+ahead falls from half the step's outer radius to 7/32 of it, that flight's stem, HPR Sim goes back to the flat face's
+drag in a straight line. Faster, the stem's wake shields the face, and the return fades out from Mach
+1.2 to 1.6. Both lines are HPR Sim's choice. A 29 mm (1.1 in) tube running into a 98 mm (3.9 in) airframe 0.3 m (0.98 ft)
+behind the tip drags 0.77 on the step's area at Mach 0.3, worked out once and not kept in a test.
+
+**Behind a flat tail.** The law was weighed on steps with a long wall behind them. A motor tube that sticks out of a
+flat tail makes the ring around it a step down too, however little of the tube shows. A short stub gives the flow no wall
+to come back to, so that ring is really part of the base, and HPR Sim reads its drag low. One millimeter (0.039 in) of 54 mm
+motor tube behind a 98 mm (3.9 in) body 1.3 m (4.3 ft) long, without fins, takes 0.023 off the drag coefficient at Mach 0.8, 7% of it. It takes 3% at
+Mach 0.3, and nothing from Mach 1.1. Those shares were worked out once, and no test keeps them. Drag that reads low puts the apogee high, the
+side that flatters. How much tube the law needs behind the step is unmeasured.
+
+**Slopes.** A slope up, such as a shoulder or a chamfered band, drags the lesser of its own drag and
+that of a step as tall, but for the thin stem's share above. A slope down steeper than 45° keeps
+part of the step's relief, less as it flattens. At 45° or gentler it keeps none.
+
+**Worked example.** The 0.5 mm (0.020 in) band at Mach 0.8 near sea level, 1 m (3.3 ft) behind the tip.
+$\mathrm{Re}_x$ is 18.6 million, $c_f$ is 0.0021 and $h^+$ is 263, so
+
+$$
+\begin{aligned}
+C_D &= 0.0021 \times (60 \log_{10} 263 - 70) \\
+&= 0.158.
+\end{aligned}
+$$
+
+On a 98 mm (3.9 in) rocket the band's front is 2.1% of the cross-section, so it adds 0.003 to the drag
+coefficient. The flat face's rule added 0.020. A step 10 mm (0.39 in) tall there drags 0.32 on its own
+area, where the flat face's rule gave 0.99.
+
+**What it was checked against.** The law comes from a tunnel's wall, and none of these checks is a hobby
+rocket. Where it reads low, as on Hopko's laps at Mach 1.25, the apogee comes out too high; where it reads high, too low. Heights are in parts of the layer's thickness, $\delta = 0.154\,x\,\mathrm{Re}_x^{-1/7}$
+([H65] p. 2-3 eq. 9):
+
+| check | height over the layer's (ratio) | Mach | measured (coefficient) | HPR Sim (coefficient) |
+|---|--:|--:|--:|--:|
+| step up, laps on a rocket model ([H52] Figs. 1 and 7) | 0.10 to 0.25 | 1.25 | 0.41 | 0.30 |
+| | | 1.55 | 0.31 | 0.31 |
+| | | 2.0 | 0.25 | 0.27 |
+| step down, the same laps | 0.10 to 0.25 | 1.25 | 0.23 | 0.20 |
+| | | 1.55 | 0.17 | 0.16 |
+| | | 2.0 | 0.10 | 0.13 |
+| step up "several times" the layer ([S61] p. 11, Fig. 4) | taken as 3 | 0.3 | 0.41 | 0.43 |
+| | | 1.0 | 0.41 | 0.44 |
+| | | 1.5 | 0.39 | 0.48 |
+| | | 2.0 | 0.36 | 0.41 |
+| | | 3.0 | 0.26 | 0.30 |
+| flat face behind a stem 7/32 as wide ([S61] p. 126) | n/a | 0.7 | 0.93 | 0.96 |
+| | | 0.9 | 1.38 | 1.04 |
+| | | 0.95 | 1.45 | 1.06 |
+| | | 1.1 | 1.37 | 1.14 |
+| flat face behind a thin stem 3 to 5 diameters long ([H65] p. 16-40, Fig. 57) | n/a | 1.8 | 0.4 | 0.53 to 0.58 |
+
+- *Hopko's laps* are read off a small figure: each measured drag coefficient is good to about 0.03. The law reads 26% low at Mach 1.25,
+  in the gap where the tunnel measured nothing (Mach 0.8 to 1.4).
+- *The step several layers tall* is the pressure just ahead of one, "essentially two-dimensional", which
+  the report collects from other tests as an estimate of the step's. The law reads 2% under to 24% over it across the report's Mach numbers, some of them not in the table.
+- *The stem* added its own drag to the bare face's in one pair of flights: the table puts what it added on
+  the flat face's rule. Against those flights HPR Sim reads from 5% high, at Mach 0.6, to 27% low, at Mach 0.95. Against
+  Hoerner's stems at Mach 1.8 it reads 31% to 44% high. A blunt probe
+  instead of a pointed stem brought the face's drag down to 0.3 even at Mach 0.8 ([H65] p. 20-10,
+  Fig. 26), so such a step can read far high too. Between a half and 7/32 nothing measured it, and
+  drawing one tall step as two shorter ones can take it back to the law: 0.77 becomes 0.46 for the 29 mm (1.1 in)
+  tube above with a 60 mm (2.4 in) stage between (worked out once, not kept in a test).
+- *Hoerner's own law* for a step up inside the layer, $0.30\,(h/\delta)^{1/3}$ on the free stream's pressure
+  ([H65] pp. 5-6 and 5-7), gives 0.099 for the worked band. The law used reads 0.86 to 1.6 times it on
+  steps 0.2 to 1 mm (0.0079 to 0.039 in) tall from Mach 0.3 to 0.8. The two are the range; HPR Sim takes the one weighed at
+  more speeds.
+- *A step down faster than sound* meets the base drag's cap from 2.5% to 7% of the layer past Mach 1.4. The
+  cap reads as much as 15% under the law at 5% of the layer and more above, so a step down leans low.
+- *A 45° chamfer facing the flow* measured 0.3 to 0.6 of the square step's drag below Mach 1 and 0.8
+  to 0.9 past Mach 1.4 ([GW73] Fig. 8). HPR Sim gives it the whole step's, so it leans high below Mach 1.
+
+The code is [`hpr_aero::step_drag`](../api/hpr_aero/step_drag/index.html); the decision record is
+[ADR-490][adr-490]. The normal force is a different question: past Mach 1.2 a step adds
+[a share of its own](#a-step-in-radius), which no measurement of a bare step checks
+([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)).
+
+### Airfoil fins faster than sound
+
+> **How far to trust it.** One measured airfoil checks this rule. Given that section's own edge, it reads 4% low at
+> Mach 1.65 and 21% low at Mach 2.4. HPR Sim gives every airfoil fin a rounder edge, and with that one it reads 11% high and
+> 2% low. Drag that reads low puts the apogee too high. On the Arcas Robin's thin, sharp double wedges, flown as
+> airfoils, it reads from 6% low to 70% high instead, and drag that reads high puts the apogee too low.
+
+A NACA airfoil's leading edge is round but thin: on a fin 5% thick, the edge's circle is only 11% of
+the fin's thickness across. Niskanen's rounded-edge rule charges the whole thickness as a blunt
+cylinder. Below Mach 1 that costs little. Faster than sound it reads
+far too high: on an unswept fin 5% thick, 1.8 times the rule below at Mach 1.2, 2.9 at Mach 1.5, 4.0 at Mach 2
+and 5.2 at Mach 3.
+
+From Mach 1.2 HPR Sim takes the USAF DATCOM's rule for a round-nosed airfoil ([DATCOM] eqs. 4.1.5.1-n
+and -o, p. 4.1.5.1-16), in two parts. $C$ is the fins' pressure-drag coefficient on their frontal area $N t s$:
+
+$$
+\begin{aligned}
+C ={}& 2.204\,\frac{t}{c}\,(C_{D\bullet})_{LE}\cos^2\Gamma_L \\
+&+ \frac{16}{3}\,\frac{t/c}{\max(\sqrt{M^2 - 1},\ \tan\Gamma_L)}
+\end{aligned}
+$$
+
+- **The round edge.** $(C_{D\bullet})_{LE}$ is the leading-edge row of [the table above](#drag), a
+  blunt cylinder's ([N09] eq. 3.89). It acts on the edge's own diameter, $2r = 2.204\,(t/c)\,t$ for a
+  NACA four-digit section ([ARP33]). The DATCOM's own chart of round edges takes the speed across the
+  edge: on one swept 45° it reads 47% lower at Mach 1.2 and 14% lower at Mach 2, so HPR Sim leans high
+  there. That is about 8% of the whole term on a fin 5% thick at Mach 1.2.
+- **The rest of the section,** as a sharp biconvex airfoil's wave drag. $\tan\Gamma_L$ stands in where
+  the edge is swept back behind the Mach line.
+
+$t/c$ is the thickness over the fin's own chord, so a tapered fin of one thickness is relatively
+thicker toward the tip. HPR Sim takes both parts at 16 stations across the span and averages them. The DATCOM
+does so for the wave drag of a wing whose edges aren't straight (eq. 4.1.5.1-m) and takes an average
+thickness for one with a straight taper; doing it for both parts is HPR Sim's choice. No strip gives more
+than the old rule. From Mach 1
+to 1.2 it runs in a straight line, HPR Sim's join.
+
+**Worked example.** An unswept fin 5% thick at Mach 1.5, where $(C_{D\bullet})_{LE}$ is 1.0125 and
+$\sqrt{M^2 - 1}$ is 1.118:
+
+$$
+\begin{aligned}
+C ={}& 2.204 \times 0.05 \times 1.0125 \\
+&+ \frac{16}{3} \times \frac{0.05}{1.118} \\
+={}& 0.112 + 0.239 \\
+={}& 0.350
+\end{aligned}
+$$
+
+The old rule gave a drag coefficient of 1.01.
+
+**Against a measured airfoil.** On the scale $C\sqrt{M^2 - 1}/(t/c)$, a NACA 65-009's measured drag coefficient is 7.5 at Mach
+1.65 and 11 at Mach 2.4 ([H65] p. 17-15). This rule, with that section's own edge radius (0.552% of its chord,
+[AD45]), gives 7.2 and 8.7. So it reads 4% low at Mach 1.65 and 21% low at Mach 2.4, on one
+section. HPR Sim has no input for the edge's radius. It takes a four-digit section's, 0.893% of the chord at this thickness,
+which gives 8.4 and 10.8: 11% high and 2% low. That is further off at Mach 1.65, and closer at Mach 2.4 by two errors that
+partly cancel.
+
+**What it leaves out.** Faster than sound a closed section's lift moves forward, about 4% of the chord on a 5% section at
+Mach 2. HPR Sim keeps a flat plate's, so an airfoil fin's stability margin reads high. A sharp or beveled fin is still not modeled
+([#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70)).
 
 ### Boattails faster than sound
 
@@ -3770,7 +4291,7 @@ were made with no motor exhaust.
 | wave drag, attached flow | MIL-HDBK-762's chart for conical boattails, $4 C_D (l/d_1)^2$ against $x = \sqrt{M^2 - 1}/(2l/d_1)$ for $a$ from 0.25 to 0.80, read into the code (±(0.005 + 2%)) | [762] Fig. 5-122, p. 5-187 |
 | its upper limit | never more than the pressure after a two-dimensional Prandtl-Meyer turn through $\theta$ over the whole annulus, $-C_{p,\mathrm{PM}}(M, \theta)(1 - a)$; past the chart's end at $x = 1.4$ the drag approaches that limit, the gap shrinking as $1/x$ | [R1135] eq. 44, 171c |
 | separation | between 16° and 30°, a straight-line blend in $\theta$ from the attached value to the base drag on the annulus, $(C_{D\bullet})_{\mathrm{base}}(1 - a)$, where [flow separates](../glossary.md#flow-separation) | [C57] pp. 6, 8 |
-| through Mach 1 | the rule to Mach 0.8, where the buildup's other transonic terms start; a straight line to Mach 1; from there the attached drag held at its Mach 1.2 value to Mach 1.2 | [N09] p. 47, [762] p. 5-47 |
+| through Mach 1 | the rule to Mach 0.8, where the buildup's other transonic terms start; a straight line to Mach 1, on the drag less what separation gives, which follows the base's own curve ([the flat base](#the-flat-base)); from there the attached drag held at its Mach 1.2 value to Mach 1.2 | [N09] p. 47, [762] p. 5-47 |
 | base behind a boattail | from Mach 2.5, $p_{\mathrm{cyl}}/p_{\mathrm{bt}} = 0.442 + 0.558\,a_b$, with the cylinder's pressure from Love's correlation of measured bases, turned into the ratio of the two base-pressure coefficients, $k = (1 - p_{\mathrm{bt}}/p)/(1 - p_{\mathrm{cyl}}/p)$, which multiplies HPR Sim's own base drag; below Mach 2.5, $k$ at Mach 2.5; to Mach 0.8, $k = d_B/d_1 = \sqrt{a_b}$, a conical afterbody's base drag scaling with $(d_B/d_1)^3$ on the largest cross-section where the rule on the base's area scales with its square; a straight line between Mach 0.8 and 1; none for a separated boattail | [762] Figs. 5-139, 5-141, pp. 5-208, 5-210; [S61] p. 11; [H65] p. 3-20, eq. 35 |
 | a lip in its wake | a lip behind a boattail or a step down (a boattail of no length), drawn as a shoulder, a step up or both, in one part or several, loses its pressure drag while its top rises up to a quarter of the boattail's drop in diameter above the boattail's end, keeps all of it from half, and a straight-line share between; a lip in parts takes at each part the smallest share any top so far leaves; the base behind it takes the same share of the relief, less the lip's length's fade. A lip's rise is its top diameter less the boattail's aft diameter. | [D4014] p. 6, [R22] slide 2; the quarter and half are a judgment |
 | a boattail in parts | a narrowing part after another drags, as its share of the boattail it continues, as the cone from that boattail's start through its aft end less the cone through its fore end (below 0 where extending the boattail lowers its drag); so parts of one straight cone add up to one cone. Its drag is that share for a turn of up to 3° between the parts, its own drag as a boattail from 10° (a corner), and a straight-line blend of the two between (the *turn* is the difference of the two parts' half-angles) | a judgment |
@@ -3778,9 +4299,9 @@ were made with no motor exhaust.
 
 **The last three rows in full.**
 
-- **A lip in its wake.** A motor retainer behind the step down to its motor tube loses much of its step's drag: behind a 98 mm (3.9 in) airframe stepping down to a 54 mm motor tube, a 62 mm (2.4 in) retainer rises 8 mm (0.31 in), 0.18 of the 44 mm (1.7 in) drop, so its rise alone would shelter it wholly, and the 12 mm (0.47 in) of motor tube ahead of it fades that by 12/44: its step keeps 27% of its drag (`a_retainer_behind_a_step_down_is_in_its_wake`), and the rocket's $C_{D0}$ reads 12% to 23% lower from Mach 0.3 to 2.5 than with the retainer's step in full (the physics review's measurement; unmeasured in any tunnel). With the exposed motor tube as long as the 44 mm (1.7 in) drop, its step keeps none.
+- **A lip in its wake.** A motor retainer behind the step down to its motor tube loses much of its step's drag: behind a 98 mm (3.9 in) airframe stepping down to a 54 mm motor tube, a 62 mm (2.4 in) retainer rises 8 mm (0.31 in), 0.18 of the 44 mm (1.7 in) drop, so its rise alone would shelter it wholly, and the 12 mm (0.47 in) of motor tube ahead of it fades that by 12/44: its step keeps 27% of its drag (`a_retainer_behind_a_step_down_is_in_its_wake`), and the rocket's $C_{D0}$ reads 3% to 5% lower from Mach 0.3 to 2.5 than with the retainer's step in full, on that body without fins (unmeasured in any tunnel). With the exposed motor tube as long as the 44 mm (1.7 in) drop, its step keeps none.
 - **A boattail in parts.** When either part is shallower than 1°, the merge is scaled by the smaller angle over the larger (the larger taken as at most 1°), so a part narrowing by almost nothing acts as a tube and a straight cone of any angle drawn in parts merges wholly. The merge holds at every speed, so below Mach 0.8 a curved boattail in parts drags as the cones through its ends, not part by part as eq. 3.88 would.
-- **Gaps and steps.** With several boattails ahead, the flow is shared among them: a narrowing part takes over the share it merges with, and takes what no boattail holds as its own; a step down counts as a boattail of no length. The base and each lip add the boattails' shares. So a part narrowing by nothing drags as a tube, a part of no length as a step, and a small change in any radius or length changes the drag a little.
+- **Gaps and steps.** With several boattails ahead, the flow is shared among them: a narrowing part takes over the share it merges with, and takes what no boattail holds as its own; a step down counts as a boattail of no length. The base and each lip add the boattails' shares. So a part narrowing by nothing drags as a tube, a part of no length as a step, and a small change in any radius or length changes the drag a little, but for a motor tube that just starts to show [behind a flat tail](#steps-in-radius).
 
 Why each piece is there:
 
@@ -3816,8 +4337,8 @@ Why each piece is there:
   tunnel left it out as "buried in the boattail boundary layer" ([R22]). HPR Sim used to take it as
   a stubby cone in undisturbed air, 0.085 of drag. The quarter and half that bound the wake were
   chosen knowing this lip rises 0.17 of its boattail's drop. Every one of the 44 Arcas Robin
-  rows depends on that choice. With the lip counted as a shoulder in undisturbed air, each would
-  read 0.065 to 0.086 higher.
+  rows depends on that choice. With the lip counted as a shoulder in undisturbed air, as it was then, each would have
+  read 0.065 to 0.086 higher. By the law for [steps in radius](#steps-in-radius), it would now be 0.007 to 0.027.
 
 **A worked example: Calisto at Mach 1.5.** Calisto's boattail is 60 mm (2.4 in) long from 127 mm (5.0 in) to 87 mm (3.4 in):
 $a = 0.469$, $l/d_1 = 0.472$, $\theta = 18.4^\circ$. The chart's $x$ is $\sqrt{1.25}/(2 \times 0.472) = 1.18$, where it
@@ -3854,16 +4375,16 @@ rows helped build the model: those check it on its own data.
 | attached, 5.6° and 8° ([C57]) | 1.0 and 1.1 | 4 | −18.2% to −5.4% | partly: Cubbage's peak was weighed in holding the Mach 1.2 value |
 | attached, 3° to 10°, points near Mach 1 that Compton calls questionable (strut interference, reflected bow shock; [C72] p. 9) | 0.95 to 1.1 | 27 | −46.2% to +60.0% | no |
 | attached, 3° to 10°, in the rise ([C72], [C57]) | 0.85 to 0.95 | 28 | −77.5% to +7.6% | no |
-| attached, 3° to 10°, under the rule ([C72], [C57]) | 0.3 to 0.8 | 58 | −100% to −83.5% | no |
-| 16°, attached, boundary layer $0.20\,d_1$ thick ([C57]) | 1.0 to 1.28 | 9 | +26.4% to +54.2% | no |
-| the same, below Mach 1 | 0.6 to 0.9 | 6 | −30.2% to +60.4% | no |
+| attached, 3° to 10°, under the rule ([C72], [C57]) | 0.3 to 0.8 | 58 | −100% to −82.7% | no |
+| 16°, attached, boundary layer $0.20\,d_1$ thick ([C57]) | 1.0 to 1.28 | 9 | +26.4% to +54.1% | no |
+| the same, below Mach 1 | 0.6 to 0.9 | 6 | −41.4% to +54.7% | no |
 | 30° and 45°, separated ([C57]) | 1.2 | 3 | −2.8% to +6.6% | yes: the separation angles |
 | the base behind 5° to 10° boattails ([CS51], [DN54]) | 1.59, 1.91 | 8 | base drag within 0.0102 of the measured on the cylinder's area; behind small bases up to about 40% of the base's own drag | yes: the ratio held below Mach 2.5 |
 | the base behind 2.5° to 15° boattails ([Love57]) | 3.24 | 4 | within 0.003 | no |
 
 The 0.0102 and 0.0123 are pins on these readings, not tolerances. Below Mach 0.8 Niskanen's rule
 gives nothing to a boattail longer than three times its drop in diameter. It gives Compton's
-and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.075 (issue
+and Cubbage's long, gentle boattails 0 to 0.008, where they measure 0.011 to 0.075 (issue
 [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73)).
 
 **What it leaves out.**
@@ -3894,16 +4415,15 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
   (0.66 ft) ogive nose and 0.8 m (2.6 ft) of 98 mm (3.86 in) tube, then a 14° part 20 mm (0.79 in)
   long and an 8° cone. Its figures are the whole rocket's zero-lift drag coefficient with the cone
   in parts against the one with the cone whole, where they part most. With the cone ending 44 mm
-  (1.73 in) across, the drag is the same in 2 to 16 parts. It is 1.0% lower in 32 parts of 4.9 mm
-  (0.19 in) and 5.0% lower in 512, at Mach 1.0, the gap growing with the count. With the cone
-  ending 80 mm (3.15 in) across, 29 mm (1.1 in) long, it is 0.11% lower in 4 parts, 0.87% in 8 and
-  2.9% in 512, near Mach 0.65. Less drag flies the rocket higher.
+  (1.73 in) across, the drag is the same in 2 to 16 parts. It is 1.2% lower in 32 parts of 4.9 mm
+  (0.19 in) and 5.6% lower in 512, at Mach 1.2, the gap growing with the count. With the cone
+  ending 80 mm (3.15 in) across, 29 mm (1.1 in) long, it is 0.11% lower in 4 parts and 0.84% in 8,
+  both at Mach 1.2, and 2.8% in 512 at Mach 0.5. Less drag flies the rocket higher.
 - The 1° limit below which a part merges only in part, and the fade of a step's corner over one drop in
   diameter, are judgments too. Flow behind a backward-facing step reattaches farther downstream, so the fade likely
   understates a lip's shelter.
 - Nothing models the jet. Fig. 5-141 is measured with the motor off, as are the base drag it
-  scales and Stoney's subsonic rule. Under power HPR Sim applies them to what the motors leave
-  of the base.
+  scales and Stoney's subsonic rule. Under power HPR Sim applies them unchanged.
 - Below Mach 0.8 the relief rests on one measured flight, the Hermes A-3A's long 4.5° cone, and
   on Stoney's tunnel rule, which gives no range of cone angles and does not allow for the
   negative base drags measured at subsonic speeds ([S61] p. 11). Measured bases behind cones
@@ -3916,22 +4436,25 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
 - The buildup covers Mach 0 to 5 and refuses Mach 5 and faster, like the normal force
   (`drag::BUILDUP_MACH_LIMIT`); an override table takes any Mach number.
 - **It reads high against the one wind tunnel it has been measured against**, at every reading.
-  With the fins off, it reads 12% to 54% high, most of it the model's steep boattail. With the fins on, past
-  Mach 1.2, it reads far higher, from the fins
+  With the fins off, it reads 6.7% to 51.8% high, most of it the model's steep boattail. With the fins on, flown as
+  airfoils, it reads 12% to 32% high from Mach 1.5
   ([Verification](#drag-against-the-arcas-robin-wind-tunnel)).
-  The fins' leading edge takes [N09]'s rounded-edge formula, a blunt edge's, for the airfoil and
-  rounded sections alike. Nothing models the wave drag of a thin, sharp fin, which is far smaller.
-  The Arcas Robin's four double-wedge fins measure 0.046 at Mach 4.63, against HPR Sim's 0.30.
+  A rounded fin's leading edge takes [N09]'s formula for a blunt edge; an airfoil fin takes a thinner
+  one past Mach 1 ([Airfoil fins faster than sound](#airfoil-fins-faster-than-sound)). Nothing models
+  the wave drag of a thin, sharp fin, which is smaller again.
+  The Arcas Robin's four double-wedge fins measure 0.046 at Mach 4.63, against HPR Sim's 0.071 flown as
+  airfoils. Flown square or rounded they would drag about 0.3 or more.
 - **Against MIL-HDBK-762's worked example**, fins left out, the body reads high from Mach 0.9 to
-  1.2 (the nose and the base).
-  The body reads 6% to 10% low from Mach 1.6 (friction and the base)
+  1.1 (the nose and the base).
+  The body reads 5% to 10% low from Mach 1.2 (friction, and from Mach 1.6 the base)
   ([Drag against MIL-HDBK-762's sample calculation](#drag-against-mil-hdbk-762s-sample-calculation)).
 - **It reads low against RASAero II's Calisto from Mach 1.05**, by 5% to 15%, −14.9% at Mach 2
   ([Drag against RASAero II through Mach 2](#drag-against-rasaero-ii-through-mach-2)). Part of
   that is the body's lean above; plausible fin inputs bring most rows within 10%.
 - **Through the transonic rise,** from Mach 0.8 to 1.2, the measured shapes follow Stoney's
-  curves. Cones and ogives follow Niskanen's closed form, which reads 45% to 105% above Stoney's
-  measured 3:1 cone there (the cross-check above).
+  curves. Cones and ogives follow Niskanen's closed form to Mach 1 and a cubic to Mach 1.2. Against
+  Stoney's measured 3:1 cone they read 49% to 105% high from Mach 0.8 to 1.0, 22% high at Mach 1.1 and
+  1% high at Mach 1.2 (the cross-check above).
 - **Shoulders and boattails past Mach 1.** A shoulder takes the nose method, except a lip in a boattail's wake, which loses a share of it. [N09] calls the nose method "somewhat dubious at supersonic velocities" (p. 48). A boattail keeps eq. 3.88 to Mach 0.8, a rule "based primarily on subsonic data"
   (p. 49). The rule over-predicts the Arcas Robin's 15° boattail and gives long boattails nothing
   (issue [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73)). Faster than sound its wave drag
@@ -3969,11 +4492,6 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
     [blunt-fin base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/blunt-fin-base-interaction.md)).
   - A [rail button](../glossary.md#rail-button-launch-lug-and-guide)'s screw head has its mass and
     no drag ([#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870); [excrescence note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/excrescence-drag.md)).
-  - A drawn step in radius takes a flat face's or a base's drag, rules for steps far taller than
-    the [boundary layer](../glossary.md#boundary-layer) ([#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864); the same note). A step
-    down warns when it is shorter than the layer, $\delta = 0.154\,x\,\mathrm{Re}_x^{-1/7}$ at
-    its station (Hoerner 1965 p. 2-3), about 14 mm (0.55 in) a meter (3.3 ft) aft of the nose at
-    a top speed of 300 m/s (984 ft/s).
   - The [base](../glossary.md#base-drag) behind a [boattail](../glossary.md#boattail) below Mach
     0.8 rests on one missile's flight, the Hermes A-3A's ([evidence row G41](../evidence.md#g41);
     [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572); [boattail base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-boattail-base-drag.md)).
@@ -3985,29 +4503,21 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
 - **Fast drag terms off the measurements, each warned of on a flight it applies to**
   ([M10.2b14](../decisions-and-roadmap.md#m10-2b14), the fast drag warnings; the same
   [list of drag warnings](../VALIDATION.md#operating-envelope) has each one's evidence):
-  - An ogive nose's or shoulder's supersonic pressure drag is its equivalent cone's. Against
-    measured tangent ogives it reads 28% high at Mach 1.44 on a 2.93:1 nose and 38% high at
-    Mach 1.98 on a 5.75:1 one. From Mach 1.98 a 3:1 nose reads a few percent low, within its
-    uncertainty ([#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706), to be scored by [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616); [ogive note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md);
-    [slender ogives](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md)).
-  - Below Mach 1 the base takes Fleeman's rule, $0.12 + 0.13M^2$. Against four tests of flat
-    bases held without a rear sting (a rear sting lowers the base drag measured), it reads 0.017 to 0.040
-    low from Mach 0.06 to 0.30. Against a full-scale base it reads 0.024 to 0.035 high from Mach
-    0.71 to 0.82
-    ([#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913); [low-Mach base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-base-drag-low-mach.md)). While a motor
-    burns, the case's area comes off the base first: tests with a jet put that low
-    ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633); [power-on note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md)). NACA's RM-10 models, flown with
-    their motors burning, measured a base thrust from Mach 0.8 to 1.8, which puts it high
-    ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)).
+  - From Mach 0.6 to 0.95 a coasting flat base reads up to 0.054 high on measured bases held with
+    nothing behind them ([The flat base](#the-flat-base); [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68)).
+    While a motor burns the base keeps that drag, which no test of a hobby motor's jet checks.
+    NACA's RM-10 models, flown with their motors burning, measured a base thrust from Mach 0.8 to
+    1.8, so the rule reads high on them
+    ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667); [power-on note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md)).
   - Faster than sound, the Basic Finner's whole drag, with its wedge fins' drag from published
-    figures, reads 10.1% high at Mach 1.077 and 16.5% to 21.3% low from Mach 1.832 to 3.147, cause
+    figures, reads 7.0% high at Mach 1.077 and 7.5% to 22.8% low from Mach 1.293 to 3.147, cause
     not found
     ([#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513); [The Basic Finner's drag](#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
     Past Mach 1 HPR Sim reads under RASAero II's Calisto on its 2018 fins, by 10.1% at Mach 1.05 and 5.1% to 14.9%
     from Mach 1.2 to 2.0 ([#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678)). Its rows read low from Mach 1.05, so the warning takes its low side
     from Mach 1, by extension, up to Mach 1.077.
   - From Mach 0.8 to 1.2, on Hart's measured fin-stabilized body, HPR Sim's formulas worked by hand
-    read the whole drag 19% to 38% high, peaking at Mach 1.08, not 1.04 to 1.05 ([#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635);
+    read the whole drag 7% to 23% high, peaking at Mach 1.05, as the flight does ([#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635);
     [transonic rise note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-drag-rise.md)); what that does to a real flight's apogee
     is not yet sized ([#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709)). What the square trailing edge's supersonic base drag above
     does to a whole rocket is not yet sized either ([#622](https://github.com/nrdptel/fusionspace-eridanus/issues/622)). Hart's figures above are worked by
@@ -4078,55 +4588,60 @@ other programs.
   supersonic speeds. Nothing measures a separated boattail's supersonic normal force. HPR Sim holds
   the measured correlation at 16° rather than fading it, the conservative end
   ([the rule for a steep boattail](#the-body-faster-than-sound-in-a-flight)).
-- These are small-angle models. $\alpha$ is accepted over $[0, \pi]$, but fin slopes stay linear in $\alpha$
-  and nothing models stall. The flight engine uses them at every angle anyway
+- **Large angles** are checked on wind-tunnel models only, to 28° and Mach 0.8
+  ([Fins at large angles](#fins-at-large-angles)). A flight uses the model at every angle from 0° to 180°
   ([Rigid-body flight](flight.md)). So its results are least trustworthy where large angles occur:
   off the rail in a strong crosswind, and near apogee.
 - **Body lift in wind** (measured by flying both codes, not against a real flight;
   [ADR-026][adr-026], [ADR-037][adr-037]). A rocket that leaves the rail slowly in
   a crosswind meets the air at a steep angle. Juno III, one of RocketPy's example rockets, leaves
-  at 18 m/s (59 ft/s) in an 8.5 m/s (28 ft/s) wind, 26° off the airflow. There body lift is nearly half its normal
+  at 18 m/s (59 ft/s) in an 8.5 m/s (28 ft/s) wind, 26° off the airflow. There body lift is about half of its normal
   force. Much of it acts ahead of the rocket's center of mass, the nose's above all. So body lift moves
   the center of pressure forward and weakens the moment that
   [turns the rocket into the wind](../glossary.md#weathercocking). HPR Sim turns into it less than
-  RocketPy, whose normal force has no body term. Body lift's sideways push alone is about a sixth of its effect on the drift. At apogee, Juno III has drifted 245.3 m (805 ft) from the pad in HPR Sim and
-  396.6 m (1,301 ft) in RocketPy. Body lift is about half of that difference, and HPR Sim's rail release and
-  fin slope most of the rest. Flown in RocketPy with HPR Sim's
-  model, Juno III's apogee drift is 248.3 m (815 ft) with Jorgensen's crossflow.
-  There $\eta C_{dn}$ is about 0.91 at that speed ([Body lift](#body-lift)). With a constant $K$ across [G]'s range, the drift runs from 194.1 m (637 ft) at
-  $K = 1.5$ to 240.2 m (788 ft) at 1.0. The drift is 231.1 m (758 ft) at $K = 1.1$, the value HPR Sim used before
-  [M1.8e6](../decisions-and-roadmap.md#m1-8e6). It would be 328.0 m (1,076 ft) with no body lift. Calisto, off
+  RocketPy, whose normal force has no body term. At apogee, Juno III has
+  drifted 331.5 m (1,088 ft) from the pad in HPR Sim and 396.6 m (1,301 ft) in RocketPy.
+
+  RocketPy flown with HPR Sim's rail release, fin slope and fins at large angles drifts 397.1 m
+  (1,303 ft) with no body lift, and 328.1 m (1,076 ft) with Jorgensen's. $\eta C_{dn}$ is about
+  0.91 at that speed ([Body lift](#body-lift)). A fifth of that change is body lift's sideways push
+  alone; the rest is the turn. With a constant $K$ across [G]'s range, the drift runs from 281.2 m
+  (923 ft) at $K = 1.5$ to 321.1 m (1,053 ft) at 1.0. It is 313.3 m (1,028 ft) at $K = 1.1$, the
+  value HPR Sim used before [M1.8e6](../decisions-and-roadmap.md#m1-8e6). Calisto, off
   the rail at 28 m/s (92 ft/s) and 11°, changes its drift by under 0.5% across that range. Which is nearer a
   real flight is open: the [real flights](../accuracy.md#real-flights) so far compare heights, not
   drift.
 - **No airfoils.** Fins use the flat-plate lift slope ($2\pi$ per radian in two dimensions). An airfoil
   lift curve, such as the one Juno III's example gives its fins, is not modeled. RocketPy uses
   it, and its fin slope there is 7.6% steeper ([ADR-026][adr-026]).
-- In one measured case, fins at $\alpha = \pi/2$ give $C_N$ 17.4 against a flat-plate estimate near 5. In the same case,
-  at $\alpha = \pi$ the fins still give 34.7 while every body term vanishes. That case is a 54 mm (2.1 in)
-  four-fin rocket at Mach 0.3.
+- **Broadside and tail first.** At $\alpha = 90^\circ$ hobby fins take about a sixth to three
+  fifths of their slope's force, by [DATCOM]'s 1.2 for a flat plate square to the air. Past 90° they mirror: air from
+  30° off the tail pushes them as hard as air from 30° off the nose. No measurement here checks that.
+  It can hold a falling rocket tail first. The level 1 guide rocket, flown with no parachute, glides down and hits at
+  16.4 m/s (54 ft/s), 10.3 m/s (34 ft/s) of it downward. Before this curve it fell nose first and hit at 70.8 m/s (232 ft/s).
+  So never read a fall with nothing open as a slow one: the speed can read far too slow, and HPR Sim warns that the
+  landing is not a prediction. A main that opens low with no drogue is in that fall too, so the speed
+  and load at its opening can read far too low.
 - **Speed.** The normal force and the drag buildup cover $0 \le M < 5$; a drag table covers any
   Mach number.
   - The drag buildup's transonic and supersonic terms are [N09]'s semi-empirical ones. [N09]
-    expects them "to be reasonably accurate to at least Mach 1.5" (p. 94). Against the one wind tunnel they read high from about Mach 1.2 ([Drag limits](#drag-limits)). On the one supersonic
-    flight whose parts were compared with OpenRocket's, HPR Sim's supersonic pressure drag is about twice OpenRocket's
-    ([#222: from Mach 1.3 most of the nose's gap is OpenRocket's defect, and HPR Sim still reads high near Mach 1.5](https://github.com/nrdptel/fusionspace-eridanus/issues/222)).
+    expects them "to be reasonably accurate to at least Mach 1.5" (p. 94). Against the one wind tunnel a sharp fin flown by them reads far high from about Mach 1.2 ([Drag limits](#drag-limits)). Noses and
+    airfoil fins past Mach 1.2 no longer take his terms
+    ([Drag through Mach 1](#drag-through-mach-1)).
   - Between Mach 0.8 and linear theory's start $M_s$, the normal force is the straight-line join
     of [Fins through Mach 1](#fins-through-mach-1). Against the wind tunnel its slope reads up to
-    27.1% high (Mach 1.2), and its CP 0.67 to 1.35 calibers aft at Mach 0.9: the flight margin reads high
+    29.7% high (Mach 0.9), and its CP 0.76 to 1.41 calibers aft at Mach 0.9: the flight margin reads high
     ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) warns). The body alone reads up to 39.6% high, at Mach 1.5, and still 13.5% to 16.6% high at Mach 2.96. It is within
     5% from Mach 3.96 to 4.63 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - Below the join, from Mach 0.6 (the slowest point of the TN D-4013 tunnel tests) to 0.8, the
-    fins are still on Prandtl-Glauert, yet the short Arcas Robin model's CP reads 0.117 calibers
-    aft of the report's curve at Mach 0.6 and 0.912 at 0.8, each beyond the reading's ±0.055. The
-    long model reads 0.360 calibers forward at Mach 0.6 and inside its ±0.071 at 0.8, so only one
-    of the two models shows the error. Both misses depend on the angles they are fitted over:
-    fitted on the tunnel's plotted points over the same angles, Mach 0.6 reads −0.03 calibers over
-    −2° to 2° and −0.49 over −3° to 4°, and Mach 0.8 +0.87 and +0.08
+    fins are still on Prandtl-Glauert, yet the short Arcas Robin model's CP reads 0.219 calibers aft of the report's curve at Mach 0.6 and 1.005 at 0.8, each beyond the reading's ±0.055. The
+    long model reads 0.195 aft at 0.8, beyond its ±0.071, and 0.219 calibers forward at Mach 0.6. The
+    short model's misses depend on the angles they are fitted over: fitted on the tunnel's plotted
+    points from −3° to 4°, it reads 0.31 calibers forward at Mach 0.6 and 0.25 aft at 0.8
     ([the fit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/arcas-fin-share-cp-station.md)).
     Below Mach 0.6 the tunnel has no data. A flight from Mach 0.6 may have its margin read high
     ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) warns, quoting the
-    report's-curve figures, 0.11 to 0.92 calibers, the larger side, and the −3° to 4° fit's 0.08). A
+    report's-curve figures, 0.19 to 1.01 calibers, the larger side, and the −3° to 4° fit's 0.25). A
     flight past Mach 0.8 prints both #1290 and #1198: they quote different tunnel points, and
     aren't added together.
   - [N09] eq. 3.35–3.36 would start moving a fin set's CP aft at Mach 0.5. By Mach 0.8 the CP would reach about 0.30 of the
@@ -4201,35 +4716,36 @@ from 1.41 to 2.88 with no trend. So they don't settle whether HPR Sim's 1.91 is 
 
 | Mach | $C_{N\alpha}$ measured, per rad | HPR Sim, per rad | difference | CP measured, m | HPR Sim CP, m | difference, calibers | body alone, measured / HPR Sim, per rad |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 0.6 | 11.05 | 10.54 | −4.6% | 0.7770 | 0.7837 | +0.12 | 1.53 / 1.91 |
-| **0.8** | 9.92 | 10.85 | +9.5% | 0.7375 | 0.7896 | +0.91 | 1.41 / 1.90 |
-| **0.9** | 10.22 | 12.77 | +25.0% | 0.7447 | 0.8215 | +1.34 | 2.44 / 1.91 |
-| **0.95** | 11.88 | 13.74 | +15.6% | 0.7952 | 0.8342 | +0.68 | 2.88 / 1.92 |
-| 1 | 15.79 | 14.69 | −6.9% | 0.8690 | 0.8455 | −0.41 | 1.58 / 1.92 |
-| **1.2** | 15.42 | 18.54 | +20.2% | 0.8862 | 0.8798 | −0.11 | 2.43 / 1.92 |
-| 1.5 | 13.43 | 14.65 | +9.1% | 0.8137 | 0.8274 | +0.24 | 2.19 / 3.06 |
+| 0.6 | 11.05 | 11.08 | +0.3% | 0.7770 | 0.7895 | +0.22 | 1.53 / 1.91 |
+| **0.8** | 9.92 | 11.37 | +14.7% | 0.7375 | 0.7949 | +1.00 | 1.41 / 1.90 |
+| **0.9** | 10.22 | 13.25 | +29.7% | 0.7447 | 0.8249 | +1.40 | 2.44 / 1.91 |
+| **0.95** | 11.88 | 14.17 | +19.2% | 0.7952 | 0.8370 | +0.73 | 2.88 / 1.92 |
+| 1 | 15.79 | 15.06 | −4.6% | 0.8690 | 0.8475 | −0.38 | 1.58 / 1.92 |
+| **1.2** | 15.42 | 18.53 | +20.2% | 0.8862 | 0.8798 | −0.11 | 2.43 / 1.92 |
+| 1.5 | 13.43 | 14.64 | +9.0% | 0.8137 | 0.8273 | +0.24 | 2.19 / 3.06 |
 | 1.8 | 11.99 | 12.44 | +3.8% | 0.7908 | 0.7880 | −0.05 | 2.61 / 3.28 |
-| 2.3 | 9.89 | 10.49 | +6.1% | 0.7505 | 0.7366 | −0.24 | 3.08 / 3.59 |
-| 2.96 | 8.77 | 9.09 | +3.6% | 0.6967 | 0.6855 | −0.20 | 3.28 / 3.83 |
-| 3.96 | 7.73 | 7.85 | +1.5% | 0.6312 | 0.6326 | +0.03 | 3.88 / 3.94 |
+| 2.3 | 9.89 | 10.49 | +6.0% | 0.7505 | 0.7366 | −0.24 | 3.08 / 3.59 |
+| 2.96 | 8.77 | 9.08 | +3.6% | 0.6967 | 0.6854 | −0.20 | 3.28 / 3.83 |
+| 3.96 | 7.73 | 7.84 | +1.4% | 0.6312 | 0.6326 | +0.03 | 3.88 / 3.94 |
 | 4.63 | 7.55 | 7.29 | −3.4% | 0.5876 | 0.6068 | +0.34 | 4.15 / 3.94 |
 
 | reference, Mach | $C_{N\alpha}$ difference | CP difference, calibers | rows within both targets |
 |---|--:|--:|---|
-| Arcas, long, 0.6 and 0.8 | +0.7%, +8.9% | −0.36, +0.07 | 2 of 2 |
-| Arcas, long, 0.9 to 1.2 | −8.8% to +27.1% | +0.67 to +2.36 | 0 of 3 |
-| Arcas, long, 1.8 to 2.96 | +8.3% to +9.3% | −0.53 to −0.44 | 1 of 3 |
-| Arcas, long, 3.96 and 4.63 | +2.7%, −2.4% | −0.14, +0.20 | 2 of 2 |
+| Arcas, long, 0.6 and 0.8 | +6.4%, +14.7% | −0.22, +0.20 | 2 of 2 |
+| Arcas, long, 0.9 to 1.2 | −6.2% to +27.1% | +0.67 to +2.41 | 0 of 3 |
+| Arcas, long, 1.8 to 2.96 | +8.3% to +9.2% | −0.53 to −0.44 | 1 of 3 |
+| Arcas, long, 3.96 and 4.63 | +2.7%, −2.5% | −0.14, +0.20 | 2 of 2 |
 | Calisto against RASAero II, 0.1 to 0.7 | +0.1% to +10.1% | −0.08 to +0.43 | 4 of 4 |
 | Calisto against RASAero II, 0.8 to 2.0 | −6.3% to +21.9% | −0.44 to +0.95 | 7 of 11 |
 
 What the misses come from:
 
-- **Faster than sound, every slope now passes, and the long model's CP at Mach 1.8 and 2.3 does not.** Until [M1.8e7](../decisions-and-roadmap.md#m1-8e7) and [M1.8e8](../decisions-and-roadmap.md#m1-8e8) the committed designs' vertical tip and lip kept the shock-expansion method off. So their bodies flew slender-body theory past Mach 1. They lifted 2.0 to 2.6 per rad where the tunnel's body alone lifts 2.2 to 4.6. The short model read −16.3% at Mach 2.96 and −28.0% at 4.63. With the cap ([Blunt tips](#blunt-tips)) and the lip adding nothing in the boattail's wake ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)), the body grows with Mach. It grows as the measurement does, though less steeply.  The whole rocket's rows from Mach
-  1.5 read +9.1% to −3.4% (short) and +9.3% to −2.4% (long). What is left is the body reading *high*: 15% to 19% above the tunnel fins off, at Mach 1.8 and 2.3 on the long model. That pulls the whole rocket's CP 0.53 and 0.52 calibers forward of the measured one, just outside the half-caliber target. [M1.8e6](../decisions-and-roadmap.md#m1-8e6) sized that excess and left it ([ADR-037][adr-037]). The body alone is judged against the 15% target in [The body alone, against the 15% target](#the-body-alone-against-the-15-target).  The fins' share is the fins-on reading less the fins-off one. It agrees with HPR Sim's fins within −1.4% to +7.0% at Mach 3.96 and 4.63. That agreement carries about 5% of doubt of its own. Over the boattail the models' fin roots follow its 15° surface below the cylinder. The design leaves that strip out, about 0.32 in² of each fin's 5.8 in² (5.5%).
-- **Mach 0.6, within the targets by errors that cancel.** Both models pass there. But HPR Sim's body is 25% and 19% above the fins-off readings, which are poorly determined at these speeds. HPR Sim's fins' share is 9.3% and 3.9% below the measured one.
+- **Faster than sound, every slope now passes, and the long model's CP at Mach 1.8 and 2.3 does not.** Until [M1.8e7](../decisions-and-roadmap.md#m1-8e7) and [M1.8e8](../decisions-and-roadmap.md#m1-8e8) the committed designs' vertical tip and lip kept the shock-expansion method off. So their bodies flew slender-body theory past Mach 1. They lifted 2.0 to 2.6 per rad where the tunnel's body alone lifts 2.2 to 4.6. The short model read −16.3% at Mach 2.96 and −28.0% at 4.63. With the cap ([Blunt tips](#blunt-tips)) and the lip adding no lift of its own in the boattail's wake ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)), the body grows with Mach. It grows as the measurement does, though less steeply.  The whole rocket's rows from Mach
+  1.5 read +9.0% to −3.4% (short) and +9.2% to −2.5% (long). What is left is the body reading *high*: 15% to 19% above the tunnel fins off, at Mach 1.8 and 2.3 on the long model. That pulls the whole rocket's CP 0.53 and 0.52 calibers forward of the measured one, just outside the half-caliber target. [M1.8e6](../decisions-and-roadmap.md#m1-8e6) sized that excess and left it ([ADR-037][adr-037]). The body alone is judged against the 15% target in [The body alone, against the 15% target](#the-body-alone-against-the-15-target).  The fins' share is the fins-on reading less the fins-off one. It agrees with HPR Sim's fins within −1.5% to +6.9% at Mach 3.96 and 4.63. That agreement carries about 5% of doubt of its own. Over the boattail the models' fin roots follow its 15° surface below the cylinder. The design leaves that strip out, about 0.32 in² of each fin's 5.8 in² (5.5%).
+- **Mach 0.6, within the targets by errors that cancel.** Both models pass there. But HPR Sim's body is 25% and 19% above the fins-off readings, which are poorly determined at these speeds. HPR Sim's fins' share is 3.6% below the measured one on the short model and 3.3% above it on the long one. Until the fins' curve at large angles ([M1.14e](../decisions-and-roadmap.md#m1-14e)) it was 9.3% and 3.9% below.
+- **Mach 0.8 to 0.95, worse with the fins' curve.** These slopes are lines fitted to 4°, where the curve adds about 7% to a fin's force at Mach 0.8, and about 5% at 0.9. That took the short model's slope from +9.5% to +14.7% at Mach 0.8 and from +25.0% to +29.7% at 0.9, and moved its CP 0.09 and 0.06 calibers further aft. The slope at zero angle is the same as before, and it is what reads high here.
 - **Transonic, Mach 0.8 to 1.2.** The fins' measured share lifts less at Mach 0.8 and 0.9 than at
-  0.6, then jumps at Mach 1. HPR Sim's fins lift more, by Prandtl-Glauert and then along the join to linear theory's peak at $M_s$ (1.2 for these fins). The long model's CP jumps forward at Mach 1, 2.36 calibers from HPR Sim's. No closed-form method covers this region, and the join is not fitted to it.
+  0.6, then jumps at Mach 1. HPR Sim's fins lift more, by Prandtl-Glauert and then along the join to linear theory's peak at $M_s$ (1.2 for these fins). The long model's CP jumps forward at Mach 1, 2.41 calibers from HPR Sim's. No closed-form method covers this region, and the join is not fitted to it.
 - **RASAero II** keeps its slope and CP constant through subsonic flow, where HPR Sim's rise with Prandtl-Glauert, so they part from Mach 0.8. Past Mach 1.2 Calisto's von Kármán nose flies the shock-expansion method behind a [Newtonian cap](#blunt-tips), so its cylinder carries lift. Mach 1.5 reads +12.9% and Mach 2 +8.3% (−3.1% and −16.8% on slender-body theory, before [M1.8e7](../decisions-and-roadmap.md#m1-8e7)). The wind tunnel sides with neither there. Below that the agreement is partly by construction: the Calisto design has the 2018 fins because they reproduce this export at low speed ([ADR-009][adr-009]). Past Mach 1 the result rests on the choice of RASAero's columns. RASAero's secant slope and CP to 4° include its crossflow lift. Against them, 3 of the 11 rows from Mach 0.8 are within the targets, not 7. The tightest of the three passes at Mach 1 by 0.00002 calibers. Against them Mach 2 is −9.6%. That comparison is a summary in the fixture's `secant_comparison`, not a second set of rows. The export stays in `refs/`, and the fixture commits its values once ([ADR-009][adr-009], [ADR-027][adr-027]). Calisto has no fins-off data, so its body and fins can't be split as the wind tunnel's can.
 
 So, for fins like these, whose linear theory starts at $M_s = 1.2$, trust HPR Sim's slope to about
@@ -4499,19 +5015,19 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
 
   | case | curve | HPR Sim drag coefficient $C_{D0}$ | error |
   |---|---|--:|--:|
-  | Calisto, 2018 fins | RASAero II export, power-off | 0.382 | +0.2% |
-  | **Calisto, getting-started fins (variant) (outside 10%)** | the same | 0.338 | **−11.5%** |
-  | **Juno III (outside 10%)** | labeled RASAero II, 3-decimal table | 0.336 | **−10.3%** |
-  | Cavour, power-off | labeled RASAero II, 3-decimal table | 0.503 | −8.3% |
-  | **Cavour, power-on (outside 10%)** | the same, power-on | 0.449 | **−18.3%** |
-  | **Valetudo, power-off (outside 10%)** | labeled RASAero, 3-decimal table | 0.557 | **−47.0%** |
-  | **Valetudo, power-on (outside 10%)** | the same, power-on | 0.519 | **−50.4%** |
+  | Calisto, 2018 fins | RASAero II export, power-off | 0.397 | +4.1% |
+  | Calisto, getting-started fins (variant) | the same | 0.353 | −7.6% |
+  | Juno III | labeled RASAero II, 3-decimal table | 0.348 | −7.2% |
+  | Cavour, power-off | labeled RASAero II, 3-decimal table | 0.523 | −4.7% |
+  | Cavour, power-on | the same, power-on | 0.523 | −4.6% |
+  | **Valetudo, power-off (outside 10%)** | labeled RASAero, 3-decimal table | 0.577 | **−45.1%** |
+  | **Valetudo, power-on (outside 10%)** | the same, power-on | 0.577 | **−44.9%** |
 
   Calisto, the getting-started variant and Juno III are boattailed: since
   [ADR-362, the base held to the Hermes A-3A][adr-362], their base keeps $d_B/d_1$ of the
-  flat-base value below Mach 0.8, which took Calisto from +4.4% to +0.2% and the other two from
-  −7.3% and −6.0% to outside 10%. One code against another sizes the difference; it doesn't say
-  which code is right.
+  flat-base value below Mach 0.8. That took the last two to outside 10%. The [flat base](#the-flat-base) of
+  [ADR-491][adr-491], higher at this speed, took them back within it. One code against another sizes the
+  difference; it doesn't say which code is right.
 
   - **Inputs ([ADR-009][adr-009], the drag decision).** The exports record none, so the designs follow one declared rule:
     - RASAero II's default smooth finish.
@@ -4520,8 +5036,8 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
     - Otherwise the placeholder, square 3 mm (0.12 in, Calisto's 2018 fins, Cavour, Valetudo).
     - Rail buttons are as RocketPy defines them.
   - **Sensitivity.** The fins' section (square, rounded or airfoil), their thickness and the finish move Calisto's rows within 10% by band as `tests::calistos_rows_by_fin_and_finish` pins ([below](#drag-against-rasaero-ii-through-mach-2)); the rail buttons move a case too, not re-measured since [ADR-362][adr-362]. The check places HPR Sim near RASAero's subsonic drag under a declared rule; without the inputs it can't show agreement to 10%.
-  - **Power-on.** Separate power-on curves are compared (Cavour's and Valetudo's). Subtracting the motor's area ([N09] pp. 50–51) removes 42% of Cavour's base drag and 29% of Valetudo's at Mach 0.3. Cavour's power-on table is within its 0.001 rounding of power-off from Mach 0.16 up (0.0001 at 0.3). Below Mach 0.16 it is 0.001 to 0.013 lower. Valetudo's is 0.004 lower, about a ninth of HPR Sim's relief. The designs' motor diameter is the larger of the grain and nozzle exit diameters, since RocketPy gives no case. Cavour's result depends on it: −8.3% with no relief and −14.8% at 54 mm (2.1 in). It is −18.3% at the design's 67 mm (2.6 in) nozzle exit and −20.8% with the example's 75 mm motor. The cause of that miss stays open. One candidate is Niskanen's rule of taking the motor's area off the base. Others are a RASAero run with little or no nozzle exit diameter, or tables sampled along a flight. Their uneven Mach spacing suggests the last (unconfirmed).
-  - **Valetudo.** Its table (1.05) is 1.44 times the OpenRocket export for the same rocket (0.728). With that file's finish and lugs (60 µm, two 14 mm × 30 mm lugs; its fins are the design's 3 mm (0.12 in) square ones), HPR Sim gives 0.714. The file's rocket is also 0.273 m (10.7 in) longer, with a von Kármán nose where the design has a tangent ogive, and its fins' sweep is 39.3 mm (1.55 in) against the design's 40 mm (1.57 in); with that shape as well HPR Sim gives 0.755, 3.8% over the OpenRocket export and 28% under the table ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints both). The file's 5 mm (0.20 in) fin fillets are left out: HPR Sim's drag doesn't model fillets. As designed for this comparison, its 0.557 is 23.5% under the export.
+  - **Power-on.** Separate power-on curves are compared (Cavour's and Valetudo's). HPR Sim gives a rocket the same drag with the motor burning or not ([The flat base](#the-flat-base)), and the tables nearly do. Cavour's power-on table is within its 0.001 rounding of power-off from Mach 0.16 up (0.0001 at 0.3). Below Mach 0.16 it is 0.001 to 0.013 lower. Valetudo's is 0.004 lower. So each rocket's two rows now miss by about the same amount. Until [ADR-491][adr-491] HPR Sim took the motor's area off the base, and Cavour's power-on row read −18.3%. Why RASAero II's two curves lie so close isn't known. Its runs may have had little or no nozzle exit diameter, or the tables may be sampled along a flight, which their uneven Mach spacing suggests (unconfirmed).
+  - **Valetudo.** Its table (1.05) is 1.44 times the OpenRocket export for the same rocket (0.728). With that file's finish and lugs (60 µm, two 14 mm × 30 mm lugs; its fins are the design's 3 mm (0.12 in) square ones), HPR Sim gives 0.734. The file's rocket is also 0.273 m (10.7 in) longer, with a von Kármán nose where the design has a tangent ogive, and its fins' sweep is 39.3 mm (1.55 in) against the design's 40 mm (1.57 in); with that shape as well HPR Sim gives 0.775, 6.5% over the OpenRocket export and 26% under the table ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints both). The file's 5 mm (0.20 in) fin fillets are left out: HPR Sim's drag doesn't model fillets. As designed for this comparison, its 0.577 is 20.8% under the export.
   - **Not compared.**
     - Calisto's power-on curve, which equals its power-off curve (no nozzle exit diameter in RASAero).
     - Juno III's power-on drag, which RocketPy takes from the same file.
@@ -4531,8 +5047,8 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
     `drag::tests::drag_invariant_to_fin_set_order`
   - [L12](../decisions-and-roadmap.md#l12), uncited form-factor, friction and roughness constants:
     `drag::tests::form_factor_and_roughness_match_cited_values`
-  - [L13](../decisions-and-roadmap.md#l13), no relief of base drag while a motor burns:
-    `drag::tests::power_on_base_drag_subtracts_thrusting_motor_area`
+  - [L13](../decisions-and-roadmap.md#l13), which area the base keeps while a motor burns:
+    `drag::tests::a_burning_motor_leaves_the_whole_base_its_drag`
   - [L14](../decisions-and-roadmap.md#l14), uncited launch-lug drag:
     `drag::tests::launch_lug_drag_matches_cited_hollow_tube_formula`
   - [L15](../decisions-and-roadmap.md#l15), shoulder drag that jumped as its length went to zero:
@@ -4556,7 +5072,8 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
   - A whole rocket's buildup written out by hand to 1e-12, its component sum, and override tables (rescaled to another reference diameter).
 - **Drag through Mach 1** (`nose_drag::tests`, `drag::tests`):
   - `drag::tests::leading_edge_and_cone_pressure_drag_have_supersonic_branches` covers [Loft lesson L17](../decisions-and-roadmap.md#l17): Loft's fin leading-edge drag frozen at its Mach 1 value and nose drag with no Mach term.
-  - A 3:1 cone by hand from rest through eq. B.4, with its joins smooth to 1e-5.
+  - A 3:1 cone by hand from rest through Mach 1 to the exact cone, with its joins smooth to 1e-5.
+  - The cone table worked out again from the solver, and a tangent ogive read off the DATCOM's chart.
   - The ogive factor at its ends and middle.
   - Eq. B.9 through both its anchors.
   - Eq. 3.87 meeting its lower bound and its fallback.
@@ -4580,32 +5097,104 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
 - **Boattails in parts, wakes and gaps** (`drag::tests`): a boattail split in two drags as one (`a_boattail_split_in_two_drags_as_one`). So does a straight cone of 0.5° to 7° in 2, 4 or 8 parts, where a part's share is below 0 too (`a_straight_cone_in_parts_is_one_cone`). An 8° cone behind a 14° part, merged only in part, drags as the one cone in long parts and less in short ones, and never more (`a_cone_behind_a_steeper_part_drags_less_in_short_parts`; its figures are under [Boattails faster than sound](#boattails-faster-than-sound)'s *What it leaves out*). A corner keeps two parts apart and the merge is continuous in the turn (`a_sharp_corner_keeps_its_boattails_apart`). A pair drags between its two limits (`soft_merges_stay_between_their_limits`). A partial merge shares the flow (`a_partial_merge_shares_the_flow`). A change of $\varepsilon$ in any radius or length behind 2° to 14° boattails moves the drag in proportion to $\varepsilon$ (`a_part_narrowing_by_nothing_is_a_tube_and_one_of_no_length_a_step`). A lip's wake is tested by its rise and its gaps (`a_lip_in_a_boattails_wake_fades_with_its_rise`, `a_lip_drawn_as_a_step_up_is_a_lip`, `a_hairline_step_before_a_lip_changes_nothing`). A retainer behind a step down is in its wake (`a_retainer_behind_a_step_down_is_in_its_wake`). A 40-part zigzag keeps its tails few (`a_zigzag_boattail_keeps_its_tails_few`).
 - **Tables** (`table::tests`): the tests parse RocketPy's quirks (`\r\n`, `01.05`, a repeated row), a byte-order mark, quoted fields and trailing commas. They parse RASAero II's header with rows at 2° and 4° skipped. They report malformed text (a bad first row, repeated or unsorted Mach numbers, `nan`) by line.
 
+#### A nose's drag against measured ones
+
+**In short: from Mach 1.2 to 1.5 a sharp ogive's or cone's pressure drag now reads within 15% of every
+measured nose, and within 5% of most. Below that it still reads high: 22% on a cone at Mach 1.1, and about twice
+the measured drag near Mach 0.85 ([drag limits](#drag-limits)). Near Mach 2 to 3 it sits among NACA's measurements, which differ
+by as much as 18%, and reads 10% to 26% under one other set.** Before [this increment](../decisions-and-roadmap.md#m1-14d) it read
+as much as 28% high at Mach 1.44 and 37% high on a slender nose.
+
+What is checked: the pressure drag on the base area, at no angle of attack, of noses alone or on a
+cylinder. Each value is a surface-pressure integral, or a balance's drag with friction taken off
+([the reference][measured-noses], with each one's page, spread and friction; the
+[ogive note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md)
+and the [slender one](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md)
+show how each was read). `cargo xtask aero` writes the comparison to [the drag report][drag-fixture], and
+`hpr_aero::tests::noses_against_measurements` recomputes every row. The last column is the rule
+replaced, eq. B.4, which has no value below Mach 1.3.
+
+| nose | measured by | Mach | measured (coefficient; its spread) | HPR Sim (coefficient) | error against the measured | eq. B.4's error against the measured |
+|---|---|--:|--:|--:|--:|--:|
+| 2.93:1 tangent ogive | NACA Report 1386 | 1.24 | 0.103 (0.099 to 0.107) | 0.116 | +12.2% | n/a |
+| 2.93:1 tangent ogive | NACA Report 1386 | 1.44 | 0.110 (0.106 to 0.114) | 0.114 | +3.7% | +27.8% |
+| 2.93:1 tangent ogive | NACA Report 1386 | 1.99 | 0.103 (0.099 to 0.107) | 0.106 | +2.8% | +5.2% |
+| 2.93:1 tangent ogive | NACA Report 1386 | 2.86 | at most 0.092 (0.090 to 0.094) | 0.097 | +5.4% | −1.3% |
+| 2.93:1 tangent ogive | NACA Report 1386 | 3.06 | at most 0.090 (0.088 to 0.092) | 0.095 | +5.5% | −1.7% |
+| 3:1 tangent ogive | NACA TN 3716 | 1.98 | 0.107 (0.102 to 0.113) | 0.102 | −5.3% | −2.5% |
+| 2:1 tangent ogive | AFATL-TR-77-8 | 1.5 | 0.225 (0.214 to 0.233) | 0.215 | −4.1% | +3.3% |
+| 2:1 tangent ogive | AFATL-TR-77-8 | 2.0 | 0.225 (0.223 to 0.227) | 0.201 | −10.9% | −14.0% |
+| 2:1 tangent ogive | AFATL-TR-77-8 | 3.0 | 0.199 (0.195 to 0.208) | 0.179 | −10.2% | −16.5% |
+| 3:1 tangent ogive | AFATL-TR-77-8 | 1.5 | 0.119 (0.103 to 0.136) | 0.108 | −8.9% | +9.8% |
+| 3:1 tangent ogive | AFATL-TR-77-8 | 2.0 | 0.124 (0.119 to 0.133) | 0.102 | −18.3% | −16.1% |
+| 3:1 tangent ogive | AFATL-TR-77-8 | 3.0 | 0.105 (0.101 to 0.113) | 0.092 | −12.4% | −18.3% |
+| 4:1 tangent ogive | AFATL-TR-77-8 | 1.5 | 0.075 (0.069 to 0.085) | 0.064 | −14.9% | +16.6% |
+| 4:1 tangent ogive | AFATL-TR-77-8 | 2.0 | 0.083 (0.081 to 0.084) | 0.061 | −26.3% | −17.4% |
+| 4:1 tangent ogive | AFATL-TR-77-8 | 3.0 | 0.069 (0.065 to 0.075) | 0.056 | −19.2% | −21.7% |
+| 5.75:1 tangent ogive | NACA RM A53E01 | 1.98 | 0.030 (0.026 to 0.034) | 0.031 | +4.0% | +37.0% |
+| 3:1 tangent ogive | NACA RM A52E22 | 2.75 | 0.099 (0.099 to 0.104) | 0.094 | −5.1% | −10.3% |
+| 5:1 tangent ogive | NACA RM A52E22 | 2.75 | 0.042 (0.042 to 0.045) | 0.038 | −8.8% | −4.3% |
+| 7:1 tangent ogive | NACA RM A52E22 | 2.75 | 0.025 (0.025 to 0.034) | 0.021 | −17.6% | −1.7% |
+| 3:1 tangent ogive | NACA Report 1306 | 2.73 | 0.1085 (0.1055 to 0.1115) | 0.094 | −13.2% | −17.9% |
+| 3:1 cone | [S61] | 1.2 | 0.138 (0.136 to 0.139) | 0.139 | +0.7% | n/a |
+| 3:1 cone | [S61] | 1.5 | 0.114 (0.112 to 0.115) | 0.113 | −0.4% | +14.7% |
+| 3:1 cone | [S61] | 1.8 | 0.104 (0.103 to 0.106) | 0.101 | −3.1% | +7.0% |
+| 3:1 cone | [S61] | 1.937 | 0.102 (0.101 to 0.104) | 0.097 | −4.9% | +4.0% |
+
+- **From Mach 1.3 to 1.5 the miss halved.** On those five rows the root-mean-square error against
+  the measured drag fell from 17% to 8%.
+- **Past Mach 1.5 nearly all the gain is on one nose.** There the root-mean-square error against the
+  measured drag fell from 15% to 12%, most of it on the 5.75:1 ogive, now 4.0% high where it was 37.0%. On the
+  other 16 rows the error against the measured drag is 12% by either rule: eight read nearer than before and
+  eight further off. The three largest losses against the measured drag are on slender ogives: the 7:1 at Mach
+  2.75 reads 17.6% low, where it read 1.7% low; the 4:1 at Mach 2 reads 26.3% low, where it read 17.4% low; and
+  the 5:1 at Mach 2.75 reads 8.8% low, where it read 4.3% low.
+- **Most rows now read low.** Over the 22 rows both rules cover, the mean error is 7% low, where it was 1% low.
+  Six of the 24 rows lie inside their measurement's own spread.
+- **The references disagree with each other near Mach 2 and 3.** NACA's own two ogives near 3:1 and Mach 2.8
+  differ by 18% in this table's pressure drag. Report 1386 finds about 10% between their whole foredrags (p. 13) and
+  doesn't explain it. HPR Sim reads 5% over one
+  and 13% under the other. At fineness 3, the one ratio they share, the AFATL set sits 0.013 to 0.021 above
+  Report 1386 and TN 3716, and below Report 1306. A [comparison of the two](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-drag-reference-spread.md)
+  finds the AFATL set biased high there, from an untraced cause.
+- **Some spreads are narrower than the reports' stated accuracy.** The "at most" two and NACA RM A52E22's three
+  leave out a stated ±0.004 in the drag coefficient. AFATL's are the scatter of four cylinder lengths, where the report states 0.010 to
+  0.021 in the axial-force coefficient.
+- **Fineness 4 is the weak spot.** Its only measurements are AFATL's, and HPR Sim reads 15% under them
+  at Mach 1.5, about the size of their own scatter.
+- **Which way it errs.** Where it reads low, the predicted apogee and drift are too large. That's the safe side for a
+  waiver or a field's size, and the flattering one for reaching a target altitude or choosing a delay, which comes
+  out too long. Where it reads high, the sides swap.
+- **What it leaves out.** Blunted tips, which every real nose has a little of; angle of attack; and the
+  range from Mach 0.8 to 1.2, where cones and ogives still read high
+  ([Drag through Mach 1](#drag-through-mach-1)).
+
 #### Base drag under power against the Hermes A-3A's flight
 
 This checks HPR Sim's base drag below Mach 0.8, coasting and while a motor burns, against a
-measured flight rather than another program. NACA flew rocket-propelled models of the Hermes
+measured flight rather than another program: 0.022 to 0.028 high coasting, and 0.008 to 0.016 high
+under power. NACA flew rocket-propelled models of the Hermes
 A-3A with the motor burning and then coasting, and measured the pressure on the base
 ([Jackson 1955, NACA RM SL55F15](https://ntrs.nasa.gov/citations/20010057623), Fig. 20; an error
 believed to be less than ±0.005, and ±0.001 more for reading the figure). The model narrows to
 its 4.8 in base along a long 4.5° cone. Its motor, a nominal 5 in case, sits forward, and a
 blast tube carries the jet to a 3.0 in nozzle exit at the base, past fixed vanes.
 
-- **Under power, HPR Sim's rule as it flies reads low.** It takes the motor case's area off the
-  base, down to zero, and this case is wider than the base: it leaves no base drag, where the
-  flight measured 0.0204 to 0.0270 on the model's largest cross-section. Too little drag gives
-  too high an apogee, the optimistic side for a target altitude
+- **Under power, HPR Sim reads high by 0.008 to 0.016**, where the flight measured 0.0204 to 0.0270 on
+  the model's largest cross-section. It keeps the whole base's coasting drag. Too much drag gives too
+  low an apogee, the optimistic side for a waiver's ceiling
   ([which error flatters](../drag-through-mach-1.md#which-error-flatters)).
-- **Given only the nozzle exit, the same rule comes within 0.007**, from 0.0040 low to 0.0061
-  high. The whole base kept under power, the area OpenRocket 24.12 keeps, reads high by 0.0108
-  to 0.0230 on HPR Sim's coefficient; on OpenRocket's own, the flat-base rule with no relief
-  behind a boattail, by 0.036 to 0.052 (the fixture's flat-base column less the measured).
-- **Coasting, HPR Sim reads high**: 3.0 to 5.1 times the measured base drag, high by 0.025 to
-  0.035. Behind a boattail below Mach 0.8 HPR Sim keeps $d_B/d_1$ of the flat-base value, here
-  0.6 ([S61] p. 11; since [ADR-362, the base held to this flight][adr-362]); before, it gave no relief and read high
-  by 0.050 to 0.064, 5.0 to 8.4 times the measured. Hoerner's rule, which also takes the
+- **Before [ADR-491][adr-491] it read low by the whole of it.** It took the motor case's area off the
+  base, down to zero, and this case is wider than the base. Taking only the nozzle's exit off would come within 0.006.
+  OpenRocket 24.12's rule, the whole base with no relief behind a boattail, reads high by 0.036 to
+  0.052 (the fixture's `flat_base_rule` column less the measured).
+- **Coasting, HPR Sim reads high**: 2.7 to 4.3 times the measured base drag, high by 0.022 to
+  0.028. Behind a boattail below Mach 0.8 HPR Sim keeps $d_B/d_1$ of the flat-base value, here
+  0.6 ([S61] p. 11; since [ADR-362, the base held to this flight][adr-362]). With no relief it would
+  read high by 0.045 to 0.052. Hoerner's rule, which also takes the
   forebody's friction into account, reads high by 0.012 to 0.016 ([H65] eq. 35).
-- **The jet more than doubled the measured base drag**, where HPR Sim's rule lowers it and the
-  whole base keeps it. Neither rule moves the way the flight did.
+- **The jet more than doubled the measured base drag**, where HPR Sim's rule keeps it. So the two
+  come closer under power for the wrong reason: coasting reads high, and the jet's rise fills the gap.
 
 The rows, a worked example and how far this carries to a hobby rocket are on the accuracy page
 ([the base under power, against a measured flight](../accuracy.md#the-base-under-power-against-a-measured-flight)).
@@ -4624,17 +5213,17 @@ models sat on a sting, so their base pressure isn't a free flight's. Both report
 ($C_{A,c}$, Figs. 4–6). What compares is the forebody. HPR Sim's $C_{D0}$ less its base drag (friction, pressure and parasitic drag) against the measured axial force with the base at the free stream's pressure. For [D4014] that is $C_A - 1.383\,C_{A,c}$, which takes the chamber's pressure over
 the whole base as [D4013]'s correction does. 1.383 is $(1.470/1.250)^2$: the base's diameter in inches
 over the 1.250-inch cavity drawn in [D4014] Fig. 1(a), squared. The report states no chamber area. Taking the pressure over the chamber alone moves the measured values by 0.002 to 0.015, which
-changes no row's verdict. The readings are in
+brings one more row within 10%, the short model's at Mach 1.8 with its fins on. The readings are in
 [`arcas-robin-wind-tunnel.json`][wind-tunnel], read off the reports' plots. Each has its figure, page and reading uncertainty (±0.002 in $C_A$ for most, against the reports' own ±0.004).
 
 HPR Sim flies the committed designs ([Normal force through Mach 1](#normal-force-through-mach-1)) at
 both tunnels' Reynolds number, 3.0 million per foot. Two inputs are set for drag before measuring: the double-wedge fins take HPR Sim's airfoil section, as Niskanen modeled them ([N09] p. 90). HPR Sim gives the machined steel models a polished finish, 0.5 µm, since the reports state none. The target, set
 before measuring, was [M1.8](../decisions-and-roadmap.md#m1-8)'s 10% for drag. `cargo xtask aero` writes
-[`drag-vs-mach.json`][drag-fixture], each row with HPR Sim's drag by part. `tests::drag_against_mach` recomputes it from the designs and pins the 2 rows of 44 within target.
+[`drag-vs-mach.json`][drag-fixture], each row with HPR Sim's drag by part. `tests::drag_against_mach` recomputes it from the designs and pins the 3 rows of 44 within target.
 The two input choices matter, and moved HPR Sim toward the tunnel. With square edges and the default
-20 µm finish no row is within target. With the airfoil section alone none is, with the polished finish alone none is, and with both 2 are (`tests::drag_against_mach_depends_on_the_fins_and_finish`).
+20 µm finish no row is within target. With the airfoil section alone none is either, with the polished finish alone one is, and with both 3 are (`tests::drag_against_mach_depends_on_the_fins_and_finish`).
 The airfoil section follows the drawings and Niskanen; the finish is a guess. Allowing each
-reading its uncertainty and the reports' ±0.004, neither of the 2 could fall the other side of
+reading its uncertainty and the reports' ±0.004, none of the 3 could fall the other side of
 10%. Before
 [M1.8b3](../decisions-and-roadmap.md#m1-8b3) modeled the boattail faster than sound and the lip
 in its wake, 8 rows were within target. Six were within target because the lip's 0.085 made up for the missing
@@ -4642,41 +5231,41 @@ wave drag. Forebody drag on the reference area, measured and HPR Sim's, and HPR 
 
 | Mach | fins | short: measured drag coefficient | HPR Sim drag coefficient | error | long: measured drag coefficient | HPR Sim drag coefficient | error |
 |--:|---|--:|--:|--:|--:|--:|--:|
-| 0.6 | on | 0.2987 | 0.337 | +12.9% | 0.3455 | 0.387 | +12.1% |
-| 0.6 | off | 0.2217 | 0.252 | +13.8% | 0.2477 | 0.304 | +22.8% |
-| 0.8 | on | 0.3299 | 0.420 | +27.3% | 0.3706 | 0.469 | +26.5% |
-| 0.8 | off | 0.2308 | 0.259 | +12.0% | 0.2517 | 0.309 | +22.7% |
-| 0.9 | on | 0.4202 | 0.63 | +51.0% | 0.4510 | 0.68 | +51.3% |
-| 0.9 | off | 0.2610 | 0.362 | +38.8% | 0.2671 | 0.412 | +54.1% |
-| 0.95 | on | 0.5680 | 0.67 | +18.3% | n/a | n/a | n/a |
-| 0.95 | off | 0.2916 | 0.421 | +44.5% | n/a | n/a | n/a |
+| 0.6 | on | 0.2987 | 0.334 | +11.8% | 0.3455 | 0.384 | +11.2% |
+| 0.6 | off | 0.2217 | 0.249 | +12.4% | 0.2477 | 0.301 | +21.5% |
+| 0.8 | on | 0.3299 | 0.408 | +23.6% | 0.3706 | 0.456 | +23.2% |
+| 0.8 | off | 0.2308 | 0.246 | +6.7% | 0.2517 | 0.296 | +17.8% |
+| 0.9 | on | 0.4202 | 0.63 | +49.6% | 0.4510 | 0.68 | +50.0% |
+| 0.9 | off | 0.2610 | 0.356 | +36.4% | 0.2671 | 0.405 | +51.8% |
+| 0.95 | on | 0.5680 | 0.67 | +17.8% | n/a | n/a | n/a |
+| 0.95 | off | 0.2916 | 0.418 | +43.5% | n/a | n/a | n/a |
 | 1.0 | on | 0.6858 | 0.73 | +7.1% | 0.7247 | 0.78 | +8.0% |
 | 1.0 | off | 0.4194 | 0.504 | +20.3% | 0.3674 | 0.554 | +50.8% |
-| 1.2 | on | 0.5935 | 0.77 | +29.8% | 0.6245 | 0.82 | +30.9% |
+| 1.2 | on | 0.5935 | 0.72 | +21.1% | 0.6245 | 0.77 | +22.6% |
 | 1.2 | off | 0.4311 | 0.519 | +20.3% | 0.4220 | 0.567 | +34.3% |
-| 1.5 | on | 0.4932 | 0.69 | +39.4% | n/a | n/a | n/a |
+| 1.5 | on | 0.4932 | 0.559 | +13.3% | n/a | n/a | n/a |
 | 1.5 | off | 0.3401 | 0.415 | +22.0% | n/a | n/a | n/a |
-| 1.8 | on | 0.4260 | 0.64 | +50.5% | 0.4543 | 0.68 | +50.3% |
+| 1.8 | on | 0.4260 | 0.480 | +12.6% | 0.4543 | 0.521 | +14.7% |
 | 1.8 | off | 0.3142 | 0.357 | +13.6% | 0.3267 | 0.400 | +22.3% |
-| 2.3 | on | 0.3328 | 0.588 | +76.7% | 0.3730 | 0.63 | +67.6% |
+| 2.3 | on | 0.3328 | 0.398 | +19.6% | 0.3730 | 0.435 | +16.7% |
 | 2.3 | off | 0.2474 | 0.294 | +18.8% | 0.2927 | 0.332 | +13.5% |
-| 2.96 | on | 0.2639 | 0.541 | +105.0% | 0.3010 | 0.573 | +90.3% |
+| 2.96 | on | 0.2639 | 0.332 | +25.8% | 0.3010 | 0.364 | +21.0% |
 | 2.96 | off | 0.2030 | 0.242 | +19.4% | 0.2362 | 0.275 | +16.6% |
-| 3.96 | on | 0.2056 | 0.493 | +139.7% | 0.2342 | 0.519 | +121.4% |
+| 3.96 | on | 0.2056 | 0.270 | +31.2% | 0.2342 | 0.296 | +26.3% |
 | 3.96 | off | 0.1554 | 0.193 | +24.1% | 0.1894 | 0.219 | +15.9% |
-| 4.63 | on | 0.1850 | 0.470 | +154.0% | 0.2113 | 0.493 | +133.1% |
+| 4.63 | on | 0.1850 | 0.242 | +30.6% | 0.2113 | 0.264 | +25.0% |
 | 4.63 | off | 0.1390 | 0.170 | +22.6% | 0.1648 | 0.194 | +17.5% |
 
 Why it misses, from the drag by part in the fixture:
 
-- **The fins past Mach 1.2.** HPR Sim's fins add about 0.30 from Mach 1.5 up. The measured fins-on less fins-off falls from 0.153 at Mach 1.5 to 0.046 at 4.63. HPR Sim's increment is 78% above the measured increment at Mach 1.5 and 551% above it at 4.63 on the short model. The leading edge takes [N09]'s rounded-edge formula. Its value grows toward 1.2 on the fins' frontal area, where a thin, sharp fin's wave drag falls with Mach. Niskanen's own comparison with this wind tunnel shows the same, his simulation about 80% high by Mach 3.96 ([N09] Fig. 6.6, p. 90). At Mach 0.6 HPR Sim's fins are +10% and −15% of the measured increment. From 0.8 to 0.9 they rise sooner than the measured fins do.
+- **The fins past Mach 1.2.** HPR Sim's fins add 0.144 at Mach 1.5, falling to 0.071 at 4.63. The measured fins-on less fins-off falls from 0.153 to 0.046. On the short model HPR Sim's increment is 6% under the measured one at Mach 1.5, 10% over at 1.8, 22% over at 2.3 and 48% to 55% over from 2.96. HPR Sim flies these double wedges as an airfoil: a round edge a tenth as thick as the fin, and a thin section behind it ([Airfoil fins faster than sound](#airfoil-fins-faster-than-sound)). Until [this rule](../decisions-and-roadmap.md#m1-14d) the whole thickness took [N09]'s rounded-edge formula, the fins added about 0.30 at every speed from Mach 1.5, and the fins-on errors ran from +39.4% to +154.0%. Niskanen's own comparison with this wind tunnel shows the same, his simulation about 80% high by Mach 3.96 ([N09] Fig. 6.6, p. 90). At Mach 0.6 HPR Sim's fins are +10% and −15% of the measured increment. From 0.8 to 0.9 they rise sooner than the measured fins do.
 - **The boattail faster than sound.** HPR Sim's 15° boattail drags 0.285 from Mach 1.0 to 1.2, 0.196 at 1.5 and 0.037 at 4.63 ([Boattails faster than sound](#boattails-faster-than-sound)). If the rest of HPR Sim's forebody were right, the tunnel's boattail would drag about 0.12 at Mach 1.5 and
   0.08 to 0.11 at 1.8. That is 40% to 94% under HPR Sim. From Mach 3.96 it would drag next to nothing. Cubbage's 16° boattails, in a boundary layer a fifth of the diameter thick, read high the same way, 26% to 54%. NASA reports the flow separating over this boattail at the higher Mach numbers ([D4014] p. 6). With the fins off HPR Sim reads +13.5% to +24.1% from Mach 1.5 (issue [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72)).
 - **The lip.** The models end in a lip 1.3 mm (0.051 in) long. It flares from the boattail's 33.2 mm (1.3 in) to the base's 37.3 mm (1.5 in). It sits in the boattail's wake, and HPR Sim gives it no pressure drag. Before [M1.8b3](../decisions-and-roadmap.md#m1-8b3) HPR Sim took it as a shoulder in the free stream, a stubby cone. It was worth 0.065 at Mach 0.6 and 0.084 to 0.086 from Mach 1.2.  The short model keeps the fins' raised root fairings with its fins off. HPR Sim leaves them out, and TN D-4013 blames them for its higher drag from Mach 0.975 to 1.2 (pp. 4–5).
-- **The boattail below Mach 1.** [N09]'s boattail rule (eq. 3.88) gives the 15° boattail a pressure drag of 0.063 at Mach 0.6 (its 0.070 less its friction). The tunnel's forebody holds that same pressure on the boattail's surface. On the short model the whole forebody with its fins off measures 0.22 at Mach 0.6, against HPR Sim's friction alone of 0.19. Little is left for the boattail's pressure. The rule over-predicts this boattail, as Niskanen found against the same tunnel ([N09] p. 90). At Mach 0.6 and 0.8 HPR Sim's forebody with its fins off is +12.0% to +22.8% high, most of it the boattail rule.
-- **Through Mach 1**, where drag rises steeply, the short model's measured forebody with fins off jumps from 0.29 to 0.42 between Mach 0.95 and 1.0. HPR Sim's boattail rises from 0.076 at Mach 0.8 to 0.285 at 1.0, sooner than the tunnel's. HPR Sim's forebody with its fins off reads +38.8% to +54.1% from Mach 0.9 to 0.95 and +20.3% to +50.8% from Mach 1.0 to 1.2.
+- **The boattail below Mach 1.** [N09]'s boattail rule (eq. 3.88) gives the 15° boattail a pressure drag of 0.060 at Mach 0.6 (its 0.067 less its friction). The tunnel's forebody holds that same pressure on the boattail's surface. On the short model the whole forebody with its fins off measures 0.22 at Mach 0.6, against HPR Sim's friction alone of 0.19. Little is left for the boattail's pressure. The rule over-predicts this boattail, as Niskanen found against the same tunnel ([N09] p. 90). At Mach 0.6 and 0.8 HPR Sim's forebody with its fins off is +6.7% to +21.5% high, most of it the boattail rule.
+- **Through Mach 1**, where drag rises steeply, the short model's measured forebody with fins off jumps from 0.29 to 0.42 between Mach 0.95 and 1.0. HPR Sim's boattail rises from 0.064 at Mach 0.8 to 0.285 at 1.0, sooner than the tunnel's. HPR Sim's forebody with its fins off reads +36.4% to +51.8% from Mach 0.9 to 0.95 and +20.3% to +50.8% from Mach 1.0 to 1.2.
 
-HPR Sim's drag reads high for this rocket at every Mach number. From about Mach 1.2 the main cause is the thin, sharp fins, which HPR Sim takes as blunt. At every speed the steep boattail adds to it. The body alone reads +12.0% to +54.1%. Before HPR Sim modeled the boattail faster than
+HPR Sim's drag reads high for this rocket at every Mach number. The steep boattail is most of it at most speeds. The fins are half or more of it on the short model at Mach 0.8 and 0.9, and up to half from Mach 2.3, where HPR Sim's fall more slowly than the tunnel's. The body alone reads +6.7% to +51.8%. Before HPR Sim modeled the boattail faster than
 sound, with the lip in it and no wave drag, it read −9.2% to +71.1%. The tunnel can't measure HPR Sim's base drag. It is compared with a calculation
 ([Drag against MIL-HDBK-762's sample calculation](#drag-against-mil-hdbk-762s-sample-calculation))
 and, behind boattails, with measured bases
@@ -4713,23 +5302,24 @@ Rows within 10%, and the range of the errors, by band:
 
 | case | to Mach | subsonic, to 0.8: rows, and the errors against RASAero | transonic: rows, and the errors against RASAero | supersonic, from 1.2: rows, and the errors against RASAero |
 |---|--:|---|---|---|
-| Calisto, 2018 fins | 2 | 15 of 15: −1.7% to +3.3% | 5 of 7: −10.1% to +13.4% | 8 of 17: −14.9% to −5.1% |
-| Calisto, getting-started fins (variant) | 2 | 8 of 15: −12.1% to +24.5% | 0 of 7: +13.5% to +62.3% | 0 of 17: +22.6% to +31.7% |
-| Juno III | 0.9 | 12 of 15: −10.7% to +2.4% | 0 of 2: +14.0% to +28.3% | n/a |
-| Cavour, power-off | 0.85 | 6 of 15: −12.6% to −2.2% | 0 of 1: −12.6% | n/a |
-| Cavour, power-on | 0.9 | 1 of 15: −26.2% to −9.2% | 0 of 2: −27.0% to −26.7% | n/a |
-| Valetudo, power-off | 1.5 | 0 of 15: −51.4% to −43.5% | 0 of 7: −53.3% to −50.9% | 0 of 7: −54.6% to −52.9% |
-| Valetudo, power-on | 1.5 | 0 of 15: −55.6% to −46.6% | 0 of 7: −57.6% to −54.7% | 0 of 7: −57.8% to −56.2% |
+| Calisto, 2018 fins | 2 | 15 of 15: −5.4% to +8.7% | 6 of 7: −10.1% to +7.4% | 8 of 17: −14.9% to −5.1% |
+| Calisto, getting-started fins (variant) | 2 | 14 of 15: −7.6% to +18.4% | 0 of 7: +13.4% to +56.3% | 0 of 17: +15.8% to +24.1% |
+| Juno III | 0.9 | 15 of 15: −8.8% to +1.3% | 1 of 2: +7.8% to +20.6% | n/a |
+| Cavour, power-off | 0.85 | 8 of 15: −17.8% to +2.9% | 0 of 1: −19.2% | n/a |
+| Cavour, power-on | 0.9 | 8 of 15: −17.9% to +5.2% | 0 of 2: −20.6% to −19.2% | n/a |
+| Valetudo, power-off | 1.5 | 0 of 15: −53.1% to −40.8% | 0 of 7: −57.4% to −52.2% | 0 of 7: −58.2% to −56.1% |
+| Valetudo, power-on | 1.5 | 0 of 15: −52.9% to −40.7% | 0 of 7: −57.2% to −52.0% | 0 of 7: −58.0% to −55.9% |
 
 The getting-started fins are a variant. RocketPy's getting-started example gives Calisto larger
 fins with a thick NACA 0012 airfoil. But the export was made for the 2018 fins, whose normal
-force it matches. So the variant's rows show how much the fins move drag, not a second agreement. Its thick fins now read 23% to 32% high faster than sound. Calisto on its 2018 fins is
-within 10% up to Mach 0.85, at 0.95 and 1.0, and from 1.1 to 1.55. It reads +13.4% at Mach 0.9,
-where its boattail's rise starts sooner than RASAero II's. It reads −10.1% at Mach 1.05. It stays below the curve from there, by more than 10% from Mach 1.6, to −14.9% at 2.0. Valetudo's curve is
-1.44 times its own OpenRocket export, as the Mach 0.3 check found, and Cavour's power-on miss is
-the same open question. Two misses are unexplained. Cavour's power-off curve rises faster than
-HPR Sim's through subsonic flow, from −8.3% at Mach 0.3 to −12.6% at 0.85. Juno III's curve stays flat up to Mach 0.91. There HPR Sim's has begun its rise, its nose's and its boattail's, +14.0% at Mach
-0.85 and +28.3% at 0.9.
+force it matches. So the variant's rows show how much the fins move drag, not a second agreement. Its thick fins now read 16% to 24% high faster than sound. Calisto on its 2018 fins is
+within 10% up to Mach 1.0 and from 1.1 to 1.55. It reads −10.1% at Mach 1.05. It stays below the curve from there, by more than 10% from Mach 1.6, to −14.9% at 2.0. Valetudo's rows past Mach 1 moved 1 to 5
+points further under its curve with [M1.14d](../decisions-and-roadmap.md#m1-14d)'s drag, the most at Mach 1.15 and 1.2. That curve is
+1.44 times its own OpenRocket export, as the Mach 0.3 check found. Two misses are unexplained. Cavour's
+curves rise faster than HPR Sim's through subsonic flow, from −5% at Mach 0.3 to −19.2% at 0.85, more than the −12.6%
+there before [ADR-491][adr-491] lowered the base's drag from Mach 0.53 up. The measured bases support the lower value; no
+measurement checks RASAero II's. Juno III's curve stays flat up to Mach 0.91. There HPR Sim's has begun its rise, its nose's and its boattail's, +7.8% at Mach
+0.85 and +20.6% at 0.9.
 
 **What the boattail's wave drag changed.** Calisto ends in a short, steep conical
 [boattail](../glossary.md#boattail): 0.47 calibers long, narrowing to 69% of the diameter, a
@@ -4740,12 +5330,12 @@ the gap from 0.204 to 0.035 at Mach 1.2 and from 0.128 to 0.077 at 2.0. RASAero 
 term, "other body wave" drag. Calisto's 18.4° boattail is steeper than any attached boattail
 measured here. 16° boattails read 26% to 54% high. So this agreement is not support for the
 model at that angle. What is left grows with Mach number. Part of it is HPR Sim's body,
-which reads 6% to 10% low faster than sound against a worked example with every input known
+which reads 5% to 10% low from Mach 1.2 against a worked example with every input known
 ([below](#drag-against-mil-hdbk-762s-sample-calculation)).
 
 **The unrecorded inputs now span most of the rest.** Calisto's fins could be square, rounded or an
-airfoil, 2 to 6.35 mm (0.079 to 0.25 in) thick, smooth or painted (`tests::calistos_rows_by_fin_and_finish`). The committed inputs are square, 3 mm (0.12 in) and smooth by the rule of the Mach 0.3 check. They have 15, 5 and 8 rows within 10% by band. Rounded fins 4.76 mm (0.19 in) thick, smooth, have 6, 5 and 14. Airfoil fins
-6.35 mm (0.25 in) thick, smooth, have 3, 4 and 17. No combination has every row within 10%. Before the
+airfoil, 2 to 6.35 mm (0.079 to 0.25 in) thick, smooth or painted (`tests::calistos_rows_by_fin_and_finish`). The committed inputs are square, 3 mm (0.12 in) and smooth by the rule of the Mach 0.3 check. They have 15, 6 and 8 rows within 10% by band. Rounded fins 4.76 mm (0.19 in) thick, smooth, have 10, 6 and 14, and
+6.35 mm (0.25 in) thick, painted, 14, 3 and 17. Airfoil fins 6.35 mm (0.25 in) thick, painted, have 15, 4 and 13. No combination has every row within 10%. Before the
 wave drag no combination had rows within 10% both below Mach 0.8 and from Mach 1.2.  HPR Sim keeps the stated rule rather than
 picking the inputs that fit.
 
@@ -4776,40 +5366,41 @@ from the unrounded totals):
 
 | Mach | handbook drag coefficient | HPR Sim drag coefficient | error | nose drag coefficient (handbook, HPR Sim) | base drag coefficient | friction drag coefficient | fins drag coefficient, left out (handbook, HPR Sim) |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 0.5 | 0.423 | 0.379 | −10.3% | 0.000, 0.000 | 0.170, 0.152 | 0.253, 0.227 | 0.023, 0.069 |
-| 0.7 | 0.405 | 0.401 | −1.1% | 0.000, 0.006 | 0.163, 0.184 | 0.242, 0.211 | 0.023, 0.075 |
-| 0.9 | 0.393 | 0.484 | +23.1% | 0.007, 0.062 | 0.156, 0.225 | 0.230, 0.197 | 0.023, 0.082 |
-| 0.95 | 0.404 | 0.533 | +31.9% | 0.011, 0.102 | 0.163, 0.237 | 0.230, 0.194 | 0.026, 0.085 |
-| 1.0 | 0.465 | 0.609 | +31.0% | 0.052, 0.164 | 0.183, 0.250 | 0.230, 0.195 | 0.043, 0.087 |
-| 1.1 | 0.542 | 0.65 | +20.1% | 0.109, 0.234 | 0.215, 0.227 | 0.218, 0.189 | 0.043, 0.089 |
-| 1.2 | 0.528 | 0.593 | +12.3% | 0.117, 0.200 | 0.194, 0.208 | 0.217, 0.184 | 0.036, 0.091 |
-| 1.6 | 0.472 | 0.444 | −6.0% | 0.109, 0.123 | 0.168, 0.156 | 0.195, 0.165 | 0.022, 0.097 |
-| 2.0 | 0.415 | 0.377 | −9.2% | 0.095, 0.104 | 0.147, 0.125 | 0.173, 0.147 | 0.016, 0.100 |
-| 2.4 | 0.363 | 0.331 | −8.9% | 0.089, 0.094 | 0.124, 0.104 | 0.150, 0.132 | 0.013, 0.102 |
-| 2.8 | 0.328 | 0.296 | −9.6% | 0.085, 0.088 | 0.106, 0.089 | 0.137, 0.119 | 0.011, 0.103 |
-| 3.2 | 0.298 | 0.269 | −9.6% | 0.083, 0.084 | 0.089, 0.078 | 0.126, 0.107 | 0.009, 0.103 |
+| 0.5 | 0.423 | 0.382 | −9.6% | 0.000, 0.000 | 0.170, 0.155 | 0.253, 0.227 | 0.023, 0.069 |
+| 0.7 | 0.405 | 0.380 | −6.2% | 0.000, 0.006 | 0.163, 0.163 | 0.242, 0.211 | 0.023, 0.075 |
+| 0.9 | 0.393 | 0.431 | +9.7% | 0.007, 0.062 | 0.156, 0.172 | 0.230, 0.197 | 0.023, 0.082 |
+| 0.95 | 0.404 | 0.490 | +21.3% | 0.011, 0.102 | 0.163, 0.194 | 0.230, 0.194 | 0.026, 0.085 |
+| 1.0 | 0.465 | 0.575 | +23.8% | 0.052, 0.164 | 0.183, 0.216 | 0.230, 0.195 | 0.043, 0.087 |
+| 1.1 | 0.542 | 0.591 | +9.1% | 0.109, 0.174 | 0.215, 0.227 | 0.218, 0.189 | 0.043, 0.089 |
+| 1.2 | 0.528 | 0.502 | −4.8% | 0.117, 0.110 | 0.194, 0.208 | 0.217, 0.184 | 0.036, 0.091 |
+| 1.6 | 0.472 | 0.428 | −9.4% | 0.109, 0.107 | 0.168, 0.156 | 0.195, 0.165 | 0.022, 0.097 |
+| 2.0 | 0.415 | 0.374 | −9.9% | 0.095, 0.102 | 0.147, 0.125 | 0.173, 0.147 | 0.016, 0.100 |
+| 2.4 | 0.363 | 0.334 | −8.1% | 0.089, 0.097 | 0.124, 0.104 | 0.150, 0.132 | 0.013, 0.102 |
+| 2.8 | 0.328 | 0.302 | −8.0% | 0.085, 0.094 | 0.106, 0.089 | 0.137, 0.119 | 0.011, 0.103 |
+| 3.2 | 0.298 | 0.276 | −7.5% | 0.083, 0.090 | 0.089, 0.078 | 0.126, 0.107 | 0.009, 0.103 |
 
-Six of twelve rows are within 10%. HPR Sim reads +12.3% to +31.9% above the handbook from Mach 0.9 to 1.2, and
-−6.0% to −9.6% below it from Mach 1.6:
+Ten of twelve rows are within 10%. HPR Sim reads +21.3% and +23.8% above the handbook at Mach 0.95 and 1.0,
++9.1% to +9.7% at 0.9 and 1.1, and −4.8% to −9.9% below it from Mach 1.2. Six were, and the errors from Mach 0.9 to 1.2 were
++12.3% to +31.9%, until the nose took [measured noses' drag](#drag-through-mach-1) and the base
+[measured bases'](#the-flat-base):
 
-- **The nose through Mach 1.** Niskanen's ogive gives two to three times the handbook's: 0.164 against 0.052 at Mach 1.0, and 0.234 against 0.109 at 1.1. Stoney's measured 3:1 cone also sits under Niskanen's closed form through the rise ([Drag through Mach 1](#drag-through-mach-1)). From Mach 2 the two agree within 10%.
-- **The base.** Niskanen's base drag (eq. 3.94, after Fleeman's missile design textbook) gives
-  0.250 at Mach 1.0 where the handbook reads 0.183 from measured bases. Faster than sound HPR Sim's is the lower: 0.125 against 0.147 at Mach 2.
+- **The nose through Mach 1.** Niskanen's ogive gives three times the handbook's at Mach 1.0, 0.164 against 0.052. The cubic from there reads 0.174 against 0.109 at Mach 1.1. Stoney's measured 3:1 cone also sits under Niskanen's closed form through the rise ([Drag through Mach 1](#drag-through-mach-1)). From Mach 1.2 the two agree to about 10%, the DATCOM's chart the lower to Mach 1.6 and the higher from 2.
+- **The base.** HPR Sim's [flat base](#the-flat-base) gives 0.216 at Mach 1.0 where the handbook reads 0.183 from measured bases. Faster than sound HPR Sim's is the lower: 0.125 against 0.147 at Mach 2.
 - **Friction** reads 10.4% to 15.9% lower in HPR Sim. The handbook takes a smooth flat plate's friction and adds 15% on the body. HPR Sim's body factor ([N09] eq. 3.85) adds 2% for this slender body, which accounts for about 11 points. The rest is unexplained; the two methods correct friction for Mach number differently.
 
-So HPR Sim's body reads high through Mach 1, from the nose and the base. It reads 6% to 10% low faster than sound, from friction and the base. That is the same sign as Calisto's gap to RASAero II, which is −14.9% to −5.1%
+So HPR Sim's body reads high through Mach 1, from the nose and the base. It reads 5% to 10% low from Mach 1.2, from friction, and from Mach 1.6 the base. That is the same sign as Calisto's gap to RASAero II, which is −14.9% to −5.1%
 from Mach 1.2 to 2. This rocket has no boattail, so it says nothing about a boattail's own drag.
 
 #### A tangent ogive past Mach 1, beside OpenRocket 24.12
 
 What is checked: the pressure drag HPR Sim gives a [tangent ogive](../glossary.md#tangent-ogive) nose of
-[fineness ratio](../glossary.md#fineness-ratio) 3 at Mach 1.3, 1.5 and 2, against the closed form of the method it
-follows, with [OpenRocket](../glossary.md#openrocket) 24.12's beside it; and from Mach 1 to 1.3, every 0.01,
-beside OpenRocket 24.12's. Pressure drag is the drag from the air's
-pressure on the nose, mostly [wave drag](../glossary.md#wave-drag) past Mach 1. The result: HPR Sim gives the
-method's value. OpenRocket 24.12 gives under 1% of it at Mach 1.3, 1.5 and 2, and
-between 0.6% and 32.2% of it from Mach 1 to 1.3. This is one code against another, not a
-measurement. It shows where the two differ. It doesn't show which matches a real nose.
+[fineness ratio](../glossary.md#fineness-ratio) 3 at Mach 1.3, 1.5 and 2, beside
+[OpenRocket](../glossary.md#openrocket) 24.12's and the method OpenRocket documents; and from Mach 1 to
+1.3, every 0.01. Pressure drag is the drag from the air's
+pressure on the nose, mostly [wave drag](../glossary.md#wave-drag) past Mach 1. The result: OpenRocket
+24.12 gives under 1% of its own method at Mach 1.3, 1.5 and 2. HPR Sim gives 28%, 17% and 3% less than
+that method there, since it now takes a chart held to measured ogives. This section is one code against
+another, not a measurement; [the measured noses](#a-noses-drag-against-measured-ones) are above.
 
 The probe is an invented rocket: a nose 150 mm (5.9 in) long on a tube 50 mm (2.0 in) across, with a
 500 mm (19.7 in) tube and three fins behind it.
@@ -4835,17 +5426,16 @@ C_{D,p} &= \frac{2.1}{37} + \frac{0.5}{\sqrt{37}\,\sqrt{1.25}} \\
 \end{aligned}
 $$
 
-The nose's pressure drag coefficient on its base area, at zero angle of attack, each rounded to a
-computed drag coefficient's 16% uncertainty (how closely the codes agree is in the notes below):
+HPR Sim followed the same method until its [supersonic drag increment](../decisions-and-roadmap.md#m1-14d).
+It now takes [the exact cone and the DATCOM's ogive chart](#drag-through-mach-1). The nose's pressure
+drag coefficient on its base area, at zero angle of attack:
 
-| Mach | equivalent cone (coefficient) | HPR Sim, tangent ogive (coefficient) | OpenRocket 24.12, tangent ogive (coefficient) | OpenRocket 24.12, cone (coefficient) |
-|--:|--:|--:|--:|--:|
-| 1.3 | 0.156 | 0.156 | 0.00098 | 0.156 |
-| 1.5 | 0.130 | 0.130 | 0.00073 | 0.130 |
-| 2 | 0.104 | 0.104 | 0.00047 | 0.104 |
+| Mach | the method (coefficient) | HPR Sim, tangent ogive (coefficient) | HPR Sim, cone (coefficient) | OpenRocket 24.12, tangent ogive (coefficient) | OpenRocket 24.12, cone (coefficient) |
+|--:|--:|--:|--:|--:|--:|
+| 1.3 | 0.156 | 0.112 | 0.127 | 0.00098 | 0.156 |
+| 1.5 | 0.130 | 0.108 | 0.113 | 0.00073 | 0.130 |
+| 2 | 0.104 | 0.102 | 0.096 | 0.00047 | 0.104 |
 
-- **HPR Sim's number** is its code's output for the nose, not the formula. It agrees with the equivalent
-  cone's to $10^{-12}$.
 - **OpenRocket's numbers** are what OpenRocket's own drag calculation reports for the nose, read from
   OpenRocket itself by a script.
 - **The control** is the number headed "OpenRocket 24.12, cone": the same rocket with a conical nose of the
@@ -4866,78 +5456,59 @@ computed drag coefficient's 16% uncertainty (how closely the codes agree is in t
   and so is the drag. By November 14, 2026 no release carried the fix.
 
 What follows: at Mach 1.3, 1.5 and 2, OpenRocket 24.12 gives this nose almost none of the pressure drag
-its own documented method gives.
+its own documented method gives. With the fix it gives the method's, which is above HPR Sim's by 39% at
+Mach 1.3, 20% at Mach 1.5 and 3% at Mach 2.
 
 **From Mach 1 to 1.3.** A second set of runs asks OpenRocket 24.12 the same two noses, the tangent
 ogive and its cone, at each of the 31 Mach numbers from 1 to 1.3, in steps of 0.01
 ([its record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-nose-pressure-drag-transonic.json)). Below Mach 1.3 eq. B.4 doesn't apply. The method gives a
 cone $\sin\varepsilon$ at Mach 1, here $1/\sqrt{37} = 0.16440$, and joins it to eq. B.4's value at
-Mach 1.3 by the cubic that meets both ends' values and slopes ([N09] eq. B.3 to B.6). HPR Sim's number
-is its code's output, and it gives the tangent ogive exactly its equivalent cone's value at every
-row. So its coefficient rises from 0.164 at Mach 1 to 0.234 at Mach 1.1, the highest of the 31
-rows, and falls to 0.156 at Mach 1.3. The nose's pressure drag
-coefficient on its base area, at zero angle of attack, at seven of the 31 rows, rounded as above
+Mach 1.3 by the cubic that meets both ends' values and slopes ([N09] eq. B.3 to B.6). HPR Sim keeps the
+value and slope at Mach 1 and runs its cubic to Mach 1.2. Its tangent ogive rises from 0.164 at Mach 1 to
+0.199 at Mach 1.05, the highest of the 31 rows, and falls to 0.110 at Mach 1.2. At seven of the 31 rows
 (the differences and shares below are worked from the unrounded coefficients):
 
-| Mach | HPR Sim, tangent ogive (coefficient) | OpenRocket 24.12, tangent ogive (coefficient) | OpenRocket 24.12, cone (coefficient) |
-|--:|--:|--:|--:|
-| 1 | 0.164 | 0.00162 | 0.164 |
-| 1.05 | 0.218 | 0.0586 | 0.217 |
-| 1.1 | 0.234 | 0.076 | 0.234 |
-| 1.15 | 0.224 | 0.064 | 0.224 |
-| 1.2 | 0.200 | 0.0382 | 0.200 |
-| 1.25 | 0.173 | 0.0129 | 0.174 |
-| 1.3 | 0.156 | 0.00098 | 0.156 |
+| Mach | HPR Sim, tangent ogive (coefficient) | HPR Sim, cone (coefficient) | OpenRocket 24.12, tangent ogive (coefficient) | OpenRocket 24.12, cone (coefficient) |
+|--:|--:|--:|--:|--:|
+| 1 | 0.164 | 0.164 | 0.00162 | 0.164 |
+| 1.05 | 0.199 | 0.205 | 0.0586 | 0.217 |
+| 1.1 | 0.174 | 0.193 | 0.076 | 0.234 |
+| 1.15 | 0.132 | 0.161 | 0.064 | 0.224 |
+| 1.2 | 0.110 | 0.139 | 0.0382 | 0.200 |
+| 1.25 | 0.112 | 0.132 | 0.0129 | 0.174 |
+| 1.3 | 0.112 | 0.127 | 0.00098 | 0.156 |
 
 - **Which way they differ.** OpenRocket 24.12's tangent ogive is below HPR Sim's at every row, by
-  0.155 to 0.163 in the coefficient. It is 1.0% of HPR Sim's value at Mach 1, rises to 32.2% at
-  Mach 1.1 and falls to 0.6% at Mach 1.3. Its curve has the shape of HPR Sim's, a rise to Mach 1.1
-  and a fall, but from a start near zero, so it peaks at 0.076 where HPR Sim's peaks at 0.234.
+  0.064 to 0.163 in the coefficient. It is 1.0% of HPR Sim's value at Mach 1, rises to 48.4% at
+  Mach 1.14 and falls to 0.9% at Mach 1.3. It peaks at 0.076 near Mach 1.1.
   [OpenRocket's issue #3391](https://github.com/openrocket/openrocket/issues/3391) reports that
-  peak as a false hump of about 0.075 near Mach 1.1.
-- **The control.** OpenRocket 24.12's cone matches HPR Sim's cone within $5 \times 10^{-6}$ at
-  every even hundredth (Mach 1.00, 1.02 and so on). So the number read is again the nose's own
-  pressure drag. At each odd hundredth, OpenRocket's number for either nose is the mean of the two
+  peak as a false hump.
+- **The control.** OpenRocket 24.12's cone matches the method, worked in the test, within
+  $5 \times 10^{-6}$ at every even hundredth (Mach 1.00, 1.02 and so on). So the number read is again
+  the nose's own pressure drag. At each odd hundredth, OpenRocket's number for either nose is the mean of the two
   beside it, as if it read its curve every 0.02 and drew straight lines between. That leaves its
-  cone within 0.001 of HPR Sim's, 0.53%, the most at Mach 1.01.
-
-So from Mach 1 to 1.3, too, OpenRocket 24.12 gives this tangent ogive far less pressure drag than
-its documented method gives: 0.6% to 32.2% of HPR Sim's. This is code against code, and it doesn't
-show which matches a real nose.
+  cone within 0.53% of the method, the most at Mach 1.01.
+- **The cones differ too.** OpenRocket's stands as much as 46% above HPR Sim's, at Mach 1.18. Stoney's
+  measured 3:1 cone sides with HPR Sim's at Mach 1.2, 0.138 against 0.139
+  ([above](#a-noses-drag-against-measured-ones)).
 
 What the two codes' noses do to an apogee is sized, code against code, on the designs of 5 logged
 flights that pass Mach 1 with a tangent-ogive nose. They reach Mach 1.06 on average and none passes
 Mach 1.3, so they sit in the band of the runs from Mach 1 to 1.3. Flown with
 OpenRocket's number for the nose above Mach 1 in place of its own, HPR Sim climbs higher by 1.28% of
-OpenRocket's apogee on average
+OpenRocket's apogee on average, on the nose drag it had before
+[M1.14d](../decisions-and-roadmap.md#m1-14d)
 ([the tangent-ogive nose's line](../accuracy.md#the-tangent-ogive-noses-line),
 [M2.3c13, which sized it](../decisions-and-roadmap.md#m2-3c13)). The design library's report sizes
 a faster flight, on HPR Sim's own thrust and mass rather than OpenRocket's. On its one supersonic
-flight the swap alone moves the apogee from +13.60% to +31.73% of OpenRocket's. With OpenRocket's
-base rule as well, it comes to +0.45%
+flight, flown on the drag as it is now, the swap moves the apogee from −0.53% to +9.45% of OpenRocket's
 ([a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag),
 [the library's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-library-flights.md)).
 
-What stays open: whether the equivalent cone's value matches a measured tangent ogive
+What stays open: a measured tangent ogive between Mach 1 and 1.24, where none has been found
 ([evidence row G40, the nose's pressure drag past Mach 1](../evidence.md#g40),
-[#222, the supersonic drag gap to OpenRocket](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
-[#616, the nose scored against measured tangent ogives](https://github.com/nrdptel/fusionspace-eridanus/issues/616)).
-Published NACA and Air Force reports, read in a
-[research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md)
-and not yet in a committed fixture, lean one way near Mach 1.5. Their means put a nose of this shape at 0.110
-to 0.119, against HPR Sim's 0.130. One report's four cases, as the note works them out, span 0.103 to
-0.136. So HPR Sim's nose drag reads high there, which lowers its apogee. From Mach 2 to 3
-the reports disagree with each other by 10% to 20%.
-[A later note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-drag-reference-spread.md)
-traces this to the Air Force set, which it finds biased high. Two theories side with NACA, and put this
-nose at 0.107 and 0.108 at Mach 1.5. At Mach 2 HPR Sim's nose is within 6% of NACA's values and the theories, and 16% under the Air Force's.
-Nearer Mach 1 the nose reads higher still. Beside the handbook's 3-caliber tangent ogive, 0.052 at Mach 1 and
-0.109 at 1.1, HPR Sim's is 0.112 and 0.125 too high and OpenRocket 24.12's 0.050 and 0.033 too low, so there
-OpenRocket's is the nearer. At Mach 1.3 HPR Sim's is the nearer. Report 1386's nose is 2.93 calibers long, and
-interpolated between its Mach 1.24 and 1.44 points it reads 0.105. HPR Sim's 0.161 on that nose is about 0.056
-too high. OpenRocket's on the 3-caliber one is 0.104 too low. The MIL-HDBK-762 sample calculation
-[above](#drag-against-mil-hdbk-762s-sample-calculation) works a 3-caliber tangent ogive by the
-handbook's methods.
+[#67, the closed form near Mach 1](https://github.com/nrdptel/fusionspace-eridanus/issues/67)). From Mach
+1.24 to 3.06 HPR Sim's nose is [scored against measured ones](#a-noses-drag-against-measured-ones).
 
 The records are
 [`openrocket-nose-pressure-drag.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-nose-pressure-drag.json),
@@ -4954,7 +5525,9 @@ again. The tests
 
 **In short: on the Basic Finner, HPR Sim's normal-force slope reads 9.3% to 24.9% below the
 measured one from Mach 1.08 to 3.15, and its center of pressure lies 0.03 to 0.34 calibers forward
-of the measured one.** Forward is the side that understates stability. The cause is not found.
+of the measured one.** Forward is the side that understates stability. Most of the miss from Mach
+1.83 up is two parts of the fins' lift that HPR Sim leaves out:
+[where the miss comes from](#where-the-miss-comes-from).
 
 What is checked: HPR Sim's slope $C_{N\alpha}$ and center of pressure at a small angle of attack,
 against fits of free flights in the aeroballistic range of Canada's DREV ([DREV] Table IX, PDF
@@ -5031,13 +5604,13 @@ square of the whole angle of attack. On these six rows the fits hold at zero the
 measured slope is a straight-line fit over the angles the models flew. The table gives each fit's
 mean squared yaw, 0.7 to 1.9 square degrees. HPR Sim's [body lift](../glossary.md#body-lift) grows
 with the angle, so at an angle its $C_N/\alpha$ is above its small-angle slope. At each fit's
-root-mean-square yaw the slope's miss is 0.8 to 2.4 percentage points smaller, and the center of
+root-mean-square yaw the slope's miss is 1.0 to 2.4 percentage points smaller, and the center of
 pressure 0.02 to 0.04 calibers further forward:
 
 | Mach | root-mean-square yaw, degrees | HPR Sim's $C_N/\alpha$ there, per rad | error | center-of-pressure error, calibers |
 |--:|--:|--:|--:|--:|
-| 1.077 | 0.95 | 14.01 | −24.1% | −0.10 |
-| 1.293 | 1.22 | 13.91 | −23.9% | −0.07 |
+| 1.077 | 0.95 | 14.06 | −23.9% | −0.10 |
+| 1.293 | 1.22 | 13.90 | −23.9% | −0.07 |
 | 1.832 | 0.84 | 10.59 | −10.1% | −0.36 |
 | 2.375 | 1.00 | 8.98 | −14.6% | −0.21 |
 | 2.718 | 1.38 | 8.39 | −6.9% | −0.31 |
@@ -5067,23 +5640,95 @@ The direction is this body's and does not carry to another rocket. On the measur
 [cone-cylinders](#a-steep-pointed-tip) HPR Sim's body errs both ways, by the tip's angle and the
 tube's length.
 
-The cause is not found
-([#1502](https://github.com/nrdptel/fusionspace-eridanus/issues/1502)). The measurement can't say
-whether the missing lift is the fins' or the body's, since it has no fins-off flights. The row at
+The row at
 Mach 1.077 goes to [the transonic increment](../decisions-and-roadmap.md#m1-14c), where the long
-Arcas Robin model's slope reads both ways, from 8.8% low to 27.1% high
-([Normal force through Mach 1](#normal-force-through-mach-1)). The rows from Mach 1.293 to 2.375
-go to [the supersonic increment](../decisions-and-roadmap.md#m1-14d), and the two above Mach 2.5
-to [the extended band's](../decisions-and-roadmap.md#m1-14h). An earlier issue,
-[#619](https://github.com/nrdptel/fusionspace-eridanus/issues/619), tracks the two rows below
-Mach 1.5.
+Arcas Robin model's slope reads both ways against the tunnel's, from 6.2% low to 27.1% high
+([Normal force through Mach 1](#normal-force-through-mach-1)). The two rows above Mach 2.5 go to
+[the extended band's](../decisions-and-roadmap.md#m1-14h).
+
+##### Where the miss comes from
+
+**In short: a wedge fin lifts more than the thin plate HPR Sim takes it for, and the fins push lift
+onto the body beside them, which HPR Sim leaves out. With both added, the slope reads within 6.4% of
+the measured one from Mach 1.832 up, and the center of pressure from 0.09 calibers forward of it to
+0.07 aft.**
+
+This is worked from published theory beside HPR Sim's numbers. It is not in the flight model
+([why](#why-the-flight-model-stays-as-it-is)).
+
+**The wedge.** Each fin is a single wedge: sharp in front, 0.08 calibers thick at the back, so each
+face turns the air by 2.29° before any angle of attack. Behind a shock, pressure climbs faster than
+the turning angle does. So at the wedge's own angle each face's pressure changes faster with a small tilt than a
+thin plate's does, and the lift rises faster. The factor is the slope of the exact shock's pressure at the
+wedge's own angle $\delta$, over linear theory's $2/\beta$, with $\beta = \sqrt{M^2 - 1}$ ([R1135]
+eqs. 128 and 138):
+
+$$
+F = \frac{\beta}{2}\,\frac{\mathrm{d}C_p}{\mathrm{d}\delta}
+$$
+
+At Mach 1.832 that is 1.102. Busemann's second-order series, worked by hand, gives 1.097. The factor is a
+two-dimensional wedge's. Taking it over a fin with tips is strip theory, as Barrowman's thesis does
+([B67] eq. 3-7).
+
+**The body's share.** The fins' lift spreads onto the body as pressure behind their
+[Mach lines](../glossary.md#mach-cone). NACA Report 1307 works it on a flat body as wide as the real
+one ([PNK57] eq. 23, p. 7), here cut off at the trailing edge, where this body ends (p. 10). For these
+square fins from Mach 1.414 up it comes to $16/(\pi^2\beta^2)$ per radian on the reference area, acting two thirds
+of the way down the root. At Mach 1.832 that is 0.69 per radian. Below Mach 1.414 the fin tips' own
+Mach waves reach the body, and the report turns to slender-body theory (p. 8).
+
+The errors, as in the tables above, with each part added and with both:
+
+| Mach | wedge factor | body's share, per rad | slope error now | with the wedge | with the body's share | with both | center of pressure error now, calibers | center of pressure error with both, calibers |
+|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1.293 | 1.190 | 4.26 (slender body) | −24.9% | −13.0% | −1.6% | +10.3% | −0.03 | +0.39 |
+| 1.832 | 1.102 | 0.69 | −11.2% | −4.8% | −5.4% | +1.0% | −0.34 | −0.09 |
+| 2.375 | 1.120 | 0.35 | −16.1% | −9.7% | −12.8% | −6.4% | −0.18 | +0.07 |
+| 2.718 | 1.136 | 0.25 | −9.3% | −2.0% | −6.5% | +0.8% | −0.27 | −0.01 |
+| 3.147 | 1.158 | 0.18 | −13.0% | −5.4% | −10.9% | −3.3% | −0.23 | +0.05 |
+
+At Mach 1.077 the wedge's bow wave stands off the fin, and there is no exact solution to use.
+
+**What that shows.** From Mach 1.832 up, on all four rows, both parts together leave less than half of
+either miss. That is a strong sign they are the cause, not proof: the range measured whole models,
+never the fins or the body alone.
+
+- **A second set agrees.** On ten runs of a Canadian wind tunnel from Mach 1.5 to 3.1, worked by hand
+  since its readings aren't committed, the mean slope error goes from 10.5% low to 0.6% high at one roll
+  angle and from 12.7% to 1.3% low at the other. The mean center of pressure goes from about 0.25
+  calibers forward to within 0.01.
+- **At Mach 1.293 it fails.** The slender-body form overshoots, 10.3% high and 0.39 calibers aft. That
+  form is close to the report's for a body running on behind the fins, which this one doesn't. The supersonic form carried
+  below its limit there would read 0.1% high on this row, but about 7% high on the tunnel's runs from Mach 1.2 to 1.5.
+- **It leans on HPR Sim's fins.** Barrowman's straight line for the fins beside a body runs 3.8% above the report's own
+  factor here. With the report's, both parts read 1.4% to 8.6% low from Mach 1.832 up.
+
+`hpr_aero::tests::the_basic_finners_missing_lift_is_its_wedge_fins_and_the_bodys_share` works both parts a second way,
+by summing the report's integral over a grid.
+
+###### Why the flight model stays as it is
+
+Both parts move the center of pressure aft, the side that overstates stability, so each needs to be right on
+real fins before a flight carries it.
+
+- **The wedge is this model's.** HPR Sim has no wedge or beveled fin section. A flat plate has no such gain. A plate
+  beveled in front and cut square behind gains about 3% at Mach 2 when it is 2.5% thick; leaving that
+  out reads the margin low. A closed airfoil gains nothing in slope to this order, but its load moves forward,
+  about 4% of the chord on a 5% section at Mach 2. HPR Sim leaves that out too, and there the margin reads high.
+- **The body's share has measurements on both sides.** The Basic Finner wants it here and below Mach 0.5,
+  and so does a model whose fins sat on their own balances, at Mach 0.59. Two others don't. On NASA's Arcas Robin the
+  fins' lift reads right on average without it, and adding it moves the slope away at 20 of 22 rows
+  ([the note on it](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md)). The measured
+  bodies split, so it stays out and stays listed
+  ([#1502](https://github.com/nrdptel/fusionspace-eridanus/issues/1502)).
 
 **What it leaves out.**
 
 - **The fins' section.** The report draws each fin as a single wedge, sharp at the leading edge
   and 0.08 calibers thick at the trailing edge. HPR Sim has no such section, and its fin lift uses
   the planform alone, so the design gives them a square section of that thickness. The lift a
-  wedge's thickness adds is not modeled.
+  wedge's thickness adds is worked beside the model, not in it ([above](#where-the-miss-comes-from)).
 - **Spin.** The models' fins were canted 0°, 2° or 4°, and the fits pool flights of all three
   where they could, so some models rolled. The design's fins are not canted.
 - **Drag and pitch damping.** The same table gives both.
@@ -5094,9 +5739,9 @@ Mach 1.5.
 #### The Basic Finner's drag and pitch damping against DREV's range
 
 **In short: on the Basic Finner, with the drag of its wedge fins, which HPR Sim can't draw, added
-from published figures, HPR Sim's zero-lift drag reads 16.5% to 21.3% below the measured one from
+from published figures, HPR Sim's zero-lift drag reads 18.3% to 22.8% below the measured one from
 Mach 1.83 to 3.15, and its pitch damping 24.7% to 39.6% below it.** Below Mach 1.5 the drag reads
-10.1% high at Mach 1.077, in a band that reaches below the measured one, and 3.5% low at 1.293;
+7.0% high at Mach 1.077, in a band that reaches below the measured one, and 7.5% low at 1.293;
 the damping reads 25.4% high and 16.8% low. Less damping than measured lets a swing in pitch die
 away more slowly than it does, so the rocket looks less steady than it is: the side that does
 not flatter. More, at Mach 1.077, is the side that does. The cause of the drag's miss is not
@@ -5124,7 +5769,7 @@ set no target.
 **The drag.** The models' fins are single wedges, sharp at the leading edge and 0.08 calibers
 thick at the trailing edge. HPR Sim has no such section, so [the design][finner-design] draws them
 square, 0.08 calibers thick. A square fin's blunt leading edge meets the air at its stagnation
-pressure, so as drawn HPR Sim's drag reads 34.5% to 138.1% above DREV's, which says nothing about
+pressure, so as drawn HPR Sim's drag reads 31.4% to 136.4% above DREV's, which says nothing about
 the rest of the body. So the report takes out the square edges' two terms, the leading edge's and
 HPR Sim's trailing-edge rule, and puts in the wedge's two, from cited sources
 ([the wedge note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/basic-finner-wedge-drag.md),
@@ -5142,20 +5787,20 @@ HPR Sim's trailing-edge rule, and puts in the wedge's two, from cited sources
   lies 1.3 to 3.1 times above HPR Sim's own trailing-edge rule, which is a rocket base's
   ([#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514)).
 
-For example, at Mach 2.375 the buildup as drawn is 0.934. Of that, its square leading edge is
-0.592 and its trailing-edge rule 0.043, which leaves 0.299 for the body, the nose, the friction
+For example, at Mach 2.375 the buildup as drawn is 0.927. Of that, its square leading edge is
+0.592 and its trailing-edge rule 0.043, which leaves 0.292 for the body, the nose, the friction
 and the body's base. The wedge's faces add 0.016 and its trailing edges 0.065 to 0.073, so HPR
-Sim's $C_{D0}$ is 0.384, from 0.380 to 0.388. DREV's $C_{X0}$ is 0.484, so HPR Sim reads 20.6%
+Sim's $C_{D0}$ is 0.377, from 0.373 to 0.381. DREV's $C_{X0}$ is 0.484, so HPR Sim reads 22.1%
 below the measured value.
 
-| Mach | DREV's $C_{X0}$ (coefficient) | its shots' drag coefficient | HPR Sim's drag coefficient, square edges out (coefficient) | the wedge faces' drag coefficient | the wedge trailing edges' drag coefficient | HPR Sim's $C_{D0}$ (coefficient; band) | error (band) |
+| Mach | DREV's $C_{X0}$ (coefficient) | its shots' $C_{X0}$ (coefficient; band) | HPR Sim's drag coefficient, square edges out (coefficient) | the wedge faces' drag coefficient | the wedge trailing edges' drag coefficient | HPR Sim's $C_{D0}$ (coefficient; band) | error (band) |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 1.077 | 0.863 | 0.854 to 0.868 | 0.606 | 0.110 | 0.175 to 0.293 | 0.950 (0.781 to 1.011) | +10.1% (−9.5% to +17.1%) |
-| 1.293 | 0.731 | 0.701 to 0.760 | 0.487 | 0.043 | 0.151 to 0.200 | 0.706 (0.681 to 0.730) | −3.5% (−6.8% to −0.1%) |
-| 1.832 | 0.585 | 0.567 to 0.598 | 0.362 | 0.022 | 0.098 to 0.110 | 0.488 (0.482 to 0.494) | −16.5% (−17.6% to −15.5%) |
-| 2.375 | 0.484 | 0.473 to 0.500 | 0.299 | 0.016 | 0.065 to 0.073 | 0.384 (0.380 to 0.388) | −20.6% (−21.4% to −19.7%) |
-| 2.718 | 0.435 | 0.400 to 0.452 | 0.272 | 0.014 | 0.053 to 0.061 | 0.342 (0.338 to 0.346) | −21.3% (−22.2% to −20.4%) |
-| 3.147 | 0.373 | 0.350 to 0.385 | 0.244 | 0.012 | 0.041 to 0.049 | 0.301 (0.297 to 0.305) | −19.3% (−20.4% to −18.2%) |
+| 1.077 | 0.863 | 0.854 to 0.868 | 0.579 | 0.110 | 0.175 to 0.293 | 0.923 (0.754 to 0.984) | +7.0% (−12.6% to +14.0%) |
+| 1.293 | 0.731 | 0.701 to 0.760 | 0.458 | 0.043 | 0.151 to 0.200 | 0.676 (0.652 to 0.701) | −7.5% (−10.8% to −4.2%) |
+| 1.832 | 0.585 | 0.567 to 0.598 | 0.352 | 0.022 | 0.098 to 0.110 | 0.478 (0.472 to 0.484) | −18.3% (−19.3% to −17.3%) |
+| 2.375 | 0.484 | 0.473 to 0.500 | 0.292 | 0.016 | 0.065 to 0.073 | 0.377 (0.373 to 0.381) | −22.1% (−22.9% to −21.2%) |
+| 2.718 | 0.435 | 0.400 to 0.452 | 0.265 | 0.014 | 0.053 to 0.061 | 0.336 (0.332 to 0.340) | −22.8% (−23.8% to −21.9%) |
+| 3.147 | 0.373 | 0.350 to 0.385 | 0.238 | 0.012 | 0.041 to 0.049 | 0.295 (0.291 to 0.299) | −21.0% (−22.1% to −19.9%) |
 
 The table's $C_{X0}$ has a printed probable error only at the first two rows, under 0.5%. At the
 other four, each shot was fitted its own $C_{X0}$ (DREV's section 5.2), and every shot's fit prints
@@ -5198,19 +5843,20 @@ is −226.2, against DREV's −306.5: 26.2% below the measured damping.
 A positive error is more damping than measured. DREV's report notes that its damping scatters
 more than its other coefficients and that the multiple fit near Mach 2.4 is off the trend.
 
-**By band.** From Mach 1.5 to 2.5, the band this comparison was added for, the drag reads 16.5%
-and 20.6% low and the damping 24.7% and 26.2% low. Below Mach 1.5 the drag reads 10.1% high and
-3.5% low, and the damping 25.4% high and 16.8% low. From Mach 2.5 to 3.5 the drag reads 21.3% and
-19.3% low and the damping 39.6% and 30.4% low.
+**By band.** From Mach 1.5 to 2.5, the band this comparison was added for, the drag reads 18.3%
+and 22.1% low and the damping 24.7% and 26.2% low. Below Mach 1.5 the drag reads 7.0% high and
+7.5% low, and the damping 25.4% high and 16.8% low. From Mach 2.5 to 3.5 the drag reads 22.8% and
+21.0% low and the damping 39.6% and 30.4% low.
 
 **What it means.** From Mach 1.832 up HPR Sim's drag is below every shot of its row at both ends
 of the wedge's band. It stays below DREV's even with the trailing edges at a vacuum, the most a
 base can add: so the miss is not the wedge's base. Its cause is not found
-([#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513)). The candidates are the
+([#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513)). It was 16.5% to 21.3% until the nose took the exact cone's drag, which is
+7% to 9% less there ([Noses past Mach 1](#drag-through-mach-1)). The nose's excess had hidden part of the miss. The candidates are the
 body's base, the friction and how the fins' bases share the body's wake, and none is measured
 here. On this body a drag that low would, other things equal, put a simulated apogee too high. At Mach 1.293 the
-drag is inside the shots' spread. At Mach 1.077 the value with the faces at that upper bound and the
-trailing edges at their band's middle reads 10.1% high, above every shot, but its low end reads 9.5% low: the faces' figure is an upper bound with nothing below it,
+drag is below every shot too, just so at the band's high end. At Mach 1.077 the value with the faces at that upper bound and the
+trailing edges at their band's middle reads 7.0% high, above every shot, but its low end reads 12.6% low: the faces' figure is an upper bound with nothing below it,
 the trailing edges rest on one steep figure, and the row's three shots flew from Mach 1.056 to
 1.116, where that figure moves fast. So the sign there is not settled. A drag that reads high
 puts a simulated apogee too low, the side that flatters when it is held against an altitude
@@ -5324,9 +5970,12 @@ ellipse's integrals ([N09] eq. 3.70–3.71). Supersonic forcing and damping with
 [adr-028]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0028-drag-through-mach-1-niskanens-appendix-b-stoneys.md
 [adr-349]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0349-m2-3c6-in-four-the-public-nose-probe-first.md
 [adr-351]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0351-m1-14b-in-eight-the-basic-finners-normal-force-first.md
+[adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 [adr-362]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md
 [wind-tunnel]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/arcas-robin-wind-tunnel.json
 [drag-fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/drag-vs-mach.json
+[measured-noses]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/measured-noses.json
+[adr-490]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md
 [curves-fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/rocketpy-drag-curves.json
 [handbook-fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/mil-hdbk-762-sample-drag.json
 [adr-029]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0029-drag-against-rasaero-ii-through-mach-2-the-gap.md
@@ -5366,6 +6015,7 @@ ellipse's integrals ([N09] eq. 3.70–3.71). Supersonic forcing and damping with
 [adr-099]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0099-tube-fins-flown-as-ring-wings.md
 [adr-102]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0102-tube-fins-centre-of-pressure-measured-against.md
 [adr-489]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md
+[adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
 [adr-426]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md
 [adr-166]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0166-a-fin-root-that-follows-the-body.md
 [adr-167]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0167-a-part-s-drag-override-as-openrocket-flies-it.md

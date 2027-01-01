@@ -168,7 +168,8 @@ impl FileLimits {
 /// reader takes no row of it for the pad. One that starts in the
 /// climb by its logger's rule may start past the fastest of it, and gives no top speed or burnout then. One that starts in the
 /// thrust shows no pad to tell whether gravity is in its accelerometer's readings, and its other samples may say otherwise than its family. And
-/// one of fewer samples a second than the [`FIT_HZ`] a one-second fit takes gives no canopy's rate or opening.
+/// one of fewer samples a second than the [`FIT_HZ`] a one-second fit takes gives no canopy's rate or opening. It gives none
+/// whatever else it holds, so where the reader first names a gap, or a stop told from the noise of its last seconds, only the reason differs.
 /// The reader places the pad of a file that starts in the climb by its logger's rule, and reads a landing there only
 /// where the file ends at rest within that pad's own error; elsewhere it gives none, nor a rate, which needs the landing.
 /// That one is counted against a limit too, as a reader that saw no landing at all would pass by it.
@@ -180,9 +181,10 @@ pub fn withheld_by_rule(quantity: Quantity, reason: Reason, limits: FileLimits) 
         (Q::Liftoff | Q::FlightTime, Reason::ShortPad) => limits.short_pad() || limits.in_the_climb,
         (Q::TopSpeed | Q::Burnout, Reason::ShortPad) => limits.in_the_climb,
         (Q::TopAcceleration, Reason::GravityUnstated) => limits.starts_in_the_thrust(),
-        (Q::DrogueRate | Q::MainOpening | Q::MainRate, Reason::SampledTooSlowly) => {
-            limits.slowest_hz < FIT_HZ
-        }
+        (
+            Q::DrogueRate | Q::MainOpening | Q::MainRate,
+            Reason::SampledTooSlowly | Reason::TrackGap,
+        ) => limits.slowest_hz < FIT_HZ,
         (
             Q::Landing | Q::DescentRate | Q::DrogueRate | Q::MainOpening | Q::MainRate,
             Reason::EndsBeforeLanding,
@@ -1268,6 +1270,16 @@ impl Test {
             && self.above.holds(MISS_SHARE)
             && self.inside.holds(INSIDE_SHARE)
     }
+
+    /// Whether the counts allow that the interval holds at least 90%, each tail missing no more than
+    /// 5%: the test read one way. An interval made wider than 90% on purpose passes it and can fail
+    /// [`Self::passes`]. One too narrow, or shifted, fails it where the counts are many enough to
+    /// fail the test for that. Counts of nothing fail it.
+    pub fn holds_at_least(&self) -> bool {
+        self.below.low <= MISS_SHARE
+            && self.above.low <= MISS_SHARE
+            && self.inside.high >= INSIDE_SHARE
+    }
 }
 
 /// One reading's check on one set.
@@ -1484,15 +1496,23 @@ pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
 
 /// Whether `quantity`'s low share on days in `band` is taken at Wilks's 95/95 rank
 /// (`interval::fit_low_95_95`) and not the split-conformal one: the cold band's corrected apogee
-/// height and descent rate. The low share is the flattering end, past which the truth lies above
-/// the interval. These are the two ends where, at the split-conformal rank, more than 1 in 20
-/// truths lay above the interval on test sets A and B together (#1786). The choice follows that
-/// count and no property of the cold band's air: a flight's lapse error is drawn for its band,
+/// height and descent rate, and the cold and middle bands' corrected top speed. The low share is the
+/// flattering end, past which the truth lies above the interval. These are the four ends where, at
+/// the split-conformal rank, more than 1 in 20 truths lay above the interval on test sets A and B
+/// together: 17 of 292 for the first two (#1786), 19 of 365 for the middle band's top speed, once base drag and the
+/// fins' force had moved the flights, and 5 of 85 for the cold band's, once the log reader had changed too
+/// ([ADR-416, the cold band's flattering end](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md), and its
+/// amendments). The choice follows that
+/// count and no property of a band's air: a flight's lapse error is drawn for its band,
 /// not for the day's offset inside it ([`lapse_error_share`]), and every other end carries a
 /// sampling spread of its own at its conformal rank. `cargo xtask synthetic` fails when more
 /// than 1 in 20 truths lie above any of them on the two sets.
 pub fn low_share_at_95_95(quantity: Quantity, band: AirBand) -> bool {
-    band == AirBand::Cold && matches!(quantity, Quantity::ApogeeHeight | Quantity::DescentRate)
+    match quantity {
+        Quantity::ApogeeHeight | Quantity::DescentRate => band == AirBand::Cold,
+        Quantity::TopSpeed => band != AirBand::Warm,
+        _ => false,
+    }
 }
 
 /// `quantity`'s shares fitted again on those of `flights` whose day lies in `band`
@@ -1917,6 +1937,56 @@ mod tests {
         assert!(split >= 1, "{split}");
     }
 
+    /// The four ends ADR-416 and its amendments name take their low share at Wilks's rank, on their
+    /// band's flights, and no other end does: with 100 shares the 2nd lowest, not the 5th.
+    #[test]
+    fn four_low_shares_are_at_the_95_95_rank() {
+        for quantity in KNOWN_AIR {
+            for (band, day_offset_k) in [
+                (AirBand::Cold, -12.0),
+                (AirBand::Middle, 0.0),
+                (AirBand::Warm, 12.0),
+            ] {
+                let flights: Vec<FlightSaid> = (0..100_u32)
+                    .map(|index| FlightSaid {
+                        index: u64::from(index),
+                        design: 0,
+                        logger: "pnut",
+                        kept_s: 2.0,
+                        air_offset_k: day_offset_k,
+                        said: vec![(
+                            quantity,
+                            Said::Stated(Compared {
+                                reading: 1.0 + f64::from(index),
+                                bound: 1.0,
+                                interval: Interval {
+                                    low: 0.0,
+                                    high: 1.0,
+                                },
+                                truth: 0.0,
+                            }),
+                        )],
+                        known_air: Vec::new(),
+                        day_offset_k,
+                    })
+                    .collect();
+                let farther = matches!(
+                    (quantity, band),
+                    (
+                        Quantity::ApogeeHeight | Quantity::DescentRate,
+                        AirBand::Cold
+                    ) | (Quantity::TopSpeed, AirBand::Cold | AirBand::Middle)
+                );
+                let fitted = fitted_in_band(quantity, band, &flights).unwrap();
+                assert_eq!(
+                    (fitted.low, fitted.high),
+                    (if farther { 2.0 } else { 5.0 }, 96.0),
+                    "{quantity:?} {band:?}"
+                );
+            }
+        }
+    }
+
     /// A corrected reading is fitted and counted in the band of its day's offset at the pad,
     /// not in the synthetic air's own: 60 flights whose day is colder than −10 K and whose
     /// synthetic air is not fit the cold band's shares and no other's, and the check counts
@@ -2154,6 +2224,43 @@ mod tests {
         assert!(!check.test.below.holds(MISS_SHARE));
     }
 
+    /// The test read one way: an interval that holds 90% passes it as it passes the test, one made
+    /// wider passes it and fails the test, and one narrowed, or missing on one side only, fails
+    /// both, as no reading compared does.
+    #[test]
+    fn an_interval_wider_on_purpose_holds_at_least_90_percent() {
+        let normal = check(Quantity::ApogeeHeight, &normal_flights());
+        assert!(normal.test.passes() && normal.test.holds_at_least());
+        let wide = normal.probes[&Probe::Widened];
+        assert!(!wide.passes() && wide.holds_at_least(), "{wide:?}");
+        for probe in [Probe::Narrowed, Probe::ShiftedDown] {
+            let test = normal.probes[&probe];
+            assert!(!test.passes() && !test.holds_at_least(), "{test:?}");
+        }
+        // One tail too many, with nine in ten or more inside: 8 of 100 below and none above pass, as
+        // the band on 8 reaches down to 5%; 16 don't, and neither do 16 above.
+        let counts = |below, above| {
+            Test::of(Counts {
+                given: 100,
+                below,
+                inside: 100 - below - above,
+                above,
+            })
+        };
+        assert!(counts(8, 0).holds_at_least());
+        // Nine in ten or more must be inside too, whatever the tails: 75 of 1,086 on each side is within
+        // what a true 5% gives, and both together aren't.
+        let both = Test::of(Counts {
+            given: 1_086,
+            below: 75,
+            inside: 936,
+            above: 75,
+        });
+        assert!(both.below.low <= 0.05 && both.above.low <= 0.05 && !both.holds_at_least());
+        assert!(!counts(16, 0).holds_at_least() && !counts(0, 16).holds_at_least());
+        assert!(!Test::of(Counts::default()).holds_at_least());
+    }
+
     #[test]
     fn a_truth_that_is_not_a_number_leaves_no_error_scale() {
         let mut flights = normal_flights();
@@ -2303,7 +2410,7 @@ mod tests {
                 quantity,
                 Quantity::Liftoff | Quantity::FlightTime | Quantity::TopSpeed | Quantity::Burnout
             ),
-            Reason::SampledTooSlowly => matches!(
+            Reason::SampledTooSlowly | Reason::TrackGap => matches!(
                 quantity,
                 Quantity::DrogueRate | Quantity::MainOpening | Quantity::MainRate
             ),
@@ -2348,7 +2455,9 @@ mod tests {
                 slowest_hz: FIT_HZ,
                 ..poor
             };
-            assert!(!by(slow, Reason::SampledTooSlowly), "{quantity:?}");
+            for reason in [Reason::SampledTooSlowly, Reason::TrackGap] {
+                assert!(!by(slow, reason), "{quantity:?}");
+            }
         }
         // The limits are the logger's own.
         let of = |logger: &'static str| {

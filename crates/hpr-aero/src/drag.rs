@@ -13,10 +13,13 @@
 //!   (eq. 3.86) through Mach 1 to appendix B's wave drag ([`crate::nose_drag`]); boattails by the
 //!   boattail rule (eq. 3.88, [`boattail_factor`]) to Mach 0.8 and their supersonic wave drag
 //!   from Mach 1 ([`crate::afterbody`]); a lip in a boattail's wake loses a share of its own.
-//! - **Base drag** ([`base_drag_coefficient`], eq. 3.94) on the aft base, less the thrusting
-//!   motors' area, relieved behind a boattail ([`crate::afterbody`]).
-//! - **Fin pressure drag** ([`fin_pressure_drag_coefficient`], eq. 3.89–3.93) on the fins' frontal
-//!   area `N t s`.
+//! - **Base drag** ([`base_drag_coefficient`], measured flat bases below Mach 1.05 and eq. 3.94
+//!   past it) on the aft base, relieved behind a boattail ([`crate::afterbody`]). A burning motor
+//!   changes nothing: the whole base keeps its coasting value.
+//! - **Fin pressure drag** ([`fin_pressure_drag_coefficient`], eq. 3.89–3.93, and past Mach 1 an
+//!   airfoil's wave drag, [`airfoil_pressure_drag_coefficient`]) on the fins' frontal area `N t s`.
+//! - **Steps in radius** drag by a measured law at every height, never more than a flat face or a
+//!   base ([`crate::step_drag`]).
 //! - **Parasitic drag** of launch lugs and rail buttons ([`launch_lug_drag`], eq. 3.95–3.96, and
 //!   Niskanen's rail-pin rule, p. 52).
 //! - **Angle of attack** ([`axial_drag_alpha_factor`], §3.4.7): `C_A = C_D0 f(α)`.
@@ -45,6 +48,7 @@ use crate::body::BodyGeometry;
 use crate::error::{AeroError, check_dimension, check_mach};
 use crate::fins::FinGeometry;
 use crate::nose_drag::PressureDragCurve;
+use crate::step_drag::{LayerStep, StepFacing};
 use crate::tube_fins::TUBE_FIN_MACH_LIMIT;
 
 /// Reynolds number below which the friction formulas no longer hold and the coefficient is held
@@ -226,13 +230,83 @@ pub fn stagnation_drag_coefficient(mach: f64) -> Result<f64, AeroError> {
     Ok(0.85 * stagnation_pressure_ratio(mach)?)
 }
 
-/// Base drag `(C_D•)_base` on the base area: `0.12 + 0.13 M²` below Mach 1 and `0.25/M` from
-/// Mach 1, continuous at 0.25 (Niskanen 2009 eq. 3.94, after Fleeman).
+/// The base drag coefficient a flat base tends to at rest, on the base's area
+/// ([`base_drag_coefficient`]).
+pub const BASE_DRAG_AT_REST: f64 = 0.15;
+
+/// The last Mach number NASA TP-2638 measured its flat base at, 0.82. [`base_drag_coefficient`]
+/// holds its value there up to [`BASE_DRAG_RISE_START_MACH`].
+pub const BASE_DRAG_MEASURED_MACH: f64 = 0.82;
+
+/// Where the base drag starts its transonic rise, Mach 0.9 ([`base_drag_coefficient`]).
+pub const BASE_DRAG_RISE_START_MACH: f64 = 0.9;
+
+/// Where the base drag's transonic rise meets `0.25/M`, Mach 1.05: the measured peak on Hart's
+/// body flown free ([`base_drag_coefficient`]).
+pub const BASE_DRAG_PEAK_MACH: f64 = 1.05;
+
+/// Base drag `(C_D•)_base` of a body's flat aft face, on that face's area:
+///
+/// | Mach number | coefficient |
+/// |---|---|
+/// | to 0.82 | `0.15 (1 − M²)^(−1/8)` |
+/// | 0.82 to 0.9 | held at its value at 0.82, 0.172 |
+/// | 0.9 to 1.05 | a straight line to `0.25/1.05`, 0.238 |
+/// | from 1.05 | `0.25/M` (Niskanen 2009 eq. 3.94, after Fleeman) |
+///
+/// - **To Mach 0.82** the level 0.15 and the power are set on NASA TP-2638 (Powers, Huffman and Fox
+///   1986, Table 4(a), p. 45): a full-scale body of revolution with a closed flat base, 20.3 cm
+///   across, on a strut that ends 4.1 diameters ahead of the base. It measured 0.1531, 0.1576,
+///   0.1615 and 0.1720 at Mach 0.30, 0.50, 0.71 and 0.82, which the rule meets within 0.0022.
+///   Hoerner expects such a rise, "a certain power of the Prandtl factor" (*Fluid-Dynamic Drag*,
+///   1965, p. 16-4).
+/// - **To Mach 1.05** it follows the shape of Hart's body in free flight (NACA RM L52E06, 1952,
+///   Fig. 8, p. 16): level to Mach 0.9, then a steep rise to 0.240 at Mach 1.05, where `0.25/M` is
+///   0.238.
+///
+/// The rule replaces eq. 3.94's `0.12 + 0.13 M²` below Mach 1, which read 0.021 low at Mach 0.30
+/// and 0.035 high at Mach 0.82 on TP-2638's body, and 0.071 high at Mach 0.9 on Hart's
+/// ([ADR-491][adr-491]). It still reads high, by up to 0.054 from Mach 0.6 to 0.95, on the measured
+/// bases with fins just ahead of them or in a small tunnel.
+///
+/// It holds with a motor burning too: the whole face keeps this value
+/// ([`crate::AeroModel::drag`]).
+///
+/// [adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
 ///
 /// # Errors
 ///
 /// [`AeroError::Domain`] for a negative or non-finite Mach number.
 pub fn base_drag_coefficient(mach: f64) -> Result<f64, AeroError> {
+    check_mach_any(mach)?;
+    Ok(if mach < BASE_DRAG_PEAK_MACH {
+        let m = mach.min(BASE_DRAG_MEASURED_MACH);
+        let level = BASE_DRAG_AT_REST * (1.0 - m * m).powf(-0.125);
+        if mach <= BASE_DRAG_RISE_START_MACH {
+            level
+        } else {
+            let share = (mach - BASE_DRAG_RISE_START_MACH)
+                / (BASE_DRAG_PEAK_MACH - BASE_DRAG_RISE_START_MACH);
+            level + share * (0.25 / BASE_DRAG_PEAK_MACH - level)
+        }
+    } else {
+        0.25 / mach
+    })
+}
+
+/// Drag of a fin's square trailing edge on its frontal area: `0.12 + 0.13 M²` below Mach 1 and
+/// `0.25/M` from Mach 1, continuous at 0.25 (Niskanen 2009 eq. 3.92, which gives the edge the base
+/// drag of eq. 3.94, after Fleeman).
+///
+/// A body's flat base takes [`base_drag_coefficient`] instead, set on measured bases of bodies of
+/// revolution. They say nothing about a thin edge, whose wake sheds vortices across the flow: thin
+/// blunt edges measured 0.10 to 0.19 at low speed and 0.29 to 0.39 at Mach 0.8
+/// (`docs/research/fin-edge-drag.md` §3), so the body's lower value there would read further off.
+///
+/// # Errors
+///
+/// [`AeroError::Domain`] for a negative or non-finite Mach number.
+pub fn trailing_edge_drag_coefficient(mach: f64) -> Result<f64, AeroError> {
     check_mach_any(mach)?;
     Ok(if mach < 1.0 {
         0.12 + 0.13 * mach * mach
@@ -295,13 +369,13 @@ pub fn boattail_factor(
 }
 
 /// Pressure drag of a fin set on its frontal area `N t s` (Niskanen 2009 eq. 3.89–3.93): the
-/// leading edge's `(C_D•)_LE⊥ cos² Γ_L` plus the trailing edge's share of base drag.
+/// leading edge's `(C_D•)_LE⊥ cos² Γ_L` plus the trailing edge's drag.
 ///
 /// | cross-section | leading edge, `(C_D•)_LE⊥` | trailing edge |
 /// |---|---|---|
-/// | square | blunt face, [`stagnation_drag_coefficient`] (eq. 3.90) | base drag (eq. 3.92) |
-/// | rounded | cylinder in crossflow (eq. 3.89) | half the base drag |
-/// | airfoil | cylinder in crossflow (eq. 3.89) | none |
+/// | square | blunt face, [`stagnation_drag_coefficient`] (eq. 3.90) | [`trailing_edge_drag_coefficient`] (eq. 3.92) |
+/// | rounded | cylinder in crossflow (eq. 3.89) | half the square edge's |
+/// | airfoil | cylinder in crossflow (eq. 3.89); past Mach 1 the buildup takes [`airfoil_pressure_drag_coefficient`] instead | none |
 ///
 /// with eq. 3.89 (after Barrowman 1967 eq. 4-17–4-19): `(1 − M²)^−0.417 − 1` below Mach 0.9,
 /// `1 − 1.785 (M − 0.9)` to Mach 1, and `1.214 − 0.502/M² + 0.1095/M⁴` above. `Γ_L` is the
@@ -335,10 +409,10 @@ pub fn fin_pressure_drag_coefficient(
             1.214 - 0.502 * i2 + 0.1095 * i2 * i2
         }
     };
-    let base = base_drag_coefficient(mach)?;
+    let edge = trailing_edge_drag_coefficient(mach)?;
     let (leading, trailing) = match cross_section {
-        FinCrossSection::Square => (stagnation_drag_coefficient(mach)?, base),
-        FinCrossSection::Rounded => (rounded(), 0.5 * base),
+        FinCrossSection::Square => (stagnation_drag_coefficient(mach)?, edge),
+        FinCrossSection::Rounded => (rounded(), 0.5 * edge),
         FinCrossSection::Airfoil => (rounded(), 0.0),
         // A new cross-section needs a drag decision.
         _ => {
@@ -350,6 +424,72 @@ pub fn fin_pressure_drag_coefficient(
     let c = leading_edge_sweep_rad.cos();
     Ok(leading * c * c + trailing)
 }
+
+/// Where an airfoil fin's wave drag ([`airfoil_pressure_drag_coefficient`]) takes over whole: Mach
+/// 1.2, below which thin-airfoil theory's `1/√(M² − 1)` runs away.
+pub const AIRFOIL_WAVE_DRAG_MACH: f64 = 1.2;
+
+/// Pressure drag of a strip of airfoil fin on its frontal area, thickness times span, at any Mach
+/// number, for a thickness over chord of `thickness_to_chord` and a leading edge swept by
+/// `leading_edge_sweep_rad`. The buildup takes the mean over [`FIN_STRIPS`] strips, so a tapered fin of
+/// one thickness weighs each strip's `(t/c)²` by its chord, as DATCOM's eq. 4.1.5.1-m does.
+///
+/// To Mach 1 it is [`fin_pressure_drag_coefficient`]'s airfoil row, a cylinder as thick as the fin.
+/// Faster than sound that charges the whole thickness as a blunt edge, where an airfoil's edge is
+/// far thinner and the rest of it a slender wedge. From Mach 1.2 it is USAF DATCOM's round-nosed
+/// airfoil (AFWAL-TR-83-3048, §4.1.5.1, eqs. 4.1.5.1-n and -o, p. 4.1.5.1-16): the drag of the blunt
+/// edge, on twice its radius, plus a sharp biconvex wing's wave drag:
+///
+/// `C = (2r/t) (C_D•)_LE⊥ cos² Γ_L + (16/3)(t/c) / max(√(M² − 1), tan Γ_L)`
+///
+/// with a NACA four-digit section's edge radius, `r = 1.1019 (t/c)² c` (NACA Report 460, 1933), so
+/// `2r/t = 2.2038 t/c`. `tan Γ_L` stands in where the edge is swept behind the Mach line, DATCOM's
+/// own condition. `(C_D•)_LE⊥` is the buildup's own row for a round edge ([N09] eq. 3.89), not
+/// DATCOM's chart (Fig. 4.1.5.1-30), which takes the Mach number across the edge: on an edge swept
+/// 45° the chart reads 47% lower at Mach 1.2 and 14% lower at Mach 2, so this leans high there. The
+/// whole is never more than the whole-thickness cylinder. Between Mach 1 and 1.2 it runs in a
+/// straight line, HPR Sim's join.
+///
+/// One measured section checks it: a NACA 65-009 drags 7.5 at Mach 1.65 and 11 at 2.4, as
+/// `C √(M² − 1)/(t/c)²` on the planform (Hoerner 1965 p. 17-15). This rule, given that section's own
+/// edge radius (0.552% of the chord, NACA Report 824), reads 7.2 and 8.7: 4% and 21% low. With the
+/// four-digit radius it always takes, it reads 8.4 and 10.8: 11% high and 2% low.
+///
+/// [N09]: https://openrocket.sourceforge.net/thesis.pdf
+///
+/// # Errors
+///
+/// [`AeroError::Domain`] for a negative or non-finite Mach number or `thickness_to_chord`, or a
+/// sweep outside `(−π/2, π/2)`.
+pub fn airfoil_pressure_drag_coefficient(
+    leading_edge_sweep_rad: f64,
+    thickness_to_chord: f64,
+    mach: f64,
+) -> Result<f64, AeroError> {
+    check_dimension("fin thickness over chord", thickness_to_chord, true)?;
+    let cylinder =
+        |m: f64| fin_pressure_drag_coefficient(FinCrossSection::Airfoil, leading_edge_sweep_rad, m);
+    if mach <= 1.0 {
+        return cylinder(mach);
+    }
+    let supersonic = |m: f64| -> Result<f64, AeroError> {
+        let edge = cylinder(m)?;
+        let beta = (m * m - 1.0).sqrt();
+        let wave = 16.0 / 3.0 * thickness_to_chord / beta.max(leading_edge_sweep_rad.tan().abs());
+        Ok((AIRFOIL_EDGE_DIAMETER * thickness_to_chord * edge + wave).min(edge))
+    };
+    if mach >= AIRFOIL_WAVE_DRAG_MACH {
+        return supersonic(mach);
+    }
+    let (at_1, joined) = (cylinder(1.0)?, supersonic(AIRFOIL_WAVE_DRAG_MACH)?);
+    // Also refuses a NaN Mach number, through the edge's own check.
+    cylinder(mach)?;
+    Ok(at_1 + (joined - at_1) * (mach - 1.0) / (AIRFOIL_WAVE_DRAG_MACH - 1.0))
+}
+
+/// Twice a NACA four-digit airfoil's leading-edge radius over its thickness, per unit of
+/// thickness over chord: `r = 1.1019 (t/c)² c` (NACA Report 460, 1933).
+const AIRFOIL_EDGE_DIAMETER: f64 = 2.0 * 1.1019;
 
 /// Parasitic drag of a launch lug (Niskanen 2009 eq. 3.95–3.96): the coefficient
 /// `max{1.3 − 0.3 l/d, 1} (C_D•)_stag` on the area `π r_ext² − π r_int² max{1 − l/d, 0}`, returned
@@ -461,23 +601,11 @@ pub struct DragConditions {
     /// Freestream Reynolds number per meter, `V/ν`, 1/m. The buildup multiplies it by the rocket's
     /// length (Niskanen 2009 eq. 3.12, p. 42).
     pub reynolds_per_m: f64,
-    /// Whether a motor is thrusting. It selects an override table's power-on curve.
+    /// Whether a motor is thrusting. It selects an override table's power-on curve, and a drag
+    /// model may read it ([`crate::DragModel`]). The buildup doesn't: a flat base keeps its
+    /// coasting drag, on its whole area, while a motor burns ([`base_drag_coefficient`]).
     pub thrusting: bool,
-    /// Total cross-section area of the motors thrusting into the aft base, m², subtracted from
-    /// the base area (Niskanen 2009 pp. 50–51). Zero while coasting. It leaves out motors in pods.
-    pub thrusting_motor_area_m2: f64,
-    /// Total cross-section area of the thrusting motors in pods, m², one total for each pod set
-    /// that holds motor mounts, in the order of [`hpr_design::Layout::motor_pod_sets`]: each pod's
-    /// share, its set's total over the set's pods, comes off its own base. Zero while none
-    /// thrusts; at most [`MOTOR_POD_SETS`] sets.
-    #[serde(default)]
-    pub thrusting_pod_motor_areas_m2: [f64; MOTOR_POD_SETS],
 }
-
-/// The most pod sets holding motor mounts that a rocket's drag tells apart
-/// ([`DragConditions::thrusting_pod_motor_areas_m2`]); a layout with more is refused. A fixed
-/// number keeps the conditions a plain value, built at every step of a flight without allocating.
-pub const MOTOR_POD_SETS: usize = 4;
 
 impl DragConditions {
     /// Coasting at `reynolds_per_m`.
@@ -485,54 +613,24 @@ impl DragConditions {
         Self {
             reynolds_per_m,
             thrusting: false,
-            thrusting_motor_area_m2: 0.0,
-            thrusting_pod_motor_areas_m2: [0.0; MOTOR_POD_SETS],
         }
     }
 
-    /// Thrusting at `reynolds_per_m`, with motors of total cross-section `motor_area_m2` in the aft
-    /// base (zero when the area is unknown: then the base drag gets no relief).
-    pub fn thrusting(reynolds_per_m: f64, motor_area_m2: f64) -> Self {
+    /// Thrusting at `reynolds_per_m`: at least one motor burns.
+    pub fn thrusting(reynolds_per_m: f64) -> Self {
         Self {
             reynolds_per_m,
             thrusting: true,
-            thrusting_motor_area_m2: motor_area_m2,
-            thrusting_pod_motor_areas_m2: [0.0; MOTOR_POD_SETS],
         }
     }
 
-    /// These conditions with thrusting motors in pods, of total cross-section
-    /// `pod_motor_areas_m2[k]` in the `k`th pod set holding motor mounts, each pod's share off its
-    /// own base ([`Self::thrusting_pod_motor_areas_m2`]). The area in the aft base
-    /// ([`Self::thrusting`]) is the airframe's motors' alone.
-    #[must_use]
-    pub fn with_pod_motors(mut self, pod_motor_areas_m2: [f64; MOTOR_POD_SETS]) -> Self {
-        self.thrusting_pod_motor_areas_m2 = pod_motor_areas_m2;
-        self
-    }
-
-    /// Checks that the Reynolds number and the area are finite and non-negative, and that a
-    /// coasting rocket has no thrusting area.
+    /// Checks that the Reynolds number is finite and non-negative.
     ///
     /// # Errors
     ///
     /// [`AeroError::Domain`] otherwise.
     pub fn validate(&self) -> Result<(), AeroError> {
         check_dimension("Reynolds number per meter", self.reynolds_per_m, true)?;
-        check_dimension("thrusting motor area", self.thrusting_motor_area_m2, true)?;
-        for area in self.thrusting_pod_motor_areas_m2 {
-            check_dimension("thrusting pod motor area", area, true)?;
-        }
-        for area in
-            std::iter::once(self.thrusting_motor_area_m2).chain(self.thrusting_pod_motor_areas_m2)
-        {
-            if !self.thrusting && area > 0.0 {
-                return Err(AeroError::Domain {
-                    what: "thrusting motor area while coasting",
-                    value: area,
-                });
-            }
-        }
         Ok(())
     }
 }
@@ -552,7 +650,7 @@ pub struct Drag {
     pub friction: f64,
     /// Pressure drag of noses, shoulders, boattails, steps in radius and fins (eq. 3.86–3.93).
     pub pressure: f64,
-    /// Base drag of the aft base (eq. 3.94).
+    /// Base drag of the aft base ([`base_drag_coefficient`]).
     pub base: f64,
     /// Parasitic drag of launch lugs and rail buttons (eq. 3.95–3.96).
     pub parasitic: f64,
@@ -588,6 +686,28 @@ pub struct FinPressureTerms {
     pub leading_edge_sweep_rad: f64,
     /// Frontal area `N t s` over the reference area.
     pub frontal_area_ratio: f64,
+    /// Thickness over chord on [`FIN_STRIPS`] strips of equal span, root to tip, at most 1: an
+    /// airfoil's wave drag grows with it, so each strip drags by its own.
+    pub thickness_to_chord: [f64; FIN_STRIPS],
+}
+
+/// How many strips of equal span an airfoil fin's supersonic pressure drag is summed over.
+pub const FIN_STRIPS: usize = 16;
+
+/// A fin set's thickness over its chord at the middle of [`FIN_STRIPS`] strips of equal span. A strip
+/// with less chord than thickness, or none, counts as 1, where the drag is the whole cylinder's.
+fn strip_thickness_to_chord(set: &FinSet, span_m: f64) -> [f64; FIN_STRIPS] {
+    let mut chords = Vec::new();
+    std::array::from_fn(|strip| {
+        let h = (strip as f64 + 0.5) / FIN_STRIPS as f64 * span_m;
+        set.planform.chords_at(h, &mut chords);
+        let chord_m: f64 = chords.iter().map(|(fore, aft)| aft - fore).sum();
+        if chord_m > set.thickness_m {
+            set.thickness_m / chord_m
+        } else {
+            1.0
+        }
+    })
 }
 
 /// A nose's, shoulder's or step's pressure drag: its coefficient against Mach number, on an area.
@@ -1034,6 +1154,12 @@ pub struct ComponentDragTerms {
     ///
     /// [adr-167]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0167-a-part-s-drag-override-as-openrocket-flies-it.md
     pub fore_step_down_area_ratio: f64,
+    /// The step in radius at the fore end, up or down, in the body's boundary layer: its
+    /// drag then follows a measured law ([`crate::step_drag`]). `None` for a body's front.
+    pub fore_step: Option<LayerStep>,
+    /// The component's own change in radius, a shoulder's or a boattail's, in the same layer: a
+    /// shoulder drags no more than a step as tall, and a boattail steeper than 45° is part step.
+    pub own_step: Option<LayerStep>,
     /// A drag coefficient stated in place of this component's own drag, for one copy, every
     /// instance counted ([`hpr_design::DragOverride`]): zero for a part whose parent's or stage's
     /// override covers it. When set, the component's drag is this and its
@@ -1063,14 +1189,16 @@ pub struct ComponentDragTerms {
     /// ([`hpr_design::PlacedComponent::copies`]), 1 for any other. Every term is one copy's, and
     /// the component's drag is their sum.
     pub copies: u32,
-    /// Whether the component is in a pod: its base takes no part of the airframe's thrusting
-    /// motors' area ([`DragConditions::thrusting_motor_area_m2`]).
-    pub in_pod: bool,
-    /// Where its pod set is among those that hold motor mounts
-    /// ([`hpr_design::Layout::motor_pod_sets`]), if it is in one: each copy's base then takes its
-    /// share of that set's thrusting motors' area
-    /// ([`DragConditions::thrusting_pod_motor_areas_m2`]).
-    pub motor_pod_set: Option<usize>,
+}
+
+/// What lies ahead of a body component on its own body, the airframe's or a pod's.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct BodyAhead {
+    /// The aft area of the component ahead, m²: `None` for the first, whose fore face counts as a
+    /// step up from nothing.
+    pub aft_area_m2: Option<f64>,
+    /// The station of the body's front, m, where its boundary layer starts.
+    pub front_station_m: f64,
 }
 
 impl ComponentDragTerms {
@@ -1085,6 +1213,8 @@ impl ComponentDragTerms {
             mach_limit: None,
             boattail_area_ratio: 0.0,
             fore_step_down_area_ratio: 0.0,
+            fore_step: None,
+            own_step: None,
             stated: None,
             boattail: None,
             in_wake_of: None,
@@ -1093,14 +1223,11 @@ impl ComponentDragTerms {
             parasitic_area_ratio: 0.0,
             base_area_m2: 0.0,
             copies: 1,
-            in_pod: false,
-            motor_pod_set: None,
         })
     }
 
-    /// A body component's terms: friction on its surface, the step in area from the previous body
-    /// component (`None` for the first, whose fore face counts as a step up from nothing), and its
-    /// own pressure drag. `shape` is a nose's or transition's profile shape, `None` for a tube.
+    /// A body component's terms: friction on its surface, the step in area from the body component
+    /// ahead of it ([`BodyAhead`]), and its own pressure drag. `shape` is a nose's or transition's profile shape, `None` for a tube.
     /// A transition that narrows over a length is a [`Boattail`] of its own until
     /// [`couple_afterbody`] joins it with its neighbors.
     ///
@@ -1117,7 +1244,7 @@ impl ComponentDragTerms {
         component: &PlacedComponent,
         geometry: &BodyGeometry,
         shape: Option<NoseShape>,
-        previous_aft_area_m2: Option<f64>,
+        ahead: BodyAhead,
         form_factor: f64,
         length_m: f64,
         reference_area_m2: f64,
@@ -1126,7 +1253,7 @@ impl ComponentDragTerms {
         let mut terms = Self::empty(component, length_m)?;
         terms.friction_area_ratio =
             form_factor * PI * geometry.planform_area_m2 / reference_area_m2;
-        let step = geometry.fore_area_m2 - previous_aft_area_m2.unwrap_or(0.0);
+        let step = geometry.fore_area_m2 - ahead.aft_area_m2.unwrap_or(0.0);
         if step > 0.0 {
             terms.step = Some(PressureDragTerm {
                 curve: PressureDragCurve::step(),
@@ -1138,6 +1265,30 @@ impl ComponentDragTerms {
             terms.fore_step_down_area_ratio = -step / reference_area_m2;
         }
         let diameter = |area: f64| 2.0 * (area / PI).sqrt();
+        // Where the component's changes in radius stand in the body's boundary layer.
+        let station_m = (component.fore_station_m - ahead.front_station_m).max(0.0);
+        let layer_step = |from_m2: f64, to_m2: f64, length_m: f64| {
+            let rise = diameter(to_m2) - diameter(from_m2);
+            (rise != 0.0).then(|| LayerStep {
+                facing: if rise > 0.0 {
+                    StepFacing::Forward
+                } else {
+                    StepFacing::Rearward
+                },
+                height_m: 0.5 * rise.abs(),
+                fore_radius_m: 0.5 * diameter(from_m2),
+                station_m,
+                fineness_ratio: length_m / rise.abs(),
+            })
+        };
+        if let Some(previous) = ahead.aft_area_m2 {
+            terms.fore_step = layer_step(previous, geometry.fore_area_m2, 0.0);
+            terms.own_step = layer_step(
+                geometry.fore_area_m2,
+                geometry.aft_area_m2,
+                geometry.length_m,
+            );
+        }
         let change = geometry.aft_area_m2 - geometry.fore_area_m2;
         let rise = diameter(geometry.aft_area_m2) - diameter(geometry.fore_area_m2);
         // A widening too small to change the diameter as computed is none.
@@ -1197,6 +1348,7 @@ impl ComponentDragTerms {
             cross_section: set.cross_section,
             leading_edge_sweep_rad: geometry.leading_edge_sweep_rad,
             frontal_area_ratio: count * set.thickness_m * geometry.span_m / reference_area_m2,
+            thickness_to_chord: strip_thickness_to_chord(set, geometry.span_m),
         });
         Ok(terms)
     }
@@ -1225,6 +1377,8 @@ impl ComponentDragTerms {
             leading_edge_sweep_rad: 0.0,
             frontal_area_ratio: count * std::f64::consts::PI * (outer * outer - inner * inner)
                 / reference_area_m2,
+            // A square section's drag doesn't read it.
+            thickness_to_chord: [0.0; FIN_STRIPS],
         });
         terms.mach_limit = Some((TUBE_FIN_MACH_LIMIT, "the tube-fin model"));
         Ok(terms)
@@ -1279,6 +1433,8 @@ impl ComponentDragTerms {
             mach_limit: None,
             boattail_area_ratio: 0.0,
             fore_step_down_area_ratio: 0.0,
+            fore_step: None,
+            own_step: None,
             stated: Some(coefficient),
             boattail: None,
             in_wake_of: None,
@@ -1287,18 +1443,30 @@ impl ComponentDragTerms {
             parasitic_area_ratio: 0.0,
             base_area_m2: 0.0,
             copies: 1,
-            in_pod: false,
-            motor_pod_set: None,
         }
     }
 
-    /// The component's drag at `mach` with the rocket's Reynolds number `reynolds` and the
-    /// thrusting motors' area.
+    /// What the boundary layer leaves of a change in radius's pressure drag `clear`, 1 for none.
+    fn in_layer(
+        &self,
+        step: Option<LayerStep>,
+        reynolds_per_m: f64,
+        mach: f64,
+        clear: f64,
+    ) -> Result<f64, AeroError> {
+        match step {
+            Some(step) => step.factor(reynolds_per_m, mach, clear),
+            None => Ok(1.0),
+        }
+    }
+
+    /// The component's drag at `mach` with the rocket's Reynolds number `reynolds`, and
+    /// `reynolds_per_m` of length for the steps in its boundary layer.
     pub(crate) fn evaluate(
         &self,
         reynolds: f64,
+        reynolds_per_m: f64,
         mach: f64,
-        conditions: &DragConditions,
         reference_area_m2: f64,
     ) -> Result<Drag, AeroError> {
         // A stated coefficient replaces the component's own drag, which is then never computed:
@@ -1306,7 +1474,11 @@ impl ComponentDragTerms {
         if let Some(stated) = self.stated {
             let copies = f64::from(self.copies);
             // The step down from the part ahead is that part's aft face (ADR-167).
-            let pressure = copies * base_drag_coefficient(mach)? * self.fore_step_down_area_ratio;
+            let base = base_drag_coefficient(mach)?;
+            let pressure = copies
+                * base
+                * self.in_layer(self.fore_step, reynolds_per_m, mach, base)?
+                * self.fore_step_down_area_ratio;
             let stated = copies * stated;
             return Ok(Drag {
                 zero_lift_coefficient: pressure + stated,
@@ -1335,7 +1507,14 @@ impl ComponentDragTerms {
             0.0
         };
         let base_coefficient = base_drag_coefficient(mach)?;
-        let mut pressure = base_coefficient * self.boattail_area_ratio;
+        // What the boundary layer leaves of a short step's drag: the fore end's, then the part's own
+        // (a boattail of no length is in the boattail area with the step ahead of it).
+        let fore_step_down =
+            self.in_layer(self.fore_step, reynolds_per_m, mach, base_coefficient)?;
+        let own_step_down = self.in_layer(self.own_step, reynolds_per_m, mach, base_coefficient)?;
+        let mut pressure = base_coefficient
+            * (fore_step_down * self.fore_step_down_area_ratio
+                + own_step_down * (self.boattail_area_ratio - self.fore_step_down_area_ratio));
         if let Some(term) = &self.boattail {
             let mut merged = 0.0;
             for m in &term.merged {
@@ -1347,7 +1526,8 @@ impl ComponentDragTerms {
                 merged += m.weight * share;
             }
             if term.own_weight > 0.0 {
-                merged += term.own_weight
+                merged += own_step_down
+                    * term.own_weight
                     * term.own_area_ratio
                     * term.own.pressure_drag_coefficient(mach)?;
             }
@@ -1355,21 +1535,44 @@ impl ComponentDragTerms {
         }
         // A lip in a boattail's wake keeps `1 − fraction` of its step's and shoulder's drag.
         let wake = self.in_wake_of;
-        for (term, fraction) in [
-            (&self.step, wake.map_or(0.0, |w| w.step_fraction)),
-            (&self.shoulder, wake.map_or(0.0, |w| w.shoulder_fraction)),
+        for (term, fraction, step) in [
+            (
+                &self.step,
+                wake.map_or(0.0, |w| w.step_fraction),
+                self.fore_step,
+            ),
+            (
+                &self.shoulder,
+                wake.map_or(0.0, |w| w.shoulder_fraction),
+                self.own_step,
+            ),
         ] {
             if let Some(term) = term {
-                pressure += (1.0 - fraction) * term.area_ratio * term.curve.coefficient(mach)?;
+                let clear = term.curve.coefficient(mach)?;
+                pressure += (1.0 - fraction)
+                    * term.area_ratio
+                    * clear
+                    * self.in_layer(step, reynolds_per_m, mach, clear)?;
             }
         }
         if let Some(fins) = &self.fins {
-            pressure += fins.frontal_area_ratio
-                * fin_pressure_drag_coefficient(
-                    fins.cross_section,
-                    fins.leading_edge_sweep_rad,
-                    mach,
-                )?;
+            let coefficient = match fins.cross_section {
+                FinCrossSection::Airfoil => {
+                    let mut sum = 0.0;
+                    for ratio in fins.thickness_to_chord {
+                        sum += airfoil_pressure_drag_coefficient(
+                            fins.leading_edge_sweep_rad,
+                            ratio,
+                            mach,
+                        )?;
+                    }
+                    sum / FIN_STRIPS as f64
+                }
+                section => {
+                    fin_pressure_drag_coefficient(section, fins.leading_edge_sweep_rad, mach)?
+                }
+            };
+            pressure += fins.frontal_area_ratio * coefficient;
         }
         let parasitic = if self.parasitic_area_ratio > 0.0 {
             stagnation_drag_coefficient(mach)? * self.parasitic_area_ratio
@@ -1388,24 +1591,9 @@ impl ComponentDragTerms {
         if relief < 0.0 {
             relief = 0.0;
         }
-        // The airframe's base takes its motors' area; a pod's, its share of its set's motors'.
-        let motor_area_m2 = match (self.in_pod, self.motor_pod_set) {
-            (false, _) => conditions.thrusting_motor_area_m2,
-            (true, Some(set)) if self.copies > 0 => {
-                let total = conditions
-                    .thrusting_pod_motor_areas_m2
-                    .get(set)
-                    .copied()
-                    .ok_or(AeroError::Domain {
-                        what: "pod set holding motor mounts, by its place",
-                        value: set as f64,
-                    })?;
-                total / f64::from(self.copies)
-            }
-            (true, _) => 0.0,
-        };
-        let base = base_coefficient * relief * (self.base_area_m2 - motor_area_m2).max(0.0)
-            / reference_area_m2;
+        // The whole base, coasting or under power: measured jets leave its drag near the coasting
+        // value (ADR-491).
+        let base = base_coefficient * relief * self.base_area_m2 / reference_area_m2;
         let copies = f64::from(self.copies);
         let (friction, pressure, base, parasitic) = (
             copies * friction,
@@ -1446,6 +1634,12 @@ mod tests {
     fn step_by_hand(mach: f64) -> f64 {
         let m2 = mach * mach;
         0.85 * (1.0 + m2 / 4.0 + m2 * m2 / 40.0)
+    }
+
+    /// A flat base's drag to Mach 0.82, written out: `0.15 (1 − M²)^(−1/8)`.
+    fn base_by_hand(mach: f64) -> f64 {
+        assert!(mach <= 0.82);
+        0.15 / (1.0 - mach * mach).sqrt().sqrt().sqrt()
     }
 
     fn close(got: f64, want: f64, rel: f64, what: &str) {
@@ -1622,10 +1816,10 @@ mod tests {
             0.032 * 2e-2f64.powf(0.2)
         );
 
-        // Base drag is continuous at Mach 1.
-        let below = base_drag_coefficient(1.0 - 1e-12).unwrap();
-        let at = base_drag_coefficient(1.0).unwrap();
-        close(below, 0.25, 1e-11, "base drag below Mach 1");
+        // The trailing edge's drag is continuous at Mach 1.
+        let below = trailing_edge_drag_coefficient(1.0 - 1e-12).unwrap();
+        let at = trailing_edge_drag_coefficient(1.0).unwrap();
+        close(below, 0.25, 1e-11, "trailing-edge drag below Mach 1");
         assert_eq!(at, 0.25);
 
         // Four fins drag like two two-fin sets at the same station, 90° apart.
@@ -1716,9 +1910,9 @@ mod tests {
         let forward = build(vec![a, b]);
         let (a, b) = sets();
         let reversed = build(vec![b, a]);
-        for (mach, alpha, motor) in [(0.1, 0.0, 0.0), (0.5, 0.2, 1e-3), (0.9, 1.0, 0.0)] {
+        for (mach, alpha) in [(0.1, 0.0), (0.5, 0.2), (0.9, 1.0)] {
             let flow = Flow::new(mach, alpha, 0.0);
-            let conditions = DragConditions::thrusting(RE_PER_M, motor);
+            let conditions = DragConditions::thrusting(RE_PER_M);
             let f = forward.drag(&flow, &conditions).unwrap();
             let r = reversed.drag(&flow, &conditions).unwrap();
             close(
@@ -1822,10 +2016,14 @@ mod tests {
         );
     }
 
-    /// Loft lesson L13: under power the base drag's area is the base less the thrusting motors'
-    /// area (Niskanen pp. 50–51), down to none when the motors fill the base.
+    /// Loft lesson L13 asked for the relief Niskanen gives a base while a motor burns, the motor's
+    /// area taken off it (pp. 50–51). Measured jets say otherwise ([ADR-491][adr-491]): the whole
+    /// base keeps its coasting drag, so a burning motor changes no term of the buildup and only
+    /// picks an override table's curve.
+    ///
+    /// [adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
     #[test]
-    fn power_on_base_drag_subtracts_thrusting_motor_area() {
+    fn a_burning_motor_leaves_the_whole_base_its_drag() {
         let r = 0.04;
         let rocket = one_stage(
             vec![
@@ -1839,65 +2037,31 @@ mod tests {
             ReferenceDiameter::Maximum {},
         );
         let m = model(&rocket);
-        let a_base = PI * r * r;
-        let motor = PI * 0.027 * 0.027;
-        let flow = Flow::axial(0.5);
-        let c_base = 0.12 + 0.13 * 0.25;
-        let off = m.drag(&flow, &DragConditions::coasting(RE_PER_M)).unwrap();
-        let on = m
-            .drag(&flow, &DragConditions::thrusting(RE_PER_M, motor))
-            .unwrap();
-        let full = m
-            .drag(&flow, &DragConditions::thrusting(RE_PER_M, a_base))
-            .unwrap();
-        let over = m
-            .drag(&flow, &DragConditions::thrusting(RE_PER_M, 2.0 * a_base))
-            .unwrap();
-        close(
-            off.base,
-            c_base,
-            1e-15,
-            "coasting base drag on A_ref = A_base",
-        );
-        close(
-            on.base,
-            c_base * (a_base - motor) / a_base,
-            1e-14,
-            "power-on base drag",
-        );
-        assert_eq!(full.base, 0.0);
-        assert_eq!(over.base, 0.0);
-        // Nothing else changes.
-        assert_eq!(on.friction, off.friction);
-        assert_eq!(on.pressure, off.pressure);
-        close(
-            off.zero_lift_coefficient - on.zero_lift_coefficient,
-            off.base - on.base,
-            1e-12,
-            "sum",
-        );
-        // The base belongs to the last body component.
-        let parts = m
-            .buildup_components(&flow, &DragConditions::thrusting(RE_PER_M, motor))
-            .unwrap();
-        assert_eq!(parts[0].drag.base, 0.0);
-        assert_eq!(parts[1].drag.base, on.base);
+        let coasting = DragConditions::coasting(RE_PER_M);
+        let thrusting = DragConditions::thrusting(RE_PER_M);
+        for mach in [0.0, 0.3, 0.5, 0.9, 1.0, 1.1, 2.0, 3.0] {
+            let flow = Flow::axial(mach);
+            let off = m.drag(&flow, &coasting).unwrap();
+            assert_eq!(m.drag(&flow, &thrusting).unwrap(), off, "Mach {mach}");
+            // The base is the reference area here.
+            close(
+                off.base,
+                base_drag_coefficient(mach).unwrap(),
+                1e-15,
+                "the whole base",
+            );
+            // The base belongs to the last body component.
+            let parts = m.buildup_components(&flow, &thrusting).unwrap();
+            assert_eq!(parts[0].drag.base, 0.0);
+            assert_eq!(parts[1].drag.base, off.base);
+        }
 
-        // An override table switches curves on the same signal.
+        let flow = Flow::axial(0.5);
         let table = DragTable::from_csv("0,0.5\n1,0.5\n", Some("0,0.4\n1,0.4\n")).unwrap();
         let t = m.clone().with_drag_table(table);
-        assert_eq!(
-            t.drag(&flow, &DragConditions::coasting(RE_PER_M))
-                .unwrap()
-                .zero_lift_coefficient,
-            0.5
-        );
-        assert_eq!(
-            t.drag(&flow, &DragConditions::thrusting(RE_PER_M, motor))
-                .unwrap()
-                .zero_lift_coefficient,
-            0.4
-        );
+        let cd0 = |c: &DragConditions| t.drag(&flow, c).unwrap().zero_lift_coefficient;
+        assert_eq!(cd0(&coasting), 0.5);
+        assert_eq!(cd0(&thrusting), 0.4);
     }
 
     /// Loft lesson L14: a launch lug's drag is Niskanen eq. 3.95–3.96, `max{1.3 − 0.3 l/d, 1}`
@@ -2000,8 +2164,8 @@ mod tests {
     }
 
     /// Loft lesson L15: as a conical shoulder's length goes to zero its joint angle goes to 90°
-    /// and its drag to a bare step's `0.8 ΔA`; a boattail's goes to the base drag of the area it
-    /// uncovers, which a bare step down gets.
+    /// and its drag to a bare step's; a boattail's goes to a bare step down's. Both take the step
+    /// law's share ([`crate::step_drag`]).
     #[test]
     fn shoulder_drag_continuous_as_transition_length_tends_to_zero() {
         let (small, big) = (0.02, 0.03);
@@ -2022,7 +2186,7 @@ mod tests {
         };
         let a_ref = PI * 0.03 * 0.03;
         let delta = PI * (big * big - small * small);
-        let conditions = DragConditions::coasting(RE_PER_M);
+        let conditions = DragConditions::coasting(2e7);
         let flow = Flow::axial(0.3);
         let pressure_of = |r: &Rocket| {
             model(r)
@@ -2040,13 +2204,21 @@ mod tests {
                 .zero_lift_coefficient
         };
 
+        // The step law's share of a change in radius that drags `clear` out of the layer. Its
+        // station is the nose's 0.2 m and the tube's 0.4.
+        let share = |facing, rise: f64, clear: f64| {
+            crate::step_drag::step_drag_factor(facing, rise, 0.6, 2e7, 0.3, clear).unwrap()
+        };
         // Shoulder: a cone of fineness l/(2Δr) and joint angle tan φ = Δr/l on ΔA, and a bare
-        // step the flat face's curve on ΔA.
+        // step the flat face's curve on ΔA, each no more than the step law.
         let step = rocket(small, big, None);
+        let flat = step_by_hand(0.3);
+        let of_flat = share(StepFacing::Forward, big - small, flat);
+        assert!((0.3..0.5).contains(&of_flat), "{of_flat}");
         close(
             pressure_of(&step),
-            step_by_hand(0.3) * delta / a_ref,
-            1e-13,
+            of_flat * flat * delta / a_ref,
+            1e-12,
             "bare step up",
         );
         // By hand at l = 0.1: fineness 5, a cone of `tan ε = 0.1`, eq. 3.87 to eq. B.5–B.6.
@@ -2066,9 +2238,10 @@ mod tests {
             let curve =
                 PressureDragCurve::new(NoseShape::Conical {}, l / (2.0 * (big - small)), phi)
                     .unwrap();
+            let clear = curve.coefficient(0.3).unwrap();
             close(
                 pressure_of(&s),
-                curve.coefficient(0.3).unwrap() * delta / a_ref,
+                share(StepFacing::Forward, big - small, clear) * clear * delta / a_ref,
                 1e-12,
                 "shoulder",
             );
@@ -2079,12 +2252,15 @@ mod tests {
         assert!(previous < 1e-6 * total(&step));
 
         // Boattail: eq. 3.88 with γ = l/(d₁ − d₂); a bare step down is γ = 0.
-        let c_base = 0.12 + 0.13 * 0.09;
+        let c_base = base_by_hand(0.3);
         let step = rocket(big, small, None);
+        let of_base = share(StepFacing::Rearward, big - small, c_base);
+        // The law for a step this tall, 0.134 on its own area, stays under the base's 0.152.
+        assert!((0.87..0.89).contains(&of_base), "{of_base}");
         close(
             pressure_of(&step),
-            c_base * delta / a_ref,
-            1e-14,
+            of_base * c_base * delta / a_ref,
+            1e-12,
             "bare step down",
         );
         for (l, factor) in [
@@ -2103,6 +2279,28 @@ mod tests {
         }
         let gap = (total(&rocket(big, small, Some(1e-8))) - total(&step)).abs();
         assert!(gap < 1e-6 * total(&step), "boattail gap {gap}");
+
+        // A step of half a millimeter, deep in the layer, takes the step law's share of each, and a
+        // shoulder or a boattail tends to that as it shortens.
+        let thin = big - 0.0005;
+        let ring = PI * (big * big - thin * thin) / a_ref;
+        for (fore, aft, facing, tall) in [
+            (thin, big, StepFacing::Forward, step_by_hand(0.3)),
+            (big, thin, StepFacing::Rearward, c_base),
+        ] {
+            let step = rocket(fore, aft, None);
+            let share = share(facing, 0.0005, tall);
+            assert!((0.05..0.7).contains(&share), "{facing:?}: {share}");
+            let bare = pressure_of(&step);
+            close(bare, share * tall * ring, 1e-11, "a thin step");
+            for length in [1e-7, 1e-9] {
+                let near = pressure_of(&rocket(fore, aft, Some(length)));
+                assert!(
+                    (near - bare).abs() < 1e5 * length * bare,
+                    "{facing:?} at {length}: {near} against {bare}"
+                );
+            }
+        }
     }
 
     /// Loft lesson L16: geometry the drag model can't use is an error naming the component, and
@@ -2185,14 +2383,7 @@ mod tests {
         for conditions in [
             DragConditions::coasting(f64::NAN),
             DragConditions::coasting(-1.0),
-            DragConditions::thrusting(RE_PER_M, f64::INFINITY),
-            DragConditions {
-                thrusting_motor_area_m2: 1e-3,
-                ..DragConditions::coasting(RE_PER_M)
-            },
-            DragConditions::coasting(RE_PER_M).with_pod_motors([0.0, 0.0, 0.0, 1e-3]),
-            DragConditions::thrusting(RE_PER_M, 0.0).with_pod_motors([0.0, -1e-3, 0.0, 0.0]),
-            DragConditions::thrusting(RE_PER_M, 0.0).with_pod_motors([0.0, 0.0, f64::NAN, 0.0]),
+            DragConditions::thrusting(f64::INFINITY),
         ] {
             assert!(m.drag(&flow, &conditions).is_err(), "{conditions:?}");
         }
@@ -2216,12 +2407,7 @@ mod tests {
             1e-13,
             "flat face",
         );
-        close(
-            d.base,
-            (0.12 + 0.13 * 0.09) * area_ratio,
-            1e-14,
-            "flat base",
-        );
+        close(d.base, base_by_hand(0.3) * area_ratio, 1e-14, "flat base");
         assert!(d.zero_lift_coefficient > 90.0);
     }
 
@@ -2229,7 +2415,7 @@ mod tests {
     /// shoulder pressure drag no Mach term. Here the rounded leading edge follows eq. 3.89's
     /// supersonic branch `1.214 − 0.502/M² + 0.1095/M⁴` and the square one the stagnation
     /// pressure, both times `cos² Γ_L`; a cone nose rises from `0.8 sin² ε` at rest to `sin ε` at
-    /// Mach 1 and follows eq. B.4 from Mach 1.3, in the whole rocket's buildup.
+    /// Mach 1 and is the exact cone's from Mach 1.2, in the whole rocket's buildup.
     #[test]
     fn leading_edge_and_cone_pressure_drag_have_supersonic_branches() {
         let sweep: f64 = 0.4;
@@ -2276,13 +2462,140 @@ mod tests {
         close(nose_pressure(1.0), s, 1e-14, "eq. B.6 at Mach 1");
         let mut previous = f64::INFINITY;
         for mach in [1.3f64, 1.5, 2.0, 3.0, 4.9] {
-            let b4 = 2.1 * s * s + 0.5 * s / (mach * mach - 1.0).sqrt();
+            let flow = crate::shock_expansion::cone_flow(mach, (1.0 / 6f64).atan()).unwrap();
+            let exact = (flow.surface_pressure_ratio - 1.0) / (0.7 * mach * mach);
             let got = nose_pressure(mach);
-            close(got, b4, 1e-14, "eq. B.4");
+            close(got, exact, 3e-3, "the exact cone");
             assert!(got < previous, "falls past the peak: {got} at Mach {mach}");
             previous = got;
         }
-        assert!(nose_pressure(4.9) > 2.1 * s * s);
+        // Newtonian theory's `2 sin² ε` is the least it can fall to.
+        assert!(nose_pressure(4.9) > 2.0 * s * s);
+    }
+
+    /// An airfoil fin's wave drag by hand from DATCOM's sum, on the section Hoerner plots, and
+    /// its joins: the old rule to Mach 1, continuous at 1 and 1.2, never more than the cylinder as
+    /// thick as the fin.
+    #[test]
+    fn an_airfoil_fin_drags_by_its_edge_radius_and_thickness() {
+        let edge = |m: f64| 1.214 - 0.502 / (m * m) + 0.1095 / m.powi(4);
+        // `C √(M² − 1)/(t/c)²` on the planform, for an edge of `2r = diameter × t (t/c)`.
+        let reduced = |m: f64, diameter: f64| {
+            let beta = (m * m - 1.0f64).sqrt();
+            beta * (diameter * edge(m) + 16.0 / 3.0 / beta)
+        };
+        // The 65-009's own radius: 0.552% of chord.
+        let laminar = 2.0 * 0.00552 / (0.09 * 0.09);
+        for (m, diameter, measured, got) in [(1.65, laminar, 7.5, 7.20), (2.4, laminar, 11.0, 8.69)]
+        {
+            assert!(
+                (reduced(m, diameter) - got).abs() < 0.03,
+                "Mach {m}: {}",
+                reduced(m, diameter)
+            );
+            assert!((got / measured - 1.0f64).abs() < 0.22);
+        }
+        // As HPR Sim flies that section, on the four-digit radius: 11% high and 2% low.
+        for (m, measured, percent) in [(1.65, 7.5, 11.4), (2.4, 11.0, -2.1)] {
+            let error = reduced(m, AIRFOIL_EDGE_DIAMETER) / measured - 1.0;
+            assert!((100.0 * error - percent).abs() < 0.1, "Mach {m}: {error}");
+        }
+        let at = |sweep: f64, ratio: f64, m: f64| {
+            airfoil_pressure_drag_coefficient(sweep, ratio, m).unwrap()
+        };
+        close(
+            at(0.0, 0.14, 1.5),
+            0.14 * reduced(1.5, AIRFOIL_EDGE_DIAMETER) / 1.25f64.sqrt(),
+            1e-13,
+            "a 14% section",
+        );
+        // A 3 mm fin of 80 mm chord swept 38.7°: past Mach 1.28 its edge is ahead of the Mach line.
+        let (sweep, ratio) = (38.7f64.to_radians(), 0.0375);
+        let cylinder =
+            |m: f64| fin_pressure_drag_coefficient(FinCrossSection::Airfoil, sweep, m).unwrap();
+        let thin = AIRFOIL_EDGE_DIAMETER * ratio;
+        close(
+            at(sweep, ratio, 1.25),
+            thin * cylinder(1.25) + 0.2 / sweep.tan(),
+            1e-12,
+            "behind the Mach line",
+        );
+        close(
+            at(sweep, ratio, 2.0),
+            thin * cylinder(2.0) + 0.2 / 3f64.sqrt(),
+            1e-12,
+            "ahead of it",
+        );
+        assert!((0.2..0.3).contains(&(at(sweep, ratio, 2.0) / cylinder(2.0))));
+        for m in [0.0, 0.5, 0.95, 1.0] {
+            assert_eq!(at(sweep, ratio, m), cylinder(m));
+        }
+        for (sweep, ratio) in [
+            (0.0, 0.01),
+            (0.0, 0.6),
+            (sweep, ratio),
+            (-0.3, 0.05),
+            (1.2, 0.02),
+        ] {
+            for join in [1.0, AIRFOIL_WAVE_DRAG_MACH] {
+                let jump = at(sweep, ratio, join + 1e-9) - at(sweep, ratio, join - 1e-9);
+                assert!(
+                    jump.abs() < 1e-7,
+                    "{sweep}, {ratio}: {jump:e} at Mach {join}"
+                );
+            }
+            for i in 0..80 {
+                let m = 1.0 + 0.05 * f64::from(i);
+                let most =
+                    fin_pressure_drag_coefficient(FinCrossSection::Airfoil, sweep, m).unwrap();
+                assert!(at(sweep, ratio, m) <= most.max(0.8215) + 1e-12);
+            }
+        }
+        for bad in [f64::NAN, -0.1] {
+            assert!(airfoil_pressure_drag_coefficient(0.0, bad, 2.0).is_err());
+            assert!(airfoil_pressure_drag_coefficient(0.0, 0.05, bad).is_err());
+        }
+    }
+
+    /// A tapered airfoil fin of one thickness: the sum over strips is DATCOM's integral, whose mean
+    /// of `t/c` over a trapezoid's span is `(t/c_r) ln(1/λ)/(1 − λ)`, where one mean chord would read
+    /// 7% low at a taper of 0.5 and 18% low at 0.3. A tip with no chord stays finite.
+    #[test]
+    fn a_tapered_airfoil_fin_drags_strip_by_strip() {
+        let (root, span, thickness) = (0.1_f64, 0.08, 0.003);
+        let fins = |tip: f64| {
+            let planform = FinPlanform::Trapezoidal {
+                root_chord_m: root,
+                tip_chord_m: tip,
+                span_m: span,
+                sweep_m: 0.0,
+            };
+            let Part::FinSet(mut set) = fin_set(3, planform) else {
+                panic!("a fin set");
+            };
+            set.thickness_m = thickness;
+            set.cross_section = FinCrossSection::Airfoil;
+            set
+        };
+        for (taper, against_one_chord) in [(1.0, 1.0), (0.5, 1.078), (0.3, 1.226)] {
+            let mean = strip_thickness_to_chord(&fins(taper * root), span)
+                .iter()
+                .sum::<f64>()
+                / FIN_STRIPS as f64;
+            let exact = if taper < 1.0 {
+                f64::ln(1.0 / taper) / (1.0 - taper)
+            } else {
+                1.0
+            };
+            let exact = thickness / root * exact;
+            assert!((mean / exact - 1.0).abs() < 1e-3, "{taper}: {mean} {exact}");
+            let mean_chord = 2.0 / 3.0 * root * (1.0 + taper + taper * taper) / (1.0 + taper);
+            let ratio = mean / (thickness / mean_chord);
+            assert!((ratio - against_one_chord).abs() < 2e-3, "{taper}: {ratio}");
+        }
+        for strip in strip_thickness_to_chord(&fins(0.0), span) {
+            assert!((0.0..=1.0).contains(&strip), "{strip}");
+        }
     }
 
     /// Code review: a nose the drag buildup has no data for (a bulged secant ogive, a Haack series
@@ -2384,11 +2697,202 @@ mod tests {
         }
     }
 
-    /// Base drag 0.12 at rest, 0.25 at Mach 1 from both sides, falling as `1/M` above; the joint
-    /// term from 0 (smooth) to 0.8 (a step); the boattail factor's three pieces.
+    /// The base rule against its measurements, power off, from
+    /// `validation/fixtures/aero/flat-base-pressure.json`; `--nocapture` prints each signed error,
+    /// the rule less the measured base drag on the base area.
+    ///
+    /// NASA TP-2638's four points set the rule's constants (issue #913), so they check the fit, not
+    /// the rule: within 0.01 at Mach 0.30 and 0.50 and within 0.02 at 0.71 and 0.82, and within
+    /// 0.003 at all four. The other three had no part in those constants. Hart's finless body gave
+    /// the shape from Mach 0.82 to 1.05, so only the other two check it there. The rule reads high on
+    /// all three from Mach 0.6 to 0.95, by 0.007 to 0.054: too much drag there, so an apogee that reads low, the flattering
+    /// side for a waiver's ceiling. It reads up to 0.023 low on the finless flight past Mach 1.1.
+    /// To Mach 1 it is nearer every one of them than the rule it replaced, Fleeman's
+    /// `0.12 + 0.13 M²`, which a square trailing edge keeps.
+    #[test]
+    fn the_flat_base_reads_near_its_measurements_and_high_before_mach_1() {
+        let error = |id: &str| -> Vec<(f64, f64)> {
+            flat_base_rows(id)
+                .iter()
+                .map(|row| {
+                    let (mach, measured) = (row["mach"].as_f64(), row["base_drag"].as_f64());
+                    let (mach, measured) = (mach.unwrap(), measured.unwrap());
+                    let error = base_drag_coefficient(mach).unwrap() - measured;
+                    println!("{id} Mach {mach}: measured {measured}, error {error:+.4}");
+                    // Mach 0.5, where the two rules cross, is TP-2638's own; past Mach 1.05 the
+                    // two are one.
+                    let replaced = trailing_edge_drag_coefficient(mach).unwrap() - measured;
+                    if mach < 1.05 {
+                        assert!(error.abs() < replaced.abs(), "{id} at Mach {mach}");
+                    } else {
+                        assert_eq!(error, replaced, "{id} at Mach {mach}");
+                    }
+                    (mach, error)
+                })
+                .collect()
+        };
+        let fitted = error("powers-1986-blunt");
+        assert_eq!(fitted.len(), 4);
+        for (mach, error) in fitted {
+            assert!(error.abs() <= if mach <= 0.5 { 0.01 } else { 0.02 });
+            assert!(error.abs() < 0.003, "{error} at Mach {mach}");
+        }
+        // Each set's least and greatest error by band: to Mach 0.95, from 1 to 1.1, and past 1.1.
+        let range = |errors: &[(f64, f64)], from: f64, to: f64| {
+            let band = errors.iter().filter(|(m, _)| (from..=to).contains(m));
+            band.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), (_, e)| {
+                (low.min(*e), high.max(*e))
+            })
+        };
+        for (id, from, to, low, high) in [
+            ("cubbage-1956-no-jet", 0.6, 0.95, 0.0335, 0.0434),
+            ("cubbage-1956-no-jet", 1.0, 1.1, 0.0063, 0.0462),
+            ("cubbage-1956-no-jet", 1.2, 1.25, -0.0017, 0.0010),
+            ("hart-1952-finless", 0.7, 0.95, 0.0072, 0.0273),
+            ("hart-1952-finless", 1.0, 1.1, -0.0019, 0.0013),
+            ("hart-1952-finless", 1.2, 1.25, -0.0230, -0.0147),
+            ("hart-1952-four-fins", 0.7, 0.95, 0.0462, 0.0534),
+            ("hart-1952-four-fins", 1.0, 1.1, 0.0102, 0.0241),
+        ] {
+            let (least, greatest) = range(&error(id), from, to);
+            assert!(
+                (least - low).abs() < 1e-4 && (greatest - high).abs() < 1e-4,
+                "{id} from Mach {from} to {to}: {least:+.4} to {greatest:+.4}"
+            );
+        }
+    }
+
+    /// A base with its motor burning keeps its whole coasting drag (issue #633), against the 154
+    /// jets of `validation/fixtures/aero/flat-base-pressure.json` that leave a flat base at 0.5 to
+    /// 1.6 times the outside pressure. Beside it, the two rules it could have been: the base less
+    /// the nozzle's exit, and the base less a motor case 0.95 of its diameter (the rule before, on
+    /// Fleeman's coefficient).
+    ///
+    /// The whole base is the nearest below Mach 1.2, and at Mach 2 around exits 0.2 to 0.6 of the
+    /// base. A hobby motor's exit is 0.19 to 0.68 of a minimum-diameter base. Around wider ones,
+    /// 0.75 and 0.8, the exit's ring is nearer from Mach 1.94, and not at 1.62.
+    ///
+    /// These are the ranges the powered-base warning rounds. High is too much drag, so an apogee
+    /// that reads low, the flattering side for a waiver's ceiling: up to 0.067 to Mach 0.9, 0.114
+    /// from Mach 0.98 to 1.2 and 0.086 faster. Low is an apogee that reads high: down to 0.071, 0.130 and
+    /// 0.122.
+    #[test]
+    fn the_whole_base_reads_nearer_the_jets_than_its_exit_s_ring_or_its_case_s() {
+        let jets: Vec<[f64; 3]> = flat_base_sets()
+            .iter()
+            .flat_map(|set| set["rows"].as_array().unwrap())
+            .filter(|row| row["jet_to_base_diameter"].is_f64())
+            .map(|row| {
+                ["mach", "jet_to_base_diameter", "base_drag"].map(|key| row[key].as_f64().unwrap())
+            })
+            .collect();
+        assert_eq!(jets.len(), 154);
+        let rules: [fn(f64, f64) -> f64; 3] = [
+            |mach, _| base_drag_coefficient(mach).unwrap(),
+            |mach, exit| base_drag_coefficient(mach).unwrap() * (1.0 - exit * exit),
+            |mach, _| trailing_edge_drag_coefficient(mach).unwrap() * (1.0 - 0.95 * 0.95),
+        ];
+        // Each band of Mach number and of exit over base: its count, the whole base's least and
+        // greatest error, and the three rules' root mean squares.
+        for (mach, exit, count, low, high, rms) in [
+            (
+                0.6..0.95,
+                0.0..1.0,
+                39,
+                -0.0705,
+                0.0674,
+                [0.0349, 0.0609, 0.1391],
+            ),
+            (
+                0.95..1.5,
+                0.0..1.0,
+                49,
+                -0.1298,
+                0.1143,
+                [0.0597, 0.1279, 0.2207],
+            ),
+            (
+                1.5..3.0,
+                0.0..0.68,
+                9,
+                -0.1220,
+                -0.0230,
+                [0.0808, 0.1010, 0.1891],
+            ),
+            (
+                1.5..3.0,
+                0.68..1.0,
+                57,
+                0.0033,
+                0.0863,
+                [0.0479, 0.0378, 0.0779],
+            ),
+        ] {
+            let band = |j: &&[f64; 3]| mach.contains(&j[0]) && exit.contains(&j[1]);
+            let band: Vec<_> = jets.iter().filter(band).collect();
+            assert_eq!(band.len(), count, "Mach {mach:?}, exit {exit:?}");
+            let [whole, ring, case] = rules.map(|rule| {
+                band.iter()
+                    .map(|j| rule(j[0], j[1]) - j[2])
+                    .collect::<Vec<_>>()
+            });
+            let least = whole.iter().copied().fold(f64::INFINITY, f64::min);
+            let greatest = whole.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            let found = [whole, ring, case]
+                .map(|e| (e.iter().map(|e| e * e).sum::<f64>() / e.len() as f64).sqrt());
+            println!(
+                "Mach {mach:?}, exit {exit:?}: {least:+.4} to {greatest:+.4}, rms {found:.4?}"
+            );
+            assert!((least - low).abs() < 1e-4 && (greatest - high).abs() < 1e-4);
+            for (found, pinned) in found.iter().zip(rms) {
+                assert!((found - pinned).abs() < 1e-4, "{found} against {pinned}");
+            }
+            let wide_and_fast = mach.start > 1.0 && exit.start > 0.0;
+            assert_eq!(found[0] < found[1], !wide_and_fast);
+            assert!(found[0].max(found[1]) < found[2]);
+        }
+    }
+
+    /// The rows of the flat-base fixture's set `id`.
+    fn flat_base_rows(id: &str) -> Vec<serde_json::Value> {
+        let sets = flat_base_sets();
+        let set = sets.iter().find(|set| set["id"] == id).unwrap();
+        set["rows"].as_array().unwrap().clone()
+    }
+
+    fn flat_base_sets() -> Vec<serde_json::Value> {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../validation/fixtures/aero/flat-base-pressure.json"
+        ))
+        .unwrap();
+        fixture["sets"].as_array().unwrap().clone()
+    }
+
+    /// Base drag 0.15 at rest, continuous at each join and falling as `1/M` from Mach 1.05, a
+    /// square trailing edge's 0.12 at rest and 0.25 at Mach 1; the joint term from 0 (smooth) to
+    /// 0.8 (a step); the boattail factor's three pieces.
     #[test]
     fn base_joint_and_boattail_limits() {
-        assert_eq!(base_drag_coefficient(0.0).unwrap(), 0.12);
+        assert_eq!(base_drag_coefficient(0.0).unwrap(), 0.15);
+        assert_eq!(base_drag_coefficient(1.05).unwrap(), 0.25 / 1.05);
+        for join in [0.82, 0.9, 1.05] {
+            let at = base_drag_coefficient(join).unwrap();
+            for beside in [join - 1e-12, join + 1e-12] {
+                close(base_drag_coefficient(beside).unwrap(), at, 1e-11, "join");
+            }
+        }
+        // It never falls below Mach 1.05, nor rises past it.
+        let steps: Vec<f64> = (0..=300)
+            .map(|k| base_drag_coefficient(0.01 * f64::from(k)).unwrap())
+            .collect();
+        assert!(steps[..=105].is_sorted());
+        assert!(steps[105..].iter().rev().is_sorted());
+        for bad in [-1e-9, f64::NAN, f64::INFINITY] {
+            assert!(base_drag_coefficient(bad).is_err());
+            assert!(trailing_edge_drag_coefficient(bad).is_err());
+        }
+        assert_eq!(trailing_edge_drag_coefficient(0.0).unwrap(), 0.12);
+        assert_eq!(trailing_edge_drag_coefficient(2.0).unwrap(), 0.125);
         assert_eq!(base_drag_coefficient(2.0).unwrap(), 0.125);
         assert!(base_drag_coefficient(1e9).unwrap() < 1e-9);
 
@@ -2451,13 +2955,14 @@ mod tests {
         let c2 = sweep.cos() * sweep.cos();
         close(
             at(FinCrossSection::Square, sweep, 0.5),
-            stagnation_drag_coefficient(0.5).unwrap() * c2 + base_drag_coefficient(0.5).unwrap(),
+            stagnation_drag_coefficient(0.5).unwrap() * c2
+                + trailing_edge_drag_coefficient(0.5).unwrap(),
             1e-15,
             "square, swept",
         );
         close(
             at(FinCrossSection::Rounded, -sweep, 0.5),
-            rounded_le(0.5) * c2 + 0.5 * base_drag_coefficient(0.5).unwrap(),
+            rounded_le(0.5) * c2 + 0.5 * trailing_edge_drag_coefficient(0.5).unwrap(),
             1e-15,
             "rounded, swept forward",
         );
@@ -2643,16 +3148,16 @@ mod tests {
         let mac = 2.0 / 3.0 * (c_r * c_r + c_r * c_t + c_t * c_t) / (c_r + c_t);
         let fin_friction = cf(15e-6) * (1.0 + 2.0 * 0.004 / mac) * 2.0 * 3.0 * fin_area / a_ref;
         let stag = 0.85 * (1.0 + mach * mach / 4.0 + mach.powi(4) / 40.0);
-        let c_base = 0.12 + 0.13 * mach * mach;
+        let edge = 0.12 + 0.13 * mach * mach;
         let gamma_l = (0.07f64 / span).atan();
-        let fin_pressure = (stag * gamma_l.cos().powi(2) + c_base) * 3.0 * 0.004 * span / a_ref;
+        let fin_pressure = (stag * gamma_l.cos().powi(2) + edge) * 3.0 * 0.004 * span / a_ref;
         // Eq. 3.87 from 0.8 sin² ε at rest to eq. B.5–B.6 at Mach 1, by hand: `tan ε = r/l`.
         let s = (r / l_nose).atan().sin();
         let rest = 0.8 * s * s;
         let slope_at_1 = 4.0 / 2.4 * (1.0 - 0.5 * s);
         let b = slope_at_1 / (s - rest);
         let nose_pressure = (s - rest) * mach.powf(b) + rest;
-        let base = c_base;
+        let base = base_by_hand(mach);
         let lug = stag * PI * 0.004 * 0.004 / a_ref;
         let cd0 = body_friction + fin_friction + fin_pressure + nose_pressure + base + lug;
 
@@ -2697,11 +3202,9 @@ mod tests {
             "C_A sum",
         );
 
-        // Thrusting with an unknown motor area: the base keeps its drag.
-        let unknown = m
-            .drag(&flow, &DragConditions::thrusting(re_per_m, 0.0))
-            .unwrap();
-        assert_eq!(unknown.base, got.base);
+        // Under power every term is as coasting.
+        let burning = m.drag(&flow, &DragConditions::thrusting(re_per_m)).unwrap();
+        assert_eq!(burning, got);
 
         // An override: the table's C_D0 (extrapolation reported), the same factor, and Mach 5
         // allowed for drag while the buildup refuses it.
@@ -3245,21 +3748,23 @@ mod tests {
                     (4, None),
                     (8, None),
                     (16, None),
-                    (32, Some((-1.035_128e-2, 1.0))),
-                    (64, Some((-2.536_568e-2, 1.0))),
-                    (512, Some((-5.047_306e-2, 1.0))),
+                    (32, Some((-1.154_119e-2, 1.2))),
+                    (64, Some((-2.827_615e-2, 1.2))),
+                    (512, Some((-5.626_473e-2, 1.2))),
                 ],
             ),
             (
                 0.040,
                 &[
                     (2, None),
-                    (4, Some((-1.099_075e-3, 0.65))),
-                    (8, Some((-8.661_752e-3, 0.65))),
-                    (512, Some((-2.888_601e-2, 0.65))),
+                    (4, Some((-1.118_382e-3, 1.2))),
+                    (8, Some((-8.440_726e-3, 1.2))),
+                    (512, Some((-2.804_681e-2, 0.5))),
                 ],
             ),
         ];
+        // Every pin that is off, so one run shows them all.
+        let mut off: Vec<String> = Vec::new();
         for (end, counts) in cases {
             let length = (mid - end) / shallow.tan();
             let rocket = |parts: usize| {
@@ -3319,7 +3824,8 @@ mod tests {
                 );
                 let what = format!("{:.0} mm cone in {parts}", 2000.0 * end);
                 match pinned {
-                    None => assert!(lowest.0 >= -1e-12, "{what}: {:+e}", lowest.0),
+                    None if lowest.0 >= -1e-12 => {}
+                    None => off.push(format!("{what}: {:+e}", lowest.0)),
                     Some((gap, mach)) => {
                         // The minimum can be flat across Mach numbers, so the figure is pinned
                         // at its Mach number and the others held above it, not the place of
@@ -3334,20 +3840,17 @@ mod tests {
                             .zero_lift_coefficient
                             / whole[at]
                             - 1.0;
-                        assert!(
-                            (there - gap).abs() < 1e-5,
-                            "{what} at Mach {mach}: {there:+e}"
-                        );
-                        assert!(
-                            lowest.0 >= gap - 1e-5,
-                            "{what}: {:+e} at Mach {}",
-                            lowest.0,
-                            lowest.1
-                        );
+                        if (there - gap).abs() >= 1e-5 || lowest.0 < gap - 1e-5 {
+                            off.push(format!(
+                                "{what}: {there:+e} at Mach {mach}, lowest {:+e} at Mach {}",
+                                lowest.0, lowest.1
+                            ));
+                        }
                     }
                 }
             }
         }
+        assert!(off.is_empty(), "{off:#?}");
     }
 
     /// The tails stay few (code review): a boattail drawn as 40 parts turning 7° each way, each a
@@ -3567,7 +4070,8 @@ mod tests {
                     nose(NoseShape::Ogive { radius_ratio: 1.0 }, 0.2, big),
                     None,
                 ),
-                component("tube", body_part(0.8, big, big), None),
+                // Shorter by the gap, so the lip stands at one station in one boundary layer.
+                component("tube", body_part(0.8 - gap.unwrap_or(0.0), big, big), None),
                 component("tail", body_part(l, big, small), None),
             ];
             if let Some(gap) = gap {
@@ -3658,7 +4162,7 @@ mod tests {
         let (big, small, l) = (0.03, 0.02, 0.04);
         let a_ref = PI * big * big;
         let delta = PI * (big * big - small * small);
-        let c_base = 0.12 + 0.13 * 0.09;
+        let c_base = base_by_hand(0.3);
         for shape in [
             NoseShape::Elliptical {},
             NoseShape::Haack { parameter: 0.0 },
@@ -3821,12 +4325,9 @@ mod tests {
             ReferenceDiameter::Maximum {},
         );
         let parts = model(&rocket)
-            .buildup_components(
-                &Flow::axial(0.3),
-                &DragConditions::thrusting(RE_PER_M, 1e-3),
-            )
+            .buildup_components(&Flow::axial(0.3), &DragConditions::thrusting(RE_PER_M))
             .unwrap();
-        let c_base = 0.12 + 0.13 * 0.09;
+        let c_base = base_by_hand(0.3);
         let gamma: f64 = 0.1 / 0.06;
         close(
             parts[2].drag.pressure,
@@ -3853,7 +4354,7 @@ mod tests {
     /// (ADR-030), Calisto's curve, the one real RASAero II export, read 24% to 30% above hpr from
     /// Mach 1.2, and no plausible fin section, thickness or finish was within 10% both below
     /// Mach 0.8 and from 1.2 (ADR-029). With it, 8 of its 17 supersonic rows are within 10% on
-    /// the committed inputs (ADR-009's rule), and plausible fins bring 14 to 17 of them within 10%
+    /// the committed inputs (ADR-009's rule), and plausible square or rounded fins bring 14 to 17 within 10%
     /// (`tests::calistos_rows_by_fin_and_finish`); the other curves are hand-edited, short, or
     /// disagree with their own rockets' OpenRocket files.
     #[test]
@@ -3920,15 +4421,6 @@ mod tests {
         for case in &fixture.cases {
             let rocket = crate::testing::committed_design(&case.design);
             let model = AeroModel::new(&rocket.layout().unwrap()).unwrap();
-            let motor_area: f64 = if case.thrusting {
-                rocket.configurations[0]
-                    .motors
-                    .iter()
-                    .map(|m| 0.25 * PI * m.diameter_m * m.diameter_m)
-                    .sum()
-            } else {
-                0.0
-            };
             let rows = &case.sweep.rows;
             // Every 0.05 from Mach 0.1, without a gap, to the curve's end or its usable limit.
             for (i, row) in rows.iter().enumerate() {
@@ -3943,7 +4435,7 @@ mod tests {
                 let reynolds_per_m =
                     row.mach * air.speed_of_sound_m_s / air.kinematic_viscosity_m2_s();
                 let conditions = if case.thrusting {
-                    DragConditions::thrusting(reynolds_per_m, motor_area)
+                    DragConditions::thrusting(reynolds_per_m)
                 } else {
                     DragConditions::coasting(reynolds_per_m)
                 };
@@ -4009,28 +4501,30 @@ mod tests {
         // Calisto's two designs share one export.
         assert_eq!(curves.values().filter(|c| c.len() == 2).count(), 1);
         // Rows within 10%, by case and band (ADR-029, ADR-030). Calisto's export on the 2018 fins:
-        // every subsonic row, 5 of 7 transonic, and 8 of 17 supersonic, where hpr reads −14.9% to
+        // every subsonic row, 6 of 7 transonic, and 8 of 17 supersonic, where hpr reads −14.9% to
         // −5.1% (−29.8% to −24.4% before the boattail's wave drag). The getting-started fins (a
-        // variant on the same export, thick NACA 0012) now read 23% to 32% high supersonic.
+        // variant on the same export, thick NACA 0012) now read 16% to 24% high supersonic.
         // Juno III's table is hand-edited from Mach 0.93 and Cavour's stop below Mach 0.93;
         // Valetudo's is 1.44 times its own OpenRocket export at Mach 0.3 (ADR-009). M1.14i3's
         // relief of a boattailed base below Mach 0.8 (ADR-362) took Calisto's transonic rows from
         // 3 to 5, the getting-started fins' subsonic rows from 12 to 8 and Juno III's from 15 to
-        // 12: code against code, a difference sized, not a verdict on either.
+        // 12. The measured flat base (ADR-491) took them to 6, 14 and 15, and Cavour's subsonic
+        // rows from 6 to 8, and from 1 to 8 under power: code against code, a difference sized,
+        // not a verdict on either.
         assert_eq!(
             within,
             [
                 ("calisto-power-off", "subsonic", 15, 15),
-                ("calisto-power-off", "transonic", 5, 7),
+                ("calisto-power-off", "transonic", 6, 7),
                 ("calisto-power-off", "supersonic", 8, 17),
-                ("calisto-getting-started-power-off", "subsonic", 8, 15),
+                ("calisto-getting-started-power-off", "subsonic", 14, 15),
                 ("calisto-getting-started-power-off", "transonic", 0, 7),
                 ("calisto-getting-started-power-off", "supersonic", 0, 17),
-                ("juno-iii-power-off", "subsonic", 12, 15),
-                ("juno-iii-power-off", "transonic", 0, 2),
-                ("cavour-power-off", "subsonic", 6, 15),
+                ("juno-iii-power-off", "subsonic", 15, 15),
+                ("juno-iii-power-off", "transonic", 1, 2),
+                ("cavour-power-off", "subsonic", 8, 15),
                 ("cavour-power-off", "transonic", 0, 1),
-                ("cavour-power-on", "subsonic", 1, 15),
+                ("cavour-power-on", "subsonic", 8, 15),
                 ("cavour-power-on", "transonic", 0, 2),
                 ("valetudo-power-off", "subsonic", 0, 15),
                 ("valetudo-power-off", "transonic", 0, 7),

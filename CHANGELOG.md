@@ -429,6 +429,40 @@ tables below keep them, since those releases have them:
   alone. In the library, `AeroModel::supersonic_readings` and `hpr_aero::SupersonicReading` replace
   `AeroModel::supersonic_fallback` and `SupersonicFallback`, and `stability_issue_warnings` takes a slice of them. #87, #120 and #121 stay open for what is left: no wind-tunnel test of some of these shapes was found, so their
   share is an estimate, and the flight still warns.
+- **The flat base's drag is held to measured bases,** coasting
+  ([#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913)) and while a motor burns
+  ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). While a motor burns, 0.2.0 to 0.2.3 take the
+  area of its case off the base. So a rocket whose motor nearly fills its airframe keeps almost no base drag under
+  power, and its apogee reads high. Coasting, they read the base's drag low below Mach 0.5 and high past it, against
+  a full-scale flat base. The guides' Level 1 rocket now peaks at 1,043 m (3,423 ft) where it peaked at 1,065 m
+  (3,494 ft). Coasting, it is still up to 0.054 high on the base's area from Mach 0.6 to 0.95 (apogee low). It is low
+  past Mach 1.5, and up to 0.023 low near Mach 1.25 on one body (apogee high). Under power it is up to 0.08 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
+  high faster, against jets near the outside air's pressure. Slower than Mach 0.6, where every burn starts, no
+  flat base with a jet has been checked, and no hobby rocket's base has been measured at all.
+- **The library loses the base rule it no longer needs:** `with_full_base_drag_under_power`, `with_pod_motors`,
+  `MOTOR_POD_SETS`, `IssueDetail::MotorBurned` and the two motor areas of `DragConditions`, whose `thrusting` now
+  takes the Reynolds number alone. `KnownIssue::BaseDragRule` is now `PoweredBaseDrag`.
+- **Drag faster than sound, and at a step in radius, follows measured data and published methods**
+  ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
+  [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616),
+  [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706),
+  [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864)). 0.2.0 to 0.2.3 read an ogive nose up to 37% high
+  against measured ones faster than sound, charge an airfoil fin's whole thickness as a blunt edge, and give a step
+  within the boundary layer the drag of a flat face in clear air. So the apogee reads low. What is left errs both ways:
+  past Mach 1.2 noses read from 26% low to 12% high against the measured set.
+- **A fin's force at a large angle of attack follows a published curve through its stall**
+  ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538), in part). It is the U.S. Air Force DATCOM's,
+  held to seven wind-tunnel models. 0.2.0 to 0.2.3 let the force grow with the sine of the angle, with no stall. On
+  thirteen example designs in a 20 mph (8.94 m/s) crosswind the change moves the landing point by up to 8.2% of the
+  apogee, and the apogee by up to 1.2%, lower on ten of them. The margin at zero angle is as it was. No real flight
+  has checked the force just off the rail, so #1538 stays open and the flight still warns. A badly unstable rocket can now
+  settle into a climb where it turned over before, and its apogee can read too high: it is no prediction, as the warning says.
+  A rocket with no parachute open can now glide down tail first, so its landing speed, or the speed at a main that opens late,
+  can read far too slow: 16.4 m/s (54 ft/s) on the level 1 guide rocket, where the small-angle rule gave 70.8 m/s (232 ft/s). The warnings say so.
+- **New, and not a fix: a fitted wind toward the east prints a caveat, as the fitted drag does.** Its 90% interval now
+  fails a test on synthetic flights, so the real wind can be further toward the west than it says
+  ([#2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). In the library, `KNOWN_GAPS`
+  lists two gaps, and it and `known_gap_of` give `KnownGap` values where they gave tuples.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high
@@ -441,7 +475,6 @@ tables below keep them, since those releases have them:
   at most on one service (`hpr motors update` 11), and uses an answer it couldn't save. It checks the
   bytes of each answer it saves, says when a copy is old, and refuses a name that isn't written as a motor's is
   ([At a launch site](https://hpr.fusionspace.co/online-data.html#at-a-launch-site)).
-
 - **The readings are held to the log without its first three samples,** as one or two of them can be bad. In 0.2.0 one or two bad ones at the
   height the climb is about to pass can read the apogee low, past its bound
   ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)).
@@ -516,6 +549,23 @@ tables below keep them, since those releases have them:
   on an unstable sustainer ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)) no longer suggests a rail
   keeps one upright. It turns over from `hpr sim`'s default site too, and it can do so late there, with
   an apogee above a slightly tipped launch's. Two pages asked for release 0.1 of the library, and the first example in `hpr motors fetch`'s help was refused.
+- **Burnout's bound runs on to where the thrust may have ended.** A motor's thrust can hold nearly level as it tails off, an air brake can open after it, and lost
+  samples can hide its end. Off an accelerometer, 0.2.0 to 0.2.3 can then read burnout early or late by more than the bound they print: by up to 1 s against
+  0.41 s on invented traces, and by 0.33 s against 0.06 s on one synthetic flight. So the burn read short or long. The bound is now wider on such a
+  log. Its 90% interval is wider there too. If the bound reaches the top, or the samples stop in a fast coast, burnout comes from the top speed,
+  or isn't given where that is withheld. It still
+  misses a thrust that dies away very slowly, or that goes on weakly until the rocket has lost half its speed. No issue named this one, so the tables don't.
+- **A motor still burning in the last second before the top no longer makes the top acceleration read 1 g low**
+  ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). On a log that doesn't say whether gravity is in its readings, 0.2.0 to 0.2.3 can take that push for a
+  coast. The top is now withheld, and the reason says why.
+- **The bound on when a main opened now holds on a coarse log**
+  ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779), in part). An opening is read late, and 0.2.0 to
+  0.2.3 can bound how late too tightly where a log has a few samples a second: by 1.0 s on a test descent whose opening
+  they read 1.3 s late. No reading moves, only the bound. #779 stays open for the time a canopy takes to fill.
+- **The warning that a log's barometer may be off by its gain starts lower,** at 4,600 m (15,092 ft) above the pad, not 4,800 m
+  (15,748 ft): the highest synthetic flight that tests the analyzer now reaches 4,620 m (15,157 ft), not 4,810 m
+  (15,781 ft)
+  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752)).
 
 Closed without removing the error, so their warnings still print: #1812, #1828 and #2127 above,
 [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) and [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827), whose drag still reads high, and [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past

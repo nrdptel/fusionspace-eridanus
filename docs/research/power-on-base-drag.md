@@ -13,7 +13,7 @@ rule, and a hot rocket jet raises annulus pressure by about 0.08 at Mach 1.9. To
 24.12, and any tool with the exit left at 0), the base less the exit (OpenRocket 26.11.beta.01 and Missile DATCOM;
 RASAero II by an unpublished rule) or, HPR Sim alone, the base less the case. No test read here matches HPR boost (hot,
 exit Mach near 3, near ambient, subsonic); [hot jets below Mach 1](hot-jet-subsonic-base.md) later found one, at Mach
-0.9. Plot readings carry their read-off error; "Inference" marks this note's arithmetic. Sources read 2026-10-17.
+0.9. Plot readings carry their read-off error; "Inference" marks this note's arithmetic. Sources read 2026-10-17. **Since this note,** [ADR-491](../decisions/0491-the-flat-base-held-to-its-measurements.md) has HPR Sim keep the whole base's coasting drag while a motor burns, on a coefficient held to measured bases. "HPR Sim's rule" below is the one before.
 
 It serves M1.14f's "power-on base drag validated" item, Cavour's open power-on miss ([aero](../physics/aero.md),
 "Power-on") and #222, building on [cylinder base drag](cylinder-base-drag.md) and [nozzle exits](nozzle-exits.md).

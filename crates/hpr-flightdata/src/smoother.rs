@@ -7,8 +7,8 @@
 //! far the truth may be: its 90% interval is the estimate ± [`INTERVAL_Z`] standard errors. On
 //! HPR Sim's synthetic flights, whose truth is known, it is checked at burnout, the top speed,
 //! apogee and a drawn moment (`cargo xtask synthetic`). There the three sets' cells hold between
-//! 94.1% and 100% of the truths inside the 90% intervals. One logger cell holds 88.7%, which the
-//! check allows. Its rules were set with those sets in view.
+//! 95.7% and 100% of the truths inside the 90% intervals, and no logger's cell fewer than 91.7%.
+//! Its rules were set with those sets in view.
 //!
 //! **How far to trust it.** It has not been compared with a real flight's truth. Its errors are
 //! the sensors' errors as the synthetic flights draw them, from the makers' datasheets and

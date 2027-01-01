@@ -3,9 +3,9 @@
   "oracle": "MAPLEAF 0.8.16 at commit af970d3e8200832f5e70d537b15ad38dd74fa551",
   "oracle_command": "refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py",
   "inputs": "validation/fixtures/flight/mapleaf-inputs.json",
-  "inputs_sha256": "8578109cc75f89543719614c6955d5a2d620fc3178f5055a2235b20758e5b7c4",
+  "inputs_sha256": "ff3efcd5dd52da4cec579056dd3ce0330bf83f2ff8fffa0e9c34137f21327d01",
   "flights": "validation/fixtures/flight/mapleaf-flights.json",
-  "flights_sha256": "3d98294444671dd2348982f6f263f0f9041c99d33f7b0f706733df7fb4a35f0e",
+  "flights_sha256": "09621507f9e11d7b97f46ca2c37093ffc9a4bd5d13133fe3deba4e891ebe71c6",
   "mapleaf_time_steps_s": [
     0.002,
     0.001
@@ -52,20 +52,20 @@
       "example_inclination_deg": 84.7,
       "own_drag": {
         "hpr": {
-          "apogee_rise_m": 778.4112311535335,
-          "rail_exit_speed_m_s": 22.510524435214773,
-          "max_mach": 0.33333507727467726,
+          "apogee_rise_m": 772.6309720242394,
+          "rail_exit_speed_m_s": 22.50925972937213,
+          "max_mach": 0.33246498019824566,
           "gravity_at_ignition_m_s2": 9.78638586414562,
           "air_density_at_ignition_kg_m3": 1.1482486467681783,
-          "after_burnout_mach": 0.3293872595167938,
-          "after_burnout_axial_coefficient": 0.5586888951780323,
+          "after_burnout_mach": 0.3283378467834134,
+          "after_burnout_axial_coefficient": 0.5768695518328945,
           "after_burnout_parts": [
             {
               "id": "nose",
-              "axial_coefficient": 0.024762212305169867,
+              "axial_coefficient": 0.024776130336953056,
               "terms": {
-                "friction": 0.024761057556731345,
-                "pressure": 1.1546718183421767e-6,
+                "friction": 0.024775013915161757,
+                "pressure": 1.1163441064784033e-6,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -74,11 +74,11 @@
             },
             {
               "id": "body-tube-1",
-              "axial_coefficient": 0.3883818555167408,
+              "axial_coefficient": 0.40657486128388537,
               "terms": {
-                "friction": 0.25427737863983707,
+                "friction": 0.2544206999107041,
                 "pressure": 0.0,
-                "base": 0.13410447567515787,
+                "base": 0.15215416009837784,
                 "thickness": 0.0,
                 "parasitic": 0.0
               },
@@ -86,10 +86,10 @@
             },
             {
               "id": "fins-1",
-              "axial_coefficient": 0.12127030289366729,
+              "axial_coefficient": 0.12124820087237817,
               "terms": {
-                "friction": 0.010474246065358702,
-                "pressure": 0.11079605645306942,
+                "friction": 0.010480149784617929,
+                "pressure": 0.1107680507075901,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -98,13 +98,13 @@
             },
             {
               "id": "rail-buttons",
-              "axial_coefficient": 0.024274524462454372,
+              "axial_coefficient": 0.02427035933967793,
               "terms": {
                 "friction": 0.0,
                 "pressure": 0.0,
                 "base": 0.0,
                 "thickness": 0.0,
-                "parasitic": 0.024274524387343215
+                "parasitic": 0.024270359263578938
               },
               "friction_length_m": null
             }
@@ -161,66 +161,66 @@
         },
         "mapleaf_coarser_apogee_rise_m": 780.1926900766271,
         "mapleaf_coarser_rail_exit_speed_m_s": 22.504081423431483,
-        "apogee_difference_m": -1.7486209742027086,
-        "apogee_difference_percent": -0.22413624200651705,
-        "rail_exit_difference_m_s": 0.006380232855626389,
-        "rail_exit_difference_percent": 0.028351368522414367,
-        "axial_coefficient_difference_percent": -0.8641744661786153
+        "apogee_difference_m": -7.528880103496817,
+        "apogee_difference_percent": -0.965043264269911,
+        "rail_exit_difference_m_s": 0.005115527012982568,
+        "rail_exit_difference_percent": 0.022731488773726837,
+        "axial_coefficient_difference_percent": 2.361868545920955
       },
       "same_drag": {
         "hpr": {
-          "apogee_rise_m": 776.3550064258767,
-          "rail_exit_speed_m_s": 22.509827909877604,
-          "max_mach": 0.3327923293304834,
+          "apogee_rise_m": 772.8380830824234,
+          "rail_exit_speed_m_s": 22.509241145584657,
+          "max_mach": 0.33247141817133846,
           "gravity_at_ignition_m_s2": 9.78638586414562,
           "air_density_at_ignition_kg_m3": 1.1482486467681783,
-          "after_burnout_mach": 0.3287242450027518,
-          "after_burnout_axial_coefficient": 0.5578646033280978,
+          "after_burnout_mach": 0.3283468829727197,
+          "after_burnout_axial_coefficient": 0.5760080864364093,
           "after_burnout_parts": [],
           "after_burnout_base_diameter_m": null
         },
         "mapleaf": {
-          "apogee_rise_m": 773.6568333729995,
-          "rail_exit_speed_m_s": 22.502277604183877,
-          "max_mach": 0.3325538180774095,
+          "apogee_rise_m": 770.1629143775388,
+          "rail_exit_speed_m_s": 22.501692870967677,
+          "max_mach": 0.3322340652809187,
           "gravity_at_ignition_m_s2": 9.818190051587914,
           "air_density_at_ignition_kg_m3": 1.14824864713593,
-          "after_burnout_mach": 0.3284971050159427,
-          "after_burnout_axial_coefficient": 0.5578734586445276,
+          "after_burnout_mach": 0.3281202693166287,
+          "after_burnout_axial_coefficient": 0.5760331713990703,
           "after_burnout_parts": [],
           "after_burnout_base_diameter_m": null
         },
-        "mapleaf_coarser_apogee_rise_m": 773.6864995944791,
-        "mapleaf_coarser_rail_exit_speed_m_s": 22.50221419032081,
-        "apogee_difference_m": 2.698173052877223,
-        "apogee_difference_percent": 0.34875579669007667,
-        "rail_exit_difference_m_s": 0.0075503056937265,
-        "rail_exit_difference_percent": 0.0335535176773513,
-        "axial_coefficient_difference_percent": -0.0015873342408719287
+        "mapleaf_coarser_apogee_rise_m": 770.1923859398532,
+        "mapleaf_coarser_rail_exit_speed_m_s": 22.50162923748268,
+        "apogee_difference_m": 2.6751687048846406,
+        "apogee_difference_percent": 0.3473510156025581,
+        "rail_exit_difference_m_s": 0.007548274616979711,
+        "rail_exit_difference_percent": 0.03354536327672799,
+        "axial_coefficient_difference_percent": -0.0043547774514500785
       },
       "gravity_matched": {
         "mapleaf_gravity_scale": 0.9967606873298386,
         "mapleaf_gravity_at_ignition_m_s2": 9.786385864155752,
-        "mapleaf_apogee_rise_m": 776.3553335154029,
-        "mapleaf_rail_exit_speed_m_s": 22.510220616534177,
-        "mapleaf_coarser_apogee_rise_m": 776.3846971331777,
-        "mapleaf_coarser_rail_exit_speed_m_s": 22.510167303109952,
-        "apogee_difference_m": -0.0003270895261948681,
-        "apogee_difference_percent": -0.00004213141999215474,
-        "rail_exit_difference_m_s": -0.0003927066565729831,
-        "rail_exit_difference_percent": -0.00174457044763272
+        "mapleaf_apogee_rise_m": 772.838629246784,
+        "mapleaf_rail_exit_speed_m_s": 22.509635617354693,
+        "mapleaf_coarser_apogee_rise_m": 772.8678008100032,
+        "mapleaf_coarser_rail_exit_speed_m_s": 22.509582084853164,
+        "apogee_difference_m": -0.0005461643605713107,
+        "apogee_difference_percent": -0.00007066990959077806,
+        "rail_exit_difference_m_s": -0.00039447177003637535,
+        "rail_exit_difference_percent": -0.0017524573775518683
       },
       "momentum_matched": {
         "mapleaf_gravity_scale": 0.9967606873298386,
         "mapleaf_gravity_at_ignition_m_s2": 9.786385864155752,
-        "mapleaf_apogee_rise_m": 776.3409121156681,
-        "mapleaf_rail_exit_speed_m_s": 22.509830794952187,
-        "mapleaf_coarser_apogee_rise_m": 776.3391742725125,
-        "mapleaf_coarser_rail_exit_speed_m_s": 22.50983235552138,
-        "apogee_difference_m": 0.014094310208633942,
-        "apogee_difference_percent": 0.0018154795127599834,
-        "rail_exit_difference_m_s": -2.885074582792413e-6,
-        "rail_exit_difference_percent": -0.000012816953663816029
+        "mapleaf_apogee_rise_m": 772.824333754736,
+        "mapleaf_rail_exit_speed_m_s": 22.50924603381127,
+        "mapleaf_coarser_apogee_rise_m": 772.8226040573511,
+        "mapleaf_coarser_rail_exit_speed_m_s": 22.50924779740502,
+        "apogee_difference_m": 0.013749327687378354,
+        "apogee_difference_percent": 0.0017791012894971614,
+        "rail_exit_difference_m_s": -4.88822661282029e-6,
+        "rail_exit_difference_percent": -0.000021716527534852373
       },
       "internal_momentum_lever_m": 0.41999999999999993,
       "mapleaf_release_body_travel_m": 5.596140128595937,
@@ -239,20 +239,20 @@
       "example_inclination_deg": 89.0,
       "own_drag": {
         "hpr": {
-          "apogee_rise_m": 555.7902484174936,
-          "rail_exit_speed_m_s": 18.652917092072876,
-          "max_mach": 0.2918131040331016,
+          "apogee_rise_m": 551.5753218089594,
+          "rail_exit_speed_m_s": 18.65181742093759,
+          "max_mach": 0.29116281041097425,
           "gravity_at_ignition_m_s2": 9.80694052915443,
           "air_density_at_ignition_kg_m3": 1.1777225997331848,
-          "after_burnout_mach": 0.28807259190979995,
-          "after_burnout_axial_coefficient": 0.41005991754756754,
+          "after_burnout_mach": 0.2872518712898448,
+          "after_burnout_axial_coefficient": 0.42516823899162787,
           "after_burnout_parts": [
             {
               "id": "nose",
-              "axial_coefficient": 0.014007096996779328,
+              "axial_coefficient": 0.013994656212323887,
               "terms": {
-                "friction": 0.013005344772995947,
-                "pressure": 0.0010017522229486021,
+                "friction": 0.013005963998907827,
+                "pressure": 0.0009886922125762656,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -261,9 +261,9 @@
             },
             {
               "id": "body-tube-1",
-              "axial_coefficient": 0.18844788504528875,
+              "axial_coefficient": 0.18845685764974515,
               "terms": {
-                "friction": 0.18844788503405788,
+                "friction": 0.1884568576384362,
                 "pressure": 0.0,
                 "base": 0.0,
                 "thickness": 0.0,
@@ -273,10 +273,10 @@
             },
             {
               "id": "fins-1",
-              "axial_coefficient": 0.10250770918878437,
+              "axial_coefficient": 0.10249779049944482,
               "terms": {
-                "friction": 0.03913396288628141,
-                "pressure": 0.06337374629639382,
+                "friction": 0.039135826178971975,
+                "pressure": 0.06336196431432214,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -285,23 +285,23 @@
             },
             {
               "id": "rail-buttons",
-              "axial_coefficient": 0.006486977838737483,
+              "axial_coefficient": 0.006486215359181568,
               "terms": {
                 "friction": 0.0,
                 "pressure": 0.0,
                 "base": 0.0,
                 "thickness": 0.0,
-                "parasitic": 0.00648697783835088
+                "parasitic": 0.006486215358792342
               },
               "friction_length_m": null
             },
             {
               "id": "tail-1",
-              "axial_coefficient": 0.09861024847797763,
+              "axial_coefficient": 0.11373271927093244,
               "terms": {
-                "friction": 0.0036838508713143464,
-                "pressure": 0.01016542561508284,
-                "base": 0.08476097198570359,
+                "friction": 0.003684026271194537,
+                "pressure": 0.011784833628272826,
+                "base": 0.09826385936464017,
                 "thickness": 0.0,
                 "parasitic": 0.0
               },
@@ -372,66 +372,66 @@
         },
         "mapleaf_coarser_apogee_rise_m": 550.3110633628722,
         "mapleaf_coarser_rail_exit_speed_m_s": 18.65075129915031,
-        "apogee_difference_m": 5.496441246349491,
-        "apogee_difference_percent": 0.9988193897010494,
-        "rail_exit_difference_m_s": 0.0023998089101127107,
-        "rail_exit_difference_percent": 0.012867251206373779,
-        "axial_coefficient_difference_percent": -10.952446567187211
+        "apogee_difference_m": 1.2815146378153486,
+        "apogee_difference_percent": 0.23287825905276657,
+        "rail_exit_difference_m_s": 0.0013001377748267373,
+        "rail_exit_difference_percent": 0.006971054770692448,
+        "axial_coefficient_difference_percent": -7.671562473184024
       },
       "same_drag": {
         "hpr": {
-          "apogee_rise_m": 554.0983471624833,
-          "rail_exit_speed_m_s": 18.652221627956102,
-          "max_mach": 0.29136891497925393,
+          "apogee_rise_m": 551.5102133443138,
+          "rail_exit_speed_m_s": 18.651792874386242,
+          "max_mach": 0.29115728577518196,
           "gravity_at_ignition_m_s2": 9.80694052915443,
           "air_density_at_ignition_kg_m3": 1.1777225997331848,
-          "after_burnout_mach": 0.2875071927367785,
-          "after_burnout_axial_coefficient": 0.4100381142238597,
+          "after_burnout_mach": 0.28724635869150744,
+          "after_burnout_axial_coefficient": 0.4251793165702715,
           "after_burnout_parts": [],
           "after_burnout_base_diameter_m": null
         },
         "mapleaf": {
-          "apogee_rise_m": 553.3862668107391,
-          "rail_exit_speed_m_s": 18.64993620126196,
-          "max_mach": 0.2914027163641034,
+          "apogee_rise_m": 550.8046202798215,
+          "rail_exit_speed_m_s": 18.649507590230247,
+          "max_mach": 0.2911860136436436,
           "gravity_at_ignition_m_s2": 9.81899395385239,
           "air_density_at_ignition_kg_m3": 1.1777225998355345,
-          "after_burnout_mach": 0.2874803845908841,
-          "after_burnout_axial_coefficient": 0.4100361769314522,
+          "after_burnout_mach": 0.2872197758957614,
+          "after_burnout_axial_coefficient": 0.4251786186704393,
           "after_burnout_parts": [],
           "after_burnout_base_diameter_m": null
         },
-        "mapleaf_coarser_apogee_rise_m": 553.4030141197799,
-        "mapleaf_coarser_rail_exit_speed_m_s": 18.650170337079732,
-        "apogee_difference_m": 0.7120803517441345,
-        "apogee_difference_percent": 0.1286769105868812,
-        "rail_exit_difference_m_s": 0.0022854266941436663,
-        "rail_exit_difference_percent": 0.01225434054830183,
-        "axial_coefficient_difference_percent": 0.0004724686543495854
+        "mapleaf_coarser_apogee_rise_m": 550.8212403058026,
+        "mapleaf_coarser_rail_exit_speed_m_s": 18.649741873776286,
+        "apogee_difference_m": 0.705593064492291,
+        "apogee_difference_percent": 0.12810224143251256,
+        "rail_exit_difference_m_s": 0.002285284155995271,
+        "rail_exit_difference_percent": 0.012253857883049108,
+        "axial_coefficient_difference_percent": 0.00016414273944091422
       },
       "gravity_matched": {
         "mapleaf_gravity_scale": 0.9987724379145312,
         "mapleaf_gravity_at_ignition_m_s2": 9.806940529157194,
-        "mapleaf_apogee_rise_m": 554.0986362709114,
-        "mapleaf_rail_exit_speed_m_s": 18.65223640857372,
-        "mapleaf_coarser_apogee_rise_m": 554.1155117897978,
-        "mapleaf_coarser_rail_exit_speed_m_s": 18.65246812908947,
-        "apogee_difference_m": -0.00028910842809182213,
-        "apogee_difference_percent": -0.00005217634716402198,
-        "rail_exit_difference_m_s": -0.000014780617618725955,
-        "rail_exit_difference_percent": -0.00007924313897250343
+        "mapleaf_apogee_rise_m": 551.5106118532616,
+        "mapleaf_rail_exit_speed_m_s": 18.651807728043043,
+        "mapleaf_coarser_apogee_rise_m": 551.5273626268081,
+        "mapleaf_coarser_rail_exit_speed_m_s": 18.65203959610757,
+        "apogee_difference_m": -0.00039850894779647206,
+        "apogee_difference_percent": -0.0000722577116798075,
+        "rail_exit_difference_m_s": -0.000014853656800539738,
+        "rail_exit_difference_percent": -0.00007963655328811494
       },
       "momentum_matched": {
         "mapleaf_gravity_scale": 0.9987724379145312,
         "mapleaf_gravity_at_ignition_m_s2": 9.806940529157194,
-        "mapleaf_apogee_rise_m": 554.0918322355011,
-        "mapleaf_rail_exit_speed_m_s": 18.65220044133117,
-        "mapleaf_coarser_apogee_rise_m": 554.102871478071,
-        "mapleaf_coarser_rail_exit_speed_m_s": 18.652368548642976,
-        "apogee_difference_m": 0.006514926982163161,
-        "apogee_difference_percent": 0.0011757846990594466,
-        "rail_exit_difference_m_s": 0.000021186624930891185,
-        "rail_exit_difference_percent": 0.00011358780427827708
+        "mapleaf_apogee_rise_m": 551.5038610461023,
+        "mapleaf_rail_exit_speed_m_s": 18.651771727684682,
+        "mapleaf_coarser_apogee_rise_m": 551.5148172056928,
+        "mapleaf_coarser_rail_exit_speed_m_s": 18.651939990529957,
+        "apogee_difference_m": 0.006352298211481866,
+        "apogee_difference_percent": 0.0011518139146719144,
+        "rail_exit_difference_m_s": 0.00002114670155961562,
+        "rail_exit_difference_percent": 0.0001133763691104354
       },
       "internal_momentum_lever_m": 0.2999999999999998,
       "mapleaf_release_body_travel_m": 3.5634976134592766,
@@ -450,20 +450,20 @@
       "example_inclination_deg": 90.0,
       "own_drag": {
         "hpr": {
-          "apogee_rise_m": 1407.2349878086413,
-          "rail_exit_speed_m_s": 19.329956310768914,
-          "max_mach": 0.5512917879844287,
+          "apogee_rise_m": 1395.569946944945,
+          "rail_exit_speed_m_s": 19.32945694071688,
+          "max_mach": 0.5500773865157629,
           "gravity_at_ignition_m_s2": 9.802644949813176,
           "air_density_at_ignition_kg_m3": 1.2007514770728798,
-          "after_burnout_mach": 0.5487301644028997,
-          "after_burnout_axial_coefficient": 0.3380494258711911,
+          "after_burnout_mach": 0.5474245495279826,
+          "after_burnout_axial_coefficient": 0.3365091692850046,
           "after_burnout_parts": [
             {
               "id": "nose",
-              "axial_coefficient": 0.023785313572613376,
+              "axial_coefficient": 0.023775322984777407,
               "terms": {
-                "friction": 0.023174622941172264,
-                "pressure": 0.000610690623330153,
+                "friction": 0.02317804255728722,
+                "pressure": 0.0005972804194518722,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -472,9 +472,9 @@
             },
             {
               "id": "body-tube-1",
-              "axial_coefficient": 0.03343776772732949,
+              "axial_coefficient": 0.03344270175915395,
               "terms": {
-                "friction": 0.03343776771592698,
+                "friction": 0.033442701747847144,
                 "pressure": 0.0,
                 "base": 0.0,
                 "thickness": 0.0,
@@ -484,10 +484,10 @@
             },
             {
               "id": "tail-1",
-              "axial_coefficient": 0.01809832819269946,
+              "axial_coefficient": 0.017928407805037242,
               "terms": {
-                "friction": 0.00634667089827309,
-                "pressure": 0.011751657288254712,
+                "friction": 0.0063476074044736515,
+                "pressure": 0.011580800394502088,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -496,11 +496,11 @@
             },
             {
               "id": "body-tube-2",
-              "axial_coefficient": 0.18209760147769716,
+              "axial_coefficient": 0.180761836774163,
               "terms": {
-                "friction": 0.08931627826400063,
+                "friction": 0.08932945765359653,
                 "pressure": 0.0,
-                "base": 0.09278132315159997,
+                "base": 0.09143237905945184,
                 "thickness": 0.0,
                 "parasitic": 0.0
               },
@@ -508,10 +508,10 @@
             },
             {
               "id": "fins-1",
-              "axial_coefficient": 0.07658704997145747,
+              "axial_coefficient": 0.07655895825604081,
               "terms": {
-                "friction": 0.013654548237632954,
-                "pressure": 0.0629325017077078,
+                "friction": 0.01365656308436053,
+                "pressure": 0.06290239514579608,
                 "base": 0.0,
                 "thickness": 0.0,
                 "parasitic": 0.0
@@ -520,13 +520,13 @@
             },
             {
               "id": "rail-buttons",
-              "axial_coefficient": 0.0040433649293940615,
+              "axial_coefficient": 0.004041941705832152,
               "terms": {
                 "friction": 0.0,
                 "pressure": 0.0,
                 "base": 0.0,
                 "thickness": 0.0,
-                "parasitic": 0.004043364928015246
+                "parasitic": 0.004041941704465592
               },
               "friction_length_m": null
             }
@@ -607,66 +607,66 @@
         },
         "mapleaf_coarser_apogee_rise_m": 1307.4692875224182,
         "mapleaf_coarser_rail_exit_speed_m_s": 19.32866402161223,
-        "apogee_difference_m": 99.70693047473083,
-        "apogee_difference_percent": 7.625605425097821,
-        "rail_exit_difference_m_s": 0.001495575185963105,
-        "rail_exit_difference_percent": 0.0077376838560652104,
-        "axial_coefficient_difference_percent": -25.24878909732087
+        "apogee_difference_m": 88.04188961103455,
+        "apogee_difference_percent": 6.733460832232896,
+        "rail_exit_difference_m_s": 0.0009962051339300615,
+        "rail_exit_difference_percent": 0.0051540841640642715,
+        "axial_coefficient_difference_percent": -25.589378478952117
       },
       "same_drag": {
         "hpr": {
-          "apogee_rise_m": 1403.8456079791677,
-          "rail_exit_speed_m_s": 19.32974804388115,
-          "max_mach": 0.5503894077140276,
+          "apogee_rise_m": 1395.534314546747,
+          "rail_exit_speed_m_s": 19.329445542965104,
+          "max_mach": 0.5500763403493771,
           "gravity_at_ignition_m_s2": 9.802644949813176,
           "air_density_at_ignition_kg_m3": 1.2007514770728798,
-          "after_burnout_mach": 0.5477235667044857,
-          "after_burnout_axial_coefficient": 0.33795561936132207,
+          "after_burnout_mach": 0.54742343066262,
+          "after_burnout_axial_coefficient": 0.3365205269557735,
           "after_burnout_parts": [],
           "after_burnout_base_diameter_m": null
         },
         "mapleaf": {
-          "apogee_rise_m": 1402.0206033841507,
-          "rail_exit_speed_m_s": 19.32831186692414,
-          "max_mach": 0.5503620998754983,
+          "apogee_rise_m": 1393.7298154697455,
+          "rail_exit_speed_m_s": 19.32800931421439,
+          "max_mach": 0.5500492719535813,
           "gravity_at_ignition_m_s2": 9.819611444717003,
           "air_density_at_ignition_kg_m3": 1.2007514801485109,
-          "after_burnout_mach": 0.5477326385923075,
-          "after_burnout_axial_coefficient": 0.3379566167998396,
+          "after_burnout_mach": 0.5474323644711712,
+          "after_burnout_axial_coefficient": 0.33652085162754597,
           "after_burnout_parts": [],
           "after_burnout_base_diameter_m": null
         },
-        "mapleaf_coarser_apogee_rise_m": 1401.9925077963003,
-        "mapleaf_coarser_rail_exit_speed_m_s": 19.328515125305216,
-        "apogee_difference_m": 1.8250045950169351,
-        "apogee_difference_percent": 0.13016959883555204,
-        "rail_exit_difference_m_s": 0.0014361769570108152,
-        "rail_exit_difference_percent": 0.007430431415319278,
-        "axial_coefficient_difference_percent": -0.00029513803487650887
+        "mapleaf_coarser_apogee_rise_m": 1393.7016123297947,
+        "mapleaf_coarser_rail_exit_speed_m_s": 19.32821282392307,
+        "apogee_difference_m": 1.8044990770015374,
+        "apogee_difference_percent": 0.12947266083945727,
+        "rail_exit_difference_m_s": 0.001436228750712587,
+        "rail_exit_difference_percent": 0.007430815700488833,
+        "axial_coefficient_difference_percent": -0.00009647894651898646
       },
       "gravity_matched": {
         "mapleaf_gravity_scale": 0.9982721826706275,
         "mapleaf_gravity_at_ignition_m_s2": 9.802644949895116,
-        "mapleaf_apogee_rise_m": 1403.8641971213335,
-        "mapleaf_rail_exit_speed_m_s": 19.329925721915995,
-        "mapleaf_coarser_apogee_rise_m": 1403.8362523985002,
-        "mapleaf_coarser_rail_exit_speed_m_s": 19.330121005222942,
-        "apogee_difference_m": -0.01858914216586527,
-        "apogee_difference_percent": -0.0013241410532431038,
-        "rail_exit_difference_m_s": -0.0001776780348450302,
-        "rail_exit_difference_percent": -0.0009191863300518603
+        "mapleaf_apogee_rise_m": 1395.5558412600517,
+        "mapleaf_rail_exit_speed_m_s": 19.3296231324506,
+        "mapleaf_coarser_apogee_rise_m": 1395.5277910772443,
+        "mapleaf_coarser_rail_exit_speed_m_s": 19.32981866694187,
+        "apogee_difference_m": -0.02152671330463818,
+        "apogee_difference_percent": -0.0015425189496682298,
+        "rail_exit_difference_m_s": -0.00017758948549584375,
+        "rail_exit_difference_percent": -0.0009187426173752258
       },
       "momentum_matched": {
         "mapleaf_gravity_scale": 0.9982721826706275,
         "mapleaf_gravity_at_ignition_m_s2": 9.802644949895116,
-        "mapleaf_apogee_rise_m": 1403.7605557590455,
-        "mapleaf_rail_exit_speed_m_s": 19.33095558736133,
-        "mapleaf_coarser_apogee_rise_m": 1403.8249224812384,
-        "mapleaf_coarser_rail_exit_speed_m_s": 19.329873329499364,
-        "apogee_difference_m": 0.08505222012217928,
-        "apogee_difference_percent": 0.006058883744328433,
-        "rail_exit_difference_m_s": -0.0012075434801808171,
-        "rail_exit_difference_percent": -0.006246682812567811
+        "mapleaf_apogee_rise_m": 1395.4517953632253,
+        "mapleaf_rail_exit_speed_m_s": 19.330652917266562,
+        "mapleaf_coarser_apogee_rise_m": 1395.5164043698526,
+        "mapleaf_coarser_rail_exit_speed_m_s": 19.329570900156636,
+        "apogee_difference_m": 0.0825191835217538,
+        "apogee_difference_percent": 0.0059134384860836196,
+        "rail_exit_difference_m_s": -0.0012073743014582305,
+        "rail_exit_difference_percent": -0.006245905436436538
       },
       "internal_momentum_lever_m": 0.3500000000000001,
       "mapleaf_release_body_travel_m": 1.9514318958213572,
@@ -683,14 +683,14 @@
       "flights": "own drag",
       "hpr": "its own drag buildup, part by part",
       "mapleaf": "its own, from the same outside shape and surface roughness, with its defaults kept (`Rocket.Aero.addZeroLengthBoatTailsToAccountForBaseDrag true`, `Rocket.Aero.fullyTurbulentBL true`)",
-      "measured": "The axial coefficient just after burnout, HPR Sim's less MAPLEAF's: -0.9% (`valetudo`), -11.0% (`bella-lui`), -25.2% (`ndrt-2020-nose-to-tail`). By part below."
+      "measured": "The axial coefficient just after burnout, HPR Sim's less MAPLEAF's: +2.4% (`valetudo`), -7.7% (`bella-lui`), -25.6% (`ndrt-2020-nose-to-tail`). By part below."
     },
     {
       "input": "Drag of the rail buttons",
       "flights": "own drag",
       "hpr": "in its drag buildup",
       "mapleaf": "no such part",
-      "measured": "Of HPR Sim's axial coefficient just after burnout: 4.3% (`valetudo`), 1.6% (`bella-lui`), 1.2% (`ndrt-2020-nose-to-tail`)."
+      "measured": "Of HPR Sim's axial coefficient just after burnout: 4.2% (`valetudo`), 1.5% (`bella-lui`), 1.2% (`ndrt-2020-nose-to-tail`)."
     },
     {
       "input": "Normal force and moments",
@@ -704,7 +704,7 @@
       "flights": "every flight",
       "hpr": "WGS 84 normal gravity at the site's latitude and the rocket's height, the centrifugal term in it",
       "mapleaf": "its `Flat` Earth model, the default: GM/(R + z)² with R = 6371 km, the same at every latitude. Its round and WGS 84 Earth models, which turn with the Earth and fly in an inertial frame, were not flown",
-      "measured": "At ignition, HPR Sim's against MAPLEAF's: 9.7864 against 9.8182 m/s² (-0.32%) (`valetudo`), 9.8069 against 9.8190 m/s² (-0.12%) (`bella-lui`), 9.8026 against 9.8196 m/s² (-0.17%) (`ndrt-2020-nose-to-tail`). With MAPLEAF's gravity matched to HPR Sim's at the pad, the same-drag apogee differences go from +0.35% (`valetudo`), +0.13% (`bella-lui`), +0.13% (`ndrt-2020-nose-to-tail`) to -0.0000% (`valetudo`), -0.0001% (`bella-lui`), -0.0013% (`ndrt-2020-nose-to-tail`) ([the table](#with-mapleafs-gravity-matched))."
+      "measured": "At ignition, HPR Sim's against MAPLEAF's: 9.7864 against 9.8182 m/s² (-0.32%) (`valetudo`), 9.8069 against 9.8190 m/s² (-0.12%) (`bella-lui`), 9.8026 against 9.8196 m/s² (-0.17%) (`ndrt-2020-nose-to-tail`). With MAPLEAF's gravity matched to HPR Sim's at the pad, the same-drag apogee differences go from +0.35% (`valetudo`), +0.13% (`bella-lui`), +0.13% (`ndrt-2020-nose-to-tail`) to -0.0001% (`valetudo`), -0.0001% (`bella-lui`), -0.0015% (`ndrt-2020-nose-to-tail`) ([the table](#with-mapleafs-gravity-matched))."
     },
     {
       "input": "The Earth's turning",

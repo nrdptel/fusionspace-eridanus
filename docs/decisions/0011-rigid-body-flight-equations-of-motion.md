@@ -1,6 +1,6 @@
 # ADR-011: Rigid-body flight: equations of motion, aerodynamic coupling, rail, phases and termination (2026-09-17)
 
-- **Status:** accepted
+- **Status:** accepted; the fins' force past small angles superseded by [ADR-494](0494-fins-at-large-angles.md)
 - **Summary:** Rigid-body flight: equations of motion, aerodynamic coupling, rail, phases and termination
 
 **Context.** M1.6b builds the flight on the M1.6a integrator. It needs:

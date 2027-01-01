@@ -1397,17 +1397,17 @@ mod tests {
     /// first. The last two, and the steps below, go in the flight's log written with all its pad, as
     /// most files start too near liftoff to hold one; that log's own cut passes the checks too.
     /// A cut the bad samples lose is refused for its speed. A GNSS log is refused as one, and
-    /// any other uncut log for its speed. Measured, not asserted: 51 cut,
-    /// 1.09 s to 2.36 s after burnout; 43 GNSS logs and 106 fast ones refused, the slowest of those
-    /// at 221.3 m/s. Of the 785 spiked logs of each run's length, 255 of flights that are cut: one
-    /// bad sample made or lost no cut and moved 9 by 0.70 s at most; two side by side, 10 by 0.60 s
-    /// at most, one lost; three side by side moved 24 by 1.35 s at most and lost 39, their
+    /// any other uncut log for its speed. Measured, not asserted: 52 cut,
+    /// 1.09 s to 2.30 s after burnout; 43 GNSS logs and 105 fast ones refused (the slowest of those
+    /// at 221.3 m/s on the forces before ADR-490). Of the 785 spiked logs of each run's length, 260 of flights that are cut: one
+    /// bad sample made or lost no cut and moved 6 by 0.70 s at most; two side by side, 9 by 0.10 s
+    /// at most, one lost; three side by side moved 22 by 1.35 s at most and lost 41, their
     /// speed read past the transonic one (100 m up halfway through the burn, or 30 m down at four
     /// fifths). Measured once on the earlier rule, before a cut had to stand above the pad by
     /// [`LIFTOFF_RISE_M`]: three 12 m up on the pad gave 33 cuts before the speed's peak, 32 of them
     /// before ignition, 2.37 s to 7.85 s before burnout. A step halfway through the pad that stays,
     /// of 8, 12, 30, 60 or 100 m, is cut as the flight is or refused for its speed. Measured, not
-    /// asserted: 51 cut and 106 refused for each step to 60 m, all 157 refused at 100 m; steps of 12
+    /// asserted: 52 cut and 105 refused for each step to 60 m, all 157 refused at 100 m; steps of 12
     /// to 60 m cut 142 before the peak before [`STILL_M_S`] ([#1362][i1362], measured once).
     ///
     /// Set B's first 200, run once before the [`HOLD_S`] rule, not in the test: 57 cut, 0.35 s to
@@ -2679,10 +2679,11 @@ mod tests {
     /// its logger ran on the pad, where the counts below were measured, and as its family's files start, most
     /// within a second of liftoff ([`LoggerDraw::kept_s`]).
     ///
-    /// Measured with all their pad: of 51 flights, 1,794 dipped logs give such a fall; 1,560 are cut, 0.14 s to 2.36 s after
-    /// burnout, 1,236 of them at the sample the flight without its dip is cut at and none later; 145 are refused as
-    /// transonic and 89 as [`NoCut::TopFromPad`]; 311 have a longer fall, 215 one still running at burnout, and the deepest of
-    /// the rest goes 95.7 m/s. Those are the counts pinned. The next ones were measured before ADR-483 gave the Blue
+    /// Measured with all their pad: 1,826 dipped logs give such a fall; 1,586 are cut, 0.14 s to 2.30 s after
+    /// burnout, 1,256 of them at the sample the flight without its dip is cut at and none later; 150 are refused as
+    /// transonic and 90 as [`NoCut::TopFromPad`]; 324 have a longer fall, 220 one still running at burnout, and the deepest of
+    /// the rest goes 95.8 m/s. Those are the counts pinned, flown on the forces of ADR-490, ADR-491 and ADR-494. On the forces before them
+    /// it was 1,794 of 51 flights: 1,560, 1,236, 145, 89, 311 and 215. The next ones were measured before ADR-483 gave the Blue
     /// Raven-like barometer its 50 Hz and the Eggtimer-like one its 2 Hz after apogee: of 51 flights, 1,801 dipped logs
     /// give such a fall; 1,561 are cut, 0.14 s to 2.36 s after burnout, 1,240 of them at the sample
     /// the flight without its dip is cut at, none later and the rest earlier; 150 are refused as
@@ -2692,8 +2693,8 @@ mod tests {
     /// ranges). When only the window's later half checked the top, 1,570 were cut and 81
     /// refused; the window after the top refuses 9 more, each one of those earlier cuts. Pinned then:
     /// the 1,240 as a floor, the 90 as a bound, and the floor of 1,600 on cuts before that rule as
-    /// one on cuts and those refusals together. As their files start, 1,587 give such a fall: 1,337 are cut
-    /// after burnout, 1,029 at the dipless sample and none later, 144 are refused as transonic and 106 as
+    /// one on cuts and those refusals together. As their files start, 1,617 give such a fall: 1,361 are cut
+    /// after burnout, 1,047 at the dipless sample and none later, 149 are refused as transonic and 107 as
     /// [`NoCut::TopFromPad`], pinned alike.
     /// Before the pad followed the line down, 1,793 dipped logs gave such a fall, 1,643 cut and
     /// 1,232 of them at the dipless sample.
@@ -2760,7 +2761,7 @@ mod tests {
             latest_s: 0.0,
         };
         // The 200 flights are independent: each worker flies every `workers`-th one with a flyer
-        // of its own, so the test's wall time is a share of its 2,295 dipped logs, every one still
+        // of its own, so the test's wall time is a share of its 2,340 dipped logs, every one still
         // flown and held to the same assertions.
         let fly = |whole_pad: bool, worker: u64, workers: u64| -> Tally {
             let mut flyer = Flyer::new(DesignFiles::committed());
@@ -2869,7 +2870,7 @@ mod tests {
             std::thread::available_parallelism().map_or(1, |n| u64::try_from(n.get()).unwrap_or(1));
         let fly = &fly;
         for (whole_pad, least_cut, most_from_pad, least_at_clean) in
-            [(true, 1600, 89, 1236), (false, 1443, 106, 1029)]
+            [(true, 1600, 90, 1256), (false, 1443, 107, 1047)]
         {
             let tallies: Vec<Tally> = std::thread::scope(|scope| {
                 let handles: Vec<_> = (0..workers)

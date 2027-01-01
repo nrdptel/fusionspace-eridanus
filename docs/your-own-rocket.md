@@ -57,9 +57,9 @@ rocket      6.82 at 0.779 m
 
 From a 1.8 m vertical rail, with no wind:
 Rail exit:  21.7 m/s
-Apogee:     1142.7 m above the pad, at 13.67 s
-Top speed:  187 m/s (Mach 0.56)
-Ejection:   at 13.13 s, at 9.2 m/s
+Apogee:     1106.6 m above the pad, at 13.60 s
+Top speed:  183 m/s (Mach 0.55)
+Ejection:   at 13.13 s, at 6.7 m/s
 
 The fin set, as the design file stores it:
 {
@@ -187,7 +187,7 @@ rocket speeds up toward Mach 1, and from Mach 0.8 its own CP moves aft too.
   ([Aerodynamics](physics/aero.md#fins-through-mach-1)). Niskanen's 2009 thesis, which the
   simulator's aerodynamics also draw on, starts moving the fins' CP at Mach 0.5. NASA's wind tunnel
   found an Arcas Robin rocket's CP moving forward, not aft, between Mach 0.6 and 0.8, so HPR Sim
-  doesn't. This rocket's top speed, Mach 0.56, is well below HPR Sim's Mach 0.8, and a little past
+  doesn't. This rocket's top speed, Mach 0.55, is well below HPR Sim's Mach 0.8, and a little past
   Niskanen's Mach 0.5.
 
 `Flow::axial(0.0)` in place of `Flow::axial(0.3)` gives the low-speed value Barrowman's method
@@ -202,14 +202,14 @@ which opens when the motor's ejection charge fires.
 - **Rail exit:** 21.7 m/s (71 ft/s). The design has no rail buttons, so the simulator takes the
   rocket as off the rail when its aft end passes the top
   ([rail exit](glossary.md#rail-exit-and-rail-exit-velocity)).
-- **Apogee:** 1,140 m (3,740 ft) above the pad, 13.67 s after ignition
+- **Apogee:** 1,110 m (3,640 ft) above the pad, 13.60 s after ignition
   ([apogee](glossary.md#apogee)).
-- **Top speed:** 187 m/s (614 ft/s), Mach 0.56: the fastest airspeed at the end of any [time
+- **Top speed:** 183 m/s (600 ft/s), Mach 0.55: the fastest airspeed at the end of any [time
   step](glossary.md#adaptive-time-step). With no wind, the airspeed is also the speed over the
   ground.
-- **Ejection:** at 13.13 s, at 9.2 m/s (30 ft/s). The charge fires 10 s after the burn's end, where the
+- **Ejection:** at 13.13 s, at 6.7 m/s (22 ft/s). The charge fires 10 s after the burn's end, where the
   thrust has fallen past a threshold, 5% of its peak, and a motor's [delay starts](physics/motor.md#delays): 3.13 s
-  for this motor. The ejection comes 0.54 s before apogee, while the rocket is still climbing.
+  for this motor. The ejection comes 0.47 s before apogee, while the rocket is still climbing.
 
 This motor has three times near the end of its burn, and they measure different things:
 
@@ -722,10 +722,10 @@ What the example can't do yet, and where to go from here.
   carries a flight from Mach 0 to 5, like its normal force. A flight that reaches Mach 5 stops with
   an error. Near and above the speed of sound, the drag has been checked against one wind tunnel,
   which measured from Mach 0.6 to 4.63. The simulator reads high there at every Mach number the
-  tunnel measured, most of all with fins past Mach 1
+  tunnel measured, most of all near Mach 0.9
   ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)).
-- Against a worked example in a U.S. Army design handbook, the body alone reads 12.3% to 31.9%
-  high from Mach 0.9 to 1.2. From Mach 1.6 it reads 6.0% to 9.6% below the handbook
+- Against a worked example in a U.S. Army design handbook, the body alone reads 9.1% to 23.8%
+  high from Mach 0.9 to 1.1. From Mach 1.2 it reads 4.8% to 9.9% below the handbook
   ([Aerodynamics](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation)). Drag that reads
   high makes an apogee read low, the side that flatters a field's ceiling
   ([Trusting a simulation](trusting-a-simulation.md#which-miss-flatters)). Against
@@ -738,12 +738,12 @@ What the example can't do yet, and where to go from here.
   partly explained.
 - If your rocket goes supersonic, its drag there may be off either way. It reads low with Calisto's
   steep boattail, and on the Basic Finner, a finned cone and cylinder with no boattail. There its
-  drag at zero angle of attack reads 16.5% to 21.3% below that measured in free flights, from
+  drag at zero angle of attack reads 18.3% to 22.8% below that measured in free flights, from
   Mach 1.83 to 3.15. That's with its wedge fins' drag, which HPR Sim can't draw, added from
   published figures, and the cause isn't found
   ([Aerodynamics](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
-  With thin, sharp fins, the drag of all but the base read 29.8% to 154.1% high from
-  Mach 1.2 against the wind tunnel above. Treat a supersonic flight's apogee as rough.
+  With thin, sharp fins drawn as airfoils, the drag of all but the base read 12.6% to 31.2% high from
+  Mach 1.2 against the wind tunnel above. Drawn square or rounded it would read far higher. Treat a supersonic flight's apogee as rough.
 - Staging needs its settings. A motor lights at launch unless its `ignition` says otherwise. So a
   two-stage design flies with both stages burning at once, until you give the sustainer its
   ignition and the flight a separation ([Staging](physics/staging.md)). A `.ork` file's own
@@ -755,13 +755,15 @@ What the example can't do yet, and where to go from here.
   [`ork_two_stage.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/ork_two_stage.rs)
   does both. It has one separation, so it takes the configuration's `staging` and maps it with
   `hpr::ork::separation`. The flights of OpenRocket's two-stage, three-stage, cluster, air-start and
-  parallel-booster examples are within 5% of OpenRocket's apogee and largest speed. Five of the
-  apogees, three of the cluster's and two of the three-stage example's, are compared with
+  parallel-booster examples are within 5% of OpenRocket's apogee and largest speed, but for one
+  apogee. The three-stage example on C6-7, C6-0, C6-0 reads 5.39% low, the flattering side for a
+  waiver's ceiling ([why](physics/staging.md#past-the-tolerance)). Three of the cluster's apogees and
+  two of the three-stage example's are compared with
   OpenRocket's flight with nothing deployed, since its parachute opened
   before apogee ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c);
   [results](format/ork.md#staged-clustered-and-air-start-flights)). One of a pod example's staged
-  flights isn't: in the conditions of OpenRocket's recorded flight its sustainer turns over before
-  apogee in both programs, and reads 37.93% low ([Design files](start-here.md#design-files)).
+  flights isn't. Its unstable sustainer turns over before apogee in OpenRocket and climbs in HPR Sim,
+  where its apogee reads 53.83% high ([Design files](start-here.md#design-files)).
 - Pieces that land on their own are yours to declare. A nose cone on a shock cord comes down with
   its rocket, and that's what the simulator flies unless you say otherwise. To fly a nose cone, a
   section or a payload that leaves and lands on its own, give the flight an `Ejection` for each.
@@ -806,7 +808,7 @@ What the example can't do yet, and where to go from here.
   For tubes longer than 1.5 diameters, the center of pressure comes from this project's own
   derivation, a judgment.
 - The tube fins' drag applies the flat fins' rules. Five flights of a near twin of OpenRocket's
-  example put its drag coefficient near 2.5, against HPR Sim's 1.65 on OpenRocket's, so HPR Sim's
+  example put its drag coefficient near 2.5, against HPR Sim's 1.68 on OpenRocket's, so HPR Sim's
   tube-fin drag probably reads low: treat an apogee as high. On OpenRocket's example HPR Sim's
   margin is 0.79 calibers against OpenRocket's 1.87; nothing measured says which is right. A tube
   fin flight on HPR Sim's own drag and normal force warns of both, by issue number. A drag table or
@@ -831,10 +833,10 @@ What the example can't do yet, and where to go from here.
 - Since [drag through Mach 1](decisions-and-roadmap.md#m1-8b1) was built, the drag buildup refuses
   those two nose shapes, naming the part. The CP still works, and so does a flight on a drag table
   from another tool. A flight on the simulator's own drag stops with that error.
-- Faster than sound, every fin section takes a blunt leading edge's drag. The square section takes
-  a flat face's, and the rounded and airfoil sections a rounded edge's. The airfoil section differs
-  from the rounded only in having no trailing-edge base drag. A blunt edge's drag reads far high
-  for thin, sharp fins. The one wind tunnel the simulator was measured against tested only
+- Faster than sound, a square or rounded fin takes a blunt leading edge's drag: the square section
+  a flat face's, and the rounded one a rounded edge's. The airfoil section is charged for a much
+  thinner edge and the wave drag of a thin section, with no trailing-edge base drag. A blunt edge's drag reads far high
+  for thin, sharp fins, so draw those as airfoils. The one wind tunnel the simulator was measured against tested only
   double-wedge fins, so how well square or rounded edges fare is unmeasured
   ([Drag limits](physics/aero.md#drag-limits)).
 

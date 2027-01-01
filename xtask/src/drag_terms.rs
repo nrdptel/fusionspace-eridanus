@@ -551,13 +551,10 @@ pub(crate) struct ReferenceRow {
     pub measured_power_off: f64,
     pub hpr_power_off: f64,
     pub measured_power_on: f64,
-    /// HPR Sim's rule given the nozzle exit's area.
+    /// HPR Sim's rule: the whole base's coasting drag.
     pub hpr_power_on: f64,
-    /// HPR Sim's rule as it flies, the motor case's area off the base, down to zero.
-    pub hpr_power_on_case: f64,
-    /// The whole base under power, the area OpenRocket 24.12 keeps, on HPR Sim's coefficient:
-    /// HPR Sim's power-off value.
-    pub whole_base_under_power: f64,
+    /// The same value on the base less the nozzle exit, the annulus the report measured on.
+    pub exit_annulus_under_power: f64,
 }
 
 /// The reference from [`crate::aero_base_power::generate`]'s fixture. Every value must be a
@@ -584,8 +581,7 @@ pub(crate) fn base_reference(fixture: &Value) -> Result<BaseReference, String> {
                 hpr_power_off: number(row, "hpr_power_off")?,
                 measured_power_on: number(row, "measured_power_on")?,
                 hpr_power_on: number(row, "hpr_power_on")?,
-                hpr_power_on_case: number(row, "hpr_power_on_case")?,
-                whole_base_under_power: number(row, "whole_base_under_power")?,
+                exit_annulus_under_power: number(row, "exit_annulus_under_power")?,
             };
             if r.measured_power_off > 0.0 && r.measured_power_on > r.measured_power_off {
                 if r.hpr_power_off > 0.0 {
@@ -985,12 +981,9 @@ impl DragTerms {
              Hermes A-3A drag model A(1) in free flight, power on and power off (NACA RM \
              SL55F15, Fig. 20, its faired curves' error believed to be less than ±{}), read off \
              the figure to ±{} more ({}). Each coefficient is on the model's largest \
-             cross-section. HPR Sim's rule as it flies takes the motor case's area off the base, \
-             down to zero; the model's nominal 5 in case is wider than its 4.8 in base. Given \
-             the nozzle exit's area instead, which is what the base holds of the motor, the \
-             same rule leaves the annulus the report measured on. The whole base under power, \
-             the area OpenRocket 24.12 keeps, on HPR Sim's coefficient, is HPR Sim's power-off \
-             value.\n",
+             cross-section. HPR Sim keeps the whole base's coasting drag while a motor burns. \
+             Beside it, the same value on the base less the nozzle exit, the annulus the report \
+             measured on.\n",
             reference.stated_error,
             reference.reading_uncertainty,
             crate::aero_base_power::FIXTURE
@@ -998,26 +991,22 @@ impl DragTerms {
         let _ = writeln!(
             page,
             "| Mach | measured power off | HPR Sim power off | difference | measured under \
-             power | HPR Sim under power, case off | difference | HPR Sim under power, nozzle \
-             exit off | difference | the whole base under power | difference \
-             |\n|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+             power | HPR Sim under power | difference | on the exit annulus | difference \
+             |\n|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
         );
         for r in &reference.rows {
             let _ = writeln!(
                 page,
-                "| {:.2} | {:.4} | {:.4} | {:+.4} | {:.4} | {:.4} | {:+.4} | {:.4} | {:+.4} | \
-                 {:.4} | {:+.4} |",
+                "| {:.2} | {:.4} | {:.4} | {:+.4} | {:.4} | {:.4} | {:+.4} | {:.4} | {:+.4} |",
                 r.mach,
                 r.measured_power_off,
                 r.hpr_power_off,
                 r.hpr_power_off - r.measured_power_off,
                 r.measured_power_on,
-                r.hpr_power_on_case,
-                r.hpr_power_on_case - r.measured_power_on,
                 r.hpr_power_on,
                 r.hpr_power_on - r.measured_power_on,
-                r.whole_base_under_power,
-                r.whole_base_under_power - r.measured_power_on,
+                r.exit_annulus_under_power,
+                r.exit_annulus_under_power - r.measured_power_on,
             );
         }
         // The least and the most of a quantity over the rows, which `base_reference` holds to
@@ -1035,13 +1024,10 @@ impl DragTerms {
         let _ = writeln!(
             page,
             "\nPower off, HPR Sim's value is {} times the measured. The jet raises the measured \
-             base drag to {} times its power-off value. HPR Sim's rule given the nozzle exit \
-             gives {} of its power-off value, and the whole base 1. Kept on the measured \
-             power-off value, the whole base would read low by the measured power-on less \
-             power-off: {}.",
+             base drag to {} times its power-off value, where HPR Sim's keeps it: with the \
+             power-off value as measured, that rule would read low by {}.",
             span(range(&|r| r.hpr_power_off / r.measured_power_off), 1),
             span(range(&|r| r.measured_power_on / r.measured_power_off), 1),
-            span(range(&|r| r.hpr_power_on / r.hpr_power_off), 2),
             span(range(&|r| r.measured_power_on - r.measured_power_off), 4)
         );
         page
@@ -1147,9 +1133,8 @@ impl DragTerms {
             page,
             "Each term is also swapped alone, first: on HPR Sim's own thrust and mass, with its \
              own drag in the other terms and above Mach 0.8. The base is swapped alone a second \
-             time only while a motor burns, HPR Sim's own base drag after burnout: the two codes \
-             part on the base under thrust, where HPR Sim takes the burning motor's area off the \
-             base and OpenRocket 24.12 keeps the whole base.\n"
+             time only while a motor burns, HPR Sim's own base drag after burnout. Both codes keep \
+             the whole base's drag under thrust (OpenRocket as 24.12 has it).\n"
         );
         let _ = writeln!(
             page,

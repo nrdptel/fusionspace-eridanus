@@ -26,7 +26,7 @@
 use std::path::Path;
 
 use hpr_aero::blunt_tip::{wedge_detachment_angle_rad, wedge_pressure_coefficient};
-use hpr_aero::drag::{base_drag_coefficient, stagnation_drag_coefficient};
+use hpr_aero::drag::{stagnation_drag_coefficient, trailing_edge_drag_coefficient};
 use hpr_aero::{AeroModel, DragConditions, Flow};
 use hpr_design::{FinCrossSection, Rocket};
 use serde_json::{Value, json};
@@ -241,7 +241,7 @@ fn compare(
             )
             .map_err(at)?;
         let leading_edge = frontal * stagnation_drag_coefficient(mach).map_err(at)?;
-        let trailing_edge = frontal * base_drag_coefficient(mach).map_err(at)?;
+        let trailing_edge = frontal * trailing_edge_drag_coefficient(mach).map_err(at)?;
         let (faces, faces_low, faces_high, attached) =
             wedge_faces(wedge, mach, deflection, frontal)?;
         let (base_low, base_high) = trailing_edge_band(wedge, mach)?;
@@ -453,7 +453,7 @@ mod tests {
             "the drag {} and {} low from Mach 1.5 to 2.5, {} and {} low from Mach 2.5 to 3.5, \
              below every shot of its row and below DREV's even with the fins' bases at a vacuum; \
              below Mach 1.5, {} high at Mach 1.077 (band {} low to {} high) and {} low at 1.293, \
-             inside the shots' spread. The cause is not found. The pitch damping {} and {} low from Mach \
+             below every shot. The cause is not found. The pitch damping {} and {} low from Mach \
              1.5 to 2.5, {} and {} low from 2.5 to 3.5, and {} low at Mach 1.293",
             unsigned(at(2, "cd0_error")),
             unsigned(at(3, "cd0_error")),

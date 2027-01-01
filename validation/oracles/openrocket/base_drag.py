@@ -2,7 +2,7 @@
 
 Niskanen's thesis, which OpenRocket's documentation follows, says a burning motor fills part of
 the base, "if the base is the same size as the motor itself, no base drag" (2009, pp. 50-51), and
-hpr takes the motor's cross-section off the base while it burns. `C06/1`, a private flight, pointed
+hpr took the motor's cross-section off the base while it burned, until December 2026. `C06/1`, a private flight, pointed
 to OpenRocket not doing so (ADR-097). This script measures it on public designs: it runs
 OpenRocket 24.12 as an external oracle on every motor configuration of every example design inside
 the jar, flown as `flights.py` flies them with nothing deployed, and records, launch to apogee:

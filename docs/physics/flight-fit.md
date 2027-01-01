@@ -12,28 +12,31 @@ impulse, wind and mass, and where the fit fails its tests.
 - **Sources:** Levenberg-Marquardt as in *Numerical Recipes*; the widening for correlated residuals
   from Wilks; the wind's growth with height from IEC 61400-1 ([Sources](#sources)). The test of an
   interval is [ADR-257's][adr-257].
-- **How well it is validated:** use the least-squares intervals. One of their 10 tests fails, and
-  5 of the Bayesian option's 10. Both are tested only on
+- **How well it is validated:** use the least-squares intervals. Two of their 10 tests fail, and
+  3 of the Bayesian option's 10. Both are tested only on
   [synthetic flights](synthetic-flights.md), and only as a whole. By least squares, each
   parameter's interval is tested on two sets of test flights
   ([the sets](synthetic-flights.md#the-sets)). A truth is the value a test flight was flown with.
-  On set B the drag scale's interval misses on the low side: 76 of 1,000 truths lie below it,
+  On set B the drag scale's interval misses on the low side: 75 of 1,000 truths lie below it,
   where the test passes at 74 or fewer. There the fitted drag reads high, so a
   flight predicted with it would come out low. It's a recorded gap
   ([ADR-368, the gap recorded and not fitted away][adr-368];
-  [issue #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). Every other interval
+  [issue #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On set A the interval on
+  the wind toward the east misses on the low side too. 106 of 1,500 truths lie below it, and the
+  test passes at 104 or fewer. So the real wind can be further toward the west than that interval
+  says. It's the second recorded gap ([ADR-495, the wind's gap][adr-495];
+  [issue #2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). Every other interval
   passes on both sets. Set A flies the
   simulator's own model; set B flies a deliberately different one. On set B a truth is the fit to
-  the same flight with no noise, for all but the mass. The wind passes only on logs with a track, the log's latitude and longitude. Choices in the model were made after seeing those two sets; the intervals' sizes come
+  the same flight with no noise, for all but the mass. The wind's intervals are tested only on logs with a track, the log's latitude and longitude. Choices in the model were made after seeing those two sets; the intervals' sizes come
   from a third. An interval holds 90% over a set, not on each design or flight
   ([How well it holds](#how-well-it-holds)). No real flight has checked its intervals
   ([evidence row G38](../evidence.md#g38)). On a real flight, the model's own errors go into the
   scales with nothing to say so. The Bayesian option draws the unknowns' possible values at random rather than
-  reading the curvature at the answer. Its intervals pass 5 of their 10 tests, 5 parameters on each
+  reading the curvature at the answer. Its intervals pass 7 of their 10 tests, 5 parameters on each
   of 2 sets. The wind passes on set A alone, on a model of the receiver tuned on many of those same flights.
-  Set A's drag reads low, 88 above its intervals, and its impulse high, 75 below. Each makes the rocket look better than it flew. Set B's wind
-  intervals are too narrow. Its drag fails too, with 75 below. There the drag reads high, which makes the rocket look worse. A
-  flight predicted with it comes out low. Until all pass, use the least-squares intervals
+  Set A's drag reads low, 88 above its intervals. That makes the rocket look better than it flew. Set B's wind
+  intervals are too narrow. Until all pass, use the least-squares intervals
   ([The Bayesian option](#the-bayesian-option)).
 - **What it leaves out:** anything past apogee, and the accelerometer. A log whose only height is a
   GNSS receiver's isn't fitted, since the log reader takes no apogee from it; that's every log with
@@ -145,12 +148,15 @@ track's weight. At the first pass's guess, twice the floor, the wind's stated ra
 the wrong low.
 
 An answer found from a low of the scan counts only if its wind lies inside the scan's reach. That limit is 12 m/s (39 ft/s). Past that lie
-lows the scan never saw. One such search is in [the report's slice][slice]: set A's flight 1,305 flew in
-6.5 m/s (15 mph), and its search from a low of the scan ends at 14.0 m/s (31 mph), with a lower
-$\chi^2$ than the answer near the flight's wind ([the decision record][adr-382]). The search
+lows the scan never saw. One such search is in [the report's slice][slice]: set B's flight 14,569 flew in
+6.4 m/s (14 mph). Its search from a low of the scan ends at 12.2 m/s (27 mph), with a lower
+$\chi^2$ than the answer near the flight's wind. [The decision record][adr-382] has the rule. The search
 from the stated wind counts wherever it ends. The scan's lowest point needn't be the flight's wind,
 since the other inputs are held where a wrong wind left them. That's why it starts from several
-lows. A low between the scan's points can still be missed. A wind past 12 m/s (27 mph), past the
+lows. A low between the scan's points can still be missed. And where two lows both lie inside the
+reach, the wind the fit is told can favor the wrong one: that design's flight in 11.5 m/s (26 mph)
+stands at 6.8 m/s (15 mph) fitted from calm air, and at 11.2 m/s (25 mph) told its wind
+(`fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow`). A wind past 12 m/s (27 mph), past the
 20 mph (8.9 m/s) the NAR's high-power safety code allows, is taken only from the search from the
 wind given.
 
@@ -159,11 +165,11 @@ past 12 m/s (39 ft/s) with a lower $\chi^2$ than the answer that stands. The fit
 with its wind and both values of $\chi^2$ at the last pass. It must lie more than 1.5 m/s
 (4.9 ft/s) from the standing answer's wind. Nearer, it is the same low found twice. The fit
 doesn't choose between the two. Take the 54 mm (2.1 in) synthetic design flown in 12.5 m/s (28 mph) and
-fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of about 15 against
-about 128. On the [report's slice][slice], 1 of the 187 fits of a track reports one. It is
-wrong, at 67.2 against 90.7: it lies more than 3 m/s (9.8 ft/s) from the
-report's true wind. The slice shows no answer left that is right. Two of its fits of a
-track have a true wind past 12 m/s (27 mph). Each took that wind as its answer, to within 1 m/s (3 ft/s). No cut on that gap
+fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of about 20 against
+about 47. On the [report's slice][slice], 2 of the 187 fits of a track report one. Both are
+wrong, at 20.3 against 54.5 and 16.6 against 18.1: each lies more than 3 m/s (9.8 ft/s) from the
+report's true wind. The slice shows no answer left that is right. One of its fits of a
+track has a true wind past 12 m/s (27 mph). It took that wind as its answer, to within 1 m/s (3 ft/s). No cut on that gap
 was tested, so the fit applies none. A count over all the synthetic flights is
 [issue #1652](https://github.com/nrdptel/fusionspace-eridanus/issues/1652).
 [The guide](../fitting-a-flight.md#the-wind-on-a-log-with-a-track) shows the caveat `hpr fit`
@@ -197,24 +203,24 @@ Flight 83 of set A flies the Calisto design (one of the
 −1.255 m (−4.12 ft), with a logger that holds a track. It is the set's first flight of that design whose file
 has a fix from before liftoff. The report keeps only counts, so a test,
 `the_pages_worked_example_is_a_real_flights`, fits this flight again and checks these rows.
-Its heights fit to 0.60 m (2.0 ft), in 217 simulated flights. The table is the least-squares fit's;
-about 21 of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
+Its heights fit to 1.58 m (5.2 ft), in about 260 simulated flights. The table is the least-squares fit's;
+some of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
 value; the mass's, times the weighed mass:
 
 | Parameter | Fitted (factor) | 90% interval (factor) | Truth (factor) |
 |---|---:|---:|---:|
-| drag scale | 0.873 | 0.833 to 0.897 | 0.897 |
-| impulse scale | 0.991 | 0.973 to 1.007 | 1.008 |
-| mass on the weighed mass | 1.002 | 0.984 to 1.019 | 1.019 |
+| drag scale | 0.879 | 0.842 to 0.902 | 0.897 |
+| impulse scale | 0.993 | 0.975 to 1.009 | 1.008 |
+| mass on the weighed mass | 1.002 | 0.985 to 1.019 | 1.019 |
 
 | Parameter | Fitted (m/s) | 90% interval (m/s) | Truth (m/s) |
 |---|---:|---:|---:|
-| wind toward the east, m/s | −2.46 | −2.61 to −2.30 | −2.39 |
-| wind toward the north, m/s | 7.98 | 7.72 to 8.27 | 7.93 |
+| wind toward the east, m/s | −2.41 | −2.57 to −2.25 | −2.39 |
+| wind toward the north, m/s | 7.91 | 7.62 to 8.24 | 7.93 |
 
-So this flight says its drag was about 13% under what the simulator took, and that the motor gave
-about its rated impulse. It says the wind blew at about 2.5 m/s (8.2 ft/s) toward the west and 8.0 m/s
-(26.2 ft/s) toward the north. The impulse's truth lies just past its interval, as one truth in ten may. The interval on
+So this flight says its drag was about 12% under what the simulator took, and that the motor gave
+about its rated impulse. It says the wind blew at about 2.4 m/s (7.9 ft/s) toward the west and 7.9 m/s
+(25.9 ft/s) toward the north. The impulse's truth lies near the top of its interval, and the mass's at the very top. The interval on
 the mass is nearly its stated ±2%: this flight doesn't weigh the rocket any better than a scale does.
 
 ## How well it holds
@@ -236,41 +242,40 @@ The counts are flights:
 
 | Parameter | Set A below, inside, above (no unit) | Set B below, inside, above (no unit) |
 |---|---:|---:|
-| drag scale | 41, 890, 69 | 76, 890, 34: fails |
-| impulse scale | 31, 924, 45 | 39, 924, 37 |
-| wind toward the east, m/s | 101, 1,319, 80 | 75, 1,347, 78 |
-| wind toward the north, m/s | 78, 1,349, 73 | 62, 1,376, 62 |
-| mass on the weighed mass | 41, 910, 49 | 46, 896, 58 |
+| drag scale | 48, 881, 71 | 75, 882, 43: fails |
+| impulse scale | 43, 909, 48 | 46, 909, 45 |
+| wind toward the east, m/s | 106, 1,324, 70: fails | 80, 1,347, 73 |
+| wind toward the north, m/s | 89, 1,337, 74 | 72, 1,364, 64 |
+| mass on the weighed mass | 42, 910, 48 | 45, 895, 60 |
 
-At 1,000 flights a tail passes with 29 to 74 truths, and at the wind's 1,500 with 49 to 104. So set B's drag fails on its lower tail, and
-every other interval passes on both sets.
+At 1,000 flights a tail passes with 29 to 74 truths, and at the wind's 1,500 with 49 to 104. So set B's drag and set A's wind toward
+the east fail on their lower tails, and every other interval passes on both sets.
 
 A log tells of a parameter, the report's "identified", when the median interval on set A is at most
 half the stated range's 90% width:
 
 | Parameter | Median width (factor) | Stated width (factor) |
 |---|---:|---:|
-| drag scale | 0.116 | 0.36 |
-| impulse scale | 0.0423 | 0.108 |
-| mass on the weighed mass | 0.035 | 0.036 |
+| drag scale | 0.114 | 0.36 |
+| impulse scale | 0.0436 | 0.108 |
+| mass on the weighed mass | 0.0349 | 0.036 |
 
 So it tells of the drag and impulse, and not of the mass. On logs with a track, a wind's median
-width is 0.481 m/s (1.58 ft/s) east and 0.51 m/s (1.67 ft/s) north, of 12.7 m/s (41.7 ft/s) stated.
+width is 0.467 m/s (1.53 ft/s) east and 0.49 m/s (1.61 ft/s) north, of 12.7 m/s (41.7 ft/s) stated.
 
 On pure noise nothing is told ([the report's noise table][report]). The log reader turns noise of
 ±5 m (16 ft) and ±1,000 m (3,281 ft) away. Noise is also handed straight to the fit. On height alone it's
 ±5 m (16 ft), ±50 m (164 ft) or ±1,000 m (3,281 ft). With a track of ±5 m (16 ft), it's ±5 m (16 ft)
 or ±1,000 m (3,281 ft). It says nothing in all 200
-flights of each. The fit's residual is at least 0.967 of the heights' spread, against 0.1 allowed.
+flights of each. The fit's residual is at least 0.952 of the heights' spread, against 0.1 allowed.
 
 Those counts have limits:
 
 - Sets A and B were seen. The stop before a charge, the barometer's unknowns, the track's floor, the split of shares by track
   and set B's truth were chosen after reading their counts. So were which logs are counted and which
-  hold a wind, the wind's flight count, the misfit's cut of 0.1, and both widenings. Only the shares themselves come from flights kept apart. With the shares as they
-  stood before that stop, set B's drag would just have passed ([the count](https://github.com/nrdptel/fusionspace-eridanus/issues/1108#issuecomment-8234748164)).
-- Set B's drag fails. 76 of its 1,000 truths lie below their intervals, 2 more than pass. Its 890
-  inside and 34 above pass. Its fit runs high by 0.00774 on average, and what makes it run high
+  hold a wind, the wind's flight count, the misfit's cut of 0.1, and both widenings. Only the shares themselves come from flights kept apart.
+- Set B's drag fails. 75 of its 1,000 truths lie below their intervals, 1 more than passes. Its 882
+  inside and 43 above pass. Its fit runs high by 0.00577 on average, and what makes it run high
   isn't measured. A drag scale that reads high makes a flight predicted with it come out low, the
   side that flatters a field's ceiling
   ([which miss flatters](../trusting-a-simulation.md#which-miss-flatters)). On a flight whose
@@ -278,7 +283,14 @@ Those counts have limits:
   100. A 90% interval means 5. The interval isn't widened to pass. The gap is recorded
   ([ADR-368, the gap recorded and not fitted away][adr-368];
   [issue #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)).
-- Two tries to close that gap failed, so it stays. Each fitted the interval's low and high factors
+- Set A's wind toward the east fails. 106 of its 1,500 truths lie below their intervals, 2 more than
+  pass. Its 1,324 inside and 70 above pass. It passed, with 101 below, before the model's drag and fins
+  changed. One design moved most: on Valetudo 18 of 135 truths now lie below, where 4 did.
+  Why isn't measured. The lower end of such an interval can read too high, so the real wind can be
+  further toward the west than it says. That gap is recorded too
+  ([ADR-495, the wind's gap][adr-495];
+  [issue #2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)).
+- Two tries to close the drag's gap failed, so it stays. Each fitted the interval's low and high factors
   ([the shares](#how-it-works)) apart for two kinds of fit. The first split the flights by whether
   their heights fit within 1 m (3.3 ft). On set B it failed two parameters and two of their
   classes, one of them a parameter that passes today
@@ -288,13 +300,13 @@ Those counts have limits:
   many truths below their drag intervals. There were 73, one more than the test allows
   ([ADR-385, the second split][adr-385]). Neither is in force.
 - Coverage holds over a set, not on each design. On set B, the Prometheus design's drag interval
-  holds 70 of its 96 truths, and its wind toward the north 133 of 159. On set A, the Bella Lui design's
-  drag interval holds 66 of 92.
+  holds 70 of its 96 truths, and its wind toward the north 122 of 159. On set A, the Bella Lui design's
+  drag interval holds 64 of 92.
 - Coverage holds over a set, not on each flight. A flight whose heights fit to 1 m (3.3 ft) or worse
-  misses more often. Set B's drag interval holds 299 of 365 such flights, and 591 of 635 that fit
+  misses more often. Set B's drag interval holds 293 of 370 such flights, and 589 of 630 that fit
   better (the issue that tracks it: [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)).
-- Some fits stop short of the bottom of $\chi^2$. Among the flights counted and the wind's, 3 on set
-  A and 7 on set B did, counting set B's truths' own fits.
+- Some fits stop short of the bottom of $\chi^2$. Among the flights counted and the wind's, 6 on set
+  A and 9 on set B did, counting set B's truths' own fits.
 - A wind on a log of height alone isn't counted and shouldn't be read. Height alone can't tell a
   steady wind from one that changes with height.
 
@@ -308,12 +320,12 @@ meets, before the warnings of the fitted flight, and `--json` holds them as `fit
 |---|---|---|
 | [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The fit's intervals were counted on synthetic loggers whose noise was drawn from datasheets and a few public logs, and no synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say | Every fit |
 | [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to that is drawn on every synthetic logger. How that moves the intervals isn't measured | A fit of a barometer's heights, read as a barometer's or as a height climbed |
-| [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108) | The fitted flight misses the log's heights by 1 m (3.3 ft) RMS or more. On the two sets' flights fitted no closer than that, the 90% intervals held the true drag scale in 542 of 661, and, with a track, the wind toward the east in 774 of 911 and toward the north in 795 of 911, with misses on both sides. Read the drag scale's and the wind's as about 8 in 10. The impulse scale's held 586 of 661, within the sampling of 90 in 100. No fit counted missed by more than 2.0% of its heights' spread, so past that the intervals are untested | A fit whose heights' residual is 1 m (3.3 ft) RMS or more |
+| [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108) | The fitted flight misses the log's heights by 1 m (3.3 ft) RMS or more. On the two sets' flights fitted no closer than that, the 90% intervals held the true drag scale in 514 of 649, the impulse scale in 564 of 649, and, with a track, the wind toward the east in 768 of 906 and toward the north in 780 of 906, with misses on both sides. Read the drag scale's as about 8 in 10, and the impulse scale's and the wind's as about 85 in 100. No fit counted missed by more than 3.0% of its heights' spread, so past that the intervals are untested | A fit whose heights' residual is 1 m (3.3 ft) RMS or more |
 | [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On some of set B's designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | Every fit, as each fits the impulse scale |
 | [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. A fit can stop so on one platform and settle on another, so its answer may not be the one another computer gives | A fit that stopped before it settled |
 | [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | The wind fitted from a track read slower than the wind flown on every noise-free synthetic log tried. In the fastest of those winds its 90% interval missed the wind flown. The cause isn't found. The warning also names [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the fit turns the track's fixes into meters on a sphere, not the pad's WGS 84 frame, so at 33° N a drift of 400 m (1,312 ft) east and 300 m (984 ft) north reads 399.16 m (1,309.6 ft) and 300.79 m (986.8 ft), a few tenths of a percent off; and it takes the log's first latitude and longitude, which on a ground station's log or a GPX file of several segments may not be the rocket's | A fit of a log with a track |
 | [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The fit sizes the log's noise, and picks the heights it reads, at the first answer it finds. It then searches again and may keep another. The standard errors and intervals then rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit that kept another answer than its first |
-| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error by more the higher the flight. On a high flight the rest can go into the fitted parameters | A barometric log whose apogee is past 4,800 m (15,748 ft) above its pad |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error by more the higher the flight. On a high flight the rest can go into the fitted parameters | A barometric log whose apogee is past 4,600 m (15,092 ft) above its pad |
 
 The gain's line is the one [the smoother](smoother.md#its-warnings) warns at, the top of the
 synthetic flights' census. The apogees of the flights the fit's own intervals were counted on
@@ -336,11 +348,11 @@ reading's interval, which is what [#1052](https://github.com/nrdptel/fusionspace
 `hpr_forensics::fit::bayesian` runs the least-squares fit, then draws the posterior of the same
 unknowns around its answer. [ADR-317][adr-317] chose importance sampling; [ADR-320][adr-320] draws
 the wind first, then the rest. Its 90% intervals don't pass
-their test yet: 5 of the 10 tests pass, 5 parameters on each of 2 sets. Set A's drag and impulse and set B's drag
-miss too many truths on one side, so there they're too narrow or off center. Set B's two wind components miss too many
+their test yet: 7 of the 10 tests pass, 5 parameters on each of 2 sets. Set A's drag
+misses too many truths on one side, so there it's too narrow or off center. Set B's two wind components miss too many
 in all: they're too narrow.
-Until they pass, read the least-squares intervals, which fail one test of their own 10
-([set B's drag](#how-well-it-holds)). It's in the Rust library only, and like the fit, no real flight has checked
+Until they pass, read the least-squares intervals, which fail two tests of their own 10
+([set B's drag and set A's wind toward the east](#how-well-it-holds)). It's in the Rust library only, and like the fit, no real flight has checked
 it.
 
 The posterior is what the fit's unknowns could be, given the log and the stated ranges. The
@@ -411,59 +423,54 @@ It's held to the same test as the least-squares fit, on the same flights
 
 | Parameter | Set A below, inside, above (no unit) | Set B below, inside, above (no unit) |
 |---|---:|---:|
-| drag scale | 30, 882, 88: fails | 75, 873, 52: fails |
-| impulse scale | 75, 873, 52: fails | 70, 888, 42 |
-| wind toward the east, m/s | 75, 1,352, 73 | 107, 1,293, 100: fails |
-| wind toward the north, m/s | 68, 1,372, 60 | 92, 1,301, 107: fails |
-| mass on the weighed mass | 51, 886, 63 | 59, 870, 71 |
+| drag scale | 34, 878, 88: fails | 61, 884, 55 |
+| impulse scale | 74, 880, 46 | 63, 897, 40 |
+| wind toward the east, m/s | 79, 1,343, 78 | 110, 1,291, 100: fails |
+| wind toward the north, m/s | 68, 1,365, 67 | 99, 1,304, 98: fails |
+| mass on the weighed mass | 53, 881, 66 | 57, 876, 67 |
 
 On the 1,000 flights of drag, impulse and mass, a tail passes with 29 to 74 truths, and the inside
 with 868 to 930. On the wind's 1,500, a tail passes with 49 to 104, and the inside with 1,311 to
 1,387. What holds and what fails, as far as it's known:
 
 - **The wind passes on set A and fails on set B.** The track is read as a receiver reports it
-  ([ADR-321][adr-321]). Its median width on set A is 0.363 m/s (1.19 ft/s) east, against least
-  squares' 0.481 m/s (1.58 ft/s). On set B 107 truths toward the east fall below and 107 toward the
-north above. Inside are 1,293 and 1,301, where 1,311 is the fewest that pass. So there they're too
+  ([ADR-321][adr-321]). Its median width on set A is 0.344 m/s (1.13 ft/s) east, against least
+  squares' 0.467 m/s (1.53 ft/s). On set B 110 truths toward the east fall below. Inside are 1,291
+  toward the east and 1,304 toward the north, where 1,311 is the fewest that pass. So there they're too
   narrow. The same intervals widened to 1.25 times pass on both components. Set B's wind grows with
   height, and on a track the posterior's wind doesn't, which may be why; that isn't measured. It
   passed on both sets until the synthetic files started where real ones do ([ADR-483][adr-483]).
   Whether the shorter pad or the slower heights did it isn't measured either.
 - **The wind's counts lean on thin posteriors.** On the committed slice, every 21st fit, 278 wind
-  intervals are counted. The 216 from posteriors of 100 or more effective draws miss 14 truths,
-  6.5%, where 10% belong. The 62 under 100 miss 13, 21%. So the well-drawn intervals may be
+  intervals are counted. The 208 from posteriors of 100 or more effective draws miss 12 truths,
+  5.8%, where 10% belong. The 70 under 100 miss 17, 24%. So the well-drawn intervals may be
   too wide, and the thin ones are too narrow. The report doesn't split its counts this way yet.
-- **Set A's drag sits low and its impulse high.** 88 of its drag truths fall above, and
-  75 of its impulse truths below, one more than passes. 82 of the 88 are on logs of height alone, 947 of
+- **Set A's drag sits low.** 88 of its drag truths fall above. 83 of the 88 are on logs of height alone, 947 of
   its 1,000 flights. Height-alone logs are the only ones where
   the shear is drawn, though set A's wind doesn't shear. That points at the shear's stated range,
   but it isn't measured yet. Set A's drag is
   open work for [M7.3c6, the drag on logs of height alone][m7-3c6]. The rest are open work for
   [M7.3c7, every count passing][m7-3c7].
-- **Set B's impulse passes near its edge.** 70 of its truths fall below, 4 short of 74, the most
-  that pass. That's the same side as set A's: it too reads high, which flatters the motor.
-- **Set B's drag fails by one, and its widened probe passes.** 75 of its truths fall below, where 74 is
-  the most that pass. The same intervals widened to
-  1.25 times pass, at 43 below, 926 inside and 31 above. So by this test they're too narrow on
-  set B as they come.
+- **Set A's impulse passes at its edge.** 74 of its truths fall below, the most that pass. So it
+  leans high, which flatters the motor.
 
-On set A, drag and impulse are identified. Their median widths, as factors, are 0.0971 and 0.0403
-(least squares: 0.116 and 0.0423), of 0.36 and 0.108 stated. The mass isn't, at 0.034 of 0.036. On pure noise
+On set A, drag and impulse are identified. Their median widths, as factors, are 0.0955 and 0.0421
+(least squares: 0.114 and 0.0436), of 0.36 and 0.108 stated. The mass isn't, at 0.034 of 0.036. On pure noise
 nothing is identified by either method. But the reader or the fit turns away every noise log before a posterior is
 drawn, so that says nothing of the sampler itself.
 
 The draws are counted too. A posterior's effective draws are how many equally weighted draws its
 weighted ones are worth (Kish): 400 draws with one heavy weight are worth about 1. Under 100, a
 result is flagged as too few to read, but its interval still counts in the table above: so few
-draws can leave an interval too narrow or off center, so take it as rough. All 10 tests, the 5
-that pass and the 5 that fail, include those posteriors. On the wind, the slice suggests they
+draws can leave an interval too narrow or off center, so take it as rough. All 10 tests, the 7
+that pass and the 3 that fail, include those posteriors. On the wind, the slice suggests they
 cause more than their share of misses (above). Of the
-flights counted, 2,447 on set A had a posterior, 598 of them with fewer than 100 effective draws. Across all 2,447, the fewest was 1 and the median 153. On set B, 820 of 2,452 had fewer than 100;
-the fewest was 1 and the median 135. That's about a quarter on set A and a third on set B, the
+flights counted, 2,447 on set A had a posterior, 673 of them with fewer than 100 effective draws. Across all 2,447, the fewest was 1 and the median 147. On set B, 893 of 2,451 had fewer than 100;
+the fewest was 1 and the median 128. That's over a quarter on set A and over a third on set B, the
 loss on logs with a track. A
-draw fails when it can't be weighed, as when its flight can't fly. That's 233 of 1,223,500 on set A,
-and 684 of 1,226,000 on set B. Every
-flight counted with something to fit has a posterior. Making the counts pass is
+draw fails when it can't be weighed, as when its flight can't fly. That's 1,067 of 1,223,500 on set A
+and 1,288 of 1,225,500 on set B. On set B one flight with something to fit has no posterior. On set
+A every one has. Making the counts pass is
 [M7.3c4, the Bayesian intervals passing][m7-3c4].
 
 ### The sampler's tests
@@ -486,7 +493,7 @@ closed forms. A result under 100 effective draws is flagged as too few to read. 
 ## Apogee from the boost
 
 The library predicts a flight's apogee from its climb and the start of its coast: a log cut after
-burnout, once the climb speed has kept falling for 0.75 s (`hpr_forensics::boost`). That is 1.09 s to 2.36 s after burnout on the synthetic
+burnout, once the climb speed has kept falling for 0.75 s (`hpr_forensics::boost`). That is 1.09 s to 2.30 s after burnout on the synthetic
 flights below, and 1.3 s (Bella Lui) and 3.5 s (NDRT 2020) after the burn on the two public ones.
 It is run on 7 of the 12 public flights, those compared along their climb.
 It predicts 2 of the 7, Bella Lui and NDRT 2020, both cut after the motor's burn.
@@ -541,23 +548,23 @@ before the file ([#2220](https://github.com/nrdptel/fusionspace-eridanus/issues/
 [The collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
-rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.7 percentage
+rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +7.4 percentage
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
-the larger share on 9 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
-that deployed something before apogee it is +10.2 and +11.9 points. The prediction's own mean error is near zero,
-+0.2% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
+the larger share on 9 of the 12 flights. On the held-out half it averages +13.7 points and is the larger share on all 9. Without the flights
+that deployed something before apogee it is +8.8 and +10.7 points. The prediction's own mean error is near zero,
+−0.6% and −0.02%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 
 Each fit is told the motor delivers its rated impulse to a chosen standard deviation of 0.033, and that pulls its impulse
 scale toward 1. So each calibration log is fitted again with that range made 100 times wider, and the log alone
-speaks. The 12 impulse scales then average a factor of 0.937, with a standard error of 0.014 on that mean, and 11 of them are below 1.
+speaks. The 12 impulse scales then average a factor of 0.948, with a standard error of 0.013 on that mean, and 11 of them are below 1.
 That is 12 flights of one half of one collection: it says what these logs show, not what motors deliver. A
 barometer's boost can't tell a motor that delivered less from a rocket built heavier than its files. That scale
 carries both, and whatever the model gets wrong in the boost.
 
-One of the 12 flights is flagged: its log and its files disagree by more than the limit below.
-The cause could be the files, the motor or the model of the boost. The limit is 13.1%. Past that, NAR, one of the
+A flight is flagged when its log and its files disagree by more than the limit below. None of the 12 is.
+The cause of a flag could be the files, the motor or the model of the boost. The limit is 13.1%. Past that, NAR, one of the
 bodies that certify motors, tests a motor again as a new type. NAR's rule is for a test firing against the certified
 mean. Using it for a flown motor against its rated impulse is this project's inference, and the report gives the
 source. The scale's distance from 1, less two of its own standard errors, must be more than the limit. A flagged
@@ -575,26 +582,25 @@ from the boosts, refitted at that drag. It is their weighted mean, and its inter
 ([Merkatas and others, *Metrologia*, 2019](https://arxiv.org/abs/1905.09551), §3.1). A scale counts only if its interval excludes 1, and it is
 rounded to two decimals.
 
-Without the flagged flight, the drag's interval holds 1, so the drag stays as the model has it. The impulse scale
+Two fits were planned, with and without the flagged flights. None of the 12 is flagged on the simulator as it
+is now, so the two are the same. The drag's interval holds 1, so the drag stays as the model has it. The impulse scale
 is 0.94: the boosts, on the files' masses, climb as if every motor gave 94% of its rated impulse. That correction
-takes the held-out half's mean absolute error from 16.3% to 10.9%, and its mean error from +13.5% to +6.0%.
-On the 12 public flights it takes the mean absolute error from 8.8% to 11.9%, and the mean error from −4.6%
-to −11.7%. These are the report's figures on the simulator as it is now: the report flies the correction again
-whenever the model changes, and the verdict's decision record keeps those of the day it was judged. The rule said the public flights must get no worse, so the verdict is a fail and nothing ships. The fit
-over every calibration flight fails the same way.
+takes the held-out half's mean absolute error from 14.5% to 9.5%, and its mean error from +11.3% to +3.9%.
+On the 12 public flights it takes the mean absolute error from 9.4% to 12.6%, and the mean error from −5.4%
+to −12.6%. These are the report's figures on the simulator as it is now: the report flies the correction again
+whenever the model changes, and the verdict's decision record keeps those of the day it was judged. The rule said the public flights must get no worse, so the verdict is a fail and nothing ships.
 [ADR-348](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md)
 records it. No correction ships, so the simulator's flight results are unchanged. The collection reads high and the
-public flights read low, and one scale didn't serve both. The 12 public flights are few. For the fit without the
-flagged flight, the bootstrap interval of their error's growth, −0.39 to 6.23 points, holds 0, so the harm is not
-shown with confidence; for the fit over every calibration flight it is 0.44 to 7.46 points and excludes 0, though the
-exact sign-flip interval, −0.13 to 8.39 points, just holds it. Either way they give no support to one bias shared by
+public flights read low, and one scale didn't serve both. The 12 public flights are few. The
+bootstrap interval of their error's growth, −0.30 to 6.39 points, holds 0, and so does the exact sign-flip
+interval, −0.87 to 7.40 points. So the harm is not shown with confidence. Nor do they give support to one bias shared by
 both sets of flights. It doesn't say where the collection's high reading comes from. The report keeps the measurement
 for the work on causes. Some of its numbers are held back: the terms the owners shared these flights under allow only
 aggregates, figures over several flights, and two figures over sets that differ by one or two flights would give
 those flights' own values by subtraction.
 
 The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists the
-calibration half's mean absolute apogee error, 3.2%, as `accuracy.from-boost`, with which flights it counts
+calibration half's mean absolute apogee error, 3.1%, as `accuracy.from-boost`, with which flights it counts
 ([ADR-330](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0330-m7-3d7-the-from-boost-scoreboard-row.md), the row).
 
 **The cut.** The library follows the climb speed: a straight line fitted to each half second of
@@ -676,8 +682,8 @@ the shortest burn, 0.125 s ([#1774](https://github.com/nrdptel/fusionspace-erida
 (36 to 98 ft) that stay, before climbs with an acceleration of 400 to 640 m/s² (41 to 65 g). None of its 9,600 cuts is moved by the rule for low runs.
 
 The sweeps' climbs have no drag. Drag may slow a light model rocket hard just after a burn shorter than half a second. Such a log can be refused too. No such flight has been flown through the rule. The refusal costs logs:
-on 89 of the dip test's 1,794 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
-refusal, each of the 89 is cut 0.76 to 1.73 s early
+on 90 of the dip test's 1,826 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
+refusal, each of the 90 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
 One flight of the private collection is refused this way. It had no prediction before either, and whether its log
 holds bad readings isn't checked. So there are three rules: the pad follows the line down, a top read across the pad is refused, and low runs are moved up
@@ -719,7 +725,7 @@ barometer's reading can dip during the boost and catch up
 ([#1307](https://github.com/nrdptel/fusionspace-eridanus/issues/1307)). In the burns of the seven public flights'
 logs compared first, the speed fell that far for up to 0.48 s, then recovered (measured once). The deepest such
 fall was 63.2 m/s (207 ft/s), a one-off measurement not committed. The 0.75 s passes such a
-dip. The catch-up can read above the true speed. On 311 of the 1,794 dipped logs below a fall lasted over 0.5 s, likely the fall back from that overshoot (not traced). But on the synthetic dips the speed
+dip. The catch-up can read above the true speed. On 324 of the 1,826 dipped logs below a fall lasted over 0.5 s, likely the fall back from that overshoot (not traced). But on the synthetic dips the speed
 had begun to rise again while the motor burned, so it wasn't the lowest of the last 0.75 s. So on the
 synthetic flights' motors the cut comes after burnout, and the log keeps the start of the coast. The log up to the cut is fitted, and the fit
 flown on to apogee.
@@ -741,17 +747,17 @@ flown on to apogee.
   slower than the top (above). Bad readings before a
   short burn do this, and so does a deep dip.
 
-[Set A](synthetic-flights.md#the-sets)'s first 200 synthetic flights are mostly fast. Of them, 51
-were cut, each after the true peak of its vertical speed. Each cut came 1.09 s to 2.36 s after
-burnout. 43 GNSS logs and 106 fast flights were refused. The slowest of those truly peaked at
-221.3 m/s (726 ft/s): the fitted speed reads a little above the true one. Five single bad readings were tried, 12 to 100 m (39 to 328 ft) off. They sat at
-the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 9 of the 255 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
-The same five were then tried as two and as three bad readings in a row. Of the 255 logs of cut flights at each length, two in a row
-moved 10 cuts, by as much as 0.60 s, and left 1 log uncut. Three in a row moved 24, by as much as 1.35 s, and left 39 of
-those 255 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
+[Set A](synthetic-flights.md#the-sets)'s first 200 synthetic flights are mostly fast. Of them, 52
+were cut, each after the true peak of its vertical speed. Each cut came 1.09 s to 2.30 s after
+burnout. 43 GNSS logs and 105 fast flights were refused. Flown on the forces before [ADR-490](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md), the slowest of those truly peaked at
+221.3 m/s (726 ft/s). The fitted speed reads a little above the true one. Five single bad readings were tried, 12 to 100 m (39 to 328 ft) off. They sat at
+the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 6 of the 260 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
+The same five were then tried as two and as three bad readings in a row. Of the 260 logs of cut flights at each length, two in a row
+moved 9 cuts, by as much as 0.10 s, and left 1 log uncut. Three in a row moved 22, by as much as 1.35 s. Three in a row also left 41 of
+those 260 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
 runs still came after the peak and after burnout. Four or more in a row weren't tried in those runs; the sweep below goes to eight. Steps up on
 the pad that stay were tried too, from halfway through it, on the 157 barometer logs of those 200 flights. Steps of 8 m (26 ft), 12 m (39 ft), 30 m (98 ft) and 60 m (197 ft)
-each cut the same 51 flights, at the same sample as without the step. They were refused for their speed on the other 106. A test pins
+each cut the same 52 flights, at the same sample as without the step. They were refused for their speed on the other 105. A test pins
 that each cut lands at the clean log's sample; the counts are measured.
 A step of 100 m (328 ft) was refused on all 157. Before the pad was read where the line stood still,
 steps of 12 to 60 m (39 to 197 ft) cut 142 of those logs before the peak. That was measured once, not committed.
@@ -789,19 +795,19 @@ before ignition, the other 0.04 s after it, and all 2.4 to 7.9 s before burnout.
 spikes, the place of every cut and at least 51 cuts; the counts and times are measured.
 
 A third test puts a dip in each cut flight's height: 0.2 to 0.6 s long, 10 to 40 m (33 to 131 ft) deep. It starts at
-ignition, or 0.3 or 0.6 of the way through the burn. Of 2,295 dipped logs, 1,794 have a speed that falls by the
-cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,560 of them were cut, 0.14 s to 2.36 s
-after burnout. 145 were refused at the speed limit, which a catch-up can reach, and 89 for a top read across the pad
-(above). None was cut in the burn. On 1,268 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
-as the public logs' did. Those falls went as deep as 95.7 m/s (314 ft/s), past the public logs' 63.2 m/s (207 ft/s).
-On 215 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
+ignition, or 0.3 or 0.6 of the way through the burn. Of 2,340 dipped logs, 1,826 have a speed that falls by the
+cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,586 of them were cut, 0.14 s to 2.30 s
+after burnout. 150 were refused at the speed limit, which a catch-up can reach, and 90 for a top read across the pad
+(above). None was cut in the burn. On 1,282 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
+as the public logs' did. Those falls went as deep as 95.8 m/s (314 ft/s), past the public logs' 63.2 m/s (207 ft/s).
+On 220 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
 speed comes back within the cut's fall of its top. It also ends where it climbs back from its lowest as a new climb,
-if its top's window reached back to the pad. Of the 1,560 cut, 1,236 were cut at the same sample as the flight
+if its top's window reached back to the pad. Of the 1,586 cut, 1,256 were cut at the same sample as the flight
 without its dip, none later and the rest earlier.
 
 Those logs hold the 2 to 10 s their logger ran on the pad. The test also writes each as [its family's files start](synthetic-flights.md#the-clock-and-the-files-start),
-most within a second of liftoff. Then 1,587 have such a fall. 1,337 are cut, 1,029 of them at the same sample as the flight without its dip and none
-later. 144 are refused at the speed limit and 106 for a top read across the pad.
+most within a second of liftoff. Then 1,617 have such a fall. 1,361 are cut, 1,047 of them at the same sample as the flight without its dip and none
+later. 149 are refused at the speed limit and 107 for a top read across the pad.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the
 cut with noise, and the prediction stays the same, bit for bit. It runs on three logs, one with a GNSS
@@ -898,6 +904,7 @@ still predicted up to 27.5% low. That error is the barometer's, not the cut's.
 [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
 [adr-384]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0384-m7-3g-in-three-the-split-by-the-residual-measured.md
 [adr-385]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md
+[adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 [m7-3c4]: ../decisions-and-roadmap.md#m7-3c4
 [m7-3c6]: ../decisions-and-roadmap.md#m7-3c6
 [m7-3c7]: ../decisions-and-roadmap.md#m7-3c7

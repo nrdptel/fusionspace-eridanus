@@ -47,8 +47,8 @@ rocket.set_motor(hpr.Motor.from_catalog("H54", delay_s=10.0))
 rocket.add_parachute("parachute", diameter_m=0.9, trigger="motor_delay")
 flight = hpr.Flight(rocket, environment, 1.8, inclination_deg=85.0, heading_deg=270.0)
 print(f"smoke_python: fusionspace-hpr {distribution.version} flies to {flight.apogee_m:.1f} m")
-if abs(flight.apogee_m - 1117.0) > 1.0:
-    sys.exit(f"smoke_python: apogee {flight.apogee_m} m, not 1117.0 m within 1 m")
+if abs(flight.apogee_m - 1074.3) > 1.0:
+    sys.exit(f"smoke_python: apogee {flight.apogee_m} m, not 1074.3 m within 1 m")
 
 # The flight analyzer: a log read on its own, with no design (release 0.2). The log is the
 # checkout's, two folders up from this script.

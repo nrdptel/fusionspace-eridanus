@@ -416,7 +416,7 @@ impl ReadingsIssue {
                  more often than they say. A warm day does: on the synthetic flights flown more \
                  than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, \
                  the apogee's height, the top speed and the rates of descent lay above their \
-                 intervals more often than 1 time in 5. Give hpr analyze the day's \
+                 intervals about 1 time in 5 or more. Give hpr analyze the day's \
                  --temperature: without it their bounds allow for 15 K, about 30 °C at sea \
                  level, and a hotter day can pass even those"
             }
@@ -1133,9 +1133,9 @@ mod tests {
         assert!((crate::readings::MAIN_TOLERANCE_M_S - 3.0).abs() < 1e-15);
     }
 
-    /// #1052's message says that on a warm day more than 1 truth in 5 lay above its interval, for
+    /// #1052's message says that on a warm day about 1 truth in 5 or more lay above its interval, for
     /// the height, the top speed and each rate of descent: so it is in the committed report, sets A
-    /// and B together.
+    /// and B together, each at 19 in 100 or more.
     #[test]
     fn a_warm_days_misses_are_as_the_message_says() {
         let page = include_str!(concat!(
@@ -1178,10 +1178,10 @@ mod tests {
                 above += counts[2];
                 all += counts.iter().sum::<u32>();
             }
-            assert!(5 * above > all, "{reading}: {above} of {all}");
+            assert!(100 * above >= 19 * all, "{reading}: {above} of {all}");
         }
         let message = ReadingsIssue::NoIndependentTruth.message();
-        assert!(message.contains("more often than 1 time in 5"), "{message}");
+        assert!(message.contains("about 1 time in 5 or more"), "{message}");
     }
 
     /// The pad is read to the earliest liftoff its bound allows on a pad that holds still: a log cut 2 s before

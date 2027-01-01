@@ -55,13 +55,13 @@ test('task 1: a design opens, and its apogee and range are there to read', async
   await page.evaluate(() => addEventListener('click', () => (window as never as { clicked(): void }).clicked(), true));
   await open(page, LEVEL_1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1 guide rocket');
-  // `hpr sim`'s own figures for this file: 1065.1 m, 915.9 to 1281.2 m and 988.3 to 1139.4 m.
-  await expect(apogee(page)).toHaveText(/^1,065\sm AGL$/);
-  await expect(ranged(page)).toContainText(/90% range 915–1,282\sm/);
-  await expect(ranged(page)).toContainText(/50% range 988–1,140\sm/);
+  // `hpr sim`'s own figures for this file: 1043.3 m, 893.4 to 1265.9 m and 967.1 to 1119.7 m.
+  await expect(apogee(page)).toHaveText(/^1,043\sm AGL$/);
+  await expect(ranged(page)).toContainText(/90% range 893–1,266\sm/);
+  await expect(ranged(page)).toContainText(/50% range 967–1,120\sm/);
   // No range without the count of real flights such a range held.
-  await expect(ranged(page)).toContainText('Of 60 logged flights, 50 fell inside such a 90% range');
-  await expect(ranged(page)).toContainText('18 fell inside such a 50% range');
+  await expect(ranged(page)).toContainText('Of 60 logged flights, 51 fell inside such a 90% range');
+  await expect(ranged(page)).toContainText('23 fell inside such a 50% range');
   await expect(page.getByRole('heading', { name: 'How far to trust it' })).toBeVisible();
   expect(clicks).toBeLessThanOrEqual(7);
 });

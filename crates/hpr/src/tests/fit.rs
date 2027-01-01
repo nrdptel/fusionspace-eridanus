@@ -11,7 +11,7 @@ use hpr_sim::{Channel, Recorder};
 use super::{built, environment, trapezoid};
 use crate::fit::{
     self, Caveat, FitIssue, INTERVAL_ISSUE_URL, LogFit, NoInterval, Parameter, Refused,
-    WindPastScan,
+    WIND_INTERVAL_ISSUE_URL, WindPastScan,
 };
 use crate::rocket::{Fins, MotorTube, Nose, Transition, Tube, material};
 use crate::{
@@ -129,6 +129,14 @@ pub(super) enum Tail {
     Step,
 }
 
+/// `rocket` on a motor that takes it well past Mach 1.4, where the march's own warning (#2139)
+/// starts.
+pub(super) fn faster(mut rocket: Rocket) -> Rocket {
+    let motor = Motor::from_catalog("I600R").unwrap();
+    rocket.set_motor(motor.with_delay_s(14.0).unwrap()).unwrap();
+    rocket
+}
+
 /// A 54 mm rocket on an I377 with this nose, these fins' edges and this tail. Its fins span
 /// 90 mm.
 pub(super) fn shaped(
@@ -230,7 +238,14 @@ fn a_fit_finds_the_drag_a_log_was_flown_with() {
         Parameter::ALL
     );
     let drag = row(&fitted, Parameter::DragScale);
-    assert!((drag.value - 1.15).abs() < 0.02, "{}", drag.value);
+    // It reads 0.020 low. A height can't tell the wind, which moves an apogee as drag does, so some
+    // of the drag goes to the wind and the scale is pulled toward the 1 it was told. The fins'
+    // curve at large angles (ADR-494) made the wind move it more: the pull was 0.010.
+    assert!(
+        (drag.value - 1.130).abs() < 0.003,
+        "{}: more than 0.003 from 1.130",
+        drag.value
+    );
     assert!(holds(&fitted, Parameter::DragScale, 1.15));
     // The stated drag, 1, lies outside it: the log moved the fit.
     assert!(!holds(&fitted, Parameter::DragScale, 1.0));
@@ -467,7 +482,7 @@ fn a_log_with_a_track_states_the_wind() {
 /// [ADR-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
 #[test]
 fn a_second_answer_past_the_scan_says_its_wind_and_how_the_two_fit() {
-    // As the 54 mm design's flight in 12.5 m/s toward the east left it, fitted from calm air.
+    // As the 54 mm design's flight in 12.5 m/s toward the east first left it, fitted from calm air.
     let past = WindPastScan {
         wind_east_m_s: 12.123,
         wind_north_m_s: 0.003,
@@ -655,7 +670,7 @@ fn own(fitted: &LogFit) -> Vec<u32> {
 /// condition, on a fit of a log with a track: #725 on every fit, #958 on a barometric log,
 /// #1108 where the heights fit to 1 m RMS or worse, #1221 where the fit holds an impulse scale, #1597 where the fit
 /// didn't settle, #1651 where the wind comes from a track, #1654 where the last pass kept another answer, #1752 on a
-/// barometric log past its line of 4,800 m. Each is in the text under its own number.
+/// barometric log past its line of 4,600 m. Each is in the text under its own number.
 #[test]
 fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
     let rocket = built();
@@ -808,8 +823,8 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
 
 /// The loose fit's warning (#1108) gives the committed report's own counts, both sets together:
 /// how many true values lay inside the 90% intervals of the fits whose heights' residual is 1 m or
-/// more. Each but the impulse scale's falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so the
-/// warning is on the right side of the line.
+/// more. Each falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so
+/// the warning is on the right side of the line.
 #[test]
 fn the_loose_fits_warning_states_the_reports_counts() {
     let report: serde_json::Value = serde_json::from_str(include_str!(
@@ -832,7 +847,27 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         counts
     };
     let message = FitIssue::LooseHeights.message();
-    assert!(message.contains("about 8 in 10"), "{message}");
+    // What the message says to read them as, held to the counts.
+    let (inside, given) = held("drag-scale", "heights fit to 1 m or worse");
+    assert!(
+        (inside as f64 / given as f64 - 0.8).abs() < 0.02,
+        "{inside} of {given}"
+    );
+    assert!(
+        message.contains("the drag scale's as about 8 in 10, and"),
+        "{message}"
+    );
+    for asked in ["impulse-scale", "wind-east", "wind-north"] {
+        let (inside, given) = held(asked, "heights fit to 1 m or worse");
+        assert!(
+            (inside as f64 / given as f64 - 0.85).abs() < 0.02,
+            "{asked}: {inside} of {given}"
+        );
+    }
+    assert!(
+        message.contains("the wind's as about 85 in 100"),
+        "{message}"
+    );
     // The largest miss any counted fit came to, a share of its heights' spread, rounded up.
     let largest = report["sets"]
         .as_array()
@@ -854,10 +889,10 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         drag[1] += of["above"].as_u64().unwrap();
     }
     // Both sides hold more than the 5% each a 90% interval leaves.
-    assert!(drag.iter().all(|&side| side * 20 > 661), "{drag:?}");
+    assert!(drag.iter().all(|&side| side * 20 > 649), "{drag:?}");
     for (asked, said) in [
         ("drag-scale", "the drag scale's "),
-        ("impulse-scale", "The impulse scale's held "),
+        ("impulse-scale", "the impulse scale's "),
         ("wind-east", "the wind's "),
         ("wind-north", "toward the east and "),
     ] {
@@ -869,8 +904,7 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         // Two standard deviations of a count that holds 9 in 10.
         let spread = 2.0 * (0.09 * given as f64).sqrt();
         let short = (inside as f64) < 0.9 * given as f64 - spread;
-        // The message says the impulse scale's is within that of 90 in 100.
-        assert_eq!(short, asked != "impulse-scale", "{asked}");
+        assert!(short, "{asked}");
         let (inside, given) = held(asked, "heights fit within 1 m");
         assert!(inside as f64 > 0.9 * given as f64, "{asked}");
     }
@@ -899,7 +933,7 @@ fn the_top_mach_reported_is_the_censuss() {
 }
 
 /// ADR-163 §4's list, each issue on a fit whose flight meets its condition (M7.3f): #67, #68,
-/// #70, #72 and #222 on an ogive nose, airfoil fins and a steep boattail past Mach 1; #121 on a
+/// #70 and #72 on an ogive nose, airfoil fins and a steep boattail past Mach 1; #121 on a
 /// conical tip steeper than 30°; #120 on a lip longer than its boattail's drop; #87 on a
 /// step in radius; #172 on every one. A subsonic flight's fit carries none whose condition is a
 /// speed it never reached.
@@ -913,21 +947,21 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         let log = logged(&launch, 1.0, false);
         fit::fit(&launch, &log, Some(HeightKind::Geometric)).unwrap()
     };
-    let sharp = fitted(&shaped(
+    let sharp = fitted(&faster(shaped(
         ogive,
         0.25,
         FinCrossSection::Airfoil,
         Tail::SteepBoattail,
-    ));
-    assert!(sharp.fitted_max_mach.unwrap() > 1.2);
+    )));
+    assert!(sharp.fitted_max_mach.unwrap() > 1.45);
     assert_eq!(sharp.faster_than_reported(), sharp.fitted_max_mach);
-    // At the two decimals the reported Mach is given to: 1.184 reads as 1.18, not past it.
+    // At the two decimals the reported Mach is given to: 1.144 reads as 1.14, not past it.
     let at = |mach| {
         let mut fit = sharp.clone();
         fit.fitted_max_mach = Some(mach);
         fit.faster_than_reported()
     };
-    assert_eq!((at(1.184), at(1.186)), (None, Some(1.186)));
+    assert_eq!((at(1.144), at(1.146)), (None, Some(1.146)));
     let steep_tip = fitted(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
     let lip = fitted(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = fitted(&shaped(ogive, 0.25, rounded, Tail::Step));
@@ -939,42 +973,41 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 1020,
-            172, 1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 72, 73, 858, 69, 1513, 18, 667, 1572, 741, 756, 1038, 1264, 1020, 172,
+            1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&steep_tip),
         [
-            67, 68, 70, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
+            67, 68, 70, 858, 69, 1513, 18, 667, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
             1538, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
-            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 120, 172,
-            1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 858, 69, 1513, 18, 667, 741, 756, 1038, 1264, 1020, 120, 172, 1290, 1198,
+            1538, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264,
-            1020, 87, 172, 1290, 1198, 1538, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 72, 73, 858, 69, 1513, 18, 667, 1572, 741, 756, 1038, 1264, 1020, 87, 172,
+            1290, 1198, 1538, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
-    // Each of the list's nine is carried by one of them, with its own message, in the text. So are the four of
-    // M10.2b13's drag issues these shapes meet: the fins' edges and junction, the step and the
-    // base behind a boattail; and M10.2b14's four: the ogive's, the base rule's, the whole drag
-    // faster than sound and the top Mach number's; M10.2b18's #1201, as none of these rockets
+    // Each of the list's eight is carried by one of them, with its own message, in the text. So are
+    // the three of M10.2b13's drag issues these shapes meet: the fins' edges and junction, and the
+    // base behind a boattail; and three of M10.2b14's: the powered base's, the whole drag faster than
+    // sound and the top Mach number's; M10.2b18's #1201, as none of these rockets
     // has a rail button or a launch lug; and M10.2b31's #1538: on a log of height alone each fit
     // holds the wind to at least the one its intervals were fitted in, and its fitted flight
     // leaves the rail at more than 5°.
     let all = [&sharp, &steep_tip, &lip, &step];
     for number in [
-        87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572, 706, 913, 1513, 1019, 1201,
-        1538,
+        87, 120, 121, 172, 67, 70, 72, 68, 858, 69, 1572, 667, 1513, 1019, 1201, 1538,
     ] {
         let carrier = all
             .iter()
@@ -994,7 +1027,12 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     }
     // The same launch flown plainly raises the same but #1538: in calm air it leaves the rail
     // straight, where the fit's wind turns it.
-    let rocket = shaped(ogive, 0.25, FinCrossSection::Airfoil, Tail::SteepBoattail);
+    let rocket = faster(shaped(
+        ogive,
+        0.25,
+        FinCrossSection::Airfoil,
+        Tail::SteepBoattail,
+    ));
     let flown = Flight::builder(&rocket, &environment, 1.8).fly().unwrap();
     let mut plain = numbers(&sharp);
     plain.retain(|number| *number != 1538);
@@ -1009,7 +1047,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         super::numbers(&stated),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
+            858, 69, 18, 667, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     let faster = fit::fit(&launch, &logged(&launch, 0.5, false), None).unwrap();
@@ -1018,7 +1056,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&faster),
         [
-            68, 858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 2134, 2137, 1521,
+            68, 858, 69, 18, 667, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 2134, 2137, 1521,
             1019
         ]
     );
@@ -1044,18 +1082,26 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(slow.faster_than_reported(), None);
     let found = numbers(&slow);
     assert!(found.contains(&172), "{found:?}");
-    for number in [67, 68, 70, 72, 222, 87, 120, 121] {
+    for number in [67, 68, 70, 72, 1513, 87, 120, 121] {
         assert!(!found.contains(&number), "#{number} in {found:?}");
     }
 }
 
-/// ADR-368's caveat: the interval that fails ADR-257 §1's test carries it, and no other does.
-/// Its numbers are the committed report's, and it says which way the interval errs: the truths
-/// lie below it, so the fitted drag reads high and a flight predicted from it reads low.
+/// ADR-368's and ADR-495's caveats: the intervals that fail ADR-257 §1's test carry them, and no
+/// other does. Their numbers are the committed report's, and each says which way its interval
+/// errs. On a log of height alone that is the drag scale's: the truths lie below it, so the
+/// fitted drag reads high and a flight predicted from it reads low. The wind's shows on a log with
+/// a track.
 #[test]
 fn the_interval_that_fails_its_test_carries_the_caveat() {
-    // The list `cargo xtask fit` holds the report to: one cell, set B's drag scale.
-    assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 76)]);
+    // The list `cargo xtask fit` holds the report to.
+    assert_eq!(
+        KNOWN_GAPS.map(|gap| (gap.set, gap.asked, gap.below, gap.given)),
+        [
+            (Set::A, Asked::WindEast, 106, 1_500),
+            (Set::B, Asked::DragScale, 75, 1_000)
+        ]
+    );
     let rocket = built();
     let environment = environment();
     let launch = Flight::builder(&rocket, &environment, 1.8);
@@ -1064,7 +1110,7 @@ fn the_interval_that_fails_its_test_carries_the_caveat() {
     assert_eq!(
         caveat,
         Caveat {
-            below: 76,
+            below: 75,
             flights: 1_000,
             meant: 50
         }
@@ -1091,37 +1137,50 @@ fn the_interval_that_fails_its_test_carries_the_caveat() {
             .iter()
             .filter(|asked| known_gap_of(**asked).is_some())
             .count(),
-        1
+        2
     );
-    // The committed report's counts for that cell: the caveat's numbers, and its direction.
+    // The committed report's counts for each cell: the caveats' numbers, and their direction.
     let report: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../validation/reports/fit-intervals.json"
     ))
     .unwrap();
-    let set_b = report["sets"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|set| set["set"] == "b")
-        .unwrap();
-    let counts = &set_b["checks"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|check| check["asked"] == "drag-scale")
-        .unwrap()["test"]["counts"];
-    assert_eq!(counts["given"], caveat.flights);
-    assert_eq!(counts["below"], caveat.below);
-    // Below, not above: the side the message names. 5% of the flights is what is meant.
-    assert!(counts["below"].as_u64().unwrap() > counts["above"].as_u64().unwrap());
-    assert_eq!(caveat.meant * 20, caveat.flights);
-    assert!(caveat.below > caveat.meant);
+    let wind = Caveat::of(Asked::WindEast).unwrap();
+    for (set, asked, caveat) in [("b", "drag-scale", caveat), ("a", "wind-east", wind)] {
+        let of_set = report["sets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|of| of["set"] == set)
+            .unwrap();
+        let counts = &of_set["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|check| check["asked"] == asked)
+            .unwrap()["test"]["counts"];
+        assert_eq!(counts["given"], caveat.flights);
+        assert_eq!(counts["below"], caveat.below);
+        // Below, not above: the side the message names. 5% of the flights is what is meant.
+        assert!(counts["below"].as_u64().unwrap() > counts["above"].as_u64().unwrap());
+        assert_eq!(caveat.meant * 20, caveat.flights);
+        assert!(caveat.below > caveat.meant);
+    }
+    assert_eq!(
+        wind.message(Parameter::WindEast),
+        format!(
+            "The 90% interval on the wind toward the east fails its test. On 1,500 synthetic \
+             flights flown with the fit's own model, 106 truths lay below the interval, where a \
+             90% interval leaves 75. So its lower end can read too high: the wind flown in can be \
+             further toward the west than the interval says. Recorded, not fixed: \
+             {WIND_INTERVAL_ISSUE_URL}"
+        )
+    );
     let message = caveat.message(Parameter::DragScale);
     assert_eq!(
         message,
         format!(
             "The drag scale's 90% interval fails its test. On 1,000 synthetic flights flown \
-             with a model unlike the fit's own, 76 truths lay below the interval, where a 90% \
+             with a model unlike the fit's own, 75 truths lay below the interval, where a 90% \
              interval leaves 50. So its lower end can read too high: take the fitted drag scale \
              as reading high, and a flight predicted with it as reading low. Recorded, not \
              fixed: {INTERVAL_ISSUE_URL}"

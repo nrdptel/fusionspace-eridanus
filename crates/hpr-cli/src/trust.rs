@@ -7,7 +7,7 @@
 //! `validation/reports/fixture-flights.json`, HPR Sim's apogee against 60 logged flights of
 //! fliers' own designs, flown as drawn (M2.3c1, ADR-184; rechecked in M2.3c5, ADR-238). That is
 //! the largest comparison with real flights the project has: on it the simulated apogee averages
-//! 8.0% above the logged apogee, each the height climbed in the day's air. It is not the least
+//! 6.2% above the logged apogee, each the height climbed in the day's air. It is not the least
 //! flattering on the low side, the side the note's advice is about: the public logged flights of
 //! `validation/reports/real-flights.json` read low more often and further, so the note gives their
 //! low side beside the 60's (issue #1871). A test holds each figure here to its report, so a
@@ -31,11 +31,11 @@ pub(crate) const LABEL: &str = "How far to trust it.";
 pub(crate) const FLIGHTS: usize = 60;
 /// The mean of the apogee errors, percent, to a tenth: simulated less logged, over logged, so
 /// positive is a simulated apogee above the logged one.
-pub(crate) const MEAN_PERCENT: f64 = 8.0;
+pub(crate) const MEAN_PERCENT: f64 = 6.2;
 /// The flights whose error is strictly smaller than 10% either way.
 pub(crate) const WITHIN_10: usize = 31;
 /// The flights whose error is below zero: a simulated apogee under the logged one.
-pub(crate) const LOW: usize = 15;
+pub(crate) const LOW: usize = 16;
 /// How far below the logged apogee the lowest simulated apogee read, at most, percent: the lower
 /// edge of the lowest histogram bin holding a flight.
 pub(crate) const LOW_AT_MOST_PERCENT: f64 = 20.0;
@@ -45,8 +45,8 @@ pub(crate) const PUBLIC_FLIGHTS: usize = 12;
 /// Of those, the flights whose simulated apogee read below the logged one.
 pub(crate) const PUBLIC_LOW: usize = 7;
 /// How far below the logged apogee the lowest of them read, percent, rounded up to a tenth so the
-/// figure is never less than the report's (the Macie XL's second flight, 29.16% low).
-pub(crate) const PUBLIC_LOWEST_PERCENT: f64 = 29.2;
+/// figure is never less than the report's (the Macie XL's second flight, 29.68% low).
+pub(crate) const PUBLIC_LOWEST_PERCENT: f64 = 29.7;
 
 /// What kind of result a command printed: the kind every figure in it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, schemars::JsonSchema)]
@@ -269,7 +269,7 @@ pub(crate) fn sounding() -> String {
 /// The report's other two flights are flown as stored simulations, in no weather of their day.
 pub(crate) const ERA5_FLIGHTS: usize = 10;
 /// Their mean absolute apogee error, percent, to a hundredth, as the report's summary gives it.
-pub(crate) const ERA5_MEAN_ABSOLUTE_PERCENT: f64 = 6.05;
+pub(crate) const ERA5_MEAN_ABSOLUTE_PERCENT: f64 = 6.58;
 
 /// `hpr weather`'s note on an ERA5 file (`docs/format/era5.md`). The flights it quotes test the
 /// simulation and the weather together, so they bound neither alone.
@@ -526,7 +526,7 @@ mod tests {
         // The note prints them.
         let note = flight(Air::Standard, false);
         assert!(
-            note.contains("On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.2%. "),
+            note.contains("On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.7%. "),
             "{note}"
         );
         // So the guide can't say that the note leaves that flight out, nor that a real flight read
@@ -720,7 +720,7 @@ mod tests {
                 .unwrap_or_else(|| panic!("{note}"));
             let plan = note.find("Plan a waiver").unwrap_or(usize::MAX);
             assert!(low < ranges && ranges < plan, "{note}");
-            assert!(note.contains("on 50 and such a 50% range on 18, too few"));
+            assert!(note.contains("on 51 and such a 50% range on 23, under the 30"));
             // "range safety officer" names a role, not a range.
             assert!(
                 !flight(air, false)
@@ -761,7 +761,7 @@ mod tests {
             format!("{ERA5_MEAN_ABSOLUTE_PERCENT:.2}")
         );
         assert!(reanalysis().contains("10 public flights flown in ERA5 weather missed"));
-        assert!(reanalysis().contains("by 6.05% on average"));
+        assert!(reanalysis().contains("by 6.58% on average"));
     }
 
     #[test]

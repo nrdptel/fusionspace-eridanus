@@ -105,7 +105,7 @@ Each row names the formula a code uses and the source its own code cites for it,
 | Friction of a body part | The coefficient times `1 + 1/(2 f_B)`, `f_B` the rocket's [fineness ratio](https://hpr.fusionspace.co/glossary.html#fineness-ratio) (Niskanen eq. 3.85), on the area of the surface's projection along the axis, `2π ∫ r dx`. | The same factor, citing Barrowman eq. 4-16, on the same area for a tube and an ogive nose. A narrowing part or a cone takes its own slanted surface, which is the larger. |
 | Friction of the fins | The coefficient times `1 + 2t/c`, `t` the thickness and `c` the mean aerodynamic chord, on the fins' faces (Niskanen eq. 3.85). | The same, citing Niskanen eq. 3.85 (`_getPreComputedFinAeroData` in `Rocket/Fins.py`). |
 | Pressure drag | A nose by Niskanen's eq. 3.86 and 3.87, a narrowing part by the boattail rule (eq. 3.88), a fin's blunt edges by eq. 3.89 to 3.93. | A nose and a narrowing part by the same rules (it cites Niskanen eq. 3.87 and 3.88). A fin's blunt leading edge takes a blunt body's coefficient, citing Hoerner and Niskanen's eq. B.1 and B.2, turned for the edge's sweep by Barrowman eq. 4-22. Its blunt trailing edge cites Niskanen's section 3.4.4. |
-| Base drag | `0.12 + 0.13 M^2` below Mach 1 (Niskanen eq. 3.94) on the area of the aft base, less a burning motor's. Up to Mach 0.8 a base right behind a boattail keeps `d_B/d_1` of that, its own diameter over the boattail's fore diameter ([ADR-362, the base behind a boattail held to a measured flight](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md)). | The same coefficient (`getBaseDragCoefficient`, which cites no source) on the bottom area of a boattail, and only after the motor's shut-off time. A rocket that ends in a tube is given a boattail of no length for it, as wide as the rocket's largest body tube. The code's own comment says the bottom tube's diameter is still to be used there (`_ensureBaseDragIsAccountedFor` in `Rocket/rocket.py`). |
+| Base drag | `0.15 (1 - M^2)^(-1/8)` to Mach 0.82, fitted to a measured flat base ([ADR-491, the flat base held to its measurements](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)), on the area of the aft base, whether a motor burns or not. Up to Mach 0.8 a base right behind a boattail keeps `d_B/d_1` of that, its own diameter over the boattail's fore diameter ([ADR-362, the base behind a boattail held to a measured flight](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md)). | `0.12 + 0.13 M^2` below Mach 1, Niskanen's eq. 3.94 (`getBaseDragCoefficient`, which cites no source), on the bottom area of a boattail, and only after the motor's shut-off time. A rocket that ends in a tube is given a boattail of no length for it, as wide as the rocket's largest body tube. The code's own comment says the bottom tube's diameter is still to be used there (`_ensureBaseDragIsAccountedFor` in `Rocket/rocket.py`). |
 | Thickness drag of the fins | None. Niskanen takes a fin's thickness into account in the friction's `1 + 2t/c` alone (p. 49). | Barrowman's subsonic thickness drag for each fin (its constant cites Barrowman eq. 4-36), added to the friction with its `1 + 2t/c`. The code marks that section as not working quite right. |
 | Rail buttons | Niskanen's rule for a rail pin (p. 52). | No such part. |
 | Interference between the fins and the body | None: neglected, as Niskanen does (p. 41). | None in the drag: its fin and body factors act on the normal force. |
@@ -114,23 +114,25 @@ In these three flights neither code has a drag term outside these rows. Each par
 
 #### What the split says
 
-Base drag and skin friction carry `ndrt-2020-nose-to-tail`'s difference, the largest of the three. The two codes give a shared formula different inputs: an area for base drag and a length for friction. These tables compare two codes at one instant of each flight; the measurements come in the next section.
+Base drag and skin friction carry `ndrt-2020-nose-to-tail`'s difference, the largest of the three. Its base drag differs by the area each code takes, its friction by the length. These tables compare two codes at one instant of each flight; the measurements come in the next section.
 
-- **Base drag is the largest term of the largest difference, and it comes from an area, not from a formula.** The two codes use one coefficient. On `ndrt-2020-nose-to-tail` MAPLEAF charges it on a base as wide as the rocket's largest tube. The rocket ends in a narrower one, so MAPLEAF's base area is the larger by the ratio in the table of base diameters. On `valetudo`, which ends in its only tube, the two base terms differ by 0.0001. On `bella-lui`, which ends in a boattail, the base diameters agree, and HPR Sim's base term is `d_B/d_1` of MAPLEAF's: its relief behind a boattail.
+- **Base drag is the largest term of the largest difference, and there it comes from an area, not from a formula.** The two codes' coefficients are within 2% of each other at `ndrt-2020-nose-to-tail`'s Mach number. MAPLEAF charges its own on a base as wide as the rocket's largest tube. The rocket ends in a narrower one, so MAPLEAF's base area is the larger by the ratio in the table of base diameters.
+- **On the two slower flights the coefficients differ.** On `valetudo`, which ends in its only tube, HPR Sim's base term is 0.0179 the higher. On `bella-lui`, which ends in a boattail, the base diameters agree. HPR Sim's higher coefficient and its relief behind the boattail, `d_B/d_1`, about cancel, and the two base terms are within 0.001.
 - **Friction is higher in MAPLEAF on every part of every design, and every one of its friction lengths is the shorter.** A shorter length gives a higher coefficient on either branch. The rough wall's coefficient rises with `R_s/L`, and the turbulent one falls as the Reynolds number rises. The tables don't size the length's effect apart from two smaller differences in the rows above. MAPLEAF's compressibility factor on a rough wall lowers its friction, and its area on a narrowing part raises it.
 - **The sources read for this report take a body's friction on one length.** Niskanen writes of the Reynolds number that "In most cases, the length used is the length of the rocket" (p. 20), and his one coefficient serves the body and the fins (eq. 3.85). MIL-HDBK-762's sample calculation (Table 5-4) takes the body's Reynolds number on the body's length. For the fins the sources differ: the handbook takes the fin's chord, as MAPLEAF does, and Niskanen the rocket's length, as HPR Sim does. [Issue #484](https://github.com/nrdptel/fusionspace-eridanus/issues/484) is open to measure the fins' choice on the Arcas wind-tunnel model.
-- **Pressure drag carries almost none of it.** The two codes follow the same rules. In the table by part and term, no part's pressure drag differs by more than 0.0001.
-- **Two terms belong to one code only.** MAPLEAF's thickness drag is under 0.002 on each design. On `valetudo` HPR Sim's rail buttons take back most of MAPLEAF's higher friction, which is why the whole difference there is small and the shares are large.
+- **Pressure drag carries little of it.** The two codes follow the same rules. A boattail's pressure drag scales with the code's own base coefficient, so `bella-lui`'s reads 0.0016 the higher in HPR Sim, and `ndrt-2020-nose-to-tail`'s 0.0002 the lower. No other part's differs by more than 0.0001.
+- **Two terms belong to one code only.** MAPLEAF's thickness drag is under 0.002 on each design. On `valetudo` HPR Sim's rail buttons take back most of MAPLEAF's higher friction. With its higher base term, that leaves HPR Sim's whole drag the higher there.
 
 #### Against a measurement
 
-Three committed measurements bear on where the two codes differ, and they don't all point one way. MAPLEAF was run on none of them as measured, so each item says only what the committed numbers allow.
+Four committed measurements bear on where the two codes differ, and they don't all point one way. MAPLEAF was run on none of them as measured, so each item says only what the committed numbers allow.
 
-- **NDRT 2020's logged flight.** NDRT 2020 is among the [real flights](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md), which HPR Sim flies on the launch day's weather and rail. On its own drag, HPR Sim's apogee is 10.39% above NDRT 2020's logged 1320.4 m. On a constant coefficient of 0.44, which the RocketPy example gives the rocket with no source, it is 0.16% above. MAPLEAF's coefficient just after burnout is 0.4522 here and HPR Sim's 0.3380. So on NDRT 2020's whole drag the log points to MAPLEAF as the nearer.
+- **NDRT 2020's logged flight.** NDRT 2020 is among the [real flights](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md), which HPR Sim flies on the launch day's weather and rail. On its own drag, HPR Sim's apogee is 9.36% above NDRT 2020's logged 1320.4 m. On a constant coefficient of 0.44, which the RocketPy example gives the rocket with no source, it is 0.25% above. MAPLEAF's coefficient just after burnout is 0.4522 here and HPR Sim's 0.3365. So on NDRT 2020's whole drag the log points to MAPLEAF as the nearer.
 - **What that log doesn't say.** It doesn't say which term is short, or that drag alone is. A log holds the whole flight, with its mass, thrust and weather, and the design's fin edges and finish are placeholders for what the example doesn't record. MAPLEAF's own flight of the design here leaves a vertical rail in calm air, so its apogee is not the launch day's.
-- **Bella Lui's logged flight.** HPR Sim's apogee is 1.11% above the logged 459.0 m, and the two codes' apogees here are 1.00% apart. That flight's inputs alone leave its apogee uncertain by 5.12%, so the log doesn't separate the two codes.
-- **The base behind a boattail, which is `bella-lui`'s base difference.** The Hermes A-3A's base drag was measured in flight from Mach 0.65 to 0.79, above these flights' Mach numbers (`validation/fixtures/aero/base-drag-under-power.json`, power off). The flat-base coefficient on the base's own area, which is MAPLEAF's rule, reads 0.050 to 0.064 above the measured, 0.0574 in the mean. HPR Sim's rule with its relief reads 0.025 to 0.035 above, 0.0303 in the mean. Both read high, and HPR Sim's is the nearer.
-- **The friction of a body.** The Arcas wind-tunnel model's forebody axial force leaves out the base (`validation/fixtures/aero/drag-vs-mach.json`). At Mach 0.6 with the fins off, HPR Sim's friction and pressure drag together read 13.8% above the shorter model's and 22.8% above the longer's. Most of that excess is the boattail's pressure drag, which both codes take by one rule ([why it misses](https://hpr.fusionspace.co/physics/aero.html#drag-against-the-arcas-robin-wind-tunnel)), so the measurement doesn't isolate the friction. By the formulas, a shorter friction length raises the friction and leaves the pressure drag as it is. A body part's own length, MAPLEAF's choice, would then read further above that measurement than the rocket's whole length does.
+- **Bella Lui's logged flight.** HPR Sim's apogee is 0.39% above the logged 459.0 m, and the two codes' apogees here are 0.23% apart. That flight's inputs alone leave its apogee uncertain by 5.13%, so the log doesn't separate the two codes.
+- **The base behind a boattail, which is `bella-lui`'s base difference.** The Hermes A-3A's base drag was measured in flight from Mach 0.65 to 0.79, above these flights' Mach numbers (`validation/fixtures/aero/base-drag-under-power.json`, power off). MAPLEAF's rule, its coefficient on the base's own area, reads 0.050 to 0.064 above the measured, 0.0574 in the mean. HPR Sim's reads 0.022 to 0.028 above, 0.0253 in the mean. Both read high, and HPR Sim's is the nearer.
+- **A flat base, which is `valetudo`'s base difference.** A full-scale flat base with nothing behind it measured 0.1531 at Mach 0.30 in a wind tunnel (`validation/fixtures/aero/flat-base-pressure.json`). HPR Sim's coefficient is 0.1518 there and MAPLEAF's 0.1317. HPR Sim's is fitted to that point and three more, so it had to come out the nearer.
+- **The friction of a body.** The Arcas wind-tunnel model's forebody axial force leaves out the base (`validation/fixtures/aero/drag-vs-mach.json`). At Mach 0.6 with the fins off, HPR Sim's friction and pressure drag together read 12.4% above the shorter model's and 21.5% above the longer's. Most of that excess is the boattail's pressure drag, which both codes take by one rule ([why it misses](https://hpr.fusionspace.co/physics/aero.html#drag-against-the-arcas-robin-wind-tunnel)), so the measurement doesn't isolate the friction. By the formulas, a shorter friction length raises the friction and leaves the pressure drag as it is. A body part's own length, MAPLEAF's choice, would then read further above that measurement than the rocket's whole length does.
 
 No committed measurement covers `ndrt-2020-nose-to-tail`'s largest term, the base behind an aft tube narrower than the rocket's largest. The Hermes reference holds HPR Sim's base rule the nearer behind a boattail, and the Arcas one reads high in HPR Sim before any higher friction. The one logged flight holds MAPLEAF's whole drag the nearer on NDRT 2020. This report does not settle which term leaves HPR Sim's drag short on that flight."#;
 
@@ -737,8 +739,8 @@ pub struct Flown {
     ///
     /// MAPLEAF's is its own part's, as `flights.py` reads it. HPR Sim's is the aft diameter of
     /// the design's last body part: with the motor off, its buildup charges the base drag on
-    /// that part's whole aft area ([`hpr_aero::ComponentDragTerms::base_area_m2`]; only a
-    /// thrusting motor's area is taken from it). A boattail ahead of the base scales HPR Sim's
+    /// that part's whole aft area ([`hpr_aero::ComponentDragTerms::base_area_m2`]), as it
+    /// does with one burning. A boattail ahead of the base scales HPR Sim's
     /// base drag coefficient and leaves the area alone, so the two codes' base terms can differ
     /// by more than their base areas do.
     pub after_burnout_base_diameter_m: Option<f64>,
@@ -3595,7 +3597,10 @@ mod tests {
         assert_eq!((HPR_TERMS_TOLERANCE, MAPLEAF_TERMS_TOLERANCE), (1e-6, 1e-9));
         sentence("Friction is higher in MAPLEAF on every part of every design");
         sentence("every one of its friction lengths is the shorter");
-        sentence("no part's pressure drag differs by more than 0.0001");
+        sentence("A boattail's pressure drag scales with the code's own base coefficient");
+        sentence("so `bella-lui`'s reads 0.0016 the higher in HPR Sim");
+        sentence("and `ndrt-2020-nose-to-tail`'s 0.0002 the lower");
+        sentence("No other part's differs by more than 0.0001");
         sentence("MAPLEAF's thickness drag is under 0.002 on each design");
         for row in &report.rows {
             let compared = &row.own_drag;
@@ -3609,10 +3614,31 @@ mod tests {
                     mapleaf.friction_length_m.unwrap() < hpr.friction_length_m.unwrap(),
                     "{at}"
                 );
-                assert!(
-                    (mapleaf.terms.pressure - hpr.terms.pressure).abs() < 1e-4,
-                    "{at}"
-                );
+                let higher = hpr.terms.pressure - mapleaf.terms.pressure;
+                if mapleaf.id.starts_with("tail") {
+                    // A boattail's is the base coefficient times one factor of its shape, so the
+                    // two codes' ratio is that of their coefficients, each at its own Mach number.
+                    let flat =
+                        hpr_aero::drag::base_drag_coefficient(compared.hpr.after_burnout_mach)
+                            .unwrap();
+                    let niskanen = hpr_aero::drag::trailing_edge_drag_coefficient(
+                        compared.mapleaf.after_burnout_mach,
+                    )
+                    .unwrap();
+                    let ratio = hpr.terms.pressure / mapleaf.terms.pressure;
+                    assert!(
+                        (ratio * niskanen / flat - 1.0).abs() < 1e-9,
+                        "{at}: {ratio}"
+                    );
+                    let said = match row.name.as_str() {
+                        "bella-lui" => "0.0016",
+                        "ndrt-2020-nose-to-tail" => "-0.0002",
+                        other => panic!("the note says nothing of {other}'s boattail"),
+                    };
+                    assert_eq!(rounded(higher, 4, false), said, "{at}");
+                } else {
+                    assert!(higher.abs() < 1e-4, "{at}");
+                }
                 assert_eq!(hpr.terms.thickness, 0.0, "{at}");
             }
             assert!(shared >= 3, "{}", row.name);
@@ -3665,9 +3691,9 @@ mod tests {
             "{two} of {ndrt_whole}"
         );
 
-        // "On `ndrt-2020-nose-to-tail` MAPLEAF charges it on a base as wide as the rocket's
+        // "On `ndrt-2020-nose-to-tail` MAPLEAF charges its own on a base as wide as the rocket's
         // largest tube. The rocket ends in a narrower one".
-        sentence("MAPLEAF charges it on a base as wide as the rocket's largest tube");
+        sentence("MAPLEAF charges its own on a base as wide as the rocket's largest tube");
         let (ndrt, ndrt_case) = (
             &row("ndrt-2020-nose-to-tail").own_drag,
             case("ndrt-2020-nose-to-tail"),
@@ -3684,8 +3710,15 @@ mod tests {
             Some(last.aft_diameter_m)
         );
 
-        // "On `valetudo`, which ends in its only tube, the two base terms differ by 0.0001."
-        sentence("which ends in its only tube, the two base terms differ by 0.0001");
+        // "The two codes' coefficients are within 2% of each other at
+        // `ndrt-2020-nose-to-tail`'s Mach number": the base terms' ratio with the areas' out.
+        sentence("are within 2% of each other at `ndrt-2020-nose-to-tail`'s Mach number");
+        let (hpr_base, mapleaf_base) = term(ndrt, "base");
+        let coefficients = hpr_base / mapleaf_base * base_area_ratio(ndrt).unwrap();
+        assert!((coefficients - 1.0).abs() < 0.02, "{coefficients}");
+
+        // "On `valetudo`, which ends in its only tube, HPR Sim's base term is ... the higher."
+        sentence("which ends in its only tube, HPR Sim's base term is 0.0179 the higher");
         let (valetudo, valetudo_case) = (&row("valetudo").own_drag, case("valetudo"));
         let tubes = valetudo_case
             .body
@@ -3695,19 +3728,23 @@ mod tests {
         assert_eq!(tubes, 1);
         assert_eq!(valetudo_case.body.last().unwrap().kind, BodyKind::Tube);
         let (hpr_base, mapleaf_base) = term(valetudo, "base");
-        assert_eq!(rounded(mapleaf_base - hpr_base, 4, true), "+0.0001");
-        // "On `valetudo` HPR Sim's rail buttons take back most of MAPLEAF's higher friction,
-        // which is why the whole difference there is small".
+        assert_eq!(rounded(hpr_base - mapleaf_base, 4, false), "0.0179");
+        // "On `valetudo` HPR Sim's rail buttons take back most of MAPLEAF's higher friction. With
+        // its higher base term, that leaves HPR Sim's whole drag the higher there."
         sentence("HPR Sim's rail buttons take back most of MAPLEAF's higher friction");
         let (hpr_friction, mapleaf_friction) = term(valetudo, "friction");
         let (rail_buttons, _) = term(valetudo, "rail buttons");
         let friction = mapleaf_friction - hpr_friction;
         assert!(rail_buttons > 0.5 * friction && rail_buttons < friction);
-        assert!(whole_difference(valetudo).abs() < 0.25 * friction);
+        sentence("that leaves HPR Sim's whole drag the higher there");
+        assert!(whole_difference(valetudo) < 0.0);
+        assert!(hpr_base - mapleaf_base > friction - rail_buttons);
 
-        // "On `bella-lui`, which ends in a boattail, the base diameters agree, and HPR Sim's
-        // base term is `d_B/d_1` of MAPLEAF's".
-        sentence("the base diameters agree, and HPR Sim's base term is `d_B/d_1` of MAPLEAF's");
+        // "On `bella-lui`, which ends in a boattail, the base diameters agree. HPR Sim's higher
+        // coefficient and its relief behind the boattail, `d_B/d_1`, about cancel, and the two
+        // base terms are within 0.001."
+        sentence("and its relief behind the boattail, `d_B/d_1`, about cancel");
+        sentence("the two base terms are within 0.001");
         let (bella, bella_case) = (&row("bella-lui").own_drag, case("bella-lui"));
         let tail = bella_case.body.last().unwrap();
         assert_eq!(tail.kind, BodyKind::Transition);
@@ -3717,12 +3754,19 @@ mod tests {
             bella.mapleaf.after_burnout_base_diameter_m
         );
         let (hpr_base, mapleaf_base) = term(bella, "base");
+        assert!((hpr_base - mapleaf_base).abs() < 1e-3);
         let relief = tail.aft_diameter_m / tail.fore_diameter_m;
+        let coefficient = |mach: f64| {
+            hpr_aero::drag::base_drag_coefficient(mach).unwrap()
+                / hpr_aero::drag::trailing_edge_drag_coefficient(mach).unwrap()
+        };
         // The two codes read their terms at slightly different Mach numbers, which moves the
-        // shared coefficient by less than this.
+        // ratio by less than this.
+        let expected = relief * coefficient(bella.hpr.after_burnout_mach);
+        assert!(expected > relief);
         assert!(
-            (hpr_base / mapleaf_base - relief).abs() < 1e-3,
-            "{hpr_base} over {mapleaf_base} is not {relief}"
+            (hpr_base / mapleaf_base - expected).abs() < 1e-3,
+            "{hpr_base} over {mapleaf_base} is not {expected}"
         );
     }
 
@@ -3810,7 +3854,7 @@ mod tests {
              apogees here are {apart:.2}% apart",
             number(&bella, "log_apogee_m")
         ));
-        // "That flight's inputs alone leave its apogee uncertain by 5.12%, so the log doesn't
+        // "That flight's inputs alone leave its apogee uncertain by 5.13%, so the log doesn't
         // separate the two codes": HPR Sim's distance from the log and the two codes' distance
         // from each other are each well inside it.
         let uncertainty = flights["validation_uncertainty"]
@@ -3843,7 +3887,21 @@ mod tests {
         for row in &report.rows {
             assert!(row.own_drag.hpr.max_mach < from && row.own_drag.mapleaf.max_mach < from);
         }
-        let (least, most, flat_mean) = span("flat_base_rule_power_off_difference");
+        // MAPLEAF's rule: Niskanen's coefficient on the base's own area, no relief, as shares of
+        // the model's largest cross-section.
+        let base_share = number(&hermes, "base_area_m2") / number(&hermes, "reference_area_m2");
+        let mapleaf: Vec<f64> = rows
+            .iter()
+            .map(|row| {
+                let mach = number(row, "mach");
+                let coefficient = hpr_aero::drag::trailing_edge_drag_coefficient(mach).unwrap();
+                assert!((coefficient - (0.12 + 0.13 * mach * mach)).abs() < 1e-12);
+                coefficient * base_share - number(row, "measured_power_off")
+            })
+            .collect();
+        let least = mapleaf.iter().copied().fold(f64::INFINITY, f64::min);
+        let most = mapleaf.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let flat_mean = mapleaf.iter().sum::<f64>() / mapleaf.len() as f64;
         assert!(least > 0.0);
         sentence(&format!(
             "reads {least:.3} to {most:.3} above the measured, {flat_mean:.4} in the mean"
@@ -3855,17 +3913,25 @@ mod tests {
         ));
         sentence("Both read high, and HPR Sim's is the nearer");
         assert!(hpr_mean < flat_mean);
-        for row in rows {
-            // The fixture's flat-base column is the shared coefficient on the base's own area
-            // with no relief, which is MAPLEAF's rule for a boattail's base.
-            let mach = number(row, "mach");
-            let on_the_base = number(row, "flat_base_rule_power_off") / (0.12 + 0.13 * mach * mach);
-            assert!(on_the_base > 0.0 && on_the_base < 1.0);
-            assert!(
-                number(row, "hpr_power_off_difference")
-                    < number(row, "flat_base_rule_power_off_difference")
-            );
+        for (row, mapleaf) in rows.iter().zip(&mapleaf) {
+            assert!(number(row, "hpr_power_off_difference") < *mapleaf);
         }
+
+        // The full-scale flat base at Mach 0.30.
+        let flat = read("validation/fixtures/aero/flat-base-pressure.json");
+        let sets = flat["sets"].as_array().unwrap();
+        let powers = sets.iter().find(|set| set["id"] == "powers-1986-blunt");
+        let row = &powers.unwrap()["rows"][0];
+        let mach = number(row, "mach");
+        let own = hpr_aero::drag::base_drag_coefficient(mach).unwrap();
+        let niskanen = hpr_aero::drag::trailing_edge_drag_coefficient(mach).unwrap();
+        sentence(&format!(
+            "measured {:.4} at Mach {mach:.2} in a wind tunnel",
+            number(row, "base_drag")
+        ));
+        sentence(&format!(
+            "HPR Sim's coefficient is {own:.4} there and MAPLEAF's {niskanen:.4}"
+        ));
 
         // The Arcas wind-tunnel model's forebody, fins off, at Mach 0.6.
         let arcas = read("validation/fixtures/aero/drag-vs-mach.json");

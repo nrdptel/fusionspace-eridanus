@@ -5,7 +5,7 @@
 # Everything that case's header says about the metrics, the rail and the sources of the remaining
 # differences holds here. What differs: with no wind, the horizontal path comes only from the
 # rail's inclination and heading, so the apogee and landing drifts are scored at the milestone's 3%
-# like every other metric. hpr's are 1.75% and 1.81% short of RocketPy's: hpr guides the rocket
+# like every other metric. hpr's are 1.70% and 1.75% short of RocketPy's: hpr guides the rocket
 # until its last rail button leaves, 1.41 m further along its 85-degree rail than RocketPy's first
 # button, and its path stays steeper (ADR-025). Freed where hpr frees it, RocketPy's drifts are
 # 551.2 and 630.2 m, within 0.5% of hpr's (`wind_response.py`). Against RocketPy as released

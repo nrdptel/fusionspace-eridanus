@@ -23,9 +23,9 @@ Morris screening of the Monte Carlo page's rocket, 4 levels, 10 paths, 70 flight
 Not yet validated: see the Accuracy page before trusting these numbers.
 Each effect is the change across the input's whole range, m.
                      apogee: μ*  ± error      σ     landing distance: μ*  ± error      σ
-dry mass factor             36.0 ±   1.8    5.6                       70.0 ±  22.5   72.0
-drag factor                112.9 ±   3.2   10.3                       80.5 ±  18.0   57.0
-impulse factor             118.3 ±   2.3    7.1                      107.5 ±  23.7   75.1
-wind speed (m/s)            50.3 ±   4.1   13.1                     1417.5 ± 101.4  320.7
-wind turn (°)                4.4 ±   1.0    5.4                       53.4 ±  10.5   64.5
-rail angle (°)              68.4 ±   3.1    9.9                      350.2 ±  17.6  231.0
+dry mass factor             34.4 ±   1.7    5.4                       65.0 ±  20.7   66.2
+drag factor                112.6 ±   3.3   10.4                       76.3 ±  16.8   53.2
+impulse factor             116.9 ±   2.4    7.6                      104.9 ±  23.1   73.0
+wind speed (m/s)            71.3 ±   7.0   22.1                     1271.5 ±  89.3  282.5
+wind turn (°)                5.1 ±   1.2    6.5                       52.3 ±  10.3   63.2
+rail angle (°)              71.8 ±   3.9   12.3                      340.6 ±  18.1  224.8

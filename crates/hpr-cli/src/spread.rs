@@ -13,7 +13,7 @@
 //! until the readout moves with it.
 //!
 //! A range is never printed without its count beside it: a "90% range" claims a share of real
-//! flights, and the share measured is 50 of 60.
+//! flights, and the share measured is 51 of 60.
 //!
 //! A scattered flight that reaches no apogee widens the ranges, and never narrows them: it is
 //! counted beyond both ends of each, so a range printed lies around every range those flights
@@ -336,14 +336,15 @@ pub(crate) fn unranked_words(spread: &SimApogeeSpread) -> Option<String> {
 }
 
 /// The trust note's sentences on the ranges, said when they are shown: what was scattered, what
-/// the counts are of, that the 50% range held too few, and which way the misses went.
+/// the counts are of, that the 50% range held under half, and which way the misses went.
 pub(crate) fn checked() -> String {
     let [(_, half), (_, most)] = LOGS_HELD;
     format!(
         "The apogee's ranges are from this flight flown many times more with {SCATTERED} \
          scattered, as for a rocket known only by its design file. On those {LOGS} flights such \
-         a 90% range held the logged apogee on {most} and such a 50% range on {half}, too few \
-         for a 50% range; in most misses the logged apogee fell below its range. "
+         a 90% range held the logged apogee on {most} and such a 50% range on {half}, under \
+         the {} that are half; in most misses the logged apogee fell below its range. ",
+        LOGS / 2
     )
 }
 
@@ -447,9 +448,10 @@ mod tests {
 
     /// The counts beside the ranges are the committed report's, over every flight it compares,
     /// and the run it counted is the run flown here: its size, and its six standard deviations
-    /// in the report's order and units. "Too few" and "most misses ended below the range" are
-    /// the report's too: 50% lies outside its bounds, and at each level more logs ended below
-    /// their range than above it.
+    /// in the report's order and units. "Under half" and "most misses ended below the range" are
+    /// the report's too: the 50% range held fewer than half the flights, and at each level more
+    /// logs ended below their range than above it. The note doesn't say that the 50% range is
+    /// wrong by the count: 50% lies inside its bounds.
     #[test]
     fn the_counts_and_the_run_are_the_committed_reports() {
         let report = report();
@@ -465,8 +467,8 @@ mod tests {
             assert_eq!(row["held"].as_u64(), Some(held as u64));
             assert!(row["log_below"].as_u64() > row["log_above"].as_u64());
         }
-        assert_eq!(levels[0]["level_inside"].as_bool(), Some(false));
-        assert!(levels[0]["upper_percent"].as_f64().unwrap() < 50.0);
+        assert!(2 * LOGS_HELD[0].1 < LOGS);
+        assert_eq!(levels[0]["level_inside"].as_bool(), Some(true));
         let given = dispersion();
         let flown = [
             ("mass without motors", "fraction", given.mass_sd_fraction),
@@ -520,7 +522,7 @@ mod tests {
             level: 0.9,
             low_m: 239.16,
             high_m: 441.83,
-            logs_held: 50,
+            logs_held: 51,
             logs: 60,
         };
         assert_eq!(edges(&range), "239.1 to 441.9 m (784 to 1450 ft)");
@@ -552,7 +554,7 @@ mod tests {
     }
 
     /// Each range's line carries its count, the note says both counts, that the 50% range held
-    /// too few and which way the misses went, and the flights with no apogee are said only when
+    /// under half and which way the misses went, and the flights with no apogee are said only when
     /// there are some. The note holds no number of four digits, which a readout would print
     /// plain and a figure grouped.
     #[test]
@@ -569,15 +571,15 @@ mod tests {
             .collect();
         assert_eq!(
             held(&ranges[0]),
-            "such a range held the logged apogee on 18 of 60 flights"
+            "such a range held the logged apogee on 23 of 60 flights"
         );
         assert_eq!(
             held(&ranges[1]),
-            "such a range held the logged apogee on 50 of 60 flights"
+            "such a range held the logged apogee on 51 of 60 flights"
         );
         let note = checked();
-        assert!(note.contains("such a 90% range held the logged apogee on 50"));
-        assert!(note.contains("such a 50% range on 18, too few for a 50% range"));
+        assert!(note.contains("such a 90% range held the logged apogee on 51"));
+        assert!(note.contains("such a 50% range on 23, under the 30 that are half"));
         assert!(note.contains("On those 60 flights"));
         assert!(note.contains("in most misses the logged apogee fell below its range"));
         assert!(note.contains("the mass without motors, the drag, the motors' impulse and burn"));
@@ -720,8 +722,8 @@ mod tests {
         let [half, most] = all.ranges[..] else {
             panic!("{all:?}")
         };
-        assert_eq!((half.level, half.logs_held, half.logs), (0.5, 18, 60));
-        assert_eq!((most.level, most.logs_held, most.logs), (0.9, 50, 60));
+        assert_eq!((half.level, half.logs_held, half.logs), (0.5, 23, 60));
+        assert_eq!((most.level, most.logs_held, most.logs), (0.9, 51, 60));
         assert!((most.low_m - 50.95).abs() < 1e-9 && (most.high_m - 950.05).abs() < 1e-9);
         assert!((half.low_m - 250.75).abs() < 1e-9 && (half.high_m - 750.25).abs() < 1e-9);
 
@@ -813,7 +815,7 @@ mod tests {
     /// Issues #1814, #1815 and #1878: wherever both ranges are given, the spread carries the
     /// three known issues beside them, in order, each message naming its issue first; where too
     /// many flights reached no apogee to give a range, or none flew, it carries none. Each
-    /// message quotes a figure the code holds, the 60 logged flights and the 90% range's 50, the
+    /// message quotes a figure the code holds, the 60 logged flights and the 90% range's 51, the
     /// burn time's 9.2% and the mass's 10.75%, so a change to one fails here until its warning is
     /// looked at again.
     #[test]
@@ -832,13 +834,13 @@ mod tests {
             );
         }
         let [(_, _), (most_level, most)] = LOGS_HELD;
-        assert_eq!((LOGS, most_level, most), (60, 0.9, 50));
+        assert_eq!((LOGS, most_level, most), (60, 0.9, 51));
         assert!(
             given.issues[0]
                 .message
                 .contains("treat the 60 flights as independent")
         );
-        assert!(given.issues[0].message.contains("90% range's 50 of 60"));
+        assert!(given.issues[0].message.contains("90% range's 51 of 60"));
         let spreads = dispersion();
         assert_eq!(spreads.burn_time_sd_fraction, 0.092);
         assert!(

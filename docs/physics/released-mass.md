@@ -201,15 +201,15 @@ aft of the tip. The center of mass moves 0.09474 m (0.3108 ft) aft, because the 
 static margin falls by $0.09474 / 0.05630 = 1.683\,\mathrm{calibers}$ (the body's diameter is 0.05630 m (0.1847 ft)), from `4.297` to
 `2.615`: still stable.
 
-At the release the rocket carries `131.5839` kg·m/s of upward momentum. Every point of the airframe
-moves at $\mathbf{v}_O + \boldsymbol{\omega} \times \mathbf{r}$, so the momentum divides between the rest, `99.4433`, and the ballast, `32.1406`.
+At the release the rocket carries `131.2497` kg·m/s of upward momentum. Every point of the airframe
+moves at $\mathbf{v}_O + \boldsymbol{\omega} \times \mathbf{r}$, so the momentum divides between the rest, `99.1908`, and the ballast, `32.0590`.
 The free-flight test below checks that the flight keeps it so.
 
 | | apogee (m) | lands at (s after launch) | landing speed (m/s) |
 |---|---:|---:|---:|
-| the rocket, ballast dropped | 1,670 | 276.3 | 6.15 |
-| the ballast | 1,500 | 40.0 | 66.74 |
-| the rocket, ballast kept | 1,750 | 253.5 | 7.07 |
+| the rocket, ballast dropped | 1,650 | 273.1 | 6.15 |
+| the ballast | 1,490 | 39.8 | 66.73 |
+| the rocket, ballast kept | 1,730 | 250.7 | 7.07 |
 
 - The rocket climbs 80 m (262 ft) less without its ballast. The same drag slows a lighter rocket more.
 - It comes down more slowly under the same drogue, and so lands later. A terminal speed goes
@@ -225,7 +225,7 @@ The free-flight test below checks that the flight keeps it so.
   $$
 
   with the standard air's density 1.069 kg/m³ at the site ([Atmosphere](atmosphere.md)), and gravity
-  9.79 m/s² there ([Gravity](gravity.md)). It lands a little faster, 66.74 m/s (219.0 ft/s), because it is
+  9.79 m/s² there ([Gravity](gravity.md)). It lands a little faster, 66.73 m/s (218.9 ft/s), because it is
   still slowing as the air thickens.
 
 ## Checks, limits and sources

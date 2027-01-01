@@ -9,15 +9,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 458.971,
-      "guided_apogee_m": 464.03171278207265,
-      "tip_off_apogee_m": 464.0606074219696,
-      "move_m": 0.028894639896975605,
-      "move_percent": 0.006226867496563894,
-      "guided_error_percent": 1.102621468910376,
-      "tip_off_error_percent": 1.1089169951847977,
-      "still_guided_apogee_m": 464.3293107663045,
-      "still_tip_off_apogee_m": 464.3106260242454,
-      "still_move_m": -0.018684742059122073
+      "guided_apogee_m": 460.7146842036784,
+      "tip_off_apogee_m": 460.74063057341766,
+      "move_m": 0.0259463697392448,
+      "move_percent": 0.005631765304831072,
+      "guided_error_percent": 0.3799116292049852,
+      "tip_off_error_percent": 0.3855647902411389,
+      "still_guided_apogee_m": 461.0373813827247,
+      "still_tip_off_apogee_m": 461.020143507459,
+      "still_move_m": -0.017237875265664115
     },
     {
       "id": "ndrt-2020",
@@ -25,15 +25,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 1320.3570240000001,
-      "guided_apogee_m": 1457.640613100426,
-      "tip_off_apogee_m": 1457.5017925239604,
-      "move_m": -0.13882057646560497,
-      "move_percent": -0.009523649054366787,
-      "guided_error_percent": 10.397459672273143,
-      "tip_off_error_percent": 10.386945805649018,
-      "still_guided_apogee_m": 1482.4627591191147,
-      "still_tip_off_apogee_m": 1482.463625539369,
-      "still_move_m": 0.0008664202543968713
+      "guided_apogee_m": 1443.7360706027523,
+      "tip_off_apogee_m": 1443.9127824343084,
+      "move_m": 0.1767118315560765,
+      "move_percent": 0.012239898632047077,
+      "guided_error_percent": 9.344370072647271,
+      "tip_off_error_percent": 9.357753712704014,
+      "still_guided_apogee_m": 1467.2162524580242,
+      "still_tip_off_apogee_m": 1467.2159250691338,
+      "still_move_m": -0.00032738889035499597
     },
     {
       "id": "prometheus-2022",
@@ -41,15 +41,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 3895.83,
-      "guided_apogee_m": 3549.286727859384,
-      "tip_off_apogee_m": 3536.6296399047715,
-      "move_m": -12.657087954612507,
-      "move_percent": -0.3566093394276473,
-      "guided_error_percent": -8.895235986699008,
-      "tip_off_error_percent": -9.220124083833957,
-      "still_guided_apogee_m": 3523.3176408865784,
-      "still_tip_off_apogee_m": 3509.615008509195,
-      "still_move_m": -13.702632377383452
+      "guided_apogee_m": 3469.6473218841656,
+      "tip_off_apogee_m": 3457.461392341086,
+      "move_m": -12.18592954307951,
+      "move_percent": -0.35121522196849775,
+      "guided_error_percent": -10.939457782188502,
+      "tip_off_error_percent": -11.252251963225136,
+      "still_guided_apogee_m": 3445.467353802511,
+      "still_tip_off_apogee_m": 3432.377839324816,
+      "still_move_m": -13.089514477695047
     },
     {
       "id": "juno-iii",
@@ -57,15 +57,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 3151.507,
-      "guided_apogee_m": 2950.192561612711,
-      "tip_off_apogee_m": 2976.686419664891,
-      "move_m": 26.493858052180258,
-      "move_percent": 0.8980382635666838,
-      "guided_error_percent": -6.387878509782435,
-      "tip_off_error_percent": -5.547205839463749,
-      "still_guided_apogee_m": 3016.722378120292,
-      "still_tip_off_apogee_m": 3000.0027393684386,
-      "still_move_m": -16.71963875185338
+      "guided_apogee_m": 2899.7189722813973,
+      "tip_off_apogee_m": 2927.9267816408374,
+      "move_m": 28.207809359440034,
+      "move_percent": 0.9727773494286972,
+      "guided_error_percent": -7.989448467625258,
+      "tip_off_error_percent": -7.094390663233897,
+      "still_guided_apogee_m": 2980.8352437986023,
+      "still_tip_off_apogee_m": 2964.439129831543,
+      "still_move_m": -16.396113967059136
     },
     {
       "id": "cavour",
@@ -73,15 +73,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 2785.0,
-      "guided_apogee_m": 2945.972368564547,
-      "tip_off_apogee_m": 2945.4765840775126,
-      "move_m": -0.495784487034598,
-      "move_percent": -0.016829230726158294,
-      "guided_error_percent": 5.77997732727279,
-      "tip_off_error_percent": 5.762175370826305,
-      "still_guided_apogee_m": 2971.8242009389774,
-      "still_tip_off_apogee_m": 2970.837452907285,
-      "still_move_m": -0.9867480316925139
+      "guided_apogee_m": 2933.4262869650397,
+      "tip_off_apogee_m": 2932.9622745533934,
+      "move_m": -0.46401241164630846,
+      "move_percent": -0.01581810368674311,
+      "guided_error_percent": 5.329489657631587,
+      "tip_off_error_percent": 5.3128285297448254,
+      "still_guided_apogee_m": 2960.1553514690195,
+      "still_tip_off_apogee_m": 2959.179584645604,
+      "still_move_m": -0.9757668234155972
     },
     {
       "id": "genesis",
@@ -89,15 +89,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 2916.691650390625,
-      "guided_apogee_m": 2745.9602450525335,
-      "tip_off_apogee_m": 2745.1869991091166,
-      "move_m": -0.7732459434168959,
-      "move_percent": -0.028159400516088052,
-      "guided_error_percent": -5.853598041987944,
-      "tip_off_error_percent": -5.8801091043867855,
-      "still_guided_apogee_m": 2763.160832805793,
-      "still_tip_off_apogee_m": 2762.118190670274,
-      "still_move_m": -1.0426421355186903
+      "guided_apogee_m": 2689.2141848698257,
+      "tip_off_apogee_m": 2688.487632744163,
+      "move_m": -0.7265521256626926,
+      "move_percent": -0.027017265108538094,
+      "guided_error_percent": -7.799160582858797,
+      "tip_off_error_percent": -7.824070728076423,
+      "still_guided_apogee_m": 2706.8405601449062,
+      "still_tip_off_apogee_m": 2705.8266787282155,
+      "still_move_m": -1.013881416690765
     },
     {
       "id": "lince",
@@ -105,15 +105,15 @@
       "set": "compared first",
       "two_guides": true,
       "log_apogee_m": 3587.7236328125,
-      "guided_apogee_m": 3732.507832821265,
-      "tip_off_apogee_m": 3728.0316807470213,
-      "move_m": -4.4761520742436005,
-      "move_percent": -0.11992344757814594,
-      "guided_error_percent": 4.03554495347974,
-      "tip_off_error_percent": 3.9107819412648155,
-      "still_guided_apogee_m": 3758.0442414157064,
-      "still_tip_off_apogee_m": 3753.9360986471656,
-      "still_move_m": -4.108142768540802
+      "guided_apogee_m": 3718.007967022242,
+      "tip_off_apogee_m": 3713.717502150326,
+      "move_m": -4.290464871916356,
+      "move_percent": -0.11539687138843319,
+      "guided_error_percent": 3.631392703111004,
+      "tip_off_error_percent": 3.511805318155353,
+      "still_guided_apogee_m": 3744.125690472214,
+      "still_tip_off_apogee_m": 3740.059952195011,
+      "still_move_m": -4.065738277202854
     },
     {
       "id": "astra",
@@ -121,15 +121,15 @@
       "set": "predicted first",
       "two_guides": true,
       "log_apogee_m": 3249.46,
-      "guided_apogee_m": 3037.1127560279933,
-      "tip_off_apogee_m": 3037.0918723809427,
-      "move_m": -0.020883647050595755,
-      "move_percent": -0.0006876151374079333,
-      "guided_error_percent": -6.534847142971653,
-      "tip_off_error_percent": -6.5354898235109005,
-      "still_guided_apogee_m": 3015.3358951427817,
-      "still_tip_off_apogee_m": 3015.1544255895797,
-      "still_move_m": -0.1814695532020778
+      "guided_apogee_m": 3018.4007116148396,
+      "tip_off_apogee_m": 3018.402946472067,
+      "move_m": 0.002234857227449538,
+      "move_percent": 0.00007404110457732741,
+      "guided_error_percent": -7.1106980355246865,
+      "tip_off_error_percent": -7.110629259259477,
+      "still_guided_apogee_m": 2996.519355881807,
+      "still_tip_off_apogee_m": 2996.343372515327,
+      "still_move_m": -0.17598336648006807
     },
     {
       "id": "andromeda",
@@ -137,15 +137,15 @@
       "set": "predicted first",
       "two_guides": true,
       "log_apogee_m": 3438.549384,
-      "guided_apogee_m": 3580.9591363955515,
-      "tip_off_apogee_m": 3580.5928613847254,
-      "move_m": -0.36627501082602976,
-      "move_percent": -0.010228405208630985,
-      "guided_error_percent": 4.141564842959706,
-      "tip_off_error_percent": 4.13091282171696,
-      "still_guided_apogee_m": 3565.614079830162,
-      "still_tip_off_apogee_m": 3565.014569860058,
-      "still_move_m": -0.599509970104009
+      "guided_apogee_m": 3616.676743664952,
+      "tip_off_apogee_m": 3616.3175732801355,
+      "move_m": -0.3591703848164798,
+      "move_percent": -0.009930950711744152,
+      "guided_error_percent": 5.180305407094077,
+      "tip_off_error_percent": 5.169860002805637,
+      "still_guided_apogee_m": 3601.103900640569,
+      "still_tip_off_apogee_m": 3600.503530496808,
+      "still_move_m": -0.6003701437612108
     },
     {
       "id": "erebus-11",
@@ -153,15 +153,15 @@
       "set": "predicted first",
       "two_guides": true,
       "log_apogee_m": 3001.75136,
-      "guided_apogee_m": 2760.125062819257,
-      "tip_off_apogee_m": 2759.61843158174,
-      "move_m": -0.5066312375170128,
-      "move_percent": -0.018355372527921892,
-      "guided_error_percent": -8.049510708999668,
-      "tip_off_error_percent": -8.066388563850278,
-      "still_guided_apogee_m": 2747.548539371502,
-      "still_tip_off_apogee_m": 2746.992569466437,
-      "still_move_m": -0.5559699050650124
+      "guided_apogee_m": 2738.4103020023013,
+      "tip_off_apogee_m": 2737.9500406957413,
+      "move_m": -0.4602613065599144,
+      "move_percent": -0.01680760937188176,
+      "guided_error_percent": -8.772913756511096,
+      "tip_off_error_percent": -8.788246848808251,
+      "still_guided_apogee_m": 2725.726197325081,
+      "still_tip_off_apogee_m": 2725.1775143968543,
+      "still_move_m": -0.5486829282267536
     },
     {
       "id": "macie-xl-1",
@@ -169,14 +169,14 @@
       "set": "predicted first",
       "two_guides": false,
       "log_apogee_m": 842.772,
-      "guided_apogee_m": 706.0050369857114,
-      "tip_off_apogee_m": 706.0050369857114,
+      "guided_apogee_m": 700.2262300148157,
+      "tip_off_apogee_m": 700.2262300148157,
       "move_m": 0.0,
       "move_percent": 0.0,
-      "guided_error_percent": -16.22822815830244,
-      "tip_off_error_percent": -16.22822815830244,
-      "still_guided_apogee_m": 708.009227156579,
-      "still_tip_off_apogee_m": 708.009227156579,
+      "guided_error_percent": -16.91391859069646,
+      "tip_off_error_percent": -16.91391859069646,
+      "still_guided_apogee_m": 702.5374813607053,
+      "still_tip_off_apogee_m": 702.5374813607053,
       "still_move_m": 0.0
     },
     {
@@ -185,14 +185,14 @@
       "set": "predicted first",
       "two_guides": false,
       "log_apogee_m": 977.7984,
-      "guided_apogee_m": 692.637902059154,
-      "tip_off_apogee_m": 692.637902059154,
+      "guided_apogee_m": 687.5722294870943,
+      "tip_off_apogee_m": 687.5722294870943,
       "move_m": 0.0,
       "move_percent": 0.0,
-      "guided_error_percent": -29.1635267495678,
-      "tip_off_error_percent": -29.1635267495678,
-      "still_guided_apogee_m": 694.9937581769695,
-      "still_tip_off_apogee_m": 694.9937581769695,
+      "guided_error_percent": -29.68159597243212,
+      "tip_off_error_percent": -29.68159597243212,
+      "still_guided_apogee_m": 690.34923424999,
+      "still_tip_off_apogee_m": 690.34923424999,
       "still_move_m": 0.0
     }
   ],
@@ -204,42 +204,47 @@
     "designs_with_two_guides": 20,
     "moves": [
       {
-        "from_percent": -0.4,
-        "to_percent": 0.4,
-        "flights": 23
+        "from_percent": -0.30000000000000004,
+        "to_percent": 0.0,
+        "flights": 5
+      },
+      {
+        "from_percent": 0.0,
+        "to_percent": 0.5,
+        "flights": 18
       }
     ],
     "still_air_moves": [
       {
         "from_percent": -0.4,
         "to_percent": 0.0,
-        "flights": 16
+        "flights": 17
       },
       {
         "from_percent": 0.0,
         "to_percent": 0.1,
-        "flights": 7
+        "flights": 6
       }
     ],
     "split": {
       "in_the_wind": null,
       "in_still_air": {
         "raised": 0,
-        "not_moved": 15,
-        "lowered": 8
+        "not_moved": 14,
+        "lowered": 9
       },
-      "away": 14,
-      "toward": 9,
-      "away_points": 0.0142,
-      "toward_points": -0.011
+      "away": 13,
+      "toward": 10,
+      "away_points": 0.0149,
+      "toward_points": -0.0105
     },
     "guided": {
-      "mean_absolute_percent": 12.0945,
-      "mean_percent": 8.0073
+      "mean_absolute_percent": 10.9141,
+      "mean_percent": 6.2226
     },
     "tip_off": {
-      "mean_absolute_percent": 12.0977,
-      "mean_percent": 8.0147
+      "mean_absolute_percent": 10.9184,
+      "mean_percent": 6.233
     }
   },
   "sets": [
@@ -248,28 +253,28 @@
       "flights": 7,
       "flights_with_two_guides": 7,
       "guided": {
-        "mean_absolute_percent": 6.064616565772206,
-        "mean_percent": 0.025555840495237625
+        "mean_absolute_percent": 6.487604413609629,
+        "mean_percent": -1.1489861100111014
       },
       "tip_off": {
-        "mean_absolute_percent": 5.973751305801346,
-        "mean_percent": 0.0744830121772064
+        "mean_absolute_percent": 6.3912379579115415,
+        "mean_percent": -1.086108714812875
       },
       "split": {
         "in_the_wind": {
-          "raised": 2,
+          "raised": 3,
           "not_moved": 0,
-          "lowered": 5
+          "lowered": 4
         },
         "in_still_air": {
           "raised": 0,
           "not_moved": 1,
           "lowered": 6
         },
-        "away": 3,
-        "toward": 4,
-        "away_points": 0.0510992408297446,
-        "toward_points": -0.1419645008006029
+        "away": 4,
+        "toward": 3,
+        "away_points": 0.050963018192451005,
+        "toward_points": -0.1473294738905391
       }
     },
     {
@@ -277,28 +282,28 @@
       "flights": 5,
       "flights_with_two_guides": 3,
       "guided": {
-        "mean_absolute_percent": 12.823535520560256,
-        "mean_percent": -11.16690958337637
+        "mean_absolute_percent": 13.531886352451687,
+        "mean_percent": -11.459764189614058
       },
       "tip_off": {
-        "mean_absolute_percent": 12.824909223389676,
-        "mean_percent": -11.172544094702891
+        "mean_absolute_percent": 13.53285013480039,
+        "mean_percent": -11.464906133678134
       },
       "split": {
         "in_the_wind": {
           "raised": 0,
-          "not_moved": 0,
-          "lowered": 3
+          "not_moved": 1,
+          "lowered": 2
         },
         "in_still_air": {
           "raised": 0,
           "not_moved": 0,
           "lowered": 3
         },
-        "away": 2,
-        "toward": 1,
-        "away_points": 0.0035041070779715964,
-        "toward_points": -0.002130404248549311
+        "away": 1,
+        "toward": 2,
+        "away_points": 0.00306661845943097,
+        "toward_points": -0.002102836110729811
       }
     },
     {
@@ -306,24 +311,24 @@
       "flights": 60,
       "flights_with_two_guides": 23,
       "guided": {
-        "mean_absolute_percent": 12.0945,
-        "mean_percent": 8.0073
+        "mean_absolute_percent": 10.9141,
+        "mean_percent": 6.2226
       },
       "tip_off": {
-        "mean_absolute_percent": 12.0977,
-        "mean_percent": 8.0147
+        "mean_absolute_percent": 10.9184,
+        "mean_percent": 6.233
       },
       "split": {
         "in_the_wind": null,
         "in_still_air": {
           "raised": 0,
-          "not_moved": 15,
-          "lowered": 8
+          "not_moved": 14,
+          "lowered": 9
         },
-        "away": 14,
-        "toward": 9,
-        "away_points": 0.0142,
-        "toward_points": -0.011
+        "away": 13,
+        "toward": 10,
+        "away_points": 0.0149,
+        "toward_points": -0.0105
       }
     }
   ]

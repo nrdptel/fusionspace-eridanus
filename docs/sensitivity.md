@@ -269,12 +269,12 @@ Morris screening of the Monte Carlo page's rocket, 4 levels, 10 paths, 70 flight
 Not yet validated: see the Accuracy page before trusting these numbers.
 Each effect is the change across the input's whole range, m.
                      apogee: μ*  ± error      σ     landing distance: μ*  ± error      σ
-dry mass factor             36.0 ±   1.8    5.6                       70.0 ±  22.5   72.0
-drag factor                112.9 ±   3.2   10.3                       80.5 ±  18.0   57.0
-impulse factor             118.3 ±   2.3    7.1                      107.5 ±  23.7   75.1
-wind speed (m/s)            50.3 ±   4.1   13.1                     1417.5 ± 101.4  320.7
-wind turn (°)                4.4 ±   1.0    5.4                       53.4 ±  10.5   64.5
-rail angle (°)              68.4 ±   3.1    9.9                      350.2 ±  17.6  231.0
+dry mass factor             34.4 ±   1.7    5.4                       65.0 ±  20.7   66.2
+drag factor                112.6 ±   3.3   10.4                       76.3 ±  16.8   53.2
+impulse factor             116.9 ±   2.4    7.6                      104.9 ±  23.1   73.0
+wind speed (m/s)            71.3 ±   7.0   22.1                     1271.5 ±  89.3  282.5
+wind turn (°)                5.1 ±   1.2    6.5                       52.3 ±  10.3   63.2
+rail angle (°)              71.8 ±   3.9   12.3                      340.6 ±  18.1  224.8
 ```
 
 How to read it:
@@ -286,18 +286,18 @@ How to read it:
   gaps are only about one standard error, so at 100 paths they aren't really ranked. Its
   $\sigma$s are as large as its $\mu^*$s, the sign of a function that bends or whose factors act
   together.
-- The rocket's apogee moves most with the motor's impulse, by 118 m (387 ft) across its ±6% range,
-  and the drag, by 113 m (371 ft) across its ±10% range. Then comes the rail's angle, by 68 m
-  (223 ft) across its range of 80° to 90°. Next come the wind's speed, by 50 m (164 ft), and the
-  dry mass, by 36 m (118 ft) across its ±5% range. The wind's direction hardly moves it, by 4 m
-  (13 ft).
+- The rocket's apogee moves most with the motor's impulse, by 117 m (384 ft) across its ±6% range,
+  and the drag, by 113 m (371 ft) across its ±10% range. Then come the rail's angle, by 72 m
+  (236 ft) across its range of 80° to 90°, and the wind's speed, by 71 m (233 ft). They are too close
+  to rank. The dry mass moves it by 34 m (112 ft) across its ±5% range. The wind's direction hardly
+  does, by 5 m (16 ft).
 - The apogee's $\sigma$s are small beside its $\mu^*$s: each input acts nearly in a straight line
-  and alone. The exception is the wind's direction. Its $\sigma$, 5.4 m (18 ft), exceeds its
-  $\mu^*$, 4.4 m (14 ft), so its effects differ in size or sign from path to path. The impulse and
-  the drag are 1.4 times their combined standard error apart: ten paths don't settle which comes
+  and alone. The exception is the wind's direction. Its $\sigma$, 6.5 m (21 ft), exceeds its
+  $\mu^*$, 5.1 m (17 ft), so its effects differ in size or sign from path to path. The impulse and
+  the drag are 1.1 times their combined standard error apart: ten paths don't settle which comes
   first.
-- The landing is the wind's: it moves by 1,418 m (4,652 ft) across calm to 8 m/s (18 mph), then by
-  350 m (1,148 ft) with the rail's angle. Here the $\sigma$s are large, so these effects bend or
+- The landing is the wind's: it moves by 1,270 m (4,170 ft) across calm to 8 m/s (18 mph), then by
+  341 m (1,119 ft) with the rail's angle. Here the $\sigma$s are large, so these effects bend or
   depend on the other inputs.
 
 With your own rocket, use the ranges your measurements support; a factor's effect grows with its

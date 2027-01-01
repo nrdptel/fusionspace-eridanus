@@ -1377,7 +1377,7 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
             "--elevation",
             "1400",
             "--motor",
-            "M685W",
+            "M750W",
             "--accept-design-errors",
             "--no-spread",
         ];
@@ -1526,7 +1526,7 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
             "--elevation",
             "1400",
             "--motor",
-            "M685W",
+            "M750W",
             "--accept-design-errors",
             "--no-spread",
             "--temperature",
@@ -2070,7 +2070,7 @@ fn mc_counts_each_known_issue_over_its_flights() {
         "mc",
         &design,
         "--motor",
-        "H170M",
+        "I200W",
         "--runs",
         "24",
         "--seed",
@@ -3023,7 +3023,7 @@ fn a_parts_device_set_above_its_own_apogee_is_noted() {
 }
 
 /// The drag's warnings say which way "the flutter margin" leans, and no command works one out. The
-/// guides' Level 1 rocket reaches 285.6 m/s, 1.6 times the 174.8 m/s its own fins' reading gives
+/// guides' Level 1 rocket reaches 281.1 m/s, 1.6 times the 174.8 m/s its own fins' reading gives
 /// (`validation/reports/guide-rocket-flutter.json`), so the notes say the fins aren't checked.
 /// Before, nothing did, and a run's silence read as a pass. `hpr mc` prints the same warnings, so it
 /// says it too, once. A rocket with no fins has none to check.
@@ -3035,7 +3035,7 @@ fn sim_says_the_fins_flutter_is_not_checked() {
     let top_m_s = document["summary"]["max_speed_m_s"]["value"]
         .as_f64()
         .unwrap();
-    assert!((top_m_s - 285.6).abs() < 0.1, "{top_m_s}");
+    assert!((top_m_s - 281.1).abs() < 0.1, "{top_m_s}");
     let note = "the fins are not checked for flutter: no flutter margin is given";
     let said = |document: &Value| {
         let warned = document["issues"].to_string().contains("flutter margin");
@@ -7429,11 +7429,11 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     assert!(half.starts_with("apogee, 50% range     "), "{out}");
     assert!(most.starts_with("apogee, 90% range     "), "{out}");
     assert!(
-        half.ends_with(" ft); such a range held the logged apogee on 18 of 60 flights"),
+        half.ends_with(" ft); such a range held the logged apogee on 23 of 60 flights"),
         "{out}"
     );
     assert!(
-        most.ends_with(" ft); such a range held the logged apogee on 50 of 60 flights"),
+        most.ends_with(" ft); such a range held the logged apogee on 51 of 60 flights"),
         "{out}"
     );
     assert!(lines[apogee + 3].starts_with("rail exit speed"), "{out}");
@@ -7462,20 +7462,20 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         if sentence.contains("% range") {
             assert!(
                 sentence.contains("of 60 flights")
-                    || (sentence.contains("on 50") && sentence.contains("on 18")),
+                    || (sentence.contains("on 51") && sentence.contains("on 23")),
                 "{sentence}"
             );
         }
     }
-    // The note says what the ranges are and that the 50% range held too few.
+    // The note says what the ranges are and that the 50% range held under half.
     let note = out[out.find("How far to trust it.").unwrap()..].replace('\n', " ");
     assert!(
         note.contains(
             "The apogee's ranges are from this flight flown many times more with the mass \
              without motors, the drag, the motors' impulse and burn time and the rail's angles \
              scattered, as for a rocket known only by its design file. On those 60 flights such \
-             a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a \
-             50% range; in most misses the logged apogee fell below its range."
+             a 90% range held the logged apogee on 51 and such a 50% range on 23, under the \
+             30 that are half; in most misses the logged apogee fell below its range."
         ),
         "{note}"
     );
@@ -7519,7 +7519,7 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         .collect();
     assert_eq!(numbers, [1814, 1815, 1878]);
     let edge = |range: &Value, name: &str| range[name].as_f64().unwrap();
-    for (range, (level, held)) in ranges.iter().zip([(0.5, 18), (0.9, 50)]) {
+    for (range, (level, held)) in ranges.iter().zip([(0.5, 23), (0.9, 51)]) {
         assert_eq!(range["level"], level);
         assert_eq!(range["logs_held"], held);
         assert_eq!(range["logs"], 60);
@@ -7539,7 +7539,7 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         document["trust"]
             .as_str()
             .unwrap()
-            .contains("such a 90% range held the logged apogee on 50")
+            .contains("such a 90% range held the logged apogee on 51")
     );
     // The text's edges are the document's, each rounded outward: the low edge down, the high
     // edge up, to a tenth of a meter and to a whole foot.
@@ -7630,12 +7630,12 @@ fn sim_plots_the_apogees_ranges_as_a_band() {
     );
     assert!(
         desc.contains(
-            "is their 90% range; such a range held the logged apogee on 50 of 60 flights."
+            "is their 90% range; such a range held the logged apogee on 51 of 60 flights."
         ),
         "{desc}"
     );
     assert!(
-        desc.contains("is their 50% range, which held it on 18 of 60."),
+        desc.contains("is their 50% range, which held it on 23 of 60."),
         "{desc}"
     );
     // The band's heights are the document's ranges, printed outward to a tenth of a meter.
@@ -7656,7 +7656,7 @@ fn sim_plots_the_apogees_ranges_as_a_band() {
     assert!(
         words
             .join(" ")
-            .contains("On those 60 flights such a 90% range held the logged apogee on 50"),
+            .contains("On those 60 flights such a 90% range held the logged apogee on 51"),
         "{figure}"
     );
     let meta: Value = serde_json::from_str(
@@ -8113,7 +8113,7 @@ fn sim_plots_the_flight() {
         "`Drogue parachute` opens",
     ] {
         assert!(
-            rows.contains(&vec!["4", "9.12", "324.0", "1,063", named]),
+            rows.contains(&vec!["4", "9.07", "320.8", "1,052", named]),
             "{named}: {rows:?}"
         );
     }
@@ -8213,7 +8213,7 @@ fn sim_plots_the_flight() {
     let figure = std::fs::read_to_string(&svg).unwrap();
     assert_eq!(figure.matches(">not a prediction<").count(), 1, "{figure}");
     assert!(
-        figure.contains("Hatched, 11.21\u{a0}s to 29.71\u{a0}s:"),
+        figure.contains("Hatched, 11.03\u{a0}s to 29.24\u{a0}s:"),
         "{figure}"
     );
 }
@@ -9120,25 +9120,25 @@ fn analyze_reads_a_log_with_no_design_file_present() {
          0.305 m, after a 0.30 s running median",
         "liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s",
         "apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval \
-         370.4 to 410.2 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.07 to \
-         10.61 s, 9.47 s after liftoff",
+         370.4 to 410.1 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
+         10.62 s, 9.47 s after liftoff",
         "set aside by the median",
         // The top speed rounds down and each descent rate up (#1223).
-        "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.6 to \
+        "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.7 to \
          82.8 m/s (238 to 272 ft/s), at 2.20 s",
         "top acceleration  withheld: the log has no accelerometer",
-        "flight time       45.00 s, within 3.06 s, 90% interval 45.23 to 46.08 s",
-        "landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.45 s; 35.52 s from \
+        "flight time       45.00 s, within 3.06 s, 90% interval 45.17 to 46.07 s",
+        "landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.44 s; 35.52 s from \
          apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to \
          11.9 m/s (32 to 40 ft/s)",
         "drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to \
          23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s",
         "main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to \
          6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval \
-         20.82 to 21.26 s, to landing at 45.80 s",
+         20.84 to 21.27 s, to landing at 45.80 s",
         "burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after \
          liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come \
-         later by any amount; 95% lower end 2.24 s",
+         later by any amount; 95% lower end 2.25 s",
         "smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at \
          10.25 s",
         "health card       pad assumed: too little of it in the log",
@@ -9230,9 +9230,9 @@ fn analyze_reads_an_axial_accelerometer() {
     // 6.7 g, gravity in (`make.py` beside the log).
     let printed = run(false);
     for expected in [
-        "top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.3 m/s², at \
+        "top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.1 m/s², at \
          2.59 s",
-        "burnout           3.45 s, within 0.07 s, 90% interval 3.44 to 3.46 s, 1.15 s after \
+        "burnout           3.45 s, within 0.07 s, 90% interval 3.45 to 3.48 s, 1.15 s after \
          liftoff: from the accelerometer",
     ] {
         assert!(printed.contains(expected), "{expected:?} in\n{printed}");
@@ -10240,7 +10240,7 @@ fn analyze_says_what_a_simulated_track_assumed() {
     let flown_in = simulated["flown_in"].as_str().unwrap();
     assert!(flown_in.contains(" 0 m above sea level"), "{flown_in}");
     assert!(
-        told.contains("The receiver's first height is 2007 m"),
+        told.contains("The receiver's first height is 1999 m"),
         "{told}"
     );
 
@@ -10341,11 +10341,11 @@ fn analyze_flies_a_ghost_in_the_days_air() {
         "1400",
     ];
     let (beside, _) = beside_level_1(&log, &day);
-    assert_eq!(format!("{:.0}", top(&beside)), "1118");
+    assert_eq!(format!("{:.0}", top(&beside)), "1099");
     // Its options are the design's own, after --design.
     let flown = hpr(&[&["sim"], &LEVEL_1_LAUNCH[1..], &day].concat());
     let said = text(&flown.stdout);
-    assert!(said.contains("1238.0 m (4062 ft) above the site"), "{said}");
+    assert!(said.contains("1217.4 m (3994 ft) above the site"), "{said}");
 }
 
 /// A simulated track warns of each known issue its flight meets, as `hpr sim` of the same launch
@@ -12213,10 +12213,9 @@ fn sim_flags_a_flight_past_the_validated_range() {
 fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // The synthetic two-stage rocket, past Mach 1: #67 (its tangent-ogive nose and its conical
     // interstage, a shoulder, transonic), #68 (base drag, every rocket), #70 (its fins, of any
-    // section, which may be sharp or beveled, #1826) and #222 (the nose's supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
-    // speed), #706 (the ogive nose's supersonic pressure drag), #1513 (the whole drag faster
-    // than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
-    // #913 (the base rule, every flight on hpr's drag), #1264 (its motors' curves flown as measured
+    // section, which may be sharp or beveled, #1826), #858 and #69 (its two fin sets' edges and
+    // junction, at any speed), #1513 (the whole drag faster than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
+    // #667 (the base while a motor burns, every flight on hpr's drag), #1264 (its motors' curves flown as measured
     // at every air pressure, with no nozzle given) and the stability issues #730, its
     // booster's fins behind its sustainer's, #1020, its sustainer's fins ahead of the stack's
     // center of pressure, #172, which every flight with a margin raises
@@ -12241,16 +12240,14 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
-            2139, 2140, 219, 1777, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 858, 69, 1513, 18, 667, 1264, 730, 1020, 172, 1290, 1198, 680, 2139, 2140,
+            219, 1777, 2134, 106, 2137, 1521, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
     assert_eq!(
         kinds,
         [
-            "drag",
-            "drag",
             "drag",
             "drag",
             "drag",
@@ -12277,20 +12274,19 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "flight"
         ]
     );
-    for empty in [7, 9, 10, 13, 14, 15, 19, 21, 23, 24, 25] {
+    for empty in [5, 7, 8, 11, 12, 13, 17, 19, 21, 22, 23] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
-    assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[17]["parts"], serde_json::json!(["nose"]));
-    assert_eq!(issues[18]["parts"], serde_json::json!(["nose"]));
-    assert_eq!(issues[20]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[12]["parts"], serde_json::json!(["sustainer-fins"]));
+    assert_eq!(issues[14]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[15]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[16]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[18]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[10]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[22]["parts"],
+        issues[20]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
-    assert_eq!(issues[6]["parts"], serde_json::json!(["nose"]));
-    for fins in [2, 4, 5, 11] {
+    for fins in [2, 3, 4, 9] {
         assert_eq!(
             issues[fins]["parts"],
             serde_json::json!(["sustainer-fins", "booster-fins"])
@@ -12300,9 +12296,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         issues[0]["parts"],
         serde_json::json!(["nose", "interstage"])
     );
-    assert_eq!(issues[3]["parts"], serde_json::json!(["nose"]));
     assert_eq!(issues[1]["parts"], serde_json::json!([]));
-    assert_eq!(issues[8]["parts"], serde_json::json!([]));
+    assert_eq!(issues[6]["parts"], serde_json::json!([]));
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).err;
     for issue in issues {
         assert_eq!(issue["max_mach"], document["summary"]["max_mach"]);
@@ -12335,7 +12330,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's and #68's 0.6 (#1812;
     // the next, 0.7, is a cone-like nose's, which it lacks): it raises #68, #73 for its 18.4°
     // boattail, which needs no speed (ADR-189), its fins' #858 and
-    // #69, #18, #913, #1572 for the base behind that boattail, #1264 for its motor's curve flown
+    // #69, #18, #667, #1572 for the base behind that boattail, #1264 for its motor's curve flown
     // as measured at every air pressure, #172, #1290 and #1019.
     let path = repo_file("validation/designs/rocketpy-calisto-tests-motor-at-minus-1.373.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
@@ -12348,7 +12343,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            68, 73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 2134, 2137, 1521, 1019
+            68, 73, 858, 69, 18, 667, 1572, 1264, 172, 1290, 2134, 2137, 1521, 1019
         ]
     );
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
@@ -12357,7 +12352,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .filter(|line| line.starts_with("warning: drag, "))
         .collect();
     assert_eq!(drag.len(), 7, "{out}");
-    for (line, number) in drag.iter().zip([68, 73, 858, 69, 18, 913, 1572]) {
+    for (line, number) in drag.iter().zip([68, 73, 858, 69, 18, 667, 1572]) {
         assert!(
             line.starts_with(&format!("warning: drag, issue #{number}: ")),
             "{out}"
@@ -15532,10 +15527,10 @@ fn compare_plots_a_public_flight_on_its_logs_own_site_and_day() {
         near(apogee["logged"]["value"].as_f64().unwrap(), 3892.1),
         "{apogee}"
     );
-    assert!(near(line_peak(&data, "as designed"), 4052.5), "{data:.200}");
-    assert!(near(line_peak(&data, "launch day"), 3955.4), "{data:.200}");
+    assert!(near(line_peak(&data, "as designed"), 3925.7), "{data:.200}");
+    assert!(near(line_peak(&data, "launch day"), 3844.1), "{data:.200}");
     assert!(
-        near(apogee["logged_minus_simulated"].as_f64().unwrap(), -63.3),
+        near(apogee["logged_minus_simulated"].as_f64().unwrap(), 48.05),
         "{apogee}"
     );
     let (panels, texts) = compare_figure(&plot);
@@ -15775,8 +15770,8 @@ fn both_static_margins_print_rounded_down() {
 
 /// Issue #2041: the delay line rounds its band to the cautious side. A half-width that reads narrow
 /// flatters the delay, and a speed that reads low flatters the harness and the canopy, so each
-/// rounds up. An 8.51 s delay's band is 1.702 s either way, 1.7 to nearest: its short end climbs at
-/// 27.02 m/s, 27.0 to nearest, and its long end falls at 7.23 m/s, 7.2 to nearest.
+/// rounds up. An 8.1 s delay's band is 1.62 s either way, 1.6 to nearest: its short end climbs at
+/// 28.92 m/s, 28.9 to nearest, and its long end falls at 4.02 m/s, 4.0 to nearest.
 #[test]
 fn the_delay_line_rounds_its_band_up() {
     let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
@@ -15786,7 +15781,7 @@ fn the_delay_line_rounds_its_band_up() {
         "--motor",
         "H125-CT",
         "--delay",
-        "8.51",
+        "8.1",
     ];
     let number = |value: &Value| value.as_f64().expect("a number");
     let band = json(&args, 0, "sim.schema.json")["held"]["delay_band"].clone();
@@ -15797,7 +15792,7 @@ fn the_delay_line_rounds_its_band_up() {
         number(&band["shortest_vertical_speed_m_s"]),
         -number(&band["longest_vertical_speed_m_s"]),
     );
-    assert!((tolerance_s - 1.702).abs() < 1e-9, "{band}");
+    assert!((tolerance_s - 1.62).abs() < 1e-9, "{band}");
     assert!(climbing > 0.0 && below(climbing), "{band}");
     assert!(falling > 0.0 && below(falling), "{band}");
     let up = |speed: f64| {
@@ -15813,7 +15808,7 @@ fn the_delay_line_rounds_its_band_up() {
         .find(|line| line.starts_with("delay "))
         .expect("a delay line");
     for words in [
-        "the delay may fire 1.8 s short or long".to_owned(),
+        "the delay may fire 1.7 s short or long".to_owned(),
         format!(": climbing at {} with an airspeed of ", up(climbing)),
         format!(" to falling at {} with an airspeed of ", up(falling)),
     ] {
@@ -16392,12 +16387,12 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
     let caveat = &drag["caveat"];
     assert_eq!(
         (&caveat["below"], &caveat["flights"], &caveat["meant"]),
-        (&json!(76), &json!(1000), &json!(50))
+        (&json!(75), &json!(1000), &json!(50))
     );
     let message = caveat["message"].as_str().unwrap();
     assert!(
         message.contains(
-            "76 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
+            "75 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
              can read too high: take the fitted drag scale as reading high, and a flight \
              predicted with it as reading low."
         ),
@@ -16575,7 +16570,7 @@ fn compare_carries_the_warnings_its_flight_meets() {
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() > 1.5);
     let met = numbers(&compared);
     assert_eq!(met, numbers(&flown));
-    for number in [67, 68, 222, 172] {
+    for number in [67, 68, 1513, 172] {
         assert!(met.contains(&number), "#{number} in {met:?}");
     }
     // Each is the flight's own, peak and message, and prints as a warning.
@@ -16615,11 +16610,11 @@ fn compare_carries_the_warnings_its_flight_meets() {
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
     assert_eq!(
         numbers(&compared),
-        [858, 69, 18, 913, 1264, 172, 2134, 1521, 1019]
+        [858, 69, 18, 667, 1264, 172, 2134, 1521, 1019]
     );
     assert_eq!(compared["issues"], flown["issues"]);
     let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
-    for number in [67, 68, 70, 72, 222, 87, 120, 121] {
+    for number in [67, 68, 70, 72, 1513, 87, 120, 121] {
         assert!(
             !err.contains(&format!("issue #{number}: ")),
             "#{number} in {err}"
@@ -16689,7 +16684,7 @@ fn fit_carries_the_warnings_its_flight_meets() {
     plain.retain(|number| *number != 1538);
     assert_ne!(plain, met);
     assert_eq!(plain, numbers(&flown));
-    for number in [67, 68, 222, 172] {
+    for number in [67, 68, 1513, 172] {
         assert!(met.contains(&number), "#{number} in {met:?}");
     }
     // Each is the flight's own message, and prints as a warning.
@@ -16890,7 +16885,7 @@ fn track_log(
 fn fit_of_a_log_with_a_track_states_the_wind_within_100_columns() {
     let folder = tempfile::tempdir().unwrap();
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
-    let (log, mapping) = track_log(folder.path(), &design, "4", "250", &[]);
+    let (log, mapping) = track_log(folder.path(), &design, "9", "70", &[]);
     let args = ["fit", &log, &design, "--mapping", &mapping];
     let document = json(&args, 0, "fit.schema.json");
     let track = &document["readings"]["horizontal_track"];
@@ -16899,10 +16894,11 @@ fn fit_of_a_log_with_a_track_states_the_wind_within_100_columns() {
         (&json!("gnss"), &json!("measured")),
         "{track}"
     );
-    // Flown in 4 m/s from 250°: 3.76 m/s toward the east and 1.37 toward the north.
+    // Flown in 9 m/s from 70°: 8.46 m/s toward the west and 3.08 toward the south, so the widest
+    // interval has two minus signs and two digits before the point.
     let (east, north) = (
-        4.0 * 20.0_f64.to_radians().cos(),
-        4.0 * 20.0_f64.to_radians().sin(),
+        -9.0 * 20.0_f64.to_radians().cos(),
+        -9.0 * 20.0_f64.to_radians().sin(),
     );
     assert!(fit_holds(&document, "wind_east_m_s", east), "{document}");
     assert!(fit_holds(&document, "wind_north_m_s", north), "{document}");
@@ -16919,14 +16915,32 @@ fn fit_of_a_log_with_a_track_states_the_wind_within_100_columns() {
     for said in [
         "  drift    ",
         " quarter-second bins east and north of the pad\n           measured, from the GNSS fixes\n",
-        " m/s   0.0 ± 3.9 m/s\n                         (",
-        " ft/s)   (0 ± 13 ft/s)\n  wind toward the north  ",
-        " ft/s)   (0 ± 13 ft/s)\n  structure mass scale   ",
+        " m/s *  0.0 ± 3.9 m/s\n                         (",
+        " ft/s)    (0 ± 13 ft/s)\n  wind toward the north  ",
+        " ft/s)     (0 ± 13 ft/s)\n  structure mass scale   ",
     ] {
         assert!(out.contains(said), "{said:?} in\n{out}");
     }
     assert!(!out.contains("can't tell the wind"), "{out}");
     assert!(!out.contains("So the fit is told"), "{out}");
+    // The wind toward the east carries ADR-495's caveat, and the wind toward the north none.
+    let caveat = &fit_parameter(&document, "wind_east_m_s")["caveat"];
+    assert_eq!(
+        (&caveat["below"], &caveat["flights"], &caveat["meant"]),
+        (&json!(106), &json!(1500), &json!(75))
+    );
+    let message = caveat["message"].as_str().unwrap();
+    assert!(
+        message.contains("the wind flown in can be further toward the west than the interval says")
+            && message.ends_with("/issues/2297"),
+        "{message}"
+    );
+    assert_eq!(
+        fit_parameter(&document, "wind_north_m_s")["caveat"],
+        Value::Null
+    );
+    let one_line = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(one_line.contains(&format!("Caveat. {message}")), "{out}");
     for line in out.lines() {
         assert!(line.chars().count() <= 100, "{line:?}");
     }
@@ -16951,9 +16965,9 @@ fn fit_of_a_log_with_a_track_states_the_wind_within_100_columns() {
 }
 
 /// [Issue #1646]: on a log with a track the misfit can hold a second minimum in the wind, far
-/// from the flight's, as the drift isn't monotonic in the wind: the 54 mm design flown in 9 m/s
-/// toward the east drifts 56 m east, in 4 m/s 52 m west. A search from calm air once settled
-/// there, at a wind the other way with a narrow interval (the issue has the numbers). So the fit
+/// from the flight's, as the drift isn't monotonic in the wind: the 54 mm design flown in 12 m/s
+/// toward the east is 104 m west at its apogee, in 5 m/s 102 m. A search from calm air once settled
+/// at a wind the other way with a narrow interval (the issue has the numbers). So the fit
 /// starts its search again from the lows of a scan of the wind. Each of the issue's flights,
 /// fitted from calm air or from a wrong wind, now states an interval that holds the wind it was
 /// flown in, and no caveat on the wind is printed.
@@ -16969,6 +16983,7 @@ fn fit_finds_the_wind_a_track_was_flown_in_from_calm_air() {
         ("4", "0", "1.5"),
         ("6", "0", "1.5"),
         ("9", "0", "1.5"),
+        ("12", "0", "1.5"),
         ("9", "0", "3"),
         ("9", "3", "1.5"),
         ("6", "6", "1.5"),
@@ -17017,28 +17032,27 @@ fn fit_finds_the_wind_a_track_was_flown_in_from_calm_air() {
             "{case}: {document}"
         );
         // The fit's own known issues (ADR-414, M10.2b10). Every fit of a track carries the
-        // track's wind (#1651) beside the impulse's interval (#1221). Flown in 6 m/s and told
+        // track's wind (#1651) beside the impulse's interval (#1221). Flown in 12 m/s and told
         // calm air, the first pass favors a wrong low and the last pass keeps the other, so its
-        // noise and bins are another answer's (#1654); the slower winds' fits, and the same
-        // flight told its wind, keep the answer the first pass favored.
+        // noise and bins are another answer's (#1654); the slower winds' fits, and a flight told
+        // its wind, keep the answer the first pass favored.
         let own = listed_issues(&document, &["fit_issues"]);
         assert!(
             own.contains(&1221) && own.contains(&1651),
             "{case}: {own:?}"
         );
-        if rail == "1.5" && matches!((flown, told), ("2" | "4" | "6", "0") | ("6", "6")) {
-            assert_eq!(
-                own.contains(&1654),
-                (flown, told) == ("6", "0"),
-                "{case}: {own:?}"
-            );
+        if rail == "1.5" && matches!((flown, told), ("2" | "4" | "6" | "12", "0") | ("6", "6")) {
+            assert_eq!(own.contains(&1654), flown == "12", "{case}: {own:?}");
         }
+        // Within 0.5 m/s of the flight's wind. Off the short rail in 9 m/s the drift is greatest, so
+        // a track tells that wind least (told calm air, its interval is about 6 m/s either side), and
+        // the fit reads 8.53 m/s. From 10.5 to 11.5 m/s it is pulled to a slower wind
+        // (`fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow`).
+        let east = fit_parameter(&document, "wind_east_m_s")["value"]
+            .as_f64()
+            .unwrap();
+        assert!((east - truth).abs() < 0.5, "{case}: {east}");
         if flown == "9" && told == "0" && rail == "1.5" {
-            // Where the search from calm air stopped: now within 0.5 m/s of the flight's wind.
-            let east = fit_parameter(&document, "wind_east_m_s")["value"]
-                .as_f64()
-                .unwrap();
-            assert!((east - truth).abs() < 0.5, "{case}: {east}");
             let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
             assert!(!out.contains("Caveat. The fitted wind"), "{out}");
             assert!(!out.contains("issues/1646"), "{out}");
@@ -17046,9 +17060,49 @@ fn fit_finds_the_wind_a_track_was_flown_in_from_calm_air() {
     }
 }
 
+/// A known gap of that scan (ADR-494): the 54 mm design drifts farthest in about 9 m/s, so a wind
+/// past it and one short of it give much the same drift. Flown in 11.5 m/s toward the east, within
+/// the scan's reach and past the 8.9 m/s the intervals were tested to, and fitted from calm air, the
+/// fit settles on a wind under two thirds of the flight's, with an interval that misses it and no
+/// word of a second answer. Told a wind near the flight's, it finds the flight's. A change that
+/// closes the gap fails here, and takes this test's place.
+#[test]
+fn fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow() {
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let folder = tempfile::tempdir().unwrap();
+    let rail = ["--rail-length", "1.5"];
+    let (log, mapping) = track_log(folder.path(), &design, "11.5", "270", &rail);
+    for (told, found) in [("0", false), ("11.5", true)] {
+        let args = [
+            "fit",
+            &log,
+            &design,
+            "--mapping",
+            &mapping,
+            "--rail-length",
+            "1.5",
+            "--wind",
+            told,
+            "--wind-from",
+            "270",
+        ];
+        let document = json(&args, 0, "fit.schema.json");
+        assert_eq!(document["converged"], true, "told {told} m/s: {document}");
+        assert_eq!(document["wind_past_scan"], Value::Null, "{document}");
+        let row = fit_parameter(&document, "wind_east_m_s");
+        let east = row["value"].as_f64().unwrap();
+        assert_eq!(fit_holds(&document, "wind_east_m_s", 11.5), found, "{row}");
+        if found {
+            assert!((east - 11.5).abs() < 0.5, "{row}");
+        } else {
+            assert!(east < 11.5 * 2.0 / 3.0, "{row}");
+        }
+    }
+}
+
 /// [Issue #1646], past the scan's reach. The 54 mm design flown in 12.5 or 13 m/s toward the
-/// east and fitted from calm air: the search from calm air ends more than 4 m/s toward the west,
-/// and the search from a low of the scan ends near the flight's wind, past the 12 m/s the scan
+/// east and fitted from calm air: the search from calm air ends at less than half the flight's
+/// wind, and the search from a low of the scan ends near that wind, past the 12 m/s the scan
 /// reaches, where the fit doesn't take it ([ADR-382] §3).
 ///
 /// **Which way it errs.** The fitted wind's interval doesn't hold the flight's wind. So the fit
@@ -17067,8 +17121,8 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
     // where the left search ended, rounded up to a tenth; and the two misfits, the left answer's
     // and the standing one's. The first flight is fitted again as its notice says.
     for (flown, said, misfits, again) in [
-        ("12.5", "12.2", (15.2, 127.8), true),
-        ("13", "12.7", (12.9, 126.9), false),
+        ("12.5", "12.2", (20.3, 46.5), true),
+        ("13", "12.7", (21.4, 59.5), false),
     ] {
         let folder = tempfile::tempdir().unwrap();
         let (log, mapping) = track_log(
@@ -17083,9 +17137,9 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
         let document = json(&args, 0, "fit.schema.json");
         let truth: f64 = flown.parse().unwrap();
         let value = |of: &Value, key: &str| of[key].as_f64().unwrap();
-        // The wrong answer stands: a wind the other way, whose interval misses the flight's.
+        // The wrong answer stands: a wind of less than half the flight's, whose interval misses it.
         let east = fit_parameter(&document, "wind_east_m_s");
-        assert!(value(east, "value") < -4.0, "{flown}: {east}");
+        assert!(value(east, "value") < 0.5 * truth, "{flown}: {east}");
         assert!(
             !fit_holds(&document, "wind_east_m_s", truth),
             "{flown}: {east}"
@@ -17104,11 +17158,11 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
             (value(past, "from_deg") - 270.0).abs() < 1.0,
             "{flown}: {past}"
         );
-        // It fits far better: about an eighth of the standing answer's misfit.
+        // It fits better: less than half the standing answer's misfit.
         let (chi2, standing_chi2) = (value(past, "chi2"), value(past, "standing_chi2"));
         assert!((chi2 - misfits.0).abs() < 1.0, "{flown}: {past}");
         assert!((standing_chi2 - misfits.1).abs() < 2.0, "{flown}: {past}");
-        assert!(chi2 < 0.25 * standing_chi2, "{flown}: {past}");
+        assert!(chi2 < 0.5 * standing_chi2, "{flown}: {past}");
         let message = past["message"].as_str().unwrap();
         let on_the_command_line = format!("`--wind {said} --wind-from 270`");
         for sentence in [
@@ -17177,48 +17231,93 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
 }
 
 /// A fit bends its scales as far as it must to pass a log, so a log of another rocket's flight
-/// can still be fitted: the 54 mm design passes the level 1 rocket's log with far more drag and
-/// far less impulse than it states. No threshold calls that fit bad. Each value that lies
-/// outside the range the intervals were tested over is marked, with the range.
+/// can still be fitted: the 54 mm design passes the log of a dual-deploy rocket on a J350W with
+/// half the drag and 60% of the impulse it states. No threshold calls that fit bad. Each value that
+/// lies outside the range the intervals were tested over is marked, with the range. (This was the
+/// level 1 rocket's log until ADR-494, whose force leaves that fit unsettled: its misfit has two
+/// lows nearly as deep, at two winds.)
 #[test]
 fn fit_marks_a_value_outside_the_range_its_intervals_were_tested_over() {
-    let log = repo_file("validation/fixtures/logs/compare/level-1-flown.csv");
-    let mapping = repo_file("validation/fixtures/logs/compare/level-1.mapping.json");
+    let folder = tempfile::tempdir().unwrap();
+    let flown = repo_file("validation/fixtures/ork/loft-demo/demo-dual-deploy.ork");
+    let (log, mapping) = compare_log_in(folder.path(), &flown, &["--motor", "J350W"], 1.0);
     let other = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let args = ["fit", &log, &other, "--mapping", &mapping];
     let document = json(&args, 0, "fit.schema.json");
-    // It passes through the log: to under 2 m, though the design isn't the log's.
-    assert!(document["rms_m"].as_f64().unwrap() < 2.0, "{document}");
+    // It passes through the log, to about 2.1 m, though the design isn't the log's.
+    assert!(document["rms_m"].as_f64().unwrap() < 2.5, "{document}");
     let drag = fit_parameter(&document, "drag_scale");
     let impulse = fit_parameter(&document, "impulse_scale");
-    assert!(drag["value"].as_f64().unwrap() > 1.4, "{drag}");
-    assert!(impulse["value"].as_f64().unwrap() < 0.8, "{impulse}");
+    assert!(drag["value"].as_f64().unwrap() < 0.6, "{drag}");
+    assert!(impulse["value"].as_f64().unwrap() < 0.7, "{impulse}");
     assert_eq!(drag["outside_tested_range"], true);
     assert_eq!(impulse["outside_tested_range"], true);
+    let printed = |args: &[&str], said: &[&str]| {
+        let out = streams(&[args, &["--color", "never"]].concat()).out;
+        for said in said {
+            assert!(out.contains(said), "{said:?} in\n{out}");
+        }
+        for line in out.lines() {
+            assert!(line.chars().count() <= 100, "{line:?}");
+        }
+        // The rows a mark stands in, after the fitted value.
+        out.lines()
+            .filter(|line| line.contains(" †  "))
+            .map(|line| line.trim_start().split("  ").next().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let drag_said = "  † The drag scale lies outside 0.800 to 1.200, the range the intervals were \
+                     tested over.\n";
+    let impulse_said = "  † The impulse scale lies outside 0.940 to 1.060, the range the intervals \
+                        were tested over.\n";
+    let wind_said = "  † The wind is faster than 8.9 m/s (29 ft/s), the fastest the intervals were \
+                     tested in.\n";
+    let marked = printed(&args, &[drag_said, impulse_said, wind_said]);
     assert_eq!(
-        fit_parameter(&document, "mass_scale")["outside_tested_range"],
-        false
+        marked,
+        [
+            "drag scale",
+            "impulse scale",
+            "burn time scale",
+            "wind toward the east",
+            "wind toward the north"
+        ]
     );
-    let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
-    for said in [
-        "  † The drag scale lies outside 0.800 to 1.200, the range the intervals were tested \
-         over.\n",
-        "  † The impulse scale lies outside 0.940 to 1.060, the range the intervals were tested \
-         over.\n",
+    // The log's own rocket, told a motor of 1.5 times the impulse. The mark stands after each
+    // fitted value it speaks of, and after no other.
+    let bigger = [
+        "fit",
+        &log,
+        &flown,
+        "--motor",
+        "J570W",
+        "--mapping",
+        &mapping,
+    ];
+    let document = json(&bigger, 0, "fit.schema.json");
+    for (parameter, outside) in [
+        ("drag_scale", false),
+        ("impulse_scale", true),
+        ("burn_time_scale", false),
+        ("wind_east_m_s", true),
+        ("wind_north_m_s", true),
+        ("mass_scale", false),
     ] {
-        assert!(out.contains(said), "{said:?} in\n{out}");
+        let row = fit_parameter(&document, parameter);
+        assert_eq!(row["outside_tested_range"], outside, "{row}");
     }
-    // The mark stands after each fitted value it speaks of, and after no other.
-    let marked: Vec<&str> = out
-        .lines()
-        .filter(|line| line.contains(" †  "))
-        .map(|line| line.trim_start().split("  ").next().unwrap())
-        .collect();
-    assert_eq!(marked, ["drag scale", "impulse scale"], "{out}");
-    for line in out.lines() {
-        assert!(line.chars().count() <= 100, "{line:?}");
-    }
-    // The guide's own design on the same log: its impulse scale lies inside its range, and its
+    let marked = printed(&bigger, &[impulse_said, wind_said]);
+    assert_eq!(
+        marked,
+        [
+            "impulse scale",
+            "wind toward the east",
+            "wind toward the north"
+        ]
+    );
+    let log = repo_file("validation/fixtures/logs/compare/level-1-flown.csv");
+    let mapping = repo_file("validation/fixtures/logs/compare/level-1.mapping.json");
+    // The guide's own design on its own log: its impulse scale lies inside its range, and its
     // drag scale too, so nothing is marked.
     let own = repo_file("validation/fixtures/ork/guides/level-1.ork");
     let document = json(
@@ -17328,7 +17427,7 @@ fn fit_fits_a_public_flight() {
         (drag["value"].as_f64().unwrap() - 0.71).abs() < 0.1,
         "{drag}"
     );
-    assert_eq!(drag["caveat"]["below"], 76);
+    assert_eq!(drag["caveat"]["below"], 75);
     // It lies below the 0.8 the intervals were tested down to, and is marked so. The wind and
     // the mass lie inside their ranges.
     assert_eq!(drag["outside_tested_range"], true, "{drag}");
@@ -17361,7 +17460,7 @@ fn fit_fits_a_public_flight() {
     assert_eq!(
         met,
         [
-            73, 858, 69, 18, 913, 1264, 172, 1538, 2134, 2137, 1521, 1019
+            73, 858, 69, 18, 667, 1264, 172, 1538, 2134, 2137, 1521, 1019
         ]
     );
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
@@ -17410,7 +17509,7 @@ fn altered_log(log: &str, name: &str, altitude: impl Fn(f64) -> f64) -> String {
 /// M10.2b10 (ADR-414, ADR-415): `hpr analyze` warns of the smoother's known issues its
 /// smoothed apogee meets, each by number, in the text and in the JSON as the library gives
 /// them. #725 and #981 are on every smoothed log, #958 on one whose barometer it fuses, and
-/// #1041 on one whose air rests on its prior. #1752 joins them past its line of 4,800 m and
+/// #1041 on one whose air rests on its prior. #1752 joins them past its line of 4,600 m and
 /// not under it. The speed's #1760 isn't the apogee's. A log not smoothed warns of none, and
 /// two logs warn each under its own place.
 #[test]
@@ -17446,14 +17545,14 @@ fn analyze_warns_of_the_smoothers_known_issues() {
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let (log, mapping) = compare_log(folder.path(), &design);
     for (factor, numbers) in [
-        (3.0, &[725, 958, 981, 1041, 1950][..]),
-        (3.2, &[725, 958, 981, 1041, 1752, 1950][..]),
+        (2.9, &[725, 958, 981, 1041, 1950][..]),
+        (3.1, &[725, 958, 981, 1041, 1752, 1950][..]),
     ] {
         let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
         let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
         let document = json(&args, 0, "analyze.schema.json");
         let top = document["smoother"]["apogee_height_m"].as_f64().unwrap();
-        assert_eq!(top > GAIN_ISSUE_HEIGHT_M, factor > 3.1, "{factor}: {top}");
+        assert_eq!(top > GAIN_ISSUE_HEIGHT_M, factor > 3.0, "{factor}: {top}");
         assert_eq!(
             listed_issues(&document, &["smoother", "issues"]),
             numbers,
@@ -17465,7 +17564,7 @@ fn analyze_warns_of_the_smoothers_known_issues() {
                 "warning: smoother, {}\n",
                 SmootherIssue::GainHigherUp.message()
             )),
-            factor > 3.1,
+            factor > 3.0,
             "{factor}: {warned}"
         );
     }
@@ -17821,10 +17920,18 @@ fn a_fit_given_no_temperature_leans_as_its_note_says() {
                 let document = json(&args, 0, "fit.schema.json");
                 let rows = document["parameters"].as_array().unwrap();
                 let row = rows.iter().find(|row| row["parameter"] == parameter);
-                row.unwrap()["value"].as_f64().unwrap()
+                let row = row.unwrap();
+                let interval = &row["interval_90"];
+                [&row["value"], &interval["low"], &interval["high"]].map(|v| v.as_f64().unwrap())
             };
-            let (told, untold) = (scale(&air), scale(&[]));
-            assert!((told - 1.0).abs() < 0.02, "{reads} at {day_c}: told {told}");
+            // Told the temperature, the fit lands within 0.025 of the flown scale, 1, which lies inside
+            // its own 90% interval. The fit has the wind and the burn time free too, so it needn't land on
+            // 1 itself: the most off is 0.021, on the warm day's barometer (ADR-494).
+            let ([told, low, high], [untold, ..]) = (scale(&air), scale(&[]));
+            assert!(
+                (told - 1.0).abs() < 0.025 && low < 1.0 && 1.0 < high,
+                "{reads} at {day_c}: told {told}, {low} to {high}"
+            );
             assert!(
                 sign * (untold - told) > 0.02,
                 "{reads} at {day_c}: told {told}, not told {untold}"
@@ -18259,14 +18366,18 @@ fn analyze_notes_an_altimeter_whose_temperature_moved() {
 /// reading's. A comparison's rows hold no interval of the apogee's time, and the apogee height's
 /// interval and the flight time's carry the intervals' issues; a fit states liftoff and the
 /// apogee with their bounds alone, so none of those.
+///
+/// The log is of a rocket with a drogue and a main. Until ADR-494 it was the 54 mm design's, which
+/// has no canopy: its fall read as two canopies, and on that record's force it reads as one.
 #[test]
 fn compare_and_fit_warn_of_the_readings_they_print() {
     use hpr::hpr_flightdata::readings::Part;
     use hpr::hpr_flightdata::timeline;
 
     let folder = tempfile::tempdir().unwrap();
-    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
-    let (log, mapping) = compare_log(folder.path(), &design);
+    let design = repo_file("validation/fixtures/ork/loft-demo/demo-dual-deploy.ork");
+    let motor = ["--motor", "J350W"];
+    let (log, mapping) = compare_log_in(folder.path(), &design, &motor, 1.0);
     // The whole log's, as `hpr analyze` lists them (held to the library's in
     // `analyze_warns_of_the_readings_known_issues`).
     let analyzed = json(
@@ -18274,7 +18385,7 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
         0,
         "analyze.schema.json",
     );
-    // A flight past the transonic cut, so with no top speed, under two canopies.
+    // A flight past the transonic cut, so with no top speed, under a drogue and then a main.
     assert_eq!(analyzed["max_speed"]["status"], "withheld", "{analyzed}");
     assert_eq!(
         listed_issues(&analyzed, &["reading_issues"]),
@@ -18309,6 +18420,8 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
             command,
             log.as_str(),
             design.as_str(),
+            motor[0],
+            motor[1],
             "--mapping",
             mapping.as_str(),
         ];

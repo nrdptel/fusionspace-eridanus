@@ -7,27 +7,27 @@
       "curve_rows_dropped": 0,
       "curve_sha256": "94760a42d5f5fad4fb815f448db72201fafd2b2a3c6ec2d2c83618b2953207e0",
       "design": "rocketpy-calisto-tests-motor-at-minus-1.373.json",
-      "hpr_cd0": 0.38210213916438696,
+      "hpr_cd0": 0.39706529911338134,
       "id": "calisto-power-off",
       "origin": "RASAero II export: the alpha-0 `CD Power-Off` column of RocketPy's first commit's `data/calisto/CD Test.CSV` (da91db9e, 2018), rounded to 9 decimals and cut to Mach 2; the export's power-on column equals its power-off column. The design has the 2018 notebook's fins; its rail buttons come from RocketPy's calisto_robust test fixture, not the notebook",
-      "relative_error": 0.0015632140341317324,
+      "relative_error": 0.0407845348134277,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": 0.03318990339786487,
-            "min_error": -0.01661106149126268,
-            "rms_error": 0.012991005893125773,
+            "max_error": 0.08675891081833176,
+            "min_error": -0.054286526633991916,
+            "rms_error": 0.04398925207012595,
             "rows": 15,
             "within_target": 15
           },
           {
             "band": "transonic",
-            "max_error": 0.1343987920872074,
+            "max_error": 0.07389782888676,
             "min_error": -0.1014377969826672,
-            "rms_error": 0.08846183070292127,
+            "rms_error": 0.06508162671211579,
             "rows": 7,
-            "within_target": 5
+            "within_target": 6
           },
           {
             "band": "supersonic",
@@ -41,135 +41,135 @@
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.41522000734861975,
+            "hpr_cd0": 0.4367484055468928,
             "mach": 0.1,
-            "relative_error": 0.03318990339786487,
+            "relative_error": 0.08675891081833176,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.399919302626048,
+            "hpr_cd0": 0.4204146281573972,
             "mach": 0.15,
-            "relative_error": 0.01505149115047022,
+            "relative_error": 0.06707151270382661,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3909204838169589,
+            "hpr_cd0": 0.40997385474869896,
             "mach": 0.2,
-            "relative_error": 0.0069750187610657655,
+            "relative_error": 0.056054740458213015,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38537303892534136,
+            "hpr_cd0": 0.40258021346624395,
             "mach": 0.25,
-            "relative_error": 0.003398720916498288,
+            "relative_error": 0.048201172517876145,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38210213916438696,
+            "hpr_cd0": 0.39706529911338134,
             "mach": 0.3,
-            "relative_error": 0.0015632140341317324,
+            "relative_error": 0.0407845348134277,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3805169673054257,
+            "hpr_cd0": 0.3928469220681493,
             "mach": 0.35,
-            "relative_error": 0.0013381947589092835,
+            "relative_error": 0.03378472330925031,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38028165622250437,
+            "hpr_cd0": 0.3896006675479375,
             "mach": 0.4,
-            "relative_error": 0.0021446118115866497,
+            "relative_error": 0.02670271719053674,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38118868364314873,
+            "hpr_cd0": 0.3871342128006325,
             "mach": 0.45,
-            "relative_error": 0.0035239284554462458,
+            "relative_error": 0.019176231456261572,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3831019043938826,
+            "hpr_cd0": 0.38533175638799866,
             "mach": 0.5,
-            "relative_error": 0.005028840233184173,
+            "relative_error": 0.010878629904900405,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38592792244997887,
+            "hpr_cd0": 0.38412756735346726,
             "mach": 0.55,
-            "relative_error": 0.0049644868407361376,
+            "relative_error": 0.0002763240247081189,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38960046454080066,
+            "hpr_cd0": 0.38349388236711685,
             "mach": 0.6,
-            "relative_error": 0.00032827607774699175,
+            "relative_error": -0.015350829504758079,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3940712829091404,
+            "hpr_cd0": 0.38343779285192536,
             "mach": 0.65,
-            "relative_error": -0.006929211189784512,
+            "relative_error": -0.0337259071605458,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3993045779365031,
+            "hpr_cd0": 0.3840064744921096,
             "mach": 0.7,
-            "relative_error": -0.01661106149126268,
+            "relative_error": -0.054286526633991916,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.40527343022578444,
+            "hpr_cd0": 0.3853047485329754,
             "mach": 0.75,
-            "relative_error": 0.00401273250335632,
+            "relative_error": -0.04545710483514731,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.41195743545986996,
+            "hpr_cd0": 0.38753866846469637,
             "mach": 0.8,
-            "relative_error": 0.02705246625044211,
+            "relative_error": -0.03382604377618659,
             "within_target": true
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.4650296367375961,
+            "hpr_cd0": 0.43947770999033964,
             "mach": 0.85,
-            "relative_error": 0.08389947852396729,
+            "relative_error": 0.024342586040871916,
             "within_target": true
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.5183787471384441,
+            "hpr_cd0": 0.49073202032307733,
             "mach": 0.9,
-            "relative_error": 0.1343987920872074,
-            "within_target": false
-          },
-          {
-            "band": "transonic",
-            "hpr_cd0": 0.5746418711573638,
-            "mach": 0.95,
-            "relative_error": 0.09094413242555244,
+            "relative_error": 0.07389782888676,
             "within_target": true
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.6413572861995176,
+            "hpr_cd0": 0.5540168017060869,
+            "mach": 0.95,
+            "relative_error": 0.05178792117797659,
+            "within_target": true
+          },
+          {
+            "band": "transonic",
+            "hpr_cd0": 0.6274136782028426,
             "mach": 1.0,
-            "relative_error": 0.022171839000645788,
+            "relative_error": -0.00005097460878999982,
             "within_target": true
           },
           {
@@ -325,33 +325,33 @@
       "curve_rows_dropped": 0,
       "curve_sha256": "94760a42d5f5fad4fb815f448db72201fafd2b2a3c6ec2d2c83618b2953207e0",
       "design": "rocketpy-calisto-getting-started-motor-at-minus-1.255.json",
-      "hpr_cd0": 0.33758433455751635,
+      "hpr_cd0": 0.3525474945065107,
       "id": "calisto-getting-started-power-off",
       "origin": "the same RASAero II export, for the larger NACA 0012 fins RocketPy's getting-started example gives Calisto (tip chord 0.06 m, span 0.11 m, against the 2018 notebook's 0.04 m and 0.10 m)",
-      "relative_error": -0.11512651599802215,
+      "relative_error": -0.0759051952187263,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": 0.24535643053415557,
-            "min_error": -0.121105312150665,
-            "rms_error": 0.10868125376608963,
+            "max_error": 0.1844779205075271,
+            "min_error": -0.0759051952187263,
+            "rms_error": 0.07412711717983761,
             "rows": 15,
-            "within_target": 8
+            "within_target": 14
           },
           {
             "band": "transonic",
-            "max_error": 0.6234377249722873,
-            "min_error": 0.13498730099894685,
-            "rms_error": 0.36506020496375496,
+            "max_error": 0.5629367617718397,
+            "min_error": 0.13371777623184933,
+            "rms_error": 0.33130082234163455,
             "rows": 7,
             "within_target": 0
           },
           {
             "band": "supersonic",
-            "max_error": 0.3167717967917596,
-            "min_error": 0.22605849299752667,
-            "rms_error": 0.27807615866235114,
+            "max_error": 0.24115766931262228,
+            "min_error": 0.15847622496399194,
+            "rms_error": 0.21650118490850873,
             "rows": 17,
             "within_target": 0
           }
@@ -359,156 +359,156 @@
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.36316325217379175,
+            "hpr_cd0": 0.3846916503720649,
             "mach": 0.1,
-            "relative_error": -0.09634266463450658,
+            "relative_error": -0.042773657214039584,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.34866445050554024,
+            "hpr_cd0": 0.3691597760368894,
             "mach": 0.15,
-            "relative_error": -0.11504053924663826,
-            "within_target": false
+            "relative_error": -0.06302051769328199,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3411980736333847,
+            "hpr_cd0": 0.3602514445651248,
             "mach": 0.2,
-            "relative_error": -0.121105312150665,
-            "within_target": false
+            "relative_error": -0.07202559045351764,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.33788321510897346,
+            "hpr_cd0": 0.35509038964987594,
             "mach": 0.25,
-            "relative_error": -0.120250895586967,
-            "within_target": false
+            "relative_error": -0.07544844398558914,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.33758433455751635,
+            "hpr_cd0": 0.3525474945065107,
             "mach": 0.3,
-            "relative_error": -0.11512651599802215,
-            "within_target": false
+            "relative_error": -0.0759051952187263,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.33979343868358486,
+            "hpr_cd0": 0.3521233934463085,
             "mach": 0.35,
-            "relative_error": -0.10582660507425024,
-            "within_target": false
+            "relative_error": -0.07338007652390921,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3442998373042107,
+            "hpr_cd0": 0.3536188486296438,
             "mach": 0.4,
-            "relative_error": -0.09267717451998947,
+            "relative_error": -0.06811906914103938,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3510725535321079,
+            "hpr_cd0": 0.3570180826895916,
             "mach": 0.45,
-            "relative_error": -0.0757603171052108,
+            "relative_error": -0.0601080141043957,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.36022134739023304,
+            "hpr_cd0": 0.3624511993843491,
             "mach": 0.5,
-            "relative_error": -0.05499597145666946,
+            "relative_error": -0.049146181784953336,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.37199862933372496,
+            "hpr_cd0": 0.37019827423721335,
             "mach": 0.55,
-            "relative_error": -0.031307687558473574,
+            "relative_error": -0.03599585037450148,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.38683556579112754,
+            "hpr_cd0": 0.3807289836174438,
             "mach": 0.6,
-            "relative_error": -0.006770807859562855,
+            "relative_error": -0.022449913442067704,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4054241228583821,
+            "hpr_cd0": 0.39479063280116705,
             "mach": 0.65,
-            "relative_error": 0.021680266873170373,
+            "relative_error": -0.005116429097590913,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4288822540832887,
+            "hpr_cd0": 0.4135841506388952,
             "mach": 0.7,
-            "relative_error": 0.0562314781556732,
+            "relative_error": 0.01855601301294385,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4590980939599798,
+            "hpr_cd0": 0.4391294122671708,
             "mach": 0.75,
-            "relative_error": 0.13735640539535132,
-            "within_target": false
+            "relative_error": 0.08788656805684769,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.49952057778439474,
+            "hpr_cd0": 0.47510181078922126,
             "mach": 0.8,
-            "relative_error": 0.24535643053415557,
+            "relative_error": 0.1844779205075271,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.6029704168561222,
+            "hpr_cd0": 0.5774184901088657,
             "mach": 0.85,
-            "relative_error": 0.40541434085956163,
+            "relative_error": 0.34585744837646626,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.7418516484666049,
+            "hpr_cd0": 0.7142049216512381,
             "mach": 0.9,
-            "relative_error": 0.6234377249722873,
+            "relative_error": 0.5629367617718397,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.768801593077187,
+            "hpr_cd0": 0.7481765236259099,
             "mach": 0.95,
-            "relative_error": 0.4595518166431938,
+            "relative_error": 0.4203956053956175,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.8058683367212836,
+            "hpr_cd0": 0.7919247287246085,
             "mach": 1.0,
-            "relative_error": 0.284363548155798,
+            "relative_error": 0.2621407345463622,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.8264446306417971,
+            "hpr_cd0": 0.8255202221252338,
             "mach": 1.05,
-            "relative_error": 0.13498730099894685,
+            "relative_error": 0.13371777623184933,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.8346255575726458,
+            "hpr_cd0": 0.8334064518917306,
             "mach": 1.1,
-            "relative_error": 0.1717833389822192,
+            "relative_error": 0.1700717598047139,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.83788142825788,
+            "hpr_cd0": 0.8369816241804894,
             "mach": 1.15,
-            "relative_error": 0.20016418601079078,
+            "relative_error": 0.19887532509122607,
             "within_target": false
           },
           {
@@ -520,114 +520,114 @@
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.8212301417388566,
+            "hpr_cd0": 0.8212301417388567,
             "mach": 1.25,
             "relative_error": 0.22605849299752667,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.8068455333440272,
+            "hpr_cd0": 0.806845533344027,
             "mach": 1.3,
-            "relative_error": 0.23051622046992137,
+            "relative_error": 0.23051622046992093,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7932208253828227,
+            "hpr_cd0": 0.7921017624568493,
             "mach": 1.35,
-            "relative_error": 0.23927248219646002,
+            "relative_error": 0.2375241369114811,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7812451420500246,
+            "hpr_cd0": 0.7763320928549143,
             "mach": 1.4,
-            "relative_error": 0.24901238605606735,
+            "relative_error": 0.24115766931262228,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7692565605227606,
+            "hpr_cd0": 0.75901112409764,
             "mach": 1.45,
-            "relative_error": 0.2572278162912127,
+            "relative_error": 0.24048327575073114,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7583907220011368,
+            "hpr_cd0": 0.741907599253821,
             "mach": 1.5,
-            "relative_error": 0.26581380216848904,
+            "relative_error": 0.23830217304236356,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7483143648379912,
+            "hpr_cd0": 0.7252046486026916,
             "mach": 1.55,
-            "relative_error": 0.2743016257641031,
+            "relative_error": 0.23494817973481985,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7387410709869021,
+            "hpr_cd0": 0.7087819243506223,
             "mach": 1.6,
-            "relative_error": 0.2822453938856855,
+            "relative_error": 0.23024479545165488,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.729349953781225,
+            "hpr_cd0": 0.6924616254401904,
             "mach": 1.65,
-            "relative_error": 0.28909056939213595,
+            "relative_error": 0.22389224321340806,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7205620338543537,
+            "hpr_cd0": 0.6767936158132145,
             "mach": 1.7,
-            "relative_error": 0.2955716110674178,
+            "relative_error": 0.21687593018049967,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7123020647180783,
+            "hpr_cd0": 0.6618235903604245,
             "mach": 1.75,
-            "relative_error": 0.30156275319452397,
+            "relative_error": 0.20932533691241484,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7045078537944628,
+            "hpr_cd0": 0.6476074327631745,
             "mach": 1.8,
-            "relative_error": 0.3069509251343552,
+            "relative_error": 0.2013934675320832,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6963227785519222,
+            "hpr_cd0": 0.6329550556341075,
             "mach": 1.85,
-            "relative_error": 0.3089060319220105,
+            "relative_error": 0.1897911654964457,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6885155492853258,
+            "hpr_cd0": 0.6190862956309028,
             "mach": 1.9,
-            "relative_error": 0.31120373816624314,
+            "relative_error": 0.17898319932109108,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6810490779346963,
+            "hpr_cd0": 0.6056105221671982,
             "mach": 1.95,
-            "relative_error": 0.31373522684305133,
+            "relative_error": 0.16821518814852832,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.674043176228489,
+            "hpr_cd0": 0.593013152440269,
             "mach": 2.0,
-            "relative_error": 0.3167717967917596,
+            "relative_error": 0.15847622496399194,
             "within_target": false
           }
         ],
@@ -643,147 +643,147 @@
       "curve_rows_dropped": 0,
       "curve_sha256": "02711cd44cd877427b6b951ffe792253526149c2afeb17097e398cb7d8fd6511",
       "design": "rocketpy-juno-iii.json",
-      "hpr_cd0": 0.33644816259976384,
+      "hpr_cd0": 0.34794654661113894,
       "id": "juno-iii-power-off",
       "origin": "labeled RASAero II by RocketPy's Juno III notebook; a 3-decimal, hand-edited table (broken above Mach 1), used for power-off and power-on",
-      "relative_error": -0.10280489973396312,
+      "relative_error": -0.07214254237029616,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": 0.02431448129768099,
-            "min_error": -0.10652984648070007,
-            "rms_error": 0.07409716418022212,
+            "max_error": 0.012615959306512492,
+            "min_error": -0.08763705676915245,
+            "rms_error": 0.06604752836589907,
             "rows": 15,
-            "within_target": 12
+            "within_target": 15
           },
           {
             "band": "transonic",
-            "max_error": 0.28314894203171503,
-            "min_error": 0.14031751629144384,
-            "rms_error": 0.22345282360252144,
+            "max_error": 0.20590706774055012,
+            "min_error": 0.07820062282849483,
+            "rms_error": 0.15574507689855882,
             "rows": 2,
-            "within_target": 0
+            "within_target": 1
           }
         ],
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.37533895958847263,
+            "hpr_cd0": 0.39188237625162037,
             "mach": 0.1,
-            "relative_error": -0.030131887368287757,
+            "relative_error": 0.012615959306512492,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.35780948225037107,
+            "hpr_cd0": 0.3735590381062805,
             "mach": 0.15,
-            "relative_error": -0.030326606367558018,
+            "relative_error": 0.012355116819188439,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3473015908241906,
+            "hpr_cd0": 0.36194308208881104,
             "mach": 0.2,
-            "relative_error": -0.0713861207909342,
+            "relative_error": -0.03223774842563898,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3406162314586499,
+            "hpr_cd0": 0.3538390200471894,
             "mach": 0.25,
-            "relative_error": -0.09169004944360026,
+            "relative_error": -0.056429279874161575,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.33644816259976384,
+            "hpr_cd0": 0.34794654661113894,
             "mach": 0.3,
-            "relative_error": -0.10280489973396312,
-            "within_target": false
+            "relative_error": -0.07214254237029616,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3341578374162182,
+            "hpr_cd0": 0.34363274480128597,
             "mach": 0.35,
-            "relative_error": -0.10652984648070007,
-            "within_target": false
+            "relative_error": -0.08119586951527813,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3334028842214654,
+            "hpr_cd0": 0.34056404344127206,
             "mach": 0.4,
-            "relative_error": -0.1061584873419158,
-            "within_target": false
+            "relative_error": -0.08695966905825181,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.33399891357526024,
+            "hpr_cd0": 0.338567733105133,
             "mach": 0.45,
-            "relative_error": -0.09973338658959507,
+            "relative_error": -0.08741850915058491,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.33586076761328065,
+            "hpr_cd0": 0.3375742889954136,
             "mach": 0.5,
-            "relative_error": -0.09226819563978206,
+            "relative_error": -0.08763705676915245,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.338979007661244,
+            "hpr_cd0": 0.3375955315554554,
             "mach": 0.55,
-            "relative_error": -0.08135770281505694,
+            "relative_error": -0.08510696055432132,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3434168933484062,
+            "hpr_cd0": 0.33872431323368557,
             "mach": 0.6,
-            "relative_error": -0.0668019202488962,
+            "relative_error": -0.07955349664759359,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.34932570886611897,
+            "hpr_cd0": 0.3411544434064315,
             "mach": 0.65,
-            "relative_error": -0.050745356342068004,
+            "relative_error": -0.07294988204774056,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.35698632724418866,
+            "hpr_cd0": 0.34523055716293666,
             "mach": 0.7,
-            "relative_error": -0.032557378742036125,
+            "relative_error": -0.0644158342467841,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3669025856192542,
+            "hpr_cd0": 0.35155772724124396,
             "mach": 0.75,
-            "relative_error": -0.008371390218231856,
+            "relative_error": -0.049843980429070345,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.3800206725614397,
+            "hpr_cd0": 0.3612561628621588,
             "mach": 0.8,
-            "relative_error": 0.02431448129768099,
+            "relative_error": -0.02626371196183619,
             "within_target": true
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.42419811606041713,
+            "hpr_cd0": 0.4010906316922001,
             "mach": 0.85,
-            "relative_error": 0.14031751629144384,
-            "within_target": false
+            "relative_error": 0.07820062282849483,
+            "within_target": true
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.4786145553778297,
+            "hpr_cd0": 0.4498033362672252,
             "mach": 0.9,
-            "relative_error": 0.28314894203171503,
+            "relative_error": 0.20590706774055012,
             "within_target": false
           }
         ],
@@ -799,25 +799,25 @@
       "curve_rows_dropped": 22,
       "curve_sha256": "e47b9398b9e7802ac2f6edafe291edc1015fbb1ee6cb02df52404cf1b276f1c9",
       "design": "rocketpy-cavour.json",
-      "hpr_cd0": 0.5033853327445214,
+      "hpr_cd0": 0.5234641223121039,
       "id": "cavour-power-off",
       "origin": "labeled RASAero II by RocketPy's Cavour notebook; a 3-decimal table from Mach 0.082 to 0.895 with 22 extra rows repeating 13 Mach numbers up to 0.107, 7 of them with values 0.001 apart",
-      "relative_error": -0.08308682560196479,
+      "relative_error": -0.04651343841146838,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": -0.022135822649513637,
-            "min_error": -0.1263980436837433,
-            "rms_error": 0.10092218795300235,
+            "max_error": 0.029267312968019654,
+            "min_error": -0.17847505423327348,
+            "rms_error": 0.1091475244306878,
             "rows": 15,
-            "within_target": 6
+            "within_target": 8
           },
           {
             "band": "transonic",
-            "max_error": -0.12587550655705637,
-            "min_error": -0.12587550655705637,
-            "rms_error": 0.12587550655705637,
+            "max_error": -0.1918421023274447,
+            "min_error": -0.1918421023274447,
+            "rms_error": 0.1918421023274447,
             "rows": 1,
             "within_target": 0
           }
@@ -825,114 +825,114 @@
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5495596676709734,
+            "hpr_cd0": 0.5784482298880271,
             "mach": 0.1,
-            "relative_error": -0.022135822649513637,
+            "relative_error": 0.029267312968019654,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5284229727925926,
+            "hpr_cd0": 0.5559252737681776,
             "mach": 0.15,
-            "relative_error": -0.029526220766588285,
+            "relative_error": 0.020983055588939648,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5159082537013447,
+            "hpr_cd0": 0.5414756222782752,
             "mach": 0.2,
-            "relative_error": -0.049892718782053924,
+            "relative_error": -0.002807325454373566,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5081005557818454,
+            "hpr_cd0": 0.5311905473235496,
             "mach": 0.25,
-            "relative_error": -0.0694129014984517,
+            "relative_error": -0.027123539700458554,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5033853327445214,
+            "hpr_cd0": 0.5234641223121039,
             "mach": 0.3,
-            "relative_error": -0.08308682560196479,
+            "relative_error": -0.04651343841146838,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5009500947176742,
+            "hpr_cd0": 0.5174954345992528,
             "mach": 0.35,
-            "relative_error": -0.09412279436225301,
+            "relative_error": -0.06420355407006728,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5003325606622977,
+            "hpr_cd0": 0.5128375708352234,
             "mach": 0.4,
-            "relative_error": -0.10334666547975335,
-            "within_target": false
+            "relative_error": -0.08093625298347062,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5012467547633129,
+            "hpr_cd0": 0.5092249511622002,
             "mach": 0.45,
-            "relative_error": -0.10968604837777451,
-            "within_target": false
+            "relative_error": -0.09551518443658924,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5035047358496186,
+            "hpr_cd0": 0.5064969332938302,
             "mach": 0.5,
-            "relative_error": -0.11510591239082835,
+            "relative_error": -0.10984721740978876,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5069772557060546,
+            "hpr_cd0": 0.5045613922619022,
             "mach": 0.55,
-            "relative_error": -0.11983115328809968,
+            "relative_error": -0.12402536065641967,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.511572280714636,
+            "hpr_cd0": 0.5033779702307206,
             "mach": 0.6,
-            "relative_error": -0.12251752879136191,
+            "relative_error": -0.13657294986154267,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5172224857728334,
+            "hpr_cd0": 0.5029536007274555,
             "mach": 0.65,
-            "relative_error": -0.12483504945375057,
+            "relative_error": -0.14897867897215644,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5238775859307195,
+            "hpr_cd0": 0.5033493418372165,
             "mach": 0.7,
-            "relative_error": -0.12541304519078533,
+            "relative_error": -0.15968390344371208,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5314994302228105,
+            "hpr_cd0": 0.5047038229434205,
             "mach": 0.75,
-            "relative_error": -0.1263980436837433,
+            "relative_error": -0.1704407906912877,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5400587490408286,
+            "hpr_cd0": 0.5072916540109536,
             "mach": 0.8,
-            "relative_error": -0.125410932727403,
+            "relative_error": -0.17847505423327348,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.5495329315444639,
+            "hpr_cd0": 0.5080619316701465,
             "mach": 0.85,
-            "relative_error": -0.12587550655705637,
+            "relative_error": -0.1918421023274447,
             "within_target": false
           }
         ],
@@ -948,25 +948,25 @@
       "curve_rows_dropped": 8,
       "curve_sha256": "5f588e25e43b843470e1882f35e2a3be0b7f1760c6652da0c757ad203e7469ed",
       "design": "rocketpy-cavour.json",
-      "hpr_cd0": 0.44872544923860425,
+      "hpr_cd0": 0.5234641223121039,
       "id": "cavour-power-on",
       "origin": "the power-on companion of the Cavour table, from Mach 0.011 to 0.923: within the tables' 0.001 rounding of the power-off table from Mach 0.16 up (0.0001 lower at Mach 0.3), and 0.001 to 0.013 lower below Mach 0.16. Their uneven Mach spacing suggests samples along a flight rather than a Mach sweep (unconfirmed)",
-      "relative_error": -0.18256186915384998,
+      "relative_error": -0.04641126454074518,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": -0.0917838744956293,
-            "min_error": -0.2621049453898652,
-            "rms_error": 0.2095836534528256,
+            "max_error": 0.05236184940211097,
+            "min_error": -0.17860807316879268,
+            "rms_error": 0.10982731899221843,
             "rows": 15,
-            "within_target": 1
+            "within_target": 8
           },
           {
             "band": "transonic",
-            "max_error": -0.2669102048373897,
-            "min_error": -0.2701135086426021,
-            "rms_error": 0.2685166335607111,
+            "max_error": -0.1916277936831402,
+            "min_error": -0.2064812723104973,
+            "rms_error": 0.19919303091075988,
             "rows": 2,
             "within_target": 0
           }
@@ -974,121 +974,121 @@
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4992161303189025,
+            "hpr_cd0": 0.5784482298880271,
             "mach": 0.1,
-            "relative_error": -0.0917838744956293,
+            "relative_error": 0.05236184940211097,
             "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.47740500635398325,
+            "hpr_cd0": 0.5559252737681776,
             "mach": 0.15,
-            "relative_error": -0.11755082004809014,
-            "within_target": false
+            "relative_error": 0.027588306410679442,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4639460865415814,
+            "hpr_cd0": 0.5414756222782752,
             "mach": 0.2,
-            "relative_error": -0.14567986663703603,
-            "within_target": false
+            "relative_error": -0.002915340258808796,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.45492441626631286,
+            "hpr_cd0": 0.5311905473235496,
             "mach": 0.25,
-            "relative_error": -0.16680509841334645,
-            "within_target": false
+            "relative_error": -0.027123539700458554,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.44872544923860425,
+            "hpr_cd0": 0.5234641223121039,
             "mach": 0.3,
-            "relative_error": -0.18256186915384998,
-            "within_target": false
+            "relative_error": -0.04641126454074518,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.44453669558675696,
+            "hpr_cd0": 0.5174954345992528,
             "mach": 0.35,
-            "relative_error": -0.19694294253697064,
-            "within_target": false
+            "relative_error": -0.06514273155494266,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.44189587427176524,
+            "hpr_cd0": 0.5128375708352234,
             "mach": 0.4,
-            "relative_error": -0.2083871679048792,
-            "within_target": false
+            "relative_error": -0.08130212230951228,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4405170094785496,
+            "hpr_cd0": 0.5092249511622002,
             "mach": 0.45,
-            "relative_error": -0.21739970680873555,
-            "within_target": false
+            "relative_error": -0.0953366442045398,
+            "within_target": true
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.44021216003600916,
+            "hpr_cd0": 0.5064969332938302,
             "mach": 0.5,
-            "relative_error": -0.22672895351265643,
+            "relative_error": -0.11029396911999723,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4408520777289836,
+            "hpr_cd0": 0.5045613922619022,
             "mach": 0.55,
-            "relative_error": -0.23396685016683982,
+            "relative_error": -0.12326430536593869,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.442344728939488,
+            "hpr_cd0": 0.5033779702307206,
             "mach": 0.6,
-            "relative_error": -0.24117441284397068,
+            "relative_error": -0.1364742047734664,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.44462278856499304,
+            "hpr_cd0": 0.5029536007274555,
             "mach": 0.65,
-            "relative_error": -0.24731329626240584,
+            "relative_error": -0.14856706043719725,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4476359716555717,
+            "hpr_cd0": 0.5033493418372165,
             "mach": 0.7,
-            "relative_error": -0.2533178120841172,
+            "relative_error": -0.16038475089705329,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4513461272457395,
+            "hpr_cd0": 0.5047038229434205,
             "mach": 0.75,
-            "relative_error": -0.2577653760348131,
+            "relative_error": -0.1700191280643405,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.4557239857272192,
+            "hpr_cd0": 0.5072916540109536,
             "mach": 0.8,
-            "relative_error": -0.2621049453898652,
+            "relative_error": -0.17860807316879268,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.4607469362597006,
+            "hpr_cd0": 0.5080619316701465,
             "mach": 0.85,
-            "relative_error": -0.2669102048373897,
+            "relative_error": -0.1916277936831402,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.46639746797737724,
+            "hpr_cd0": 0.5070584669935922,
             "mach": 0.9,
-            "relative_error": -0.2701135086426021,
+            "relative_error": -0.2064812723104973,
             "within_target": false
           }
         ],
@@ -1104,33 +1104,33 @@
       "curve_rows_dropped": 0,
       "curve_sha256": "e21edefacdb497112eebbca562220b049f07c297c6bba87635f2dca04a1b84a0",
       "design": "rocketpy-valetudo.json",
-      "hpr_cd0": 0.5565674289276226,
+      "hpr_cd0": 0.576646218495205,
       "id": "valetudo-power-off",
       "origin": "labeled RASAero by its file name; a 3-decimal, hand-edited table with no input file, 1.44 times the OpenRocket export for the same rocket in RocketPy's RocketPaper repository at Mach 0.3",
-      "relative_error": -0.4699357819736928,
+      "relative_error": -0.4508131252426619,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": -0.4353937685012027,
-            "min_error": -0.5139589776105693,
-            "rms_error": 0.47925313981733925,
+            "max_error": -0.4083192022246762,
+            "min_error": -0.5309948648250947,
+            "rms_error": 0.47573316618651385,
             "rows": 15,
             "within_target": 0
           },
           {
             "band": "transonic",
-            "max_error": -0.5091509689971108,
-            "min_error": -0.5327432449074954,
-            "rms_error": 0.5190497170042006,
+            "max_error": -0.5224022295729855,
+            "min_error": -0.5740227229529402,
+            "rms_error": 0.5500277633012177,
             "rows": 7,
             "within_target": 0
           },
           {
             "band": "supersonic",
-            "max_error": -0.5291254145415567,
-            "min_error": -0.5461722772776842,
-            "rms_error": 0.5427014928325425,
+            "max_error": -0.5612102510803292,
+            "min_error": -0.5821212059891663,
+            "rms_error": 0.5704477057539932,
             "rows": 7,
             "within_target": 0
           }
@@ -1138,205 +1138,205 @@
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.6024348490092167,
+            "hpr_cd0": 0.6313234112262704,
             "mach": 0.1,
-            "relative_error": -0.4353937685012027,
+            "relative_error": -0.4083192022246762,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5811258532750706,
+            "hpr_cd0": 0.6086281542506555,
             "mach": 0.15,
-            "relative_error": -0.45021205934241193,
+            "relative_error": -0.4241928531214233,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5686474440506191,
+            "hpr_cd0": 0.5942148126275496,
             "mach": 0.2,
-            "relative_error": -0.45894629490902084,
+            "relative_error": -0.43461958836579484,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5610087838952954,
+            "hpr_cd0": 0.5840987754369996,
             "mach": 0.25,
-            "relative_error": -0.46468627490906933,
+            "relative_error": -0.4426538402318706,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5565674289276226,
+            "hpr_cd0": 0.576646218495205,
             "mach": 0.3,
-            "relative_error": -0.4699357819736928,
+            "relative_error": -0.4508131252426619,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5544993805179652,
+            "hpr_cd0": 0.5710447203995441,
             "mach": 0.35,
-            "relative_error": -0.4739095061499381,
+            "relative_error": -0.45821184022813655,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5543399355772516,
+            "hpr_cd0": 0.5668449457501773,
             "mach": 0.4,
-            "relative_error": -0.47753069219863187,
+            "relative_error": -0.46574463171519576,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5558107158348958,
+            "hpr_cd0": 0.5637889122337832,
             "mach": 0.45,
-            "relative_error": -0.48151985463162705,
+            "relative_error": -0.4740775072446052,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5587490979518686,
+            "hpr_cd0": 0.5617412953960802,
             "mach": 0.5,
-            "relative_error": -0.4850238728554207,
+            "relative_error": -0.4822660871925528,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5630861513534944,
+            "hpr_cd0": 0.5606702879093419,
             "mach": 0.55,
-            "relative_error": -0.48949578299773855,
+            "relative_error": -0.49168604903958124,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5688577401411486,
+            "hpr_cd0": 0.5606634296572333,
             "mach": 0.6,
-            "relative_error": -0.4956934927826696,
+            "relative_error": -0.5029579524315307,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5762487935612646,
+            "hpr_cd0": 0.5619799085158868,
             "mach": 0.65,
-            "relative_error": -0.5040888179335072,
+            "relative_error": -0.5163684091945897,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5856794319792641,
+            "hpr_cd0": 0.5651511878857609,
             "mach": 0.7,
-            "relative_error": -0.5139589776105693,
+            "relative_error": -0.5309948648250947,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5979486242926002,
+            "hpr_cd0": 0.5711530170132102,
             "mach": 0.75,
-            "relative_error": -0.5000429562770901,
+            "relative_error": -0.5224473101896235,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.6144581483092035,
+            "hpr_cd0": 0.5816910532793285,
             "mach": 0.8,
-            "relative_error": -0.4819071262148368,
+            "relative_error": -0.5095353682299085,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.6375476211801073,
+            "hpr_cd0": 0.5960766213057899,
             "mach": 0.85,
-            "relative_error": -0.5136936527993079,
+            "relative_error": -0.5453267572038216,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.6709807003128366,
+            "hpr_cd0": 0.618134700438519,
             "mach": 0.9,
-            "relative_error": -0.5327432449074954,
+            "relative_error": -0.5695440804745688,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.7206335290160865,
+            "hpr_cd0": 0.6776429417982874,
             "mach": 0.95,
-            "relative_error": -0.5326630810531217,
+            "relative_error": -0.5605428393007215,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.8015564676277183,
+            "hpr_cd0": 0.7677712930664378,
             "mach": 1.0,
-            "relative_error": -0.5091509689971108,
+            "relative_error": -0.5298399919985072,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.8422474959118322,
+            "hpr_cd0": 0.8229009584457461,
             "mach": 1.05,
-            "relative_error": -0.5111738270970214,
+            "relative_error": -0.5224022295729855,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.8454312118807197,
+            "hpr_cd0": 0.7864563650294566,
             "mach": 1.1,
-            "relative_error": -0.5124387474736334,
+            "relative_error": -0.5464496164766686,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.823096935602758,
+            "hpr_cd0": 0.7318289619668488,
             "mach": 1.15,
-            "relative_error": -0.5208981748528766,
+            "relative_error": -0.5740227229529402,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7873023068865173,
+            "hpr_cd0": 0.698693343586114,
             "mach": 1.2,
-            "relative_error": -0.5291254145415567,
+            "relative_error": -0.5821212059891663,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7501512897002731,
+            "hpr_cd0": 0.6898532570578504,
             "mach": 1.25,
-            "relative_error": -0.5400666525442839,
+            "relative_error": -0.5770366296395767,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7237799739587909,
+            "hpr_cd0": 0.6806989118999378,
             "mach": 1.3,
-            "relative_error": -0.5459347716695164,
+            "relative_error": -0.5729617867628998,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7079712474468125,
+            "hpr_cd0": 0.671581726283935,
             "mach": 1.35,
-            "relative_error": -0.5461722772776842,
+            "relative_error": -0.5694988934077341,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6939903681722458,
+            "hpr_cd0": 0.662897835203282,
             "mach": 1.4,
-            "relative_error": -0.5461148671208333,
+            "relative_error": -0.5664500750796062,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.681392147780666,
+            "hpr_cd0": 0.6546586441116903,
             "mach": 1.45,
-            "relative_error": -0.5457385681462226,
+            "relative_error": -0.5635609039255398,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6698823850041703,
+            "hpr_cd0": 0.6467760899075948,
             "mach": 1.5,
-            "relative_error": -0.5455343385317705,
+            "relative_error": -0.5612102510803292,
             "within_target": false
           }
         ],
@@ -1352,33 +1352,33 @@
       "curve_rows_dropped": 0,
       "curve_sha256": "8e24d7d382f6de81360a6ac7bf58acaca0a4fafefb210de5813923aa9a53aed5",
       "design": "rocketpy-valetudo.json",
-      "hpr_cd0": 0.5188672415737956,
+      "hpr_cd0": 0.576646218495205,
       "id": "valetudo-power-on",
       "origin": "the power-on companion of the Valetudo table: 0.003 to 0.010 below it from Mach 0.02 (0.098 above at Mach 0.01)",
-      "relative_error": -0.5039510118797366,
+      "relative_error": -0.44871298423020556,
       "sweep": {
         "bands": [
           {
             "band": "subsonic",
-            "max_error": -0.46643632937344326,
-            "min_error": -0.5561250414911703,
-            "rms_error": 0.5172037454921998,
+            "max_error": -0.406650929298618,
+            "min_error": -0.5294328160817978,
+            "rms_error": 0.47402688141848237,
             "rows": 15,
             "within_target": 0
           },
           {
             "band": "transonic",
-            "max_error": -0.547347702777996,
-            "min_error": -0.5758833860576147,
-            "rms_error": 0.5587790374867516,
+            "max_error": -0.5198944233105331,
+            "min_error": -0.5717794254143659,
+            "rms_error": 0.5478557703539036,
             "rows": 7,
             "within_target": 0
           },
           {
             "band": "supersonic",
-            "max_error": -0.5624382383008433,
-            "min_error": -0.5780881099104855,
-            "rms_error": 0.5741996093111952,
+            "max_error": -0.5585146143975462,
+            "min_error": -0.5798596851556741,
+            "rms_error": 0.5679191722754234,
             "rows": 7,
             "within_target": 0
           }
@@ -1386,205 +1386,205 @@
         "rows": [
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5677117455466564,
+            "hpr_cd0": 0.6313234112262704,
             "mach": 0.1,
-            "relative_error": -0.46643632937344326,
+            "relative_error": -0.406650929298618,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5459375804544998,
+            "hpr_cd0": 0.6086281542506555,
             "mach": 0.15,
-            "relative_error": -0.48203265611527535,
+            "relative_error": -0.4225539333485242,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5328079341288338,
+            "hpr_cd0": 0.5942148126275496,
             "mach": 0.2,
-            "relative_error": -0.4911099005455265,
+            "relative_error": -0.4324595867931713,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5243319691290913,
+            "hpr_cd0": 0.5840987754369996,
             "mach": 0.25,
-            "relative_error": -0.4977663130947402,
+            "relative_error": -0.4405184143323758,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5188672415737956,
+            "hpr_cd0": 0.576646218495205,
             "mach": 0.3,
-            "relative_error": -0.5039510118797366,
+            "relative_error": -0.44871298423020556,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5155897528333113,
+            "hpr_cd0": 0.5710447203995441,
             "mach": 0.35,
-            "relative_error": -0.5094293503013212,
+            "relative_error": -0.45666534690814065,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5140347998185664,
+            "hpr_cd0": 0.5668449457501773,
             "mach": 0.4,
-            "relative_error": -0.5141448016837747,
+            "relative_error": -0.4642297299147663,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5139240042589754,
+            "hpr_cd0": 0.5637889122337832,
             "mach": 0.45,
-            "relative_error": -0.5187977488211841,
+            "relative_error": -0.4721077600807273,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5150947428155087,
+            "hpr_cd0": 0.5617412953960802,
             "mach": 0.5,
-            "relative_error": -0.5239420121852969,
+            "relative_error": -0.4808305957522364,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5174780849134908,
+            "hpr_cd0": 0.5606702879093419,
             "mach": 0.55,
-            "relative_error": -0.529565377351372,
+            "relative_error": -0.4902997382642347,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5211098946542972,
+            "hpr_cd0": 0.5606634296572333,
             "mach": 0.6,
-            "relative_error": -0.5367912047517358,
+            "relative_error": -0.5016325069713482,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5261751012843612,
+            "hpr_cd0": 0.5619799085158868,
             "mach": 0.65,
-            "relative_error": -0.5460094035510257,
+            "relative_error": -0.515116558657561,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5330938251691046,
+            "hpr_cd0": 0.5651511878857609,
             "mach": 0.7,
-            "relative_error": -0.5561250414911703,
+            "relative_error": -0.5294328160817978,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5426650352059804,
+            "hpr_cd0": 0.5711530170132102,
             "mach": 0.75,
-            "relative_error": -0.5443618512124431,
+            "relative_error": -0.520442471021654,
             "within_target": false
           },
           {
             "band": "subsonic",
-            "hpr_cd0": 0.5562905092029193,
+            "hpr_cd0": 0.5816910532793285,
             "mach": 0.8,
-            "relative_error": -0.5289665459755128,
+            "relative_error": -0.5074588879937947,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.5763098643109544,
+            "hpr_cd0": 0.5960766213057899,
             "mach": 0.85,
-            "relative_error": -0.5587213902672631,
+            "relative_error": -0.5435860480047551,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.6064867579376111,
+            "hpr_cd0": 0.618134700438519,
             "mach": 0.9,
-            "relative_error": -0.5758833860576147,
+            "relative_error": -0.5677379717213153,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.652697333391584,
+            "hpr_cd0": 0.6776429417982874,
             "mach": 0.95,
-            "relative_error": -0.574790010819815,
+            "relative_error": -0.5585388001314089,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.7299919510107347,
+            "hpr_cd0": 0.7677712930664378,
             "mach": 1.0,
-            "relative_error": -0.5507741839933941,
+            "relative_error": -0.5275253581129613,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.774090813419467,
+            "hpr_cd0": 0.8229009584457461,
             "mach": 1.05,
-            "relative_error": -0.5483717541309994,
+            "relative_error": -0.5198944233105331,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.7803725604107347,
+            "hpr_cd0": 0.7864563650294566,
             "mach": 1.1,
-            "relative_error": -0.547347702777996,
+            "relative_error": -0.5438188137880182,
             "within_target": false
           },
           {
             "band": "transonic",
-            "hpr_cd0": 0.7608669211532071,
+            "hpr_cd0": 0.7318289619668488,
             "mach": 1.15,
-            "relative_error": -0.5547882263585682,
+            "relative_error": -0.5717794254143659,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.7276652097056976,
+            "hpr_cd0": 0.698693343586114,
             "mach": 1.2,
-            "relative_error": -0.5624382383008433,
+            "relative_error": -0.5798596851556741,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6928996764066864,
+            "hpr_cd0": 0.6898532570578504,
             "mach": 1.25,
-            "relative_error": -0.5728115435223882,
+            "relative_error": -0.5746897305438654,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6687303457918805,
+            "hpr_cd0": 0.6806989118999378,
             "mach": 1.3,
-            "relative_error": -0.5780881099104855,
+            "relative_error": -0.5705369641009856,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6549604943971952,
+            "hpr_cd0": 0.671581726283935,
             "mach": 1.35,
-            "relative_error": -0.5777172827871082,
+            "relative_error": -0.5670008212224791,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6428728563029718,
+            "hpr_cd0": 0.662897835203282,
             "mach": 1.4,
-            "relative_error": -0.5767788964430732,
+            "relative_error": -0.563595895192046,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6320373087344704,
+            "hpr_cd0": 0.6546586441116903,
             "mach": 1.45,
-            "relative_error": -0.5760983844839234,
+            "relative_error": -0.5609264627017503,
             "within_target": false
           },
           {
             "band": "supersonic",
-            "hpr_cd0": 0.6221727072595147,
+            "hpr_cd0": 0.6467760899075948,
             "mach": 1.5,
-            "relative_error": -0.575308732246065,
+            "relative_error": -0.5585146143975462,
             "within_target": false
           }
         ],

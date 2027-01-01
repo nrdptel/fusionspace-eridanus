@@ -1,6 +1,7 @@
 //! Pressure drag of noses, shoulders and steps at every Mach number: Niskanen's semi-empirical
 //! method (2009 §3.4.3, eq. 3.86–3.87, and appendix B), with Stoney's measured curves for the
-//! shapes that have no closed form.
+//! shapes that have no closed form, and exact cone theory and the USAF DATCOM's chart of ogives
+//! for the pointed ones faster than sound.
 //!
 //! A nose, or a shoulder (a transition that widens toward the tail), drags on its increase in area
 //! with a coefficient `(C_D•)_p(M)` in three parts:
@@ -16,8 +17,9 @@
 //!   | shape | `C_T(M)` | `M_L` |
 //!   |---|---|---|
 //!   | a step (no length), a body's bare front face | the blunt cylinder, `0.85 q_stag/q` (eq. B.2) | 0.8 |
-//!   | cone | eq. B.4–B.6, a cubic between Mach 1 and 1.3 ([`cone_pressure_drag_coefficient`]) | 1 |
-//!   | ogive | the cone of the same length and diameter times `0.72 (κ − ½)² + 0.82` (eq. B.8) | 1 |
+//!   | cone | eq. B.5–B.6 at Mach 1, the exact cone's from the join, Mach 1.2 for fineness 1.75 and up, a cubic between ([`cone_pressure_drag_coefficient`]) | 1 |
+//!   | tangent ogive | the cone's at Mach 1, USAF DATCOM's chart from the same join, a cubic between | 1 |
+//!   | secant ogive | the mean of the two weighted by `κ`, times `0.72 (κ − ½)² + 0.82` (eq. B.8) | 1 |
 //!   | power series, parabolic series, Haack series | Stoney's fineness-3 curves, scaled to `f` by eq. B.9 | where the curves start |
 //!   | elliptical | Hoerner's measured forebody drag below Mach 0.8, Stoney's ellipsoid scaled by eq. B.9 from Mach 1.2, a straight line between ([`ellipsoid_subsonic_pressure_drag`]; [ADR-173][adr-173], a blunt ellipsoid's measured drag) | 0 (its own curve throughout) |
 //!
@@ -26,10 +28,11 @@
 //!
 //! Niskanen p. 48 treats shoulders "similar to nose cones" at all speeds and calls the result
 //! "somewhat dubious at supersonic velocities"; a step is a shoulder of zero length, fineness 0.
-//! See [Drag through Mach 1][guide] in the guide and the decision record [ADR-028][adr-028].
+//! See [Drag through Mach 1][guide] in the guide and the decision records [ADR-028][adr-028] and,
+//! for the pointed noses faster than sound, [ADR-490][adr-490].
 //!
 //! A 5:1 von Kármán nose at Mach 1.5, the guide's worked example: Stoney's 3:1 curve gives 0.0893,
-//! scaled by eq. B.9 to 0.0407 on the base area, where a 5:1 cone drags 0.0653.
+//! scaled by eq. B.9 to 0.0407 on the base area, where a 5:1 cone drags 0.0494.
 //!
 //! ```
 //! use hpr_aero::nose_drag::{PressureDragCurve, cone_pressure_drag_coefficient};
@@ -37,13 +40,14 @@
 //!
 //! let von_karman = PressureDragCurve::new(NoseShape::VON_KARMAN, 5.0, 0.0)?;
 //! assert!((von_karman.coefficient(1.5)? - 0.0407).abs() < 5e-5);
-//! assert!((cone_pressure_drag_coefficient(5.0, 1.5)? - 0.0653).abs() < 5e-5);
+//! assert!((cone_pressure_drag_coefficient(5.0, 1.5)? - 0.0494).abs() < 6e-5);
 //! # Ok::<(), hpr_aero::AeroError>(())
 //! ```
 //!
 //! [guide]: https://hpr.fusionspace.co/physics/aero.html#drag-through-mach-1
 //! [adr-173]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0173-a-blunt-ellipsoid-s-subsonic-pressure-drag-from-hoerner.md
 //! [adr-028]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-028-drag-through-mach-1-niskanens-appendix-b-stoneys-curves-and-the-arcas-robins-axial-force-2026-09-18
+//! [adr-490]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md
 
 use hpr_design::NoseShape;
 use serde::Serialize;
@@ -53,9 +57,19 @@ use crate::drag::{
 };
 use crate::error::{AeroError, check_dimension};
 
-/// Where eq. B.4 takes over from the cubic join for cones: Mach 1.3 (Niskanen 2009 p. 107,
-/// "M ≳ 1.3").
-pub const CONE_SUPERSONIC_MACH: f64 = 1.3;
+/// Where a pointed nose's supersonic method takes over from the cubic join, for a nose of fineness
+/// ratio 1.75 or more: Mach 1.2, the least Mach number of its sources. A blunter one's is later
+/// ([`pointed_nose_join_mach`]).
+pub const CONE_SUPERSONIC_MACH: f64 = 1.2;
+
+/// Where a cone's or an ogive's supersonic method takes over from the cubic that starts at Mach 1:
+/// Mach 1.2 from fineness 1.75 up, rising in a straight line to Mach 1.5 at fineness 1. That is a
+/// margin: the exact cone's shock, 26.6° steep there, holds on to its tip from about Mach 1.38
+/// ([`crate::shock_expansion::cone_flow`] has no attached solution below it).
+#[must_use]
+pub fn pointed_nose_join_mach(fineness_ratio: f64) -> f64 {
+    (1.5 - 0.4 * (fineness_ratio - 1.0)).clamp(CONE_SUPERSONIC_MACH, 1.5)
+}
 
 /// The ratio of specific heats of air in eq. B.5, `γ = 1.4`.
 const GAMMA: f64 = 1.4;
@@ -91,33 +105,133 @@ fn hermite(x0: f64, y0: f64, m0: f64, x1: f64, y1: f64, m1: f64, x: f64) -> (f64
     (value, slope)
 }
 
-/// A cone's transonic and supersonic pressure drag on its base area, from Mach 1, and its slope in
-/// Mach, with `s = sin ε` the sine of its half-angle (Niskanen 2009 appendix B.2, after Hoerner
-/// pp. 16-18 to 16-20):
+/// Linear interpolation in `points`, `(x, y)` with `x` rising, held past both ends.
+fn linear(points: &[(f64, f64)], x: f64) -> f64 {
+    let i = points.partition_point(|&(node, _)| node <= x);
+    match (i.checked_sub(1).map(|i| points[i]), points.get(i)) {
+        (Some((x0, y0)), Some(&(x1, y1))) => y0 + (y1 - y0) * (x - x0) / (x1 - x0),
+        (Some((_, y)), None) | (None, Some(&(_, y))) => y,
+        // An empty table: none of this module's are.
+        (None, None) => 0.0,
+    }
+}
+
+/// The two entries of `nodes` that `x` lies between and the weight of the upper, held past both
+/// ends.
+fn bracket(nodes: &[f64], x: f64) -> (usize, usize, f64) {
+    let last = nodes.len() - 1;
+    let upper = nodes.partition_point(|&node| node <= x).clamp(1, last);
+    let (a, b) = (nodes[upper - 1], nodes[upper]);
+    (upper - 1, upper, ((x - a) / (b - a)).clamp(0.0, 1.0))
+}
+
+/// A sharp cone's wave drag on its base area faster than sound: the surface pressure coefficient of
+/// the exact (Taylor–Maccoll) flow around it, uniform over a cone, from
+/// [`crate::shock_expansion::cone_flow`] tabulated in [`pointed::CONE`]. Past fineness 40 it grows as
+/// slender-body theory's does, `C (f² + ¼) = … + ½ ln f`.
+///
+/// Measured 3:1 cones agree: Stoney's in flight (NASA TR R-100, Fig. 12(a)) from Mach 1.2 to 1.9,
+/// and NACA Report 1386 found its cone "closely estimated" by this theory plus laminar friction
+/// (p. 13).
+fn cone_supersonic(fineness_ratio: f64, mach: f64) -> f64 {
+    let f = fineness_ratio.max(1.0);
+    let past_join = mach - pointed_nose_join_mach(f);
+    let (i, j, w) = bracket(&pointed::CONE_FINENESS, f);
+    // The table is near linear in ln f.
+    let (lo, hi) = (pointed::CONE_FINENESS[i], pointed::CONE_FINENESS[j]);
+    let w = if w >= 1.0 {
+        1.0
+    } else {
+        (f / lo).ln() / (hi / lo).ln()
+    };
+    let (m, n, v) = bracket(&pointed::CONE_PAST_JOIN, past_join);
+    let row = |k: usize| pointed::CONE[k][m] + v * (pointed::CONE[k][n] - pointed::CONE[k][m]);
+    let slender = 0.5
+        * (f / pointed::CONE_FINENESS[pointed::CONE_FINENESS.len() - 1])
+            .max(1.0)
+            .ln();
+    (row(i) + w * (row(j) - row(i)) + slender) / (f * f + 0.25)
+}
+
+/// A sharp tangent ogive's wave drag on its base area faster than sound: USAF DATCOM's chart of
+/// ogive noses (AFWAL-TR-83-3048, §4.2.3.1 method 2, Fig. 4.2.3.1-61), which plots
+/// `C (f² + ¼) K_N` against `β/f`, `β = √(M² − 1)`, with `K_N` from Fig. 4.2.3.1-63. "The chart for
+/// ogive noses is based on references 18, 35, and 38 through 40. Slender-body theory and Newtonian
+/// theory have also been used" (p. 4.2.3.1-11). From fineness 4 every nose is on the chart's
+/// envelope past Mach 1.2; below it, a nose reads between the two fineness curves around it, at
+/// its Mach number.
+fn tangent_ogive_supersonic(fineness_ratio: f64, mach: f64) -> f64 {
+    let f = fineness_ratio.max(1.0);
+    let beta = (mach * mach - 1.0).max(0.0).sqrt();
+    let abscissa = |f: f64| if beta <= f { beta / f } else { 2.0 - f / beta };
+    let below_envelope = |k: usize| {
+        let x = abscissa(pointed::OGIVE_FINENESS[k]);
+        match pointed::OGIVE_CURVES.get(k) {
+            Some(curve) if x < curve[curve.len() - 1].0 => {
+                linear(curve, x) / linear(pointed::OGIVE_ENVELOPE, x)
+            }
+            _ => 1.0,
+        }
+    };
+    let (i, j, w) = bracket(&pointed::OGIVE_FINENESS, f);
+    let (lo, hi) = (below_envelope(i), below_envelope(j));
+    let tip_deg = 2.0 * (0.5 / f).atan().to_degrees();
+    linear(pointed::OGIVE_ENVELOPE, abscissa(f)) * (lo + w * (hi - lo))
+        / ((f * f + 0.25) * linear(pointed::OGIVE_TIP_FACTOR, tip_deg))
+}
+
+/// The Mach step a pointed nose's supersonic slope is taken over: its tables are read to about
+/// ±0.5%, so a slope between two neighboring points would carry the reading's noise into the cubic.
+const POINTED_SLOPE_STEP: f64 = 0.05;
+
+/// A cone's or an ogive's transonic and supersonic pressure drag on its base area, from Mach 1, and
+/// its slope in Mach, for a fineness ratio of at least 1 and `κ` the tangent ogive's arc radius over
+/// this nose's (0 for a cone, 1 for a tangent ogive):
 ///
 /// ```text
-/// C(1)  = s                                         (eq. B.6)
-/// C′(1) = 4/(γ + 1) (1 − C(1)/2)                    (eq. B.5)
-/// C(M)  = 2.1 s² + 0.5 s/√(M² − 1),   M ≥ 1.3       (eq. B.4)
+/// C(1)  = B(κ) sin ε                                (eq. B.6)
+/// C′(1) = B(κ) 4/(γ + 1) (1 − sin ε/2)              (eq. B.5)
+/// C(M)  = B(κ) [(1 − κ) C_cone(M) + κ C_ogive(M)]   from the join
 /// ```
 ///
-/// and between Mach 1 and 1.3 the cubic that meets both ends' values and slopes ("polynomial
-/// interpolation with the boundary conditions from equations (B.4), (B.5) and (B.6)"; four
-/// conditions, so a cubic).
-fn cone_transonic(s: f64, mach: f64) -> (f64, f64) {
+/// with `ε` the half-angle of the cone of the same length and base (eq. B.3), `B(κ)` eq. B.8's
+/// factor, and `C_cone` and `C_ogive` the exact cone's and DATCOM's tangent ogive's drag
+/// ([ADR-490][adr-490]). Where the cone and the ogive drag alike this is eq. B.8 itself. Between
+/// Mach 1 and the join ([`pointed_nose_join_mach`]), the cubic that meets both ends' values and
+/// slopes ("polynomial interpolation", Niskanen 2009 p. 107).
+///
+/// [adr-490]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md
+fn pointed_transonic(fineness_ratio: f64, kappa: f64, mach: f64) -> (f64, f64) {
+    let factor = ogive_factor(kappa);
     let supersonic = |m: f64| {
-        let root = (m * m - 1.0).sqrt();
+        let cone = if kappa < 1.0 {
+            cone_supersonic(fineness_ratio, m)
+        } else {
+            0.0
+        };
+        let ogive = if kappa > 0.0 {
+            tangent_ogive_supersonic(fineness_ratio, m)
+        } else {
+            0.0
+        };
+        factor * ((1.0 - kappa) * cone + kappa * ogive)
+    };
+    let with_slope = |m: f64| {
+        let c = supersonic(m);
         (
-            2.1 * s * s + 0.5 * s / root,
-            -0.5 * s * m / (root * root * root),
+            c,
+            (supersonic(m + POINTED_SLOPE_STEP) - c) / POINTED_SLOPE_STEP,
         )
     };
-    if mach >= CONE_SUPERSONIC_MACH {
-        return supersonic(mach);
+    let join = pointed_nose_join_mach(fineness_ratio);
+    if mach >= join {
+        return with_slope(mach);
     }
+    let tan = 0.5 / fineness_ratio;
+    let s = tan / (1.0 + tan * tan).sqrt();
     let slope_at_1 = 4.0 / (GAMMA + 1.0) * (1.0 - 0.5 * s);
-    let (c13, slope13) = supersonic(CONE_SUPERSONIC_MACH);
-    hermite(1.0, s, slope_at_1, CONE_SUPERSONIC_MACH, c13, slope13, mach)
+    let (c, slope) = with_slope(join);
+    hermite(1.0, factor * s, factor * slope_at_1, join, c, slope, mach)
 }
 
 /// Eq. 3.87's fit below `M_L`: how the pressure drag rises from its value at rest to the
@@ -222,12 +336,13 @@ pub fn subsonic_pressure_drag_coefficient(
             .0)
 }
 
-/// Whether a nose or shoulder of `shape` takes any of Niskanen's closed-form cone (eq. B.3–B.6,
-/// times eq. B.8 for an ogive) in its transonic pressure drag ([`PressureDragCurve::new`]): a cone
-/// and an ogive wholly; a power series of exponent above ¾ and a parabolic series of parameter
-/// below ½ in part, as they blend toward the 3:1 cone. That closed form reads high against
-/// reference data from Mach 0.7 ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67)), so a
-/// shape that takes it carries that issue's warning.
+/// Whether a nose or shoulder of `shape` takes any of Niskanen's closed-form cone near Mach 1 (eq.
+/// 3.87 up to Mach 1, eq. B.5–B.6 there, times eq. B.8 for an ogive) in its transonic pressure drag
+/// ([`PressureDragCurve::new`]): a cone and an ogive wholly; a power series of exponent above ¾ and
+/// a parabolic series of parameter below ½ in part, as they blend toward the 3:1 cone. That closed
+/// form reads high against reference data from Mach 0.7 until the exact cone takes over at Mach 1.2
+/// ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67)), so a shape that takes it
+/// carries that issue's warning.
 #[must_use]
 pub fn takes_cone_formula(shape: NoseShape) -> bool {
     match shape {
@@ -240,16 +355,20 @@ pub fn takes_cone_formula(shape: NoseShape) -> bool {
 }
 
 /// The pressure drag of a cone nose of fineness ratio `f` (length over base diameter) at any
-/// Mach number, on its base area (Niskanen 2009 eq. 3.86–3.87 and B.3–B.6):
+/// Mach number, on its base area (Niskanen 2009 eq. 3.86–3.87, B.3 and B.5–B.6, and the exact cone
+/// faster than sound):
 ///
 /// - below Mach 1, eq. 3.87 from `0.8 sin² ε` at rest to the transonic method at Mach 1;
 /// - `sin ε` at Mach 1 (eq. B.6), with slope `4/(γ + 1) (1 − sin ε/2)` (eq. B.5);
-/// - between Mach 1 and 1.3, the cubic that meets both ends' values and slopes;
-/// - from Mach 1.3, `2.1 sin² ε + 0.5 sin ε/√(M² − 1)` (eq. B.4),
+/// - from the join ([`pointed_nose_join_mach`]: Mach 1.2 for fineness 1.75 and up), the surface
+///   pressure coefficient of the exact (Taylor–Maccoll) flow around the cone, from a table of
+///   [`crate::shock_expansion::cone_flow`]'s solutions: within 0.3% of them at fineness 3, 0.5% from
+///   fineness 1.75 up and 1.3% below it;
+/// - between, the cubic that meets both ends' values and slopes,
 ///
 /// with the half-angle `ε` from `tan ε = 1/(2f)` (eq. B.3). The joint angle of a cone meeting its
 /// tube is `ε`, so its value at rest is eq. 3.86's `0.8 sin² ε`. A 3:1 cone: 0.0216 at rest,
-/// 0.1644 at Mach 1, 0.1557 at Mach 1.3, 0.1042 at Mach 2.
+/// 0.1644 at Mach 1, 0.1387 at Mach 1.2, 0.0955 at Mach 2.
 ///
 /// Below fineness 1 the closed form passes a flat face's drag as the cone flattens, so there HPR Sim
 /// scales between a flat face at fineness 0 and this curve at fineness 1, as eq. B.9 does, from
@@ -287,8 +406,13 @@ pub fn ogive_pressure_drag_factor(kappa: f64) -> Result<f64, AeroError> {
             value: kappa,
         });
     }
+    Ok(ogive_factor(kappa))
+}
+
+/// [`ogive_pressure_drag_factor`] for a checked `κ`.
+fn ogive_factor(kappa: f64) -> f64 {
     let d = kappa - 0.5;
-    Ok(0.72 * d * d + 0.82)
+    0.72 * d * d + 0.82
 }
 
 /// Eq. B.9's fineness-ratio scaling, for shapes measured at fineness 3 (Niskanen 2009 p. 110):
@@ -503,13 +627,13 @@ impl StoneyNose {
 enum Reference {
     /// The blunt cylinder (fineness 0, and a power series of exponent 0): eq. B.2.
     Blunt,
-    /// A cone of `fineness_ratio` times `factor`, its whole curve: eq. 3.87 from `rest` below
-    /// Mach 1, eq. B.4–B.6 above.
+    /// A cone or an ogive of `fineness_ratio`, its whole curve: eq. 3.87 from `rest` below Mach 1,
+    /// [`pointed_transonic`] above.
     Cone {
         /// The fineness ratio.
         fineness_ratio: f64,
-        /// Eq. B.8's ogive factor, 1 for a cone.
-        factor: f64,
+        /// The tangent ogive's arc radius over this nose's: 0 for a cone, 1 for a tangent ogive.
+        kappa: f64,
         /// The value at rest.
         rest: f64,
     },
@@ -522,7 +646,7 @@ impl Reference {
     /// `0.8 sin² ε` with `sin ε = 1/√37` (`tan ε = 1/6`).
     const CONE_3: Self = Self::Cone {
         fineness_ratio: 3.0,
-        factor: 1.0,
+        kappa: 0.0,
         rest: 0.8 / 37.0,
     };
 
@@ -531,11 +655,14 @@ impl Reference {
             Self::Blunt => (0.85 * stagnation_ratio(mach), stagnation_drag_slope(mach)),
             Self::Cone {
                 fineness_ratio,
-                factor,
+                kappa,
                 rest,
             } => PressureDragCurve::from_transonic(
                 rest,
-                Transonic::cone(fineness_ratio, factor),
+                Transonic::Pointed {
+                    fineness_ratio,
+                    kappa,
+                },
                 1.0,
             )
             .value_and_slope(mach),
@@ -549,12 +676,12 @@ impl Reference {
 enum Transonic {
     /// The blunt cylinder, `0.85 q_stag/q` (eq. B.2).
     Blunt,
-    /// A cone of half-angle `ε`, times an ogive's factor (eq. B.4–B.6, B.8).
-    Cone {
-        /// `sin ε`.
-        sin_half_angle: f64,
-        /// Eq. B.8's factor, 1 for a cone.
-        factor: f64,
+    /// A cone or an ogive ([`pointed_transonic`]).
+    Pointed {
+        /// The fineness ratio, at least 1.
+        fineness_ratio: f64,
+        /// The tangent ogive's arc radius over this nose's: 0 for a cone, 1 for a tangent ogive.
+        kappa: f64,
     },
     /// Reference curves, interpolated in the shape's parameter and scaled from their fineness
     /// `f_ref` to the shape's `f` by eq. B.9.
@@ -580,25 +707,13 @@ enum Transonic {
 }
 
 impl Transonic {
-    /// A cone of fineness ratio `f`, `tan ε = 1/(2f)` (eq. B.3), times `factor`.
-    fn cone(fineness_ratio: f64, factor: f64) -> Self {
-        let tan = 0.5 / fineness_ratio;
-        Self::Cone {
-            sin_half_angle: tan / (1.0 + tan * tan).sqrt(),
-            factor,
-        }
-    }
-
     fn value_and_slope(self, mach: f64) -> (f64, f64) {
         match self {
             Self::Blunt => Reference::Blunt.value_and_slope(mach),
-            Self::Cone {
-                sin_half_angle,
-                factor,
-            } => {
-                let (c, slope) = cone_transonic(sin_half_angle, mach);
-                (factor * c, factor * slope)
-            }
+            Self::Pointed {
+                fineness_ratio,
+                kappa,
+            } => pointed_transonic(fineness_ratio, kappa, mach),
             Self::Scaled {
                 lower,
                 upper,
@@ -702,9 +817,11 @@ impl PressureDragCurve {
     /// The curve of a nose or shoulder of `shape`, fineness ratio `f = l/(d_aft − d_fore)` and
     /// joint angle `joint_angle_rad` at its aft end (eq. 3.86's `φ`).
     ///
-    /// - A cone takes eq. B.4–B.6, and its value at rest from `φ` (for a cone nose, `φ = ε`).
-    /// - An ogive takes the cone of the same fineness times eq. B.8's factor, `κ` the reciprocal of
-    ///   its radius ratio.
+    /// - A cone takes eq. B.5–B.6 at Mach 1 and the exact cone's drag from the join
+    ///   ([`pointed_nose_join_mach`]), and its value at rest from `φ` (for a cone nose, `φ = ε`).
+    /// - A tangent ogive takes the cone's value at Mach 1 and USAF DATCOM's chart from the join; a
+    ///   secant one the mean of the two weighted by `κ`, the reciprocal of its radius ratio, times
+    ///   eq. B.8's factor.
     /// - An ellipsoid takes Hoerner's measured forebody pressure drag below Mach 0.8
     ///   ([`ellipsoid_subsonic_pressure_drag`]), or eq. 3.86's value at rest where that is more,
     ///   Stoney's ellipsoid scaled by eq. B.9 from its first point, Mach 1.2, and a straight line
@@ -764,13 +881,16 @@ impl PressureDragCurve {
             Ok(Self::from_transonic(rest, transonic, SUBSONIC_MACH_LIMIT))
         };
         // Cones and ogives: the closed form from fineness 1; below it, at every Mach number,
-        // eq. B.9's form between the flat face and the whole curve at fineness 1, since eq. B.4
+        // eq. B.9's form between the flat face and the whole curve at fineness 1, since eq. B.6
         // passes the flat face as the cone flattens (ADR-028).
-        let cone = |factor: f64| {
+        let pointed = |kappa: f64| {
             if fineness_ratio >= 1.0 {
                 Ok(Self::from_transonic(
                     rest,
-                    Transonic::cone(fineness_ratio, factor),
+                    Transonic::Pointed {
+                        fineness_ratio,
+                        kappa,
+                    },
                     1.0,
                 ))
             } else {
@@ -778,7 +898,7 @@ impl PressureDragCurve {
                     lower: Reference::Blunt,
                     upper: Reference::Cone {
                         fineness_ratio: 1.0,
-                        factor,
+                        kappa,
                         rest,
                     },
                     weight: 1.0,
@@ -790,7 +910,7 @@ impl PressureDragCurve {
         use Reference::{Blunt, Stoney};
         let cone_3 = Reference::CONE_3;
         match shape {
-            NoseShape::Conical {} => cone(1.0),
+            NoseShape::Conical {} => pointed(0.0),
             NoseShape::Ogive { radius_ratio } => {
                 if !(radius_ratio.is_finite() && radius_ratio >= 1.0) {
                     return Err(AeroError::Unsupported(format!(
@@ -799,7 +919,7 @@ impl PressureDragCurve {
                          tangent ogive"
                     )));
                 }
-                cone(ogive_pressure_drag_factor(1.0 / radius_ratio)?)
+                pointed(1.0 / radius_ratio)
             }
             NoseShape::Elliptical {} => Ok(Self::from_transonic(
                 rest,
@@ -918,6 +1038,57 @@ fn check_parameter(what: &'static str, value: f64, low: f64, high: f64) -> Resul
     }
 }
 
+/// A cone's and a tangent ogive's supersonic pressure drag, as tables.
+#[rustfmt::skip]
+mod pointed {
+    /// [`CONE`]'s rows: the cone's fineness ratio, length over base diameter.
+    pub(super) const CONE_FINENESS: [f64; 14] = [1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 25.0, 40.0];
+    /// [`CONE`]'s columns: the Mach number less the row's join ([`super::pointed_nose_join_mach`]).
+    pub(super) const CONE_PAST_JOIN: [f64; 18] = [0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1.05, 1.3, 1.55, 1.8, 2.3, 2.8, 3.3, 3.8];
+    /// `C_p (f² + ¼)`, `C_p` the surface pressure coefficient of [`crate::shock_expansion::cone_flow`]
+    /// (Taylor and Maccoll's exact cone, as in NACA Report 1135), which the test
+    /// `the_cone_table_is_the_exact_cones` works out again.
+    #[expect(
+        clippy::approx_constant,
+        reason = "1.4142 is a tabulated cone's drag times f² + ¼, not √2"
+    )]
+    pub(super) const CONE: [[f64; 18]; 14] = [
+        [0.7976, 0.7698, 0.7480, 0.7301, 0.7149, 0.6903, 0.6711, 0.6556, 0.6371, 0.6225, 0.6042, 0.5907, 0.5804, 0.5724, 0.5608, 0.5529, 0.5472, 0.5431],
+        [0.8716, 0.8386, 0.8122, 0.7903, 0.7717, 0.7413, 0.7174, 0.6978, 0.6743, 0.6557, 0.6320, 0.6144, 0.6009, 0.5902, 0.5746, 0.5639, 0.5562, 0.5505],
+        [0.9808, 0.9338, 0.8977, 0.8684, 0.8439, 0.8045, 0.7739, 0.7490, 0.7191, 0.6955, 0.6654, 0.6430, 0.6257, 0.6119, 0.5916, 0.5776, 0.5674, 0.5598],
+        [1.1450, 1.0635, 1.0079, 0.9657, 0.9318, 0.8792, 0.8395, 0.8078, 0.7703, 0.7408, 0.7034, 0.6755, 0.6539, 0.6367, 0.6112, 0.5935, 0.5806, 0.5708],
+        [1.1630, 1.0926, 1.0412, 1.0008, 0.9676, 0.9150, 0.8744, 0.8416, 0.8022, 0.7709, 0.7305, 0.7000, 0.6762, 0.6570, 0.6281, 0.6077, 0.5927, 0.5813],
+        [1.2214, 1.1584, 1.1099, 1.0705, 1.0373, 0.9836, 0.9411, 0.9063, 0.8636, 0.8291, 0.7838, 0.7488, 0.7208, 0.6980, 0.6630, 0.6377, 0.6186, 0.6039],
+        [1.2831, 1.2225, 1.1747, 1.1353, 1.1017, 1.0466, 1.0026, 0.9659, 0.9207, 0.8836, 0.8343, 0.7957, 0.7644, 0.7385, 0.6982, 0.6684, 0.6456, 0.6278],
+        [1.3955, 1.3362, 1.2884, 1.2483, 1.2138, 1.1565, 1.1099, 1.0707, 1.0217, 0.9810, 0.9259, 0.8819, 0.8456, 0.8150, 0.7663, 0.7292, 0.7001, 0.6768],
+        [1.4909, 1.4317, 1.3835, 1.3428, 1.3075, 1.2486, 1.2003, 1.1594, 1.1078, 1.0647, 1.0057, 0.9580, 0.9182, 0.8843, 0.8295, 0.7870, 0.7529, 0.7252],
+        [1.6434, 1.5838, 1.5349, 1.4933, 1.4570, 1.3959, 1.3455, 1.3025, 1.2478, 1.2016, 1.1377, 1.0854, 1.0412, 1.0031, 0.9404, 0.8905, 0.8496, 0.8155],
+        [1.8121, 1.7520, 1.7023, 1.6600, 1.6229, 1.5602, 1.5080, 1.4633, 1.4061, 1.3575, 1.2898, 1.2337, 1.1859, 1.1443, 1.0749, 1.0186, 0.9717, 0.9319],
+        [2.0088, 1.9482, 1.8980, 1.8550, 1.8173, 1.7533, 1.6998, 1.6538, 1.5947, 1.5442, 1.4733, 1.4142, 1.3635, 1.3190, 1.2439, 1.1822, 1.1301, 1.0852],
+        [2.2606, 2.1996, 2.1490, 2.1055, 2.0673, 2.0023, 1.9479, 1.9009, 1.8403, 1.7884, 1.7151, 1.6536, 1.6005, 1.5537, 1.4739, 1.4077, 1.3510, 1.3017],
+        [2.4941, 2.4329, 2.3820, 2.3384, 2.3000, 2.2345, 2.1796, 2.1321, 2.0708, 2.0181, 1.9437, 1.8809, 1.8265, 1.7785, 1.6962, 1.6274, 1.5683, 1.5164],
+    ];
+
+    /// [`OGIVE_CURVES`]' fineness ratios, and 4, from where every nose is on the envelope.
+    pub(super) const OGIVE_FINENESS: [f64; 6] = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
+    /// USAF DATCOM Fig. 4.2.3.1-61 (AFWAL-TR-83-3048, p. 4.2.3.1-61), the envelope of its curves:
+    /// `C (f² + ¼) K_N` against `β/f` to 1, then `2 − f/β` to 2 (`f/β` falling to 0). Read by pixel
+    /// from a 300-dpi scan, each point between the grid's own lines, to ±0.003.
+    pub(super) const OGIVE_ENVELOPE: &[(f64, f64)] = &[(0.0, 1.17), (0.05, 1.150), (0.08, 1.137), (0.15, 1.104), (0.18, 1.092), (0.25, 1.062), (0.28, 1.050), (0.35, 1.025), (0.38, 1.012), (0.45, 0.992), (0.48, 0.983), (0.55, 0.961), (0.58, 0.952), (0.65, 0.933), (0.68, 0.925), (0.75, 0.908), (0.78, 0.900), (0.85, 0.883), (0.88, 0.877), (0.95, 0.862), (0.98, 0.853), (1.05, 0.837), (1.08, 0.831), (1.15, 0.815), (1.18, 0.809), (1.25, 0.797), (1.28, 0.788), (1.35, 0.772), (1.38, 0.764), (1.45, 0.746), (1.48, 0.738), (1.55, 0.718), (1.58, 0.710), (1.65, 0.688), (1.68, 0.679), (1.75, 0.663), (1.78, 0.655), (1.85, 0.647), (1.88, 0.641), (1.95, 0.633), (2.0, 0.630)];
+    /// The same chart's curves for fineness 1, 1.5, 2, 2.5 and 3, each from Mach 1.2 or below to
+    /// where it joins the envelope.
+    pub(super) const OGIVE_CURVES: [&[(f64, f64)]; 5] = [
+        &[(0.25, 0.284), (0.35, 0.336), (0.45, 0.398), (0.55, 0.459), (0.65, 0.513), (0.75, 0.559), (0.85, 0.597), (0.95, 0.626), (1.05, 0.648), (1.15, 0.664), (1.25, 0.674), (1.35, 0.676), (1.45, 0.673), (1.55, 0.669), (1.65, 0.663), (1.78, 0.655)],
+        &[(0.25, 0.494), (0.35, 0.619), (0.45, 0.723), (0.55, 0.788), (0.65, 0.821), (0.75, 0.832), (0.85, 0.834), (0.95, 0.832), (1.05, 0.825), (1.15, 0.815)],
+        &[(0.18, 0.605), (0.25, 0.746), (0.35, 0.876), (0.45, 0.930), (0.55, 0.944), (0.6, 0.946)],
+        &[(0.15, 0.784), (0.18, 0.851), (0.25, 0.947), (0.28, 0.975), (0.35, 1.004), (0.38, 1.012)],
+        &[(0.15, 0.970), (0.18, 1.007), (0.25, 1.049), (0.28, 1.050)],
+    ];
+    /// DATCOM Fig. 4.2.3.1-63: `K_N` against the ogive's tip half-angle in degrees, to ±0.003.
+    /// Newtonian theory's own ratio, which the figure defines it as, agrees within 0.005.
+    pub(super) const OGIVE_TIP_FACTOR: &[(f64, f64)] = &[(0.0, 1.0), (10.0, 1.004), (20.0, 1.016), (30.0, 1.036), (40.0, 1.063), (50.0, 1.101), (60.0, 1.148)];
+}
+
 /// Stoney's curves, read from NASA TR R-100 (1961), Figure 12 ("Pressure drag of noses of
 /// fineness ratio 3"), printed p. 16 (PDF p. 20): `(M, C_D,N)`, the nose's pressure drag on its
 /// base area, at the faired line's center (600-dpi render, each panel's grid calibrated locally;
@@ -1020,23 +1191,23 @@ mod tests {
         }
     }
 
-    /// A 3:1 cone by hand from eq. 3.86–3.87 and B.3–B.6, and the cubic joining Mach 1 to 1.3
-    /// smoothly (values and slopes agree on both sides of each join).
+    /// A 3:1 cone by hand: eq. 3.86–3.87 below Mach 1, eq. B.5–B.6 at Mach 1, the exact cone's
+    /// surface pressure from Mach 1.2, and the cubic between, meeting both ends.
     #[test]
-    fn a_cone_follows_appendix_b() {
+    fn a_cone_runs_from_appendix_b_to_the_exact_cone() {
         let s = 1.0 / 37f64.sqrt();
         let rest = 0.8 * s * s;
         let slope_at_1 = 4.0 / 2.4 * (1.0 - 0.5 * s);
-        let b4 = |m: f64| 2.1 * s * s + 0.5 * s / (m * m - 1.0).sqrt();
         let cone = |m: f64| cone_pressure_drag_coefficient(3.0, m).unwrap();
         close(cone(0.0), rest, 1e-15, "at rest, 0.8 sin² ε");
         close(rest, 0.021_621_6, 1e-5, "0.0216");
         close(cone(1.0), s, 1e-15, "eq. B.6 at Mach 1");
-        close(cone(1.3), b4(1.3), 1e-15, "eq. B.4 at 1.3");
-        for m in [1.5, 2.0, 3.0, 4.99] {
-            close(cone(m), b4(m), 1e-15, "eq. B.4");
+        close(cone(1.2), 1.2831 / 9.25, 1e-12, "the table's first cell");
+        // Between the table's points too, within 0.3%.
+        for m in [1.2, 1.33, 1.5, 1.62, 2.0, 2.77, 3.0, 4.3, 4.99] {
+            close(cone(m), exact_cone(3.0, m) / 9.25, 3e-3, "the exact cone");
         }
-        close(cone(2.0), 0.104_215, 1e-5, "0.1042 at Mach 2");
+        close(cone(2.0), 0.0955, 5e-4, "0.0955 at Mach 2");
         // Eq. 3.87 below Mach 1: b = C′(1)/(C(1) − C₀), a = C(1) − C₀.
         let b = slope_at_1 / (s - rest);
         close(b, 10.714, 1e-4, "b");
@@ -1048,29 +1219,165 @@ mod tests {
                 "eq. 3.87",
             );
         }
-        // Smooth at both joins.
         let curve =
             PressureDragCurve::new(NoseShape::Conical {}, 3.0, (1.0 / 6f64).atan()).unwrap();
+        let c = |m: f64| curve.coefficient(m).unwrap();
         let h = 1e-7;
-        for (m, want) in [
-            (1.0, slope_at_1),
-            (1.3, -0.5 * s * 1.3 / (0.69f64).powf(1.5)),
+        for (what, got) in [
+            ("below", (c(1.0) - c(1.0 - h)) / h),
+            ("above", (c(1.0 + h) - c(1.0)) / h),
         ] {
-            let c = |m: f64| curve.coefficient(m).unwrap();
-            close((c(m) - c(m - h)) / h, want, 1e-5, "slope below a join");
-            close((c(m + h) - c(m)) / h, want, 1e-5, "slope above a join");
-            let below = curve.coefficient(m - 1e-12).unwrap();
-            let above = curve.coefficient(m).unwrap();
-            assert!((below - above).abs() < 1e-11, "value at Mach {m}");
+            close(got, slope_at_1, 1e-5, what);
+        }
+        let first_step = (c(1.25) - c(1.2)) / 0.05;
+        close(
+            (c(1.2) - c(1.2 - h)) / h,
+            first_step,
+            1e-4,
+            "slope into the join",
+        );
+        for join in [1.0, 1.2] {
+            assert!(
+                (c(join - 1e-12) - c(join)).abs() < 1e-11,
+                "value at Mach {join}"
+            );
         }
         assert_eq!(curve.transonic_lower_bound(), 1.0);
         close(curve.rest_coefficient(), rest, 1e-15, "rest");
     }
 
-    /// Eq. B.8: 1 for a cone and a tangent ogive, 0.82 at `κ = ½`; outside `[0, 1]` refused, and a
-    /// bulged ogive refused where the model is built.
+    /// Between the table's fineness ratios and Mach numbers the cone is within 0.5% of the exact
+    /// one's drag from fineness 1.75 up, past the last of 40 too, where it grows as slender-body
+    /// theory does; below 1.75, within 1.3%, the most just past the join.
     #[test]
-    fn an_ogive_is_the_cone_times_eq_b8() {
+    fn cones_between_the_tables_rows_are_the_exact_cones() {
+        for f in [
+            1.1, 1.4, 1.6, 1.9, 2.2, 2.7, 3.5, 4.5, 6.0, 8.0, 12.0, 20.0, 50.0,
+        ] {
+            let rel = if f < 1.75 { 0.013 } else { 0.005 };
+            for m in [1.23, 1.27, 1.45, 1.5, 1.8, 2.4, 3.3, 4.9] {
+                if m < pointed_nose_join_mach(f) {
+                    continue;
+                }
+                let want = exact_cone(f, m) / (f * f + 0.25);
+                let got = cone_pressure_drag_coefficient(f, m).unwrap();
+                close(got, want, rel, &format!("fineness {f} at Mach {m}"));
+            }
+        }
+    }
+
+    /// A tangent ogive reads DATCOM's chart, by hand at one point: fineness 3 at Mach 1.5 is
+    /// `β/f` = 0.3727, 1.0151 on the envelope, tip 18.92° so `K_N` = 1.0147, over 9.25: 0.1082.
+    /// Against the measured noses it was drawn to be held to
+    /// (`docs/research/ogive-wave-drag.md`), it is nearer than the cone rule it replaces, eq. B.4,
+    /// wherever that read 5% or more high.
+    #[test]
+    fn a_tangent_ogive_reads_datcoms_chart() {
+        let ogive = |f: f64, m: f64| {
+            PressureDragCurve::new(NoseShape::TANGENT_OGIVE, f, 0.0)
+                .unwrap()
+                .coefficient(m)
+                .unwrap()
+        };
+        close(ogive(3.0, 1.5), 0.108_2, 1e-3, "fineness 3 at Mach 1.5");
+        let b4 = |f: f64, m: f64| {
+            let s2 = 0.25 / (f * f + 0.25);
+            2.1 * s2 + 0.5 * (s2 / (m * m - 1.0)).sqrt()
+        };
+        for (f, m, measured, error) in [
+            (2.93, 1.44, 0.110, 0.037),
+            (2.93, 1.99, 0.103, 0.028),
+            (3.0, 1.98, 0.107_5, -0.053),
+            (5.75, 1.98, 0.030, 0.041),
+        ] {
+            let got = ogive(f, m) / measured - 1.0;
+            assert!((got - error).abs() < 0.002, "{f} at Mach {m}: {got:+.4}");
+            let old = b4(f, m) / measured - 1.0;
+            assert!(
+                old < 0.05 || got.abs() < old,
+                "{f} at Mach {m}: {old:+.3} before"
+            );
+        }
+        // Pinned at fineness 2, 3, 4, 5 and 7.
+        for (f, at_1_5, at_2, at_3) in [
+            (2.0, 0.2153, 0.2006, 0.1790),
+            (3.0, 0.1082, 0.1015, 0.0920),
+            (4.0, 0.0640, 0.0608, 0.0560),
+            (5.0, 0.0423, 0.0404, 0.0376),
+            (7.0, 0.0223, 0.0215, 0.0203),
+        ] {
+            for (m, want) in [(1.5, at_1_5), (2.0, at_2), (3.0, at_3)] {
+                close(
+                    ogive(f, m),
+                    want,
+                    5e-3,
+                    &format!("fineness {f} at Mach {m}"),
+                );
+            }
+        }
+    }
+
+    /// DATCOM's `K_N` is Newtonian theory's: a slender tangent ogive's `C (f² + ¼)` over this one's.
+    #[test]
+    fn datcoms_tip_factor_is_newtonian_theorys() {
+        let scaled = |f: f64| {
+            let (radius, n) = (f * f + 0.25, 4000);
+            let sum: f64 = (0..n)
+                .map(|i| {
+                    let from_shoulder = f * (1.0 - (f64::from(i) + 0.5) / f64::from(n));
+                    let run = (radius * radius - from_shoulder * from_shoulder).sqrt();
+                    let (r, slope) = (run - radius + 0.5, from_shoulder / run);
+                    2.0 * slope * slope / (1.0 + slope * slope) * 8.0 * r * slope
+                })
+                .sum();
+            sum * f / f64::from(n) * (f * f + 0.25)
+        };
+        for f in [1.0f64, 1.5, 2.0, 3.0, 5.0] {
+            let tip_deg = 2.0 * (0.5 / f).atan().to_degrees();
+            let chart = linear(pointed::OGIVE_TIP_FACTOR, tip_deg);
+            close(
+                chart,
+                scaled(60.0) / scaled(f),
+                5e-3,
+                &format!("K_N at fineness {f}"),
+            );
+        }
+    }
+
+    /// `C_p (f² + ¼)` on a cone of fineness `f` at `mach`, from the exact flow.
+    fn exact_cone(f: f64, mach: f64) -> f64 {
+        let flow = crate::shock_expansion::cone_flow(mach, (0.5 / f).atan()).unwrap();
+        (flow.surface_pressure_ratio - 1.0) / (0.5 * GAMMA * mach * mach) * (f * f + 0.25)
+    }
+
+    /// The committed cone table is the exact cone's, to its four decimals.
+    #[test]
+    fn the_cone_table_is_the_exact_cones() {
+        let mut wrong = 0;
+        for (&f, row) in pointed::CONE_FINENESS.iter().zip(&pointed::CONE) {
+            let exact: Vec<f64> = pointed::CONE_PAST_JOIN
+                .iter()
+                .map(|past| exact_cone(f, pointed_nose_join_mach(f) + past))
+                .collect();
+            let cells: Vec<String> = exact.iter().map(|g| format!("{g:.4}")).collect();
+            println!("        [{}],", cells.join(", "));
+            wrong += exact
+                .iter()
+                .zip(row)
+                .filter(|(e, r)| (*e - *r).abs() > 6e-5)
+                .count();
+        }
+        assert_eq!(
+            wrong, 0,
+            "cells off the exact cone's; the rows above are its"
+        );
+    }
+
+    /// Eq. B.8: 1 for a cone and a tangent ogive, 0.82 at `κ = ½`; outside `[0, 1]` refused, and a
+    /// bulged ogive refused where the model is built. Past the join, an ogive between them is the
+    /// factor times their mean weighted by `κ`; at Mach 1, where they agree, eq. B.8 itself.
+    #[test]
+    fn an_ogive_lies_between_the_cone_and_the_tangent_ogive_by_eq_b8() {
         assert_eq!(ogive_pressure_drag_factor(0.0).unwrap(), 1.0);
         assert_eq!(ogive_pressure_drag_factor(1.0).unwrap(), 1.0);
         close(
@@ -1082,24 +1389,21 @@ mod tests {
         for bad in [-0.1, 1.01, f64::NAN] {
             assert!(ogive_pressure_drag_factor(bad).is_err(), "{bad}");
         }
-        let cone = PressureDragCurve::new(NoseShape::Conical {}, 4.0, 0.0).unwrap();
-        let tangent = PressureDragCurve::new(NoseShape::TANGENT_OGIVE, 4.0, 0.0).unwrap();
-        let secant =
-            PressureDragCurve::new(NoseShape::Ogive { radius_ratio: 2.0 }, 4.0, 0.0).unwrap();
-        for m in [1.0, 1.2, 2.0, 4.0] {
-            close(
-                tangent.coefficient(m).unwrap(),
-                cone.coefficient(m).unwrap(),
-                1e-15,
-                "tangent",
-            );
-            close(
-                secant.coefficient(m).unwrap(),
-                0.82 * cone.coefficient(m).unwrap(),
-                1e-14,
-                "κ = ½",
-            );
+        let curve = |shape: NoseShape| PressureDragCurve::new(shape, 4.0, 0.0).unwrap();
+        let cone = curve(NoseShape::Conical {});
+        let tangent = curve(NoseShape::TANGENT_OGIVE);
+        let secant = curve(NoseShape::Ogive { radius_ratio: 2.0 });
+        for m in [1.0, 1.2, 1.5, 2.0, 4.0] {
+            let at = |curve: &PressureDragCurve| curve.coefficient(m).unwrap();
+            let mean = 0.5 * (at(&cone) + at(&tangent));
+            close(at(&secant), 0.82 * mean, 1e-13, "κ = ½");
         }
+        close(
+            tangent.coefficient(1.0).unwrap(),
+            cone.coefficient(1.0).unwrap(),
+            1e-15,
+            "at Mach 1 the two agree",
+        );
         // With a smooth joint, nothing at rest.
         assert_eq!(tangent.coefficient(0.0).unwrap(), 0.0);
         let bulged = PressureDragCurve::new(NoseShape::Ogive { radius_ratio: 0.8 }, 4.0, 0.1);
@@ -1525,7 +1829,7 @@ mod tests {
 
     /// The guide's worked example (`docs/physics/aero.md`, *Drag through Mach 1*): at Mach 1.5 a
     /// 5:1 von Kármán nose drags 0.0407 on its base area, eq. B.9 from Stoney's 3:1 value 0.0893
-    /// and the blunt cylinder's 1.3074 with the exponent `log₄ 6`; a 5:1 cone 0.0653 (eq. B.4).
+    /// and the blunt cylinder's 1.3074 with the exponent `log₄ 6`; the exact 5:1 cone 0.0494.
     #[test]
     fn the_guides_worked_example() {
         let blunt = PressureDragCurve::step().coefficient(1.5).unwrap();
@@ -1542,27 +1846,28 @@ mod tests {
         );
         close(by_hand, 0.0407, 1e-3, "0.0407");
         let cone = cone_pressure_drag_coefficient(5.0, 1.5).unwrap();
-        close(cone, 0.0653, 1e-3, "5:1 cone");
+        close(cone, 0.0494, 2e-3, "5:1 cone");
     }
 
-    /// Niskanen's closed-form 3:1 cone (eq. 3.87 below Mach 1, eq. B.4–B.6 and the cubic above)
-    /// against Stoney's measured 3:1 cone, configuration 56 of Figure 12(a) (read with the other
-    /// curves, to ±0.0014): high through the whole rise, +87% at Mach 0.8 and +105% at 0.85, +49%
-    /// at Mach 1 and +48% at 1.1, near the cubic's peak; +15% at 1.5 and +4% at the curve's end,
-    /// 1.94. Documented in `docs/physics/aero.md`; the ogives inherit it.
+    /// The 3:1 cone (eq. 3.87 below Mach 1, eq. B.5–B.6 there, the cubic, and the exact cone from
+    /// Mach 1.2) against Stoney's measured 3:1 cone, configuration 56 of Figure 12(a) (read with the
+    /// other curves, to ±0.0014): high through the rise, +87% at Mach 0.8 and +105% at 0.85, +49% at
+    /// Mach 1 and +22% at 1.1; from Mach 1.2 on within 1% to Mach 1.5 and 5% low at the curve's end,
+    /// 1.94. Eq. B.4, which the exact cone replaced, read +45% at Mach 1.2, +15% at 1.5 and +4% at
+    /// the end. Documented in `docs/physics/aero.md`; the ogives inherit the rise.
     #[test]
-    fn niskanens_cone_against_stoneys_measured_cone() {
+    fn the_cone_against_stoneys_measured_cone() {
         let stoney = [
             (0.8, 0.0186, 0.865),
             (0.85, 0.0228, 1.046),
             (0.9, 0.0366, 0.852),
             (0.95, 0.0673, 0.546),
             (1.0, 0.1102, 0.492),
-            (1.1, 0.1580, 0.483),
-            (1.2, 0.1378, 0.453),
-            (1.5, 0.1136, 0.147),
-            (1.8, 0.1044, 0.070),
-            (1.937, 0.1022, 0.040),
+            (1.1, 0.1580, 0.222),
+            (1.2, 0.1378, 0.007),
+            (1.5, 0.1136, -0.004),
+            (1.8, 0.1044, -0.031),
+            (1.937, 0.1022, -0.049),
         ];
         for (m, measured, error) in stoney {
             let hpr = cone_pressure_drag_coefficient(3.0, m).unwrap();

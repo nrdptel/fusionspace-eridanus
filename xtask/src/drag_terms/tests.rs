@@ -98,15 +98,10 @@ fn hpr_sims_parasitic_drag_is_with_its_pressure() {
     assert_eq!(hpr_terms(&drag), [0.25, 0.625, 0.0625, 2.0]);
 }
 
-/// A motor case's cross-section for the tests under power, about a 36 mm case's, m², so that
-/// HPR Sim's base under power takes an area off the base, as in a flight.
-const MOTOR_AREA_M2: f64 = 1.0e-3;
-
-/// The coefficient at `mach` of a design's buildup, coasting or thrusting with
-/// [`MOTOR_AREA_M2`] off its base.
+/// The coefficient at `mach` of a design's buildup, coasting or thrusting.
 fn buildup(model: &AeroModel, mach: f64, thrusting: bool) -> Drag {
     let conditions = if thrusting {
-        DragConditions::thrusting(1.0e7, MOTOR_AREA_M2)
+        DragConditions::thrusting(1.0e7)
     } else {
         DragConditions::coasting(1.0e7)
     };
@@ -164,25 +159,25 @@ const PINS: [(&str, f64, [f64; 4], [f64; 4]); 4] = [
     (
         "pods-none.ork",
         0.3,
-        [0.30690, 0.19281, 0.13170, 0.0],
+        [0.30690, 0.19281, 0.15178, 0.0],
         [0.30310, 0.19282, 0.13170, 0.0],
     ),
     (
         "pods-none.ork",
         0.6,
-        [0.29853, 0.21184, 0.16680, 0.0],
+        [0.29853, 0.21184, 0.15861, 0.0],
         [0.29484, 0.21221, 0.16680, 0.0],
     ),
     (
         "mach-probe.ork",
         0.3,
-        [0.30690, 0.19281, 0.13170, 0.0],
+        [0.30690, 0.19281, 0.15178, 0.0],
         [0.30310, 0.19282, 0.13170, 0.0],
     ),
     (
         "mach-probe.ork",
         0.6,
-        [0.29853, 0.21184, 0.16680, 0.0],
+        [0.29853, 0.21184, 0.15861, 0.0],
         [0.29484, 0.21220, 0.16680, 0.0],
     ),
 ];
@@ -256,7 +251,7 @@ fn the_rest_is_openrockets_only_when_swapped() {
         for mach in [0.3, 0.6] {
             for conditions in [
                 DragConditions::coasting(1.0e7),
-                DragConditions::thrusting(1.0e7, MOTOR_AREA_M2),
+                DragConditions::thrusting(1.0e7),
             ] {
                 let flow = Flow::new(mach, 0.0, 0.0);
                 let drag = |model: &AeroModel| {
@@ -316,7 +311,7 @@ fn each_swap_replaces_its_own_term_on(public: &Public) {
         for mach in [0.05, 0.3, 0.6, 0.79, 0.8, 1.0, 1.5] {
             for conditions in [
                 DragConditions::coasting(1.0e7),
-                DragConditions::thrusting(1.0e7, MOTOR_AREA_M2),
+                DragConditions::thrusting(1.0e7),
             ] {
                 let flow = Flow::new(mach, 0.0, 0.0);
                 let drag = |model: &AeroModel| {
@@ -393,13 +388,13 @@ fn termed_public(public: &Public) -> (Banded, Termed) {
 /// What the two public designs' parts below Mach 0.8 come to by term, per cent of OpenRocket's
 /// apogee, in [`TERMS`]' order, each held within 0.001, the half unit of their last digit
 /// rounded outward. On `pods-none`, which stays below Mach
-/// 0.8 and burns there, they are −0.37% friction, +0.04% pressure, +1.12% base and 0% rest,
-/// which sum to the band's +0.79%; the base's is the largest: coasting the two codes' base drag
-/// agree ([`PINS`]), so it is the base under thrust. `mach-probe` burns out past Mach 1.2, so
-/// below Mach 0.8 it burns only on the way up.
+/// 0.8 and burns there, they are −0.37% friction, +0.05% pressure, −0.39% base and 0% rest,
+/// which sum to the band's −0.72%. Both codes keep the whole base, coasting and under thrust, and
+/// their coefficients cross near Mach 0.53: below it HPR Sim's is the higher ([`PINS`]).
+/// `mach-probe` burns out past Mach 1.2, so below Mach 0.8 it burns only on the way up.
 const PUBLIC_TERMS: [(&str, [f64; 4]); 2] = [
-    ("pods-none.ork", [-0.374, 0.042, 1.122, 0.0]),
-    ("mach-probe.ork", [-0.162, 0.023, 0.057, 0.0]),
+    ("pods-none.ork", [-0.369, 0.046, -0.393, 0.0]),
+    ("mach-probe.ork", [-0.161, 0.024, -0.119, 0.0]),
 ];
 
 /// The two public designs split by term: the four sum to the band's part, the rest is zero on
@@ -437,9 +432,11 @@ fn the_public_flights_split_by_term() {
         assert_eq!(termed.heights_m.band_m, banded.heights_m.alone_m[0]);
         assert_eq!(termed.heights_m.own_m, banded.heights_m.own_m);
         assert_eq!((termed.parts[3], termed.alone[3]), (0.0, 0.0), "{file}");
-        // The base under thrust alone is nearly all of the base alone.
+        // Drag grows with speed squared, so a boost's is mostly past Mach 0.53, where HPR Sim's
+        // base is the lower: under thrust alone its flight is the higher. The slower coast, on
+        // the higher base, takes more than that back.
         assert!(
-            (termed.base_powered_alone - termed.alone[2]).abs() < 0.01,
+            termed.base_powered_alone > 0.0 && termed.alone[2] < 0.0,
             "{file}: {} {}",
             termed.base_powered_alone,
             termed.alone[2]
@@ -453,10 +450,10 @@ fn the_public_flights_split_by_term() {
 /// What each term swapped alone, and the base swapped alone only while a motor burns, come to
 /// on the two public designs, per cent of OpenRocket's apogee, held within 0.001, the half unit
 /// of their last digit rounded outward: `(design, alone in [`TERMS`]' order, base under thrust
-/// alone)`.
+/// alone)`. On `pods-none`, OpenRocket's base under thrust alone takes 0.425% off the apogee.
 const PUBLIC_ALONE: [(&str, [f64; 4], f64); 2] = [
-    ("pods-none.ork", [-0.374, 0.042, 1.115, 0.0], 1.114),
-    ("mach-probe.ork", [-0.162, 0.023, 0.057, 0.0], 0.057),
+    ("pods-none.ork", [-0.369, 0.045, -0.392, 0.0], 0.425),
+    ("mach-probe.ork", [-0.161, 0.024, -0.118, 0.0], 0.008),
 ];
 
 /// The flights the report's "alone" rows and its base under thrust come from, flown again here
@@ -813,9 +810,8 @@ fn the_committed_report_splits_the_band_by_term() {
     assert!(terms.published());
     assert_eq!(terms.termed, report.bands.banded);
     // The base is the largest of friction, pressure and base: the reference is of it
-    // (`crate::aero_base_power`). Most of its part is under power: four fifths since M1.14i3
-    // (ADR-362), where HPR Sim relieves a coasting base behind a boattail and OpenRocket 24.12
-    // doesn't; before, more than 0.95 of it.
+    // (`crate::aero_base_power`). Most of its part is now the coasting base's: both codes keep the
+    // whole base's drag while a motor burns (ADR-491). Before, four fifths of it was under power.
     assert_eq!(terms.largest_measurable(), Some(2));
     let base = &terms.terms[2];
     let dominates = |i: usize| terms.terms[i].dominates.unwrap();
@@ -823,7 +819,7 @@ fn the_committed_report_splits_the_band_by_term() {
     let alone = base.alone.unwrap().mean_absolute_percent;
     let powered = terms.base_powered_alone.unwrap().mean_absolute_percent;
     let share = powered / alone;
-    assert!((0.75..0.85).contains(&share), "{powered} {alone}");
+    assert!((0.2..0.4).contains(&share), "{powered} {alone}");
     assert_eq!(terms.check_consistent(report.counts.compared), Ok(()));
     assert_eq!(terms.check_against_bands(&report.bands), Ok(()));
     // The base's measured reference is in the report, row by row below Mach 0.8, as the
@@ -839,12 +835,11 @@ fn the_committed_report_splits_the_band_by_term() {
     let page = std::fs::read_to_string(root.join(crate::fixture_flights::REPORT_MD)).unwrap();
     assert!(page.contains(&terms.to_markdown()));
     assert!(page.contains(
-        "| 0.70 | 0.0105 | 0.0397 | +0.0292 | 0.0244 | 0.0000 | -0.0244 | 0.0242 | -0.0002 |"
+        "| 0.70 | 0.0105 | 0.0352 | +0.0247 | 0.0244 | 0.0352 | +0.0108 | 0.0215 | -0.0029 |"
     ));
-    assert!(page.contains("Power off, HPR Sim's value is 3.0 to 5.1 times the measured."));
-    assert!(page.contains("to 2.1 to 2.4 times its power-off value"));
-    assert!(page.contains("gives 0.61 of its power-off value"));
-    assert!(page.contains("power-on less power-off: 0.0118 to 0.0143."));
+    assert!(page.contains("Power off, HPR Sim's value is 2.7 to 4.3 times the measured."));
+    assert!(page.contains("to 2.1 to 2.4 times its power-off value, where HPR Sim's keeps it"));
+    assert!(page.contains("that rule would read low by 0.0118 to 0.0143."));
 }
 
 /// The base reference refuses a row the report's text can't state: a value that isn't a finite

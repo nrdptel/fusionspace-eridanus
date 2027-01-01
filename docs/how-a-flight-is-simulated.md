@@ -10,7 +10,7 @@ This page uses plain words. Read it before the model pages it links.
 > match RocketPy's in height, speed and time. They match in where they go too, except for rockets
 > that leave the rail slowly in a wind ([Accuracy](accuracy.md#whole-flights-against-rocketpy)).
 > With HPR Sim's own drag, against RocketPy flying the drag its examples ship, heights differ by
-> −7.280% to +10.302%
+> −11.371% to +9.381%
 > ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md);
 > [Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)). [Accuracy](accuracy.md) keeps
 > every result so far; for a real flight, your altimeter's log and your range safety officer have
@@ -19,8 +19,8 @@ This page uses plain words. Read it before the model pages it links.
 ![A rocket's flight seen from the side. It lifts off the pad, leaves the rail, burns out, and coasts to apogee west of the pad, into the wind. It then drifts east under a drogue and a main parachute, and lands east of the pad. Seven numbered points mark the events: liftoff, rail exit, burnout, apogee, the drogue opening, the main opening, and landing.](images/flight-phases.svg)
 
 The drawing is the shape of the [Getting started](getting-started.md) example's flight, not to
-scale. Its simulated apogee is 780 m (2,560 ft) up and 70.5 m (231 ft) west of the pad. It
-lands 113.8 m (373 ft) east of the pad.
+scale. Its simulated apogee is 770 m (2,530 ft) up and 67.0 m (220 ft) west of the pad. It
+lands 117.3 m (385 ft) east of the pad.
 
 ## What goes in
 
@@ -160,34 +160,40 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   drag all carry a flight from Mach 0 to 5. The normal force was checked against a wind tunnel to
   Mach 4.63 ([Aerodynamics](physics/aero.md#normal-force-through-mach-1)). The drag was checked at
   Mach 0.3 against other programs' curves, and from Mach 0.6 to 4.63 against the same wind tunnel.
-  Against the tunnel it reads high at every Mach number it measured, most of all with fins past
-  Mach 1
+  Against the tunnel it reads high at every Mach number it measured, most of all near
+  Mach 0.9
   ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)).
 
-  Near and above the speed of sound the drag is Niskanen's semi-empirical method (formulas fitted
-  to measurements). Against [Calisto](glossary.md#example-rockets)'s curve, the one real
-  [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.1% low to 13.4% high from Mach
+  Near and above the speed of sound the drag is mostly Niskanen's semi-empirical method (formulas fitted
+  to measurements). From Mach 1.2 a cone's or an ogive's nose, and an airfoil fin, take other published
+  methods ([Aerodynamics](physics/aero.md#drag-through-mach-1)). Against [Calisto](glossary.md#example-rockets)'s curve, the one real
+  [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.1% low to 7.4% high from Mach
   0.85 to 1.15. From Mach 1.2 to 2.0 it reads 5.1% to 14.9% low, the most at Mach 2
   ([Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2);
   [the drag against RASAero II](decisions-and-roadmap.md#m1-8b2);
   [what backs it](evidence.md#g26)).
-- The aerodynamics are for small angles of attack, with no [stall](glossary.md#stall). But a
-  flight uses them at every angle: just off the rail in a strong crosswind, and near apogee.
+- The aerodynamics are best at small angles of attack. Past them the fins follow a published curve
+  through their [stall](glossary.md#stall), checked in wind tunnels but against no real flight
+  ([Fins at large angles](physics/aero.md#fins-at-large-angles)). A rocket meets such angles just
+  off the rail in a strong crosswind, and near apogee.
 - Staging, clusters and air starts are checked against OpenRocket on six of its examples. Each
   motor lights at its own time, and a sustainer flies on after a powered separation
   ([Staging](physics/staging.md)). The two-stage, three-stage, cluster, air-start and
-  parallel-booster examples' 17 flights are each within 5% of OpenRocket's apogee and largest speed.
-  Five of those apogees are compared with OpenRocket's flight with no parachute, since its parachute
-  opened before apogee ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)). On the
-  sixth example one flight misses. Its unstable sustainer turns over before apogee in both programs,
-  and HPR Sim's apogee reads 37.93% low
+  parallel-booster examples' 17 flights are each within 5% of OpenRocket's largest speed, and 16
+  are within 5% of its apogee. The other, a three-stage flight, reads 5.39% low
+  ([why](physics/staging.md#past-the-tolerance)). Five of those apogees are compared with
+  OpenRocket's flight with no parachute, since its parachute opened before apogee
+  ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)). On the sixth example one
+  flight misses. Its unstable sustainer turns over before apogee in OpenRocket but climbs in HPR Sim,
+  whose apogee reads 53.83% high. No logged flight checks either
   ([against OpenRocket](format/ork.md#the-simulators-flights-against-openrockets)).
 
   A motor that fails to light in a cluster is checked by tests only
-  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too. On the
-  six such flights, flown again as they come apart, its apogee is within 2% of OpenRocket's
-  ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)). A nose cone or a payload ejected from within a stage, to land on
-  its own, isn't compared yet. Those pieces are checked against exact answers only
+  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too.
+  On the six such flights, flown again as they come apart, its apogee is 0.47% to 3.13% below
+  OpenRocket's ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)).
+  A nose cone or a payload ejected from within a stage, to land on its own, isn't compared yet.
+  Those pieces are checked against exact answers only
   ([Recovery: ejected pieces](physics/recovery.md#ejected-pieces)).
 - Moving and released mass are checked against exact answers only. That's ballast or a payload
   that slides along the airframe in flight, or leaves it. The exact answers are hand calculations

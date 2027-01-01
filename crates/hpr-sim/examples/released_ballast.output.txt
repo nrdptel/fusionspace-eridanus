@@ -9,11 +9,11 @@ by hand                0.6188   (M cg − m c)/(M − m) = (0.8188 × 0.6681 −
 static margin          4.297 cal before, 2.615 after, a change of -1.683
                        by hand −Δ/d = −0.09474 / 0.05630 = -1.683 cal
 
-momentum at 5 s        131.5839 kg m/s up: the rest carries 99.4433, the ballast 32.1406
+momentum at 5 s        131.2497 kg m/s up: the rest carries 99.1908, the ballast 32.0590
 
-apogee                 1670.0 m with the ballast dropped, 1749.9 m kept
-the ballast's apogee   1496.5 m at 13.33 s
+apogee                 1649.8 m with the ballast dropped, 1729.6 m kept
+the ballast's apogee   1485.4 m at 13.32 s
 
-the rocket             lands at 276.3 s, at 6.15 m/s
-the ballast            lands at 40.0 s, at 66.74 m/s
-the rocket, kept       lands at 253.5 s, at 7.07 m/s
+the rocket             lands at 273.1 s, at 6.15 m/s
+the ballast            lands at 39.8 s, at 66.73 m/s
+the rocket, kept       lands at 250.7 s, at 7.07 m/s

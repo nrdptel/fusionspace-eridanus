@@ -25,7 +25,7 @@ with it. `pip install fusionspace-hpr` installs it ([Install it](#install-it)).
 > holds here too. The rocket below has never been flown for real, so no flight checks it. Where it lands in a wind is
 > the least certain number of all.
 
-On two of RocketPy's example rockets, HPR Sim's drift and RocketPy's differ by 10 to 38%
+On two of RocketPy's example rockets, HPR Sim's drift and RocketPy's differ by 5 to 17%
 ([Getting started](getting-started.md#accuracy-of-these-numbers) explains why).
 
 The package is new and covers less than the Rust library ([What is not here yet](#what-is-not-here-yet)). If you
@@ -140,9 +140,9 @@ It prints:
 
 ```text
 Stability at liftoff: 2.09 calibers
-Apogee:    1117.0 m at 13.42 s
-Top speed: 190 m/s (Mach 0.57)
-Landing:   909 m from the pad, descending at 4.6 m/s
+Apogee:    1074.3 m at 13.33 s
+Top speed: 187 m/s (Mach 0.56)
+Landing:   842 m from the pad, descending at 4.6 m/s
 ```
 
 Line by line:
@@ -225,7 +225,7 @@ for event in flight.events[:4]:
 
 ```text
 30 columns: time_s, position_east_m, position_north_m ...
-Highest recorded height: 1117.0 m at 13.42 s
+Highest recorded height: 1074.3 m at 13.33 s
    liftoff at  0.001 s
  rail_exit at  0.174 s
    burnout at  3.500 s
@@ -302,7 +302,8 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 
 - **The rocket fell with no parachute open.** The aerodynamics hold only at small angles of attack,
   and a rocket falling on its airframe alone can turn to any angle. So its landing time, speed and
-  place, and any peak it sets in that fall, are not a prediction. The note comes when no parachute
+  place, and any peak it sets in that fall, are not a prediction. Its speed can read far too slow, as
+  can the speed and load at a parachute that opens late. The note comes when no parachute
   opened, or when the first opened more than 1 s after the apogee. When one opened late, it says how
   many seconds the rocket fell. `hpr sim` says the same, and names why nothing opened.
 - **A parachute is set to open at an altitude above the apogee.** It opens at the apogee, and the
@@ -396,13 +397,13 @@ print(f"{calisto.configuration}: apogee {flight.apogee_m:.0f} m, landing at {fli
 ```
 
 ```text
-example: apogee 2839 m, landing at 5.2 m/s
+example: apogee 2826 m, landing at 5.2 m/s
 ```
 
 This flight uses HPR Sim's own drag, in calm air. The validation suite flies the same design with
-HPR Sim's own drag too, in a wind and in RocketPy's atmosphere. There its apogee is 0.601% above
+HPR Sim's own drag too, in a wind and in RocketPy's atmosphere. There its apogee is 0.105% above
 RocketPy's, the closest of the suite's six rockets. HPR Sim's own drag puts the others' apogees
-from 7.280% below RocketPy's to 10.302% above
+from 11.371% below RocketPy's to 9.381% above
 ([Whole flights with each code's own drag](accuracy.md#whole-flights-with-each-codes-own-drag),
 [same-drag and predicted mode](glossary.md#same-drag-and-predicted-mode)).
 
@@ -478,21 +479,21 @@ Run from the repository's root, `python crates/hpr-py/examples/calisto.py` print
 ```text
 The dry center of mass starts 1.250 m above the ground.
 metric                                  hpr   RocketPy  difference
-apogee_agl_m                        2613.59    2612.22      +0.05%
-apogee_time_s                         22.88      22.85      +0.10%
-max_speed_m_s                        243.56     243.52      +0.01%
+apogee_agl_m                        2612.68    2612.22      +0.02%
+apogee_time_s                         22.87      22.85      +0.07%
+max_speed_m_s                        243.54     243.52      +0.01%
 max_mach                             0.7321     0.7329      -0.12%
 max_acceleration_m_s2                112.35     112.24      +0.10%
 max_acceleration_power_on_m_s2       112.35     112.24      +0.10%
 rail_exit_speed_m_s                   28.20      28.20      -0.01%
 rail_exit_time_s                     0.2945     0.2947      -0.07%
-burnout_altitude_agl_m               684.23     684.10      +0.02%
-burnout_speed_m_s                    235.65     235.60      +0.02%
-flight_time_s                        260.86     260.53      +0.12%
-apogee_drift_m                       422.52     426.36      -0.90%
-landing_drift_m                     1277.36    1261.50      +1.26%
-impact_speed_m_s                     5.4549     5.4560      -0.02%
-largest difference 1.26%, within 3%: True
+burnout_altitude_agl_m               684.12     684.10      +0.00%
+burnout_speed_m_s                    235.63     235.60      +0.01%
+flight_time_s                        260.80     260.53      +0.10%
+apogee_drift_m                       426.54     426.36      +0.04%
+landing_drift_m                     1257.40    1261.50      -0.33%
+impact_speed_m_s                     5.4550     5.4560      -0.02%
+largest difference 0.33%, within 3%: True
 ```
 
 Every metric is within 3% of RocketPy's, the widest of [the suite's
@@ -501,10 +502,10 @@ test holds each to a tolerance of 0.001% of what the suite's report records for 
 ([`test_calisto.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-py/tests/test_calisto.py)).
 
 Because both codes fly the same drag, this says nothing about HPR Sim's own drag, the largest
-source of difference. Flying its own drag, HPR Sim puts the suite's six rockets' apogees 7.280%
-below RocketPy's to 10.302% above, as the section before says. The drifts differ most here.
+source of difference. Flying its own drag, HPR Sim puts the suite's six rockets' apogees 11.371%
+below RocketPy's to 9.381% above, as the section before says. The drifts differ most here.
 Juno III and Bella Lui are two of RocketPy's other example rockets. On them, flown in a wind,
-HPR Sim's drift and RocketPy's differ by 10 to 38%
+HPR Sim's drift and RocketPy's differ by 5 to 17%
 ([Getting started](getting-started.md#accuracy-of-these-numbers) explains why).
 
 ## Drag, wind and scatter
@@ -578,7 +579,7 @@ except LookupError as error:
 ```
 
 ```text
-apogee 1108 m, landed 1962 m east
+apogee 1107 m, landed 1946 m east
 True
 LookupError no drag measured past Mach 0.3
 ```
@@ -657,8 +658,8 @@ print(f"mean landing: {numpy.nanmean(run['landing_east_m']):.0f} m east of the p
 
 ```text
 200 of 200 flights flown, 0 failed
-apogee: mean 1069 m, 5% to 95% 1002 to 1134 m
-mean landing: 843 m east of the pad
+apogee: mean 1047 m, 5% to 95% 979 to 1113 m
+mean landing: 816 m east of the pad
 ```
 
 The command line flies the same run: `hpr mc validation/fixtures/ork/guides/level-1.ork --runs

@@ -24,9 +24,8 @@
 //! would bring its own air into the score.
 //!
 //! [`build`] makes the cases from the flights the real-flights report compares
-//! ([`crate::real_flight::FLIGHTS`], [`crate::public_predictions`]) and the files under `refs/`,
-//! and [`whole_base_predictions`] flies them again from the same files. Everything else here reads
-//! only committed files.
+//! ([`crate::real_flight::FLIGHTS`], [`crate::public_predictions`]) and the files under `refs/`.
+//! Everything else here reads only committed files.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -41,14 +40,13 @@ use hpr_io::ork;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::correction::Variant;
 use crate::public_predictions::{
     DESIGN_FILE_FLIGHTS, DesignFileFlight, NEW_FLIGHTS, PredictedFlight, StoredLaunch,
-    checked_conversion, stored_launch, varied_apogees,
+    checked_conversion, stored_launch,
 };
 use crate::real_flight::{
-    Altimeter, FLIGHTS, ROCKETPY, RealFlight, RealFlightError, example_thrust_of, fly_varied,
-    launch_day_at, parse_thrust, read_bytes, rocket_with_curve, sha256_hex,
+    Altimeter, FLIGHTS, ROCKETPY, RealFlight, RealFlightError, example_thrust_of, launch_day_at,
+    parse_thrust, read_bytes, rocket_with_curve, sha256_hex,
 };
 
 /// Where the benchmark's files are, from the repository root.
@@ -74,9 +72,6 @@ pub const VERSION: u32 = 1;
 /// millimeters, is refused rather than scored. The highest log here reads 3,896 m, so a height in
 /// feet is not caught.
 pub const HIGHEST_APOGEE_M: f64 = 100_000.0;
-
-/// HPR Sim's flights with the whole base's drag under power ([`whole_base_predictions`]).
-pub const WHOLE_BASE_FILE: &str = "validation/benchmark/checks/hpr-sim-whole-base.json";
 
 /// How the score is worked out, as the cases file and the report say it.
 pub const RULE: &str = "A simulator gives one number a flight: the greatest height its rocket's \
@@ -1600,91 +1595,6 @@ pub fn hpr_predictions(root: &Path, cases: &Cases) -> Result<Predictions, Benchm
         logs_used: cases.cases.iter().map(|case| case.id.clone()).collect(),
         predictions,
         record: None,
-    })
-}
-
-/// Each case's flight flown as `variant`: its greatest true height above the pad, m, by id.
-fn varied_heights_m(
-    root: &Path,
-    variant: Variant,
-) -> Result<BTreeMap<String, f64>, BenchmarkError> {
-    let mut heights = BTreeMap::new();
-    for flight in &FLIGHTS {
-        let flown = fly_varied(root, flight, variant)?;
-        heights.insert(flight.id.to_owned(), flown.height_apogee_m);
-    }
-    for (id, flown) in varied_apogees(root, variant)? {
-        heights.insert(id, flown?.height_apogee_m);
-    }
-    Ok(heights)
-}
-
-/// The heights `predictions` answers, by case: what a file of [`whole_base_predictions`] records of
-/// the flights it was made beside.
-pub fn beside_apogees_m(predictions: &Predictions) -> BTreeMap<String, Option<f64>> {
-    predictions
-        .predictions
-        .iter()
-        .map(|answer| (answer.case.clone(), answer.apogee_m))
-        .collect()
-}
-
-/// HPR Sim's flights again with the whole base's drag kept while the motor burns
-/// ([`Variant::WHOLE_BASE`]), as OpenRocket 24.12 keeps it. Its own rule, which
-/// [`hpr_predictions`] flies, takes the motor case off the base, and issue
-/// [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633) plans to change that. The
-/// report scores this file beside the simulators', to say how much of HPR Sim's score rests on the
-/// rule. It is no simulator's entry.
-///
-/// # Errors
-///
-/// [`BenchmarkError`] if a file under `refs/` is missing, a flight doesn't fly, or one flown the
-/// same way without the change doesn't give HPR Sim's own height.
-pub fn whole_base_predictions(root: &Path, cases: &Cases) -> Result<Predictions, BenchmarkError> {
-    let own = hpr_predictions(root, cases)?;
-    // The control: flown the same way without the change, each gives HPR Sim's own height, so what
-    // the change moves is the base's drag and nothing else.
-    let again = varied_heights_m(root, Variant::TIP_OFF)?;
-    for answer in &own.predictions {
-        let same = again.get(&answer.case).map(|height| rounded(*height, 3));
-        if same != answer.apogee_m {
-            return Err(wrong(
-                WHOLE_BASE_FILE,
-                format!(
-                    "{}: flown again unchanged it reaches {same:?} m, not {:?} m",
-                    answer.case, answer.apogee_m
-                ),
-            ));
-        }
-    }
-    let heights = varied_heights_m(root, Variant::WHOLE_BASE)?;
-    let predictions = cases
-        .cases
-        .iter()
-        .map(|case| {
-            let height = heights
-                .get(&case.id)
-                .ok_or_else(|| wrong(WHOLE_BASE_FILE, format!("no flight of {}", case.id)))?;
-            Ok(Prediction {
-                case: case.id.clone(),
-                apogee_m: Some(rounded(*height, 3)),
-                not_flown: None,
-            })
-        })
-        .collect::<Result<Vec<_>, BenchmarkError>>()?;
-    Ok(Predictions {
-        format: PREDICTIONS_FORMAT.to_owned(),
-        cases_version: VERSION,
-        simulator: "HPR Sim".to_owned(),
-        simulator_version: "with the whole base under power".to_owned(),
-        how: "`cargo xtask benchmark --cases`: HPR Sim's own flights, with the whole base's drag \
-              kept while the motor burns"
-            .to_owned(),
-        drag: "its own, from the design, with the whole base's drag under power".to_owned(),
-        logs_used: cases.cases.iter().map(|case| case.id.clone()).collect(),
-        predictions,
-        // The flights these stand beside: the report refuses the file once HPR Sim's have moved.
-        record: Some(json!({ "beside_apogees_m": beside_apogees_m(&own) })),
     })
 }
 

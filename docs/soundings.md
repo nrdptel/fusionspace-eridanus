@@ -34,7 +34,7 @@ What the checks catch and miss:
   only when it's far off: with rows 250 m (820 ft) apart in the standard atmosphere, one row can read
   16.9 K too cold, and the ground 49 K.
 - The archive serves two versions of most soundings, and they can disagree near the ground. In
-  the example below, Calisto is 400 m (1,312 ft) from the pad in one and 552 m (1,811 ft) from
+  the example below, Calisto is 413 m (1,355 ft) from the pad in one and 517 m (1,696 ft) from
   the pad in the other, both at apogee.
 
 Code: `hpr_net::wyoming` ([API reference](api/hpr_net/wyoming/index.html)), written for
@@ -317,35 +317,35 @@ height above the pad (m)   pressure (hPa)   temperature (°C)   density (kg/m³)
   3000 standard                     596.5              -12.6            0.7977
 
 Calisto to apogee      apogee (m above the pad)   east of the pad (m)   north (m)
-coded message                              2881.3                -399.6       -22.6
-BUFR file                                  2857.6                -549.9       -46.5
-BUFR above 1,438 m                         2879.3                -417.5       -18.6
-standard, calm                             2844.2                  -5.3         0.0
+coded message                              2864.5                -412.5       -23.7
+BUFR file                                  2846.7                -515.2       -43.1
+BUFR above 1,438 m                         2862.3                -430.6       -19.3
+standard, calm                             2831.4                  -5.2         0.0
 ```
 
 `freshness: Fetched` means the answer came from the transport, not the cache. That early
 morning (6 a.m. local) the station was 21.5 °C above the standard atmosphere. The air was 7.6%
-less dense at the ground and 3.9% less dense 3 km (9,843 ft) above the pad. Calisto climbs 1.3%
+less dense at the ground and 3.9% less dense 3 km (9,843 ft) above the pad. Calisto climbs 1.2%
 higher in it than in the standard atmosphere with no wind. The thinner air and the wind both play
 a part.
 
-Calisto is about 400 m (1,312 ft) **west** of the pad at apogee, upwind. The wind blows from the
+Calisto is about 410 m (1,345 ft) **west** of the pad at apogee, upwind. The wind blows from the
 west. A rocket just off the rail, still slow, turns into the wind
 ([weathercocking](glossary.md#weathercocking)) and flies that way. The calm flight's
-5.3 m (17 ft) west of the pad is Earth's rotation. A climbing rocket is pushed west (the Coriolis
+5.2 m (17 ft) west of the pad is Earth's rotation. A climbing rocket is pushed west (the Coriolis
 effect), as on the [Launch-day weather](weather.md#an-example) page.
 
-The two versions' apogees for Calisto differ by 24 m (79 ft), and the BUFR flight is
-150 m (492 ft) further west. Most of that is the first 186 m (610 ft) of the climb. Both start
+The two versions' apogees for Calisto differ by 18 m (59 ft), and the BUFR flight is
+103 m (338 ft) further west. Most of that is the first 186 m (610 ft) of the climb. Both start
 from the station's wind at the ground, 5.7 m/s (13 mph). In the coded message, the sounding's
 second row, 186 m (610 ft) up, is 10.7 m/s (24 mph) from the west. So its wind grows steadily
 over that climb.
 
 In the BUFR file the sounding's wind is already 11.1 m/s (25 mph) 8 m (26 ft) above the ground.
 That's where the rocket is slowest and turns into the wind the most. Without its rows below 1,438
-geopotential meters, the BUFR flight is 417.5 m (1,370 ft) west of the pad at apogee. That differs
-from the coded message's by 18 m (59 ft). This flight peaks at 2,880 m (9,450 ft), which differs
-from the coded message's by 2.0 m (6.6 ft).
+geopotential meters, the BUFR flight is 430.6 m (1,413 ft) west of the pad at apogee. That differs
+from the coded message's by 18 m (59 ft). This flight peaks at 2,860 m (9,380 ft), which differs
+from the coded message's by 2.2 m (7.2 ft).
 
 Which version is nearer the truth isn't known.
 

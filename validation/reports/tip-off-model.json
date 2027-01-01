@@ -15,20 +15,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000011123194457772103,
+          "angle_deg": 0.000011123382106062274,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00011133015229600253,
+          "apogee_move_percent_of_apogee": 0.000257133820548819,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0033941885324364272,
+          "landing_move_percent_of_apogee": 0.0035996382328411535,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00047633624538532453
+          "pitch_rate_deg_s": 0.0004763736311985312
         },
         "guided": {
-          "apogee_agl_m": 2615.3581269855013,
-          "flight_time_s": 260.9380286464212,
-          "landing_east_m": -4.340166863136385,
-          "landing_north_m": 510.01926240267113,
+          "apogee_agl_m": 2615.34389608165,
+          "flight_time_s": 260.9436072710651,
+          "landing_east_m": -4.340296729559047,
+          "landing_north_m": 510.0445981593359,
           "last_guide_leaves": {
             "angle_of_attack_deg": 8.187958434991192e-16,
             "mach": 0.09280210263420363,
@@ -43,27 +43,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.5752503015746697,
-          "landing_east_m": -0.046223435990199846,
-          "landing_north_m": 16.429609676757707,
-          "landing_range_m": 16.42941647512248
+          "apogee_m": -1.571438391159063,
+          "landing_east_m": -0.04652187955371634,
+          "landing_north_m": 16.434976760567906,
+          "landing_range_m": 16.434785874060083
         },
         "tip_off": {
-          "apogee_agl_m": 2613.7828766839266,
-          "flight_time_s": 260.854113934008,
-          "landing_east_m": -4.386390299126584,
-          "landing_north_m": 526.4488720794288,
+          "apogee_agl_m": 2613.772457690491,
+          "flight_time_s": 260.85621062506266,
+          "landing_east_m": -4.386818609112764,
+          "landing_north_m": 526.4795749199038,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0010678817038586945,
-            "mach": 0.09280210377518079,
-            "normal_force_coefficient": 0.0001346004132139862,
-            "nose_down_deg": 0.008375913389238076,
-            "nose_right_deg": -0.00003328026011263015,
-            "pitch_rate_nose_down_deg_s": 0.7169667224121575,
-            "pitch_rate_nose_right_deg_s": -0.002887444279738488,
-            "pivot_moment_m": 0.0000158478775618433,
-            "speed_m_s": 31.075441835182797,
-            "time_s": 0.32226751419900745
+            "angle_of_attack_deg": 0.0010678813988806606,
+            "mach": 0.09280210377669539,
+            "normal_force_coefficient": 0.00013460162066832352,
+            "nose_down_deg": 0.008375913201587735,
+            "nose_right_deg": -0.00003328025937038029,
+            "pitch_rate_nose_down_deg_s": 0.7169666850238441,
+            "pitch_rate_nose_right_deg_s": -0.002887444131073348,
+            "pivot_moment_m": 0.000015847273060445904,
+            "speed_m_s": 31.075441835689265,
+            "time_s": 0.322267514199005
           }
         }
       },
@@ -71,20 +71,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000011123067291836766,
+          "angle_deg": 0.000011123272288274581,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0002777965348798284,
+          "apogee_move_percent_of_apogee": 0.00026736352707237284,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.00034300971440056634,
+          "landing_move_percent_of_apogee": 0.0002208962390147489,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00047632411122473746
+          "pitch_rate_deg_s": 0.00047636314318645834
         },
         "guided": {
-          "apogee_agl_m": 2615.2180818208503,
-          "flight_time_s": 260.8648475753986,
-          "landing_east_m": -4.340796512066294,
-          "landing_north_m": 510.12411275913274,
+          "apogee_agl_m": 2615.221333690468,
+          "flight_time_s": 260.8656332161579,
+          "landing_east_m": -4.340854384667375,
+          "landing_north_m": 510.1268366865162,
           "last_guide_leaves": {
             "angle_of_attack_deg": 8.187958434991192e-16,
             "mach": 0.09280210263420363,
@@ -99,27 +99,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.5708981824186594,
-          "landing_east_m": -0.04548424248884775,
-          "landing_north_m": 16.349827480634133,
-          "landing_range_m": 16.34963093448664
+          "apogee_m": -1.5711709443567088,
+          "landing_east_m": -0.045433667367285935,
+          "landing_north_m": 16.346627846464344,
+          "landing_range_m": 16.34643098379587
         },
         "tip_off": {
-          "apogee_agl_m": 2613.6471836384317,
-          "flight_time_s": 260.7868463260925,
-          "landing_east_m": -4.386280754555142,
-          "landing_north_m": 526.4739402397669,
+          "apogee_agl_m": 2613.650162746111,
+          "flight_time_s": 260.78737713352047,
+          "landing_east_m": -4.3862880520346605,
+          "landing_north_m": 526.4734645329805,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.00106788173668626,
-            "mach": 0.09280210377365901,
-            "normal_force_coefficient": 0.00013459517754215808,
-            "nose_down_deg": 0.0083759135164054,
-            "nose_right_deg": -0.00003328026061473062,
-            "pitch_rate_nose_down_deg_s": 0.7169667345471333,
-            "pitch_rate_nose_right_deg_s": -0.0028874443284297177,
-            "pivot_moment_m": 0.000015842913046993035,
-            "speed_m_s": 31.07544183467342,
-            "time_s": 0.32226751419941
+            "angle_of_attack_deg": 0.0010678814272436236,
+            "mach": 0.09280210377642063,
+            "normal_force_coefficient": 0.00013459513854020377,
+            "nose_down_deg": 0.008375913311406722,
+            "nose_right_deg": -0.000033280259804347604,
+            "pitch_rate_nose_down_deg_s": 0.716966695512561,
+            "pitch_rate_nose_right_deg_s": -0.002887444173198682,
+            "pivot_moment_m": 0.000015842908456149,
+            "speed_m_s": 31.07544183559743,
+            "time_s": 0.32226751419902244
           }
         }
       },
@@ -147,58 +147,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.007846819687925822,
+          "angle_deg": 0.009227812621259384,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0657413946425211,
+          "apogee_move_percent_of_apogee": 0.07834036346479477,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.6767100239680441,
+          "landing_move_percent_of_apogee": 0.7857182181201364,
           "past": [
             "pitch_rate",
             "angle"
           ],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.6713267034773407
+          "pitch_rate_deg_s": 0.7854938433466693
         },
         "guided": {
-          "apogee_agl_m": 2578.9380045608436,
-          "flight_time_s": 259.0708450708503,
-          "landing_east_m": 1652.5173224918865,
-          "landing_north_m": 498.46802876811324,
+          "apogee_agl_m": 2578.474793021876,
+          "flight_time_s": 259.04339698200283,
+          "landing_east_m": 1650.3972657656784,
+          "landing_north_m": 498.89506790079827,
           "last_guide_leaves": {
             "angle_of_attack_deg": 16.054163228757993,
             "mach": 0.09654942396431433,
-            "normal_force_coefficient": 3.6358087263320416,
+            "normal_force_coefficient": 3.338231271730814,
             "nose_down_deg": -3.975693351829396e-15,
             "nose_right_deg": 0.0,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": 0.0,
-            "pivot_moment_m": 1.0991472319190105,
+            "pivot_moment_m": 1.2424486309567788,
             "speed_m_s": 31.069395148599817,
             "time_s": 0.322289787972562
           }
         },
         "moved": {
-          "apogee_m": 0.6225665732481502,
-          "landing_east_m": 20.908301887991684,
-          "landing_north_m": 17.246533792049433,
-          "landing_range_m": 25.0293941216828
+          "apogee_m": 0.9465193316277691,
+          "landing_east_m": 23.73194656816213,
+          "landing_north_m": 16.937154707533978,
+          "landing_range_m": 27.642531285593805
         },
         "tip_off": {
-          "apogee_agl_m": 2579.560571134092,
-          "flight_time_s": 259.1040886475988,
-          "landing_east_m": 1673.4256243798782,
-          "landing_north_m": 515.7145625601627,
+          "apogee_agl_m": 2579.4213123535037,
+          "flight_time_s": 259.0935801835043,
+          "landing_east_m": 1674.1292123338405,
+          "landing_north_m": 515.8322226083322,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 16.053737342419033,
-            "mach": 0.09654442273090214,
-            "normal_force_coefficient": 3.6356712903454524,
-            "nose_down_deg": 0.008375834767903817,
-            "nose_right_deg": 0.009860925879642565,
-            "pitch_rate_nose_down_deg_s": 0.7167243050017926,
-            "pitch_rate_nose_right_deg_s": 0.8456254239943184,
-            "pivot_moment_m": 1.0990968526954905,
-            "speed_m_s": 31.069405143216898,
-            "time_s": 0.32228978671698394
+            "angle_of_attack_deg": 16.053729147307518,
+            "mach": 0.0965437494508142,
+            "normal_force_coefficient": 3.338129674404969,
+            "nose_down_deg": 0.008376238792467678,
+            "nose_right_deg": 0.01124192070987991,
+            "pitch_rate_nose_down_deg_s": 0.7167791155843707,
+            "pitch_rate_nose_right_deg_s": 0.9597926683042571,
+            "pivot_moment_m": 1.2423787314879684,
+            "speed_m_s": 31.069407616162245,
+            "time_s": 0.3222897866612517
           }
         }
       },
@@ -206,20 +206,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000011428996540209144,
+          "angle_deg": 0.000010772747084559394,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00017018855575885912,
+          "apogee_move_percent_of_apogee": 0.00026949845169149715,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.007806168294806001,
+          "landing_move_percent_of_apogee": 0.008107173387639275,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0006574737192017882
+          "pitch_rate_deg_s": 0.0005766119365448108
         },
         "guided": {
-          "apogee_agl_m": 2571.6497989543573,
-          "flight_time_s": 258.6781594776765,
-          "landing_east_m": 1592.2469510264868,
-          "landing_north_m": 497.77361500653194,
+          "apogee_agl_m": 2571.707967926463,
+          "flight_time_s": 258.6818295254675,
+          "landing_east_m": 1592.528685824394,
+          "landing_north_m": 497.7611646073636,
           "last_guide_leaves": {
             "angle_of_attack_deg": 16.054163228757993,
             "mach": 0.09654942396431433,
@@ -234,27 +234,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.0634422884081687,
-          "landing_east_m": 3.6398010262707885,
-          "landing_north_m": 15.910163313573776,
-          "landing_range_m": 8.280593745939314
+          "apogee_m": -1.0608887687371862,
+          "landing_east_m": 3.6668943535487415,
+          "landing_north_m": 15.917628728669513,
+          "landing_range_m": 8.307855263863303
         },
         "tip_off": {
-          "apogee_agl_m": 2570.586356665949,
-          "flight_time_s": 258.6224328712551,
-          "landing_east_m": 1595.8867520527576,
-          "landing_north_m": 513.6837783201057,
+          "apogee_agl_m": 2570.647079157726,
+          "flight_time_s": 258.62623036453465,
+          "landing_east_m": 1596.1955801779427,
+          "landing_north_m": 513.6787933360331,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 16.05405777577235,
-            "mach": 0.09654838676759263,
-            "normal_force_coefficient": 2.0236705789680025,
-            "nose_down_deg": 0.008376686966395033,
-            "nose_right_deg": 0.0020117146996155473,
-            "pitch_rate_nose_down_deg_s": 0.7168042308151177,
-            "pitch_rate_nose_right_deg_s": 0.17414875080615627,
-            "pivot_moment_m": 0.23806607834324733,
-            "speed_m_s": 31.069398029024118,
-            "time_s": 0.322289786677757
+            "angle_of_attack_deg": 16.05405744998241,
+            "mach": 0.09654838630840955,
+            "normal_force_coefficient": 2.023670537873245,
+            "nose_down_deg": 0.008377236887126488,
+            "nose_right_deg": 0.0020123319428749574,
+            "pitch_rate_nose_down_deg_s": 0.7168722864965529,
+            "pitch_rate_nose_right_deg_s": 0.17422628429937834,
+            "pivot_moment_m": 0.23806607352548692,
+            "speed_m_s": 31.069398029957632,
+            "time_s": 0.32228978667831154
           }
         }
       },
@@ -282,20 +282,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000010631855365173363,
+          "angle_deg": 0.000010632191168216,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0002047047262183904,
+          "apogee_move_percent_of_apogee": 0.0004233133110433316,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0024601495082194886,
+          "landing_move_percent_of_apogee": 0.004823359831336875,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0004504140555150644
+          "pitch_rate_deg_s": 0.00045047875979531274
         },
         "guided": {
-          "apogee_agl_m": 2615.4813469567844,
-          "flight_time_s": 260.93257589086454,
-          "landing_east_m": -4.326424470390579,
-          "landing_north_m": 508.4269192065749,
+          "apogee_agl_m": 2615.462796231318,
+          "flight_time_s": 260.92717761661464,
+          "landing_east_m": -4.328057563225415,
+          "landing_north_m": 508.58216348236385,
           "last_guide_leaves": {
             "angle_of_attack_deg": 0.0,
             "mach": 0.0916244983992055,
@@ -310,27 +310,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.6133045471324294,
-          "landing_east_m": -0.04648939719233969,
-          "landing_north_m": 16.86684606930544,
-          "landing_range_m": 16.866639980642503
+          "apogee_m": -1.607589116926647,
+          "landing_east_m": -0.04607350796165477,
+          "landing_north_m": 16.80506231586014,
+          "landing_range_m": 16.804854845679188
         },
         "tip_off": {
-          "apogee_agl_m": 2613.868042409652,
-          "flight_time_s": 260.84782249352656,
-          "landing_east_m": -4.372913867582919,
-          "landing_north_m": 525.2937652758803,
+          "apogee_agl_m": 2613.8552071143913,
+          "flight_time_s": 260.8406350747562,
+          "landing_east_m": -4.37413107118707,
+          "landing_north_m": 525.387225798224,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0003848181734286823,
-            "mach": 0.09162449923034224,
-            "normal_force_coefficient": 0.000040917252733289735,
-            "nose_down_deg": 0.007809605559675558,
-            "nose_right_deg": -0.000030595988585714986,
-            "pitch_rate_nose_down_deg_s": 0.6590044737657034,
-            "pitch_rate_nose_right_deg_s": -0.0026179461484127585,
-            "pivot_moment_m": 4.348624991523819e-6,
-            "speed_m_s": 30.68112098180283,
-            "time_s": 0.318446059715267
+            "angle_of_attack_deg": 0.00038481770471760054,
+            "mach": 0.09162449922905162,
+            "normal_force_coefficient": 0.000040917400472426544,
+            "nose_down_deg": 0.007809605223867821,
+            "nose_right_deg": -0.000030595987276156384,
+            "pitch_rate_nose_down_deg_s": 0.6590044090563943,
+            "pitch_rate_nose_right_deg_s": -0.002617945894605575,
+            "pivot_moment_m": 4.348500159822094e-6,
+            "speed_m_s": 30.681120981369695,
+            "time_s": 0.3184460597154347
           }
         }
       },
@@ -338,20 +338,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000010631786520644602,
+          "angle_deg": 0.000010632139168463848,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00029271871121202143,
+          "apogee_move_percent_of_apogee": 0.00028440252773865205,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.00470473854617821,
+          "landing_move_percent_of_apogee": 0.0047491879350401705,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00045040808515110753
+          "pitch_rate_deg_s": 0.0004504742429445137
         },
         "guided": {
-          "apogee_agl_m": 2615.33092798307,
-          "flight_time_s": 260.8643019422108,
-          "landing_east_m": -4.327103975769772,
-          "landing_north_m": 508.5249527741666,
+          "apogee_agl_m": 2615.334280808529,
+          "flight_time_s": 260.8656847388042,
+          "landing_east_m": -4.327148434172839,
+          "landing_north_m": 508.5261915410093,
           "last_guide_leaves": {
             "angle_of_attack_deg": 0.0,
             "mach": 0.0916244983992055,
@@ -366,27 +366,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.611003458230698,
-          "landing_east_m": -0.0458844077531797,
-          "landing_north_m": 16.808165208196158,
-          "landing_range_m": 16.80795614349711
+          "apogee_m": -1.6112208813765392,
+          "landing_east_m": -0.045860356282119596,
+          "landing_north_m": 16.80700326424426,
+          "landing_range_m": 16.80679403330447
         },
         "tip_off": {
-          "apogee_agl_m": 2613.7199245248394,
-          "flight_time_s": 260.7849051867087,
-          "landing_east_m": -4.3729883835229515,
-          "landing_north_m": 525.3331179823628,
+          "apogee_agl_m": 2613.7230599271525,
+          "flight_time_s": 260.78620950546525,
+          "landing_east_m": -4.373008790454959,
+          "landing_north_m": 525.3331948052536,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.00038481817871482266,
-            "mach": 0.09162449923159263,
-            "normal_force_coefficient": 0.00004091699337801122,
-            "nose_down_deg": 0.00780960562852105,
-            "nose_right_deg": -0.00003059598885436998,
-            "pitch_rate_nose_down_deg_s": 0.6590044797365314,
-            "pitch_rate_nose_right_deg_s": -0.002617946171832445,
-            "pivot_moment_m": 4.347806557794583e-6,
-            "speed_m_s": 30.68112098222161,
-            "time_s": 0.31844605971504425
+            "angle_of_attack_deg": 0.00038481770899515146,
+            "mach": 0.09162449922785056,
+            "normal_force_coefficient": 0.00004091694343359705,
+            "nose_down_deg": 0.007809605275868299,
+            "nose_right_deg": -0.000030595987478735576,
+            "pitch_rate_nose_down_deg_s": 0.659004413573596,
+            "pitch_rate_nose_right_deg_s": -0.0026179459123034207,
+            "pivot_moment_m": 4.3478012507449835e-6,
+            "speed_m_s": 30.681120980967567,
+            "time_s": 0.31844605971560674
           }
         }
       },
@@ -414,58 +414,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.006140744120232472,
+          "angle_deg": 0.00694322256714926,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.05416066993032618,
+          "apogee_move_percent_of_apogee": 0.0637513256317884,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.54404687039991,
+          "landing_move_percent_of_apogee": 0.5716974488813725,
           "past": [
             "pitch_rate",
             "angle"
           ],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.5179066212586191
+          "pitch_rate_deg_s": 0.5822506305791997
         },
         "guided": {
-          "apogee_agl_m": 2580.4693602873626,
-          "flight_time_s": 259.1506272763379,
-          "landing_east_m": 1665.7482753211805,
-          "landing_north_m": 497.9090941626487,
+          "apogee_agl_m": 2576.663627013973,
+          "flight_time_s": 258.9450060070027,
+          "landing_east_m": 1634.8505677282456,
+          "landing_north_m": 498.0284529698916,
           "last_guide_leaves": {
             "angle_of_attack_deg": 16.249612743376375,
             "mach": 0.0954188461687751,
-            "normal_force_coefficient": 3.378778619510001,
+            "normal_force_coefficient": 3.239464579302987,
             "nose_down_deg": -3.975693351829396e-15,
             "nose_right_deg": 0.0,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": 0.0,
-            "pivot_moment_m": 0.8699636899383973,
+            "pivot_moment_m": 0.9542486842636411,
             "speed_m_s": 30.675266916597753,
             "time_s": 0.3184675972246529
           }
         },
         "moved": {
-          "apogee_m": 0.17404844426528143,
-          "landing_east_m": 16.95773678292676,
-          "landing_north_m": 17.195085100000313,
-          "landing_range_m": 21.21028119945413
+          "apogee_m": 0.42118211028491714,
+          "landing_east_m": 17.691037369069818,
+          "landing_north_m": 16.465248024672803,
+          "landing_range_m": 21.753792314621478
         },
         "tip_off": {
-          "apogee_agl_m": 2580.643408731628,
-          "flight_time_s": 259.1601865956931,
-          "landing_east_m": 1682.7060121041072,
-          "landing_north_m": 515.104179262649,
+          "apogee_agl_m": 2577.084809124258,
+          "flight_time_s": 258.9675142423619,
+          "landing_east_m": 1652.5416050973154,
+          "landing_north_m": 514.4937009945644,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 16.24985152020472,
-            "mach": 0.09541523674035464,
-            "normal_force_coefficient": 3.3788508852481707,
-            "nose_down_deg": 0.007810118743053628,
-            "nose_right_deg": 0.007650619885001747,
-            "pitch_rate_nose_down_deg_s": 0.6588542864317569,
-            "pitch_rate_nose_right_deg_s": 0.6467353108221413,
-            "pivot_moment_m": 0.8699858900824289,
-            "speed_m_s": 30.67527162164859,
-            "time_s": 0.3184675956033402
+            "angle_of_attack_deg": 16.249916390324646,
+            "mach": 0.0954148786960849,
+            "normal_force_coefficient": 3.239539273851345,
+            "nose_down_deg": 0.0078103705560741065,
+            "nose_right_deg": 0.008453099835794736,
+            "pitch_rate_nose_down_deg_s": 0.6588869173849607,
+            "pitch_rate_nose_right_deg_s": 0.7110793922383054,
+            "pivot_moment_m": 0.9542873454339889,
+            "speed_m_s": 30.675272475786795,
+            "time_s": 0.31846759559010496
           }
         }
       },
@@ -473,20 +473,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000010488738826731288,
+          "angle_deg": 0.000010117241485756449,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00027758822696519116,
+          "apogee_move_percent_of_apogee": 0.00038819245070643147,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0018736246043055277,
+          "landing_move_percent_of_apogee": 0.0025548888581164607,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0005667755113245827
+          "pitch_rate_deg_s": 0.0005223429170696324
         },
         "guided": {
-          "apogee_agl_m": 2577.1361818558426,
-          "flight_time_s": 258.96684614815507,
-          "landing_east_m": 1636.7614450859649,
-          "landing_north_m": 497.6422361962891,
+          "apogee_agl_m": 2577.30603453279,
+          "flight_time_s": 258.97695360537887,
+          "landing_east_m": 1637.9033706468006,
+          "landing_north_m": 497.62806840767837,
           "last_guide_leaves": {
             "angle_of_attack_deg": 16.249612743376375,
             "mach": 0.0954188461687751,
@@ -501,27 +501,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.2144200747075047,
-          "landing_east_m": 2.943649107559395,
-          "landing_north_m": 16.385436538107797,
-          "landing_range_m": 7.646670248815099
+          "apogee_m": -1.2115700060426207,
+          "landing_east_m": 2.9555162628055314,
+          "landing_north_m": 16.365332114244325,
+          "landing_range_m": 7.648964388461536
         },
         "tip_off": {
-          "apogee_agl_m": 2575.921761781135,
-          "flight_time_s": 258.9033260724564,
-          "landing_east_m": 1639.7050941935242,
-          "landing_north_m": 514.0276727343969,
+          "apogee_agl_m": 2576.0944645267473,
+          "flight_time_s": 258.91357781942594,
+          "landing_east_m": 1640.858886909606,
+          "landing_north_m": 513.9934005219227,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 16.249646765374717,
-            "mach": 0.09541812114814688,
-            "normal_force_coefficient": 1.7279967112557797,
-            "nose_down_deg": 0.00781065804939859,
-            "nose_right_deg": 0.0015081260725652195,
-            "pitch_rate_nose_down_deg_s": 0.6589017534080246,
-            "pitch_rate_nose_right_deg_s": 0.12872869597177042,
-            "pivot_moment_m": 0.18347159372685873,
-            "speed_m_s": 30.675268344985103,
-            "time_s": 0.3184675955288576
+            "angle_of_attack_deg": 16.249646602358634,
+            "mach": 0.0954181208909836,
+            "normal_force_coefficient": 1.7279966939068414,
+            "nose_down_deg": 0.007810977980457912,
+            "nose_right_deg": 0.0015084875184460513,
+            "pitch_rate_nose_down_deg_s": 0.6589400892087102,
+            "pitch_rate_nose_right_deg_s": 0.12877448447384532,
+            "pivot_moment_m": 0.18347159189457685,
+            "speed_m_s": 30.675268344820033,
+            "time_s": 0.31846759552882586
           }
         }
       },
@@ -549,20 +549,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000016050033920423396,
+          "angle_deg": 0.000016051327745964824,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0001832767995186336,
+          "apogee_move_percent_of_apogee": 0.00018073366013468786,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.011540525190646406,
+          "landing_move_percent_of_apogee": 0.009243636955990252,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0004910264146033781
+          "pitch_rate_deg_s": 0.0004912087611233668
         },
         "guided": {
-          "apogee_agl_m": 540.3406618149558,
-          "flight_time_s": 39.74736387794931,
-          "landing_east_m": 18.905767729405337,
-          "landing_north_m": 19.331773014358177,
+          "apogee_agl_m": 540.3407250386085,
+          "flight_time_s": 39.740374508820416,
+          "landing_east_m": 19.09547133629571,
+          "landing_north_m": 19.528476061234517,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.7052441752300572e-16,
             "mach": 0.055066525949770594,
@@ -577,27 +577,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.019532403029757006,
-          "landing_east_m": 0.8603182937591463,
-          "landing_north_m": 0.8713983939421972,
-          "landing_range_m": 1.2245205045599121
+          "apogee_m": -0.01951866623812748,
+          "landing_east_m": 0.869038152674591,
+          "landing_north_m": 0.8802248777322816,
+          "landing_range_m": 1.2369273247633679
         },
         "tip_off": {
-          "apogee_agl_m": 540.321129411926,
-          "flight_time_s": 39.74777505685506,
-          "landing_east_m": 19.766086023164483,
-          "landing_north_m": 20.203171408300374,
+          "apogee_agl_m": 540.3212063723704,
+          "flight_time_s": 39.740060422206106,
+          "landing_east_m": 19.9645094889703,
+          "landing_north_m": 20.4087009389668,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.004621665586233081,
-            "mach": 0.05506652747833503,
-            "normal_force_coefficient": 0.0009506551013005251,
-            "nose_down_deg": 0.009066725633198302,
-            "nose_right_deg": -0.00006392555231906252,
-            "pitch_rate_nose_down_deg_s": 0.542770345330828,
-            "pitch_rate_nose_right_deg_s": -0.0038854415910290208,
-            "pivot_moment_m": 0.00002902572505516783,
-            "speed_m_s": 18.651616197294977,
-            "time_s": 0.3776055322831641
+            "angle_of_attack_deg": 0.004621662279929592,
+            "mach": 0.055066527482490926,
+            "normal_force_coefficient": 0.0009507284331390678,
+            "nose_down_deg": 0.00906672433936832,
+            "nose_right_deg": -0.00006392554324305157,
+            "pitch_rate_nose_down_deg_s": 0.542770162969509,
+            "pitch_rate_nose_right_deg_s": -0.0038854403047286217,
+            "pivot_moment_m": 0.000028998267246568756,
+            "speed_m_s": 18.65161619869737,
+            "time_s": 0.37760553228183646
           }
         }
       },
@@ -605,20 +605,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000016048894877258503,
+          "angle_deg": 0.00001605055036878321,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00020008164456151024,
+          "apogee_move_percent_of_apogee": 0.00020024397099964355,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0050152949256644,
+          "landing_move_percent_of_apogee": 0.004286353496543607,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0004909307951115453
+          "pitch_rate_deg_s": 0.0004911437872202509
         },
         "guided": {
-          "apogee_agl_m": 540.3399336332186,
-          "flight_time_s": 39.74845380992039,
-          "landing_east_m": 19.12065173021318,
-          "landing_north_m": 19.55459638467106,
+          "apogee_agl_m": 540.3399212227442,
+          "flight_time_s": 39.75144091762742,
+          "landing_east_m": 19.092804931969596,
+          "landing_north_m": 19.525721680042363,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.7052441752300572e-16,
             "mach": 0.055066525949770594,
@@ -633,27 +633,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.01962317456047913,
-          "landing_east_m": 0.8849163950256411,
-          "landing_north_m": 0.896642020284002,
-          "landing_range_m": 1.2597663675546542
+          "apogee_m": -0.01962405136828238,
+          "landing_east_m": 0.8876362118889922,
+          "landing_north_m": 0.8994890979134453,
+          "landing_range_m": 1.2637035657727544
         },
         "tip_off": {
-          "apogee_agl_m": 540.3203104586581,
-          "flight_time_s": 39.74862046938533,
-          "landing_east_m": 20.00556812523882,
-          "landing_north_m": 20.451238404955063,
+          "apogee_agl_m": 540.320297171376,
+          "flight_time_s": 39.751799138283154,
+          "landing_east_m": 19.980441143858588,
+          "landing_north_m": 20.425210777955808,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.004621666858558707,
-            "mach": 0.05506652747958059,
-            "normal_force_coefficient": 0.0009505431800129382,
-            "nose_down_deg": 0.009066726772245395,
-            "nose_right_deg": -0.00006392556033743966,
-            "pitch_rate_nose_down_deg_s": 0.5427704409581285,
-            "pitch_rate_nose_right_deg_s": -0.0038854422712085797,
-            "pivot_moment_m": 0.000028940863178896934,
-            "speed_m_s": 18.6516161977195,
-            "time_s": 0.37760553228249516
+            "angle_of_attack_deg": 0.0046216631421051564,
+            "mach": 0.05506652747924944,
+            "normal_force_coefficient": 0.000950542415645946,
+            "nose_down_deg": 0.009066725116748177,
+            "nose_right_deg": -0.00006392554871201534,
+            "pitch_rate_nose_down_deg_s": 0.5427702279487107,
+            "pitch_rate_nose_right_deg_s": -0.003885440766660854,
+            "pivot_moment_m": 0.000028940839906478654,
+            "speed_m_s": 18.651616197601236,
+            "time_s": 0.37760553228230026
           }
         }
       },
@@ -681,11 +681,11 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.06713654488269842,
+          "angle_deg": 0.07960766192645663,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.3792726725563463,
+          "apogee_move_percent_of_apogee": 0.5035534340941314,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 1.6777457363027768,
+          "landing_move_percent_of_apogee": 2.24756984157235,
           "past": [
             "pitch_rate",
             "angle",
@@ -693,48 +693,48 @@
             "landing_move"
           ],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 4.009834320912897
+          "pitch_rate_deg_s": 4.73301853752761
         },
         "guided": {
-          "apogee_agl_m": 495.5911040094647,
-          "flight_time_s": 37.49845611690179,
-          "landing_east_m": -39.433387624870505,
-          "landing_north_m": 74.58187733142158,
+          "apogee_agl_m": 495.6381850410816,
+          "flight_time_s": 37.50009035039173,
+          "landing_east_m": -38.58692139377183,
+          "landing_north_m": 73.8141635488256,
           "last_guide_leaves": {
             "angle_of_attack_deg": 25.61831451582435,
             "mach": 0.061050355887417675,
-            "normal_force_coefficient": 8.756691862143347,
+            "normal_force_coefficient": 7.610630257664659,
             "nose_down_deg": -3.3793393490549868e-15,
             "nose_right_deg": 9.93923337957349e-17,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": 0.0,
-            "pivot_moment_m": 2.438766696461993,
+            "pivot_moment_m": 2.863623052369201,
             "speed_m_s": 18.64559165556187,
             "time_s": 0.377653223757308
           }
         },
         "moved": {
-          "apogee_m": 1.9480216050698118,
-          "landing_east_m": 6.995551369139662,
-          "landing_north_m": -5.239383604814961,
-          "landing_range_m": -7.810451098065798
+          "apogee_m": 2.5522742592000895,
+          "landing_east_m": 8.953115830763135,
+          "landing_north_m": -7.200684839320758,
+          "landing_range_m": -10.383944742898763
         },
         "tip_off": {
-          "apogee_agl_m": 497.5391256145345,
-          "flight_time_s": 37.60605500380997,
-          "landing_east_m": -32.43783625573084,
-          "landing_north_m": 69.34249372660662,
+          "apogee_agl_m": 498.1904593002817,
+          "flight_time_s": 37.64089503767013,
+          "landing_east_m": -29.633805563008696,
+          "landing_north_m": 66.61347870950485,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 25.60212936504607,
-            "mach": 0.061005566880190466,
-            "normal_force_coefficient": 8.749257002585871,
-            "nose_down_deg": 0.00905154652990827,
-            "nose_right_deg": 0.07150323240044835,
-            "pitch_rate_nose_down_deg_s": 0.5412022592525472,
-            "pitch_rate_nose_right_deg_s": 4.273625435757821,
-            "pivot_moment_m": 2.4360199058218654,
-            "speed_m_s": 18.646047041831423,
-            "time_s": 0.3776532158930684
+            "angle_of_attack_deg": 25.5997444077946,
+            "mach": 0.06099801212944507,
+            "normal_force_coefficient": 7.606355107849515,
+            "nose_down_deg": 0.009053739424510121,
+            "nose_right_deg": 0.08397435133374612,
+            "pitch_rate_nose_down_deg_s": 0.5414120354372821,
+            "pitch_rate_nose_right_deg_s": 4.99680978191882,
+            "pivot_moment_m": 2.85889407508599,
+            "speed_m_s": 18.646220023882865,
+            "time_s": 0.37765320851577217
           }
         }
       },
@@ -742,20 +742,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.00002605210018825758,
+          "angle_deg": 0.00002007546211035163,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0009371354452991241,
+          "apogee_move_percent_of_apogee": 0.000020061397404173415,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.00870867328893267,
+          "landing_move_percent_of_apogee": 0.0052925024323709855,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.001393112045589319
+          "pitch_rate_deg_s": 0.0008787844389544309
         },
         "guided": {
-          "apogee_agl_m": 487.3335559603391,
-          "flight_time_s": 37.035568274175915,
-          "landing_east_m": -62.116978270860066,
-          "landing_north_m": 96.76795663625202,
+          "apogee_agl_m": 487.27386236901833,
+          "flight_time_s": 37.03281795500573,
+          "landing_east_m": -62.52114677946153,
+          "landing_north_m": 97.15299953300824,
           "last_guide_leaves": {
             "angle_of_attack_deg": 25.61831451582435,
             "mach": 0.061050355887417675,
@@ -770,27 +770,27 @@
           }
         },
         "moved": {
-          "apogee_m": 0.09944276817952868,
-          "landing_east_m": 1.062418542804636,
-          "landing_north_m": 0.418757849846628,
-          "landing_range_m": -0.2160476188919631
+          "apogee_m": 0.10409665608278829,
+          "landing_east_m": 1.076036320236426,
+          "landing_north_m": 0.40914465228060237,
+          "landing_range_m": -0.232748484496895
         },
         "tip_off": {
-          "apogee_agl_m": 487.4329987285186,
-          "flight_time_s": 37.04113266726512,
-          "landing_east_m": -61.05455972805543,
-          "landing_north_m": 97.18671448609865,
+          "apogee_agl_m": 487.3779590251011,
+          "flight_time_s": 37.038645127655116,
+          "landing_east_m": -61.445110459225106,
+          "landing_north_m": 97.56214418528884,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 25.617274082536447,
-            "mach": 0.061047598328382795,
-            "normal_force_coefficient": 5.269194254934415,
-            "nose_down_deg": 0.009059006310739741,
-            "nose_right_deg": 0.004354424880145844,
-            "pitch_rate_nose_down_deg_s": 0.5417571493180114,
-            "pitch_rate_nose_right_deg_s": 0.26305034419507306,
-            "pivot_moment_m": 0.16024400052556587,
-            "speed_m_s": 18.645600173867138,
-            "time_s": 0.3776532237682135
+            "angle_of_attack_deg": 25.617267696052696,
+            "mach": 0.061047591312906296,
+            "normal_force_coefficient": 5.269192940594493,
+            "nose_down_deg": 0.009062526190489861,
+            "nose_right_deg": 0.004361769813649316,
+            "pitch_rate_nose_down_deg_s": 0.5420608974399881,
+            "pitch_rate_nose_right_deg_s": 0.26371979837880943,
+            "pivot_moment_m": 0.1602439608391517,
+            "speed_m_s": 18.645600191555406,
+            "time_s": 0.3776532237684336
           }
         }
       },
@@ -818,20 +818,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 1.3896529581809925e-8,
+          "angle_deg": 1.389651413756261e-8,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0009458779415269943,
+          "apogee_move_percent_of_apogee": 0.0009458815825169496,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 4.5337701718124883e-7,
+          "landing_move_percent_of_apogee": 4.266300845662088e-7,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 1.4903224444482236e-6
+          "pitch_rate_deg_s": 1.4903222680662293e-6
         },
         "guided": {
-          "apogee_agl_m": 1220.2643319333613,
-          "flight_time_s": 84.51689717771679,
-          "landing_east_m": -1.2626184353227905,
-          "landing_north_m": 0.0010576676448608173,
+          "apogee_agl_m": 1220.264331996788,
+          "flight_time_s": 84.51689718254659,
+          "landing_east_m": -1.2625831575997675,
+          "landing_north_m": 0.0010576221540028361,
           "last_guide_leaves": {
             "angle_of_attack_deg": 0.0,
             "mach": 0.056930933125920256,
@@ -846,25 +846,25 @@
           }
         },
         "moved": {
-          "apogee_m": -3.4680208500503795e-6,
-          "landing_east_m": -0.005584213147019179,
-          "landing_north_m": 4.840522295854882e-6,
-          "landing_range_m": 0.00558421524259467
+          "apogee_m": -3.512419880280504e-6,
+          "landing_east_m": -0.005583886988876685,
+          "landing_north_m": 4.840087676256108e-6,
+          "landing_range_m": 0.0055838890842003774
         },
         "tip_off": {
-          "apogee_agl_m": 1220.2643284653404,
-          "flight_time_s": 84.5168970771832,
-          "landing_east_m": -1.2682026484698097,
-          "landing_north_m": 0.0010625081671566722,
+          "apogee_agl_m": 1220.2643284843682,
+          "flight_time_s": 84.51689708494055,
+          "landing_east_m": -1.2681670445886442,
+          "landing_north_m": 0.0010624622416790922,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 2.2090440519929244e-6,
+            "angle_of_attack_deg": 2.209044063845651e-6,
             "mach": 0.056930933437846144,
-            "normal_force_coefficient": 2.4007315015344563e-7,
-            "nose_down_deg": 7.713769207488332e-8,
-            "nose_right_deg": 4.419225191851946e-6,
-            "pitch_rate_nose_down_deg_s": 5.681720023665712e-6,
-            "pitch_rate_nose_right_deg_s": 0.0003255065315443976,
-            "pivot_moment_m": -1.0525470927965195e-7,
+            "normal_force_coefficient": 2.4007315481513047e-7,
+            "nose_down_deg": 7.713769180534682e-8,
+            "nose_right_deg": 4.419225176410051e-6,
+            "pitch_rate_nose_down_deg_s": 5.681720020587551e-6,
+            "pitch_rate_nose_right_deg_s": 0.0003255065313680425,
+            "pivot_moment_m": -1.052547135435509e-7,
             "speed_m_s": 19.327375826844307,
             "time_s": 0.24315474681710209
           }
@@ -874,20 +874,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 1.3896354422324405e-8,
+          "angle_deg": 1.3896346600048427e-8,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0009458692148160524,
+          "apogee_move_percent_of_apogee": 0.0009458682323012462,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 2.0830933371854044e-7,
+          "landing_move_percent_of_apogee": 2.5386004566609054e-7,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 1.490315654998012e-6
+          "pitch_rate_deg_s": 1.4903155607559204e-6
         },
         "guided": {
-          "apogee_agl_m": 1220.2643315767632,
-          "flight_time_s": 84.5168971221157,
-          "landing_east_m": -1.2630326778255798,
-          "landing_north_m": 0.0010581961385371726,
+          "apogee_agl_m": 1220.264331620457,
+          "flight_time_s": 84.51689712839789,
+          "landing_east_m": -1.2630363094475863,
+          "landing_north_m": 0.0010582008009708923,
           "last_guide_leaves": {
             "angle_of_attack_deg": 0.0,
             "mach": 0.056930933125920256,
@@ -902,25 +902,25 @@
           }
         },
         "moved": {
-          "apogee_m": -3.361605422469438e-6,
-          "landing_east_m": -0.005581224733424817,
-          "landing_north_m": 4.8373209222464e-6,
-          "landing_range_m": 0.00558122682739004
+          "apogee_m": -3.349624421389308e-6,
+          "landing_east_m": -0.005581780190693442,
+          "landing_north_m": 4.838024425112605e-6,
+          "landing_range_m": 0.00558178228505346
         },
         "tip_off": {
-          "apogee_agl_m": 1220.2643282151578,
-          "flight_time_s": 84.51689704394596,
-          "landing_east_m": -1.2686139025590046,
-          "landing_north_m": 0.001063033459459419,
+          "apogee_agl_m": 1220.2643282708325,
+          "flight_time_s": 84.51689704300989,
+          "landing_east_m": -1.2686180896382797,
+          "landing_north_m": 0.0010630388253960049,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 2.2090440889062408e-6,
+            "angle_of_attack_deg": 2.2090440948095878e-6,
             "mach": 0.056930933437846144,
-            "normal_force_coefficient": 2.4007533058523186e-7,
-            "nose_down_deg": 7.713768901795306e-8,
-            "nose_right_deg": 4.419225016719138e-6,
-            "pitch_rate_nose_down_deg_s": 5.68171990517563e-6,
-            "pitch_rate_nose_right_deg_s": 0.00032550652475598144,
-            "pivot_moment_m": -1.0525712594800391e-7,
+            "normal_force_coefficient": 2.40075331226798e-7,
+            "nose_down_deg": 7.713768888143775e-8,
+            "nose_right_deg": 4.419225008898053e-6,
+            "pitch_rate_nose_down_deg_s": 5.6817199035309694e-6,
+            "pitch_rate_nose_right_deg_s": 0.0003255065246617537,
+            "pivot_moment_m": -1.052571262292882e-7,
             "speed_m_s": 19.327375826844307,
             "time_s": 0.24315474681710209
           }
@@ -950,57 +950,57 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.0019076361556806588,
+          "angle_deg": 0.004293648296281139,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.016665704146680144,
+          "apogee_move_percent_of_apogee": 0.03703247334207825,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.17780327500783027,
+          "landing_move_percent_of_apogee": 0.4311810774025672,
           "past": [
             "pitch_rate"
           ],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.1365658073416959
+          "pitch_rate_deg_s": 0.3092889009710514
         },
         "guided": {
-          "apogee_agl_m": 1205.0479063382202,
-          "flight_time_s": 84.2004593352208,
-          "landing_east_m": -425.9284407425667,
-          "landing_north_m": 7.374966513658396,
+          "apogee_agl_m": 1206.243482564183,
+          "flight_time_s": 84.21689998691829,
+          "landing_east_m": -440.61230593432623,
+          "landing_north_m": 7.643601982086123,
           "last_guide_leaves": {
             "angle_of_attack_deg": 24.83037291924134,
             "mach": 0.0627150159367838,
-            "normal_force_coefficient": 5.30575035292026,
+            "normal_force_coefficient": 4.240553317850503,
             "nose_down_deg": -3.508354649267438e-15,
             "nose_right_deg": 0.0,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": 0.0,
-            "pivot_moment_m": -0.41573980218966256,
+            "pivot_moment_m": 0.7522613588582177,
             "speed_m_s": 19.322756282591516,
             "time_s": 0.243173984907517
           }
         },
         "moved": {
-          "apogee_m": -0.06509858706317573,
-          "landing_east_m": 0.7617314232263652,
-          "landing_north_m": -0.014031057600247365,
-          "landing_range_m": -0.7618601723914367
+          "apogee_m": 0.18021438520327138,
+          "landing_east_m": -2.2896342721402902,
+          "landing_north_m": 0.041797470449435714,
+          "landing_range_m": 2.2900148112578336
         },
         "tip_off": {
-          "apogee_agl_m": 1204.982807751157,
-          "flight_time_s": 84.19843389684547,
-          "landing_east_m": -425.1667093193403,
-          "landing_north_m": 7.360935456058149,
+          "apogee_agl_m": 1206.4236969493863,
+          "flight_time_s": 84.22195260306313,
+          "landing_east_m": -442.9019402064665,
+          "landing_north_m": 7.685399452535559,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 24.83054714118959,
-            "mach": 0.0627153895588911,
-            "normal_force_coefficient": 5.305803521317509,
-            "nose_down_deg": 7.705805984869198e-8,
-            "nose_right_deg": -0.0005624149505839013,
-            "pitch_rate_nose_down_deg_s": 5.681762379204727e-6,
-            "pitch_rate_nose_right_deg_s": -0.0439232605346321,
-            "pivot_moment_m": -0.4157383135242796,
-            "speed_m_s": 19.322756494034245,
-            "time_s": 0.2431739847701287
+            "angle_of_attack_deg": 24.830036198999764,
+            "mach": 0.06271392078399575,
+            "normal_force_coefficient": 4.2404755371291865,
+            "nose_down_deg": 7.696986584828564e-8,
+            "nose_right_deg": 0.0018235971900165831,
+            "pitch_rate_nose_down_deg_s": 5.673440991466966e-6,
+            "pitch_rate_nose_right_deg_s": 0.12879983309472393,
+            "pivot_moment_m": 0.752231047943063,
+            "speed_m_s": 19.322756359725897,
+            "time_s": 0.2431739849488209
           }
         }
       },
@@ -1008,20 +1008,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 6.201891484186693e-6,
+          "angle_deg": 5.54144041416629e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0003401522052833536,
+          "apogee_move_percent_of_apogee": 0.0005740253928554858,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.009442889597274776,
+          "landing_move_percent_of_apogee": 0.011887163047923095,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0001898788115711062
+          "pitch_rate_deg_s": 0.00011586535193074964
         },
         "guided": {
-          "apogee_agl_m": 1204.2621089584618,
-          "flight_time_s": 84.07562547888438,
-          "landing_east_m": -417.2579566669376,
-          "landing_north_m": 7.215979398250433,
+          "apogee_agl_m": 1204.2600425244682,
+          "flight_time_s": 84.07949026672873,
+          "landing_east_m": -417.1108262152842,
+          "landing_north_m": 7.21328707445729,
           "last_guide_leaves": {
             "angle_of_attack_deg": 24.83037291924134,
             "mach": 0.0627150159367838,
@@ -1036,27 +1036,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.2699301500672391,
-          "landing_east_m": 3.016690430376343,
-          "landing_north_m": -0.05527994074121878,
-          "landing_range_m": -3.0171952680834124
+          "apogee_m": -0.272747097921183,
+          "landing_east_m": 3.0461262089217485,
+          "landing_north_m": -0.05581853628148625,
+          "landing_range_m": -3.046635957478202
         },
         "tip_off": {
-          "apogee_agl_m": 1203.9921788083946,
-          "flight_time_s": 84.06746220333879,
-          "landing_east_m": -414.2412662365613,
-          "landing_north_m": 7.160699457509215,
+          "apogee_agl_m": 1203.987295426547,
+          "flight_time_s": 84.07126709171918,
+          "landing_east_m": -414.06470000636244,
+          "landing_north_m": 7.157468538175804,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 24.83093321990349,
-            "mach": 0.0627165487059623,
-            "normal_force_coefficient": 2.6989113121029,
-            "nose_down_deg": 7.712373309566805e-8,
-            "nose_right_deg": -0.0024638492147833996,
-            "pitch_rate_nose_down_deg_s": 5.6894735571415214e-6,
-            "pitch_rate_nose_right_deg_s": -0.18029918906590398,
-            "pivot_moment_m": -1.1835081321420455,
-            "speed_m_s": 19.322757396548365,
-            "time_s": 0.24317398472348775
+            "angle_of_attack_deg": 24.83093380290771,
+            "mach": 0.06271654933032846,
+            "normal_force_coefficient": 2.698911375511968,
+            "nose_down_deg": 7.713661658403661e-8,
+            "nose_right_deg": -0.002464509665854247,
+            "pitch_rate_nose_down_deg_s": 5.6908791635097545e-6,
+            "pitch_rate_nose_right_deg_s": -0.18037320252653927,
+            "pivot_moment_m": -1.1835081599750312,
+            "speed_m_s": 19.322757395543988,
+            "time_s": 0.243173984725145
           }
         }
       },
@@ -1084,20 +1084,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005612287342070863,
-          "angle_deg": 0.00006447622687627235,
+          "angle_deg": 0.0000644762292235082,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.003319424587484406,
+          "apogee_move_percent_of_apogee": 0.003643859666765084,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.06009112460539896,
+          "landing_move_percent_of_apogee": 0.05650282310480657,
           "past": [],
           "pitch_rate_bar_deg_s": 0.2090219273844776,
-          "pitch_rate_deg_s": 0.0012137264643922586
+          "pitch_rate_deg_s": 0.001213726817211961
         },
         "guided": {
-          "apogee_agl_m": 778.807957396006,
-          "flight_time_s": 58.65853366116285,
-          "landing_east_m": 159.01481288124174,
-          "landing_north_m": 120.7288118960299,
+          "apogee_agl_m": 778.7920678814908,
+          "flight_time_s": 58.64991752677414,
+          "landing_east_m": 158.7750776103262,
+          "landing_north_m": 120.54586898082513,
           "last_guide_leaves": {
             "angle_of_attack_deg": 8.472728858104349e-16,
             "mach": 0.06669688042755377,
@@ -1112,27 +1112,27 @@
           }
         },
         "moved": {
-          "apogee_m": -2.6564489969644,
-          "landing_east_m": 22.832294533196546,
-          "landing_north_m": 17.29287276183436,
-          "landing_range_m": 28.6418599122527
+          "apogee_m": -2.6539245516305527,
+          "landing_east_m": 22.809958314377837,
+          "landing_north_m": 17.276117849521455,
+          "landing_range_m": 28.61393854760837
         },
         "tip_off": {
-          "apogee_agl_m": 776.1515083990416,
-          "flight_time_s": 58.531448745264456,
-          "landing_east_m": 181.84710741443828,
-          "landing_north_m": 138.02168465786426,
+          "apogee_agl_m": 776.1381433298602,
+          "flight_time_s": 58.53033788118093,
+          "landing_east_m": 181.58503592470404,
+          "landing_north_m": 137.8219868303466,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.02346639619449966,
-            "mach": 0.06669694149229952,
-            "normal_force_coefficient": 0.002629408883118937,
-            "nose_down_deg": 0.05605828704334876,
-            "nose_right_deg": -0.00011133348023126765,
-            "pitch_rate_nose_down_deg_s": 2.089001296654299,
-            "pitch_rate_nose_right_deg_s": -0.004228697154955272,
-            "pivot_moment_m": 0.0015863295221921832,
-            "speed_m_s": 22.523318712981563,
-            "time_s": 0.5096706824452787
+            "angle_of_attack_deg": 0.023466396188039466,
+            "mach": 0.06669694148842001,
+            "normal_force_coefficient": 0.002629648873429273,
+            "nose_down_deg": 0.05605828704100151,
+            "nose_right_deg": -0.00011133348022570168,
+            "pitch_rate_nose_down_deg_s": 2.0890012963014715,
+            "pitch_rate_nose_right_deg_s": -0.004228697154230901,
+            "pivot_moment_m": 0.00158632883335881,
+            "speed_m_s": 22.52331871167145,
+            "time_s": 0.5096706824456425
           }
         }
       },
@@ -1140,20 +1140,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005612287342070863,
-          "angle_deg": 0.00006443821763175711,
+          "angle_deg": 0.00006443822786594863,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0006109559451351367,
+          "apogee_move_percent_of_apogee": 0.0006683494774532489,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.01973134932599099,
+          "landing_move_percent_of_apogee": 0.019194678799798904,
           "past": [],
           "pitch_rate_bar_deg_s": 0.2090219273844776,
-          "pitch_rate_deg_s": 0.0012117935078134062
+          "pitch_rate_deg_s": 0.001211794149371732
         },
         "guided": {
-          "apogee_agl_m": 778.6222500781203,
-          "flight_time_s": 58.556424447742494,
-          "landing_east_m": 160.23206938773438,
-          "landing_north_m": 121.65733208039802,
+          "apogee_agl_m": 778.624315253139,
+          "flight_time_s": 58.55730365645287,
+          "landing_east_m": 160.22894563433854,
+          "landing_north_m": 121.6549479276639,
           "last_guide_leaves": {
             "angle_of_attack_deg": 8.472728858104349e-16,
             "mach": 0.06669688042755377,
@@ -1168,27 +1168,27 @@
           }
         },
         "moved": {
-          "apogee_m": -2.6775237248921258,
-          "landing_east_m": 22.33850374754232,
-          "landing_north_m": 16.916125494271597,
-          "landing_range_m": 28.020759211637085
+          "apogee_m": -2.6770771429899014,
+          "landing_east_m": 22.341820873558248,
+          "landing_north_m": 16.91866215992576,
+          "landing_range_m": 28.02493506886873
         },
         "tip_off": {
-          "apogee_agl_m": 775.9447263532281,
-          "flight_time_s": 58.42395932314378,
-          "landing_east_m": 182.5705731352767,
-          "landing_north_m": 138.57345757466962,
+          "apogee_agl_m": 775.9472381101491,
+          "flight_time_s": 58.42489655493063,
+          "landing_east_m": 182.5707665078968,
+          "landing_north_m": 138.57361008758966,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.02346643177117261,
-            "mach": 0.06669694149226758,
-            "normal_force_coefficient": 0.0026243392423138255,
-            "nose_down_deg": 0.056058325052757416,
-            "nose_right_deg": -0.0001113335555766202,
-            "pitch_rate_nose_down_deg_s": 2.089003229653506,
-            "pitch_rate_nose_right_deg_s": -0.004228701039667466,
-            "pivot_moment_m": 0.0015815153970598177,
-            "speed_m_s": 22.523318713094284,
-            "time_s": 0.5096706824457706
+            "angle_of_attack_deg": 0.023466431757099542,
+            "mach": 0.0666969414921672,
+            "normal_force_coefficient": 0.0026243392407399742,
+            "nose_down_deg": 0.056058325042523185,
+            "nose_right_deg": -0.00011133355555992228,
+            "pitch_rate_nose_down_deg_s": 2.089003229011934,
+            "pitch_rate_nose_right_deg_s": -0.00422870103845309,
+            "pivot_moment_m": 0.0015815153961113663,
+            "speed_m_s": 22.523318713060338,
+            "time_s": 0.5096706824449478
           }
         }
       },
@@ -1216,11 +1216,11 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005902869095962825,
-          "angle_deg": 0.05172563071896899,
+          "angle_deg": 0.05175405029572957,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.29467784060649804,
+          "apogee_move_percent_of_apogee": 0.21129096504601633,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 4.0818725098713236,
+          "landing_move_percent_of_apogee": 4.999649697985268,
           "past": [
             "pitch_rate",
             "angle",
@@ -1228,48 +1228,48 @@
             "landing_move"
           ],
           "pitch_rate_bar_deg_s": 0.2201401408942418,
-          "pitch_rate_deg_s": 1.9265934710505195
+          "pitch_rate_deg_s": 1.927648476907389
         },
         "guided": {
-          "apogee_agl_m": 763.0250209346179,
-          "flight_time_s": 57.7964154345115,
-          "landing_east_m": 278.6650794748453,
-          "landing_north_m": -48.30608312932532,
+          "apogee_agl_m": 766.667699121298,
+          "flight_time_s": 58.00853223493335,
+          "landing_east_m": 302.57053250942363,
+          "landing_north_m": -78.82052682654654,
           "last_guide_leaves": {
             "angle_of_attack_deg": 21.655820359045563,
             "mach": 0.07174459208234685,
-            "normal_force_coefficient": 6.567616185846907,
+            "normal_force_coefficient": 5.804119629106287,
             "nose_down_deg": -3.1805546814635168e-15,
             "nose_right_deg": -7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": 0.0,
-            "pivot_moment_m": 5.341475912508853,
+            "pivot_moment_m": 5.343665942105819,
             "speed_m_s": 22.51776365115101,
             "time_s": 0.5097175145816635
           }
         },
         "moved": {
-          "apogee_m": 0.7529451486336711,
-          "landing_east_m": 47.869821798608996,
-          "landing_north_m": -13.145700398440944,
-          "landing_range_m": 49.44603075339353
+          "apogee_m": 0.12199530735097142,
+          "landing_east_m": 52.65549455325231,
+          "landing_north_m": -18.178358922968712,
+          "landing_range_m": 55.562813660624556
         },
         "tip_off": {
-          "apogee_agl_m": 763.7779660832516,
-          "flight_time_s": 57.83809095665501,
-          "landing_east_m": 326.5349012734543,
-          "landing_north_m": -61.45178352776627,
+          "apogee_agl_m": 766.789694428649,
+          "flight_time_s": 58.012096955149715,
+          "landing_east_m": 355.22602706267594,
+          "landing_north_m": -96.99888574951525,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 21.63968908740134,
-            "mach": 0.07170186369147068,
-            "normal_force_coefficient": 6.559937514388311,
-            "nose_down_deg": 0.05602766212426291,
-            "nose_right_deg": 0.06998851914568714,
-            "pitch_rate_nose_down_deg_s": 2.08677619084111,
-            "pitch_rate_nose_right_deg_s": 2.617156473100872,
-            "pivot_moment_m": 5.334904782806559,
-            "speed_m_s": 22.51795096271427,
-            "time_s": 0.5097174809815929
+            "angle_of_attack_deg": 21.63968024925547,
+            "mach": 0.07170185446552431,
+            "normal_force_coefficient": 5.797886102887568,
+            "nose_down_deg": 0.056027670164347204,
+            "nose_right_deg": 0.0700169387969828,
+            "pitch_rate_nose_down_deg_s": 2.0867770254637907,
+            "pitch_rate_nose_right_deg_s": 2.618211482223866,
+            "pivot_moment_m": 5.337087056936194,
+            "speed_m_s": 22.517953958495966,
+            "time_s": 0.5097174791689496
           }
         }
       },
@@ -1277,20 +1277,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005902869095962825,
-          "angle_deg": 0.00006844164225635402,
+          "angle_deg": 0.00006840375747294856,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.001168256987975276,
+          "apogee_move_percent_of_apogee": 0.00004742716070839221,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.029275110388491107,
+          "landing_move_percent_of_apogee": 0.01827015728712784,
           "past": [],
           "pitch_rate_bar_deg_s": 0.2201401408942418,
-          "pitch_rate_deg_s": 0.0018129471141327957
+          "pitch_rate_deg_s": 0.001810800079947427
         },
         "guided": {
-          "apogee_agl_m": 756.5567136715761,
-          "flight_time_s": 57.38577979591589,
-          "landing_east_m": 248.52330691029886,
-          "landing_north_m": -9.093172963930877,
+          "apogee_agl_m": 756.476168053179,
+          "flight_time_s": 57.38129876283161,
+          "landing_east_m": 248.14710278522722,
+          "landing_north_m": -8.62359102126314,
           "last_guide_leaves": {
             "angle_of_attack_deg": 21.655820359045563,
             "mach": 0.07174459208234685,
@@ -1305,27 +1305,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.4855851604429517,
-          "landing_east_m": 26.653055946573772,
-          "landing_north_m": 9.4046989482317,
-          "landing_range_m": 26.486933718681797
+          "apogee_m": -1.4763866419050373,
+          "landing_east_m": 26.79423431139105,
+          "landing_north_m": 9.367442715490142,
+          "landing_range_m": 26.64544254554238
         },
         "tip_off": {
-          "apogee_agl_m": 755.0711285111331,
-          "flight_time_s": 57.29833286452184,
-          "landing_east_m": 275.17636285687263,
-          "landing_north_m": 0.3115259843008225,
+          "apogee_agl_m": 754.999781411274,
+          "flight_time_s": 57.29437408065009,
+          "landing_east_m": 274.94133709661827,
+          "landing_north_m": 0.7438516942270018,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 21.651360711195352,
-            "mach": 0.07173336567846994,
-            "normal_force_coefficient": 2.4216883385594663,
-            "nose_down_deg": 0.05606676156193838,
-            "nose_right_deg": 0.01824370002694855,
-            "pitch_rate_nose_down_deg_s": 2.088562272996149,
-            "pitch_rate_nose_right_deg_s": 0.6899978502903426,
-            "pivot_moment_m": 1.4591880990293973,
-            "speed_m_s": 22.517852546445102,
-            "time_s": 0.5097174948259604
+            "angle_of_attack_deg": 21.651360682352532,
+            "mach": 0.07173336567860619,
+            "normal_force_coefficient": 2.4216883353334278,
+            "nose_down_deg": 0.056066794102635896,
+            "nose_right_deg": 0.018243723670025986,
+            "pitch_rate_nose_down_deg_s": 2.088564079161862,
+            "pitch_rate_nose_right_deg_s": 0.6899992285323031,
+            "pivot_moment_m": 1.4591880970855433,
+            "speed_m_s": 22.517852554831688,
+            "time_s": 0.5097174948232219
           }
         }
       },
@@ -1353,20 +1353,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.007886783538560135,
-          "angle_deg": 0.00010319119996956374,
+          "angle_deg": 0.00010319018665787925,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.018034964969514008,
+          "apogee_move_percent_of_apogee": 0.016198711630314423,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.15361559519144963,
+          "landing_move_percent_of_apogee": 0.13597280716362123,
           "past": [],
           "pitch_rate_bar_deg_s": 0.22552180344264172,
-          "pitch_rate_deg_s": 0.0015582755241177904
+          "pitch_rate_deg_s": 0.0015581708443745137
         },
         "guided": {
-          "apogee_agl_m": 2625.218556741902,
-          "flight_time_s": 136.2488953335064,
-          "landing_east_m": 605.3157183910654,
-          "landing_north_m": -164.41089924177308,
+          "apogee_agl_m": 2625.180263449196,
+          "flight_time_s": 136.24519078315308,
+          "landing_east_m": 605.6413388991796,
+          "landing_north_m": -164.4991832431709,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.1901728712246835e-15,
             "mach": 0.06440180112223508,
@@ -1381,27 +1381,27 @@
           }
         },
         "moved": {
-          "apogee_m": -11.33402862478988,
-          "landing_east_m": 92.07711810323315,
-          "landing_north_m": -24.847505820381514,
-          "landing_range_m": 95.37071395292867
+          "apogee_m": -11.285846481645422,
+          "landing_east_m": 91.63021181102556,
+          "landing_north_m": -24.72674036497429,
+          "landing_range_m": 94.90777847369452
         },
         "tip_off": {
-          "apogee_agl_m": 2613.884528117112,
-          "flight_time_s": 135.80122691705373,
-          "landing_east_m": 697.3928364942985,
-          "landing_north_m": -189.2584050621546,
+          "apogee_agl_m": 2613.8944169675506,
+          "flight_time_s": 135.7997641079151,
+          "landing_east_m": 697.2715507102051,
+          "landing_north_m": -189.2259236081452,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.02693513134378625,
-            "mach": 0.06440190233054456,
-            "normal_force_coefficient": 0.0049107395995027685,
-            "nose_down_deg": 0.07876461406624778,
-            "nose_right_deg": 0.00006898627581183953,
-            "pitch_rate_nose_down_deg_s": 2.253658849140006,
-            "pitch_rate_nose_right_deg_s": 0.002029865130313725,
-            "pivot_moment_m": 0.002960621003531618,
-            "speed_m_s": 21.545309121042756,
-            "time_s": 0.5152906485047964
+            "angle_of_attack_deg": 0.026935135244376136,
+            "mach": 0.06440190232796221,
+            "normal_force_coefficient": 0.004913519895243681,
+            "nose_down_deg": 0.07876461507955997,
+            "nose_right_deg": 0.00006898627667337229,
+            "pitch_rate_nose_down_deg_s": 2.2536589538199956,
+            "pitch_rate_nose_right_deg_s": 0.0020298652205010368,
+            "pivot_moment_m": 0.0029610786746685543,
+            "speed_m_s": 21.545309120193583,
+            "time_s": 0.515290648505397
           }
         }
       },
@@ -1409,20 +1409,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.007886783538560135,
-          "angle_deg": 0.00010353594716511647,
+          "angle_deg": 0.0001035311459192827,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0006370609611595616,
+          "apogee_move_percent_of_apogee": 0.0005592490187414784,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.004965032363002859,
+          "landing_move_percent_of_apogee": 0.0050603942364347045,
           "past": [],
           "pitch_rate_bar_deg_s": 0.22552180344264172,
-          "pitch_rate_deg_s": 0.0015703187938290281
+          "pitch_rate_deg_s": 0.001570071398468676
         },
         "guided": {
-          "apogee_agl_m": 2624.8402676264395,
-          "flight_time_s": 136.22303763100945,
-          "landing_east_m": 607.9221341369705,
-          "landing_north_m": -165.1188301828759,
+          "apogee_agl_m": 2624.8419708712117,
+          "flight_time_s": 136.22311730554622,
+          "landing_east_m": 607.8954023215558,
+          "landing_north_m": -165.1115587976852,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.1901728712246835e-15,
             "mach": 0.06440180112223508,
@@ -1437,27 +1437,27 @@
           }
         },
         "moved": {
-          "apogee_m": -10.877518467150367,
-          "landing_east_m": 88.31133251725703,
-          "landing_north_m": -23.831261091526926,
-          "landing_range_m": 91.47021856043443
+          "apogee_m": -10.875476730278933,
+          "landing_east_m": 88.31373418046428,
+          "landing_north_m": -23.83196465875608,
+          "landing_range_m": 91.47272066140454
         },
         "tip_off": {
-          "apogee_agl_m": 2613.962749159289,
-          "flight_time_s": 135.79687478974154,
-          "landing_east_m": 696.2334666542275,
-          "landing_north_m": -188.95009127440284,
+          "apogee_agl_m": 2613.966494140933,
+          "flight_time_s": 135.79726208881098,
+          "landing_east_m": 696.2091365020201,
+          "landing_north_m": -188.94352345644128,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.026934911239160114,
-            "mach": 0.06440190233290906,
-            "normal_force_coefficient": 0.005234311894373676,
-            "nose_down_deg": 0.0787642693188804,
-            "nose_right_deg": 0.00006898597648665791,
-            "pitch_rate_nose_down_deg_s": 2.2536468058417305,
-            "pitch_rate_nose_right_deg_s": 0.002029854422376259,
-            "pivot_moment_m": 0.0030087839519849415,
-            "speed_m_s": 21.545309120397086,
-            "time_s": 0.5152906485032144
+            "angle_of_attack_deg": 0.02693491804257733,
+            "mach": 0.06440190233203538,
+            "normal_force_coefficient": 0.005234313216494486,
+            "nose_down_deg": 0.07876427412012862,
+            "nose_right_deg": 0.00006898598066749704,
+            "pitch_rate_nose_down_deg_s": 2.253647053237669,
+            "pitch_rate_nose_right_deg_s": 0.002029854639879386,
+            "pivot_moment_m": 0.0030087847119656275,
+            "speed_m_s": 21.545309120137244,
+            "time_s": 0.5152906485034464
           }
         }
       },
@@ -1485,11 +1485,11 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.008313360255616983,
-          "angle_deg": 0.04290258316534392,
+          "angle_deg": 0.04279604586207966,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.33143017825541066,
+          "apogee_move_percent_of_apogee": 0.3670403532821733,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 2.3573306844490114,
+          "landing_move_percent_of_apogee": 1.9659924064194079,
           "past": [
             "pitch_rate",
             "angle",
@@ -1497,48 +1497,48 @@
             "landing_move"
           ],
           "pitch_rate_bar_deg_s": 0.2382139719700995,
-          "pitch_rate_deg_s": 1.2273835525581123
+          "pitch_rate_deg_s": 1.227904386432375
         },
         "guided": {
-          "apogee_agl_m": 2521.948952718086,
-          "flight_time_s": 131.99539594061463,
-          "landing_east_m": 549.756257920023,
-          "landing_north_m": -214.35722531236956,
+          "apogee_agl_m": 2500.4058611769597,
+          "flight_time_s": 131.07946134935398,
+          "landing_east_m": 573.9872193098055,
+          "landing_north_m": -115.8765681614707,
           "last_guide_leaves": {
             "angle_of_attack_deg": 22.54069800386334,
             "mach": 0.06971740798403438,
-            "normal_force_coefficient": 7.434558649722905,
+            "normal_force_coefficient": 7.540378555455567,
             "nose_down_deg": -3.975693351829396e-15,
             "nose_right_deg": -7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": 6.336602309133166,
+            "pivot_moment_m": 6.354009683626192,
             "speed_m_s": 21.541709032524448,
             "time_s": 0.5153202083106935
           }
         },
         "moved": {
-          "apogee_m": 4.354784561509405,
-          "landing_east_m": 72.74058889569221,
-          "landing_north_m": -109.71127828163395,
-          "landing_range_m": 111.73102017421581
+          "apogee_m": 5.242191115380592,
+          "landing_east_m": 68.09445704499058,
+          "landing_north_m": -99.35112156219465,
+          "landing_range_m": 91.62709532943859
         },
         "tip_off": {
-          "apogee_agl_m": 2526.303737279595,
-          "flight_time_s": 132.18014353213636,
-          "landing_east_m": 622.4968468157152,
-          "landing_north_m": -324.0685035940035,
+          "apogee_agl_m": 2505.6480522923403,
+          "flight_time_s": 131.30326153830345,
+          "landing_east_m": 642.0816763547961,
+          "landing_north_m": -215.22768972366535,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 22.530006638113353,
-            "mach": 0.06967719227177661,
-            "normal_force_coefficient": 7.429616761465727,
-            "nose_down_deg": 0.07871663822469234,
-            "nose_right_deg": 0.06916665609672161,
-            "pitch_rate_nose_down_deg_s": 2.2513358196370974,
-            "pitch_rate_nose_right_deg_s": 1.994664510276666,
-            "pivot_moment_m": 6.331972856788459,
-            "speed_m_s": 21.54197326638132,
-            "time_s": 0.5153201486297043
+            "angle_of_attack_deg": 22.52987954211071,
+            "mach": 0.06967718087551229,
+            "normal_force_coefficient": 7.536341836520797,
+            "nose_down_deg": 0.07871668948368271,
+            "nose_right_deg": 0.06906011824975977,
+            "pitch_rate_nose_down_deg_s": 2.2513406462818297,
+            "pitch_rate_nose_right_deg_s": 1.9951853618330946,
+            "pivot_moment_m": 6.3494838101501845,
+            "speed_m_s": 21.54197313013599,
+            "time_s": 0.5153201488505503
           }
         }
       },
@@ -1546,20 +1546,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.008313360255616983,
-          "angle_deg": 0.0001242312726608026,
+          "angle_deg": 0.0001247245277902265,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0017265621775698068,
+          "apogee_move_percent_of_apogee": 0.0014604173767535484,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.018477605486600216,
+          "landing_move_percent_of_apogee": 0.025194152384152672,
           "past": [],
           "pitch_rate_bar_deg_s": 0.2382139719700995,
-          "pitch_rate_deg_s": 0.0026110359567968287
+          "pitch_rate_deg_s": 0.0026258549472549194
         },
         "guided": {
-          "apogee_agl_m": 2492.7264929494386,
-          "flight_time_s": 130.75010696000223,
-          "landing_east_m": 582.3696029747401,
-          "landing_north_m": -80.49675420829314,
+          "apogee_agl_m": 2493.6016297896217,
+          "flight_time_s": 130.7876078969128,
+          "landing_east_m": 581.5322263948389,
+          "landing_north_m": -83.75378504137271,
           "last_guide_leaves": {
             "angle_of_attack_deg": 22.54069800386334,
             "mach": 0.06971740798403438,
@@ -1574,27 +1574,27 @@
           }
         },
         "moved": {
-          "apogee_m": -3.9474906928076052,
-          "landing_east_m": 76.26985550137044,
-          "landing_north_m": -50.700136769284995,
-          "landing_range_m": 83.67262947640859
+          "apogee_m": -3.9408583569556868,
+          "landing_east_m": 76.07820287705499,
+          "landing_north_m": -50.63990912217426,
+          "landing_range_m": 83.67026749854904
         },
         "tip_off": {
-          "apogee_agl_m": 2488.779002256631,
-          "flight_time_s": 130.58213694348458,
-          "landing_east_m": 658.6394584761106,
-          "landing_north_m": -131.19689097757814,
+          "apogee_agl_m": 2489.660771432666,
+          "flight_time_s": 130.61994599873867,
+          "landing_east_m": 657.6104292718938,
+          "landing_north_m": -134.39369416354697,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 22.53623811410794,
-            "mach": 0.06970200916116599,
-            "normal_force_coefficient": 4.379693016597107,
-            "nose_down_deg": 0.07875673346481858,
-            "nose_right_deg": 0.026228644723334645,
-            "pitch_rate_nose_down_deg_s": 2.252715732610895,
-            "pitch_rate_nose_right_deg_s": 0.7664389313102282,
-            "pivot_moment_m": 2.5174571493656615,
-            "speed_m_s": 21.541883501543058,
-            "time_s": 0.5153201631291019
+            "angle_of_attack_deg": 22.53623895178451,
+            "mach": 0.06970201050763716,
+            "normal_force_coefficient": 4.379693179437817,
+            "nose_down_deg": 0.07875677897526108,
+            "nose_right_deg": 0.026226820966581677,
+            "pitch_rate_nose_down_deg_s": 2.252723767806524,
+            "pitch_rate_nose_right_deg_s": 0.7663724249255978,
+            "pivot_moment_m": 2.517457242947728,
+            "speed_m_s": 21.541883500736645,
+            "time_s": 0.5153201631278731
           }
         }
       },
@@ -1622,20 +1622,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 4.22801933823978e-6,
+          "angle_deg": 4.228002900305408e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0001425297033906955,
+          "apogee_move_percent_of_apogee": 0.00004440107957219683,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.006442955278038844,
+          "landing_move_percent_of_apogee": 0.0011668380013999202,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00018778582109662528
+          "pitch_rate_deg_s": 0.00018778063911022042
         },
         "guided": {
-          "apogee_agl_m": 3164.0437683419123,
-          "flight_time_s": 52.825968876836136,
-          "landing_east_m": 738.4181075749566,
-          "landing_north_m": -698.0042873421212,
+          "apogee_agl_m": 3164.0310105691665,
+          "flight_time_s": 52.8184339875273,
+          "landing_east_m": 739.5054955384239,
+          "landing_north_m": -699.0427284597819,
           "last_guide_leaves": {
             "angle_of_attack_deg": 4.897822219816178e-16,
             "mach": 0.15294493801355935,
@@ -1650,27 +1650,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.0297369193895065,
-          "landing_east_m": 10.134301893212637,
-          "landing_north_m": -9.570342404672488,
-          "landing_range_m": 13.938991480184654
+          "apogee_m": -1.0266328481839082,
+          "landing_east_m": 10.013551511944456,
+          "landing_north_m": -9.45512808905005,
+          "landing_range_m": 13.772095097476836
         },
         "tip_off": {
-          "apogee_agl_m": 3163.0140314225227,
-          "flight_time_s": 52.81578607276828,
-          "landing_east_m": 748.5524094681692,
-          "landing_north_m": -707.5746297467937,
+          "apogee_agl_m": 3163.0043777209826,
+          "flight_time_s": 52.80892285666778,
+          "landing_east_m": 749.5190470503684,
+          "landing_north_m": -708.4978565488319,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0071488012141812385,
-            "mach": 0.15294494361101446,
-            "normal_force_coefficient": 0.0013142841336148863,
-            "nose_down_deg": 0.008416295441652977,
-            "nose_right_deg": 0.00003582030463598105,
-            "pitch_rate_nose_down_deg_s": 0.7856912328829324,
-            "pitch_rate_nose_right_deg_s": 0.0033703624381597993,
-            "pivot_moment_m": 0.0007351033250337789,
-            "speed_m_s": 51.95052246730733,
-            "time_s": 0.46665895458891304
+            "angle_of_attack_deg": 0.007148801300667845,
+            "mach": 0.15294494360864785,
+            "normal_force_coefficient": 0.0013145715403960426,
+            "nose_down_deg": 0.008416295458091675,
+            "nose_right_deg": 0.00003582030470476055,
+            "pitch_rate_nose_down_deg_s": 0.7856912380661343,
+            "pitch_rate_nose_right_deg_s": 0.003370362460113727,
+            "pivot_moment_m": 0.0007351361177820644,
+            "speed_m_s": 51.9505224665036,
+            "time_s": 0.4666589545890213
           }
         }
       },
@@ -1678,20 +1678,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 4.2256160202164626e-6,
+          "angle_deg": 4.2254622555555465e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.000013960562479901642,
+          "apogee_move_percent_of_apogee": 0.000015302009108403685,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0006735100058392246,
+          "landing_move_percent_of_apogee": 0.00014208127829494623,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00018743817384212123
+          "pitch_rate_deg_s": 0.00018741311245046543
         },
         "guided": {
-          "apogee_agl_m": 3163.960417413586,
-          "flight_time_s": 52.81185920574331,
-          "landing_east_m": 739.7760678577638,
-          "landing_north_m": -699.300743603994,
+          "apogee_agl_m": 3163.961635160272,
+          "flight_time_s": 52.81563054699936,
+          "landing_east_m": 739.8597230948964,
+          "landing_north_m": -699.3805942692179,
           "last_guide_leaves": {
             "angle_of_attack_deg": 4.897822219816178e-16,
             "mach": 0.15294493801355935,
@@ -1706,27 +1706,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.0256699330943775,
-          "landing_east_m": 10.002303217208237,
-          "landing_north_m": -9.444311357434344,
-          "landing_range_m": 13.756490344624353
+          "apogee_m": -1.0257123666442567,
+          "landing_east_m": 9.990165857770648,
+          "landing_north_m": -9.432679442203948,
+          "landing_range_m": 13.739679521527819
         },
         "tip_off": {
-          "apogee_agl_m": 3162.9347474804918,
-          "flight_time_s": 52.802336969665824,
-          "landing_east_m": 749.778371074972,
-          "landing_north_m": -708.7450549614283,
+          "apogee_agl_m": 3162.935922793628,
+          "flight_time_s": 52.80601939625051,
+          "landing_east_m": 749.849888952667,
+          "landing_north_m": -708.8132737114219,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.007148805699849856,
-            "mach": 0.15294494360782798,
-            "normal_force_coefficient": 0.001313844368540086,
-            "nose_down_deg": 0.008416297845083675,
-            "nose_right_deg": 0.00003582031485112755,
-            "pitch_rate_nose_down_deg_s": 0.7856915806121286,
-            "pitch_rate_nose_right_deg_s": 0.003370363924673134,
-            "pivot_moment_m": 0.0007345302889896739,
-            "speed_m_s": 51.950522466233494,
-            "time_s": 0.4666589545891931
+            "angle_of_attack_deg": 0.00714880604286626,
+            "mach": 0.15294494360599153,
+            "normal_force_coefficient": 0.001313844431581335,
+            "nose_down_deg": 0.008416297998855545,
+            "nose_right_deg": 0.0000358203155039364,
+            "pitch_rate_nose_down_deg_s": 0.7856916056794365,
+            "pitch_rate_nose_right_deg_s": 0.003370364031664459,
+            "pivot_moment_m": 0.0007345303242341449,
+            "speed_m_s": 51.950522465610256,
+            "time_s": 0.466658954589081
           }
         }
       },
@@ -1754,58 +1754,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.012247740222157504,
+          "angle_deg": 0.012873530837778318,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.05139141186318298,
+          "apogee_move_percent_of_apogee": 0.04893976396014344,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.7713511181907658,
+          "landing_move_percent_of_apogee": 0.5820395280971914,
           "past": [
             "pitch_rate",
             "angle"
           ],
           "pitch_rate_bar_deg_s": 0.13236929124735272,
-          "pitch_rate_deg_s": 1.1413101349820194
+          "pitch_rate_deg_s": 1.1997903416885294
         },
         "guided": {
-          "apogee_agl_m": 3121.937521638308,
-          "flight_time_s": 52.44802502750665,
-          "landing_east_m": 1167.588325792192,
-          "landing_north_m": -220.2435885525544,
+          "apogee_agl_m": 3114.6181494716434,
+          "flight_time_s": 52.383786087122296,
+          "landing_east_m": 1224.6503788999278,
+          "landing_north_m": -156.94735914911604,
           "last_guide_leaves": {
             "angle_of_attack_deg": 9.769636045622597,
             "mach": 0.15512165197490443,
-            "normal_force_coefficient": 2.633432808594005,
+            "normal_force_coefficient": 3.1031493390428397,
             "nose_down_deg": -2.3854160110976376e-15,
             "nose_right_deg": 7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": 2.0649758804352087,
+            "pivot_moment_m": 2.1185583587234467,
             "speed_m_s": 51.92576225382546,
             "time_s": 0.4667563336856548
           }
         },
         "moved": {
-          "apogee_m": 2.0646265137725095,
-          "landing_east_m": -17.527632728020535,
-          "landing_north_m": -41.0432403395867,
-          "landing_range_m": -8.81052201192756
+          "apogee_m": 1.9882379895957456,
+          "landing_east_m": -14.430574689288733,
+          "landing_north_m": -35.92495012421489,
+          "landing_range_m": -9.173928915006627
         },
         "tip_off": {
-          "apogee_agl_m": 3124.0021481520807,
-          "flight_time_s": 52.46609429552271,
-          "landing_east_m": 1150.0606930641716,
-          "landing_north_m": -261.2868288921411,
+          "apogee_agl_m": 3116.606387461239,
+          "flight_time_s": 52.40113098957004,
+          "landing_east_m": 1210.219804210639,
+          "landing_north_m": -192.87230927333093,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 9.750736433656972,
-            "mach": 0.15510189011264616,
-            "normal_force_coefficient": 2.626751401257945,
-            "nose_down_deg": 0.008416696701594437,
-            "nose_right_deg": 0.023575556253322853,
-            "pitch_rate_nose_down_deg_s": 0.7850990644129877,
-            "pitch_rate_nose_right_deg_s": 2.206433757378963,
-            "pivot_moment_m": 2.0589762710969657,
-            "speed_m_s": 51.92584722676173,
-            "time_s": 0.4667563320769664
+            "angle_of_attack_deg": 9.750236617944795,
+            "mach": 0.15510136136049785,
+            "normal_force_coefficient": 3.09463224896584,
+            "nose_down_deg": 0.00841674812132435,
+            "nose_right_deg": 0.024201346936083595,
+            "pitch_rate_nose_down_deg_s": 0.7851104655132077,
+            "pitch_rate_nose_right_deg_s": 2.2649139863287022,
+            "pivot_moment_m": 2.1122109301841263,
+            "speed_m_s": 51.925849290872975,
+            "time_s": 0.466756332201287
           }
         }
       },
@@ -1813,20 +1813,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 6.084586424504914e-6,
+          "angle_deg": 5.383335698911457e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0007216752522628672,
+          "apogee_move_percent_of_apogee": 0.001362831180173556,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.005451704552841025,
+          "landing_move_percent_of_apogee": 0.012423475356256411,
           "past": [],
           "pitch_rate_bar_deg_s": 0.13236929124735272,
-          "pitch_rate_deg_s": 0.001070685538678087
+          "pitch_rate_deg_s": 0.0009651460863639535
         },
         "guided": {
-          "apogee_agl_m": 3116.187148294092,
-          "flight_time_s": 52.394424689268604,
-          "landing_east_m": 1213.7645376791406,
-          "landing_north_m": -169.35712543029604,
+          "apogee_agl_m": 3116.7747400196226,
+          "flight_time_s": 52.40038118271162,
+          "landing_east_m": 1209.7048611747969,
+          "landing_north_m": -173.76388193629415,
           "last_guide_leaves": {
             "angle_of_attack_deg": 9.769636045622597,
             "mach": 0.15512165197490443,
@@ -1841,27 +1841,27 @@
           }
         },
         "moved": {
-          "apogee_m": 0.44088527013445855,
-          "landing_east_m": -2.1767542842874263,
-          "landing_north_m": -22.341404265191727,
-          "landing_range_m": 1.1365771564801435
+          "apogee_m": 0.42090811312118603,
+          "landing_east_m": -2.1063612502646265,
+          "landing_north_m": -22.135810527216563,
+          "landing_range_m": 1.2639873828056807
         },
         "tip_off": {
-          "apogee_agl_m": 3116.6280335642264,
-          "flight_time_s": 52.39828883497822,
-          "landing_east_m": 1211.5877833948532,
-          "landing_north_m": -191.69852969548776,
+          "apogee_agl_m": 3117.195648132744,
+          "flight_time_s": 52.404081222073856,
+          "landing_east_m": 1207.5984999245322,
+          "landing_north_m": -195.89969246351072,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 9.760475749484222,
-            "mach": 0.15511211899091132,
-            "normal_force_coefficient": 1.7939498385513093,
-            "nose_down_deg": 0.008421412263767806,
-            "nose_right_deg": 0.011321735252087564,
-            "pitch_rate_nose_down_deg_s": 0.7856761134862684,
-            "pitch_rate_nose_right_deg_s": 1.0640819366319216,
-            "pivot_moment_m": 1.0028895111859,
-            "speed_m_s": 51.92579057801191,
-            "time_s": 0.46675633318930476
+            "angle_of_attack_deg": 9.760474545340239,
+            "mach": 0.15511211809648118,
+            "normal_force_coefficient": 1.793949617183574,
+            "nose_down_deg": 0.008421704433087018,
+            "nose_right_deg": 0.011322434733977,
+            "pitch_rate_nose_down_deg_s": 0.7857170481899729,
+            "pitch_rate_nose_right_deg_s": 1.0641808646319546,
+            "pivot_moment_m": 1.0028893874544198,
+            "speed_m_s": 51.925790579566105,
+            "time_s": 0.4667563331896154
           }
         }
       },
@@ -1889,20 +1889,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.8788954952950897e-6,
+          "angle_deg": 2.8788912548755046e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0002224860346463352,
+          "apogee_move_percent_of_apogee": 0.00008885911584109831,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0038411831373674405,
+          "landing_move_percent_of_apogee": 0.0020862213576345536,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00014866649226496015
+          "pitch_rate_deg_s": 0.0001486650102371635
         },
         "guided": {
-          "apogee_agl_m": 3265.8593086844367,
-          "flight_time_s": 192.93642326229804,
-          "landing_east_m": 523.9517050269021,
-          "landing_north_m": -494.98443669728766,
+          "apogee_agl_m": 3265.843510362495,
+          "flight_time_s": 192.91804469894782,
+          "landing_east_m": 523.9835299080136,
+          "landing_north_m": -495.01463982298003,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.5004516922073822e-15,
             "mach": 0.14557043234345063,
@@ -1917,27 +1917,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.2102417296036947,
-          "landing_east_m": 7.6211880386365465,
-          "landing_north_m": -7.179606933026037,
-          "landing_range_m": 10.470389179579342
+          "apogee_m": -1.2058786096931726,
+          "landing_east_m": 7.579579462234392,
+          "landing_north_m": -7.140207512645816,
+          "landing_range_m": 10.41308661735252
         },
         "tip_off": {
-          "apogee_agl_m": 3264.649066954833,
-          "flight_time_s": 192.8890831087325,
-          "landing_east_m": 531.5728930655387,
-          "landing_north_m": -502.1640436303137,
+          "apogee_agl_m": 3264.637631752802,
+          "flight_time_s": 192.87155495196714,
+          "landing_east_m": 531.563109370248,
+          "landing_north_m": -502.15484733562585,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0031582995235177784,
-            "mach": 0.145570433981101,
-            "normal_force_coefficient": 0.0007542039832720371,
-            "nose_down_deg": 0.005496414712822579,
-            "nose_right_deg": 0.00002237745533674108,
-            "pitch_rate_nose_down_deg_s": 0.6034515055831752,
-            "pitch_rate_nose_right_deg_s": 0.0024725789628283284,
-            "pivot_moment_m": 0.0002842157726245084,
-            "speed_m_s": 49.440213314427766,
-            "time_s": 0.48605792005115145
+            "angle_of_attack_deg": 0.0031582995404058956,
+            "mach": 0.145570433983322,
+            "normal_force_coefficient": 0.0007542768393809011,
+            "nose_down_deg": 0.005496414717063054,
+            "nose_right_deg": 0.000022377455352643852,
+            "pitch_rate_nose_down_deg_s": 0.6034515070653365,
+            "pitch_rate_nose_right_deg_s": 0.002472578968810256,
+            "pivot_moment_m": 0.00028422120279941883,
+            "speed_m_s": 49.4402133151821,
+            "time_s": 0.4860579200516678
           }
         }
       },
@@ -1945,20 +1945,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.878542759155203e-6,
+          "angle_deg": 2.8785177380772395e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.000019726914727967468,
+          "apogee_move_percent_of_apogee": 0.000022637796658569266,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0020236183560993493,
+          "landing_move_percent_of_apogee": 0.0021285654627079733,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00014861580222241689
+          "pitch_rate_deg_s": 0.0001486113121281797
         },
         "guided": {
-          "apogee_agl_m": 3265.7078851756064,
-          "flight_time_s": 192.8932615608451,
-          "landing_east_m": 523.9527974718947,
-          "landing_north_m": -494.9848601755625,
+          "apogee_agl_m": 3265.70678849438,
+          "flight_time_s": 192.89381378010646,
+          "landing_east_m": 523.9366390081458,
+          "landing_north_m": -494.9694365782426,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.5004516922073822e-15,
             "mach": 0.14557043234345063,
@@ -1973,27 +1973,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.2023331124519245,
-          "landing_east_m": 7.5781037440829095,
-          "landing_north_m": -7.138793111869518,
-          "landing_range_m": 10.411042599146526
+          "apogee_m": -1.2022380677781257,
+          "landing_east_m": 7.580587148471409,
+          "landing_north_m": -7.141154249662804,
+          "landing_range_m": 10.41446928326775
         },
         "tip_off": {
-          "apogee_agl_m": 3264.5055520631545,
-          "flight_time_s": 192.84821126535368,
-          "landing_east_m": 531.5309012159776,
-          "landing_north_m": -502.12365328743203,
+          "apogee_agl_m": 3264.504550426602,
+          "flight_time_s": 192.8488511693711,
+          "landing_east_m": 531.5172261566172,
+          "landing_north_m": -502.1105908279054,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.003158299897748185,
-            "mach": 0.1455704339827099,
-            "normal_force_coefficient": 0.0007541219422093428,
-            "nose_down_deg": 0.005496415065563589,
-            "nose_right_deg": 0.00002237745678349589,
-            "pitch_rate_nose_down_deg_s": 0.6034515562778088,
-            "pitch_rate_nose_right_deg_s": 0.002472579169809782,
-            "pivot_moment_m": 0.00028412497811176147,
-            "speed_m_s": 49.44021331497486,
-            "time_s": 0.48605792005110626
+            "angle_of_attack_deg": 0.0031582999371799754,
+            "mach": 0.14557043398184008,
+            "normal_force_coefficient": 0.000754121951624638,
+            "nose_down_deg": 0.005496415090585012,
+            "nose_right_deg": 0.00002237745688606878,
+            "pitch_rate_nose_down_deg_s": 0.6034515607683091,
+            "pitch_rate_nose_right_deg_s": 0.0024725791880669114,
+            "pivot_moment_m": 0.0002841249816590977,
+            "speed_m_s": 49.440213314679454,
+            "time_s": 0.48605792005116044
           }
         }
       },
@@ -2021,58 +2021,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.00708341165960201,
+          "angle_deg": 0.00745952018503034,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.04886425905993175,
+          "apogee_move_percent_of_apogee": 0.04947384412582578,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.5785381160857319,
+          "landing_move_percent_of_apogee": 0.4365530496128072,
           "past": [
             "pitch_rate",
             "angle"
           ],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.7768785780469554
+          "pitch_rate_deg_s": 0.8181977428510336
         },
         "guided": {
-          "apogee_agl_m": 3227.513902676992,
-          "flight_time_s": 191.4442344983751,
-          "landing_east_m": -157.3787894642987,
-          "landing_north_m": -1203.7662105424677,
+          "apogee_agl_m": 3218.5720517048294,
+          "flight_time_s": 191.09166091362442,
+          "landing_east_m": -107.46705980519766,
+          "landing_north_m": -1148.1504946670593,
           "last_guide_leaves": {
             "angle_of_attack_deg": 10.25438738050692,
             "mach": 0.14787785659844285,
-            "normal_force_coefficient": 3.358631146466578,
+            "normal_force_coefficient": 4.024822588576665,
             "nose_down_deg": -2.3854160110976376e-15,
             "nose_right_deg": 7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": 1.8714370809734495,
+            "pivot_moment_m": 1.9210790884339097,
             "speed_m_s": 49.421658935563116,
             "time_s": 0.4861366751212642
           }
         },
         "moved": {
-          "apogee_m": 1.897667659239687,
-          "landing_east_m": -12.628842664424411,
-          "landing_north_m": -31.31607301405279,
-          "landing_range_m": 32.71768684905169
+          "apogee_m": 1.9172882570082947,
+          "landing_east_m": -10.28602101446549,
+          "landing_north_m": -27.32339603469586,
+          "landing_range_m": 28.188131162943364
         },
         "tip_off": {
-          "apogee_agl_m": 3229.4115703362318,
-          "flight_time_s": 191.5182645476779,
-          "landing_east_m": -170.00763212872312,
-          "landing_north_m": -1235.0822835565205,
+          "apogee_agl_m": 3220.4893399618377,
+          "flight_time_s": 191.16641368623675,
+          "landing_east_m": -117.75308081966315,
+          "landing_north_m": -1175.4738907017552,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 10.247065030982085,
-            "mach": 0.14786797622260153,
-            "normal_force_coefficient": 3.355596998295833,
-            "nose_down_deg": 0.0054978561906822805,
-            "nose_right_deg": 0.013846756194738295,
-            "pitch_rate_nose_down_deg_s": 0.6032758570466746,
-            "pitch_rate_nose_right_deg_s": 1.523719936370935,
-            "pivot_moment_m": 1.8694398072769713,
-            "speed_m_s": 49.421687390560756,
-            "time_s": 0.4861366747953117
+            "angle_of_attack_deg": 10.246867243348348,
+            "mach": 0.14786770564088508,
+            "normal_force_coefficient": 4.020832789547366,
+            "nose_down_deg": 0.005497878074612909,
+            "nose_right_deg": 0.01422286474120577,
+            "pitch_rate_nose_down_deg_s": 0.6032812930109054,
+            "pitch_rate_nose_right_deg_s": 1.5650391076150343,
+            "pivot_moment_m": 1.9189627727845204,
+            "speed_m_s": 49.4216878023363,
+            "time_s": 0.4861366748692247
           }
         }
       },
@@ -2080,20 +2080,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 3.1462266967817368e-6,
+          "angle_deg": 2.9207620264041136e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0005635693939649911,
+          "apogee_move_percent_of_apogee": 0.0009237281861863639,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.004703661499287827,
+          "landing_move_percent_of_apogee": 0.007477282507014113,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0005545224990193918
+          "pitch_rate_deg_s": 0.0005167818978676095
         },
         "guided": {
-          "apogee_agl_m": 3218.688233011488,
-          "flight_time_s": 191.0928264230367,
-          "landing_east_m": -107.46297719042308,
-          "landing_north_m": -1148.2190088674442,
+          "apogee_agl_m": 3219.0284488712928,
+          "flight_time_s": 191.10708175488426,
+          "landing_east_m": -109.01227652052026,
+          "landing_north_m": -1149.9279126300619,
           "last_guide_leaves": {
             "angle_of_attack_deg": 10.25438738050692,
             "mach": 0.14787785659844285,
@@ -2108,27 +2108,27 @@
           }
         },
         "moved": {
-          "apogee_m": 0.3067436111787174,
-          "landing_east_m": -0.9790918247976634,
-          "landing_north_m": -16.59544952904139,
-          "landing_range_m": 16.614616608453844
+          "apogee_m": 0.29515124911085877,
+          "landing_east_m": -0.9501703056598529,
+          "landing_north_m": -16.50752712864073,
+          "landing_range_m": 16.523680881449764
         },
         "tip_off": {
-          "apogee_agl_m": 3218.994976622667,
-          "flight_time_s": 191.10480813956585,
-          "landing_east_m": -108.44206901522074,
-          "landing_north_m": -1164.8144583964856,
+          "apogee_agl_m": 3219.3236001204036,
+          "flight_time_s": 191.1186148890483,
+          "landing_east_m": -109.96244682618011,
+          "landing_north_m": -1166.4354397587026,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 10.250779514853166,
-            "mach": 0.14787301743136289,
-            "normal_force_coefficient": 2.447767907366249,
-            "nose_down_deg": 0.005499198808862382,
-            "nose_right_deg": 0.0067602804862201766,
-            "pitch_rate_nose_down_deg_s": 0.6034638758424253,
-            "pitch_rate_nose_right_deg_s": 0.7463126922398832,
-            "pivot_moment_m": 0.9221847064831152,
-            "speed_m_s": 49.421668945482466,
-            "time_s": 0.48613667497180596
+            "angle_of_attack_deg": 10.25077924250819,
+            "mach": 0.14787301720571236,
+            "normal_force_coefficient": 2.447767842319528,
+            "nose_down_deg": 0.005499292416669331,
+            "nose_right_deg": 0.0067604905254302645,
+            "pitch_rate_nose_down_deg_s": 0.6034792951089174,
+            "pitch_rate_nose_right_deg_s": 0.7463474179640287,
+            "pivot_moment_m": 0.9221846819812729,
+            "speed_m_s": 49.421668946110366,
+            "time_s": 0.48613667497180174
           }
         }
       },
@@ -2156,20 +2156,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000024988044780033385,
+          "angle_deg": 0.000024987966542458137,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00007888112064529666,
+          "apogee_move_percent_of_apogee": 0.00013869520016191215,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0026344889794707167,
+          "landing_move_percent_of_apogee": 0.0008698706176521598,
           "past": [],
           "pitch_rate_bar_deg_s": 0.11816411499168056,
-          "pitch_rate_deg_s": 0.0009369830961939735
+          "pitch_rate_deg_s": 0.0009369663589088639
         },
         "guided": {
-          "apogee_agl_m": 3804.0439375872975,
-          "flight_time_s": 546.863073619319,
-          "landing_east_m": 532.3660806260268,
-          "landing_north_m": -503.34167842722746,
+          "apogee_agl_m": 3804.024840677965,
+          "flight_time_s": 546.8586356350626,
+          "landing_east_m": 532.3839839291045,
+          "landing_north_m": -503.3584766854557,
           "last_guide_leaves": {
             "angle_of_attack_deg": 6.062479968913936e-16,
             "mach": 0.15446707715918867,
@@ -2184,27 +2184,27 @@
           }
         },
         "moved": {
-          "apogee_m": -2.5796133604467286,
-          "landing_east_m": 14.095849588978012,
-          "landing_north_m": -13.281234198116692,
-          "landing_range_m": 19.36706130363484
+          "apogee_m": -2.5713387076189065,
+          "landing_east_m": 14.047047714774862,
+          "landing_north_m": -13.23516369362983,
+          "landing_range_m": 19.299948626656033
         },
         "tip_off": {
-          "apogee_agl_m": 3801.4643242268507,
-          "flight_time_s": 546.5358776710909,
-          "landing_east_m": 546.4619302150048,
-          "landing_north_m": -516.6229126253442,
+          "apogee_agl_m": 3801.453501970346,
+          "flight_time_s": 546.5325139884882,
+          "landing_east_m": 546.4310316438794,
+          "landing_north_m": -516.5936403790855,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0012866303315495645,
-            "mach": 0.15446708409823645,
-            "normal_force_coefficient": 0.00017013381155301055,
-            "nose_down_deg": 0.016264169681451116,
-            "nose_right_deg": 0.0000690436656588114,
-            "pitch_rate_nose_down_deg_s": 1.1825672413570045,
-            "pitch_rate_nose_right_deg_s": 0.005075419810234023,
-            "pivot_moment_m": 0.00007716687925158949,
-            "speed_m_s": 52.462939700381604,
-            "time_s": 0.48086565015401694
+            "angle_of_attack_deg": 0.0012866301612881634,
+            "mach": 0.1544670840990885,
+            "normal_force_coefficient": 0.00017014015651929435,
+            "nose_down_deg": 0.016264169603214237,
+            "nose_right_deg": 0.00006904366532763615,
+            "pitch_rate_nose_down_deg_s": 1.1825672246198653,
+            "pitch_rate_nose_right_deg_s": 0.005075419739366692,
+            "pivot_moment_m": 0.00007716657460634502,
+            "speed_m_s": 52.462939700670745,
+            "time_s": 0.4808656501541726
           }
         }
       },
@@ -2212,20 +2212,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000024989601094244435,
+          "angle_deg": 0.00002498947595420065,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00008469907538907704,
+          "apogee_move_percent_of_apogee": 0.00009284177564818522,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0021414193252892477,
+          "landing_move_percent_of_apogee": 0.002201665922799554,
           "past": [],
           "pitch_rate_bar_deg_s": 0.11816411499168056,
-          "pitch_rate_deg_s": 0.000937105018610852
+          "pitch_rate_deg_s": 0.0009370846141342182
         },
         "guided": {
-          "apogee_agl_m": 3803.96948476383,
-          "flight_time_s": 546.846127119268,
-          "landing_east_m": 532.298044476153,
-          "landing_north_m": -503.27643752837764,
+          "apogee_agl_m": 3803.971252757127,
+          "flight_time_s": 546.8464296128277,
+          "landing_east_m": 532.292065610862,
+          "landing_north_m": -503.2707435546288,
           "last_guide_leaves": {
             "angle_of_attack_deg": 6.062479968913936e-16,
             "mach": 0.15446707715918867,
@@ -2240,27 +2240,27 @@
           }
         },
         "moved": {
-          "apogee_m": -2.573392236168729,
-          "landing_east_m": 14.082188480939635,
-          "landing_north_m": -13.268387799038578,
-          "landing_range_m": 19.348308910881087
+          "apogee_m": -2.573082560844341,
+          "landing_east_m": 14.083838374258335,
+          "landing_north_m": -13.269977675899213,
+          "landing_range_m": 19.35060006448373
         },
         "tip_off": {
-          "apogee_agl_m": 3801.3960925276615,
-          "flight_time_s": 546.5202880668442,
-          "landing_east_m": 546.3802329570926,
-          "landing_north_m": -516.5448253274162,
+          "apogee_agl_m": 3801.3981701962825,
+          "flight_time_s": 546.5206833579032,
+          "landing_east_m": 546.3759039851203,
+          "landing_north_m": -516.540721230528,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0012866305846089045,
-            "mach": 0.15446708409919271,
-            "normal_force_coefficient": 0.0001701240227641831,
-            "nose_down_deg": 0.016264171237751448,
-            "nose_right_deg": 0.00006904367225210126,
-            "pitch_rate_nose_down_deg_s": 1.1825673632783356,
-            "pitch_rate_nose_right_deg_s": 0.0050754203311609725,
-            "pivot_moment_m": 0.00007715703584724673,
-            "speed_m_s": 52.462939700707736,
-            "time_s": 0.4808656501540431
+            "angle_of_attack_deg": 0.0012866304067017838,
+            "mach": 0.154467084101098,
+            "normal_force_coefficient": 0.00017012399924052254,
+            "nose_down_deg": 0.016264171112612517,
+            "nose_right_deg": 0.0000690436717225389,
+            "pitch_rate_nose_down_deg_s": 1.1825673428740373,
+            "pitch_rate_nose_right_deg_s": 0.005075420244657141,
+            "pivot_moment_m": 0.00007715702517846034,
+            "speed_m_s": 52.46293970135456,
+            "time_s": 0.4808656501540062
           }
         }
       },
@@ -2288,58 +2288,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.012183562040909745,
+          "angle_deg": 0.011861426402059371,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.04505777240263807,
+          "apogee_move_percent_of_apogee": 0.04363335763647552,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.4849165406716195,
+          "landing_move_percent_of_apogee": 0.3333365835075009,
           "past": [
             "pitch_rate",
             "angle"
           ],
           "pitch_rate_bar_deg_s": 0.14954746604464153,
-          "pitch_rate_deg_s": 0.884545752762538
+          "pitch_rate_deg_s": 0.8610548027822861
         },
         "guided": {
-          "apogee_agl_m": 3761.5767217085836,
-          "flight_time_s": 541.624665920536,
-          "landing_east_m": -2284.0976609736667,
-          "landing_north_m": -3506.382889632965,
+          "apogee_agl_m": 3752.9101626373936,
+          "flight_time_s": 540.5101271330213,
+          "landing_east_m": -2234.421909357942,
+          "landing_north_m": -3451.901727960792,
           "last_guide_leaves": {
             "angle_of_attack_deg": 9.674660756088704,
             "mach": 0.15664349755955032,
-            "normal_force_coefficient": 1.9161047585504225,
+            "normal_force_coefficient": 2.2268813916253776,
             "nose_down_deg": -2.3854160110976376e-15,
             "nose_right_deg": 7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": 1.1267620425164355,
+            "pivot_moment_m": 1.112391731003051,
             "speed_m_s": 52.445480012769764,
             "time_s": 0.48093468169179476
           }
         },
         "moved": {
-          "apogee_m": 0.9888374318347815,
-          "landing_east_m": -7.208098315794359,
-          "landing_north_m": -37.90380413746516,
-          "landing_range_m": 35.71944789755344
+          "apogee_m": 0.9353048263919845,
+          "landing_east_m": -4.736378226484248,
+          "landing_north_m": -32.444496417142545,
+          "landing_range_m": 29.832643977229054
         },
         "tip_off": {
-          "apogee_agl_m": 3762.5655591404184,
-          "flight_time_s": 541.7543938284684,
-          "landing_east_m": -2291.305759289461,
-          "landing_north_m": -3544.2866937704302,
+          "apogee_agl_m": 3753.8454674637856,
+          "flight_time_s": 540.6324512582687,
+          "landing_east_m": -2239.158287584426,
+          "landing_north_m": -3484.3462243779345,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 9.673324273513293,
-            "mach": 0.15663139461341802,
-            "normal_force_coefficient": 1.9157531841982531,
-            "nose_down_deg": 0.016268581079276267,
-            "nose_right_deg": 0.024649549993457438,
-            "pitch_rate_nose_down_deg_s": 1.1824105929098616,
-            "pitch_rate_nose_right_deg_s": 1.8011140491025222,
-            "pivot_moment_m": 1.1265325523316791,
-            "speed_m_s": 52.44550409491892,
-            "time_s": 0.48093468011070184
+            "angle_of_attack_deg": 9.673341317171445,
+            "mach": 0.15663154853752062,
+            "normal_force_coefficient": 2.2264599902393982,
+            "nose_down_deg": 0.016268482946042984,
+            "nose_right_deg": 0.024327413740102295,
+            "pitch_rate_nose_down_deg_s": 1.1823965924494637,
+            "pitch_rate_nose_right_deg_s": 1.7776231025988685,
+            "pivot_moment_m": 1.1121686034047515,
+            "speed_m_s": 52.4455023178872,
+            "time_s": 0.48093468031637215
           }
         }
       },
@@ -2347,20 +2347,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000032751871273942525,
+          "angle_deg": 0.00003248158696283237,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00031249324840145853,
+          "apogee_move_percent_of_apogee": 0.0006566568546409597,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.004134593076738443,
+          "landing_move_percent_of_apogee": 0.00787325909338481,
           "past": [],
           "pitch_rate_bar_deg_s": 0.14954746604464153,
-          "pitch_rate_deg_s": 0.0010943706819659786
+          "pitch_rate_deg_s": 0.0010824587789861537
         },
         "guided": {
-          "apogee_agl_m": 3758.3673389429046,
-          "flight_time_s": 541.2099077758029,
-          "landing_east_m": -2264.8391481055437,
-          "landing_north_m": -3485.3000283193855,
+          "apogee_agl_m": 3758.7920998599957,
+          "flight_time_s": 541.2648346642947,
+          "landing_east_m": -2267.0392865024555,
+          "landing_north_m": -3487.6800758057407,
           "last_guide_leaves": {
             "angle_of_attack_deg": 9.674660756088704,
             "mach": 0.15664349755955032,
@@ -2375,27 +2375,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.7162758453009701,
-          "landing_east_m": 4.463220289155743,
-          "landing_north_m": -23.727083664703514,
-          "landing_range_m": 17.496748293462588
+          "apogee_m": -0.729210262282777,
+          "landing_east_m": 4.494786420357741,
+          "landing_north_m": -23.550441572403997,
+          "landing_range_m": 17.328952046073937
         },
         "tip_off": {
-          "apogee_agl_m": 3757.6510630976036,
-          "flight_time_s": 541.1200832917284,
-          "landing_east_m": -2260.375927816388,
-          "landing_north_m": -3509.027111984089,
+          "apogee_agl_m": 3758.062889597713,
+          "flight_time_s": 541.1733476874108,
+          "landing_east_m": -2262.544500082098,
+          "landing_north_m": -3511.2305173781447,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 9.673916603828712,
-            "mach": 0.15663734413423305,
-            "normal_force_coefficient": 1.2792209059061415,
-            "nose_down_deg": 0.016272537697110366,
-            "nose_right_deg": 0.012475220257069704,
-            "pitch_rate_nose_down_deg_s": 1.1827183224937599,
-            "pitch_rate_nose_right_deg_s": 0.9162510354976713,
-            "pivot_moment_m": 0.5801239363671107,
-            "speed_m_s": 52.44549287873193,
-            "time_s": 0.4809346807565419
+            "angle_of_attack_deg": 9.673916766428853,
+            "mach": 0.15663734433050852,
+            "normal_force_coefficient": 1.2792209274157862,
+            "nose_down_deg": 0.016272334815549388,
+            "nose_right_deg": 0.01247494898856869,
+            "pitch_rate_nose_down_deg_s": 1.1826961655767845,
+            "pitch_rate_nose_right_deg_s": 0.9162209870153093,
+            "pivot_moment_m": 0.5801239461175023,
+            "speed_m_s": 52.44549287615811,
+            "time_s": 0.48093468075663276
           }
         }
       },
@@ -2423,20 +2423,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.4206012093169325e-7,
+          "angle_deg": 2.422102397690311e-7,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.000018724004823957168,
+          "apogee_move_percent_of_apogee": 5.164275784204643e-6,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0022445634716435764,
+          "landing_move_percent_of_apogee": 0.0005390514345885174,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00002428441155293307
+          "pitch_rate_deg_s": 0.00002428957546058875
         },
         "guided": {
-          "apogee_agl_m": 3448.0724906254804,
-          "flight_time_s": 54.86623196873499,
-          "landing_east_m": 883.1696721396647,
-          "landing_north_m": -836.2259158530455,
+          "apogee_agl_m": 3448.06854223762,
+          "flight_time_s": 54.85859932444242,
+          "landing_east_m": 885.4143394798178,
+          "landing_north_m": -838.3726104554721,
           "last_guide_leaves": {
             "angle_of_attack_deg": 3.40220891879378e-15,
             "mach": 0.14481549017474413,
@@ -2451,27 +2451,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.2050780254530764,
-          "landing_east_m": 2.214619969104774,
-          "landing_north_m": -2.0925385122232,
-          "landing_range_m": 3.0468424649211556
+          "apogee_m": -0.20425446807666958,
+          "landing_east_m": 2.1721092827117445,
+          "landing_north_m": -2.051917398140745,
+          "landing_range_m": 2.9880447928439935
         },
         "tip_off": {
-          "apogee_agl_m": 3447.8674126000274,
-          "flight_time_s": 54.86408534349988,
-          "landing_east_m": 885.3842921087695,
-          "landing_north_m": -838.3184543652687,
+          "apogee_agl_m": 3447.8642877695434,
+          "flight_time_s": 54.85663441525016,
+          "landing_east_m": 887.5864487625296,
+          "landing_north_m": -840.4245278536129,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.00014409735514602423,
-            "mach": 0.14481549012183145,
-            "normal_force_coefficient": 0.000040472209171840156,
-            "nose_down_deg": 0.0004671428892320825,
-            "nose_right_deg": 1.917214579786147e-6,
-            "pitch_rate_nose_down_deg_s": 0.11387593813174944,
-            "pitch_rate_nose_right_deg_s": 0.000468737579411546,
-            "pivot_moment_m": -6.784382096807626e-6,
-            "speed_m_s": 49.18412289734415,
-            "time_s": 0.47970689803088046
+            "angle_of_attack_deg": 0.00014409721968845968,
+            "mach": 0.14481549012205758,
+            "normal_force_coefficient": 0.00004047231345707725,
+            "nose_down_deg": 0.0004671427391138772,
+            "nose_right_deg": 1.9172140955466967e-6,
+            "pitch_rate_nose_down_deg_s": 0.11387593296750631,
+            "pitch_rate_nose_right_deg_s": 0.0004687375567847446,
+            "pivot_moment_m": -6.784427016304635e-6,
+            "speed_m_s": 49.18412289742098,
+            "time_s": 0.47970689803086997
           }
         }
       },
@@ -2479,20 +2479,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.421731661826577e-7,
+          "angle_deg": 2.4220427381513636e-7,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 8.242261839986096e-6,
+          "apogee_move_percent_of_apogee": 8.522667013207145e-6,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.00018387295650641,
+          "landing_move_percent_of_apogee": 0.00010287642567247614,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.000024288121674239147
+          "pitch_rate_deg_s": 0.000024289253326224907
         },
         "guided": {
-          "apogee_agl_m": 3448.014011971812,
-          "flight_time_s": 54.86210392082053,
-          "landing_east_m": 886.1730644137787,
-          "landing_north_m": -839.0970602787892,
+          "apogee_agl_m": 3448.0135927676333,
+          "flight_time_s": 54.86278103087599,
+          "landing_east_m": 886.285216880969,
+          "landing_north_m": -839.2043551553069,
           "last_guide_leaves": {
             "angle_of_attack_deg": 3.40220891879378e-15,
             "mach": 0.14481549017474413,
@@ -2507,27 +2507,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.2041483533603241,
-          "landing_east_m": 2.163281756725496,
-          "landing_north_m": -2.0434313700973235,
-          "landing_range_m": 2.9758002176333775
+          "apogee_m": -0.20413868628747878,
+          "landing_east_m": 2.1612662071499926,
+          "landing_north_m": -2.041498741663304,
+          "landing_range_m": 2.9730078712957493
         },
         "tip_off": {
-          "apogee_agl_m": 3447.809863618452,
-          "flight_time_s": 54.86004159335873,
-          "landing_east_m": 888.3363461705042,
-          "landing_north_m": -841.1404916488865,
+          "apogee_agl_m": 3447.809454081346,
+          "flight_time_s": 54.86072869903106,
+          "landing_east_m": 888.446483088119,
+          "landing_north_m": -841.2458538969702,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0001440972526399046,
-            "mach": 0.14481549012274114,
-            "normal_force_coefficient": 0.00004047232911893702,
-            "nose_down_deg": 0.0004671427761872177,
-            "nose_right_deg": 1.917214264513664e-6,
-            "pitch_rate_nose_down_deg_s": 0.11387593442138894,
-            "pitch_rate_nose_right_deg_s": 0.00046873756339069455,
-            "pivot_moment_m": -6.784527575141161e-6,
-            "speed_m_s": 49.184122897653126,
-            "time_s": 0.47970689803085165
+            "angle_of_attack_deg": 0.00014409722474270506,
+            "mach": 0.14481549012280948,
+            "normal_force_coefficient": 0.00004047232128350221,
+            "nose_down_deg": 0.00046714274507980263,
+            "nose_right_deg": 1.9172141166178716e-6,
+            "pitch_rate_nose_down_deg_s": 0.11387593328966103,
+            "pitch_rate_nose_right_deg_s": 0.0004687375581238202,
+            "pivot_moment_m": -6.784526261657998e-6,
+            "speed_m_s": 49.18412289767632,
+            "time_s": 0.47970689803085215
           }
         }
       },
@@ -2555,57 +2555,55 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.0007059146998683724,
+          "angle_deg": 0.00008018006744025456,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.009120894779505055,
+          "apogee_move_percent_of_apogee": 0.001534582774774287,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.11217855448737682,
-          "past": [
-            "pitch_rate"
-          ],
+          "landing_move_percent_of_apogee": 0.02059207212713273,
+          "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.1720067669709231
+          "pitch_rate_deg_s": 0.01944634873149963
         },
         "guided": {
-          "apogee_agl_m": 3397.4599666940308,
-          "flight_time_s": 54.43574756342113,
-          "landing_east_m": 1482.6832615116668,
-          "landing_north_m": -185.49024456615751,
+          "apogee_agl_m": 3391.1797340847243,
+          "flight_time_s": 54.3849757047995,
+          "landing_east_m": 1533.183144620183,
+          "landing_north_m": -130.1030337545644,
           "last_guide_leaves": {
             "angle_of_attack_deg": 10.305997540908644,
             "mach": 0.14714431725615257,
-            "normal_force_coefficient": 3.56156247381506,
+            "normal_force_coefficient": 4.175127547694006,
             "nose_down_deg": -2.3854160110976376e-15,
             "nose_right_deg": 7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": -0.2360803413998287,
+            "pivot_moment_m": -0.4572134388156197,
             "speed_m_s": 49.16878747448587,
             "time_s": 0.4797714472248373
           }
         },
         "moved": {
-          "apogee_m": -0.5185871883722939,
-          "landing_east_m": 4.8546673065909545,
-          "landing_north_m": 1.0698945108454723,
-          "landing_range_m": 4.685227704390854
+          "apogee_m": -0.7759843917751823,
+          "landing_east_m": 6.74222238466723,
+          "landing_north_m": 3.545818415108201,
+          "landing_range_m": 6.423711958600961
         },
         "tip_off": {
-          "apogee_agl_m": 3396.9413795056585,
-          "flight_time_s": 54.43156919882504,
-          "landing_east_m": 1487.5379288182578,
-          "landing_north_m": -184.42035005531204,
+          "apogee_agl_m": 3390.403749692949,
+          "flight_time_s": 54.37871981758691,
+          "landing_east_m": 1539.9253670048502,
+          "landing_north_m": -126.55721533945619,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 10.305793524582706,
-            "mach": 0.1471445137460814,
-            "normal_force_coefficient": 3.5614790869424238,
-            "nose_down_deg": 0.0004674157946456567,
-            "nose_right_deg": -0.0006245741335063759,
-            "pitch_rate_nose_down_deg_s": 0.11390257941879722,
-            "pitch_rate_nose_right_deg_s": -0.1531039726426769,
-            "pivot_moment_m": -0.23608046263808014,
-            "speed_m_s": 49.168787648235075,
-            "time_s": 0.479771447109087
+            "angle_of_attack_deg": 10.305586835448771,
+            "mach": 0.14714470978777902,
+            "normal_force_coefficient": 4.174918091537148,
+            "nose_down_deg": 0.00046739559326672167,
+            "nose_right_deg": -0.0012503087756855686,
+            "pitch_rate_nose_down_deg_s": 0.11389415754411543,
+            "pitch_rate_nose_right_deg_s": -0.3056643935262257,
+            "pivot_moment_m": -0.4571986932224892,
+            "speed_m_s": 49.16878803897815,
+            "time_s": 0.4797714471046389
           }
         }
       },
@@ -2613,20 +2611,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 1.5718375314789684e-7,
+          "angle_deg": 2.7618526481473824e-7,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0001572368912355497,
+          "apogee_move_percent_of_apogee": 0.00029115381763830715,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0006565534025666254,
+          "landing_move_percent_of_apogee": 0.0015778578751015062,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.000054635546684643444
+          "pitch_rate_deg_s": 0.0000975496355768982
         },
         "guided": {
-          "apogee_agl_m": 3392.7281020017385,
-          "flight_time_s": 54.396492048687094,
-          "landing_east_m": 1521.9919104758487,
-          "landing_north_m": -142.56899391827668,
+          "apogee_agl_m": 3392.972372601863,
+          "flight_time_s": 54.3986994280031,
+          "landing_east_m": 1520.381382426321,
+          "landing_north_m": -144.31179216517094,
           "last_guide_leaves": {
             "angle_of_attack_deg": 10.305997540908644,
             "mach": 0.14714431725615257,
@@ -2641,27 +2639,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.8227165823732321,
-          "landing_east_m": 7.225461950801446,
-          "landing_north_m": 4.01909672287843,
-          "landing_range_m": 6.826248739273069
+          "apogee_m": -0.8181728933814156,
+          "landing_east_m": 7.201320925724758,
+          "landing_north_m": 3.999144090625407,
+          "landing_range_m": 6.798288920562072
         },
         "tip_off": {
-          "apogee_agl_m": 3391.9053854193653,
-          "flight_time_s": 54.38986784504442,
-          "landing_east_m": 1529.2173724266502,
-          "landing_north_m": -138.54989719539824,
+          "apogee_agl_m": 3392.1541997084814,
+          "flight_time_s": 54.39210755132512,
+          "landing_east_m": 1527.5827033520457,
+          "landing_north_m": -140.31264807454554,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 10.305560090397684,
-            "mach": 0.1471447345044471,
-            "normal_force_coefficient": 2.8946921212406673,
-            "nose_down_deg": 0.000467420709074952,
-            "nose_right_deg": -0.0013303323660054272,
-            "pitch_rate_nose_down_deg_s": 0.11390263328230923,
-            "pitch_rate_nose_right_deg_s": -0.32505612995235017,
-            "pivot_moment_m": -0.48528437280252934,
-            "speed_m_s": 49.16878803191232,
-            "time_s": 0.47977144710724273
+            "angle_of_attack_deg": 10.305560090907377,
+            "mach": 0.14714473445052606,
+            "normal_force_coefficient": 2.89469212137947,
+            "nose_down_deg": 0.00046739731547585603,
+            "nose_right_deg": -0.0013302153284523817,
+            "pitch_rate_nose_down_deg_s": 0.11389415049522858,
+            "pitch_rate_nose_right_deg_s": -0.32501372099650017,
+            "pivot_moment_m": -0.48528437282495807,
+            "speed_m_s": 49.16878803195588,
+            "time_s": 0.47977144710723824
           }
         }
       },
@@ -2689,20 +2687,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.098486164675657e-6,
+          "angle_deg": 2.0986864445405657e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.000020254970913747362,
+          "apogee_move_percent_of_apogee": 0.00001474708054078182,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0014698291713410355,
+          "landing_move_percent_of_apogee": 0.0017603310732205878,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00013366377024050951
+          "pitch_rate_deg_s": 0.00013372419301399468
         },
         "guided": {
-          "apogee_agl_m": 3055.711907450015,
-          "flight_time_s": 219.62484933082553,
-          "landing_east_m": 485.4921974038962,
-          "landing_north_m": -458.3948463704137,
+          "apogee_agl_m": 3055.7096647987705,
+          "flight_time_s": 219.62455451605868,
+          "landing_east_m": 485.4999941691625,
+          "landing_north_m": -458.402208975804,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.8586084994261395e-15,
             "mach": 0.13519867435530503,
@@ -2717,27 +2715,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.5832506910896882,
-          "landing_east_m": 3.370574777066281,
-          "landing_north_m": -3.1723893361827322,
-          "landing_range_m": 4.628690451558782
+          "apogee_m": -0.5821814377295595,
+          "landing_east_m": 3.3641201598426846,
+          "landing_north_m": -3.1662989401733057,
+          "landing_range_m": 4.619816050201166
         },
         "tip_off": {
-          "apogee_agl_m": 3055.1286567589254,
-          "flight_time_s": 219.59918523595056,
-          "landing_east_m": 488.8627721809625,
-          "landing_north_m": -461.5672357065964,
+          "apogee_agl_m": 3055.127483361041,
+          "flight_time_s": 219.5989366589041,
+          "landing_east_m": 488.8641143290052,
+          "landing_north_m": -461.5685079159773,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.00020171333529110986,
-            "mach": 0.13519867466040247,
-            "normal_force_coefficient": 0.000039726867469261305,
-            "nose_down_deg": 0.003777077304755153,
-            "nose_right_deg": 0.000014330205414135691,
-            "pitch_rate_nose_down_deg_s": 0.4877352986981011,
-            "pitch_rate_nose_right_deg_s": 0.0018607154358498159,
-            "pivot_moment_m": -0.000010789085206785293,
-            "speed_m_s": 45.91781441769072,
-            "time_s": 0.5113764364258583
+            "angle_of_attack_deg": 0.00020171304259195631,
+            "mach": 0.13519867466094082,
+            "normal_force_coefficient": 0.00003972691514285787,
+            "nose_down_deg": 0.003777077104470854,
+            "nose_right_deg": 0.00001433020464960986,
+            "pitch_rate_nose_down_deg_s": 0.48773523826853643,
+            "pitch_rate_nose_right_deg_s": 0.0018607152066593437,
+            "pivot_moment_m": -0.000010789137209522127,
+            "speed_m_s": 45.91781441787321,
+            "time_s": 0.511376436425818
           }
         }
       },
@@ -2745,20 +2743,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.0984689725755796e-6,
+          "angle_deg": 2.09867598075104e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 3.1713215008197476e-6,
+          "apogee_move_percent_of_apogee": 5.054412834585863e-6,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0015292682603664821,
+          "landing_move_percent_of_apogee": 0.0014990600280859483,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0001336601609479161
+          "pitch_rate_deg_s": 0.00013372287664775874
         },
         "guided": {
-          "apogee_agl_m": 3055.6913967686564,
-          "flight_time_s": 219.62190756583507,
-          "landing_east_m": 485.48206906601996,
-          "landing_north_m": -458.3850559198354,
+          "apogee_agl_m": 3055.6919777482644,
+          "flight_time_s": 219.62197707073702,
+          "landing_east_m": 485.4790093904985,
+          "landing_north_m": -458.3821503723218,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.8586084994261395e-15,
             "mach": 0.13519867435530503,
@@ -2773,27 +2771,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.5827288145487728,
-          "landing_east_m": 3.369254818382217,
-          "landing_north_m": -3.171142442231883,
-          "landing_range_m": 4.626874679353136
+          "apogee_m": -0.5827863397980764,
+          "landing_east_m": 3.369925390580022,
+          "landing_north_m": -3.171776413306816,
+          "landing_range_m": 4.627797493671437
         },
         "tip_off": {
-          "apogee_agl_m": 3055.1086679541077,
-          "flight_time_s": 219.59631597311756,
-          "landing_east_m": 488.8513238844022,
-          "landing_north_m": -461.5561983620673,
+          "apogee_agl_m": 3055.1091914084664,
+          "flight_time_s": 219.59638834112548,
+          "landing_east_m": 488.8489347810785,
+          "landing_north_m": -461.5539267856286,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.00020171334750270127,
-            "mach": 0.1351986746618859,
-            "normal_force_coefficient": 0.00003972706912708612,
-            "nose_down_deg": 0.0037770773219476415,
-            "nose_right_deg": 0.000014330205481722478,
-            "pitch_rate_nose_down_deg_s": 0.4877353023078027,
-            "pitch_rate_nose_right_deg_s": 0.0018607154498081274,
-            "pivot_moment_m": -0.000010789420137402795,
-            "speed_m_s": 45.917814418194574,
-            "time_s": 0.5113764364257847
+            "angle_of_attack_deg": 0.00020171304281850868,
+            "mach": 0.13519867466259317,
+            "normal_force_coefficient": 0.00003972700912010135,
+            "nose_down_deg": 0.003777077114934879,
+            "nose_right_deg": 0.0000143302046905595,
+            "pitch_rate_nose_down_deg_s": 0.4877352395850507,
+            "pitch_rate_nose_right_deg_s": 0.0018607152116668288,
+            "pivot_moment_m": -0.00001078940384018862,
+            "speed_m_s": 45.91781441843439,
+            "time_s": 0.511376436425738
           }
         }
       },
@@ -2821,57 +2819,55 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.0018733485095311316,
+          "angle_deg": 0.0007417824668138874,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.011553499385667984,
+          "apogee_move_percent_of_apogee": 0.006163100564838059,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.07531822474845348,
-          "past": [
-            "pitch_rate"
-          ],
+          "landing_move_percent_of_apogee": 0.03931905208780321,
+          "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.24179011794299646
+          "pitch_rate_deg_s": 0.09412610715432781
         },
         "guided": {
-          "apogee_agl_m": 2989.37207922271,
-          "flight_time_s": 216.6345049360773,
-          "landing_east_m": -258.91736277909934,
-          "landing_north_m": -1219.7725786466426,
+          "apogee_agl_m": 2986.539079925319,
+          "flight_time_s": 216.50402912395035,
+          "landing_east_m": -247.40769086210807,
+          "landing_north_m": -1206.5759409457303,
           "last_guide_leaves": {
             "angle_of_attack_deg": 11.022825975544714,
             "mach": 0.13768277732159342,
-            "normal_force_coefficient": 2.8209437383998397,
+            "normal_force_coefficient": 3.0052135051972324,
             "nose_down_deg": -2.3854160110976376e-15,
             "nose_right_deg": 7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": -0.39813025465779006,
+            "pivot_moment_m": -0.5165062367882411,
             "speed_m_s": 45.8987956347594,
             "time_s": 0.5114628560262514
           }
         },
         "moved": {
-          "apogee_m": -1.2365786109321562,
-          "landing_east_m": 6.207672264883513,
-          "landing_north_m": 0.37617350486402756,
-          "landing_range_m": -1.6425129014749018
+          "apogee_m": -1.3976872856810587,
+          "landing_east_m": 6.773830119231661,
+          "landing_north_m": 1.3084981725048692,
+          "landing_range_m": -2.6259653352356054
         },
         "tip_off": {
-          "apogee_agl_m": 2988.135500611778,
-          "flight_time_s": 216.5776587546082,
-          "landing_east_m": -252.70969051421582,
-          "landing_north_m": -1219.3964051417786,
+          "apogee_agl_m": 2985.141392639638,
+          "flight_time_s": 216.43971038332973,
+          "landing_east_m": -240.6338607428764,
+          "landing_north_m": -1205.2674427732254,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 11.02290736345971,
-            "mach": 0.13768448128832433,
-            "normal_force_coefficient": 2.820969399870436,
-            "nose_down_deg": 0.0037798000941223877,
-            "nose_right_deg": -0.003553539026875512,
-            "pitch_rate_nose_down_deg_s": 0.48786842120513907,
-            "pitch_rate_nose_right_deg_s": -0.4623223942857868,
-            "pivot_moment_m": -0.3981319254168678,
-            "speed_m_s": 45.89879878929971,
-            "time_s": 0.5114628559431258
+            "angle_of_attack_deg": 11.022936750291164,
+            "mach": 0.1376850257659,
+            "normal_force_coefficient": 3.0052480809779243,
+            "nose_down_deg": 0.0037795051734096125,
+            "nose_right_deg": -0.004685105105960523,
+            "pitch_rate_nose_down_deg_s": 0.4878058842379816,
+            "pitch_rate_nose_right_deg_s": -0.6099864413089974,
+            "pivot_moment_m": -0.5165082857698726,
+            "speed_m_s": 45.89879995459281,
+            "time_s": 0.5114628559114593
           }
         }
       },
@@ -2879,20 +2875,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 6.816858598523811e-7,
+          "angle_deg": 6.663324465892156e-7,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.00020431549424327822,
+          "apogee_move_percent_of_apogee": 0.0004521725593546297,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0017661700311577583,
+          "landing_move_percent_of_apogee": 0.0016667402271988549,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00014147516352135727
+          "pitch_rate_deg_s": 0.00016205792009187523
         },
         "guided": {
-          "apogee_agl_m": 2989.040869232491,
-          "flight_time_s": 216.6188058853861,
-          "landing_east_m": -257.1922552143388,
-          "landing_north_m": -1217.8288122229428,
+          "apogee_agl_m": 2989.3862458777257,
+          "flight_time_s": 216.63478462875997,
+          "landing_east_m": -258.4389048399226,
+          "landing_north_m": -1219.241227812843,
           "last_guide_leaves": {
             "angle_of_attack_deg": 11.022825975544714,
             "mach": 0.13768277732159342,
@@ -2907,27 +2903,27 @@
           }
         },
         "moved": {
-          "apogee_m": -1.575783934509218,
-          "landing_east_m": 7.630669724901679,
-          "landing_north_m": 2.1085647278655415,
-          "landing_range_m": -3.6198834985464146
+          "apogee_m": -1.56837596255491,
+          "landing_east_m": 7.609669385606082,
+          "landing_north_m": 2.100406448339527,
+          "landing_range_m": -3.6129291712720715
         },
         "tip_off": {
-          "apogee_agl_m": 2987.4650852979817,
-          "flight_time_s": 216.5463342352649,
-          "landing_east_m": -249.5615854894371,
-          "landing_north_m": -1215.7202474950773,
+          "apogee_agl_m": 2987.817869915171,
+          "flight_time_s": 216.56265885998985,
+          "landing_east_m": -250.82923545431652,
+          "landing_north_m": -1217.1408213645034,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 11.02293463634709,
-            "mach": 0.13768537114747073,
-            "normal_force_coefficient": 2.1711454018253824,
-            "nose_down_deg": 0.0037799216929206647,
-            "nose_right_deg": -0.005426230381095546,
-            "pitch_rate_nose_down_deg_s": 0.4878843695509279,
-            "pitch_rate_nose_right_deg_s": -0.7039711298279634,
-            "pivot_moment_m": -0.5897321878238255,
-            "speed_m_s": 45.898800405854494,
-            "time_s": 0.5114628559250538
+            "angle_of_attack_deg": 11.022934610537336,
+            "mach": 0.1376853711463403,
+            "normal_force_coefficient": 2.1711453967416436,
+            "nose_down_deg": 0.0037795522298569666,
+            "nose_right_deg": -0.0054262483432606975,
+            "pitch_rate_nose_down_deg_s": 0.4878120694814406,
+            "pitch_rate_nose_right_deg_s": -0.7039701574825221,
+            "pivot_moment_m": -0.5897321864429328,
+            "speed_m_s": 45.89880040629016,
+            "time_s": 0.5114628559254049
           }
         }
       },
@@ -2955,20 +2951,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.7364425672484234e-6,
+          "angle_deg": 2.73658241468623e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0002351680789883377,
+          "apogee_move_percent_of_apogee": 0.00006719327259326642,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.01664978513198355,
+          "landing_move_percent_of_apogee": 0.006519111080636402,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00016778885948669838
+          "pitch_rate_deg_s": 0.0001678305527357418
         },
         "guided": {
-          "apogee_agl_m": 2815.135474170577,
-          "flight_time_s": 50.25089050837399,
-          "landing_east_m": 669.2112778985538,
-          "landing_north_m": -632.1026568356178,
+          "apogee_agl_m": 2815.113738684143,
+          "flight_time_s": 50.22935200087608,
+          "landing_east_m": 671.9874554630178,
+          "landing_north_m": -634.7500773007716,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.569607110132997e-15,
             "mach": 0.1312580503711579,
@@ -2983,27 +2979,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.9886566886934816,
-          "landing_east_m": 9.835055646266824,
-          "landing_north_m": -9.278881380028679,
-          "landing_range_m": 13.521312746560852
+          "apogee_m": -0.9839289405836098,
+          "landing_east_m": 9.628693252789617,
+          "landing_north_m": -9.082117916143034,
+          "landing_range_m": 13.236181903161537
         },
         "tip_off": {
-          "apogee_agl_m": 2814.1468174818833,
-          "flight_time_s": 50.23785958440231,
-          "landing_east_m": 679.0463335448206,
-          "landing_north_m": -641.3815382156465,
+          "apogee_agl_m": 2814.1298097435592,
+          "flight_time_s": 50.21815458706892,
+          "landing_east_m": 681.6161487158074,
+          "landing_north_m": -643.8321952169147,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0006160859294125464,
-            "mach": 0.1312580509583527,
-            "normal_force_coefficient": 0.0000870286741484331,
-            "nose_down_deg": 0.00497420950448677,
-            "nose_right_deg": 0.000018314978451261603,
-            "pitch_rate_nose_down_deg_s": 0.6238246699729275,
-            "pitch_rate_nose_right_deg_s": 0.0023096657838810007,
-            "pivot_moment_m": 0.000010084217758472136,
-            "speed_m_s": 44.579440664394845,
-            "time_s": 0.5518511759744419
+            "angle_of_attack_deg": 0.0006160856956907207,
+            "mach": 0.13125805095644677,
+            "normal_force_coefficient": 0.00008702969511603462,
+            "nose_down_deg": 0.004974209364637781,
+            "nose_right_deg": 0.000018314977954299936,
+            "pitch_rate_nose_down_deg_s": 0.6238246282768184,
+            "pitch_rate_nose_right_deg_s": 0.0023096656304288786,
+            "pivot_moment_m": 0.000010083846239173413,
+            "speed_m_s": 44.57944066374718,
+            "time_s": 0.5518511759750727
           }
         }
       },
@@ -3011,20 +3007,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 2.736367686889378e-6,
+          "angle_deg": 2.736522687076104e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 1.39689702880495e-6,
+          "apogee_move_percent_of_apogee": 5.463691454299653e-6,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0010646140296264543,
+          "landing_move_percent_of_apogee": 0.0009664492196895936,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.00016777115640537462
+          "pitch_rate_deg_s": 0.0001678165605756567
         },
         "guided": {
-          "apogee_agl_m": 2814.999172955386,
-          "flight_time_s": 50.223524565151116,
-          "landing_east_m": 673.3273314695053,
-          "landing_north_m": -636.0273001026328,
+          "apogee_agl_m": 2815.00091794308,
+          "flight_time_s": 50.22510294067965,
+          "landing_east_m": 673.509226106066,
+          "landing_north_m": -636.2008072563762,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.569607110132997e-15,
             "mach": 0.1312580503711579,
@@ -3039,27 +3035,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.9820770635260487,
-          "landing_east_m": 9.51768881848011,
-          "landing_north_m": -8.976068619786247,
-          "landing_range_m": 13.082664127173643
+          "apogee_m": -0.982191525808048,
+          "landing_east_m": 9.515712404929559,
+          "landing_north_m": -8.974137844769984,
+          "landing_range_m": 13.079901515832034
         },
         "tip_off": {
-          "apogee_agl_m": 2814.0170958918598,
-          "flight_time_s": 50.21227905635823,
-          "landing_east_m": 682.8450202879854,
-          "landing_north_m": -645.003368722419,
+          "apogee_agl_m": 2814.018726417272,
+          "flight_time_s": 50.2141500201026,
+          "landing_east_m": 683.0249385109955,
+          "landing_north_m": -645.1749451011461,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.0006160860133234951,
-            "mach": 0.13125805095516524,
-            "normal_force_coefficient": 0.00008702680298080495,
-            "nose_down_deg": 0.0049742095793681605,
-            "nose_right_deg": 0.000018314978802712897,
-            "pitch_rate_nose_down_deg_s": 0.6238246876772243,
-            "pitch_rate_nose_right_deg_s": 0.002309665849108462,
-            "pivot_moment_m": 0.000010082189604596715,
-            "speed_m_s": 44.57944066331244,
-            "time_s": 0.5518511759751533
+            "angle_of_attack_deg": 0.0006160857612617417,
+            "mach": 0.13125805095877943,
+            "normal_force_coefficient": 0.00008702676737518892,
+            "nose_down_deg": 0.004974209424366213,
+            "nose_right_deg": 0.000018314978234188746,
+            "pitch_rate_nose_down_deg_s": 0.623824642269939,
+            "pitch_rate_nose_right_deg_s": 0.002309665682020656,
+            "pivot_moment_m": 0.000010082185479626168,
+            "speed_m_s": 44.57944066453955,
+            "time_s": 0.5518511759749803
           }
         }
       },
@@ -3087,58 +3083,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.008021284684026018,
+          "angle_deg": 0.006774195486448059,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.06450376526058862,
+          "apogee_move_percent_of_apogee": 0.052463231211166916,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.8893124195365276,
+          "landing_move_percent_of_apogee": 0.5954333576208464,
           "past": [
             "pitch_rate",
             "angle"
           ],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 1.004851470516645
+          "pitch_rate_deg_s": 0.8475179497040567
         },
         "guided": {
-          "apogee_agl_m": 2773.3834421802,
-          "flight_time_s": 49.82097729602246,
-          "landing_east_m": 1074.785793057754,
-          "landing_north_m": -189.3872175621421,
+          "apogee_agl_m": 2765.0740559973196,
+          "flight_time_s": 49.74201922705563,
+          "landing_east_m": 1136.4562312653172,
+          "landing_north_m": -121.71355257087131,
           "last_guide_leaves": {
             "angle_of_attack_deg": 11.347075509141487,
             "mach": 0.13379783441216783,
-            "normal_force_coefficient": 2.611528255242115,
+            "normal_force_coefficient": 2.853646788588443,
             "nose_down_deg": -2.3854160110976376e-15,
             "nose_right_deg": 7.951386703658792e-16,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": -0.0,
-            "pivot_moment_m": 0.7314535160206623,
+            "pivot_moment_m": 0.646988030235196,
             "speed_m_s": 44.55378990349678,
             "time_s": 0.5519820865657058
           }
         },
         "moved": {
-          "apogee_m": 1.4256500439469164,
-          "landing_east_m": -10.982398255924409,
-          "landing_north_m": -32.65834268798284,
-          "landing_range_m": -4.61422583443823
+          "apogee_m": 1.0927551337090335,
+          "landing_east_m": -6.420757128545574,
+          "landing_north_m": -25.877970164074497,
+          "landing_range_m": -3.322335346515956
         },
         "tip_off": {
-          "apogee_agl_m": 2774.8090922241468,
-          "flight_time_s": 49.834456674478936,
-          "landing_east_m": 1063.8033948018297,
-          "landing_north_m": -222.04556025012494,
+          "apogee_agl_m": 2766.1668111310287,
+          "flight_time_s": 49.75225887228495,
+          "landing_east_m": 1130.0354741367717,
+          "landing_north_m": -147.5915227349458,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 11.346205134179263,
-            "mach": 0.13379240905978304,
-            "normal_force_coefficient": 2.611252233023415,
-            "nose_down_deg": 0.004977657258069831,
-            "nose_right_deg": 0.010700388575679984,
-            "pitch_rate_nose_down_deg_s": 0.6237984513581928,
-            "pitch_rate_nose_right_deg_s": 1.3424064685852197,
-            "pivot_moment_m": 0.7313569782820872,
-            "speed_m_s": 44.55380225218953,
-            "time_s": 0.5519820862957573
+            "angle_of_attack_deg": 11.34631428010966,
+            "mach": 0.13379304393207284,
+            "normal_force_coefficient": 2.8533942998307054,
+            "nose_down_deg": 0.004977389210391958,
+            "nose_right_deg": 0.009453299356207642,
+            "pitch_rate_nose_down_deg_s": 0.6237421080888834,
+            "pitch_rate_nose_right_deg_s": 1.1850729241440794,
+            "pivot_moment_m": 0.6469074627400477,
+            "speed_m_s": 44.5537995935504,
+            "time_s": 0.5519820863373235
           }
         }
       },
@@ -3146,20 +3142,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 1.2923548159608746e-6,
+          "angle_deg": 1.4059981993899489e-6,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0003200530125905866,
+          "apogee_move_percent_of_apogee": 0.00039700995799842417,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.003504769191539276,
+          "landing_move_percent_of_apogee": 0.005912353719616798,
           "past": [],
           "pitch_rate_bar_deg_s": 0.1,
-          "pitch_rate_deg_s": 0.0003350289486987655
+          "pitch_rate_deg_s": 0.0003970921610125174
         },
         "guided": {
-          "apogee_agl_m": 2764.8367634606716,
-          "flight_time_s": 49.73583264313075,
-          "landing_east_m": 1139.114677625448,
-          "landing_north_m": -118.98311399519322,
+          "apogee_agl_m": 2765.2439307297477,
+          "flight_time_s": 49.740563954813524,
+          "landing_east_m": 1136.5323169491644,
+          "landing_north_m": -121.75915957650093,
           "last_guide_leaves": {
             "angle_of_attack_deg": 11.347075509141487,
             "mach": 0.13379783441216783,
@@ -3174,27 +3170,27 @@
           }
         },
         "moved": {
-          "apogee_m": -0.36658932656200705,
-          "landing_east_m": 4.481951105096186,
-          "landing_north_m": -13.440717143852353,
-          "landing_range_m": 5.926319914676242
+          "apogee_m": -0.3687170208427233,
+          "landing_east_m": 4.4718783235343835,
+          "landing_north_m": -13.37395250207922,
+          "landing_range_m": 5.942602950823357
         },
         "tip_off": {
-          "apogee_agl_m": 2764.4701741341096,
-          "flight_time_s": 49.73249454528455,
-          "landing_east_m": 1143.5966287305441,
-          "landing_north_m": -132.42383113904557,
+          "apogee_agl_m": 2764.875213708905,
+          "flight_time_s": 49.737199179053235,
+          "landing_east_m": 1141.0041952726988,
+          "landing_north_m": -135.13311207858015,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 11.34684644746775,
-            "mach": 0.13379647202863196,
-            "normal_force_coefficient": 1.6029645603308995,
-            "nose_down_deg": 0.004978373804142612,
-            "nose_right_deg": 0.0026778567075553318,
-            "pitch_rate_nose_down_deg_s": 0.6238987721698918,
-            "pitch_rate_nose_right_deg_s": 0.33725252094633446,
-            "pivot_moment_m": 0.18564234198558793,
-            "speed_m_s": 44.55379292769382,
-            "time_s": 0.5519820863112784
+            "angle_of_attack_deg": 11.346846553607557,
+            "mach": 0.1337964721515047,
+            "normal_force_coefficient": 1.6029645753318502,
+            "nose_down_deg": 0.0049779927570981755,
+            "nose_right_deg": 0.0026776985414285782,
+            "pitch_rate_nose_down_deg_s": 0.6238266983734926,
+            "pitch_rate_nose_right_deg_s": 0.337221865238307,
+            "pivot_moment_m": 0.18564234371979849,
+            "speed_m_s": 44.55379292662862,
+            "time_s": 0.5519820863112598
           }
         }
       },
@@ -3222,20 +3218,20 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000016477662095644767,
+          "angle_deg": 0.000016477666815587866,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.004284279353175081,
+          "apogee_move_percent_of_apogee": 0.0024418045770597824,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.01854147060431617,
+          "landing_move_percent_of_apogee": 0.009634656315105664,
           "past": [],
           "pitch_rate_bar_deg_s": 0.14894311650601513,
-          "pitch_rate_deg_s": 0.000917735544601851
+          "pitch_rate_deg_s": 0.0009177370047389216
         },
         "guided": {
-          "apogee_agl_m": 3807.0858935619945,
-          "flight_time_s": 207.4975943250849,
-          "landing_east_m": 1420.641111828545,
-          "landing_north_m": 380.9446470711236,
+          "apogee_agl_m": 3806.7780398997165,
+          "flight_time_s": 207.48581216918888,
+          "landing_east_m": 1421.7807090123579,
+          "landing_north_m": 381.24913730892575,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.0391019204759832e-15,
             "mach": 0.08175899398489954,
@@ -3250,27 +3246,27 @@
           }
         },
         "moved": {
-          "apogee_m": -13.280094063271463,
-          "landing_east_m": 52.80775592729469,
-          "landing_north_m": 14.095180605569794,
-          "landing_range_m": 54.65646693224426
+          "apogee_m": -13.024059825926088,
+          "landing_east_m": 51.77154873908012,
+          "landing_north_m": 13.818349329488,
+          "landing_range_m": 53.58391861032328
         },
         "tip_off": {
-          "apogee_agl_m": 3793.805799498723,
-          "flight_time_s": 207.0388669987564,
-          "landing_east_m": 1473.4488677558397,
-          "landing_north_m": 395.0398276766934,
+          "apogee_agl_m": 3793.7539800737904,
+          "flight_time_s": 207.0360739301065,
+          "landing_east_m": 1473.552257751438,
+          "landing_north_m": 395.06748663841375,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.015450625479744953,
-            "mach": 0.0817590042322052,
-            "normal_force_coefficient": 0.0022687864256321967,
-            "nose_down_deg": 0.013363685062195384,
-            "nose_right_deg": -3.6300696515163965e-6,
-            "pitch_rate_nose_down_deg_s": 1.48851337389783,
-            "pitch_rate_nose_right_deg_s": -0.00040767578633471954,
-            "pivot_moment_m": 0.0008573862992200094,
-            "speed_m_s": 27.37728431330993,
-            "time_s": 0.4010588336290188
+            "angle_of_attack_deg": 0.015450625455645984,
+            "mach": 0.08175900423377272,
+            "normal_force_coefficient": 0.002269673839591412,
+            "nose_down_deg": 0.013363685057475441,
+            "nose_right_deg": -3.6300696499261192e-6,
+            "pitch_rate_nose_down_deg_s": 1.4885133724376927,
+            "pitch_rate_nose_right_deg_s": -0.0004076757859475864,
+            "pivot_moment_m": 0.0008573697005381711,
+            "speed_m_s": 27.377284313834735,
+            "time_s": 0.4010588336287807
           }
         }
       },
@@ -3278,20 +3274,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.000016476410277014876,
+          "angle_deg": 0.000016476437672723543,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0007649561965408633,
+          "apogee_move_percent_of_apogee": 0.0006680683385574465,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.0021438968086530496,
+          "landing_move_percent_of_apogee": 0.0017145909812593136,
           "past": [],
           "pitch_rate_bar_deg_s": 0.14894311650601513,
-          "pitch_rate_deg_s": 0.0009175102741849454
+          "pitch_rate_deg_s": 0.0009175158727434945
         },
         "guided": {
-          "apogee_agl_m": 3806.878461450603,
-          "flight_time_s": 207.4884411324578,
-          "landing_east_m": 1421.2853173104688,
-          "landing_north_m": 381.11633898829,
+          "apogee_agl_m": 3806.8974127056163,
+          "flight_time_s": 207.48947736561627,
+          "landing_east_m": 1421.2452746720937,
+          "landing_north_m": 381.105646164608,
           "last_guide_leaves": {
             "angle_of_attack_deg": 1.0391019204759832e-15,
             "mach": 0.08175899398489954,
@@ -3306,27 +3302,27 @@
           }
         },
         "moved": {
-          "apogee_m": -13.087890518600034,
-          "landing_east_m": 52.04702270181747,
-          "landing_north_m": 13.891971561082812,
-          "landing_range_m": 53.869060830018725
+          "apogee_m": -13.091578639218824,
+          "landing_east_m": 52.06281017192259,
+          "landing_north_m": 13.896192209004369,
+          "landing_range_m": 53.885402735945036
         },
         "tip_off": {
-          "apogee_agl_m": 3793.790570932003,
-          "flight_time_s": 207.03658406404568,
-          "landing_east_m": 1473.3323400122863,
-          "landing_north_m": 395.0083105493728,
+          "apogee_agl_m": 3793.8058340663974,
+          "flight_time_s": 207.03746727099238,
+          "landing_east_m": 1473.3080848440163,
+          "landing_north_m": 395.0018383736124,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 0.01545062858852918,
-            "mach": 0.08175900423260696,
-            "normal_force_coefficient": 0.0022676481748249645,
-            "nose_down_deg": 0.013363686314014033,
-            "nose_right_deg": -3.6300699894503315e-6,
-            "pitch_rate_nose_down_deg_s": 1.4885135991682898,
-            "pitch_rate_nose_right_deg_s": -0.00040767584773726583,
-            "pivot_moment_m": 0.0008564889611543331,
-            "speed_m_s": 27.377284313456396,
-            "time_s": 0.40105883362902
+            "angle_of_attack_deg": 0.01545062850764376,
+            "mach": 0.0817590042323353,
+            "normal_force_coefficient": 0.0022676481629536173,
+            "nose_down_deg": 0.013363686286618324,
+            "nose_right_deg": -3.63006998428193e-6,
+            "pitch_rate_nose_down_deg_s": 1.4885135935697302,
+            "pitch_rate_nose_right_deg_s": -0.000407675846212488,
+            "pivot_moment_m": 0.0008564889566705374,
+            "speed_m_s": 27.377284313365152,
+            "time_s": 0.40105883362910594
           }
         }
       },
@@ -3354,59 +3350,58 @@
       "own_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.005812538492711245,
+          "angle_deg": 0.005750557740091184,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.047837092062155695,
+          "apogee_move_percent_of_apogee": 0.11022038755405815,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 1.024660221383381,
+          "landing_move_percent_of_apogee": 0.5989408293350649,
           "past": [
             "pitch_rate",
-            "angle",
-            "landing_move"
+            "angle"
           ],
           "pitch_rate_bar_deg_s": 0.15846335141301796,
-          "pitch_rate_deg_s": 0.6471815029405562
+          "pitch_rate_deg_s": 0.6401993651450913
         },
         "guided": {
-          "apogee_agl_m": 3755.2821324423703,
-          "flight_time_s": 205.7070987202775,
-          "landing_east_m": 1625.9527296190108,
-          "landing_north_m": -545.6974785834756,
+          "apogee_agl_m": 3710.151067812253,
+          "flight_time_s": 204.1216368387929,
+          "landing_east_m": 1544.1434301601687,
+          "landing_north_m": -269.31594213546634,
           "last_guide_leaves": {
             "angle_of_attack_deg": 18.09006209767807,
             "mach": 0.08598930424894537,
-            "normal_force_coefficient": 4.163664917881645,
+            "normal_force_coefficient": 4.831149885287365,
             "nose_down_deg": -6.3611093629270335e-15,
             "nose_right_deg": 0.0,
             "pitch_rate_nose_down_deg_s": -0.0,
             "pitch_rate_nose_right_deg_s": 0.0,
-            "pivot_moment_m": 2.1780719187918924,
+            "pivot_moment_m": 2.1655879672727885,
             "speed_m_s": 27.370487417630642,
             "time_s": 0.40109428982916856
           }
         },
         "moved": {
-          "apogee_m": -7.477674155339628,
-          "landing_east_m": 75.72218185029487,
-          "landing_north_m": -39.296460765262964,
-          "landing_range_m": 84.33834471149862
+          "apogee_m": -5.160270923348435,
+          "landing_east_m": 63.145460269196064,
+          "landing_north_m": -27.295873488537893,
+          "landing_range_m": 66.97503358725999
         },
         "tip_off": {
-          "apogee_agl_m": 3747.8044582870307,
-          "flight_time_s": 205.44798332298575,
-          "landing_east_m": 1701.6749114693057,
-          "landing_north_m": -584.9939393487385,
+          "apogee_agl_m": 3704.9907968889047,
+          "flight_time_s": 203.94183398023984,
+          "landing_east_m": 1607.2888904293648,
+          "landing_north_m": -296.61181562400424,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 18.079914805975417,
-            "mach": 0.08597912988519062,
-            "normal_force_coefficient": 4.160543959353006,
-            "nose_down_deg": 0.013364223900761963,
-            "nose_right_deg": 0.01063510459516725,
-            "pitch_rate_nose_down_deg_s": 1.487937296313619,
-            "pitch_rate_nose_right_deg_s": 1.1879645718156835,
-            "pivot_moment_m": 2.176243837850434,
-            "speed_m_s": 27.37055476456026,
-            "time_s": 0.40109428619316756
+            "angle_of_attack_deg": 18.07997516113817,
+            "mach": 0.08597918901791905,
+            "normal_force_coefficient": 4.8278919205753255,
+            "nose_down_deg": 0.013364215428991756,
+            "nose_right_deg": 0.01057312350741224,
+            "pitch_rate_nose_down_deg_s": 1.4879354318448348,
+            "pitch_rate_nose_right_deg_s": 1.1809824088431788,
+            "pivot_moment_m": 2.163773667344773,
+            "speed_m_s": 27.370554213634573,
+            "time_s": 0.4010942862370727
           }
         }
       },
@@ -3414,20 +3409,20 @@
       "recorded_normal_force": {
         "differences": {
           "angle_bar_deg": 0.005,
-          "angle_deg": 0.00001666806699372847,
+          "angle_deg": 0.000016702024577668124,
           "apogee_move_bar_percent_of_apogee": 0.2,
-          "apogee_move_percent_of_apogee": 0.0011148923466556887,
+          "apogee_move_percent_of_apogee": 0.0017895631725148974,
           "landing_move_bar_percent_of_apogee": 1.0,
-          "landing_move_percent_of_apogee": 0.021393999451075743,
+          "landing_move_percent_of_apogee": 0.029770278751391776,
           "past": [],
           "pitch_rate_bar_deg_s": 0.15846335141301796,
-          "pitch_rate_deg_s": 0.0012863420791435454
+          "pitch_rate_deg_s": 0.0012920830933602315
         },
         "guided": {
-          "apogee_agl_m": 3715.5748563426414,
-          "flight_time_s": 204.31183588820605,
-          "landing_east_m": 1551.6368708870828,
-          "landing_north_m": -296.5252748696434,
+          "apogee_agl_m": 3716.471362097469,
+          "flight_time_s": 204.34358123622434,
+          "landing_east_m": 1552.8754576451515,
+          "landing_north_m": -300.97775275521326,
           "last_guide_leaves": {
             "angle_of_attack_deg": 18.09006209767807,
             "mach": 0.08598930424894537,
@@ -3442,27 +3437,27 @@
           }
         },
         "moved": {
-          "apogee_m": -9.213301870622672,
-          "landing_east_m": 57.09352621293533,
-          "landing_north_m": -5.479276332453935,
-          "landing_range_m": 57.11588061668044
+          "apogee_m": -9.188239322386835,
+          "landing_east_m": 56.79286074443826,
+          "landing_north_m": -5.399143781712041,
+          "landing_range_m": 56.791855079045945
         },
         "tip_off": {
-          "apogee_agl_m": 3706.3615544720187,
-          "flight_time_s": 203.98938398636415,
-          "landing_east_m": 1608.730397100018,
-          "landing_north_m": -302.00455120209733,
+          "apogee_agl_m": 3707.283122775082,
+          "flight_time_s": 204.0220332384766,
+          "landing_east_m": 1609.6683183895898,
+          "landing_north_m": -306.3768965369253,
           "last_guide_leaves": {
-            "angle_of_attack_deg": 18.085428838994194,
-            "mach": 0.08598468236334292,
-            "normal_force_coefficient": 2.654473532366949,
-            "nose_down_deg": 0.013366520325263824,
-            "nose_right_deg": 0.00481771481726675,
-            "pitch_rate_nose_down_deg_s": 1.488281903119241,
-            "pitch_rate_nose_right_deg_s": 0.540376269506938,
-            "pivot_moment_m": 1.0025439890073624,
-            "speed_m_s": 27.370534808949245,
-            "time_s": 0.4010942863301096
+            "angle_of_attack_deg": 18.085428854730804,
+            "mach": 0.08598468237313997,
+            "normal_force_coefficient": 2.654473534676961,
+            "nose_down_deg": 0.01336648707534989,
+            "nose_right_deg": 0.0048177074245412685,
+            "pitch_rate_nose_down_deg_s": 1.4882762867313815,
+            "pitch_rate_nose_right_deg_s": 0.5403749616755579,
+            "pivot_moment_m": 1.0025439898796966,
+            "speed_m_s": 27.370534808126884,
+            "time_s": 0.4010942863300068
           }
         }
       },
@@ -3490,59 +3485,59 @@
   "pad_dead_band_m": 0.1,
   "reading": {
     "crosswind_normal_force": {
-      "coefficient_ratio_greatest": 2.708828138591306,
-      "coefficient_ratio_least": 1.2303481468060138,
+      "coefficient_ratio_greatest": 2.3941504025493403,
+      "coefficient_ratio_least": 1.3841763363651574,
       "farther_nose_right": 13,
       "flights": 13,
       "force_ahead_of_the_guide_in_both": 10,
-      "force_behind_and_nearer_the_guide_on_its_own": 3,
-      "force_behind_the_guide_in_both": 3,
-      "moment_ratio_greatest": 15.201941400815281,
-      "moment_ratio_least": 0.3512762626918582,
-      "nose_right_rate_more_greatest_deg_s": 4.010575091562748,
-      "nose_right_rate_more_least_deg_s": 0.13637592853127187,
-      "nose_right_rate_ratio_greatest": 16.246416437260326,
-      "nose_right_rate_ratio_least": 0.2436131896221509,
+      "force_behind_and_nearer_the_guide_on_its_own": 2,
+      "force_behind_the_guide_in_both": 2,
+      "moment_ratio_greatest": 17.84088498633447,
+      "moment_ratio_least": -0.6355943063028251,
+      "nose_right_rate_more_greatest_deg_s": 4.733089983540011,
+      "nose_right_rate_more_least_deg_s": 0.019349327470274458,
+      "nose_right_rate_ratio_greatest": 18.947419998939022,
+      "nose_right_rate_ratio_least": -0.7140741046374276,
       "turning_downwind_farther": 10,
-      "turning_upwind_less_far": 3
+      "turning_upwind_less_far": 2
     },
     "held_in_still_air_on_its_own_normal_force": true,
     "held_on_the_recorded_normal_force": true,
     "own_normal_force": {
       "all": {
         "flights": 26,
-        "inside_every_bar": 13
+        "inside_every_bar": 15
       },
       "crosswind": {
         "flights": 13,
-        "inside_every_bar": 0
+        "inside_every_bar": 2
       },
       "landing_against_the_pad": {
-        "farther": 20,
-        "nearer": 5,
+        "farther": 21,
+        "nearer": 4,
         "same": 1
       },
       "largest": {
         "angle": {
-          "apart": 0.06713654488269842,
+          "apart": 0.07960766192645663,
           "bar": 0.005,
           "case": "bella-lui",
           "wind": "crosswind"
         },
         "apogee_move": {
-          "apart": 0.3792726725563463,
+          "apart": 0.5035534340941314,
           "bar": 0.2,
           "case": "bella-lui",
           "wind": "crosswind"
         },
         "landing_move": {
-          "apart": 4.0818725098713236,
+          "apart": 4.999649697985268,
           "bar": 1.0,
           "case": "valetudo",
           "wind": "crosswind"
         },
         "pitch_rate": {
-          "apart": 4.009834320912897,
+          "apart": 4.73301853752761,
           "bar": 0.1,
           "case": "bella-lui",
           "wind": "crosswind"
@@ -3551,61 +3546,61 @@
       "past": {
         "angle": [
           {
-            "apart": 0.007846819687925822,
+            "apart": 0.009227812621259384,
             "bar": 0.005,
             "case": "calisto-getting-started-motor-at-minus-1.255",
             "wind": "crosswind"
           },
           {
-            "apart": 0.006140744120232472,
+            "apart": 0.00694322256714926,
             "bar": 0.005,
             "case": "calisto-tests-motor-at-minus-1.373",
             "wind": "crosswind"
           },
           {
-            "apart": 0.06713654488269842,
+            "apart": 0.07960766192645663,
             "bar": 0.005,
             "case": "bella-lui",
             "wind": "crosswind"
           },
           {
-            "apart": 0.05172563071896899,
+            "apart": 0.05175405029572957,
             "bar": 0.005902869095962825,
             "case": "valetudo",
             "wind": "crosswind"
           },
           {
-            "apart": 0.04290258316534392,
+            "apart": 0.04279604586207966,
             "bar": 0.008313360255616983,
             "case": "juno-iii",
             "wind": "crosswind"
           },
           {
-            "apart": 0.012247740222157504,
+            "apart": 0.012873530837778318,
             "bar": 0.005,
             "case": "cavour",
             "wind": "crosswind"
           },
           {
-            "apart": 0.00708341165960201,
+            "apart": 0.00745952018503034,
             "bar": 0.005,
             "case": "genesis",
             "wind": "crosswind"
           },
           {
-            "apart": 0.012183562040909745,
+            "apart": 0.011861426402059371,
             "bar": 0.005,
             "case": "lince",
             "wind": "crosswind"
           },
           {
-            "apart": 0.008021284684026018,
+            "apart": 0.006774195486448059,
             "bar": 0.005,
             "case": "erebus-11",
             "wind": "crosswind"
           },
           {
-            "apart": 0.005812538492711245,
+            "apart": 0.005750557740091184,
             "bar": 0.005,
             "case": "prometheus-2022-generic-motor",
             "wind": "crosswind"
@@ -3613,19 +3608,19 @@
         ],
         "apogee_move": [
           {
-            "apart": 0.3792726725563463,
+            "apart": 0.5035534340941314,
             "bar": 0.2,
             "case": "bella-lui",
             "wind": "crosswind"
           },
           {
-            "apart": 0.29467784060649804,
+            "apart": 0.21129096504601633,
             "bar": 0.2,
             "case": "valetudo",
             "wind": "crosswind"
           },
           {
-            "apart": 0.33143017825541066,
+            "apart": 0.3670403532821733,
             "bar": 0.2,
             "case": "juno-iii",
             "wind": "crosswind"
@@ -3633,105 +3628,87 @@
         ],
         "landing_move": [
           {
-            "apart": 1.6777457363027768,
+            "apart": 2.24756984157235,
             "bar": 1.0,
             "case": "bella-lui",
             "wind": "crosswind"
           },
           {
-            "apart": 4.0818725098713236,
+            "apart": 4.999649697985268,
             "bar": 1.0,
             "case": "valetudo",
             "wind": "crosswind"
           },
           {
-            "apart": 2.3573306844490114,
+            "apart": 1.9659924064194079,
             "bar": 1.0,
             "case": "juno-iii",
-            "wind": "crosswind"
-          },
-          {
-            "apart": 1.024660221383381,
-            "bar": 1.0,
-            "case": "prometheus-2022-generic-motor",
             "wind": "crosswind"
           }
         ],
         "pitch_rate": [
           {
-            "apart": 0.6713267034773407,
+            "apart": 0.7854938433466693,
             "bar": 0.1,
             "case": "calisto-getting-started-motor-at-minus-1.255",
             "wind": "crosswind"
           },
           {
-            "apart": 0.5179066212586191,
+            "apart": 0.5822506305791997,
             "bar": 0.1,
             "case": "calisto-tests-motor-at-minus-1.373",
             "wind": "crosswind"
           },
           {
-            "apart": 4.009834320912897,
+            "apart": 4.73301853752761,
             "bar": 0.1,
             "case": "bella-lui",
             "wind": "crosswind"
           },
           {
-            "apart": 0.1365658073416959,
+            "apart": 0.3092889009710514,
             "bar": 0.1,
             "case": "ndrt-2020-nose-to-tail",
             "wind": "crosswind"
           },
           {
-            "apart": 1.9265934710505195,
+            "apart": 1.927648476907389,
             "bar": 0.2201401408942418,
             "case": "valetudo",
             "wind": "crosswind"
           },
           {
-            "apart": 1.2273835525581123,
+            "apart": 1.227904386432375,
             "bar": 0.2382139719700995,
             "case": "juno-iii",
             "wind": "crosswind"
           },
           {
-            "apart": 1.1413101349820194,
+            "apart": 1.1997903416885294,
             "bar": 0.13236929124735272,
             "case": "cavour",
             "wind": "crosswind"
           },
           {
-            "apart": 0.7768785780469554,
+            "apart": 0.8181977428510336,
             "bar": 0.1,
             "case": "genesis",
             "wind": "crosswind"
           },
           {
-            "apart": 0.884545752762538,
+            "apart": 0.8610548027822861,
             "bar": 0.14954746604464153,
             "case": "lince",
             "wind": "crosswind"
           },
           {
-            "apart": 0.1720067669709231,
-            "bar": 0.1,
-            "case": "astra",
-            "wind": "crosswind"
-          },
-          {
-            "apart": 0.24179011794299646,
-            "bar": 0.1,
-            "case": "andromeda",
-            "wind": "crosswind"
-          },
-          {
-            "apart": 1.004851470516645,
+            "apart": 0.8475179497040567,
             "bar": 0.1,
             "case": "erebus-11",
             "wind": "crosswind"
           },
           {
-            "apart": 0.6471815029405562,
+            "apart": 0.6401993651450913,
             "bar": 0.15846335141301796,
             "case": "prometheus-2022-generic-motor",
             "wind": "crosswind"
@@ -3759,25 +3736,25 @@
       },
       "largest": {
         "angle": {
-          "apart": 0.0001242312726608026,
+          "apart": 0.0001247245277902265,
           "bar": 0.008313360255616983,
           "case": "juno-iii",
           "wind": "crosswind"
         },
         "apogee_move": {
-          "apart": 0.0017265621775698068,
+          "apart": 0.0017895631725148974,
           "bar": 0.2,
-          "case": "juno-iii",
+          "case": "prometheus-2022-generic-motor",
           "wind": "crosswind"
         },
         "landing_move": {
-          "apart": 0.029275110388491107,
+          "apart": 0.029770278751391776,
           "bar": 1.0,
-          "case": "valetudo",
+          "case": "prometheus-2022-generic-motor",
           "wind": "crosswind"
         },
         "pitch_rate": {
-          "apart": 0.0026110359567968287,
+          "apart": 0.0026258549472549194,
           "bar": 0.2382139719700995,
           "case": "juno-iii",
           "wind": "crosswind"

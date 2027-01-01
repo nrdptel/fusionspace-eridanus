@@ -148,7 +148,7 @@ $$
 
 Beside them: at Mach 1.5, DATCOM 0.042 and shock-expansion 0.044, so HPR Sim is 0.021 to 0.023 high (+48% to
 +54%); at Mach 2, theory 0.040 to 0.041, so 0.009 to 0.010 high (+21% to +22%). Against Report 1386 mapped by
-DATCOM's rule to Mach 2.03 (0.0385, §4), B.4's 0.049 is +27%. The nose-drag module documents the same 0.0653.
+DATCOM's rule to Mach 2.03 (0.0385, §4), B.4's 0.049 is +27%. The nose-drag module gave 0.0653 too, until [ADR-490](../decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md).
 
 ## What the project can use
 

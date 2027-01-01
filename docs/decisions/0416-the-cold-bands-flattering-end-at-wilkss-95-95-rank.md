@@ -1,10 +1,14 @@
 # ADR-416: The cold band's flattering end at Wilks's 95/95 rank (2026-12-09)
 
-- **Status:** accepted; closes [#1786][i1786]; amends [ADR-409][adr-409]'s decision 3 for two shares, the cold band's low share of the corrected apogee height and of the descent rate; adds a check; loosens no tolerance and changes no reference
-- **Summary:** On days more than 10 K colder than standard, the upper limit of a corrected apogee height's and descent rate's 90% interval is now set by the 8th lowest of the band's 283 calibration shares, not the 14th: Wilks's rank for a one-sided 95/95 bound. The truth then lies above the interval on 12 of sets A's and B's 292 cold days, where it lay above on 17. A new check holds every band to no more than 1 in 20 on that side, and the cold-day warning of `hpr analyze` now names [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), days colder than the intervals are fitted on.
+- **Status:** accepted; closes [#1786][i1786]; amends [ADR-409][adr-409]'s decision 3 for two shares, the cold band's low share of the corrected apogee height and of the descent rate; adds a check; amended 2026-12-26 and 2026-12-27: the corrected top speed's low share in the middle band, then in the cold band, takes the same rank; loosens no tolerance and changes no reference, but since 2026-12-27 lets one probe pass by name ([ADR-409][adr-409]'s amendment)
+- **Summary:** On days more than 10 K colder than standard, the upper limit of a corrected apogee height's and descent rate's 90% interval is now set by the 8th lowest of the band's 283 calibration shares, not the 14th: Wilks's rank for a one-sided 95/95 bound. The truth then lies above the interval on 12 of sets A's and B's 292 cold days, where it lay above on 17. A new check holds every band to no more than 1 in 20 on that side, and the cold-day warning of `hpr analyze` now names [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), days colder than the intervals are fitted on. Since 2026-12-27 the corrected top speed's upper limit does too, except on days more than 10 K warmer than standard.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 [adr-409]: 0409-the-intervals-on-a-given-days-air.md
+[adr-483]: 0483-synthetic-loggers-written-like-their-families-files.md
+[adr-490]: 0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md
+[adr-491]: 0491-the-flat-base-held-to-its-measurements.md
+[adr-494]: 0494-fins-at-large-angles.md
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 [i1786]: https://github.com/nrdptel/fusionspace-eridanus/issues/1786
 [i1888]: https://github.com/nrdptel/fusionspace-eridanus/issues/1888
@@ -109,3 +113,47 @@ Two things were known when this was decided.
 - The twelve readings with no day's air given keep the split-conformal rank on the whole
   calibration set and weren't weighed here.
 - [The page][page] explains the cold band's upper limit and gives its counts.
+
+**Amended 2026-12-26: the top speed's end on days within 10 K of standard.** Three changes to the
+force moved the synthetic flights: drag faster than sound ([ADR-490][adr-490]), the base's drag
+([ADR-491][adr-491]) and the fins' force at an angle ([ADR-494][adr-494]). The shares were fitted
+again, each at its own rank. Decision 3's check then failed on one end. On days from −10 to +10 K the
+truth lay above the corrected top speed's interval on 19 of sets A's and B's 365 readings, 5.2%, and
+18 is the most the check lets through. The reading is low there, the flattering side for a fin's margin.
+
+- **Decision 2 already says what follows.** An end whose truths above pass 1 in 20 on the test sets
+  takes Wilks's rank. So this one does: the 13th lowest of the band's 393 shares, where the
+  split-conformal rank is the 19th. The share goes from −0.0433 to −0.0625 of the bound. The check
+  stays as it was. The run on the 19th refused to write, so no committed report has its counts: they are kept here alone.
+- **What it gives.** The truth lies above on 15 of the 365. The corrected top speed still
+  passes [ADR-257][adr-257]'s test on each set and in each band, and each of its probes still fails on
+  the four sets.
+- **It can't be told from chance.** A true 5% gives 19 or more of 365 in 46% of draws. The count
+  prompted the rank, as in decision 2, so 15 of 365 is no independent test of it.
+- **One check reaches further.** [ADR-409][adr-409]'s amendment holds an end at this rank to 1 in 20
+  on the test sets' second seeds too. It asked that of the cold band alone, by name. It now asks it of
+  every end at the rank, so of this one. At the split-conformal rank the truth lay above on 24 of the
+  second seeds' 371 readings there, 6.5%. At Wilks's it lies above on 17, 4.6%.
+- **Near a band's edge.** Within 2.1 K of an edge a top speed takes the lower of the two bands' low
+  shares ([ADR-409][adr-409]), which is now the middle band's. So a cold or warm day near the edge
+  reaches as far above its reading, where before it took the outer band's.
+- **What it costs.** The interval reaches farther above its reading and holds the truth more often
+  than 9 times in 10: on 672 of the four sets' 736 top speeds in that band.
+
+**Amended 2026-12-27: the top speed's end on days colder than −10 K.** The forces above and the log reader's changes, with synthetic
+loggers written like their families' files ([ADR-483][adr-483]), meet on one tree, and the shares were fitted there once more. Decision 3's check
+failed on one end. On days colder than −10 K the truth lay above the corrected top speed's interval on 5 of sets A's and B's 85 readings, 5.9%.
+4 is the most the check lets through. The reading is low there, the flattering side.
+
+- **The same rule, the same answer.** This end takes Wilks's rank as well: the lowest of the band's 81 shares, where the
+  split-conformal rank is the 4th. The share goes from −0.0527 to −0.355 of the bound. The check stays as it was.
+- **What it gives.** The truth lies above on none of the 85. On the second seeds, which didn't lead to it, it lies above on none of 87 ([ADR-409][adr-409] had counted 6 there, on the flights before),
+  and the check now asks 1 in 20 of this end there too.
+- **It can't be told from chance.** A true 5% gives 5 or more of 85 in 42% of draws. With 81 shares the rank is the lowest of all, so the
+  end rests on one flight. Three of the band's five lowest shares are of one design near 200 m/s (656 ft/s) (read once off the census, not kept), so it may be that design that reads low there. That isn't looked into.
+- **The middle band's end** keeps the 13th lowest of 393, and is −0.0625 again. The truth lies above on 12 of 365 on A and B, and on 17 of 372 on the second seeds.
+- **What it costs.** On cold days, and within 2.1 K of that band's edge, the interval reaches farther above its reading. On cold days it holds 171 of the four sets' 172
+  truths, 99%, not 90%. Each set passes its own test since its 34 or 51 cold days are too few to show that. That one flight's log is an
+  Eggtimer-like one, on a day 13.3 K colder than standard: its corrected top speed is 198.4 m/s (651 ft/s) where the truth was 209.7 m/s (688 ft/s). The next lowest shares are −0.285, −0.0667 and −0.0527,
+  so the last two flights lie far from the rest. These single flights were read once, off a run that isn't kept. The interval narrowed to 0.8 then passes its probe on the four sets, a gap that
+  [ADR-409][adr-409]'s amendment of the same day records. A larger calibration set is the remedy for both.
