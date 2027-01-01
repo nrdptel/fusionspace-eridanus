@@ -1878,7 +1878,7 @@ pub(super) mod tests {
         // interval.
         assert_eq!(
             top.lower_end_m_s2,
-            Some(top.acceleration_m_s2 - 0.245 * top.bound_m_s2)
+            Some(top.acceleration_m_s2 - 0.25 * top.bound_m_s2)
         );
         assert!(top.interval_m_s2.is_none());
         // Below the range, the same family's part reads its top, measured.
@@ -1964,7 +1964,7 @@ pub(super) mod tests {
         );
         assert_eq!(
             burnout.lower_end_s,
-            Some(burnout.time_s + 0.0339 * burnout.bound_s)
+            Some(burnout.time_s + 0.0411 * burnout.bound_s)
         );
         assert!(burnout.interval_s.is_none());
     }

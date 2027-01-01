@@ -238,7 +238,14 @@ fn a_fit_finds_the_drag_a_log_was_flown_with() {
         Parameter::ALL
     );
     let drag = row(&fitted, Parameter::DragScale);
-    assert!((drag.value - 1.15).abs() < 0.02, "{}", drag.value);
+    // It reads 0.020 low. A height can't tell the wind, which moves an apogee as drag does, so some
+    // of the drag goes to the wind and the scale is pulled toward the 1 it was told. The fins'
+    // curve at large angles (ADR-494) made the wind move it more: the pull was 0.010.
+    assert!(
+        (drag.value - 1.130).abs() < 0.003,
+        "{}: more than 0.003 from 1.130",
+        drag.value
+    );
     assert!(holds(&fitted, Parameter::DragScale, 1.15));
     // The stated drag, 1, lies outside it: the log moved the fit.
     assert!(!holds(&fitted, Parameter::DragScale, 1.0));
@@ -475,7 +482,7 @@ fn a_log_with_a_track_states_the_wind() {
 /// [ADR-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
 #[test]
 fn a_second_answer_past_the_scan_says_its_wind_and_how_the_two_fit() {
-    // As the 54 mm design's flight in 12.5 m/s toward the east left it, fitted from calm air.
+    // As the 54 mm design's flight in 12.5 m/s toward the east first left it, fitted from calm air.
     let past = WindPastScan {
         wind_east_m_s: 12.123,
         wind_north_m_s: 0.003,
@@ -929,13 +936,13 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     )));
     assert!(sharp.fitted_max_mach.unwrap() > 1.45);
     assert_eq!(sharp.faster_than_reported(), sharp.fitted_max_mach);
-    // At the two decimals the reported Mach is given to: 1.184 reads as 1.18, not past it.
+    // At the two decimals the reported Mach is given to: 1.144 reads as 1.14, not past it.
     let at = |mach| {
         let mut fit = sharp.clone();
         fit.fitted_max_mach = Some(mach);
         fit.faster_than_reported()
     };
-    assert_eq!((at(1.184), at(1.186)), (None, Some(1.186)));
+    assert_eq!((at(1.144), at(1.146)), (None, Some(1.146)));
     let steep_tip = fitted(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
     let lip = fitted(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = fitted(&shaped(ogive, 0.25, rounded, Tail::Step));

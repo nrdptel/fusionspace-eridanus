@@ -263,7 +263,7 @@ It flies the rocket on an I175 motor from a site 200 m (656 ft) up, and prints:
 <!-- quote: crates/hpr/examples/fin_flutter.output.txt -->
 ```text
 Panel: aspect ratio 0.667, taper ratio 0.400, thickness ratio 0.0212
-Max q: 69023 Pa at 2.08 s, 423 m above the pad
+Max q: 69024 Pa at 2.08 s, 423 m above the pad
 Top speed: 346 m/s at 2.09 s; top Mach number: 1.02 at 2.09 s
 Martin's band (figure 3): D/G_E from 0.25 to 0.31
 

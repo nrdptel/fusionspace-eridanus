@@ -79,13 +79,13 @@ It misses in five ways:
 - **On the sample logs** no burnout and no top acceleration is lost. Of the 154 records with an accelerometer, 122 read burnout off it. The bound grows over release 0.2.2's on 12 of them.
   On two it is narrower than ADR-491's rule gave, by up to 0.11 s, as that rule ran on to a second least that this one puts down to the coast. Eight records rest on a lone coast to say whether gravity is in
   their readings, and all eight keep their top acceleration.
-- **The 90% interval's shares are fitted again** on the calibration set, by the rule that fits every reading's: −0.292 and −0.0226 of the bound, from −0.307 and −0.0239. Some of its
+- **The 90% interval's shares are fitted again** on the calibration set, by the rule that fits every reading's: −0.292 and −0.0226 of the bound, where the new drag ([ADR-491][adr-491]) without this bound had fitted −0.307 and −0.0239. Some of its
   bounds are wider now, so the same errors are smaller shares of them. An interval on a bound that didn't grow is 5% shorter for it, which is the flattering side, and most didn't: 62 of
   the 66 in the report's sample. The shares are fitted on the bound as given and applied to the bound about the least alone. Fitting on the second too would undo this, and is left. It is still
   twice as wide a share as release 0.2.2's, 0.27 of the bound against 0.13. Sets A and B, which the fit never sees, hold it:
-  of 307 and 323 burnouts read off an accelerometer, 11 and 22 come before the interval and 9 and 17 after.
-- **On the synthetic tuning set the mean bound grows** from 0.608 to 0.844 s over 295 burnouts read off an accelerometer. No reading moved or was lost, and the
-  largest share of its bound an error took fell from 0.869 to 0.357.
+  of 308 and 323 burnouts read off an accelerometer, 11 and 22 come before the interval and 9 and 17 after.
+- **On the synthetic tuning set the mean bound grows.** Before the log reader's changes were joined to it, this rule alone took it from 0.608 to 0.844 s over 295 burnouts read off an accelerometer.
+  No reading moved or was lost, and the largest share of its bound an error took fell from 0.869 to 0.357. With them it is 0.877 s over 373 burnouts, and the largest share is still 0.357.
 - **What is left:** two kinds of thrust. One, which may be strong, dies away about as slowly as the drag eases: its trace is the same as a drag coefficient that rises while the
   rocket slows, so the accelerometer alone can't tell them apart. The other goes on until the rocket has lost half its speed. [The page][page] gives the count over the motor catalog, and the smaller limits.
 - Noise that runs from sample to sample still makes the bound too narrow ([#787][i-787]).

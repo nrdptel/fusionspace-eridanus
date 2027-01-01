@@ -1,0 +1,2591 @@
+{
+  "bar_percent": 1.0,
+  "command": "cargo xtask large-angles",
+  "flights": [
+    {
+      "apogee_agl_m": 2613.772457690491,
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.08324602145417768,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.00039862109618360556,
+          "landing_percent": 0.0011747701965779142,
+          "landing_range_percent": 0.0011747516624802889
+        }
+      },
+      "landing_east_m": -4.386818609112764,
+      "landing_north_m": 526.4795749199038,
+      "largest_angle_deg": 0.08324075911198299,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.08323605308693825,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.003735294935445825,
+          "landing_percent": 0.0004173164753552988,
+          "landing_range_percent": -0.00041695825520444264
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.08324238461149978,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.001447575357035864,
+          "landing_percent": 0.00016412470423302636,
+          "landing_range_percent": -0.00016403403879360176
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 2579.4213123535037,
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "fins_by_slope": {
+        "largest_angle_deg": 16.05373734239678,
+        "last_above_s": [
+          0.40942035647609176,
+          0.1714814147906737,
+          0.02156857892395303
+        ],
+        "moved": {
+          "apogee_percent": -0.005398846272353844,
+          "landing_percent": 0.027655737254869524,
+          "landing_range_percent": 0.027410685327884085
+        }
+      },
+      "landing_east_m": 1674.1292123338405,
+      "landing_north_m": 515.8322226083322,
+      "largest_angle_deg": 16.053729147307518,
+      "last_above_s": [
+        0.4110530741688713,
+        0.1751151831079516,
+        0.021741861343367586
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 16.053961443541404,
+        "last_above_s": [
+          0.39381997512362343,
+          0.17246469060552272,
+          0.021825901947930992
+        ],
+        "moved": {
+          "apogee_percent": -0.2519138804646032,
+          "landing_percent": 2.2103453610138244,
+          "landing_range_percent": -2.124529380697776
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 16.053642839050404,
+        "last_above_s": [
+          0.41809856657393607,
+          0.17614767431182443,
+          0.021710467228531538
+        ],
+        "moved": {
+          "apogee_percent": 0.0926798899144099,
+          "landing_percent": 0.8722067985242171,
+          "landing_range_percent": 0.8394074860518637
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 2613.8552071143913,
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.09666855880287882,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0004910473897933917,
+          "landing_percent": 0.003575884800799857,
+          "landing_range_percent": 0.003575845337893965
+        }
+      },
+      "landing_east_m": -4.37413107118707,
+      "landing_north_m": 525.387225798224,
+      "largest_angle_deg": 0.09665656914268615,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.09665633088611644,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.003804550805576467,
+          "landing_percent": 0.0005074553296621529,
+          "landing_range_percent": -0.0005072233169037271
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.09665675961494227,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0013880668010268907,
+          "landing_percent": 0.00029401325218434045,
+          "landing_range_percent": -0.0002940020276601735
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 2577.084809124258,
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "fins_by_slope": {
+        "largest_angle_deg": 16.249851520934236,
+        "last_above_s": [
+          0.42284860155362525,
+          0.17560939548640314,
+          0.02526305024689196
+        ],
+        "moved": {
+          "apogee_percent": -0.1380862404019815,
+          "landing_percent": 1.170725295997071,
+          "landing_range_percent": -1.1253918640208054
+        }
+      },
+      "landing_east_m": 1652.5416050973154,
+      "landing_north_m": 514.4937009945644,
+      "largest_angle_deg": 16.249916390324646,
+      "last_above_s": [
+        0.40835904299374726,
+        0.17544563226128584,
+        0.025353997753733704
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 16.2497674459355,
+        "last_above_s": [
+          0.4042465140810289,
+          0.17580333416124821,
+          0.025530228909779906
+        ],
+        "moved": {
+          "apogee_percent": -0.13633861164616037,
+          "landing_percent": 1.1801966672481476,
+          "landing_range_percent": -1.1337460309207745
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 16.249972425287694,
+        "last_above_s": [
+          0.4099047975759617,
+          0.1753075647787311,
+          0.02528864743984055
+        ],
+        "moved": {
+          "apogee_percent": 0.04972531426755748,
+          "landing_percent": 0.4453676470930762,
+          "landing_range_percent": 0.42813546810370373
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 540.3212063723704,
+      "case": "bella-lui",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.014144238206422828,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.000014241896295654908,
+          "landing_percent": 0.05287264168816623,
+          "landing_range_percent": 0.0528714827788657
+        }
+      },
+      "landing_east_m": 19.9645094889703,
+      "landing_north_m": 20.4087009389668,
+      "largest_angle_deg": 0.014143589540276648,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.014141145894995015,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0001231552938801844,
+          "landing_percent": 0.054599218547143676,
+          "landing_range_percent": 0.0545980411224561
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.014144614019220077,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.00005164110430995178,
+          "landing_percent": 0.017825976997510908,
+          "landing_range_percent": -0.017825587823768065
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 498.1904593002817,
+      "case": "bella-lui",
+      "fins_by_slope": {
+        "largest_angle_deg": 25.60212936528883,
+        "last_above_s": [
+          0.2838582631316409,
+          0.2187036344358531,
+          0.15462502220221347
+        ],
+        "moved": {
+          "apogee_percent": 0.13073990749931466,
+          "landing_percent": 0.7854051936536585,
+          "landing_range_percent": -0.7320336784658167
+        }
+      },
+      "landing_east_m": -29.633805563008696,
+      "landing_north_m": 66.61347870950485,
+      "largest_angle_deg": 25.5997444077946,
+      "last_above_s": [
+        0.2823467261800346,
+        0.22339488015528847,
+        0.1634484980934659
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 25.610655843995072,
+        "last_above_s": [
+          0.25800446868610755,
+          0.20370836055708746,
+          0.14912329364295301
+        ],
+        "moved": {
+          "apogee_percent": -1.5856947595807318,
+          "landing_percent": 6.440206451204339,
+          "landing_range_percent": 6.119228269568143
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 25.595246687139245,
+        "last_above_s": [
+          0.2939107206921957,
+          0.2329502144750285,
+          0.17052582927522042
+        ],
+        "moved": {
+          "apogee_percent": 0.6815161942374388,
+          "landing_percent": 3.0130308225940965,
+          "landing_range_percent": -2.7468838432106013
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 1220.2643284843682,
+      "case": "ndrt-2020-nose-to-tail",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.0016282797323127274,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 4.966759139230801e-9,
+          "landing_percent": 2.9178107706664173e-6,
+          "landing_range_percent": -2.9178104724818433e-6
+        }
+      },
+      "landing_east_m": -1.2681670445886442,
+      "landing_north_m": 0.0010624622416790922,
+      "largest_angle_deg": 0.0016282738550273022,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.0016282813729595125,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -1.2994422997261557e-8,
+          "landing_percent": 0.000024021729142861644,
+          "landing_range_percent": 0.00002402172681870727
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.0016282706443399946,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 1.4784789157689955e-8,
+          "landing_percent": 0.000010245335468920925,
+          "landing_range_percent": -0.000010245334477433437
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 1206.4236969493863,
+      "case": "ndrt-2020-nose-to-tail",
+      "fins_by_slope": {
+        "largest_angle_deg": 24.83054714084172,
+        "last_above_s": [
+          0.44353578812475475,
+          0.24625886580485407,
+          0.12461189514769694
+        ],
+        "moved": {
+          "apogee_percent": 0.11943475028824178,
+          "landing_percent": 1.4703125148153207,
+          "landing_range_percent": 1.4703118349453617
+        }
+      },
+      "landing_east_m": -442.9019402064665,
+      "landing_north_m": 7.685399452535559,
+      "largest_angle_deg": 24.830036198999764,
+      "last_above_s": [
+        0.45855308132538786,
+        0.2541389365845217,
+        0.12730549938371402
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 24.83030126683044,
+        "last_above_s": [
+          0.46978874162258505,
+          0.26112434552794134,
+          0.13016616819014803
+        ],
+        "moved": {
+          "apogee_percent": -0.05615304569258925,
+          "landing_percent": 0.6848328355546328,
+          "landing_range_percent": -0.6848325010697425
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 24.829924344826065,
+        "last_above_s": [
+          0.45405295057404277,
+          0.2513548386317597,
+          0.12614767141253452
+        ],
+        "moved": {
+          "apogee_percent": 0.0223745553427367,
+          "landing_percent": 0.27349325421897164,
+          "landing_range_percent": 0.27349312513225904
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 776.1381433298602,
+      "case": "valetudo",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.2131428683154389,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0017219951823329647,
+          "landing_percent": 0.04245191269060417,
+          "landing_range_percent": -0.042451835947282864
+        }
+      },
+      "landing_east_m": 181.58503592470404,
+      "landing_north_m": 137.8219868303466,
+      "largest_angle_deg": 0.21296588146888168,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.21301376563490657,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.019772363194485304,
+          "landing_percent": 0.12453666989619797,
+          "landing_range_percent": 0.12453635719201582
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.2129511395112191,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.006075601824718887,
+          "landing_percent": 0.03952336252208282,
+          "landing_range_percent": -0.03952326344486486
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 766.789694428649,
+      "case": "valetudo",
+      "fins_by_slope": {
+        "largest_angle_deg": 21.639689086876434,
+        "last_above_s": [
+          0.844022531802303,
+          0.5145933993695436,
+          0.23242007654578423
+        ],
+        "moved": {
+          "apogee_percent": 0.39277110620992906,
+          "landing_percent": 5.957468735873633,
+          "landing_range_percent": 4.690246412563794
+        }
+      },
+      "landing_east_m": 355.22602706267594,
+      "landing_north_m": -96.99888574951525,
+      "largest_angle_deg": 21.63968024925547,
+      "last_above_s": [
+        0.941735190569041,
+        0.5933320735783303,
+        0.2508847252796229
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 21.648308734147122,
+        "last_above_s": [
+          0.8451057410493348,
+          0.5351599013817927,
+          0.2404138268275815
+        ],
+        "moved": {
+          "apogee_percent": -0.7182538404429087,
+          "landing_percent": 9.097570461801384,
+          "landing_range_percent": -7.050188050284608
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 21.637055376896946,
+        "last_above_s": [
+          0.9756750006533583,
+          0.6152851742738112,
+          0.25440055581879006
+        ],
+        "moved": {
+          "apogee_percent": 0.16765091792190132,
+          "landing_percent": 3.1231631390181316,
+          "landing_range_percent": 2.551651745131921
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 2613.8944169675506,
+      "case": "juno-iii",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.25710782262643617,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0003783160749520958,
+          "landing_percent": 0.0048035572938898465,
+          "landing_range_percent": -0.004803530676559342
+        }
+      },
+      "landing_east_m": 697.2715507102051,
+      "landing_north_m": -189.2259236081452,
+      "largest_angle_deg": 0.2561547434115507,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.2561799110991175,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0014040477876658092,
+          "landing_percent": 0.0014411752539871085,
+          "landing_range_percent": -0.0014411692550393208
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.2561455735249861,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0005179156134846715,
+          "landing_percent": 0.0005357255453781218,
+          "landing_range_percent": 0.0005357234400668389
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 2505.6480522923403,
+      "case": "juno-iii",
+      "fins_by_slope": {
+        "largest_angle_deg": 22.53000663650785,
+        "last_above_s": [
+          0.714145973484697,
+          0.4564384738809347,
+          0.22871423834512872
+        ],
+        "moved": {
+          "apogee_percent": -0.8243649770037398,
+          "landing_percent": 4.413581763467589,
+          "landing_range_percent": -0.982002939876403
+        }
+      },
+      "landing_east_m": 642.0816763547961,
+      "landing_north_m": -215.22768972366535,
+      "largest_angle_deg": 22.52987954211071,
+      "last_above_s": [
+        0.6506376832755449,
+        0.42814249065842613,
+        0.22320373943693994
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 22.53451168042449,
+        "last_above_s": [
+          0.6209951257687397,
+          0.41157663820037793,
+          0.21802046006174192
+        ],
+        "moved": {
+          "apogee_percent": -0.8064019282858663,
+          "landing_percent": 3.9576110158742,
+          "landing_range_percent": -0.22770480751535935
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 22.528214880776844,
+        "last_above_s": [
+          0.6621152268811962,
+          0.4345733540178952,
+          0.22515891578177205
+        ],
+        "moved": {
+          "apogee_percent": 0.2859866640599001,
+          "landing_percent": 1.5069582399773407,
+          "landing_range_percent": 0.23331072954718035
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 3163.0043777209826,
+      "case": "cavour",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.03238644494721603,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.00030520630689518,
+          "landing_percent": 0.04226008776496355,
+          "landing_range_percent": 0.042259524168595686
+        }
+      },
+      "landing_east_m": 749.5190470503684,
+      "landing_north_m": -708.4978565488319,
+      "largest_angle_deg": 0.032383303704621544,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.03238049954237638,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.001929172743129381,
+          "landing_percent": 0.027620350551547716,
+          "landing_range_percent": 0.027619961897549117
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.032384629274346106,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0006232258831421966,
+          "landing_percent": 0.008725477187979218,
+          "landing_range_percent": -0.008725353770027219
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 3116.606387461239,
+      "case": "cavour",
+      "fins_by_slope": {
+        "largest_angle_deg": 9.750736433643153,
+        "last_above_s": [
+          0.19500172811207278,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.23730172507228986,
+          "landing_percent": 2.9231313400284233,
+          "landing_range_percent": 1.4799361921420406
+        }
+      },
+      "landing_east_m": 1210.219804210639,
+      "landing_north_m": -192.87230927333093,
+      "largest_angle_deg": 9.750236617944795,
+      "last_above_s": [
+        0.16953162356069507,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 9.757395667505676,
+        "last_above_s": [
+          0.16314370626108904,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.1543381759994928,
+          "landing_percent": 1.7893943945291946,
+          "landing_range_percent": 0.9866567761710267
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 9.748025766225913,
+        "last_above_s": [
+          0.17165725939403265,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0493881355978928,
+          "landing_percent": 0.5942590223506471,
+          "landing_range_percent": -0.3159145043626124
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 3264.637631752802,
+      "case": "genesis",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.06631312071792252,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0003502821586875631,
+          "landing_percent": 0.00041129677330960983,
+          "landing_range_percent": -0.00041129549093421597
+        }
+      },
+      "landing_east_m": 531.563109370248,
+      "landing_north_m": -502.15484733562585,
+      "largest_angle_deg": 0.0662895620041826,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.06628070077552115,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0032325672518340436,
+          "landing_percent": 0.00009428892240115474,
+          "landing_range_percent": 0.00009421520488131634
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.06629248785467742,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.001111932294982957,
+          "landing_percent": 0.00010014945814235505,
+          "landing_range_percent": 0.00010014719323179581
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 3220.4893399618377,
+      "case": "genesis",
+      "fins_by_slope": {
+        "largest_angle_deg": 10.247065030925404,
+        "last_above_s": [
+          0.2574258974545167,
+          0.01098509184653762,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.2770457940346228,
+          "landing_percent": 2.4614204701089597,
+          "landing_range_percent": -2.029844633328881
+        }
+      },
+      "landing_east_m": -117.75308081966315,
+      "landing_north_m": -1175.4738907017552,
+      "largest_angle_deg": 10.246867243348348,
+      "last_above_s": [
+        0.22425450993876378,
+        0.01056804718142873,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 10.249595855701989,
+        "last_above_s": [
+          0.21294230012745607,
+          0.0107145275185761,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.20775346917918663,
+          "landing_percent": 1.694032639848581,
+          "landing_range_percent": -1.3670071583841528
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 10.246000116577505,
+        "last_above_s": [
+          0.22829135877048073,
+          0.010521469292410546,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.06954707522893115,
+          "landing_percent": 0.5978070313084631,
+          "landing_range_percent": 0.4882875469327458
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 3801.453501970346,
+      "case": "lince",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.0664558568175088,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0002846855498524151,
+          "landing_percent": 0.0011196433457552034,
+          "landing_range_percent": -0.001119642741291089
+        }
+      },
+      "landing_east_m": 546.4310316438794,
+      "landing_north_m": -516.5936403790855,
+      "largest_angle_deg": 0.06633078239276752,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.06633430021862542,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0011552874522686577,
+          "landing_percent": 0.0014744048711499607,
+          "landing_range_percent": -0.0014743915930598933
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.06632959476871211,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0004219840290012407,
+          "landing_percent": 0.0005298182187975529,
+          "landing_range_percent": 0.0005298135127280731
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 3753.8454674637856,
+      "case": "lince",
+      "fins_by_slope": {
+        "largest_angle_deg": 9.673324273388914,
+        "last_above_s": [
+          0.23152286302231195,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.2322975668355524,
+          "landing_percent": 2.11648223559893,
+          "landing_range_percent": -2.0947461468262785
+        }
+      },
+      "landing_east_m": -2239.158287584426,
+      "landing_north_m": -3484.3462243779345,
+      "largest_angle_deg": 9.673341317171445,
+      "last_above_s": [
+        0.20284031613971337,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 9.673770514058347,
+        "last_above_s": [
+          0.19853596959259667,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.08542811662129995,
+          "landing_percent": 0.7447109612509347,
+          "landing_range_percent": -0.7364300178952893
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 9.673183922202814,
+        "last_above_s": [
+          0.2044789806124464,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.03175452916064104,
+          "landing_percent": 0.28301915604144173,
+          "landing_range_percent": 0.2798769179950839
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 3447.8642877695434,
+      "case": "astra",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.14322265661894482,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.00009063043107283535,
+          "landing_percent": 0.08837750049428694,
+          "landing_range_percent": 0.08837639863948499
+        }
+      },
+      "landing_east_m": 887.5864487625296,
+      "landing_north_m": -840.4245278536129,
+      "largest_angle_deg": 0.1430836505270136,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.14306111920742837,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0012997644555348415,
+          "landing_percent": 0.055047973113509424,
+          "landing_range_percent": 0.055047311748711504
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.14309240830363462,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0005214390032208842,
+          "landing_percent": 0.022860527116336876,
+          "landing_range_percent": -0.02286025148529347
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 3390.403749692949,
+      "case": "astra",
+      "fins_by_slope": {
+        "largest_angle_deg": 10.305793524560473,
+        "last_above_s": [
+          0.21895301658286148,
+          0.012204999297867891,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.19282747702673297,
+          "landing_percent": 2.3022337492038245,
+          "landing_range_percent": 1.3623992850206654
+        }
+      },
+      "landing_east_m": 1539.9253670048502,
+      "landing_north_m": -126.55721533945619,
+      "largest_angle_deg": 10.305586835448771,
+      "last_above_s": [
+        0.19977029232235644,
+        0.011777408783948506,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 10.305420003727992,
+        "last_above_s": [
+          0.1959340235992067,
+          0.011894911573703537,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.09509864864827122,
+          "landing_percent": 1.1013706833136596,
+          "landing_range_percent": 0.678812896443922
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 10.305651000842477,
+        "last_above_s": [
+          0.2013238566814886,
+          0.011732742729957335,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.037901153649306525,
+          "landing_percent": 0.448365632527983,
+          "landing_range_percent": -0.27193564360648775
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 3055.127483361041,
+      "case": "andromeda",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.09006567133933065,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.00003840668561332942,
+          "landing_percent": 0.00006053087172517792,
+          "landing_range_percent": 0.000060530754758447606
+        }
+      },
+      "landing_east_m": 488.8641143290052,
+      "landing_north_m": -461.5685079159773,
+      "largest_angle_deg": 0.09004410025050788,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.09005091150188205,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.00046597225689269043,
+          "landing_percent": 0.00013396623753604274,
+          "landing_range_percent": -0.00013396576971355661
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.09004115171907777,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.00019629168263928437,
+          "landing_percent": 0.000051831092061531743,
+          "landing_range_percent": 0.00005183093715899034
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 2985.141392639638,
+      "case": "andromeda",
+      "fins_by_slope": {
+        "largest_angle_deg": 11.022907363329495,
+        "last_above_s": [
+          0.1935140494845572,
+          0.03783925869929272,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.1003003761511561,
+          "landing_percent": 0.6226295532517704,
+          "landing_range_percent": -0.5444595664136502
+        }
+      },
+      "landing_east_m": -240.6338607428764,
+      "landing_north_m": -1205.2674427732254,
+      "largest_angle_deg": 11.022936750291164,
+      "last_above_s": [
+        0.18486614803507484,
+        0.036895651764323745,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 11.022956275037949,
+        "last_above_s": [
+          0.18653578382963865,
+          0.037394073825319785,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.01712325497218345,
+          "landing_percent": 0.11757166956207891,
+          "landing_range_percent": -0.1022876715622204
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 11.022928490709294,
+        "last_above_s": [
+          0.18416971370131074,
+          0.03668832798882493,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.007208697763286468,
+          "landing_percent": 0.0495620159577757,
+          "landing_range_percent": 0.04314273323612812
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 2814.1298097435592,
+      "case": "erebus-11",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.08294858602959024,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0006043666294828828,
+          "landing_percent": 0.12618500017544182,
+          "landing_range_percent": 0.12618355989143984
+        }
+      },
+      "landing_east_m": 681.6161487158074,
+      "landing_north_m": -643.8321952169147,
+      "largest_angle_deg": 0.08291385283206792,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.08290084643849846,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0032958216467735,
+          "landing_percent": 0.0858913741943596,
+          "landing_range_percent": 0.08589040267231896
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.08291777990061959,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0011510525168678212,
+          "landing_percent": 0.028454181911895682,
+          "landing_range_percent": -0.02845385794357135
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 2766.1668111310287,
+      "case": "erebus-11",
+      "fins_by_slope": {
+        "largest_angle_deg": 11.346205134027022,
+        "last_above_s": [
+          0.27340356005406763,
+          0.05583681608684177,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.3124280525155488,
+          "landing_percent": 3.6024525631473083,
+          "landing_range_percent": 1.9125063583603994
+        }
+      },
+      "landing_east_m": 1130.0354741367717,
+      "landing_north_m": -147.5915227349458,
+      "largest_angle_deg": 11.34631428010966,
+      "last_above_s": [
+        0.2420729825660921,
+        0.05300604383952212,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 11.346782014969538,
+        "last_above_s": [
+          0.2311809132474033,
+          0.05275923849531339,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.250694025908445,
+          "landing_percent": 2.659882425633321,
+          "landing_range_percent": 1.5470587072121866
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 11.346159065907528,
+        "last_above_s": [
+          0.24605833130310317,
+          0.05308919760389297,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.08620545497335207,
+          "landing_percent": 0.9644507261234273,
+          "landing_range_percent": -0.5349423782145089
+        }
+      },
+      "wind": "crosswind"
+    },
+    {
+      "apogee_agl_m": 3793.7539800737904,
+      "case": "prometheus-2022-generic-motor",
+      "fins_by_slope": {
+        "largest_angle_deg": 0.2464952414314953,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0013659184357757324,
+          "landing_percent": 0.002821102336927345,
+          "landing_range_percent": 0.002821101916849387
+        }
+      },
+      "landing_east_m": 1473.552257751438,
+      "landing_north_m": 395.06748663841375,
+      "largest_angle_deg": 0.24627279136062852,
+      "last_above_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 0.24615981708490683,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": -0.0017089529663540186,
+          "landing_percent": 0.0021964058600060722,
+          "landing_range_percent": 0.002196404748757882
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 0.24632316543296365,
+        "last_above_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "moved": {
+          "apogee_percent": 0.0007677626017995643,
+          "landing_percent": 0.0009417522593934084,
+          "landing_range_percent": -0.0009417517453118784
+        }
+      },
+      "wind": "still"
+    },
+    {
+      "apogee_agl_m": 3704.9907968889047,
+      "case": "prometheus-2022-generic-motor",
+      "fins_by_slope": {
+        "largest_angle_deg": 18.07991480529873,
+        "last_above_s": [
+          0.5721713133996,
+          0.26862980008669757,
+          0.07437949635947538
+        ],
+        "moved": {
+          "apogee_percent": -1.1555672788498197,
+          "landing_percent": 8.18990649380861,
+          "landing_range_percent": -4.453249112127279
+        }
+      },
+      "landing_east_m": 1607.2888904293648,
+      "landing_north_m": -296.61181562400424,
+      "largest_angle_deg": 18.07997516113817,
+      "last_above_s": [
+        0.45017913537165916,
+        0.23602454198227157,
+        0.07194834045169579
+      ],
+      "least_body_lift": {
+        "largest_angle_deg": 18.083969803152286,
+        "last_above_s": [
+          0.4136339262333436,
+          0.22493019164340922,
+          0.07137917222956713
+        ],
+        "moved": {
+          "apogee_percent": -0.6985178904954035,
+          "landing_percent": 3.967228446872931,
+          "landing_range_percent": -1.8059244841086655
+        }
+      },
+      "most_body_lift": {
+        "largest_angle_deg": 18.07824150008743,
+        "last_above_s": [
+          0.4697221456156436,
+          0.24157134272016312,
+          0.07220224730581176
+        ],
+        "moved": {
+          "apogee_percent": 0.3151872943058884,
+          "landing_percent": 1.9864332257738047,
+          "landing_range_percent": 0.9950574493476421
+        }
+      },
+      "wind": "crosswind"
+    }
+  ],
+  "grace_s": 1.0,
+  "reading": {
+    "costs": {
+      "fins_by_slope": {
+        "apogees_higher": 3,
+        "apogees_past_the_bar": 1,
+        "landings_past_the_bar": 10,
+        "largest_apogee_move": {
+          "case": "prometheus-2022-generic-motor",
+          "value": -1.1555672788498197
+        },
+        "largest_landing_move": {
+          "case": "prometheus-2022-generic-motor",
+          "value": 8.18990649380861
+        }
+      },
+      "least_body_lift": {
+        "apogees_higher": 0,
+        "apogees_past_the_bar": 1,
+        "landings_past_the_bar": 10,
+        "largest_apogee_move": {
+          "case": "bella-lui",
+          "value": -1.5856947595807318
+        },
+        "largest_landing_move": {
+          "case": "valetudo",
+          "value": 9.097570461801384
+        }
+      },
+      "most_body_lift": {
+        "apogees_higher": 13,
+        "apogees_past_the_bar": 0,
+        "landings_past_the_bar": 4,
+        "largest_apogee_move": {
+          "case": "bella-lui",
+          "value": 0.6815161942374388
+        },
+        "largest_landing_move": {
+          "case": "valetudo",
+          "value": 3.1231631390181316
+        }
+      }
+    },
+    "crosswind_flights": 13,
+    "largest_angle_deg": {
+      "case": "bella-lui",
+      "value": 25.5997444077946
+    },
+    "steep": [
+      {
+        "above_deg": 5.0,
+        "flights": 13,
+        "longest_on_any_force_s": {
+          "case": "valetudo",
+          "value": 0.9756750006533583
+        },
+        "longest_s": {
+          "case": "valetudo",
+          "value": 0.941735190569041
+        }
+      },
+      {
+        "above_deg": 10.0,
+        "flights": 11,
+        "longest_on_any_force_s": {
+          "case": "valetudo",
+          "value": 0.6152851742738112
+        },
+        "longest_s": {
+          "case": "valetudo",
+          "value": 0.5933320735783303
+        }
+      },
+      {
+        "above_deg": 15.0,
+        "flights": 7,
+        "longest_on_any_force_s": {
+          "case": "valetudo",
+          "value": 0.25440055581879006
+        },
+        "longest_s": {
+          "case": "valetudo",
+          "value": 0.2508847252796229
+        }
+      }
+    ]
+  },
+  "reference": {
+    "flights": {
+      "file": "validation/reports/tip-off.json",
+      "sha256": "20d1bfed9015ca5cff551815b5f93464e47d7a76db53a25f848e3314bce9607d"
+    },
+    "tunnel": {
+      "file": "validation/fixtures/aero/finned-rockets-at-angle.json",
+      "sha256": "f1af0c8b6af7181c7c4b137224888a3eec1ceaa627f62fac11c94e6b1dbb164a"
+    }
+  },
+  "tunnel": [
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -19.520801205940913,
+          19.557807851883492
+        ],
+        "cp_calibers": [
+          -1.021207432583915,
+          1.0253633249654581
+        ],
+        "cp_farthest_aft_calibers": -0.8321077349534889,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -134.38081894679408,
+          135.06319125854432
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -10.550714423189756,
+          10.881431392062586
+        ],
+        "cp_calibers": [
+          -0.24892927615097904,
+          0.2702322255344296
+        ],
+        "cp_farthest_aft_calibers": -0.08175660200046941,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -49.20453811029546,
+          51.10817938881412
+        ]
+      },
+      "model": "cranfield-0.83",
+      "points": 8,
+      "shipped": {
+        "c_n_percent": [
+          -0.29285839953878523,
+          4.855062060544269
+        ],
+        "cp_calibers": [
+          -0.3208378547957992,
+          0.3323891925238932
+        ],
+        "cp_farthest_aft_calibers": -0.1728280845227408,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -32.22411808671464,
+          36.584791332967676
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -9.632335946735417,
+          10.154285928226232
+        ],
+        "cp_calibers": [
+          -1.165996848129749,
+          1.1687773085350286
+        ],
+        "cp_farthest_aft_calibers": -1.0199904344413255,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -141.59295678334666,
+          142.58513949348244
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          4.560138228015921,
+          5.971517381857888
+        ],
+        "cp_calibers": [
+          -0.007386530238894906,
+          0.06564675651626091
+        ],
+        "cp_farthest_aft_calibers": 0.10726654303345029,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          12.22891563282135,
+          21.121680822747127
+        ]
+      },
+      "model": "cranfield-0.83",
+      "points": 8,
+      "shipped": {
+        "c_n_percent": [
+          24.048806444881393,
+          24.679115297922255
+        ],
+        "cp_calibers": [
+          -0.17755348032259421,
+          0.18861843842598663
+        ],
+        "cp_farthest_aft_calibers": -0.07977359567251519,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          46.064993487979926,
+          50.03447222408937
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -7.461688816790996,
+          8.026227753988614
+        ],
+        "cp_calibers": [
+          -1.244434682570791,
+          1.2459330425871562
+        ],
+        "cp_farthest_aft_calibers": -1.1833489442563296,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -160.73019910542564,
+          161.68146502367782
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          6.675950214627258,
+          7.485404525748589
+        ],
+        "cp_calibers": [
+          0.06831887768567357,
+          0.09238847715259091
+        ],
+        "cp_farthest_aft_calibers": 0.13051342457159265,
+        "cp_points_aft": 2,
+        "moment_percent": [
+          29.977152885643804,
+          34.86973654278268
+        ]
+      },
+      "model": "cranfield-0.83",
+      "points": 2,
+      "shipped": {
+        "c_n_percent": [
+          31.518505053887747,
+          31.800814022759095
+        ],
+        "cp_calibers": [
+          -0.1665422671847514,
+          0.1775541057394321
+        ],
+        "cp_farthest_aft_calibers": -0.1049863275372056,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          77.19415617792819,
+          79.25650440310017
+        ]
+      },
+      "to_deg": 30.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -19.623595728693523,
+          19.91175870821735
+        ],
+        "cp_calibers": [
+          -0.7020243928123522,
+          0.7112770954213318
+        ],
+        "cp_farthest_aft_calibers": -0.5889340686197224,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -94.10220383746775,
+          95.18694107389807
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -9.66032451914948,
+          10.438301530896878
+        ],
+        "cp_calibers": [
+          -0.08496651175023695,
+          0.16323380123270093
+        ],
+        "cp_farthest_aft_calibers": 0.10035389484852608,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          -26.475464365826678,
+          30.827809836787033
+        ]
+      },
+      "model": "cranfield-1.2",
+      "points": 8,
+      "shipped": {
+        "c_n_percent": [
+          -1.9154948754773513,
+          5.364682943608508
+        ],
+        "cp_calibers": [
+          -0.19947375106018939,
+          0.23493893339822983
+        ],
+        "cp_farthest_aft_calibers": -0.04155216401495032,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -22.396030096212634,
+          27.77562466295315
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -14.182590104635324,
+          14.54720105496499
+        ],
+        "cp_calibers": [
+          -0.9123894459505112,
+          0.916710872438311
+        ],
+        "cp_farthest_aft_calibers": -0.7955938106100175,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -112.83955961736034,
+          113.47340214458558
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          1.8000840524454524,
+          4.652358107583652
+        ],
+        "cp_calibers": [
+          0.058584396797808025,
+          0.085040984121495
+        ],
+        "cp_farthest_aft_calibers": 0.1486436908545068,
+        "cp_points_aft": 6,
+        "moment_percent": [
+          10.0829076068434,
+          16.81799176949395
+        ]
+      },
+      "model": "cranfield-1.2",
+      "points": 8,
+      "shipped": {
+        "c_n_percent": [
+          16.380770505022465,
+          17.414861812916463
+        ],
+        "cp_calibers": [
+          -0.15347192922627628,
+          0.1667157568924413
+        ],
+        "cp_farthest_aft_calibers": -0.0846179894337622,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          18.211814011589603,
+          23.000949836618837
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -11.024912517100649,
+          11.198765938440626
+        ],
+        "cp_calibers": [
+          -1.0691477459649072,
+          1.0714475006499464
+        ],
+        "cp_farthest_aft_calibers": -0.9989847646487249,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -131.00025562394904,
+          131.69344648071925
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          6.016938858674791,
+          6.4748615667117395
+        ],
+        "cp_calibers": [
+          0.058801932701595394,
+          0.08834244215261099
+        ],
+        "cp_farthest_aft_calibers": 0.12473159064128492,
+        "cp_points_aft": 1,
+        "moment_percent": [
+          21.309137860623284,
+          24.793170179265857
+        ]
+      },
+      "model": "cranfield-1.2",
+      "points": 2,
+      "shipped": {
+        "c_n_percent": [
+          25.131975822123877,
+          25.2739495889706
+        ],
+        "cp_calibers": [
+          -0.21451288349955622,
+          0.2250440567098235
+        ],
+        "cp_farthest_aft_calibers": -0.14647575927226342,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          32.550624645189394,
+          34.888050145489785
+        ]
+      },
+      "to_deg": 30.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -9.940236238006205,
+          10.49476572692779
+        ],
+        "cp_calibers": [
+          -0.4067519481255589,
+          0.42419550682738566
+        ],
+        "cp_farthest_aft_calibers": -0.26468266258303075,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -45.20668055867755,
+          45.89256275517963
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -3.01515010471073,
+          5.201591460549993
+        ],
+        "cp_calibers": [
+          0.03007810947862677,
+          0.0628154893911662
+        ],
+        "cp_farthest_aft_calibers": 0.13481615615332476,
+        "cp_points_aft": 6,
+        "moment_percent": [
+          -1.780013640662219,
+          2.9285058474693537
+        ]
+      },
+      "model": "cranfield-1.7",
+      "points": 8,
+      "shipped": {
+        "c_n_percent": [
+          4.646168805138602,
+          7.298877546805471
+        ],
+        "cp_calibers": [
+          -0.11910367217393247,
+          0.14171852476793992
+        ],
+        "cp_farthest_aft_calibers": -0.0004649313496942753,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -3.954829405979791,
+          4.517590746429459
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -7.338499895128787,
+          8.106378833426282
+        ],
+        "cp_calibers": [
+          -0.5805366161970252,
+          0.5833452673441822
+        ],
+        "cp_farthest_aft_calibers": -0.48555726102586494,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -59.36162651528508,
+          59.470615642196364
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          0.4633317544250855,
+          3.392687461142875
+        ],
+        "cp_calibers": [
+          0.04193113832169759,
+          0.058026658911874564
+        ],
+        "cp_farthest_aft_calibers": 0.10497627137811616,
+        "cp_points_aft": 5,
+        "moment_percent": [
+          4.396301049054627,
+          5.714427256093775
+        ]
+      },
+      "model": "cranfield-1.7",
+      "points": 6,
+      "shipped": {
+        "c_n_percent": [
+          12.81013867304596,
+          13.550944087155312
+        ],
+        "cp_calibers": [
+          -0.18795200687414923,
+          0.19430827101343606
+        ],
+        "cp_farthest_aft_calibers": -0.10527957211987005,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          0.7036301518928308,
+          3.5929509374198894
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -2.6921282346614896,
+          3.1151205750552764
+        ],
+        "cp_calibers": [
+          -0.6443176196440166,
+          0.645377646604819
+        ],
+        "cp_farthest_aft_calibers": -0.6073431452942293,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -61.03115970487605,
+          61.310571638674126
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          1.2546135630480293,
+          2.0837554960636173
+        ],
+        "cp_calibers": [
+          0.0407508965082517,
+          0.054937797210025445
+        ],
+        "cp_farthest_aft_calibers": 0.07759551614346627,
+        "cp_points_aft": 2,
+        "moment_percent": [
+          5.570595877573361,
+          8.089191258669077
+        ]
+      },
+      "model": "cranfield-1.7",
+      "points": 2,
+      "shipped": {
+        "c_n_percent": [
+          17.641893530407636,
+          17.74501296873745
+        ],
+        "cp_calibers": [
+          -0.24807151667229643,
+          0.25083653895558233
+        ],
+        "cp_farthest_aft_calibers": -0.21093000497551806,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          0.5866645845140273,
+          5.901679525109635
+        ]
+      },
+      "to_deg": 30.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -0.9172014626094183,
+          1.53410968193753
+        ],
+        "cp_calibers": [
+          0.4280264442894636,
+          0.4305483581488223
+        ],
+        "cp_farthest_aft_calibers": 0.48450065095278916,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          29.883842168534574,
+          30.078509639704993
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -4.1925573712701665,
+          4.738909123633154
+        ],
+        "cp_calibers": [
+          0.5879718671074224,
+          0.588045312299546
+        ],
+        "cp_farthest_aft_calibers": 0.5976931535420391,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          38.171056156638876,
+          38.20112846887665
+        ]
+      },
+      "model": "trailblazer",
+      "points": 3,
+      "shipped": {
+        "c_n_percent": [
+          0.2051112681995352,
+          1.1832740773568269
+        ],
+        "cp_calibers": [
+          0.3619291220505551,
+          0.3676065500532536
+        ],
+        "cp_farthest_aft_calibers": 0.44021791343364214,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          26.052142617312104,
+          26.48548373921382
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          0.34799125143616755,
+          3.221533650100155
+        ],
+        "cp_calibers": [
+          0.23818397571796032,
+          0.23955868103845945
+        ],
+        "cp_farthest_aft_calibers": 0.2644464281205199,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          17.9310347936029,
+          18.08634627122909
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -11.142966935817732,
+          11.24630665931215
+        ],
+        "cp_calibers": [
+          0.4904637916445225,
+          0.49086249828982964
+        ],
+        "cp_farthest_aft_calibers": 0.5178955954153768,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          27.462195126124524,
+          27.56439021912461
+        ]
+      },
+      "model": "trailblazer",
+      "points": 3,
+      "shipped": {
+        "c_n_percent": [
+          -2.711920431241506,
+          2.724121148871786
+        ],
+        "cp_calibers": [
+          0.06222804867503425,
+          0.09691664639051749
+        ],
+        "cp_farthest_aft_calibers": 0.16017912367979292,
+        "cp_points_aft": 2,
+        "moment_percent": [
+          3.3362286048700285,
+          6.429540981819721
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          47.30477379611182,
+          49.22794772551612
+        ],
+        "cp_calibers": [
+          0.8349688674782482,
+          0.8503179686467659
+        ],
+        "cp_farthest_aft_calibers": 0.9643312526177219,
+        "cp_points_aft": 7,
+        "moment_percent": [
+          58.27749169147095,
+          58.9602954146784
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -16.939730113143096,
+          19.78460394479031
+        ],
+        "cp_calibers": [
+          0.6148063974986494,
+          0.6680107246953381
+        ],
+        "cp_farthest_aft_calibers": 0.9335901055388707,
+        "cp_points_aft": 7,
+        "moment_percent": [
+          34.180109312560894,
+          36.2570108189073
+        ]
+      },
+      "model": "trailblazer",
+      "points": 7,
+      "shipped": {
+        "c_n_percent": [
+          3.578520709046669,
+          8.041584724640245
+        ],
+        "cp_calibers": [
+          -0.18259830690650855,
+          0.41047372437155866
+        ],
+        "cp_farthest_aft_calibers": 0.2738330206573636,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          -9.343444285952062,
+          20.82702970717405
+        ]
+      },
+      "to_deg": 30.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -10.091471869045433,
+          12.102420385623933
+        ],
+        "cp_calibers": [
+          -0.6546531241323771,
+          0.7699885014075765
+        ],
+        "cp_farthest_aft_calibers": 0.055120949599990254,
+        "cp_points_aft": 2,
+        "moment_percent": [
+          -69.46417316547459,
+          82.92959304423862
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -13.697157099105773,
+          15.445226044093655
+        ],
+        "cp_calibers": [
+          0.09539089679081592,
+          0.2745067904569558
+        ],
+        "cp_farthest_aft_calibers": 0.5950114923650798,
+        "cp_points_aft": 9,
+        "moment_percent": [
+          -13.938577737932597,
+          35.645846415838534
+        ]
+      },
+      "model": "arcas-robin-short",
+      "points": 16,
+      "shipped": {
+        "c_n_percent": [
+          -3.129675204429334,
+          7.0699401573164415
+        ],
+        "cp_calibers": [
+          -0.37555021657461507,
+          0.5099956441728511
+        ],
+        "cp_farthest_aft_calibers": 0.25036483203045634,
+        "cp_points_aft": 3,
+        "moment_percent": [
+          -40.22172610213056,
+          55.82729255338336
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -11.145876507414625,
+          12.069445009035741
+        ],
+        "cp_calibers": [
+          -1.2564970780527744,
+          1.268182755803461
+        ],
+        "cp_farthest_aft_calibers": -1.072079435018587,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -137.72256713584164,
+          140.4921306265969
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -21.88731610247293,
+          22.18128661144451
+        ],
+        "cp_calibers": [
+          -0.0892775971660793,
+          0.163017831077562
+        ],
+        "cp_farthest_aft_calibers": 0.060230732956512156,
+        "cp_points_aft": 2,
+        "moment_percent": [
+          -44.03315239950619,
+          50.021271707711655
+        ]
+      },
+      "model": "arcas-robin-short",
+      "points": 5,
+      "shipped": {
+        "c_n_percent": [
+          -3.159458713911461,
+          5.469168788252529
+        ],
+        "cp_calibers": [
+          -0.8953425773157662,
+          0.9055184287658355
+        ],
+        "cp_farthest_aft_calibers": -0.747273524558711,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -98.34464433630224,
+          101.12577181188584
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          3.0062958404165427,
+          7.167775005806122
+        ],
+        "cp_calibers": [
+          -0.8851105809706874,
+          0.9137879149252126
+        ],
+        "cp_farthest_aft_calibers": -0.46598187000656743,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -95.04304955392536,
+          99.20216462074255
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -25.70392098132482,
+          26.55766427193723
+        ],
+        "cp_calibers": [
+          0.09754527844060039,
+          0.23936525835537056
+        ],
+        "cp_farthest_aft_calibers": 0.5482670013424595,
+        "cp_points_aft": 6,
+        "moment_percent": [
+          -13.449577989420305,
+          29.621281812243296
+        ]
+      },
+      "model": "arcas-robin-short",
+      "points": 10,
+      "shipped": {
+        "c_n_percent": [
+          2.8936203769361373,
+          7.525060783471841
+        ],
+        "cp_calibers": [
+          -0.8979566155635832,
+          0.9283388285723799
+        ],
+        "cp_farthest_aft_calibers": -0.40788469887290013,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -95.80861772017313,
+          100.33681333223467
+        ]
+      },
+      "to_deg": 30.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -8.15878705151343,
+          9.136800984236569
+        ],
+        "cp_calibers": [
+          -0.9015338019218181,
+          1.0904099523289068
+        ],
+        "cp_farthest_aft_calibers": 0.0039269006662898676,
+        "cp_points_aft": 1,
+        "moment_percent": [
+          -91.4406904675349,
+          112.1002937776152
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -15.94523271400248,
+          16.82175404034362
+        ],
+        "cp_calibers": [
+          0.34648369308064336,
+          0.4835623490063212
+        ],
+        "cp_farthest_aft_calibers": 0.918769218448201,
+        "cp_points_aft": 10,
+        "moment_percent": [
+          6.768133822362337,
+          38.32739930366454
+        ]
+      },
+      "model": "arcas-robin-long",
+      "points": 12,
+      "shipped": {
+        "c_n_percent": [
+          -1.38685504125986,
+          4.027976109518224
+        ],
+        "cp_calibers": [
+          -0.5131582872358725,
+          0.7262896091385378
+        ],
+        "cp_farthest_aft_calibers": 0.2759381503055707,
+        "cp_points_aft": 2,
+        "moment_percent": [
+          -53.936083245122205,
+          76.56379947953259
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -5.42653043885771,
+          7.308987140216426
+        ],
+        "cp_calibers": [
+          -1.616902218930963,
+          1.639781654393824
+        ],
+        "cp_farthest_aft_calibers": -1.299656930425705,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -178.4846943040104,
+          182.44179608784358
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -23.262623464106778,
+          23.486919138870604
+        ],
+        "cp_calibers": [
+          0.25354703813124563,
+          0.3377823206906253
+        ],
+        "cp_farthest_aft_calibers": 0.5120563901475066,
+        "cp_points_aft": 5,
+        "moment_percent": [
+          -5.279647168677104,
+          32.776012376039475
+        ]
+      },
+      "model": "arcas-robin-long",
+      "points": 6,
+      "shipped": {
+        "c_n_percent": [
+          2.2052166127171664,
+          4.977682770053057
+        ],
+        "cp_calibers": [
+          -1.1331549658548141,
+          1.153807618454973
+        ],
+        "cp_farthest_aft_calibers": -0.8813617440593333,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -128.77755423106998,
+          132.57078340976406
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          5.476594636644195,
+          7.967592473202356
+        ],
+        "cp_calibers": [
+          -1.0697002943763263,
+          1.1234865499974065
+        ],
+        "cp_farthest_aft_calibers": -0.5500677742131632,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -136.09396795305076,
+          141.2947433241623
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -30.518168064316466,
+          31.235075225830236
+        ],
+        "cp_calibers": [
+          0.5304087451233915,
+          0.597643345612374
+        ],
+        "cp_farthest_aft_calibers": 0.9839537632813453,
+        "cp_points_aft": 12,
+        "moment_percent": [
+          50.311091804530726,
+          59.851323531246564
+        ]
+      },
+      "model": "arcas-robin-long",
+      "points": 12,
+      "shipped": {
+        "c_n_percent": [
+          5.537431697240701,
+          8.527311977369733
+        ],
+        "cp_calibers": [
+          -1.0767072353976155,
+          1.1129881102705952
+        ],
+        "cp_farthest_aft_calibers": -0.5929480075188636,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -136.2687732442591,
+          140.4970315437192
+        ]
+      },
+      "to_deg": 30.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -13.526800461121303,
+          13.526800461121303
+        ],
+        "cp_calibers": [
+          -0.08193920435885627,
+          0.08193920435885627
+        ],
+        "cp_farthest_aft_calibers": -0.08193920435885627,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -22.45541961543597,
+          22.45541961543597
+        ]
+      },
+      "from_deg": 3.9,
+      "least_body_lift": {
+        "c_n_percent": [
+          -12.444987747065095,
+          12.444987747065095
+        ],
+        "cp_calibers": [
+          -0.08337837316173413,
+          0.08337837316173413
+        ],
+        "cp_farthest_aft_calibers": -0.08337837316173413,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -21.273621532177035,
+          21.273621532177035
+        ]
+      },
+      "model": "jorgensen-winged-body",
+      "points": 1,
+      "shipped": {
+        "c_n_percent": [
+          -11.292020149628623,
+          11.292020149628623
+        ],
+        "cp_calibers": [
+          -0.07908597327466271,
+          0.07908597327466271
+        ],
+        "cp_farthest_aft_calibers": -0.07908597327466271,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -19.610576431460608,
+          19.610576431460608
+        ]
+      },
+      "to_deg": 10.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          -4.612879179950813,
+          4.612879179950813
+        ],
+        "cp_calibers": [
+          -0.06887612501214324,
+          0.06887612501214324
+        ],
+        "cp_farthest_aft_calibers": -0.06887612501214324,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -9.961502866509903,
+          9.961502866509903
+        ]
+      },
+      "from_deg": 10.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -4.961919159533823,
+          4.961919159533823
+        ],
+        "cp_calibers": [
+          -0.07355289258756059,
+          0.07355289258756059
+        ],
+        "cp_farthest_aft_calibers": -0.07355289258756059,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -10.660097734656157,
+          10.660097734656157
+        ]
+      },
+      "model": "jorgensen-winged-body",
+      "points": 1,
+      "shipped": {
+        "c_n_percent": [
+          -3.0783774815769105,
+          3.0783774815769105
+        ],
+        "cp_calibers": [
+          -0.0671314920579178,
+          0.0671314920579178
+        ],
+        "cp_farthest_aft_calibers": -0.0671314920579178,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -8.17399765360265,
+          8.17399765360265
+        ]
+      },
+      "to_deg": 15.0
+    },
+    {
+      "fins_by_slope": {
+        "c_n_percent": [
+          30.065097502443795,
+          34.62092389103204
+        ],
+        "cp_calibers": [
+          -0.1988684443744071,
+          0.2024404302419244
+        ],
+        "cp_farthest_aft_calibers": -0.13581523085909541,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          12.606083888602928,
+          16.704271556215435
+        ]
+      },
+      "from_deg": 15.0,
+      "least_body_lift": {
+        "c_n_percent": [
+          -14.421398558191461,
+          15.31557995246982
+        ],
+        "cp_calibers": [
+          -0.2652795588062913,
+          0.2739520216860996
+        ],
+        "cp_farthest_aft_calibers": -0.15866161290175373,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -25.042037265371413,
+          25.46569361001344
+        ]
+      },
+      "model": "jorgensen-winged-body",
+      "points": 4,
+      "shipped": {
+        "c_n_percent": [
+          -9.6654026974853,
+          10.32765025671302
+        ],
+        "cp_calibers": [
+          -0.24416156446924897,
+          0.2514229766511554
+        ],
+        "cp_farthest_aft_calibers": -0.14854239152845583,
+        "cp_points_aft": 0,
+        "moment_percent": [
+          -20.442278966584723,
+          20.77503571587175
+        ]
+      },
+      "to_deg": 30.0
+    }
+  ]
+}

@@ -925,14 +925,14 @@ mod tests {
         for landing in &landings {
             assert!(landing.height_above_ground_m.abs() < 1e-6, "{landing:?}");
         }
-        // Measured, on the default flight, which tips off the rail: apogee at 14.858 s; the nose
-        // cone (0.063 kg) lands at 551.09 s, 2 022 m downwind, the airframe (0.556 kg) at
-        // 327.15 s and the payload (0.250 kg), let out at 256.56 s, at 326.72 s, both near
-        // 1 124 m.
+        // Measured, on the default flight, which tips off the rail: apogee at 14.852 s; the nose
+        // cone (0.063 kg) lands at 550.61 s, 2 006 m downwind, the airframe (0.556 kg) at
+        // 326.90 s and the payload (0.250 kg), let out at 256.31 s, at 326.47 s, both near
+        // 1 109 m.
         let pinned = [
-            (551.085, 2_022.05),
-            (327.151, 1_124.54),
-            (326.723, 1_122.83),
+            (550.609, 2_006.11),
+            (326.898, 1_109.38),
+            (326.470, 1_107.67),
         ];
         for (landing, (time_s, east_m)) in landings.iter().zip(pinned) {
             assert!(

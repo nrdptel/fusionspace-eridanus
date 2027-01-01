@@ -4,11 +4,12 @@ NASA TN D-4013's Arcas Robin models put HPR Sim's center of pressure (CP) up to 
 Mach 0.8 to 1.0 ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
 [transonic-body-normal-force](transonic-body-normal-force.md) §3 found the fin share (fins on less fins off) centered
 0.5 to 0.6 caliber *ahead* of the fins' root leading edge at Mach 0.8 and 0.9 (short model) and 2.7 calibers ahead at
-1.0 (long). It took slopes over all plotted angles (−3° or −4° to 4°) but the CP from the faired curves of Figs. 11
-and 12, labeled −2° to 2°. This note reads the fins-on pitching moment (C_m) of both models and fits force and moment
-on one set of angles. **Inference** marks this note's readings, fits and arithmetic. It builds on
+1.0 (long). It took slopes over all plotted angles (−3° or −4° to 4°) but the CP from the faired curves of Figs. 11 and
+12, labeled −2° to 2°. This note reads the fins-on pitching moment (C_m) of both models and fits force and moment on one
+set of angles. **Inference** marks this note's readings, fits and arithmetic. It builds on
 [arcas-short-model-mach-0-9](arcas-short-model-mach-0-9.md), and it moves #1198's CP-error table and the transonic CP
-rows of [accuracy](../accuracy.md).
+rows of [accuracy](../accuracy.md). HPR Sim's numbers here are from before
+[ADR-494](../decisions/0494-fins-at-large-angles.md).
 
 **In short: on one window the fin share sits aft of the fins' root leading edge, and the long model's worst row goes.**
 

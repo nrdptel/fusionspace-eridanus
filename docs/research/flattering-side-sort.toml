@@ -784,7 +784,7 @@ title = "Fly NASA's tabulated four-fin body (TM-2005-213541) at Mach 0.6, 0.9 an
 sort = "unknown"
 bears_on = "stability margin through Mach 1"
 side = "CP sign not given"
-evidence = "Arcas slope reads +25% at Mach 0.9 and CP up to 2.36 calibers off with no sign stated; the NASA four-fin body is not yet flown."
+evidence = "Arcas slope reads +29.7% at Mach 0.9 and CP up to 2.41 calibers off with no sign stated; the NASA four-fin body is not yet flown."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on its condition, a margin past Mach 0.8, though this measurement starts at Mach 0.6; a margin from Mach 0.6 to 0.8 warns of #1290 without naming it (M10.2b15)"
 
@@ -896,9 +896,9 @@ title = "Evidence G17: an unstable sustainer's flight, and rod against rail"
 sort = "unknown"
 bears_on = "apogee of an unstable sustainer; flight off a rod or rail"
 side = "sign not measured"
-evidence = "Register row G17: when an unstable sustainer turns over depends on what first tips it, and hpr sim's default launch tips it in one plane only; evidence is reasoning only, no logged flight sets a sign."
+evidence = "Register row G17: the printed apogee rests on how the fins' force grows with the angle, and one such sustainer climbs in HPR Sim and turns over in OpenRocket (ADR-494); evidence is reasoning only, no logged flight sets a sign."
 warned = true
-warned_by = "KnownIssue::UnstableSustainer in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442; ADR-477): a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, in hpr sim, mc, fit, compare and Python; its message gives the least margin, its time and one sustainer's turn on two launches"
+warned_by = "KnownIssue::UnstableSustainer in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442; ADR-477): a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, in hpr sim, mc, fit, compare and Python; its message gives the least margin, its time and the sustainer that settles in HPR Sim and turns over in OpenRocket"
 
 [[issue]]
 number = 672
@@ -1624,7 +1624,7 @@ title = "Trace why the largest Mach number reads low against RocketPy in 8 of 9 
 sort = "flattering"
 bears_on = "max Mach"
 side = "max Mach reads low"
-evidence = "Against RocketPy on the same inputs max Mach reads low in 8 of 9 flights, up to -0.235% (Prometheus 2022), while top speeds agree within 0.052%."
+evidence = "Against RocketPy on the same inputs max Mach reads low in 8 of 9 flights, up to -0.185% (Juno III), while top speeds agree within 0.036%."
 warned = true
 warned_by = "KnownIssue::TopMachReadsLow in crates/hpr-sim/src/issues.rs (M10.2b14): every flight, whatever its drag"
 
@@ -2309,7 +2309,7 @@ title = "Off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 tim
 sort = "unknown"
 bears_on = "normal force off the rail in a crosswind; weathercocking"
 side = "sign against reality unknown"
-evidence = "HPR Sim's normal force 1.23-2.71 times RocketPy's at 9.7-25.6 deg off the rail; no independent reference says which is nearer a real rocket."
+evidence = "HPR Sim's normal force is 1.38-2.39 times RocketPy's at 9.7-25.6 deg off the rail, and 11% low to 32% high against seven finned wind-tunnel models at 4 to 28 deg (validation/reports/large-angles.md); no real flight checks it."
 warned = true
 warned_by = "KnownIssue::OffRailAngleOfAttack in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442): an angle of attack past 5° from the rail exit to 1 s after it, the window the high angle's flag leaves out, in hpr sim, mc, fit, compare and Python, on HPR Sim's own normal force"
 

@@ -28,7 +28,7 @@
 //! - *at high angle of attack*: above [`HIGH_ANGLE_OF_ATTACK_RAD`] (15°) more than
 //!   [`HIGH_ANGLE_GRACE_S`] (1 s) after the rail exit and before apogee or the first deployment,
 //!   while a 15° angle would give a normal force of at least [`HIGH_ANGLE_MIN_FORCE_SHARE`] of the
-//!   rocket's weight: where the aerodynamics' small-angle assumptions stop holding and it matters;
+//!   rocket's weight: where the aerodynamics are checked least and it matters;
 //! - *outside the core band*: past [`CORE_BAND_MACH`] (2.5), where accuracy work goes second;
 //! - *beyond the envelope*: past [`ENVELOPE_MACH`] (3.5), past commercial-motor flights.
 //!
@@ -78,11 +78,12 @@ pub const ENVELOPE_MACH: f64 = 3.5;
 pub const HIGH_ANGLE_OF_ATTACK_RAD: f64 = 15.0_f64.to_radians();
 
 /// How long after the rail exit a large angle of attack is the expected transient, not a flag:
-/// 1 s, chosen rather than measured ([the envelope's decision record][adr-143];
-/// [M1.14e, on large angles of attack][m1-14e], measures it).
+/// 1 s, chosen ([the envelope's decision record][adr-143]), then checked. In a 20 mph (8.94 m/s)
+/// crosswind, thirteen example designs last pass 15° within 0.26 s of the last guide's leaving, 10°
+/// within 0.60 s and 5° within 0.95 s ([the decision record on large angles][adr-494]).
 ///
 /// [adr-143]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0143-the-operating-envelope-and-a-stop-rule-for.md
-/// [m1-14e]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m1-14e
+/// [adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 pub const HIGH_ANGLE_GRACE_S: f64 = 1.0;
 
 /// The share of the rocket's weight below which an angle of attack doesn't count: at that
@@ -98,8 +99,12 @@ pub const HIGH_ANGLE_MIN_FORCE_SHARE: f64 = 0.2;
 
 /// The normal force, N, that a normal-force slope `normal_force_slope_per_rad` on a reference
 /// diameter `reference_diameter_m` gives at an angle of attack `angle_of_attack_rad` in a
-/// dynamic pressure `dynamic_pressure_pa`: `q · (π d²/4) · |C_Nα| · α`, the linear model, which
-/// is what the aerodynamics assume.
+/// dynamic pressure `dynamic_pressure_pa`: `q · (π d²/4) · |C_Nα| · α`, the linear model. It is a
+/// gauge for [`HIGH_ANGLE_MIN_FORCE_SHARE`], not the force flown: at 15° that is up to 2.2 times as
+/// much on the wind-tunnel rockets ([the fins at large angles][adr-494] and body lift). So the
+/// flag is raised a little less often than the flown force would raise it.
+///
+/// [adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 #[must_use]
 pub fn normal_force_n(
     dynamic_pressure_pa: f64,

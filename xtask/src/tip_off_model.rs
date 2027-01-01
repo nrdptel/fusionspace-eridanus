@@ -77,7 +77,7 @@ const FIGURES: [(&str, &str); 4] = [
     ("landing_move", "landing-point move"),
 ];
 
-fn sha256(bytes: &[u8]) -> String {
+pub(crate) fn sha256(bytes: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     Sha256::digest(bytes)
         .iter()
@@ -725,8 +725,9 @@ pub fn markdown(report: &Value) -> Result<String, String> {
              {} to {} deg/s. Which of the two forces is nearer a real rocket's at these angles, \
              no reference here says.",
             cause["flights"],
-            fixed(number(cause, "coefficient_ratio_least")?, 2),
-            fixed(number(cause, "coefficient_ratio_greatest")?, 2),
+            // The range rounded outward.
+            fixed((number(cause, "coefficient_ratio_least")? * 100.0).floor() / 100.0, 2),
+            fixed((number(cause, "coefficient_ratio_greatest")? * 100.0).ceil() / 100.0, 2),
             fixed(number(cause, "moment_ratio_least")?, 2),
             fixed(number(cause, "moment_ratio_greatest")?, 2),
             fixed(number(cause, "nose_right_rate_ratio_least")?, 2),
@@ -750,7 +751,7 @@ pub fn markdown(report: &Value) -> Result<String, String> {
 /// itself, whichever is larger, and everything else the same. HPR Sim is bit-identical on one
 /// platform, not across three, so this is the rule `cargo xtask validate --check` holds its own
 /// report to. Returns where the two first differ.
-fn differs(committed: &Value, fresh: &Value, path: &str) -> Option<String> {
+pub(crate) fn differs(committed: &Value, fresh: &Value, path: &str) -> Option<String> {
     match (committed, fresh) {
         (Value::Number(a), Value::Number(b)) => match (a.as_f64(), b.as_f64()) {
             (Some(x), Some(y)) if (x - y).abs() <= (2e-6_f64).max(1e-7 * y.abs()) => None,
@@ -1012,9 +1013,10 @@ mod tests {
     #[test]
     fn the_phase_is_held_on_rocketpys_normal_force_and_in_still_air_on_its_own() {
         // What ADR-358 holds of ADR-357 decision 4's bars: all 26 flights on RocketPy's normal
-        // force inside every bar, and the 13 still-air flights on HPR Sim's own. The crosswind
-        // flights on its own normal force are past the turning rate's bar, every one: the
-        // report keeps them, and they are the open increment's.
+        // force inside every bar, and the 13 still-air flights on HPR Sim's own. Of the crosswind
+        // flights on its own normal force 11 are past the turning rate's bar (all 13 before the
+        // fins' curve at large angles, ADR-494): the report keeps them, and they are the open
+        // increment's.
         let report = committed();
         let reading = &report["reading"];
         assert_eq!(reading["held_on_the_recorded_normal_force"], true);
@@ -1029,12 +1031,12 @@ mod tests {
         assert_eq!(inside("recorded_normal_force", "still"), (13, 13));
         assert_eq!(inside("recorded_normal_force", "crosswind"), (13, 13));
         assert_eq!(inside("own_normal_force", "still"), (13, 13));
-        assert_eq!(inside("own_normal_force", "crosswind"), (0, 13));
+        assert_eq!(inside("own_normal_force", "crosswind"), (2, 13));
         assert_eq!(
             list(&reading["own_normal_force"]["past"], "pitch_rate")
                 .unwrap()
                 .len(),
-            13
+            11
         );
         // A figure past its bar is counted, whichever figure it is: one flight's landing-point
         // difference set past its bar turns the reading.
@@ -1060,7 +1062,9 @@ mod tests {
         // The cause's size and sign are the committed flights': 13 crosswind flights, HPR
         // Sim's own normal force the larger on every one. The turn follows the force's moment
         // about the guide: on 10 the force acts ahead of the guide and the nose turns downwind,
-        // farther on HPR Sim's own; on 3 it acts behind and the nose turns upwind, less far.
+        // farther on HPR Sim's own; on 2 it acts behind and the nose turns upwind, less far. On
+        // NDRT 2020 it acts ahead on HPR Sim's own and behind on RocketPy's, so the nose turns
+        // opposite ways (all 3 were behind before the fins' curve at large angles, ADR-494).
         let cause = &reading["crosswind_normal_force"];
         assert_eq!(cause["flights"], 13);
         assert_eq!(cause["farther_nose_right"], 13);
@@ -1073,9 +1077,25 @@ mod tests {
                 &cause["force_behind_the_guide_in_both"],
                 &cause["turning_upwind_less_far"],
             ),
-            (&json!(10), &json!(10), &json!(3), &json!(3))
+            (&json!(10), &json!(10), &json!(2), &json!(2))
         );
-        assert_eq!(cause["force_behind_and_nearer_the_guide_on_its_own"], 3);
+        assert_eq!(cause["force_behind_and_nearer_the_guide_on_its_own"], 2);
+        let moment = |flight: &Value, force: &str| {
+            flight[force]["guided"]["last_guide_leaves"]["pivot_moment_m"]
+                .as_f64()
+                .unwrap()
+        };
+        let opposite: Vec<&Value> = list(&report, "flights")
+            .unwrap()
+            .iter()
+            .filter(|flight| flight["wind"] == "crosswind")
+            .filter(|flight| {
+                moment(flight, "own_normal_force") > 0.0
+                    && moment(flight, "recorded_normal_force") < 0.0
+            })
+            .map(|flight| &flight["case"])
+            .collect();
+        assert_eq!(opposite, ["ndrt-2020-nose-to-tail"]);
         // The rate's ratio keeps to the moment's, far from the coefficient's: each end within
         // a third of the moment's end.
         for end in ["least", "greatest"] {

@@ -1488,6 +1488,27 @@ mod tests {
             .expect_err("a booster whose device opens after the split");
         assert!(nothing_open(&error), "{error:?}");
 
+        // A rule of its own for the fins at an angle is the whole stack's: the sustainer flown on
+        // the default one instead would be neither.
+        let error = staged_with(&rocket, Rail::vertical(6.0), BOOSTER_AT_SEPARATION, |_| {
+            Separation::new(
+                Trigger::Burnout {
+                    motor: booster,
+                    delay_s: 0.5,
+                },
+                0,
+            )
+        })
+        .unwrap()
+        .with_fins_at_angle(hpr_aero::FinsAtAngle::SinAlpha)
+        .run(&mut ())
+        .expect_err("a sustainer on another rule than its stack's");
+        assert!(
+            matches!(error, SimError::Domain { what, .. }
+                if what.contains("a rule of your own for the fins")),
+            "{error:?}"
+        );
+
         // A separation timed from the sustainer it lights could never fire.
         let lit_by_it = two_stage(Ignition::Separation { delay_s: 0.0 });
         let error = staged_with(
@@ -2171,11 +2192,11 @@ mod tests {
             mount: BOOSTER_MOUNT.to_owned(),
             delay_s: 1.0,
         });
-        // Integrated at a tenth of the default tolerance, so the two can be held closely.
+        // Integrated at a hundredth of the default tolerance, so the two can be held closely.
         let settings = FlightSettings {
             method: Method::DormandPrince54(Adaptive {
-                relative_tolerance: 1e-9,
-                absolute_tolerance: 1e-9,
+                relative_tolerance: 1e-10,
+                absolute_tolerance: 1e-10,
                 ..Adaptive::default()
             }),
             ..FlightSettings::default()
@@ -2206,9 +2227,9 @@ mod tests {
         assert_eq!(a.len(), 2);
         assert_eq!(b.len(), 2);
         // Each flight still stops its steps at its own separation time, so the two agree to the
-        // integration's tolerance rather than bit for bit: 1.1e-7 s here, where the apogee is the
-        // vertical speed crossing zero at g, so 1e-6 m/s of it. At the default tolerance it is
-        // 1.0e-5 s.
+        // integration's tolerance rather than bit for bit. The apogee is the vertical speed
+        // crossing zero at g, so 1e-6 s is 1e-5 m/s of it. At a tenth of the default tolerance
+        // they part by 3.7e-6 s, as the fins' curve (ADR-494) bends within a step.
         for (a, b) in a.iter().zip(&b) {
             assert_eq!((a.motor, a.burnout_s), (b.motor, b.burnout_s));
             assert!((a.delay_s - b.delay_s).abs() < 1e-6, "{a:?} vs {b:?}");

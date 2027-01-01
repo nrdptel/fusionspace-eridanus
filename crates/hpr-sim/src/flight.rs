@@ -37,7 +37,7 @@ use std::fmt;
 use std::ops::ControlFlow;
 use std::sync::Arc;
 
-use hpr_aero::{AeroModel, DragModel, DragTable, NormalForceTable};
+use hpr_aero::{AeroModel, BodyLift, DragModel, DragTable, FinsAtAngle, NormalForceTable};
 use hpr_core::DVec3;
 use hpr_design::checks::has_errors;
 use hpr_design::{LaidOut, Rocket};
@@ -718,6 +718,32 @@ impl Simulation {
     pub fn with_normal_force_table(mut self, table: NormalForceTable) -> Result<Self, SimError> {
         self.vehicle.aero = self.vehicle.aero.clone().with_normal_force_table(table)?;
         self.aero_overridden = true;
+        Ok(self)
+    }
+
+    /// Flies the fin sets' normal force past small angles of attack by `fins_at_angle`
+    /// ([`hpr_aero::fin_angle`]), to reproduce a result from before the current rule or to ask
+    /// what a flight owes to it. It is the whole stack's, as a table is.
+    #[must_use]
+    pub fn with_fins_at_angle(mut self, fins_at_angle: FinsAtAngle) -> Self {
+        if self.vehicle.aero.fins_at_angle() != fins_at_angle {
+            self.vehicle.aero = self.vehicle.aero.clone().with_fins_at_angle(fins_at_angle);
+            self.aero_overridden = true;
+        }
+        self
+    }
+
+    /// Flies the bodies' lift sized by `body_lift` ([`hpr_aero::crossflow`]), to ask what a
+    /// flight owes to it. It is the whole stack's, as a table is.
+    ///
+    /// # Errors
+    ///
+    /// [`SimError::Aero`] for a `K` that isn't finite and non-negative.
+    pub fn with_body_lift(mut self, body_lift: BodyLift) -> Result<Self, SimError> {
+        if self.vehicle.aero.body_model().body_lift != body_lift {
+            self.vehicle.aero = self.vehicle.aero.clone().with_body_lift(body_lift)?;
+            self.aero_overridden = true;
+        }
         Ok(self)
     }
 
@@ -2298,8 +2324,9 @@ impl Simulation {
                     }
                     if self.aero_overridden {
                         return Err(SimError::Domain {
-                            what: "time of a powered separation (a drag table or drag model, \
-                                   or a normal-force table, is the whole stack's, and the \
+                            what: "time of a powered separation (a drag table or drag model, a \
+                                   normal-force table, or a rule of your own for the fins or \
+                                   the body's lift at an angle, is the whole stack's, and the \
                                    sustainer has none)",
                             value: t,
                         });

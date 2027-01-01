@@ -61,9 +61,9 @@ can't fly as written, such as a payload that would coast with no drag after its 
   With those curves `hpr sim` flies **116** of the 170 as saved, and 45 more with
   `--accept-design-errors` ([the count](#how-many-configurations-hpr-sim-flies)).
 - **Parachutes and streamers fly as OpenRocket flies them.** HPR Sim lands within 0.03% of
-  OpenRocket's landing speed on 50 of its 53 example flights and within 0.2% on all 53. On the 52
-  with no named cause for an apogee gap but an early parachute, HPR Sim's flight time is −5.14% to
-  +2.90% off
+  OpenRocket's landing speed on 50 of its 53 example flights and within 0.2% on all 53. On 52 of
+  them HPR Sim's flight time is −5.14% to +2.90% off. On the other, whose
+  [unstable sustainer climbs](#flights-openrocket-aborted) higher in HPR Sim, it is +64.96% off
   ([flown as OpenRocket flies them](#flown-as-openrocket-flies-them)). Stage separations are flown as
   [described below](#when-parachutes-open-and-stages-separate). A lone
   separation with nothing left to burn, such as a payload's, is flown under one condition. The
@@ -81,16 +81,17 @@ can't fly as written, such as a payload that would coast with no drag after its 
   configurations 0.039 to 0.058 below, and on the five flights of *Pods-\-airframes and winglets*
   0.071 to 0.076 above, the flattering side
   ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325),
-  [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). Where nothing named
-  explains a difference, HPR Sim's apogee is from 5.39% low to 3.78% high, and 36 of those 37 read
-  low. Seven apogees are more than 5% off. OpenRocket's parachute opening before apogee explains
+  [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). Nothing named
+  explains the difference on 38 flights. On 37 of them HPR Sim's apogee is from 5.39% low to 3.78%
+  high, and 36 of those read low. Seven apogees are more than 5% off. OpenRocket's parachute opening
+  before apogee explains
   five, all high. The sixth, *Three stage low power rocket* on C6-7, C6-0 and C6-0 motors, reads
-  5.39% low with no cause the report can name. The seventh, 38.42% low, is *Pods-\-powered with recovery
-  deployment* on `[C6-7; B6-0]`. Its sustainer turns over before apogee in both programs, and
-  OpenRocket's record of it has an apogee to compare. OpenRocket aborts the same example's first
-  configuration, `[C6-7; 2× A3-4, B6-0]`, which isn't among the 53. So HPR Sim's flight of that
+  5.39% low with no cause the report can name. The seventh, 53.83% high, is the 38th flight,
+  *Pods-\-powered with recovery deployment* on `[C6-7; B6-0]`. Its unstable sustainer turns over in
+  OpenRocket and climbs in HPR Sim, and no logged flight checks either. OpenRocket aborts the same
+  example's first configuration, `[C6-7; 2× A3-4, B6-0]`, which isn't among the 53. So HPR Sim's flight of that
   one is compared at two points up to the abort, weaker evidence than an apogee. At OpenRocket's
-  last row, 1.81 s, its height is 2.18% below OpenRocket's and its speed 2.04% above
+  last row, 1.81 s, its height is 1.93% below OpenRocket's and its speed 1.97% above
   ([flights OpenRocket aborted](#flights-openrocket-aborted)). The rest is in
   [HPR Sim's flights against OpenRocket's](#the-simulators-flights-against-openrockets).
 - **One private design reads 6% to 7% low, and the supersonic one now agrees.** On the private
@@ -2760,14 +2761,15 @@ has the model and the full results. The reasoning is in
   delay after its event. The descent is a point mass under the open devices' drag alone, as
   in OpenRocket. `apogee`, `altitude`, `ejection` and `launch` fly; `never`, and `ejection` on a
   plugged motor, open nothing.
-- **How close.** Take the report's 52 flights with no named cause for an apogee gap but an early
-  parachute. Their landing speed is +0.00% to +0.12% off OpenRocket's, and their flight time −5.14%
-  to +2.90%. 41 meet every target set before measuring. Nine more miss only on a deployment's time,
-  which the climb's own apogee gap and OpenRocket's time step explain. Two miss outright:
+- **How close.** The landing speed of all 53 is +0.00% to +0.12% off OpenRocket's. The flight time is
+  −5.14% to +2.90% off on 52 of them. 41 meet every target set before measuring. Nine more miss
+  only on a deployment's time, which the climb's own apogee gap and OpenRocket's time step explain. Three miss outright:
   - On the *Dual parachute deployment* example with a G64W, the main opens 0.26 s from OpenRocket's time once those
     two are taken out.
   - On the three-stage example with C6 motors, the flight time is 5.14% under OpenRocket's, just over the 5%
     target, on an apogee 5.39% below OpenRocket's.
+  - On *Pods-\-powered with recovery deployment*, `[C6-7; B6-0]`, the flight time is 64.96% over
+    OpenRocket's, on an apogee 53.83% above it ([why](#flights-openrocket-aborted)).
 
   Every flight is in
   [the report's descents](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#descents).
@@ -3055,11 +3057,11 @@ OpenRocket's on ordinary hobby rockets.
   ([the decision][adr-168]). Its first configuration, `[C6-7; 2× A3-4, B6-0]`, flies since
   [the milestone for a stage's first burnout](../decisions-and-roadmap.md#m4-5n). It is checked up
   to OpenRocket's abort ([below](#flights-openrocket-aborted)). Its sustainer alone, `[C6-5; None]`,
-  reads 1.61% low, and its booster alone with its two pod motors, `[None; 2× A10-3, B6-4]`, 3.42%
+  reads 1.61% low, and its booster alone with its two pod motors, `[None; 2× A10-3, B6-4]`, 3.20%
   low. On the booster-alone flight the two pod parachutes open at launch + 5.35 s in both programs.
-  Its landing speed is +0.00% off OpenRocket's and its flight time −2.51%, and both descents meet
+  Its landing speed is +0.00% off OpenRocket's and its flight time −2.32%, and both descents meet
   their targets ([the decision][adr-153]). Its staged flight, `[C6-7; B6-0]`, is the apogee furthest
-  off, 38.42% low, and one of the seven
+  off, 53.83% high, and one of the seven
   more than 5% off (below). The file flies in `hpr sim` as saved. The centering rings on the
   booster's 18 mm motor tube wrap it
   ([a ring around its tube](../physics/design.md#wider-than-its-parent)). One fits the booster's
@@ -3072,8 +3074,9 @@ OpenRocket's on ordinary hobby rockets.
   where OpenRocket's recorded mass falls as if every motor of the booster's type burned from
   launch ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). Whether that
   accounts for the gap is not sized.
-- On the 37 flights with no named cause, HPR Sim's apogee is from 5.39% low to 3.78% high against
+- On 37 of the 38 flights with no named cause, HPR Sim's apogee is from 5.39% low to 3.78% high against
   OpenRocket's. 36 of them read low, by 0.47% or more. The one that reads high is the *Tube fin rocket*.
+  The 38th is the powered-pods flight, 53.83% high (below).
 - On the six *Dual parachute deployment* flights, HPR Sim's apogee is 1.49% to 4.87% low against
   OpenRocket's.
 - A two-stage design, a three-stage design, a cluster, an air start and boosters beside the core
@@ -3098,7 +3101,7 @@ OpenRocket's on ordinary hobby rockets.
   | *Clustered motors*, four C6-3s | +5.56% | parachute 2.59 s early | −4.23% |
   | *Deployable payload*, C6-3 | +10.73% | parachute 2.12 s early | −0.10% |
   | *Three stage low power rocket*, C6-7, C6-0 and C6-0 | −5.39% | none the report can name | n/a |
-  | *Pods-\-powered with recovery deployment*, `[C6-7; B6-0]` | −38.42% | turns over before apogee in both programs | n/a |
+  | *Pods-\-powered with recovery deployment*, `[C6-7; B6-0]` | +53.83% | none the report can name: turns over in OpenRocket, climbs in HPR Sim | n/a |
 
   The five early parachutes are sized by OpenRocket flying the flight again with nothing deployed
   ([M2.2e4](../decisions-and-roadmap.md#m2-2e4)). All five are then within 5% of OpenRocket's.
@@ -3115,18 +3118,24 @@ OpenRocket's on ordinary hobby rockets.
   within 0.03%, so its gap is the drag's, though parts of it could cancel.
   Its written breakdown is in [its decision record][adr-099].
 
-  The powered-pods flight, `[C6-7; B6-0]`, is 38.42% low, its
-  largest speed 17.02% low. Its sustainer is unstable when the air crosses it edge-on to its
-  two-fin strake set. In the conditions of OpenRocket's record it turns over before apogee in
-  both programs, which is the cause the report names. OpenRocket's own record tumbles at 2.84 s.
-  Its calm, vertical flight holds the angle of attack at zero until then. Seeded with a 0.5° rod
-  tilt, OpenRocket aborts the flight at 1.71 s and 51 m (167 ft) up (a scratch run, not
-  committed). HPR Sim's sustainer turns over as the Earth's rotation at the record's site,
-  28.61° N, tips it. Its angle of attack passes 90° at 2.26 s. `hpr sim`'s defaults, an exactly
-  vertical rail on the equator in calm air, tip it only in the plane its fins hold steady, so it turns over late, at about 5 s
-  ([Stability margin](../physics/metrics.md#stability-margins)). Its descent lands at OpenRocket's
-  speed (+0.00%), but its flight time is 41.31% short. Since
-  [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), HPR Sim's printed
+  The powered-pods flight, `[C6-7; B6-0]`, is 53.83% high, its largest speed 7.45% low. Its
+  sustainer is unstable when the air crosses it edge-on to its two-fin strake set. In OpenRocket's
+  record it tumbles at 2.84 s, and the apogee is 153 m (501 ft). The record's calm, vertical flight
+  holds the angle of attack at zero until then. Seeded with a 0.5° rod tilt, OpenRocket aborts the
+  flight at 1.71 s and 51 m (167 ft) up (a scratch run, not committed).
+
+  HPR Sim's sustainer doesn't turn over. Its fins' force grows faster than the angle
+  ([fins at large angles](../physics/aero.md#fins-at-large-angles)). So it settles about 7° off its
+  path from 2.6 s and climbs on to 235 m (771 ft), leaning about 35° from vertical by 4.5 s. With
+  the force HPR Sim gave its fins before, it turned over too, at 2.26 s, and read 38.42% low
+  ([the decision][adr-494]).
+
+  No logged flight checks either program here. HPR Sim's answer is the flattering one: a rocket that
+  may turn over looks as if it climbs. `hpr sim` still warns that its apogee is not a prediction
+  ([below](#flights-openrocket-aborted)). Its descent lands at OpenRocket's speed (+0.00%), but its
+  flight time is 64.96% longer.
+
+  Since [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), HPR Sim's printed
   margin is the weakest direction's. `hpr sim` prints this configuration's least margin as
   −4.21 calibers, at the separation (0.86 s), where it printed +1.56 before
   ([Stability margin](../physics/metrics.md#stability-margins)).
@@ -3214,12 +3223,14 @@ the record's, and that every outcome, summary and table follows from HPR Sim's f
 
 | metric | named cause | flights | median difference | range of differences |
 |---|---|---:|---:|--:|
-| apogee | none | 37 | −2.57% | −5.39% to +3.78% |
+| apogee | none | 38 | −2.51% | −5.39% to +53.83% |
 | apogee | OpenRocket's parachute opened before apogee | 15 | −2.63% | −4.23% to +10.73% |
-| apogee | the rocket turns over before apogee in both tools | 1 | −38.42% | −38.42% |
-| largest speed | none | 52 | −0.75% | −3.01% to +2.87% |
-| largest speed | the rocket turns over before apogee in both tools | 1 | −17.02% | −17.02% |
+| largest speed | none | 53 | −0.74% | −7.45% to +2.87% |
 | margin at rod clearance | none | 53 | −0.0003 cal | −1.0768 to +0.0764 cal |
+
+The +53.83% and the −7.45% are one flight's, *Pods-\-powered with recovery deployment* on
+`[C6-7; B6-0]` (above). Without it the apogee's range is −5.39% to +3.78%, and the largest speed's
+−3.01% to +2.87%.
 
 The margin's −1.0768 cal is the *Tube fin rocket*'s, whose tube fins' center of pressure the two
 programs place differently ([aerodynamics: Tube fins](../physics/aero.md#tube-fins)). The
@@ -3242,18 +3253,18 @@ A positive center-of-mass difference means HPR Sim's is further aft than OpenRoc
 the margin by the same number of calibers. So the flight at +0.0624 cal, the three-stage example
 on an A8-5, is also the one whose margin is 0.0580 cal short.
 
-- **Mass explains few of the apogee misses with no named cause.** On 36 of those 37 flights
-  HPR Sim's mass is within 0.05% of OpenRocket's at launch. The 37th, the *Base drag hack* on a
+- **Mass explains few of the apogee misses with no named cause.** On 37 of those 38 flights
+  HPR Sim's mass is within 0.05% of OpenRocket's at launch. The 38th, the *Base drag hack* on a
   C11-5, is 0.21% heavier, which would lower its apogee, and it reads 2.04% low. As the rocket leaves
   the rod, HPR Sim's mass is within 0.04% on all but six:
-  - the three-stage example on C6 motors, 3.26% more mass than in OpenRocket, and the largest miss at −5.39%
+  - the three-stage example on C6 motors, 3.26% more mass than in OpenRocket, and the largest low miss at −5.39%
     (see [below](#staged-clustered-and-air-start-flights))
   - the two-stage example on two H148R-0 motors, 1.65% more mass than in OpenRocket
   - the same *Base drag hack* flight, 0.21% more mass than in OpenRocket
   - the two *Parallel booster staging* flights, 0.041% and 0.063% more mass than in OpenRocket
   - the *Tube fin rocket*, 0.052% more mass than in OpenRocket
 
-  On the second largest miss, *Dual parachute deployment* with a J570W (−4.87%), HPR Sim is 0.01%
+  On the second largest low miss, *Dual parachute deployment* with a J570W (−4.87%), HPR Sim is 0.01%
   *lighter* than OpenRocket as it leaves the rod. That would raise its apogee, not lower it.
 - **The largest launch-mass differences are on the *Base drag hack*.** Its three flights are
   0.18% to 0.21% heavier at launch. As the rocket leaves the rod, only the two-stage flight on two
@@ -3371,7 +3382,7 @@ between 1.1 and 1.35 g·m on all six motors. Over those motors the rocket's mass
 **What it leaves out.** Every flight is calm and vertical, with no wind and no recovery. One
 flight, the *Dual parachute deployment* example on a J570W, is briefly faster than sound
 (OpenRocket's largest Mach number is 1.147). The other 52 stay below Mach 0.72, so this barely
-tests HPR Sim faster than sound. That flight is also the second largest gap with no named cause:
+tests HPR Sim faster than sound. That flight is also the third largest gap with no named cause:
 −4.87% in apogee, with its largest speed −1.73%. The Earth is not the same in both programs. HPR
 Sim's is the [WGS 84](../glossary.md#wgs-84) ellipsoid, with its gravity and rotation. OpenRocket's runs record
 a flat Earth for 23 of the 53 flights and a spherical one for the other 30 (the record's
@@ -3393,8 +3404,9 @@ A fourth, the three-stage example, flown since
 three flights. On C6-7, C6-0 and C6-0 motors its apogee is 5.39% low, just past the bar. It met the
 bar at −1.48% until [HPR Sim's base drag was held to measurements][adr-491]. A fifth staged
 design, *Pods-\-powered with recovery deployment*, flown since
-[the milestone for its pods](../decisions-and-roadmap.md#m4-5i), does not. In the conditions of
-OpenRocket's record its sustainer turns over before apogee in both programs ([above](#the-simulators-flights-against-openrockets)).
+[the milestone for its pods](../decisions-and-roadmap.md#m4-5i), does not. On `[C6-7; B6-0]` its
+unstable sustainer turns over in OpenRocket and climbs in HPR Sim, 53.83% high in apogee and 7.45%
+low in largest speed ([above](#the-simulators-flights-against-openrockets)).
 Its first configuration, which OpenRocket aborts, is checked up to the abort instead
 ([below](#flights-openrocket-aborted)). A sixth, *Parallel booster staging*, flown since
 [the milestone for parallel stages](../decisions-and-roadmap.md#m4-5m)
@@ -3462,10 +3474,10 @@ OpenRocket's. That is the band an apogee gets before it needs a written cause
 | | OpenRocket (s, m, m/s) | HPR Sim (s, m, m/s) | difference |
 |---|---:|---:|---:|
 | separation, s | 0.86 | 0.86 | 0 s |
-| height at the separation, m | 22.44 | 22.12 | −1.46% |
-| speed at the separation, m/s | 46.08 | 45.80 | −0.60% |
-| height at OpenRocket's last row (1.81 s), m | 85.0 | 83.2 | −2.18% |
-| speed there, m/s | 76.8 | 78.4 | +2.04% |
+| height at the separation, m | 22.44 | 22.16 | −1.27% |
+| speed at the separation, m/s | 46.08 | 45.84 | −0.53% |
+| height at OpenRocket's last row (1.81 s), m | 85.0 | 83.4 | −1.93% |
+| speed there, m/s | 76.8 | 78.3 | +1.97% |
 
 **This is weaker evidence than an apogee.** It is two points on the way up, and the second is
 where OpenRocket's flight is breaking up. When OpenRocket aborts is its own call, too. The
@@ -3475,27 +3487,29 @@ committed probe of this configuration with nothing deployed
 The booster's B6 burns out first, so the booster drops at 0.86 s with both pods' A3s still
 burning, as in OpenRocket ([Delays and ignition](#delays-and-ignition)). Its least static margin,
 in the weakest plane, is −4.21 calibers at the split: the same unstable sustainer as
-`[C6-7; B6-0]` (above). The +2.04% in speed comes just as both rockets start to turn over.
+`[C6-7; B6-0]` (above). The +1.97% in speed comes just as OpenRocket's rocket starts to turn over.
 OpenRocket's speed peaked at 77.5 m/s (254 ft/s) and is falling at its last row, while HPR Sim's still climbs.
 The report's
 [*Flights OpenRocket aborted*](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#flights-openrocket-aborted)
 section has the row.
 
-**When HPR Sim's sustainer turns over depends on what first tips it.** In the record's
-conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's sustainer turns over at
-2.05 s. Its angle of attack is then past 90°. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the
-equator with no wind, it turns over at about 3 s, before its apogee of about 200 m (660 ft).
-That launch tips it only in the plane its fins hold steady
-([Stability margin](../physics/metrics.md#stability-margins)). In the other plane, only rounding error does.
-Turn the rail 90°, lean it 0.1° or move the site 1° from the equator. It then turns over between 1.9 s and
-2.4 s, still under thrust. Its apogee is then 114 m (374 ft) to 137 m (449 ft). The rail's length hardly
-matters. At either site, a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail put the turn within 0.03 s of each other
+**HPR Sim's sustainer climbs where OpenRocket's turns over, and no logged flight says which is
+right.** Its fins' force grows faster than the angle
+([fins at large angles](../physics/aero.md#fins-at-large-angles)). So the sustainer settles off its
+path and climbs, on this configuration and on `[C6-7; B6-0]`. That holds off the record's 0.15 m
+(0.49 ft) rod at 28.61° N, off `hpr sim`'s own 1.5 m (4.9 ft) rail, and in a wind of 3 m/s
+(9.8 ft/s). Up to 1 s before apogee its largest angle of attack is 8° to 14°.
+
+With the force HPR Sim gave its fins before, this configuration turned over off the rod, at 2.05 s,
+and not off the rail ([the decision][adr-494]). So the apogee `hpr sim` prints rests on how the
+fins' force grows with the angle, which no flight of an unstable sustainer checks
 ([evidence row G17](../evidence.md#g17)). `hpr sim` prints the least margin of −4.21 calibers with
 a warning. The warning says the rocket is unstable under power and its apogee is not a prediction
 ([Flight metrics: unstable under power](../physics/metrics.md#unstable-under-power);
 [#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)).
 
 [adr-069]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0069-hprs-flights-of-the-public-designs-against.md
+[adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 [adr-167]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0167-a-part-s-drag-override-as-openrocket-flies-it.md
 [adr-173]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0173-a-blunt-ellipsoid-s-subsonic-pressure-drag-from-hoerner.md
 
@@ -3548,9 +3562,10 @@ goes the other way and has no measured cause.
 vertical rod, 0.116 degrees at 10 and 0.228 degrees at 20. Its center of pressure moves forward with the angle, so
 its stability margin falls, by 0.016 calibers at 20 degrees. HPR Sim takes the margin at no angle of
 attack, so there the margins part by 0.017 calibers. Taken at OpenRocket's angle, HPR Sim's margin
-falls by 0.012 calibers, to 0.005 from OpenRocket's. So most of the gap is the angle at which each
-program looks. The rest grows with the tilt too, because HPR Sim's center of pressure moves about a
-fifth less than OpenRocket's for the same angle.
+falls by 0.006 calibers, to 0.011 above OpenRocket's. So about a third of the gap is the angle at
+which each program looks. The rest is that HPR Sim's center of pressure moves about two fifths as far
+as OpenRocket's for the same angle. HPR Sim's fins gain force faster than the angle, and OpenRocket's
+don't ([the decision][adr-494]). That is the flattering side: HPR Sim reads the rocket more stable.
 
 **Vertical rods too.** OpenRocket records a direction for a vertical rod as well (90 degrees by
 default). On a vertical rail it only sets which way the fins face on the pad. Taking it as
@@ -3788,7 +3803,7 @@ and part on the coast, where drag matters most.
   ([#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186)).
 - `C05` reads within 0.0007 calibers of OpenRocket's on four flights. On `C05/2` it reads +0.0113, nearly all
   from its CG (−0.0111 calibers), with the mass there within 0.005% of OpenRocket's. Not traced.
-- `C06/1` reads +0.0604 calibers, +0.0540 at OpenRocket's angle of attack. Most of it is its CG,
+- `C06/1` reads +0.0604 calibers, +0.0585 at OpenRocket's angle of attack. Most of it is its CG,
   0.0447 calibers forward of OpenRocket's, with HPR Sim's mass at launch 0.770% below OpenRocket's.
   The mass survey names a sized cause for this design: its airfoil fins. OpenRocket weighs an
   airfoil fin at 0.85 of a square slab of its outline. HPR Sim weighs it at 0.6851, so HPR Sim's
@@ -3801,7 +3816,7 @@ and part on the coast, where drag matters most.
 - `C12`, launched from a tilted rod, reads +0.0125 to +0.0366 calibers, nearly all from its CP.
   OpenRocket's rocket clears the rod at an angle of attack, as on
   [the probes](#a-tilted-launch-rod). With HPR Sim's CP taken at that angle (the report's *at OR's
-  $\alpha$*), `C12` reads +0.0033 to +0.0074. So most of its gap is the angle each program looks at.
+  $\alpha$*), `C12` reads +0.0045 to +0.0111. So most of its gap is the angle each program looks at.
 - HPR Sim's [design checks](../physics/design.md#checks) find errors on 18 of the flights. On
   `C02`'s five, `C03`'s five and `C11`'s two, a shoulder is wider than the tube it fits into. On
   `C07/1`, `C11`'s two and `C12`'s three, an inner part is wider than its parent's bore by more

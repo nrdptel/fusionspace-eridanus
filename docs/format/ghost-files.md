@@ -264,7 +264,7 @@ hpr analyze validation/fixtures/logs/ghost/level-1-tracked.csv \
   --wind 3 --wind-from 250
 ```
 
-The file holds two tracks. The log's peaks at 1,062.5 m (3,486 ft), which its noise lifts a little above
+The file holds two tracks. The log's peaks at 1,040.3 m (3,413 ft), which its noise lifts a little above
 the simulated one's top. The file and a note say that the simulated flight is launched
 from sea level, as the command gives no height for the field.
 

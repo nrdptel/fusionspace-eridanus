@@ -10,31 +10,31 @@
     },
     {
       "alpha_deg": 2.0,
-      "cp_calibers": 13.762338766065447,
-      "cp_m": 0.9083143585603196,
-      "normal_force_over_alpha_per_rad": 11.445520430137426,
-      "shift_calibers": -0.249822866443394
+      "cp_calibers": 13.881369777172395,
+      "cp_m": 0.9161704052933781,
+      "normal_force_over_alpha_per_rad": 11.920375126501336,
+      "shift_calibers": -0.1307918553364469
     },
     {
       "alpha_deg": 5.0,
-      "cp_calibers": 13.438547777454797,
-      "cp_m": 0.8869441533120167,
-      "normal_force_over_alpha_per_rad": 12.418332657568406,
-      "shift_calibers": -0.5736138550540442
+      "cp_calibers": 13.715369566574049,
+      "cp_m": 0.9052143913938873,
+      "normal_force_over_alpha_per_rad": 13.550995602713776,
+      "shift_calibers": -0.29679206593479324
     },
     {
       "alpha_deg": 10.0,
-      "cp_calibers": 13.005976549419065,
-      "cp_m": 0.8583944522616583,
-      "normal_force_over_alpha_per_rad": 14.018325582826463,
-      "shift_calibers": -1.006185083089777
+      "cp_calibers": 13.4850283214891,
+      "cp_m": 0.8900118692182807,
+      "normal_force_over_alpha_per_rad": 16.074908109137503,
+      "shift_calibers": -0.5271333110197414
     },
     {
       "alpha_deg": 15.0,
-      "cp_calibers": 12.673892682926205,
-      "cp_m": 0.8364769170731295,
-      "normal_force_over_alpha_per_rad": 15.570371586325527,
-      "shift_calibers": -1.3382689495826374
+      "cp_calibers": 13.180375937089302,
+      "cp_m": 0.8699048118478939,
+      "normal_force_over_alpha_per_rad": 17.77935817831638,
+      "shift_calibers": -0.8317856954195408
     }
   ],
   "by_mach": [

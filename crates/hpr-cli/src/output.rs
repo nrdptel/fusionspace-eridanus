@@ -1673,8 +1673,8 @@ pub struct Summary {
     /// no motor lit after the apogee.
     pub max_height_after_late_ignition_m: Option<Peak>,
     /// Where and how fast the rocket landed. With no recovery device opened, the fall from apogee
-    /// rests on small-angle aerodynamics far outside their range: not a prediction (the notes say
-    /// so).
+    /// rests on aerodynamics far outside the angles they were checked at: not a prediction (the
+    /// notes say so).
     pub landing: Option<Landing>,
     /// Where each part that came apart from the rocket landed, if any did.
     pub body_landings: Vec<Landing>,
@@ -1721,8 +1721,8 @@ pub struct Peak {
     /// The height above the launch site then, m.
     pub height_above_ground_m: f64,
     /// Whether it came after apogee, in the fall. With no recovery device opened, a peak in the
-    /// fall is not a prediction: the fall rests on small-angle aerodynamics far outside their
-    /// range.
+    /// fall is not a prediction: the fall rests on aerodynamics far outside the angles they were
+    /// checked at.
     pub after_apogee: bool,
 }
 

@@ -10,7 +10,7 @@ This page uses plain words. Read it before the model pages it links.
 > match RocketPy's in height, speed and time. They match in where they go too, except for rockets
 > that leave the rail slowly in a wind ([Accuracy](accuracy.md#whole-flights-against-rocketpy)).
 > With HPR Sim's own drag, against RocketPy flying the drag its examples ship, heights differ by
-> −10.205% to +9.387%
+> −11.371% to +9.381%
 > ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md);
 > [Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)). [Accuracy](accuracy.md) keeps
 > every result so far; for a real flight, your altimeter's log and your range safety officer have
@@ -19,8 +19,8 @@ This page uses plain words. Read it before the model pages it links.
 ![A rocket's flight seen from the side. It lifts off the pad, leaves the rail, burns out, and coasts to apogee west of the pad, into the wind. It then drifts east under a drogue and a main parachute, and lands east of the pad. Seven numbered points mark the events: liftoff, rail exit, burnout, apogee, the drogue opening, the main opening, and landing.](images/flight-phases.svg)
 
 The drawing is the shape of the [Getting started](getting-started.md) example's flight, not to
-scale. Its simulated apogee is 770 m (2,530 ft) up and 69.6 m (228 ft) west of the pad. It
-lands 113.9 m (374 ft) east of the pad.
+scale. Its simulated apogee is 770 m (2,530 ft) up and 67.0 m (220 ft) west of the pad. It
+lands 117.3 m (385 ft) east of the pad.
 
 ## What goes in
 
@@ -172,8 +172,10 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   ([Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2);
   [the drag against RASAero II](decisions-and-roadmap.md#m1-8b2);
   [what backs it](evidence.md#g26)).
-- The aerodynamics are for small angles of attack, with no [stall](glossary.md#stall). But a
-  flight uses them at every angle: just off the rail in a strong crosswind, and near apogee.
+- The aerodynamics are best at small angles of attack. Past them the fins follow a published curve
+  through their [stall](glossary.md#stall), checked in wind tunnels but against no real flight
+  ([Fins at large angles](physics/aero.md#fins-at-large-angles)). A rocket meets such angles just
+  off the rail in a strong crosswind, and near apogee.
 - Staging, clusters and air starts are checked against OpenRocket on six of its examples. Each
   motor lights at its own time, and a sustainer flies on after a powered separation
   ([Staging](physics/staging.md)). The two-stage, three-stage, cluster, air-start and

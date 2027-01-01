@@ -100,8 +100,8 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#1236][i1236] | the apogee is the first peak, so a climb after a late ignition isn't in it | a motor lit after the apogee ([`late_ignition_issue_warnings`]) |
-//! | [#670][i670] | no logged flight checks an unstable sustainer, and when one turns over depends on what first tips it | a static margin, or the margin at the flight's own Mach number, below zero after the first separation, or a pitch-moment slope above zero where it has no static one ([`sustainer_issue_warnings`]) |
-//! | [#1538][i1538] | HPR Sim's normal force at a steep angle is 1.23 to 2.71 times RocketPy's, and nothing measured on a whole rocket says which is nearer | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail ([`off_rail_issue_warnings`]) |
+//! | [#670][i670] | no logged flight checks an unstable sustainer, and one settles off its path in HPR Sim and turns over in OpenRocket | a static margin, or the margin at the flight's own Mach number, below zero after the first separation, or a pitch-moment slope above zero where it has no static one ([`sustainer_issue_warnings`]) |
+//! | [#1538][i1538] | HPR Sim's normal force at a steep angle misses finned wind-tunnel models either way, and is 1.38 to 2.40 times RocketPy's; no real flight checks it | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail ([`off_rail_issue_warnings`]) |
 //!
 //! Two more bear on the weather a flight is flown in, at any speed, whatever the drag
 //! ([`weather_issue_warnings`], [ADR-443][adr-443]):
@@ -318,11 +318,11 @@ pub const FINNED_DRAG_HIGH_TOP_MACH: f64 = 1.077;
 
 /// How far HPR Sim's top Mach number read below RocketPy's on the whole flights both fly on the
 /// same inputs, percent ([issue #1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019)):
-/// 0.235 on Prometheus 2022, the largest of the 8 of 9 that read low, where the top speeds agree
-/// within 0.052%, rounded up (`validation/reports/latest.md`;
+/// 0.185 on Juno III, the largest of the 8 of 9 that read low, where the top speeds agree
+/// within 0.036%, rounded up (`validation/reports/latest.md`;
 /// `the_top_mach_gap_is_the_reports_largest_and_the_speeds_agree_closer` recomputes both). The
 /// cause is not found, so the figure bounds no other flight.
-pub const TOP_MACH_LOW_PERCENT: f64 = 0.235;
+pub const TOP_MACH_LOW_PERCENT: f64 = 0.185;
 
 /// The top of a fin set's subsonic junction evidence: Mach 0.8
 /// ([issue #69](https://github.com/nrdptel/fusionspace-eridanus/issues/69)). Below it, Hoerner's
@@ -379,52 +379,51 @@ pub const MARGIN_HIGH_BOUND_CAL: f64 = 0.1108;
 pub const TRANSONIC_CP_MACH: f64 = hpr_aero::fins::TRANSONIC_START_MACH;
 
 /// How far aft of the measured center of pressure HPR Sim's sat on NASA TN D-4013's two Arcas
-/// Robin wind-tunnel models at Mach 0.9, calibers, rounded outward from 0.67936 (the long model)
-/// and 1.34260 (the short), from `validation/fixtures/aero/normal-force-vs-mach.json`, whose
+/// Robin wind-tunnel models at Mach 0.9, calibers, rounded outward from 0.76360 (the long model)
+/// and 1.40342 (the short), from `validation/fixtures/aero/normal-force-vs-mach.json`, whose
 /// figures a test recomputes from the committed designs and the tunnel's points. Mach 0.9 is the
-/// one speed on the join where both models read aft by more than the reading's uncertainty: at
-/// Mach 0.8 the fins are still on Prandtl-Glauert, and the long model's +0.067 is inside its
-/// ±0.071, though the short model's +0.912 there, against ±0.055, is already aft on
-/// Prandtl-Glauert ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290));
-/// nearer Mach 1 the error turns both ways (the short model 0.41 calibers forward at Mach
-/// 1.0; the long model's +2.36 there rests on a faired curve its plotted points contradict,
+/// one speed on the join where both models read aft by more than the reading's uncertainty. At
+/// Mach 0.8 the fins are still on Prandtl-Glauert, and both models already read aft
+/// ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290));
+/// nearer Mach 1 the error turns both ways (the short model 0.38 calibers forward at Mach
+/// 1.0; the long model's +2.41 there rests on a faired curve its plotted points contradict,
 /// `docs/research/arcas-fin-share-cp-station.md`). These are errors in the flight margin, taken
 /// at the flight's Mach number; the static margin, taken at Mach 0, is clear of the join.
-pub const TRANSONIC_CP_AFT_CAL: (f64, f64) = (0.67, 1.35);
+pub const TRANSONIC_CP_AFT_CAL: (f64, f64) = (0.76, 1.41);
 
 /// Where the subsonic center-of-pressure warning starts: Mach 0.6, NASA TN D-4013's slowest
 /// tunnel point on the two Arcas Robin models, where the short model's center of pressure already
 /// reads aft of the report's faired curve (its Fig. 11) by more than the reading's uncertainty.
 /// That holds on the committed basis only: fitted on the tunnel's plotted points over the same
-/// angles as HPR Sim, the Mach 0.6 miss is −0.03 calibers over −2° to 2° and −0.49 over −3° to 4°
-/// (`docs/research/arcas-fin-share-cp-station.md` §4), so starting here is the cautious side. The
-/// tunnel has no slower point, so where the error starts below Mach 0.6 is unmeasured; against
-/// RASAero II, a code and no measurement, HPR Sim's center of pressure reads 0.16 calibers aft on
-/// Calisto at Mach 0.5 ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)).
+/// angles as HPR Sim, over −3° to 4°, the Mach 0.6 miss is about −0.3 calibers
+/// (`docs/research/arcas-fin-share-cp-station.md` §4, with the fins' curve since), so starting here
+/// is the cautious side. The tunnel has no slower point, so where the error starts below Mach 0.6
+/// is unmeasured; against RASAero II, a code and no measurement, HPR Sim's center of pressure reads
+/// 0.16 calibers aft on Calisto at Mach 0.5
+/// ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)).
 pub const SUBSONIC_CP_MACH: f64 = 0.6;
 
-/// How far aft of the measured center of pressure HPR Sim's sat on NASA TN D-4013's short Arcas
-/// Robin model below the transonic join, calibers: rounded outward from 0.11705 (Mach 0.6) and
-/// 0.91170 (Mach 0.8), against the reading's ±0.0546, from
+/// How far aft of the measured center of pressure HPR Sim's sat on NASA TN D-4013's two Arcas
+/// Robin models below the transonic join, at the three of the four points where it read aft,
+/// calibers: rounded outward from 0.19536 (the long model at Mach 0.8) and 1.00480 (the short at
+/// 0.8), each past its reading's uncertainty (±0.0546 and ±0.0713), from
 /// `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures a test recomputes from the
-/// committed designs and the tunnel's points. The fins are still on Prandtl-Glauert at both
-/// speeds, so the join is not the cause. The long model reads the other way (0.360 calibers
-/// forward at Mach 0.6, and +0.067 at 0.8, inside its ±0.071), so one measured model of two
-/// supports the warning. Both figures are the committed basis, the report's faired curve against
-/// HPR Sim fitted over −2° to 2°; fitted on the tunnel's points over the same angles, they are
-/// −0.03 and +0.87 calibers over −2° to 2°, and −0.49 and +0.08 over −3° to 4°
-/// (`docs/research/arcas-fin-share-cp-station.md` §4). The warning quotes the committed basis,
-/// the largest, the side that doesn't flatter the margin, and gives the −3° to 4° fit's 0.08 beside
-/// it.
-pub const SUBSONIC_CP_AFT_CAL: (f64, f64) = (0.11, 0.92);
+/// committed designs and the tunnel's points. The short model reads +0.219 at Mach 0.6 and the
+/// long one 0.219 forward. The fins are still on Prandtl-Glauert at both speeds, so the join is not
+/// the cause. All four are the committed basis, the report's faired curve against HPR Sim fitted
+/// over −2° to 2°. The warning quotes it, the largest, the side that doesn't flatter the margin, and
+/// gives [`SUBSONIC_CP_WIDE_CAL`] beside it.
+pub const SUBSONIC_CP_AFT_CAL: (f64, f64) = (0.19, 1.01);
 
 /// The most the short Arcas Robin model's center of pressure reads aft of the tunnel's at Mach
-/// 0.6 and 0.8 when both are fitted on the tunnel's points over −3° to 4°, calibers: +0.08 at
-/// Mach 0.8 (and −0.49, forward, at 0.6), from `docs/research/arcas-fin-share-cp-station.md` §4,
-/// whose table gives two decimals, so the warning says "about".
+/// 0.6 and 0.8 when both are fitted on the tunnel's points over −3° to 4°, calibers: at Mach 0.8
+/// (at 0.6 it reads forward). `hpr_aero`'s
+/// `the_short_arcas_center_of_pressure_over_a_wider_window` works it from the committed design and
+/// the tunnel's center of pressure in `docs/research/arcas-fin-share-cp-station.md` §4, whose table
+/// gives a tenth of a percent of the length, 0.02 calibers, so the warning says "about".
 /// The #1290 warning quotes it beside [`SUBSONIC_CP_AFT_CAL`], so a reader sees how far the
 /// quoted miss rests on the narrow window.
-pub const SUBSONIC_CP_WIDE_CAL: f64 = 0.08;
+pub const SUBSONIC_CP_WIDE_CAL: f64 = 0.25;
 
 /// Where a forward-swept fin's warning starts: Mach 1 ([ADR-188][adr-188]). Its measured error is
 /// a normal-force slope that rises by up to 7.7% past linear theory's start, Mach 1.2
@@ -645,11 +644,33 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
 /// [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) ([`off_rail_issue_warnings`]):
 /// 5°, the lowest angle of the lowest-speed public test found that gives a body alone's normal
 /// force (Cranfield's, College of Aeronautics Note 29, Mach 0.12, 5° to 17°).
-/// From there that body needs a quarter to a half of the body lift HPR Sim gives it
+/// From there that body needs three tenths to a half of the body lift HPR Sim gives it
 /// (`docs/research/body-lift-below-critical-crossflow.md`), so HPR Sim's normal force and its
 /// center are in question; below it the body's lift falls off as the angle's square. Exclusive:
 /// a NaN angle counts as past it.
 pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
+
+/// The least and greatest angle to the air, degrees, at which HPR Sim's normal force is checked on
+/// seven finned models in wind tunnels (`validation/reports/large-angles.md`).
+pub const STEEP_CHECKED_DEG: (f64, f64) = (4.0, 28.0);
+
+/// How far HPR Sim's normal force sits from that of seven finned models in wind tunnels at 4° to
+/// 28° and Mach 0.12 to 0.8, percent, rounded outward: the lowest and highest of the means
+/// over each model's bands of angle in `validation/reports/large-angles.md`.
+pub const STEEP_FORCE_ERROR_PERCENT: (f64, f64) = (-12.0, 32.0);
+
+/// How far HPR Sim's center of pressure sits from those models', calibers, positive aft: the
+/// farthest forward and aft of the same means, rounded outward.
+pub const STEEP_CP_ERROR_CAL: (f64, f64) = (-1.14, 0.37);
+
+/// HPR Sim's normal force over RocketPy's on RocketPy's thirteen example designs as they leave the
+/// rail in a 20 mph crosswind, at 9.7° to 25.6° to the air: the least and greatest in
+/// `validation/reports/tip-off-model.json`, rounded outward.
+pub const STEEP_FORCE_OVER_ROCKETPY: (f64, f64) = (1.38, 2.40);
+
+/// The angles to the air of [`STEEP_FORCE_OVER_ROCKETPY`]'s designs as they leave the rail, degrees:
+/// the least and greatest in the same report, to a tenth.
+pub const STEEP_ROCKETPY_DEG: (f64, f64) = (9.7, 25.6);
 
 /// The Mach number past which a vehicle the shock-expansion method flies past its join's start
 /// meets #2139 ([`KnownIssue::MarchedCenterOfPressure`]): the lowest of the measured
@@ -813,8 +834,8 @@ pub enum KnownIssue {
     /// margin, taken at Mach 0, is clear of the join.
     TransonicCenterOfPressure,
     /// [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290): from Mach 0.6, on the
-    /// fins' Prandtl-Glauert range below the join, the center of pressure sat aft of one measured
-    /// model's, so the flight margin may read high there too.
+    /// fins' Prandtl-Glauert range below the join, the center of pressure sat aft of two measured
+    /// models' at three of four points, so the flight margin may read high there too.
     SubsonicCenterOfPressure,
     /// [#64](https://github.com/nrdptel/fusionspace-eridanus/issues/64): a fin whose leading edge sweeps
     /// forward takes a supersonic normal-force slope that rises past linear theory's start,
@@ -1082,13 +1103,14 @@ pub enum KnownIssue {
     /// margin, or whose margin at the flight's own Mach number, falls below zero after the stages
     /// part, or whose pitching moment turns it away from its path where HPR Sim can give no static
     /// margin. No logged flight checks how HPR Sim flies an
-    /// unstable sustainer, and when one turns over depends on what first tips it
+    /// unstable sustainer, and one settles off its path in HPR Sim and turns over in OpenRocket
     /// ([`IssueDetail::SustainerMargin`]).
     UnstableSustainer,
     /// [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538): an angle of attack
-    /// past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail, where a
-    /// crosswind turns the rocket. HPR Sim's normal force there is 1.23 to 2.71 times RocketPy's, and nothing measured
-    /// on a whole hobby rocket says which is nearer ([`IssueDetail::OffRailAngle`]).
+    /// past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail, where a crosswind turns
+    /// the rocket. HPR Sim's normal force there misses finned wind-tunnel models either way
+    /// ([`STEEP_FORCE_ERROR_PERCENT`]), and no real flight checks it
+    /// ([`IssueDetail::OffRailAngle`]).
     OffRailAngleOfAttack,
     /// [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135): the rail guides' play
     /// and the launcher's own motion are left out of how the rocket leaves the rail. In missile
@@ -2001,7 +2023,8 @@ impl IssueWarning {
                  high. Three comparisons that would size this are not yet made in full, and a \
                  fourth gap is read by eye only. NASA's \
                  four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
-                 from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic \
+                 from Mach 0.6 past Mach 1. HPR Sim's small-angle force is not yet scored against \
+                 either. The Basic \
                  Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's \
                  center of pressure sits forward of the measured one, the safe side (#619). On \
                  one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 \
@@ -2009,11 +2032,10 @@ impl IssueWarning {
                 TRANSONIC_CP_AFT_CAL.0, TRANSONIC_CP_AFT_CAL.1
             ),
             KnownIssue::SubsonicCenterOfPressure => format!(
-                "on one of two wind-tunnel models, the center of pressure sat {} to {} calibers \
-                 aft of the tunnel's at Mach {SUBSONIC_CP_MACH} and {TRANSONIC_CP_MACH}, as the \
-                 report's curve reads; fitted over −3° to 4°, about {SUBSONIC_CP_WIDE_CAL} at \
-                 {TRANSONIC_CP_MACH}. \
-                 So from Mach {SUBSONIC_CP_MACH} the flight margin may read high",
+                "on two wind-tunnel models at Mach {SUBSONIC_CP_MACH} and {TRANSONIC_CP_MACH}, \
+                 the center of pressure sat {} to {} calibers aft of the tunnel's at three of \
+                 four points, as the report's curves read. Fitted over −3° to 4°, one of them sat \
+                 about {SUBSONIC_CP_WIDE_CAL} aft at {TRANSONIC_CP_MACH}. So from Mach {SUBSONIC_CP_MACH} the flight margin may read high",
                 SUBSONIC_CP_AFT_CAL.0, SUBSONIC_CP_AFT_CAL.1
             ),
             KnownIssue::ForwardSweptFinSlope => format!(
@@ -2237,7 +2259,7 @@ impl IssueWarning {
                      motor case's area off the base. Tests with a jet put the base drag that \
                      left 0.11 to 0.30 low on a minimum-diameter rocket from Mach 0.9 to 1.1. \
                      Coasting, its base drag read low below Mach 0.5, up to 0.11 high from there \
-                     to Mach 1.1 and low from Mach 1.2, against measured bases. The sizes its other drag warnings give are this \
+                     to Mach 1.1 and low from 1.2, against measured bases. The sizes its other drag warnings give are this \
                      release's, not that flight's. Where it reads low, {high}. Where it reads \
                      high, {low}. Flown again, the flight takes a base drag held to measurements"
                 )
@@ -2285,7 +2307,7 @@ impl IssueWarning {
             KnownIssue::TopMachReadsLow => format!(
                 "the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the \
                  same inputs, by up to {TOP_MACH_LOW_PERCENT}%, while their top speeds agreed \
-                 within 0.052%. The cause is not found, so this flight's may read low by as much \
+                 within 0.036%. The cause is not found, so this flight's may read low by as much \
                  or more. A flight just under a Mach number where a warning starts or turns, or \
                  where a validated band of speed ends, may be past it"
             ),
@@ -2373,15 +2395,13 @@ impl IssueWarning {
                           no static margin"
                         .to_owned(),
                 };
-                // The two launches: `docs/format/ork.md`, *Flights OpenRocket aborted*.
+                // The sustainer that settles in one program and turns over in the other:
+                // `docs/format/ork.md`, *Flights OpenRocket aborted*, and ADR-494.
                 format!(
                     "{falls}, after the stages part: it is unstable. HPR Sim flies it on, but no logged flight of an \
-                     unstable sustainer checks how it turns. When it turns over depends on what \
-                     first tips it. The defaults of `hpr sim`, a vertical rail on the \
-                     equator in calm air, tip it in one plane only. If its fins hold it steady in \
-                     that plane, it can turn over late: one such sustainer did, about 3 s after launch, \
-                     and about 2 s after, under thrust, with the rail leaned 0.1°. So its apogee \
-                     and drift may read high or low, and its turn may come late"
+                     unstable sustainer checks how it turns. How the fins' force grows with the \
+                     angle decides it. One such sustainer settles about 7° off its path in HPR \
+                     Sim and turns over in OpenRocket. So its apogee and drift may read high or low"
                 )
             }
             KnownIssue::OffRailAngleOfAttack => {
@@ -2396,16 +2416,33 @@ impl IssueWarning {
                     ),
                     _ => ("a steep angle".to_owned(), String::new()),
                 };
-                // The figures: `validation/reports/tip-off-model.md` and the research notes
-                // `finned-normal-force-at-angle.md` and `body-lift-below-critical-crossflow.md`.
+                // A NaN angle is past every check too.
+                let beyond = match &self.detail {
+                    Some(IssueDetail::OffRailAngle { angle_rad, .. })
+                        if past(*angle_rad, STEEP_CHECKED_DEG.1.to_radians()) =>
+                    {
+                        " This flight's angle is past every one of those checks."
+                    }
+                    _ => "",
+                };
                 format!(
                     "the rocket meets the air at {angle}{time}, within {HIGH_ANGLE_GRACE_S:.0} s \
-                     of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such \
-                     angles is in question. On RocketPy's thirteen example designs, HPR Sim's is \
-                     1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 \
-                     needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing \
-                     measured on a whole hobby rocket says which is nearer, so how fast it \
-                     weathercocks, its path and its drift may read high or low"
+                     of leaving the rail, as a crosswind turns it. From {}° to {}° HPR Sim's normal \
+                     force is checked on seven finned models in wind tunnels, not on a real flight. \
+                     It averages {:.0}% low to {:.0}% high there, with its center of pressure {} \
+                     calibers too far forward to {} too far aft. On RocketPy's thirteen example \
+                     designs, at {}° to {}° off the rail, it is {:.2} to {:.2} times RocketPy's.{beyond} So how \
+                     fast the rocket weathercocks, its path and its drift may read high or low",
+                    STEEP_CHECKED_DEG.0,
+                    STEEP_CHECKED_DEG.1,
+                    -STEEP_FORCE_ERROR_PERCENT.0,
+                    STEEP_FORCE_ERROR_PERCENT.1,
+                    -STEEP_CP_ERROR_CAL.0,
+                    STEEP_CP_ERROR_CAL.1,
+                    STEEP_ROCKETPY_DEG.0,
+                    STEEP_ROCKETPY_DEG.1,
+                    STEEP_FORCE_OVER_ROCKETPY.0,
+                    STEEP_FORCE_OVER_ROCKETPY.1,
                 )
             }
             // The sizes: `docs/research/lateral-cg-offset.md`, its summary and its table of what
@@ -5912,12 +5949,13 @@ mod tests {
         let message = warning.message();
         assert!(
             message.starts_with(
-                "issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind \
+                "issue #1198: the center of pressure sat 0.76 to 1.41 calibers aft of a wind \
                  tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may \
                  read high. Three comparisons that would size this are not yet made in full, \
                  and a fourth gap is read by eye only. NASA's \
                  four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
-                 from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. \
+                 from Mach 0.6 past Mach 1. HPR Sim's small-angle force is not yet scored \
+                 against either. \
                  The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, \
                  HPR Sim's center of pressure sits forward of the measured one, the safe side \
                  (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach \
@@ -5936,7 +5974,7 @@ mod tests {
     /// Issue #1290: a flight with a margin that reaches Mach 0.6, the tunnel's own slowest point,
     /// meets the subsonic warning after #172, at that point and not only past it; one slower, or
     /// with no margin, doesn't, and a NaN top speed does. Its message quotes the measured range,
-    /// says one model of two, and says the flight margin may read high.
+    /// says at how many of the points, and says the flight margin may read high.
     #[test]
     fn a_margin_from_mach_0_6_meets_1290() {
         let margin = at(1.5);
@@ -5958,10 +5996,10 @@ mod tests {
         let message = warning.message();
         assert!(
             message.starts_with(
-                "issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 \
-                 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve \
-                 reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight \
-                 margin may read high. This flight reaches Mach 0.75"
+                "issue #1290: on two wind-tunnel models at Mach 0.6 and 0.8, the center of \
+                 pressure sat 0.19 to 1.01 calibers aft of the tunnel's at three of four points, \
+                 as the report's curves read. Fitted over −3° to 4°, one of them sat about 0.25 aft \
+                 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.75"
             ),
             "{message}"
         );
@@ -5973,17 +6011,17 @@ mod tests {
     }
 
     /// Issue #1290's direction and quoted range, from the committed fixture whose every figure
-    /// `hpr_aero`'s `normal_force_against_mach` recomputes: on the short Arcas Robin model, at
-    /// each tunnel speed from [`SUBSONIC_CP_MACH`] up to [`TRANSONIC_CP_MACH`], HPR Sim's center of
-    /// pressure sits aft of the measured by more than the reading's uncertainty, and the errors
-    /// fall inside [`SUBSONIC_CP_AFT_CAL`], whose ends are each within 0.01 caliber of the least
-    /// and the most. The long model at those speeds reads forward or inside its uncertainty, which
-    /// is why the warning says one model of two; a long-model row that turned aft would fail here
-    /// and call for the message's words to change. No Arcas Robin row is slower than
-    /// [`SUBSONIC_CP_MACH`] today; one that read aft beyond its uncertainty, on either model,
-    /// would fail here, since the warning would then start too late.
+    /// `hpr_aero`'s `normal_force_against_mach` recomputes: on the two Arcas Robin models, at the
+    /// tunnel speeds from [`SUBSONIC_CP_MACH`] up to [`TRANSONIC_CP_MACH`], HPR Sim's center of
+    /// pressure sits aft of the measured by more than the reading's uncertainty at three of the
+    /// four points, and those errors fall inside [`SUBSONIC_CP_AFT_CAL`], whose ends are each
+    /// within 0.01 caliber of the least and the most. The fourth, the long model at Mach 0.6,
+    /// reads forward; one that turned aft would fail here and call for the message's words to
+    /// change. No Arcas Robin row is slower than [`SUBSONIC_CP_MACH`] today; one that read aft
+    /// beyond its uncertainty, on either model, would fail here, since the warning would then start
+    /// too late.
     #[test]
-    fn the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model() {
+    fn the_subsonic_center_of_pressure_sits_aft_of_the_tunnel_at_three_points() {
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
             "../../../validation/fixtures/aero/normal-force-vs-mach.json"
         ))
@@ -6024,34 +6062,37 @@ mod tests {
                 );
             }
         }
-        let short: Vec<(f64, f64, f64)> = rows("arcas-robin-short")
+        let points: Vec<(&str, f64, f64, f64)> = ["arcas-robin-short", "arcas-robin-long"]
             .into_iter()
-            .filter(|&(mach, _, _)| mach >= SUBSONIC_CP_MACH)
+            .flat_map(|id| rows(id).into_iter().map(move |(m, e, u)| (id, m, e, u)))
+            .filter(|&(_, mach, _, _)| mach >= SUBSONIC_CP_MACH)
             .collect();
-        let machs: Vec<f64> = short.iter().map(|&(mach, _, _)| mach).collect();
-        assert_eq!(machs, [0.6, 0.8]);
-        for &(mach, error, uncertainty) in &short {
-            assert!(
-                error > uncertainty,
-                "short model at Mach {mach}: {error} calibers"
-            );
-        }
-        let least = short.iter().map(|r| r.1).fold(f64::INFINITY, f64::min);
-        let most = short.iter().map(|r| r.1).fold(f64::NEG_INFINITY, f64::max);
+        let aft: Vec<(&str, f64)> = points
+            .iter()
+            .filter(|&&(_, _, error, uncertainty)| error > uncertainty)
+            .map(|&(id, mach, _, _)| (id, mach))
+            .collect();
+        assert_eq!(
+            aft,
+            [
+                ("arcas-robin-short", 0.6),
+                ("arcas-robin-short", 0.8),
+                ("arcas-robin-long", 0.8)
+            ]
+        );
+        assert_eq!(points.len(), 4);
+        assert!(points[2].2 < 0.0, "the long model at Mach 0.6: {points:?}");
+        let errors = || {
+            points
+                .iter()
+                .map(|point| point.2)
+                .filter(|&error| error > 0.0)
+        };
+        let least = errors().fold(f64::INFINITY, f64::min);
+        let most = errors().fold(f64::NEG_INFINITY, f64::max);
         let (low, high) = SUBSONIC_CP_AFT_CAL;
         assert!(low <= least && least - low < 0.01, "{least}");
         assert!(high >= most && high - most < 0.01, "{most}");
-        let long: Vec<(f64, f64, f64)> = rows("arcas-robin-long")
-            .into_iter()
-            .filter(|&(mach, _, _)| mach >= SUBSONIC_CP_MACH)
-            .collect();
-        assert_eq!(long.len(), 2);
-        for &(mach, error, uncertainty) in &long {
-            assert!(
-                error <= uncertainty,
-                "long model at Mach {mach}: {error} calibers"
-            );
-        }
     }
 
     /// Issue #1198's direction and quoted range, from the committed fixture whose every figure
@@ -9036,7 +9077,7 @@ mod tests {
     #[test]
     fn the_fast_drag_edges_are_the_issues_numbers() {
         assert_eq!(FINNED_DRAG_HIGH_TOP_MACH, 1.077);
-        assert_eq!(TOP_MACH_LOW_PERCENT, 0.235);
+        assert_eq!(TOP_MACH_LOW_PERCENT, 0.185);
     }
 
     #[test]
@@ -9091,7 +9132,7 @@ mod tests {
             "an earlier release flew this flight. While a motor burned it took the motor case's \
              area off the base",
             "left 0.11 to 0.30 low on a minimum-diameter rocket from Mach 0.9 to 1.1.",
-            "read low below Mach 0.5, up to 0.11 high from there to Mach 1.1 and low from Mach 1.2, \
+            "read low below Mach 0.5, up to 0.11 high from there to Mach 1.1 and low from 1.2, \
              against measured bases.",
             "The sizes its other drag warnings give are this release's, not that flight's.",
             &format!("Where it reads low, {HIGH}."),
@@ -9186,7 +9227,7 @@ mod tests {
         let message = top_mach_issue_warnings(at(0.79))[0].message();
         for needle in [
             "read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to \
-             0.235%, while their top speeds agreed within 0.052%.",
+             0.185%, while their top speeds agreed within 0.036%.",
             "may read low by as much or more.",
             "This flight reaches Mach 0.79",
         ] {
@@ -9223,7 +9264,7 @@ mod tests {
         assert_eq!(speed.len(), 9, "{speed:?}");
         let widest = speed.iter().map(|e| e.abs()).fold(0.0, f64::max);
         let widest = (widest * 1000.0).ceil() / 1000.0;
-        assert_eq!(widest, 0.052, "{speed:?}");
+        assert_eq!(widest, 0.036, "{speed:?}");
         assert!(
             message_at(KnownIssue::TopMachReadsLow, 1.0).contains(&format!(
                 "by up to {TOP_MACH_LOW_PERCENT}%, while their top speeds agreed within {widest}%"
@@ -9569,8 +9610,7 @@ mod tests {
         // The margin rounds down, the side that warns more.
         for needle in [
             "issue #670: the sustainer's static margin falls to -0.26 calibers at 1.25 s",
-            "If its fins hold it steady in that plane, it can turn over late: one such sustainer did, \
-             about 3 s after launch, and about 2 s after, under thrust, with the rail leaned 0.1°",
+            "settles about 7° off its path in HPR Sim and turns over in OpenRocket",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
@@ -9653,11 +9693,57 @@ mod tests {
         let message = warned[0].message();
         for needle in [
             "issue #1538: the rocket meets the air at 17.3° at 1.25 s, within 1 s of leaving",
-            "On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times \
-             RocketPy's at 9.7°",
+            "averages 12% low to 32% high there, with its center of pressure 1.14 calibers too \
+             far forward to 0.37 too far aft",
+            "From 4° to 28° HPR Sim's normal force is checked on seven finned models",
+            "designs, at 9.7° to 25.6° off the rail, it is 1.38 to 2.40 times RocketPy's. So how",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
+        // Past the last angle a tunnel tried, the message says that none of the checks reach it.
+        let beyond = "This flight's angle is past every one of those checks.";
+        assert!(!message.contains(beyond), "{message}");
+        for (angle, says) in [
+            (STEEP_CHECKED_DEG.1.to_radians(), false),
+            (28.1f64.to_radians(), true),
+            (35.5f64.to_radians(), true),
+            (f64::NAN, true),
+        ] {
+            summary.max_angle_of_attack_off_rail_rad = peak(angle);
+            let message = off_rail_issue_warnings(&summary)[0].message();
+            assert_eq!(message.contains(beyond), says, "{angle}: {message}");
+        }
+        // The figures are the committed reports', each range rounded outward.
+        let outward = |(low, high): (f64, f64), places: i32| {
+            let scale = 10f64.powi(places);
+            ((low * scale).floor() / scale, (high * scale).ceil() / scale)
+        };
+        let report: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../validation/reports/large-angles.json"
+        ))
+        .unwrap();
+        let ends = |figure: &str, places: i32| {
+            let means = report["tunnel"].as_array().unwrap().iter();
+            // Each figure is the mean and the root-mean-square.
+            let means = means.map(|band| band["shipped"][figure][0].as_f64().unwrap());
+            let ends = means.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), x| {
+                (low.min(x), high.max(x))
+            });
+            outward(ends, places)
+        };
+        assert_eq!(ends("c_n_percent", 0), STEEP_FORCE_ERROR_PERCENT);
+        assert_eq!(ends("cp_calibers", 2), STEEP_CP_ERROR_CAL);
+        let report: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../validation/reports/tip-off-model.json"
+        ))
+        .unwrap();
+        let ratio = &report["reading"]["crosswind_normal_force"];
+        let end = |name: &str| ratio[name].as_f64().unwrap();
+        let ends = (
+            end("coefficient_ratio_least"),
+            end("coefficient_ratio_greatest"),
+        );
+        assert_eq!(outward(ends, 2), STEEP_FORCE_OVER_ROCKETPY);
         // A NaN angle says so, rather than printing one.
         summary.max_angle_of_attack_off_rail_rad = peak(f64::NAN);
         let message = off_rail_issue_warnings(&summary)[0].message();

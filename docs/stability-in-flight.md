@@ -16,11 +16,11 @@ numbers HPR Sim prints.
 > ([comparison][tunnel]).
 >
 > That's one shape, in two lengths, at small angles. No hobby rocket's center of pressure
-> has been measured for them. HPR Sim's whole rocket at a larger angle hasn't been
-> checked against a measurement.
+> has been measured for them. At larger angles HPR Sim is checked against
+> [seven models in wind tunnels](physics/aero.md#how-the-curve-compares).
 >
-> From just below the speed of sound, HPR Sim's center of pressure read up to 2.37 calibers aft of
-> the tunnel's on a longer model. On the one the figure draws, it read up to 1.35 calibers aft.
+> From just below the speed of sound, HPR Sim's center of pressure read up to 2.42 calibers aft of
+> the tunnel's on a longer model. On the one the figure draws, it read up to 1.41 calibers aft.
 > That side flatters a margin.
 
 The guide gives ranges, not verdicts. The safety code and the range safety officer (the RSO)
@@ -116,7 +116,7 @@ CG is still aft. It can be unstable there while the margin at zero speed reads a
 NASA tested half-scale models of the Arcas Robin in wind tunnels from Mach 0.6 to 4.63
 ([comparison][tunnel]). The Arcas Robin is a sounding rocket with a long nose and swept fins.
 From Mach 0.6 to 0.8 the tunnel's center of pressure moved forward by 0.69 calibers, while HPR
-Sim's moved aft by 0.10 calibers. From there on, the tunnel's took the shape the section above
+Sim's moved aft by 0.09 calibers. From there on, the tunnel's took the shape the section above
 describes, larger. From Mach 0.8 to 1.2 the tunnel's center of pressure moved aft by 2.60
 calibers, then forward by 5.23 calibers by Mach 4.63.
 
@@ -126,15 +126,15 @@ nose tip.
 ![A chart of the Arcas Robin's center of pressure against Mach number: the wind tunnel's readings and HPR Sim's line both rise to a peak just past the speed of sound and fall after it; from just below the speed of sound through the shaded join, HPR Sim's sits well aft of the tunnel's, marked as the side that flatters a margin.](images/stability-cp-against-mach.svg)
 
 Each of the tunnel's points was read off the reports' plots to within 0.05 to 0.11 calibers either
-way, the band drawn around its dot. At Mach 0.6, HPR Sim's sat 0.12 calibers aft of the tunnel's,
-just outside that band. At Mach 0.8, still on its subsonic fin method, HPR Sim's sat 0.91
+way, the band drawn around its dot. At Mach 0.6, HPR Sim's sat 0.22 calibers aft of the tunnel's,
+outside that band. At Mach 0.8, still on its subsonic fin method, HPR Sim's sat 1.00
 calibers aft of the tunnel's. In the join the tunnel's center of pressure moved aft later and more
 steeply than the straight line between Mach 0.8 and 1.2 puts it. HPR Sim's didn't follow it there
-either: it sat up to 1.35 calibers aft of the tunnel's, at Mach 0.9.
+either: it sat up to 1.41 calibers aft of the tunnel's, at Mach 0.9.
 
 On the model drawn, HPR Sim's stayed within 0.34 calibers of the tunnel's from Mach 1.2 up. Over
 the whole range, 9 of the 12 speeds are within 0.50 calibers, the target the comparison set before measuring. On the
-longer model the tunnel also tested, it sat up to 2.37 calibers aft, at Mach 1. At Mach 1.2 it still
+longer model the tunnel also tested, it sat up to 2.42 calibers aft, at Mach 1. At Mach 1.2 it still
 sat 0.67 calibers aft. On that model, 5 of its 10 speeds are within the target ([Aerodynamics](physics/aero.md#verification) has the
 tables and the slopes).
 
@@ -164,8 +164,8 @@ so it's small at small angles and large at large ones. It acts near the middle o
 outline seen from the side. On most rockets that point is ahead of the fins, so as the angle grows
 the CP moves forward, and the margin shrinks.
 
-At Mach 0.3, the guides' rocket's center of pressure moves forward by 0.25 calibers at 2°, 0.57
-calibers at 5°, 1.01 calibers at 10°, and 1.34 calibers at 15° ([report][rocket-report]). Each
+At Mach 0.3, the guides' rocket's center of pressure moves forward by 0.13 calibers at 2°, 0.30
+calibers at 5°, 0.53 calibers at 10°, and 0.83 calibers at 15° ([report][rocket-report]). Each
 shift is from where it sits at the same speed, with the air straight along the rocket.
 
 The printed margins, static and flight, are the small-angle ones, so they don't show this. The
@@ -174,9 +174,11 @@ rail in a crosswind, or knocked by a gust, is turned back toward the wind by a s
 the printed one.
 
 HPR Sim's body lift has been checked against wind-tunnel tests of bodies without fins
-([Body lift](physics/aero.md#body-lift)). But no measurement here checks a whole rocket's center
-of pressure at a large angle, and no test pins which way it errs there. So this section marks no
-side.
+([Body lift](physics/aero.md#body-lift)), and its whole rocket against seven finned models
+([How the curve compares](physics/aero.md#how-the-curve-compares)). On six of the seven, averaged
+over each band of angles, its center of pressure read ahead of the tunnel's. So the margin at an
+angle reads low there, the cautious side. On the seventh it read aft until the fins stalled, which
+reads a margin high.
 
 ## What this guide leaves out
 

@@ -29,8 +29,8 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 - mass at rod clearance: 35 compared, median +0.001%, mean absolute 0.034%, from -0.781% to +0.072%
 - center of mass at rod clearance: 35 compared, median -0.0004 cal, mean absolute 0.0121 cal, from -0.1102 cal to +0.0198 cal
 - descents compared: 34; not compared: neither tool deploys a device: 1
-- 31 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.07%, from -1.58% to +0.04%; flight time median -0.87%, mean absolute 1.96%, from -7.12% to +3.14%; every deployment within its target in 21; meeting every target 19, and 29 once each deployment that misses is held by what is left of it
-- 3 with a named cause for the apogee: landing speed median +0.02%, mean absolute 0.02%, from +0.02% to +0.02%; flight time median -7.31%, mean absolute 7.28%, from -7.78% to -6.75%; every deployment within its target in 3; meeting every target 0, and 0 once each deployment that misses is held by what is left of it
+- 31 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.07%, from -1.58% to +0.04%; flight time median -0.87%, mean absolute 1.96%, from -7.12% to +3.13%; every deployment within its target in 21; meeting every target 19, and 29 once each deployment that misses is held by what is left of it
+- 3 with a named cause for the apogee: landing speed median +0.02%, mean absolute 0.02%, from +0.02% to +0.02%; flight time median -7.31%, mean absolute 7.29%, from -7.81% to -6.75%; every deployment within its target in 3; meeting every target 0, and 0 once each deployment that misses is held by what is left of it
 - the nose's column swapped in, on hpr's own thrust and mass: 2 flights in the line, 2 swapped
 
 | flight | Mach | site | apogee Δ | max speed Δ | margin Δ (cal) | at OR's α (cal) | CG Δ (cal) | CP Δ (cal) | launch mass Δ | rod-clearance mass Δ | named cause |
@@ -53,7 +53,7 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 | C05/3 | subsonic | sea level | -1.25% | -0.12% | +0.0003 | +0.0003 | +0.0000 | +0.0003 | +0.000% | +0.000% |  |
 | C05/4 | transonic | sea level | -0.43% | +0.10% | +0.0007 | +0.0007 | -0.0004 | +0.0003 | +0.000% | -0.008% |  |
 | C05/5 | subsonic | sea level | -1.09% | -0.21% | +0.0002 | +0.0002 | +0.0001 | +0.0003 | +0.000% | +0.001% |  |
-| C06/1 | supersonic | above sea level | -0.53% | +0.45% | +0.0604 | +0.0540 | -0.0447 | +0.0156 | -0.770% | -0.781% |  |
+| C06/1 | supersonic | above sea level | -0.53% | +0.45% | +0.0604 | +0.0585 | -0.0447 | +0.0156 | -0.770% | -0.781% |  |
 | C07/1 | subsonic | sea level | -2.13% | -0.77% | +0.0032 | +0.0032 | -0.0005 | +0.0027 | +0.000% | -0.007% | chute 0.55 s early |
 | C08/1 | subsonic | sea level | -1.13% | -0.42% | +0.1108 | +0.1108 | -0.1102 | +0.0006 | +0.004% | +0.001% |  |
 | C09/1 | subsonic | above sea level | -1.01% | -0.20% | +0.0455 | +0.0455 | -0.0249 | +0.0205 | +0.000% | +0.000% |  |
@@ -67,9 +67,9 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 | C09/9 | transonic | above sea level | -4.40% | -0.32% | +0.0385 | +0.0385 | -0.0183 | +0.0202 | +0.000% | +0.003% |  |
 | C11/2 | transonic | sea level | +0.53% | +0.04% | +0.0002 | +0.0002 | +0.0004 | +0.0007 | +0.000% | +0.008% |  |
 | C11/3 | transonic | sea level | +1.01% | +0.28% | -0.0008 | -0.0009 | +0.0015 | +0.0007 | +0.000% | +0.027% |  |
-| C12/1 | subsonic | sea level | -1.59% | -0.30% | +0.0308 | +0.0070 | -0.0007 | +0.0301 | +0.000% | +0.000% |  |
-| C12/2 | subsonic | sea level | -1.59% | -0.47% | +0.0366 | +0.0074 | +0.0000 | +0.0366 | +0.000% | +0.001% |  |
-| C12/3 | subsonic | sea level | -1.35% | -0.18% | +0.0125 | +0.0033 | -0.0001 | +0.0123 | +0.000% | +0.004% |  |
+| C12/1 | subsonic | sea level | -1.59% | -0.30% | +0.0308 | +0.0100 | -0.0007 | +0.0301 | +0.000% | +0.000% |  |
+| C12/2 | subsonic | sea level | -1.59% | -0.47% | +0.0366 | +0.0111 | +0.0000 | +0.0366 | +0.000% | +0.001% |  |
+| C12/3 | subsonic | sea level | -1.35% | -0.18% | +0.0125 | +0.0045 | -0.0001 | +0.0123 | +0.000% | +0.004% |  |
 
 *Chute s early*: OpenRocket's parachute opened that long before the apogee of the same flight with nothing deployed; the flight compared for the climb flies no parachute. An early parachute lowers OpenRocket's apogee, so it can explain an apogee Δ above zero, not one below. *hpr's own drag coefficient*: hpr flew the flight again on OpenRocket's drag coefficient along OpenRocket's own flight (power on while a motor burns, power off after); the brackets give its apogee and largest speed differences. It names the cause of each metric within 5% on it; that says the gap is in the drag, not which drag is right, so each such flight also has a written breakdown ([ADR-097](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-097-a-cause-in-the-drag-sized-by-hpr-flying-openrockets-drag-2026-09-28)). hpr flies it for an apogee more than 5% off with no other named cause, and for one whose early parachute, held, still leaves more than 5%: it flies nothing deployed, so that row's apogee in brackets is against OpenRocket's flight with nothing deployed, and it names no cause (*nothing deployed*); within 5%, what the parachute leaves is in the drag coefficient.
 

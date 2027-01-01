@@ -552,7 +552,7 @@ pub struct Fit {
 /// wrong (set A's flight 1305 in the fit report's slice). On the 54 mm synthetic design flown in
 /// 12.5 m/s and fitted from calm air it
 /// ended within 0.5 m/s of the flight's own wind, where the answer that stands lay more than
-/// 16 m/s from it. So the fit keeps the answer within the scan's reach and says what it left.
+/// 7 m/s from it. So the fit keeps the answer within the scan's reach and says what it left.
 ///
 /// [adr-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -2029,9 +2029,9 @@ mod tests {
                 standing_chi2,
             })
         };
-        // The flight of the issue's follow-up: flown in 12.5 m/s, the search from calm air ends
-        // more than 4 m/s the other way, and the search from a low of the scan ends past its
-        // reach.
+        // The flight of the issue's follow-up, as the fit first saw it: flown in 12.5 m/s, the
+        // search from calm air ends more than 4 m/s the other way, and the search from a low of
+        // the scan ends past its reach.
         let calm = end(-4.8, -0.6, 128.0);
         assert_eq!(
             stands(&[calm, end(12.1, 0.0, 15.2)]),

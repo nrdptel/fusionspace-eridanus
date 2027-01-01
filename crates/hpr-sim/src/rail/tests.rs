@@ -1145,7 +1145,7 @@ fn without_tip_off_a_landing_point_errs_nearer_the_pad_on_a_tilted_rail_in_still
     // tilted rail in still air. On the Valetudo's own rail, 5.3 degrees off vertical, gravity's
     // moment about the last guide turns the rocket nose-down, toward the rail's heading, while
     // that guide alone holds it; with the phase it leaves pointing lower and lands farther
-    // downrange. Guided, it leaves along the rail and lands nearer the pad: 50.5 to 52 m short
+    // downrange. Guided, it leaves along the rail and lands nearer the pad: 48 to 49.5 m short
     // along the heading, and nearer the pad by distance too.
     let rocket = design("rocketpy-valetudo");
     let rail = valetudo_rail(0.0);
@@ -1154,7 +1154,7 @@ fn without_tip_off_a_landing_point_errs_nearer_the_pad_on_a_tilted_rail_in_still
     let heading = DVec3::new(rail.azimuth_rad.sin(), rail.azimuth_rad.cos(), 0.0);
     let short_m = (tipped - guided).dot(heading);
     assert!(
-        (50.5..52.0).contains(&short_m),
+        (48.0..49.5).contains(&short_m),
         "guided lands {short_m:.2} m short of the flight with the phase along the heading"
     );
     let from_pad = |p: DVec3| p.x.hypot(p.y);
@@ -1165,7 +1165,7 @@ fn without_tip_off_a_landing_point_errs_nearer_the_pad_on_a_tilted_rail_in_still
 fn without_tip_off_a_landing_point_errs_farther_from_the_pad_on_a_vertical_rail_in_a_crosswind() {
     // The other way (ADR-364): on a vertical rail gravity has no moment about the last guide,
     // and only the wind turns the rocket there. In a 5 m/s (11 mph) wind the guided Valetudo
-    // lands 25 to 26.5 m farther from the pad than the one with the phase. Which way leaving
+    // lands 26.5 to 28 m farther from the pad than the one with the phase. Which way leaving
     // the phase out errs depends on the rail's tilt and the wind.
     let rocket = design("rocketpy-valetudo");
     let rail = Rail::vertical(5.7);
@@ -1174,7 +1174,7 @@ fn without_tip_off_a_landing_point_errs_farther_from_the_pad_on_a_vertical_rail_
     let tipped = from_pad(landing(&rocket, rail, 5.0, true));
     let farther_m = guided - tipped;
     assert!(
-        (25.0..26.5).contains(&farther_m),
+        (26.5..28.0).contains(&farther_m),
         "guided lands {farther_m:.2} m farther from the pad than the flight with the phase"
     );
 }

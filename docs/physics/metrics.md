@@ -89,20 +89,20 @@ Valetudo on a K400C, a 1.5 m parachute fired 6 s after burnout, open 0.5 s later
 Not yet validated: see the Accuracy page before trusting these numbers.
 
 Heights are the center of mass's above the launch site; it starts 0.94 m up.
-Apogee:                711.5 m above the site (710.6 m of climb) at 11.17 s
+Apogee:                711.6 m above the site (710.7 m of climb) at 11.17 s
 Top speed:             112.0 m/s at 3.00 s, 187 m up
 Top Mach number:       0.336 at 3.00 s, 187 m up
-Max q:                  6627 Pa at 2.99 s, 185 m up
+Max q:                  6626 Pa at 2.99 s, 185 m up
 Boost acceleration:     47.2 m/s² at 0.03 s, 1 m up
-Opening shock:         138.4 m/s² at 9.76 s, 696 m up
+Opening shock:         138.1 m/s² at 9.76 s, 696 m up
 
 Rail exit:            16.2 m/s at 0.37 s, 17.1° off the oncoming air
 At rail exit (0.37 s): static margin 3.09 cal, flight margin 3.09 cal at Mach 0.051
 Least static margin:    3.09 cal at 0.37 s, 4 m up
 Least flight margin:    3.09 cal at 0.37 s, 4 m up
 
-Optimum delay:        10.5 s from the burn's end at 3.19 s, for an apogee of 774.5 m at 13.78 s
-Landing:              32.990000° N, 106.966946° W: 285.5 m east and 0.0 m north of the site, at 11.6 m/s, at 78.44 s
+Optimum delay:        10.5 s from the burn's end at 3.19 s, for an apogee of 774.6 m at 13.78 s
+Landing:              32.990000° N, 106.966924° W: 287.5 m east and 0.0 m north of the site, at 11.6 m/s, at 78.45 s
 ```
 
 The prose rounds each apogee to the digits a simulated apogee is known to
@@ -113,10 +113,10 @@ The prose rounds each apogee to the digits a simulated apogee is known to
 - The rocket still rises 1.4 s more, to an apogee of 712 m (2,336 ft).
 - With the charge held, it would have coasted to 770 m (2,530 ft) at 13.78 s. That is the apogee of the
   [Getting started](../getting-started.md) flight, whose drogue fires at apogee.
-- So the optimum delay is 10.5 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 138.4 m/s², is not counted as the boost's
+- So the optimum delay is 10.5 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 138.1 m/s², is not counted as the boost's
   peak. As loads, the shock is 2.4 times the boost's peak of 57.0 m/s²: its printed acceleration,
   47.2 m/s², with g added back ([Peaks](#peaks)).
-- Don't size a shock cord from the 138.4 m/s²; it is no bound either way. The canopy reaches
+- Don't size a shock cord from the 138.1 m/s²; it is no bound either way. The canopy reaches
   full drag at line stretch, 0.5 s after the charge. It has no filling time (the simulator's default),
   so the rocket doesn't slow while it fills. The shock reads high. The simulator also leaves out a
   canopy's drag overshoot near the end of filling: that reads low
@@ -249,7 +249,7 @@ Each separated body has its own figure beside the flight's, `body_max_descent_ac
 in m/s²: the same specific force over that body's own flight and mass
 ([how to read it](recovery.md#the-opening-load)).
 In the example above the canopy opens while the rocket still climbs, with the drag and the weight both pointing down, so the motion's acceleration there (the
-plot's spike) is close to g above the opening shock of 138.4 m/s².
+plot's spike) is close to g above the opening shock of 138.1 m/s².
 A test opens a canopy 5 s after apogee, falling, and finds the shock equal to $q C_D S / m$ at the
 opening to 1e-9. At the ground, in the canopy's steady fall, the specific force is g and the
 motion's acceleration nearly nothing
@@ -312,7 +312,7 @@ from Mach 0.8 their own center moves aft too. Past that their slope falls and th
 grow, and the center of pressure mostly moves forward again
 ([Your rocket's center of pressure](aero.md#your-rockets-center-of-pressure)). Valetudo is slow:
 at its rail exit, at Mach 0.051, both margins read 3.09 calibers. Near Mach 1, HPR Sim puts the
-Arcas Robin's center of pressure up to 2.36 calibers behind the wind tunnel's
+Arcas Robin's center of pressure up to 2.41 calibers behind the wind tunnel's
 ([Normal force through Mach 1](aero.md#normal-force-through-mach-1)). So there its flight margin
 reads high.
 
@@ -334,12 +334,11 @@ committed). It puts its center of pressure at 0.2954 m (0.969 ft) with $C_{N\alp
 3.47. For one of its staged configurations, `[C6-7; B6-0]`, `hpr sim`'s least margin was +1.56
 calibers and is now −4.21, at 0.86 s. That is the sustainer's margin at the split itself, the moment
 the booster drops. The sustainer's own motor is just lit and still full, and the air is at Mach 0.07. The −3.44
-is a later instant, at Mach 0.2. In the conditions of OpenRocket's record, both programs' flights of
-that configuration turn over before apogee. OpenRocket's record has its site at 28.61° N, where the Earth's rotation tips
-HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.26 s. `hpr sim`'s defaults tip it only in the plane its strakes hold steady: an exactly vertical rail,
-on the equator, in calm air. So it turns over late, at about 5 s, and its apogee reads about 250 m (820 ft). Turn the
-rail 90°, lean it 0.1° or move the site 1° from the equator. It then turns over between 2.1 s and 2.9 s, and its apogee
-is 91 m (299 ft) to 135 m (443 ft)
+is a later instant, at Mach 0.2. In OpenRocket's record that configuration turns over before apogee.
+In HPR Sim's flight of the same conditions it doesn't, though its margin is below zero. The margin is
+a slope at zero angle, and the fins' force grows faster than the angle
+([fins at large angles](aero.md#fins-at-large-angles)). So the sustainer settles about 7° off its path
+and climbs. No logged flight checks either
 ([the format guide](../format/ork.md#the-simulators-flights-against-openrockets)).
 
 The simulator finds the least in closed form, not by a scan
@@ -369,8 +368,9 @@ model, and a direction where no margin can be given wins over any number.
 Both margins leave out the [angle of attack](../glossary.md#angle-of-attack), so on a
 conventional rocket with fins at its tail they read higher than its margin at an angle. In the
 simulator, [body lift](aero.md#body-lift) grows with the angle and acts at each body's side-view
-centroid, and the center of pressure moves toward it. On such a rocket that centroid lies ahead
-of the zero-angle center of pressure, so the margin at an angle is smaller. On a long body with
+centroid, and the center of pressure moves toward it. The fins pull it back a little, since up to their [stall](../glossary.md#stall) their force
+[grows faster than the angle](aero.md#fins-at-large-angles). On such a rocket that centroid lies ahead
+of the zero-angle center of pressure, so the margin at an angle is usually smaller. On a long body with
 small fins the centroid can lie behind, and the margin grows.
 
 **A worked example.** Take a rocket 18 calibers long: a tangent ogive nose 4 calibers long on a
@@ -378,20 +378,20 @@ small fins the centroid can lie behind, and the margin grows.
 aft end, a tip chord of 1, a span of 1 and its leading edge swept back 1. Barrowman's method puts
 its zero-angle center of pressure 14.23 calibers aft of the tip, with a slope of 11.49 per
 radian. Its body's side view, fins left out, is 21.2 reference areas, centered 9.64 calibers
-aft of the tip. Take body lift's factor $\eta C_{dn}$ ([Body lift](aero.md#body-lift)) from
+aft of the tip. The fins' edges are square, and their force follows the simulator's curve at Mach 0.1:
+at 5°, 15° and 20° it is 1.19, 1.47 and 1.48 times the slope's. Take body lift's factor $\eta C_{dn}$ ([Body lift](aero.md#body-lift)) from
 0.7, about Jorgensen's low-speed value for a body only 2 calibers long, to 1.1, Galejs's
 constant. The center of
-pressure then moves forward, and the margin shrinks, by 0.46 to 0.69 calibers at 5°, 1.12 to
-1.56 at 15° and 1.36 to 1.84 at 20°. These are low-speed sizes. The simulator's own factor for
+pressure then moves forward, and the margin shrinks, by 0.08 to 0.29 calibers at 5°, 0.31 to
+0.73 at 15° and 0.54 to 1.03 at 20°. These are low-speed sizes. The simulator's own factor for
 this body is 0.89 at low speed, and it grows with the crossflow Mach number, so the shift is
 larger at speed. They are a hand calculation of the model's terms, and no test pins them.
 
 The simulator still prints the margin with the air along the axis, because the angle is not a
 steady property of the rocket. Valetudo leaves its rail 17.1° off the oncoming air in the example's 5 m/s (16 ft/s) crosswind.
 Near apogee the angle swings toward 90° as the rocket slows and tips over. If the least margin
-followed the angle, it would land wherever the simulator chose to stop counting large angles. The
-simulator models no fin [stall](../glossary.md#stall) that could say where that is. For the
-margin at a given angle, call [`margin`](../api/hpr_sim/metrics/fn.margin.html) with
+followed the angle, it would land wherever the simulator chose to stop counting large angles, and
+nothing measured says where that should be. For the margin at a given angle, call [`margin`](../api/hpr_sim/metrics/fn.margin.html) with
 [`Flow::new(mach, angle_rad, roll_rad)`](../api/hpr_aero/model/struct.Flow.html#method.new).
 
 The watcher keeps both margins in `FlightMetrics::stability()`. The series starts at the rail exit
@@ -543,7 +543,7 @@ in a 20 mph (8.9 m/s) crosswind meets the air at 35.5° as tip-off starts, at 12
 is the angle kept: the wind across the rocket against its body's speed. That is a little under the
 speed of its center of mass, which also moves toward the nose as the propellant burns. It meets
 the air at 28.9° as it leaves the rail at 16.2 m/s (53 ft/s), and then weathercocks: 1.4 s after
-launch its counted angle is 4.3°. The test
+launch its counted angle is 6.8°. The test
 `a_crosswind_off_the_rail_is_kept_in_the_first_second_alone` flies it, and the wind layer above,
 whose rocket meets calm air off the rail and keeps the first second under 1°.
 
@@ -554,7 +554,7 @@ from the first separation to apogee or the first deployment, on the sustainer's 
 found as `min_static_margin_cal` is, powered or coasting. `min_sustainer_flight_margin_cal` is the
 least at the flight's own Mach number over the same span. With either below zero, the flight warns of
 [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): no logged flight checks an
-unstable sustainer, and when one turns over depends on what first tips it
+unstable sustainer, and one climbs in HPR Sim and turns over in OpenRocket
 ([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee. Where
 the sustainer's margin is undefined, `max_sustainer_moment_slope_per_rad` keeps the largest
 pitch-moment slope there, as below for a rocket under power; above zero, the flight warns of
@@ -563,7 +563,8 @@ pitch-moment slope there, as below for a rocket under power; above zero, the fli
 A flight that is unstable while a motor burns raises one of two flags, and its apogee is not a
 prediction ([#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)). Unstable means the air turns
 the rocket away from its path instead of back. Where it ends up then depends on small disturbances,
-and on aerodynamics that hold only at small angles of attack. The simulator still flies it, and the
+and on aerodynamics that are best at small angles of attack. At large ones they are checked in wind
+tunnels, to about 28°, and against no real flight ([Fins at large angles](aero.md#fins-at-large-angles)). The simulator still flies it, and the
 flag changes no number: it marks the flight's path and apogee as not a prediction. A flight raises
 at most one of the two flags.
 
@@ -678,7 +679,7 @@ What it leaves out:
 - It reads $C_{m\alpha}$ at Mach 0, not at the flight's Mach number. So a rocket whose flight margin
   can't be given at speed, where its static margin can, raises nothing for it.
 - The flight margin may read high, the side that flatters, so a rocket unstable at speed can pass
-  with no flag. From Mach 0.6 to 1.2 the center of pressure sat up to 2.37 calibers too far aft of a
+  with no flag. From Mach 0.6 to 1.2 the center of pressure sat up to 2.41 calibers too far aft of a
   wind tunnel's ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
   [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). From Mach 1.42 to 2.00
   the method for the body put it 0.23 to 0.67 too far aft on twelve wind-tunnel runs

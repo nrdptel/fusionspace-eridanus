@@ -166,7 +166,7 @@ height above the pad (m)   pressure (hPa)   temperature (°C)   density (kg/m³)
   3000 standard                     585.2              -13.6            0.7854
 
 Calisto to apogee      apogee (m above the pad)   east of the pad (m)   north (m)
-Open-Meteo                                 2898.9                  14.2      -153.9
+Open-Meteo                                 2898.6                  15.5      -159.5
 standard, calm                             2842.0                  -5.2         0.0
 ```
 
@@ -178,7 +178,7 @@ That June morning was 24 °C hotter at the pad than the standard atmosphere. The
 8% less dense there, and 4% less dense 3 km (9,843 ft) above the pad. Calisto's apogee is 2.0%
 higher in it.
 
-Calisto is 154 m (505 ft) south of the pad and 14 m (46 ft) east at apogee, upwind. The wind blows
+Calisto is 159.5 m (523 ft) south of the pad and 15.5 m (51 ft) east at apogee, upwind. The wind blows
 from the south-southeast at the ground. It turns to the southwest by the pressure level about 600 m
 (1,969 ft) over the pad, the sounding's 2,014 m (6,608 ft) above sea level. A rocket just off the
 rail, still slow, turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.

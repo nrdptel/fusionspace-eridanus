@@ -84,8 +84,8 @@ A motor lit in flight, some time after launch, rather than on the pad. It can be
 
 The angle between the rocket's axis and the airflow it meets. In HPR Sim it is the total angle $\alpha$
 between the body axis, pointing to the nose, and the rocket's velocity relative to the air. It runs
-from 0 to $\pi$ (180°). The simulator's aerodynamics are small-angle models, so results at large
-angles, off the rail in a strong crosswind and near apogee, are the least trustworthy. See
+from 0 to $\pi$ (180°). The simulator's aerodynamics are checked best at small angles, so results at
+large ones, off the rail in a strong crosswind and near apogee, are the least trustworthy. See
 [Frames](physics/frames.md#aerodynamic-angles) and
 [Aerodynamics](physics/aero.md#validity-and-open-questions).
 
@@ -1348,11 +1348,9 @@ A section of a rocket's stack in the design tree, listed forward to aft. A [sepa
 ### Stall
 
 The pages use the word in two ways. In aerodynamics it is the loss of lift at a large
-[angle of attack](#angle-of-attack). HPR Sim models none, so against wind-tunnel tests of finned
-bodies its normal force reads mostly high past the fins' break. The break is the angle past which
-the fins' own force stops growing. Below it the normal force reads low
-([the flight page's limits](physics/flight.md#aerodynamics-in-flight);
-[the small-angle models](physics/aero.md#validity-and-open-questions)).
+[angle of attack](#angle-of-attack). Below about Mach 1.2 HPR Sim's fins follow a published curve
+through it: their force grows faster than the small-angle rule says, stops growing at the stall, then
+falls ([Fins at large angles](physics/aero.md#fins-at-large-angles)).
 
 In the flight engine it is the rocket's speed along the rail falling to zero. After burnout, that
 ends a flight as `StalledOnRail` ([Rigid-body flight](physics/flight.md#events-and-termination)).

@@ -19,6 +19,8 @@
 //! - [`fins`]: fin sets: Barrowman's slope with Prandtl–Glauert, the mean aerodynamic chord,
 //!   supersonic linear theory and the transonic join between them. It also holds the fin-count and
 //!   roll terms, and fin–body interference.
+//! - [`fin_angle`]: a fin set's normal force past small angles of attack, through its stall: the
+//!   USAF DATCOM's curve for wings of low aspect ratio.
 //! - [`drag`]: the terms of Niskanen's zero-lift drag buildup, and axial drag at an angle of
 //!   attack.
 //! - [`nose_drag`]: the pressure drag of noses, shoulders and steps from rest through Mach 1 to
@@ -64,6 +66,7 @@ pub mod crossflow;
 pub mod custom;
 pub mod drag;
 pub mod error;
+pub mod fin_angle;
 pub mod fins;
 pub mod model;
 pub mod nose_drag;
@@ -82,6 +85,7 @@ pub use drag::{
     MergedBoattail, PressureDragTerm, ReliefSource, WakeTerm,
 };
 pub use error::AeroError;
+pub use fin_angle::{FinAngleFactor, FinPair, FinsAtAngle, PairCurve, leading_edge_bluntness};
 pub use fins::{
     FinAero, FinGeometry, FinLoading, FinOutline, FinRoll, FinRollTerms, fin_count_factor,
     interference_factor, roll_damping_interference, roll_forcing_interference, roll_sum, side_sum,
@@ -831,6 +835,38 @@ mod tests {
                 "arcas-robin-long@2.3",
             ]
         );
+    }
+
+    /// The short Arcas Robin model's center of pressure over −3° to 4°, hpr's and the tunnel's
+    /// both fitted at the plotted points (TN D-4013 Figs. 7(b) and 7(c); the tunnel's from
+    /// `docs/research/arcas-fin-share-cp-station.md` §4, to 0.1% of the length, 0.02 calibers).
+    /// hpr reads forward at Mach 0.6 and 0.25 calibers aft at 0.8, against 1.00 aft over −2° to
+    /// 2°, so how far aft depends on the window. `hpr_sim::issues` quotes the 0.25 for #1290.
+    #[test]
+    fn the_short_arcas_center_of_pressure_over_a_wider_window() {
+        let design = "wind-tunnel-arcas-robin-short.json";
+        let model = AeroModel::new(&committed_design(design).layout().unwrap()).unwrap();
+        let tunnel: WindTunnel = serde_json::from_str(include_str!(
+            "../../../validation/fixtures/aero/arcas-robin-wind-tunnel.json"
+        ))
+        .unwrap();
+        let length_m = tunnel
+            .configurations
+            .iter()
+            .find(|c| c.id == "arcas-robin-short")
+            .unwrap()
+            .length_m;
+        for (mach, angles_deg, percent_length, want) in [
+            (0.6, [-3.0, -2.08, -0.04, 2.0, 4.03], 77.1, -0.31),
+            (0.8, [-3.07, -2.08, -0.08, 1.95, 4.02], 74.5, 0.25),
+        ] {
+            let angles = angles_deg.map(f64::to_radians);
+            let forces = angles_deg.map(|a| force_at(&model, mach, a, false));
+            let cp_m =
+                lsq_slope(&angles, &forces.map(|f| f.1)) / lsq_slope(&angles, &forces.map(|f| f.0));
+            let aft = (cp_m - 0.01 * percent_length * length_m) / model.reference_diameter_m();
+            assert!((aft - want).abs() < 0.01, "Mach {mach}: {aft}");
+        }
     }
 
     #[derive(Deserialize)]
@@ -1675,7 +1711,7 @@ mod tests {
             "extended, Mach 2.5 to 3.5",
         );
         let pinned = [
-            (1.077, below, (-0.249, -0.07), (-0.241, -0.10)),
+            (1.077, below, (-0.249, -0.07), (-0.239, -0.10)),
             (1.293, below, (-0.249, -0.03), (-0.239, -0.07)),
             (1.832, core, (-0.112, -0.34), (-0.101, -0.36)),
             (2.375, core, (-0.161, -0.18), (-0.146, -0.21)),

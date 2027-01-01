@@ -26,7 +26,7 @@ height above the pad (m)   pressure (hPa)   temperature (°C)   density (kg/m³)
   3000 standard                     596.5              -12.6            0.7977
 
 Calisto to apogee      apogee (m above the pad)   east of the pad (m)   north (m)
-coded message                              2866.3                -396.6       -22.4
-BUFR file                                  2842.6                -545.8       -46.2
-BUFR above 1,438 m                         2864.3                -414.3       -18.5
+coded message                              2864.5                -412.5       -23.7
+BUFR file                                  2846.7                -515.2       -43.1
+BUFR above 1,438 m                         2862.3                -430.6       -19.3
 standard, calm                             2831.4                  -5.2         0.0

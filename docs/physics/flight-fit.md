@@ -150,7 +150,10 @@ lows the scan never saw. One such search is in [the report's slice][slice]: set 
 $\chi^2$ than the answer near the flight's wind ([the decision record][adr-382]). The search
 from the stated wind counts wherever it ends. The scan's lowest point needn't be the flight's wind,
 since the other inputs are held where a wrong wind left them. That's why it starts from several
-lows. A low between the scan's points can still be missed. A wind past 12 m/s (27 mph), past the
+lows. A low between the scan's points can still be missed. And where two lows both lie inside the
+reach, the wind the fit is told can favor the wrong one: that design's flight in 11.5 m/s (26 mph)
+stands at 6.8 m/s (15 mph) fitted from calm air, and at 11.2 m/s (25 mph) told its wind
+(`fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow`). A wind past 12 m/s (27 mph), past the
 20 mph (8.9 m/s) the NAR's high-power safety code allows, is taken only from the search from the
 wind given.
 
@@ -159,8 +162,8 @@ past 12 m/s (39 ft/s) with a lower $\chi^2$ than the answer that stands. The fit
 with its wind and both values of $\chi^2$ at the last pass. It must lie more than 1.5 m/s
 (4.9 ft/s) from the standing answer's wind. Nearer, it is the same low found twice. The fit
 doesn't choose between the two. Take the 54 mm (2.1 in) synthetic design flown in 12.5 m/s (28 mph) and
-fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of about 15 against
-about 136. On the [report's slice][slice], 1 of the 187 fits of a track reports one. It is
+fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of about 20 against
+about 47. On the [report's slice][slice], 1 of the 187 fits of a track reports one. It is
 wrong, at 67.2 against 90.7: it lies more than 3 m/s (9.8 ft/s) from the
 report's true wind. The slice shows no answer left that is right. Two of its fits of a
 track have a true wind past 12 m/s (27 mph). Each took that wind as its answer, to within 1 m/s (3 ft/s). No cut on that gap
@@ -486,7 +489,7 @@ closed forms. A result under 100 effective draws is flagged as too few to read. 
 ## Apogee from the boost
 
 The library predicts a flight's apogee from its climb and the start of its coast: a log cut after
-burnout, once the climb speed has kept falling for 0.75 s (`hpr_forensics::boost`). That is 1.09 s to 2.36 s after burnout on the synthetic
+burnout, once the climb speed has kept falling for 0.75 s (`hpr_forensics::boost`). That is 1.09 s to 2.30 s after burnout on the synthetic
 flights below, and 1.3 s (Bella Lui) and 3.5 s (NDRT 2020) after the burn on the two public ones.
 It is run on 7 of the 12 public flights, those compared along their climb.
 It predicts 2 of the 7, Bella Lui and NDRT 2020, both cut after the motor's burn.
@@ -676,8 +679,8 @@ the shortest burn, 0.125 s ([#1774](https://github.com/nrdptel/fusionspace-erida
 (36 to 98 ft) that stay, before climbs with an acceleration of 400 to 640 m/s² (41 to 65 g). None of its 9,600 cuts is moved by the rule for low runs.
 
 The sweeps' climbs have no drag. Drag may slow a light model rocket hard just after a burn shorter than half a second. Such a log can be refused too. No such flight has been flown through the rule. The refusal costs logs:
-on 89 of the dip test's 1,794 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
-refusal, each of the 89 is cut 0.76 to 1.73 s early
+on 90 of the dip test's 1,826 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
+refusal, each of the 90 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
 One flight of the private collection is refused this way. It had no prediction before either, and whether its log
 holds bad readings isn't checked. So there are three rules: the pad follows the line down, a top read across the pad is refused, and low runs are moved up
@@ -719,7 +722,7 @@ barometer's reading can dip during the boost and catch up
 ([#1307](https://github.com/nrdptel/fusionspace-eridanus/issues/1307)). In the burns of the seven public flights'
 logs compared first, the speed fell that far for up to 0.48 s, then recovered (measured once). The deepest such
 fall was 63.2 m/s (207 ft/s), a one-off measurement not committed. The 0.75 s passes such a
-dip. The catch-up can read above the true speed. On 311 of the 1,794 dipped logs below a fall lasted over 0.5 s, likely the fall back from that overshoot (not traced). But on the synthetic dips the speed
+dip. The catch-up can read above the true speed. On 324 of the 1,826 dipped logs below a fall lasted over 0.5 s, likely the fall back from that overshoot (not traced). But on the synthetic dips the speed
 had begun to rise again while the motor burned, so it wasn't the lowest of the last 0.75 s. So on the
 synthetic flights' motors the cut comes after burnout, and the log keeps the start of the coast. The log up to the cut is fitted, and the fit
 flown on to apogee.
@@ -741,17 +744,17 @@ flown on to apogee.
   slower than the top (above). Bad readings before a
   short burn do this, and so does a deep dip.
 
-[Set A](synthetic-flights.md#the-sets)'s first 200 synthetic flights are mostly fast. Of them, 51
-were cut, each after the true peak of its vertical speed. Each cut came 1.09 s to 2.36 s after
-burnout. 43 GNSS logs and 106 fast flights were refused. The slowest of those truly peaked at
-221.3 m/s (726 ft/s): the fitted speed reads a little above the true one. Five single bad readings were tried, 12 to 100 m (39 to 328 ft) off. They sat at
-the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 9 of the 255 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
-The same five were then tried as two and as three bad readings in a row. Of the 255 logs of cut flights at each length, two in a row
-moved 10 cuts, by as much as 0.60 s, and left 1 log uncut. Three in a row moved 24, by as much as 1.35 s, and left 39 of
-those 255 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
+[Set A](synthetic-flights.md#the-sets)'s first 200 synthetic flights are mostly fast. Of them, 52
+were cut, each after the true peak of its vertical speed. Each cut came 1.09 s to 2.30 s after
+burnout. 43 GNSS logs and 105 fast flights were refused. Flown on the forces before [ADR-490](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md), the slowest of those truly peaked at
+221.3 m/s (726 ft/s). The fitted speed reads a little above the true one. Five single bad readings were tried, 12 to 100 m (39 to 328 ft) off. They sat at
+the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 6 of the 260 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
+The same five were then tried as two and as three bad readings in a row. Of the 260 logs of cut flights at each length, two in a row
+moved 9 cuts, by as much as 0.10 s, and left 1 log uncut. Three in a row moved 22, by as much as 1.35 s. Three in a row also left 41 of
+those 260 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
 runs still came after the peak and after burnout. Four or more in a row weren't tried in those runs; the sweep below goes to eight. Steps up on
 the pad that stay were tried too, from halfway through it, on the 157 barometer logs of those 200 flights. Steps of 8 m (26 ft), 12 m (39 ft), 30 m (98 ft) and 60 m (197 ft)
-each cut the same 51 flights, at the same sample as without the step. They were refused for their speed on the other 106. A test pins
+each cut the same 52 flights, at the same sample as without the step. They were refused for their speed on the other 105. A test pins
 that each cut lands at the clean log's sample; the counts are measured.
 A step of 100 m (328 ft) was refused on all 157. Before the pad was read where the line stood still,
 steps of 12 to 60 m (39 to 197 ft) cut 142 of those logs before the peak. That was measured once, not committed.
@@ -789,19 +792,19 @@ before ignition, the other 0.04 s after it, and all 2.4 to 7.9 s before burnout.
 spikes, the place of every cut and at least 51 cuts; the counts and times are measured.
 
 A third test puts a dip in each cut flight's height: 0.2 to 0.6 s long, 10 to 40 m (33 to 131 ft) deep. It starts at
-ignition, or 0.3 or 0.6 of the way through the burn. Of 2,295 dipped logs, 1,794 have a speed that falls by the
-cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,560 of them were cut, 0.14 s to 2.36 s
-after burnout. 145 were refused at the speed limit, which a catch-up can reach, and 89 for a top read across the pad
-(above). None was cut in the burn. On 1,268 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
-as the public logs' did. Those falls went as deep as 95.7 m/s (314 ft/s), past the public logs' 63.2 m/s (207 ft/s).
-On 215 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
+ignition, or 0.3 or 0.6 of the way through the burn. Of 2,340 dipped logs, 1,826 have a speed that falls by the
+cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,586 of them were cut, 0.14 s to 2.30 s
+after burnout. 150 were refused at the speed limit, which a catch-up can reach, and 90 for a top read across the pad
+(above). None was cut in the burn. On 1,282 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
+as the public logs' did. Those falls went as deep as 95.8 m/s (314 ft/s), past the public logs' 63.2 m/s (207 ft/s).
+On 220 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
 speed comes back within the cut's fall of its top. It also ends where it climbs back from its lowest as a new climb,
-if its top's window reached back to the pad. Of the 1,560 cut, 1,236 were cut at the same sample as the flight
+if its top's window reached back to the pad. Of the 1,586 cut, 1,256 were cut at the same sample as the flight
 without its dip, none later and the rest earlier.
 
 Those logs hold the 2 to 10 s their logger ran on the pad. The test also writes each as [its family's files start](synthetic-flights.md#the-clock-and-the-files-start),
-most within a second of liftoff. Then 1,587 have such a fall. 1,337 are cut, 1,029 of them at the same sample as the flight without its dip and none
-later. 144 are refused at the speed limit and 106 for a top read across the pad.
+most within a second of liftoff. Then 1,617 have such a fall. 1,361 are cut, 1,047 of them at the same sample as the flight without its dip and none
+later. 149 are refused at the speed limit and 107 for a top read across the pad.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the
 cut with noise, and the prediction stays the same, bit for bit. It runs on three logs, one with a GNSS

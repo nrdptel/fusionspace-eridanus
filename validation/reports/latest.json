@@ -418,105 +418,105 @@
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "apogee_agl_m",
-      "measured": 2613.586516948829,
+      "measured": 2612.6833616817203,
       "reference": 2612.2204400257747,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.0035
       },
-      "difference": 1.3660769230541518,
-      "relative": 0.0005229562184425265,
+      "difference": 0.46292165594559265,
+      "relative": 0.00017721385563502636,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "apogee_drift_m",
-      "measured": 422.5150860125878,
+      "measured": 426.5409454763578,
       "reference": 426.3611505645276,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -3.846064551939776,
-      "relative": -0.009020673076914622,
+      "difference": 0.17979491183024265,
+      "relative": 0.0004216962816433521,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "apogee_time_s",
-      "measured": 22.878399425066032,
+      "measured": 22.871280527550134,
       "reference": 22.854843739668524,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.02355568539750763,
-      "relative": 0.0010306649070027406,
+      "difference": 0.016436787881609405,
+      "relative": 0.000719181809722047,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "burnout_altitude_agl_m",
-      "measured": 684.2324804395387,
+      "measured": 684.1238792974716,
       "reference": 684.1002949297895,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.13218550974920618,
-      "relative": 0.00019322533659011596,
+      "difference": 0.023584367682133234,
+      "relative": 0.0000344750146388312,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "burnout_speed_m_s",
-      "measured": 235.64687234338138,
+      "measured": 235.6321893325051,
       "reference": 235.6031214783624,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.0437508650189784,
-      "relative": 0.00018569730631941753,
+      "difference": 0.029067854142709848,
+      "relative": 0.00012337635410055218,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "flight_time_s",
-      "measured": 260.856051845107,
+      "measured": 260.80063291926604,
       "reference": 260.53470228854076,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.321349556566247,
-      "relative": 0.0012334232397584952,
+      "difference": 0.2659306307252791,
+      "relative": 0.0010207109778057988,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "impact_speed_m_s",
-      "measured": 5.454941125254687,
+      "measured": 5.45495950104577,
       "reference": 5.456019564836975,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0010784395822875936,
-      "relative": -0.0001976605049655494,
+      "difference": -0.001060063791205046,
+      "relative": -0.00019429252014361507,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "landing_drift_m",
-      "measured": 1277.3639578375896,
+      "measured": 1257.4028830032669,
       "reference": 1261.5041866770605,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 15.859771160529135,
-      "relative": 0.012572111395290332,
+      "difference": -4.101303673793609,
+      "relative": -0.0032511217300014595,
       "verdict": "pass"
     },
     {
@@ -560,27 +560,27 @@
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "max_mach",
-      "measured": 0.7320686239083879,
+      "measured": 0.7320954779290028,
       "reference": 0.7329447401733635,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.0008761162649756349,
-      "relative": -0.0011953374067032762,
+      "difference": -0.0008492622443607711,
+      "relative": -0.0011586988729326239,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "max_speed_m_s",
-      "measured": 243.55616208673237,
+      "measured": 243.5410477191621,
       "reference": 243.52068310047608,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.035478986256293865,
-      "relative": 0.00014569188047840404,
+      "difference": 0.02036461868601691,
+      "relative": 0.00008362582769864569,
       "verdict": "pass"
     },
     {
@@ -612,131 +612,131 @@
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "series_height_rms_m",
-      "measured": 1.8377540922183135,
+      "measured": 1.2322827941042567,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 26.1
       },
-      "difference": 1.8377540922183135,
+      "difference": 1.2322827941042567,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.05800729302404308,
+      "measured": 0.05678569168138951,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 1.21
       },
-      "difference": 0.05800729302404308,
+      "difference": 0.05678569168138951,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "apogee_agl_m",
-      "measured": 778.807957396006,
+      "measured": 778.7920678814908,
       "reference": 777.9346730957905,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.0035
       },
-      "difference": 0.8732843002155732,
-      "relative": 0.001122567653065699,
+      "difference": 0.8573947857003077,
+      "relative": 0.001102142397495031,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "apogee_drift_m",
-      "measured": 163.65344775169945,
+      "measured": 163.6602736694087,
       "reference": 165.1905466841837,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -1.5370989324842412,
-      "relative": -0.009305005421544573,
+      "difference": -1.5302730147749912,
+      "relative": -0.009263683942523743,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "apogee_time_s",
-      "measured": 13.869360396358633,
+      "measured": 13.866253032632377,
       "reference": 13.836387322292023,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.032973074066610764,
-      "relative": 0.002383069604700016,
+      "difference": 0.029865710340354568,
+      "relative": 0.0021584904819943462,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "burnout_altitude_agl_m",
-      "measured": 214.4757372554155,
+      "measured": 214.47535497274734,
       "reference": 214.37207367105293,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.10366358436257883,
-      "relative": 0.00048356851052179154,
+      "difference": 0.10328130169440897,
+      "relative": 0.0004817852434123057,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "burnout_speed_m_s",
-      "measured": 111.31859812045916,
+      "measured": 111.3186494571407,
       "reference": 111.27205126007681,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.046546860382349564,
-      "relative": 0.0004183158291344456,
+      "difference": 0.04659819706388646,
+      "relative": 0.00041877719100344635,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "flight_time_s",
-      "measured": 58.65853366116285,
+      "measured": 58.64991752677414,
       "reference": 58.52200015878103,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.13653350238181616,
-      "relative": 0.002333028638996881,
+      "difference": 0.12791736799310627,
+      "relative": 0.00218579965903494,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "impact_speed_m_s",
-      "measured": 17.62780534146473,
+      "measured": 17.627805437289595,
       "reference": 17.626261231151904,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.0015441103128246425,
-      "relative": 0.00008760282697363225,
+      "difference": 0.0015442061376909066,
+      "relative": 0.00008760826345644659,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "landing_drift_m",
-      "measured": 199.65259010962842,
+      "measured": 199.3510265800188,
       "reference": 203.3358804422927,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -3.683290332664285,
-      "relative": -0.01811431570587766,
+      "difference": -3.9848538622738943,
+      "relative": -0.019597396453622,
       "verdict": "pass"
     },
     {
@@ -781,27 +781,27 @@
     {
       "case": "flight-valetudo",
       "metric": "max_mach",
-      "measured": 0.3342337902083904,
+      "measured": 0.33423392279136543,
       "reference": 0.33432224200223576,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.00008845179384536772,
-      "relative": -0.0002645704734319657,
+      "difference": -0.00008831921087032457,
+      "relative": -0.00026417390102849913,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "max_speed_m_s",
-      "measured": 112.63442116641527,
+      "measured": 112.63446591591114,
       "reference": 112.59476710871584,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.03965405769942265,
-      "relative": 0.00035218384226626346,
+      "difference": 0.039698807195293284,
+      "relative": 0.0003525812807709093,
       "verdict": "pass"
     },
     {
@@ -833,194 +833,195 @@
     {
       "case": "flight-valetudo",
       "metric": "series_height_rms_m",
-      "measured": 2.1155034454986725,
+      "measured": 1.9853906724235835,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case valetudo, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 7.7
       },
-      "difference": 2.1155034454986725,
+      "difference": 1.9853906724235835,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-valetudo",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.17162706073152856,
+      "measured": 0.17689157629290603,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case valetudo, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 0.56
       },
-      "difference": 0.17162706073152856,
+      "difference": 0.17689157629290603,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "apogee_agl_m",
-      "measured": 1217.2125090333266,
+      "measured": 1217.1371585259405,
       "reference": 1216.4343741455625,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.0035
       },
-      "difference": 0.7781348877640539,
-      "relative": 0.0006396850535489223,
+      "difference": 0.7027843803780343,
+      "relative": 0.0005777413030371475,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "apogee_drift_m",
-      "measured": 56.81022865937838,
+      "measured": 57.80016849402112,
       "reference": 59.38356192778468,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.apogee_drift_m",
-      "tolerance": {},
-      "difference": -2.5733332684063015,
-      "relative": -0.04333410096780128,
-      "verdict": "not_scored",
-      "note": "a measured model difference, not an open miss (ADR-026): hpr's apogee drift is 4.33% short of RocketPy's (56.8 m against 59.4), a drift under 60 m. Measured in RocketPy (validation/oracles/rocketpy/wind_response.py): freeing the rocket at its last rail button, as hpr does, moves it to 58.1 m, and hpr's body lift (Jorgensen's crossflow term, ADR-037, which RocketPy's linear normal force leaves out) to 57.3 m, within 0.9% of hpr. Reported, not scored: at 3% it would score one code's rail and normal-force models against the other's. The landing drift is gated."
+      "tolerance": {
+        "relative": 0.03
+      },
+      "difference": -1.5833934337635611,
+      "relative": -0.026663833935881082,
+      "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "apogee_time_s",
-      "measured": 15.41927500668233,
+      "measured": 15.41335109668508,
       "reference": 15.395141603158828,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.024133403523501684,
-      "relative": 0.001567598671424361,
+      "difference": 0.018209493526251563,
+      "relative": 0.0011828077971374603,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "burnout_altitude_agl_m",
-      "measured": 186.54878794679058,
+      "measured": 186.54515504868715,
       "reference": 186.55632683563186,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": -0.007538888841281732,
-      "relative": -0.00004041079157783793,
+      "difference": -0.011171786944714768,
+      "relative": -0.000059884256590010115,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "burnout_speed_m_s",
-      "measured": 181.8113404039703,
+      "measured": 181.81012915529277,
       "reference": 181.73383903013269,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.07750137383760602,
-      "relative": 0.0004264553825044976,
+      "difference": 0.07629012516008515,
+      "relative": 0.0004197904230011657,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "flight_time_s",
-      "measured": 84.58095677946864,
+      "measured": 84.55830702587949,
       "reference": 84.04067260417257,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.5402841752960654,
-      "relative": 0.006428841637676762,
+      "difference": 0.5176344217069158,
+      "relative": 0.006159332209833069,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "impact_speed_m_s",
-      "measured": 4.604795858265163,
+      "measured": 4.604796776714644,
       "reference": 4.6038008066310185,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.0009950516341445947,
-      "relative": 0.0002161369867939087,
+      "difference": 0.000995970083625508,
+      "relative": 0.00021633648488678678,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "landing_drift_m",
-      "measured": 353.1183721428314,
+      "measured": 351.76745314546633,
       "reference": 347.4666604222075,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 5.651711720623894,
-      "relative": 0.016265479150593863,
+      "difference": 4.300792723258837,
+      "relative": 0.012377569456686678,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "max_acceleration_m_s2",
-      "measured": 351.1259251477932,
+      "measured": 351.1259252306685,
       "reference": 191.81015083147187,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_acceleration_m_s2",
       "tolerance": {},
-      "difference": 159.31577431632135,
-      "relative": 0.8305909443567421,
+      "difference": 159.3157743991966,
+      "relative": 0.8305909447888112,
       "verdict": "not_scored",
       "note": "the whole flight's maximum is the main parachute opening (191.8 m/s^2 in RocketPy, 351.1 in hpr, both at the instant the main opens), not a flight load; RocketPy counts the canopy's added mass (about 17 kg against the rocket's 20.8 kg) and hpr has none (ADR-012), which is a known difference in the opening, not in the flight. The power-on maximum is gated instead."
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 114.20506484955672,
+      "measured": 114.2057004818505,
       "reference": 114.22833563893272,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.023270789375999357,
-      "relative": -0.00020372168819439508,
+      "difference": -0.022635157082220303,
+      "relative": -0.00019815711185505104,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "max_acceleration_time_s",
-      "measured": 54.984283708050484,
+      "measured": 54.9616406323713,
       "reference": 54.87620274019014,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_acceleration_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.10808096786034582,
-      "relative": 0.0019695416676706328,
+      "difference": 0.0854378921811616,
+      "relative": 0.0015569206307088144,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "max_mach",
-      "measured": 0.5408038331417058,
+      "measured": 0.540806133544351,
       "reference": 0.5407894835338279,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.000014349607877828241,
-      "relative": 0.000026534554229974466,
+      "difference": 0.000016650010523089342,
+      "relative": 0.000030788340065876735,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "max_speed_m_s",
-      "measured": 183.0565117082253,
+      "measured": 183.05529830957,
       "reference": 182.9998253243978,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.05668638382749691,
-      "relative": 0.0003097619559308913,
+      "difference": 0.05547298517220156,
+      "relative": 0.00030313135585712404,
       "verdict": "pass"
     },
     {
@@ -1052,193 +1053,195 @@
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "series_height_rms_m",
-      "measured": 2.4252467248082006,
+      "measured": 2.057482589048632,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 12.1
       },
-      "difference": 2.4252467248082006,
+      "difference": 2.057482589048632,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-ndrt-2020-nose-to-tail",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.12465732529585416,
+      "measured": 0.09518165336446166,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 0.91
       },
-      "difference": 0.12465732529585416,
+      "difference": 0.09518165336446166,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "apogee_agl_m",
-      "measured": 3723.6483523057314,
+      "measured": 3676.1749002475635,
       "reference": 3679.1884954885254,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 44.459856817205946,
-      "relative": 0.012084147597146292,
+      "difference": -3.0135952409618767,
+      "relative": -0.0008190923744888828,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "apogee_drift_m",
-      "measured": 1515.4894828902845,
+      "measured": 1640.445111939516,
       "reference": 1634.688698522452,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.apogee_drift_m",
-      "tolerance": {},
-      "difference": -119.19921563216735,
-      "relative": -0.07291860263052415,
-      "verdict": "not_scored",
-      "note": "a measured model difference, not an open miss (ADR-026): hpr's apogee drift is 7.3% short of RocketPy's (1515.5 m against 1634.7). Prometheus leaves its rail at 26 m/s in an 8.1 m/s wind, where hpr's body lift (Jorgensen's crossflow term, ADR-037), which RocketPy's linear normal force leaves out, acts ahead of the centre of mass and weakens the turn into the wind. Measured in RocketPy (validation/oracles/rocketpy/wind_response.py): freeing the rocket at its last rail button, as hpr does, moves the drift to 1626.1 m, and hpr's body lift to 1516.6 m, within 0.1% of hpr. Reported, not scored: at 3% it would score one code's normal-force model against the other's."
+      "tolerance": {
+        "relative": 0.03
+      },
+      "difference": 5.7564134170640955,
+      "relative": 0.00352141262264011,
+      "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "apogee_time_s",
-      "measured": 26.82330826449764,
+      "measured": 26.64042731058255,
       "reference": 26.64959627811421,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.17371198638343088,
-      "relative": 0.006518372157333228,
+      "difference": -0.009168967531660854,
+      "relative": -0.0003440565266345443,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "burnout_altitude_agl_m",
-      "measured": 1018.1975458491878,
+      "measured": 1011.5358660372216,
       "reference": 1012.1204260058103,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 6.077119843377545,
-      "relative": 0.006004344628593296,
+      "difference": -0.5845599685886782,
+      "relative": -0.0005775596989930944,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "burnout_speed_m_s",
-      "measured": 326.5659799297195,
+      "measured": 326.5407804848341,
       "reference": 326.5904679382808,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": -0.024488008561320385,
-      "relative": -0.00007498078163735059,
+      "difference": -0.04968745344672243,
+      "relative": -0.0001521399377036086,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "flight_time_s",
-      "measured": 204.5875834400623,
+      "measured": 202.91515976570057,
       "reference": 202.90404866812318,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 1.6835347719391223,
-      "relative": 0.008297196546791284,
+      "difference": 0.011111097577384044,
+      "relative": 0.000054760354218252865,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "impact_speed_m_s",
-      "measured": 7.324062030225264,
+      "measured": 7.3243627267596505,
       "reference": 7.324998673182699,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0009366429574351187,
-      "relative": -0.00012786936888660883,
+      "difference": -0.0006359464230483169,
+      "relative": -0.00008681864003287244,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "landing_drift_m",
-      "measured": 1444.8436222931962,
+      "measured": 1376.6841784105459,
       "reference": 1382.554383116282,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.landing_drift_m",
-      "tolerance": {},
-      "difference": 62.28923917691418,
-      "relative": 0.04505373527261476,
-      "verdict": "not_scored",
-      "note": "a measured model difference, as the apogee drift is (ADR-026): hpr lands 4.5% further out (1444.8 m against 1382.6). With hpr's rail release RocketPy lands 1382.7 m out, and with its body lift too 1444.3 m (validation/oracles/rocketpy/wind_response.py), within 0.1% of hpr. Reported, not scored, for the apogee drift's reason."
+      "tolerance": {
+        "relative": 0.03
+      },
+      "difference": -5.870204705736114,
+      "relative": -0.004245912332580115,
+      "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "max_acceleration_m_s2",
-      "measured": 111.7978819323745,
+      "measured": 111.79788525017871,
       "reference": 93.89852954374328,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_acceleration_m_s2",
       "tolerance": {},
-      "difference": 17.899352388631215,
-      "relative": 0.1906244163311703,
+      "difference": 17.89935570643543,
+      "relative": 0.19062445166510186,
       "verdict": "not_scored",
       "note": "the whole flight's maximum is the main parachute opening at 139.9 s (93.9 m/s^2 in RocketPy), not a flight load; RocketPy counts the canopy's added mass and hpr has none (ADR-012). The power-on maximum is gated instead."
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 81.65326158253015,
+      "measured": 81.62813662091915,
       "reference": 81.65063194884658,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.0026296336835684997,
-      "relative": 0.000032205919547762256,
+      "difference": -0.022495327927430253,
+      "relative": -0.0002755070890513546,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "max_acceleration_time_s",
-      "measured": 143.49256692915563,
+      "measured": 141.8226233475668,
       "reference": 141.94002289182987,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_acceleration_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 1.5525440373257595,
-      "relative": 0.010938028652488859,
+      "difference": -0.11739954426306554,
+      "relative": -0.0008271067023325322,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "max_mach",
-      "measured": 1.0103714971042184,
+      "measured": 1.011123340689965,
       "reference": 1.0127489839118518,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.002377486807633389,
-      "relative": -0.0023475578306186894,
+      "difference": -0.0016256432218868522,
+      "relative": -0.0016051788228980794,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "max_speed_m_s",
-      "measured": 333.34109406198934,
+      "measured": 333.3105186865913,
       "reference": 333.3623927875775,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": -0.021298725588167144,
-      "relative": -0.00006389060688599912,
+      "difference": -0.051874100986196936,
+      "relative": -0.00015560873724365103,
       "verdict": "pass"
     },
     {
@@ -1270,155 +1273,155 @@
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "series_height_rms_m",
-      "measured": 35.3509313033856,
+      "measured": 2.683355800342859,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 110.3
       },
-      "difference": 35.3509313033856,
+      "difference": 2.683355800342859,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-prometheus-2022-generic-motor",
       "metric": "series_speed_rms_m_s",
-      "measured": 1.553509037790112,
+      "measured": 0.031786528520194604,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 10.0
       },
-      "difference": 1.553509037790112,
+      "difference": 0.031786528520194604,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "apogee_agl_m",
-      "measured": 2631.5717176409125,
+      "measured": 2622.4132556403974,
       "reference": 2614.812648635517,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 16.75906900539576,
-      "relative": 0.006409280991562097,
+      "difference": 7.600607004880658,
+      "relative": 0.002906750129439243,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "apogee_drift_m",
-      "measured": 245.2829899930528,
+      "measured": 331.5135025819334,
       "reference": 396.6256583492996,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.apogee_drift_m",
       "tolerance": {},
-      "difference": -151.3426683562468,
-      "relative": -0.3815755868798649,
+      "difference": -65.11215576736623,
+      "relative": -0.16416526363512107,
       "verdict": "not_scored",
-      "note": "a measured model difference, not an open miss (ADR-026): hpr's apogee drift is 38.2% short of RocketPy's (245.3 m against 396.6). Juno III leaves its rail at 18 m/s in an 8.5 m/s wind, 26 degrees off the airflow, where hpr's body lift (Jorgensen's crossflow term, ADR-037), which RocketPy's linear normal force leaves out, is nearly half the normal force; acting mostly through the nose, far ahead of the centre of mass, it moves the centre of pressure forward and weakens the turn into the wind (with the nose's body lift alone RocketPy's drift is 250.0 m, and with all of it placed at the centre of mass, 314.0 m). Measured in RocketPy (validation/oracles/rocketpy/wind_response.py): freeing the rocket at its last rail button, as hpr does, moves the drift to 360.7 m, hpr's body lift to 286.5 m, and thin-plate fins in place of the example's airfoil lift curve (a 7.6% steeper fin slope, which hpr does not model) to 248.3 m, within 1.3% of hpr. Reported, not scored: at 3% it would score one code's normal-force model against the other's."
+      "note": "a measured model difference, not an open miss (ADR-026): hpr's apogee drift is 16.4% short of RocketPy's (331.5 m against 396.6). Juno III leaves its rail at 18 m/s in an 8.5 m/s wind, 26 degrees off the airflow, where hpr's body lift (Jorgensen's crossflow term, ADR-037), which RocketPy's linear normal force leaves out, is about half the normal force; acting mostly through the nose, far ahead of the centre of mass, it moves the centre of pressure forward and weakens the turn into the wind (with the nose's body lift alone RocketPy's drift is 331.7 m, and with all of it placed at the centre of mass, 383.4 m). Measured in RocketPy (validation/oracles/rocketpy/wind_response.py): freeing the rocket at its last rail button, as hpr does, moves the drift to 360.7 m, hpr's body lift to 286.5 m, thin-plate fins in place of the example's airfoil lift curve (a 7.6% steeper fin slope, which hpr does not model) to 248.3 m, and hpr's fins at large angles (ADR-494) to 328.1 m, within 1.1% of hpr. Reported, not scored: at 3% it would score one code's normal-force model against the other's."
     },
     {
       "case": "flight-juno-iii",
       "metric": "apogee_time_s",
-      "measured": 24.61090475770095,
+      "measured": 24.564576867448103,
       "reference": 24.518641498521465,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.09226325917948586,
-      "relative": 0.0037629841435158455,
+      "difference": 0.04593536892663863,
+      "relative": 0.0018734875229285705,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "burnout_altitude_agl_m",
-      "measured": 678.277123483146,
+      "measured": 677.2015186795414,
       "reference": 676.4558477657642,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 1.821275717381809,
-      "relative": 0.0026923792933377976,
+      "difference": 0.7456709137771895,
+      "relative": 0.001102320153251735,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "burnout_speed_m_s",
-      "measured": 223.8846966063413,
+      "measured": 223.79499587549864,
       "reference": 223.759431298725,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.12526530761630283,
-      "relative": 0.0005598213531793893,
+      "difference": 0.03556457677365188,
+      "relative": 0.00015894112961956983,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "flight_time_s",
-      "measured": 136.47679591930105,
+      "measured": 136.12360247983636,
       "reference": 135.8314735748631,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.6453223444379432,
-      "relative": 0.004750904392436527,
+      "difference": 0.2921289049732536,
+      "relative": 0.0021506716910661182,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "impact_speed_m_s",
-      "measured": 22.431710795177516,
+      "measured": 22.431846105354865,
       "reference": 22.432300116375796,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0005893211982801461,
-      "relative": -0.00002627109994172804,
+      "difference": -0.00045401102093123313,
+      "relative": -0.000020239164890621303,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "landing_drift_m",
-      "measured": 654.0459445023947,
+      "measured": 553.7070066859251,
       "reference": 478.53090269029053,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.landing_drift_m",
       "tolerance": {},
-      "difference": 175.5150418121042,
-      "relative": 0.36677890774736255,
+      "difference": 75.17610399563455,
+      "relative": 0.1570976995905512,
       "verdict": "not_scored",
-      "note": "a measured model difference, as the apogee drift is (ADR-026): the landing point follows the apogee's, so hpr lands 36.7% further out (654.0 m against 478.5). With hpr's rail release, body lift and thin-plate fins, RocketPy lands 650.1 m out (validation/oracles/rocketpy/wind_response.py), within 0.7% of hpr. Reported, not scored, for the apogee drift's reason."
+      "note": "a measured model difference, as the apogee drift is (ADR-026): the landing point follows the apogee's, so hpr lands 15.7% further out (553.7 m against 478.5). With hpr's rail release, body lift, thin-plate fins and fins at large angles, RocketPy lands 557.1 m out (validation/oracles/rocketpy/wind_response.py), within 0.7% of hpr. Reported, not scored, for the apogee drift's reason."
     },
     {
       "case": "flight-juno-iii",
       "metric": "max_acceleration_m_s2",
-      "measured": 52.50079806318724,
+      "measured": 52.55120299575554,
       "reference": 52.604627016302196,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_acceleration_m_s2",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.10382895311495588,
-      "relative": -0.0019737608458430707,
+      "difference": -0.0534240205466574,
+      "relative": -0.0010155764535713042,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 52.50079806318724,
+      "measured": 52.55120299575554,
       "reference": 52.60462701630219,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.10382895311494877,
-      "relative": -0.0019737608458429362,
+      "difference": -0.0534240205466503,
+      "relative": -0.0010155764535711694,
       "verdict": "pass"
     },
     {
@@ -1437,27 +1440,27 @@
     {
       "case": "flight-juno-iii",
       "metric": "max_mach",
-      "measured": 0.684496070903432,
+      "measured": 0.6847440345688001,
       "reference": 0.6860087659044106,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.0015126950009786144,
-      "relative": -0.0022050665766410855,
+      "difference": -0.0012647313356105583,
+      "relative": -0.001843608126411008,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "max_speed_m_s",
-      "measured": 226.62220197175748,
+      "measured": 226.53044372250676,
       "reference": 226.5062320692966,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.11596990246087557,
-      "relative": 0.0005119943120390441,
+      "difference": 0.024211653210159056,
+      "relative": 0.00010689177506935801,
       "verdict": "pass"
     },
     {
@@ -1489,130 +1492,130 @@
     {
       "case": "flight-juno-iii",
       "metric": "series_height_rms_m",
-      "measured": 14.550622361368,
+      "measured": 6.58798645094003,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case juno-iii, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 78.4
       },
-      "difference": 14.550622361368,
+      "difference": 6.58798645094003,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.8103920684185512,
+      "measured": 0.3621025322476662,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case juno-iii, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 6.7
       },
-      "difference": 0.8103920684185512,
+      "difference": 0.3621025322476662,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "apogee_agl_m",
-      "measured": 532.1179319567009,
+      "measured": 531.2710856310716,
       "reference": 530.3066392575934,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 1.8112926991075256,
-      "relative": 0.0034155572738882884,
+      "difference": 0.9644463734782676,
+      "relative": 0.0018186579274746613,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "apogee_drift_m",
-      "measured": 105.86835934911315,
+      "measured": 111.9366004163829,
       "reference": 117.88727268388409,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.apogee_drift_m",
       "tolerance": {},
-      "difference": -12.018913334770943,
-      "relative": -0.10195259472156744,
+      "difference": -5.95067226750119,
+      "relative": -0.05047764811268454,
       "verdict": "not_scored",
-      "note": "a measured model difference, not an open miss (ADR-026): hpr's apogee drift is 10.2% short of RocketPy's (105.9 m against 117.9). Bella Lui leaves its rail at 17 m/s in a 3.6 m/s wind, 12 degrees off the airflow, where hpr's body lift (Jorgensen's crossflow term, ADR-037), which RocketPy's linear normal force leaves out, acts ahead of the centre of mass and weakens the turn into the wind. Measured in RocketPy (validation/oracles/rocketpy/wind_response.py): freeing the rocket at its last rail button, as hpr does, moves the drift to 110.9 m and hpr's body lift to 106.0 m, within 0.2% of hpr. Reported, not scored: at 3% it would score one code's normal-force model against the other's."
+      "note": "a measured model difference, not an open miss (ADR-026): hpr's apogee drift is 5.0% short of RocketPy's (111.9 m against 117.9). Bella Lui leaves its rail at 17 m/s in a 3.6 m/s wind, 12 degrees off the airflow, where hpr's body lift (Jorgensen's crossflow term, ADR-037), which RocketPy's linear normal force leaves out, acts ahead of the centre of mass and weakens the turn into the wind. Measured in RocketPy (validation/oracles/rocketpy/wind_response.py): freeing the rocket at its last rail button, as hpr does, moves the drift to 110.9 m, hpr's body lift to 106.0 m and its fins at large angles (ADR-494) to 111.6 m, within 0.3% of hpr. Reported, not scored: at 3% it would score one code's normal-force model against the other's."
     },
     {
       "case": "flight-bella-lui",
       "metric": "apogee_time_s",
-      "measured": 11.191806457218842,
+      "measured": 11.182649810718774,
       "reference": 11.169409956221573,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.022396500997269086,
-      "relative": 0.002005164201605279,
+      "difference": 0.013239854497200554,
+      "relative": 0.0011853674051802265,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "burnout_altitude_agl_m",
-      "measured": 119.91895770886886,
+      "measured": 119.83117685298869,
       "reference": 119.75006498487869,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.16889272399016875,
-      "relative": 0.0014103768879916306,
+      "difference": 0.08111186810999982,
+      "relative": 0.0006773429986884945,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "burnout_speed_m_s",
-      "measured": 96.62745797339673,
+      "measured": 96.62336851410835,
       "reference": 96.61051171584704,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.016946257549690813,
-      "relative": 0.0001754080094258637,
+      "difference": 0.012856798261310587,
+      "relative": 0.00013307866849029105,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "flight_time_s",
-      "measured": 39.4080080898819,
+      "measured": 39.36369800396591,
       "reference": 39.31809755680984,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.08991053307206442,
-      "relative": 0.0022867467822458784,
+      "difference": 0.045600447156068924,
+      "relative": 0.0011597826443708742,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "impact_speed_m_s",
-      "measured": 19.67805787720909,
+      "measured": 19.67806251478065,
       "reference": 19.673890567816535,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.004167309392553165,
-      "relative": 0.00021181928293177778,
+      "difference": 0.004171946964113715,
+      "relative": 0.000212055005070445,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "landing_drift_m",
-      "measured": 52.6467208996618,
+      "measured": 59.69269067854272,
       "reference": 67.22476831696748,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.landing_drift_m",
       "tolerance": {},
-      "difference": -14.578047417305683,
-      "relative": -0.21685530173298037,
+      "difference": -7.5320776384247665,
+      "relative": -0.11204319221913443,
       "verdict": "not_scored",
-      "note": "a measured model difference, as the apogee drift is (ADR-026): hpr lands 21.7% nearer the pad (52.6 m against 67.2). With hpr's rail release RocketPy lands 58.9 m out, and with its body lift too 53.1 m (validation/oracles/rocketpy/wind_response.py), within 0.9% of hpr. Reported, not scored, for the apogee drift's reason."
+      "note": "a measured model difference, as the apogee drift is (ADR-026): hpr lands 11.2% nearer the pad (59.7 m against 67.2). With hpr's rail release RocketPy lands 58.9 m out, with its body lift too 53.1 m, and with its fins at large angles 59.7 m (validation/oracles/rocketpy/wind_response.py), within 0.1% of hpr. Reported, not scored, for the apogee drift's reason."
     },
     {
       "case": "flight-bella-lui",
@@ -1656,27 +1659,27 @@
     {
       "case": "flight-bella-lui",
       "metric": "max_mach",
-      "measured": 0.2912582068569228,
+      "measured": 0.29131504635203537,
       "reference": 0.2914641176774713,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.00020591082054854937,
-      "relative": -0.0007064705672497442,
+      "difference": -0.00014907132543595658,
+      "relative": -0.0005114568703133333,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "max_speed_m_s",
-      "measured": 98.04687147061429,
+      "measured": 98.04146900811665,
       "reference": 98.03120546864993,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.015666001964362408,
-      "relative": 0.0001598062768836638,
+      "difference": 0.010263539466720317,
+      "relative": 0.00010469665671919708,
       "verdict": "pass"
     },
     {
@@ -1708,157 +1711,157 @@
     {
       "case": "flight-bella-lui",
       "metric": "series_height_rms_m",
-      "measured": 1.6576818404881453,
+      "measured": 0.8639216442046385,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case bella-lui, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 15.9
       },
-      "difference": 1.6576818404881453,
+      "difference": 0.8639216442046385,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.2739661710196763,
+      "measured": 0.13949585344778517,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case bella-lui, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 2.9
       },
-      "difference": 0.2739661710196763,
+      "difference": 0.13949585344778517,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "apogee_agl_m",
-      "measured": 2625.218556741902,
+      "measured": 2625.180263449196,
       "reference": 2622.988801815972,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.0035
       },
-      "difference": 2.2297549259301377,
-      "relative": 0.000850081755738497,
+      "difference": 2.1914616332242076,
+      "relative": 0.0008354826492995299,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "apogee_drift_m",
-      "measured": 549.212980168552,
+      "measured": 549.491184473298,
       "reference": 558.996238471743,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -9.783258303191019,
-      "relative": -0.017501474303186312,
+      "difference": -9.505053998445078,
+      "relative": -0.017003788834843034,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "apogee_time_s",
-      "measured": 24.578615285252926,
+      "measured": 24.577571666345627,
       "reference": 24.56075906191229,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.017856223340636745,
-      "relative": 0.0007270224546246767,
+      "difference": 0.016812604433336986,
+      "relative": 0.0006845311413607412,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "burnout_altitude_agl_m",
-      "measured": 677.7961538742333,
+      "measured": 677.7917216425716,
       "reference": 677.5125315576756,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.2836223165576257,
-      "relative": 0.0004186229823757605,
+      "difference": 0.27919008489595853,
+      "relative": 0.00041208106402706665,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "burnout_speed_m_s",
-      "measured": 224.9483827948362,
+      "measured": 224.94866180452448,
       "reference": 224.90415284368382,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.04422995115237427,
-      "relative": 0.0001966613359207983,
+      "difference": 0.04450896084065903,
+      "relative": 0.00019790190744763304,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "flight_time_s",
-      "measured": 136.2488953335064,
+      "measured": 136.24519078315308,
       "reference": 136.15969378838105,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.0892015451253485,
-      "relative": 0.0006551244545539685,
+      "difference": 0.08549699477202921,
+      "relative": 0.0006279170611598787,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "impact_speed_m_s",
-      "measured": 22.433705485953045,
+      "measured": 22.433705588339244,
       "reference": 22.433431108277645,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.0002743776753995064,
-      "relative": 0.000012230749459375593,
+      "difference": 0.00027448006159858096,
+      "relative": 0.00001223531346024467,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "landing_drift_m",
-      "measured": 627.2464130792459,
+      "measured": 627.583789363031,
       "reference": 638.7881554118601,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -11.541742332614149,
-      "relative": -0.018068184631840244,
+      "difference": -11.204366048829115,
+      "relative": -0.01754003413166776,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "max_acceleration_m_s2",
-      "measured": 52.43952062486117,
+      "measured": 52.439723059148115,
       "reference": 52.445777132180744,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.max_acceleration_m_s2",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.006256507319577054,
-      "relative": -0.0001192947776101893,
+      "difference": -0.006054073032629503,
+      "relative": -0.00011543489988471775,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 52.43952062486117,
+      "measured": 52.439723059148115,
       "reference": 52.44577713218074,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.006256507319569948,
-      "relative": -0.00011929477761005384,
+      "difference": -0.006054073032622398,
+      "relative": -0.00011543489988458228,
       "verdict": "pass"
     },
     {
@@ -1877,27 +1880,27 @@
     {
       "case": "flight-juno-iii-calm",
       "metric": "max_mach",
-      "measured": 0.685491709334279,
+      "measured": 0.6854924641035778,
       "reference": 0.6863332723742319,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.000841563039952864,
-      "relative": -0.001226172580911961,
+      "difference": -0.0008408082706541364,
+      "relative": -0.0012250728683829203,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "max_speed_m_s",
-      "measured": 227.67743608560605,
+      "measured": 227.677697027871,
       "reference": 227.64310973986505,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii-calm, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.03432634574099325,
-      "relative": 0.0001507901810874884,
+      "difference": 0.03458728800595168,
+      "relative": 0.00015193645898387023,
       "verdict": "pass"
     },
     {
@@ -1929,131 +1932,131 @@
     {
       "case": "flight-juno-iii-calm",
       "metric": "series_height_rms_m",
-      "measured": 2.003892255823682,
+      "measured": 1.92496058499129,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case juno-iii-calm, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 26.2
       },
-      "difference": 2.003892255823682,
+      "difference": 1.92496058499129,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-juno-iii-calm",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.06581000195733328,
+      "measured": 0.06289210665592603,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case juno-iii-calm, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 1.13
       },
-      "difference": 0.06581000195733328,
+      "difference": 0.06289210665592603,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "apogee_agl_m",
-      "measured": 2615.4813469567844,
+      "measured": 2615.462796231318,
       "reference": 2614.3047486402447,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.0035
       },
-      "difference": 1.1765983165396392,
-      "relative": 0.00045006165296972855,
+      "difference": 1.1580475910732275,
+      "relative": 0.00044296579871782454,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "apogee_drift_m",
-      "measured": 447.7370399173221,
+      "measured": 447.76408460892657,
       "reference": 448.84286992477894,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -1.1058300074568592,
-      "relative": -0.0024637352658452255,
+      "difference": -1.0787853158523717,
+      "relative": -0.0024034810133737095,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "apogee_time_s",
-      "measured": 22.88737221807798,
+      "measured": 22.884271885525294,
       "reference": 22.864740662017322,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.022631556060659364,
-      "relative": 0.0009898015636912374,
+      "difference": 0.019531223507971873,
+      "relative": 0.0008542070866527231,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "burnout_altitude_agl_m",
-      "measured": 684.5036695074557,
+      "measured": 684.5028141884043,
       "reference": 684.346941091293,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.15672841616265032,
-      "relative": 0.0002290189474840401,
+      "difference": 0.15587309711122543,
+      "relative": 0.00022776911497940296,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "burnout_speed_m_s",
-      "measured": 235.87248322112293,
+      "measured": 235.87252281715004,
       "reference": 235.81306184737713,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.05942137374580625,
-      "relative": 0.0002519850820827938,
+      "difference": 0.05946096977291404,
+      "relative": 0.0002521529948642046,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "flight_time_s",
-      "measured": 260.93257589086454,
+      "measured": 260.92717761661464,
       "reference": 260.6244318420942,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.3081440487703162,
-      "relative": 0.001182329862907914,
+      "difference": 0.3027457745204174,
+      "relative": 0.0011616170148769608,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "impact_speed_m_s",
-      "measured": 5.456113619828547,
+      "measured": 5.456113619848076,
       "reference": 5.456270497394696,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0001568775661491273,
-      "relative": -0.000028751794146575845,
+      "difference": -0.0001568775466198602,
+      "relative": -0.00002875179056734217,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "landing_drift_m",
-      "measured": 508.44532658151854,
+      "measured": 508.6005791332452,
       "reference": 510.5645841208845,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -2.1192575393659467,
-      "relative": -0.004150811876258495,
+      "difference": -1.964004987639271,
+      "relative": -0.0038467317333045975,
       "verdict": "pass"
     },
     {
@@ -2097,27 +2100,27 @@
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "max_mach",
-      "measured": 0.7322074543348631,
+      "measured": 0.73220754185913,
       "reference": 0.7329773158691226,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.0007698615342595083,
-      "relative": -0.0010503210912422992,
+      "difference": -0.0007697740099926742,
+      "relative": -0.0010502016819987398,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "max_speed_m_s",
-      "measured": 243.7803660818733,
+      "measured": 243.78039671111375,
       "reference": 243.72744657064845,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.05291951122484306,
-      "relative": 0.00021712577704909185,
+      "difference": 0.052950140465299,
+      "relative": 0.00021725144709933405,
       "verdict": "pass"
     },
     {
@@ -2149,131 +2152,131 @@
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "series_height_rms_m",
-      "measured": 1.8212958898172689,
+      "measured": 1.7611414111466792,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 26.1
       },
-      "difference": 1.8212958898172689,
+      "difference": 1.7611414111466792,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-calisto-tests-motor-at-minus-1.373-calm",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.0515042502245156,
+      "measured": 0.046827116980280456,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373-calm, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 1.21
       },
-      "difference": 0.0515042502245156,
+      "difference": 0.046827116980280456,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "apogee_agl_m",
-      "measured": 540.3406618149558,
+      "measured": 540.3407250386085,
       "reference": 540.1338245414752,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.0035
       },
-      "difference": 0.20683727348057346,
-      "relative": 0.00038293708722307774,
+      "difference": 0.20690049713334702,
+      "relative": 0.00038305413905338526,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "apogee_drift_m",
-      "measured": 21.186374770846083,
+      "measured": 21.186602580747618,
       "reference": 21.433985370856423,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.24761060001033997,
-      "relative": -0.01155224265231671,
+      "difference": -0.24738279010880504,
+      "relative": -0.011541614208861455,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "apogee_time_s",
-      "measured": 11.25902140486282,
+      "measured": 11.2589961694092,
       "reference": 11.256813434263588,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": 0.0022079705992315013,
-      "relative": 0.00019614526012404727,
+      "difference": 0.002182735145611403,
+      "relative": 0.00019390346640796004,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "burnout_altitude_agl_m",
-      "measured": 120.70028532203635,
+      "measured": 120.7002843078911,
       "reference": 120.68583429233024,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.014451029706108898,
-      "relative": 0.00011974089412271048,
+      "difference": 0.014450015560854013,
+      "relative": 0.00011973249093885024,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "burnout_speed_m_s",
-      "measured": 96.78834862573785,
+      "measured": 96.78834877357242,
       "reference": 96.76541666915422,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.02293195658363345,
-      "relative": 0.00023698504458508098,
+      "difference": 0.022932104418202925,
+      "relative": 0.00023698657234752507,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "flight_time_s",
-      "measured": 39.74736387794931,
+      "measured": 39.740374508820416,
       "reference": 39.752246060500184,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.0048821825508724714,
-      "relative": -0.0001228152629021798,
+      "difference": -0.011871551679767833,
+      "relative": -0.0002986385137005881,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "impact_speed_m_s",
-      "measured": 19.67833034681368,
+      "measured": 19.67833015720218,
       "reference": 19.67419163420967,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.004138712604010664,
-      "relative": 0.00021036252370411148,
+      "difference": 0.004138522992509053,
+      "relative": 0.00021035288612889945,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "landing_drift_m",
-      "measured": 27.0397023156116,
+      "measured": 27.312971329196326,
       "reference": 27.53282244443778,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.49312012882618106,
-      "relative": -0.017910264369783196,
+      "difference": -0.21985111524145395,
+      "relative": -0.007985055498219311,
       "verdict": "pass"
     },
     {
@@ -2318,27 +2321,27 @@
     {
       "case": "flight-bella-lui-calm",
       "metric": "max_mach",
-      "measured": 0.2903020682107221,
+      "measured": 0.29030206859170665,
       "reference": 0.29035355285956455,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.max_mach",
       "tolerance": {
         "relative": 0.01
       },
-      "difference": -0.00005148464884247028,
-      "relative": -0.00017731709612443382,
+      "difference": -0.00005148426785789306,
+      "relative": -0.00017731578398420524,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "max_speed_m_s",
-      "measured": 98.21682544123624,
+      "measured": 98.21682557102618,
       "reference": 98.19759909243562,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui-calm, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.002
       },
-      "difference": 0.0192263488006148,
-      "relative": 0.00019579245295515426,
+      "difference": 0.019226478590553597,
+      "relative": 0.0001957937746772737,
       "verdict": "pass"
     },
     {
@@ -2370,157 +2373,157 @@
     {
       "case": "flight-bella-lui-calm",
       "metric": "series_height_rms_m",
-      "measured": 0.08966761676194993,
+      "measured": 0.1734923604053543,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case bella-lui-calm, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 5.4
       },
-      "difference": 0.08966761676194993,
+      "difference": 0.1734923604053543,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "flight-bella-lui-calm",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.02268452460244334,
+      "measured": 0.036104681178669364,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case bella-lui-calm, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 0.49
       },
-      "difference": 0.02268452460244334,
+      "difference": 0.036104681178669364,
       "relative": null,
       "verdict": "pass"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "apogee_agl_m",
-      "measured": 2824.5359617301824,
+      "measured": 2823.5568141280996,
       "reference": 2820.6085294035074,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 3.927432326674989,
-      "relative": 0.001392406030731797,
+      "difference": 2.948284724592213,
+      "relative": 0.0010452654786574393,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "apogee_drift_m",
-      "measured": 466.05759696011506,
+      "measured": 470.76402585215186,
       "reference": 471.777324530665,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -5.719727570549935,
-      "relative": -0.012123786526281339,
+      "difference": -1.013298678513138,
+      "relative": -0.002147832517218141,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "apogee_time_s",
-      "measured": 23.980629797207875,
+      "measured": 23.973469051451044,
       "reference": 23.996969503498295,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.016339706290420253,
-      "relative": -0.000680907074038588,
+      "difference": -0.023500452047251486,
+      "relative": -0.0009793091600097908,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "burnout_altitude_agl_m",
-      "measured": 691.5973549838893,
+      "measured": 691.4878123688766,
       "reference": 691.1327272057656,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.46462777812371314,
-      "relative": 0.0006722699704906076,
+      "difference": 0.3550851631109708,
+      "relative": 0.0005137727517933818,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "burnout_speed_m_s",
-      "measured": 241.24157509255448,
+      "measured": 241.22734086964,
       "reference": 240.66623678335492,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.5753383091995659,
-      "relative": 0.002390606662942418,
+      "difference": 0.56110408628507,
+      "relative": 0.002331461586737527,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "flight_time_s",
-      "measured": 272.620614963984,
+      "measured": 272.55899059001075,
       "reference": 272.22382531482555,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.3967896491584497,
-      "relative": 0.001457586045966272,
+      "difference": 0.33516527518520434,
+      "relative": 0.0012312121277319769,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "impact_speed_m_s",
-      "measured": 5.454905316973824,
+      "measured": 5.454925470303916,
       "reference": 5.456019564836169,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0011142478623451524,
-      "relative": -0.0002042235826144092,
+      "difference": -0.001094094532253287,
+      "relative": -0.00020052980368778054,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "landing_drift_m",
-      "measured": 1333.9730044877235,
+      "measured": 1312.2623541671476,
       "reference": 1316.50831735618,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 17.464687131543542,
-      "relative": 0.01326591476962047,
+      "difference": -4.245963189032409,
+      "relative": -0.0032251700449254877,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "max_acceleration_m_s2",
-      "measured": 113.28055407069758,
+      "measured": 113.28044512227315,
       "reference": 113.39150896403363,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.max_acceleration_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.11095489333605713,
-      "relative": -0.0009785114807075248,
+      "difference": -0.11106384176048323,
+      "relative": -0.0009794722971339176,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 113.28055407069758,
+      "measured": 113.28044512227315,
       "reference": 113.39150896403363,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.11095489333605713,
-      "relative": -0.0009785114807075248,
+      "difference": -0.11106384176048323,
+      "relative": -0.0009794722971339176,
       "verdict": "within_target"
     },
     {
@@ -2539,27 +2542,27 @@
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "max_mach",
-      "measured": 0.744034185251479,
+      "measured": 0.7440621994297001,
       "reference": 0.7440141546909803,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.max_mach",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.000020030560498707217,
-      "relative": 0.000026922284169481604,
+      "difference": 0.00004804473871977688,
+      "relative": 0.00006457503317222754,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "max_speed_m_s",
-      "measured": 247.48631723433425,
+      "measured": 247.47159193047167,
       "reference": 247.15148281974095,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.33483441459330265,
-      "relative": 0.0013547740469658153,
+      "difference": 0.32010911073072634,
+      "relative": 0.0012951939720474864,
       "verdict": "within_target"
     },
     {
@@ -2591,131 +2594,131 @@
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "series_height_rms_m",
-      "measured": 3.060702796192796,
+      "measured": 2.3367856907612707,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 84.6
       },
-      "difference": 3.060702796192796,
+      "difference": 2.3367856907612707,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-calisto-tests-motor-at-minus-1.373",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.14339942471403755,
+      "measured": 0.13170010960214973,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case calisto-tests-motor-at-minus-1.373, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 7.4
       },
-      "difference": 0.14339942471403755,
+      "difference": 0.13170010960214973,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "apogee_agl_m",
-      "measured": 764.5611147550562,
+      "measured": 764.5457387623001,
       "reference": 699.538281602783,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 65.02283315227328,
-      "relative": 0.0929510719603406,
+      "difference": 65.00745715951712,
+      "relative": 0.0929290917583123,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "apogee_drift_m",
-      "measured": 159.5069084941052,
+      "measured": 159.51447136140658,
       "reference": 143.4597741106317,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 16.04713438347349,
-      "relative": 0.11185807647444392,
+      "difference": 16.054697250774865,
+      "relative": 0.11191079416027787,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "apogee_time_s",
-      "measured": 13.705255591373422,
+      "measured": 13.702212831190966,
       "reference": 12.962696762118089,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.7425588292553336,
-      "relative": 0.05728428604650938,
+      "difference": 0.7395160690728773,
+      "relative": 0.05704955401209595,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "burnout_altitude_agl_m",
-      "measured": 213.97016209828425,
+      "measured": 213.9697805653761,
       "reference": 211.48760000691493,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.482562091369317,
-      "relative": 0.011738570447100189,
+      "difference": 2.482180558461181,
+      "relative": 0.01173676640323131,
       "verdict": "within_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "burnout_speed_m_s",
-      "measured": 110.80208155642265,
+      "measured": 110.80213308881855,
       "reference": 108.04140676144884,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.7606747949738093,
-      "relative": 0.025552007121392543,
+      "difference": 2.76072632736971,
+      "relative": 0.025552484090338484,
       "verdict": "within_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "flight_time_s",
-      "measured": 57.709391974245115,
+      "measured": 57.699967921152364,
       "reference": 53.327762792870935,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 4.38162918137418,
-      "relative": 0.08216412899961244,
+      "difference": 4.372205128281429,
+      "relative": 0.08198740954619463,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "impact_speed_m_s",
-      "measured": 17.627805412331934,
+      "measured": 17.627805412524523,
       "reference": 17.62626123109716,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.0015441812347738448,
-      "relative": 0.00008760685062635522,
+      "difference": 0.0015441814273629006,
+      "relative": 0.00008760686155261197,
       "verdict": "within_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "landing_drift_m",
-      "measured": 194.67553615070136,
+      "measured": 194.39033136193635,
       "reference": 177.83768194898005,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 16.837854201721314,
-      "relative": 0.09468102607495714,
+      "difference": 16.5526494129563,
+      "relative": 0.09307728953476294,
       "verdict": "outside_target"
     },
     {
@@ -2760,27 +2763,27 @@
     {
       "case": "predicted-valetudo",
       "metric": "max_mach",
-      "measured": 0.3329370119371113,
+      "measured": 0.3329371437781474,
       "reference": 0.32650456927499905,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.max_mach",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.006432442662112237,
-      "relative": 0.019700926931575345,
+      "difference": 0.0064325745031483805,
+      "relative": 0.019701330726953882,
       "verdict": "within_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "max_speed_m_s",
-      "measured": 112.20018063415513,
+      "measured": 112.20022541504581,
       "reference": 109.97208878304954,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case valetudo, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.2280918511055887,
-      "relative": 0.020260521335564684,
+      "difference": 2.2281366319962643,
+      "relative": 0.020260928537893665,
       "verdict": "within_target"
     },
     {
@@ -2812,196 +2815,196 @@
     {
       "case": "predicted-valetudo",
       "metric": "series_height_rms_m",
-      "measured": 69.44816267897664,
+      "measured": 69.31232392753155,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case valetudo, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 20.9
       },
-      "difference": 69.44816267897664,
+      "difference": 69.31232392753155,
       "relative": null,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-valetudo",
       "metric": "series_speed_rms_m_s",
-      "measured": 2.575262224889276,
+      "measured": 2.575753444190898,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case valetudo, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 3.2
       },
-      "difference": 2.575262224889276,
+      "difference": 2.575753444190898,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "apogee_agl_m",
-      "measured": 1392.1649263056431,
+      "measured": 1392.0779223111472,
       "reference": 1272.6927416998756,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 119.47218460576755,
-      "relative": 0.0938735491224647,
+      "difference": 119.38518061127161,
+      "relative": 0.09380518698630626,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "apogee_drift_m",
-      "measured": 70.75869376999034,
+      "measured": 71.9749101580726,
       "reference": 63.89140326970924,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 6.867290500281108,
-      "relative": 0.10748379514050953,
+      "difference": 8.083506888363367,
+      "relative": 0.12651947640341996,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "apogee_time_s",
-      "measured": 16.77369198893845,
+      "measured": 16.767044943483537,
       "reference": 15.835247387085987,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.9384446018524617,
-      "relative": 0.05926302121543015,
+      "difference": 0.9317975563975498,
+      "relative": 0.0588432585623798,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "burnout_altitude_agl_m",
-      "measured": 188.26750678115133,
+      "measured": 188.26379056872975,
       "reference": 187.16497884399894,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 1.102527937152388,
-      "relative": 0.005890674334279916,
+      "difference": 1.0988117247308082,
+      "relative": 0.005870819057697018,
       "verdict": "within_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "burnout_speed_m_s",
-      "measured": 185.35711509286185,
+      "measured": 185.35590222416633,
       "reference": 182.99821796065953,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.3588971322023156,
-      "relative": 0.01289027378785418,
+      "difference": 2.3576842635067976,
+      "relative": 0.012883646025523846,
       "verdict": "within_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "flight_time_s",
-      "measured": 91.84639490095938,
+      "measured": 91.82297093197498,
       "reference": 86.39896780423938,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 5.447427096720006,
-      "relative": 0.06304967796678601,
+      "difference": 5.4240031277356024,
+      "relative": 0.06277856397573144,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "impact_speed_m_s",
-      "measured": 4.604796967949265,
+      "measured": 4.604798002453867,
       "reference": 4.603800806574634,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.0009961613746307663,
-      "relative": 0.00021637803555882778,
+      "difference": 0.0009971958792327484,
+      "relative": 0.0002166027421969831,
       "verdict": "within_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "landing_drift_m",
-      "measured": 408.44823497290423,
+      "measured": 407.1643221074609,
       "reference": 365.6302903427412,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 42.817944630163026,
-      "relative": 0.11710721392920034,
+      "difference": 41.534031764719714,
+      "relative": 0.11359570818321914,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "max_acceleration_m_s2",
-      "measured": 351.1259237692122,
+      "measured": 351.12592384302417,
       "reference": 191.8107587572241,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_acceleration_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 159.31516501198809,
-      "relative": 0.8305851352876099,
+      "difference": 159.31516508580006,
+      "relative": 0.8305851356724265,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 115.14580155519576,
+      "measured": 115.1462355468626,
       "reference": 114.5601332648773,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.5856682903184662,
-      "relative": 0.0051123220061583576,
+      "difference": 0.5861022819853048,
+      "relative": 0.005116110336832127,
       "verdict": "within_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "max_acceleration_time_s",
-      "measured": 62.24968611790493,
+      "measured": 62.22626956582416,
       "reference": 57.21905988305037,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_acceleration_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 5.030626234854559,
-      "relative": 0.08791871528711971,
+      "difference": 5.007209682773791,
+      "relative": 0.0875094713720916,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "max_mach",
-      "measured": 0.5502838283779368,
+      "measured": 0.5502861609767069,
       "reference": 0.54415557015676,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_mach",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.006128258221176797,
-      "relative": 0.011261959919681373,
+      "difference": 0.006130590819946935,
+      "relative": 0.011266246559197838,
       "verdict": "within_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "max_speed_m_s",
-      "measured": 186.2630160661922,
+      "measured": 186.26180568118292,
       "reference": 184.13817053323544,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.124845532956755,
-      "relative": 0.011539408297603552,
+      "difference": 2.123635147947482,
+      "relative": 0.011532835054230015,
       "verdict": "within_target"
     },
     {
@@ -3033,196 +3036,196 @@
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "series_height_rms_m",
-      "measured": 105.69084109928276,
+      "measured": 105.23615921053681,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 38.1
       },
-      "difference": 105.69084109928276,
+      "difference": 105.23615921053681,
       "relative": null,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-ndrt-2020-nose-to-tail",
       "metric": "series_speed_rms_m_s",
-      "measured": 6.267370957434448,
+      "measured": 6.26004258067309,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case ndrt-2020-nose-to-tail, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 5.5
       },
-      "difference": 6.267370957434448,
+      "difference": 6.26004258067309,
       "relative": null,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "apogee_agl_m",
-      "measured": 3855.438634165066,
+      "measured": 3805.3433269453035,
       "reference": 4293.582580751213,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -438.14394658614674,
-      "relative": -0.10204623722632308,
+      "difference": -488.23925380590936,
+      "relative": -0.1137137214956015,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "apogee_drift_m",
-      "measured": 1591.616496026508,
+      "measured": 1722.6567466053186,
       "reference": 1988.4931411707673,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -396.8766451442593,
-      "relative": -0.1995866301608613,
+      "difference": -265.8363945654487,
+      "relative": -0.13368735806095458,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "apogee_time_s",
-      "measured": 27.48304474348414,
+      "measured": 27.29333281573706,
       "reference": 29.255788351752326,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -1.7727436082681862,
-      "relative": -0.06059462787171841,
+      "difference": -1.9624555360152662,
+      "relative": -0.06707922249163119,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "burnout_altitude_agl_m",
-      "measured": 1024.2365202603155,
+      "measured": 1017.5287806001401,
       "reference": 1033.2284133847033,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -8.991893124387843,
-      "relative": -0.008702715689875129,
+      "difference": -15.699632784563278,
+      "relative": -0.015194735821417846,
       "verdict": "within_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "burnout_speed_m_s",
-      "measured": 328.58649698050147,
+      "measured": 328.5453274664528,
       "reference": 338.6321521144656,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -10.045655133964146,
-      "relative": -0.02966539081194062,
+      "difference": -10.086824648012794,
+      "relative": -0.029786966727846947,
       "verdict": "within_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "flight_time_s",
-      "measured": 209.47745561897653,
+      "measured": 207.72556395799006,
       "reference": 225.00278880124566,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -15.525333182269122,
-      "relative": -0.06900062556994925,
+      "difference": -17.277224843255595,
+      "relative": -0.07678671422387252,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "impact_speed_m_s",
-      "measured": 7.324082179464067,
+      "measured": 7.324396798167827,
       "reference": 7.324998673805197,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0009164943411299475,
-      "relative": -0.00012511870403573004,
+      "difference": -0.0006018756373702416,
+      "relative": -0.0000821673373843191,
       "verdict": "within_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "landing_drift_m",
-      "measured": 1501.1745018445015,
+      "measured": 1435.5271251861375,
       "reference": 1639.8179298422606,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -138.6434279977591,
-      "relative": -0.08454806199801441,
+      "difference": -204.2908046561231,
+      "relative": -0.12458139464042481,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "max_acceleration_m_s2",
-      "measured": 111.79788226778844,
+      "measured": 111.79788760311769,
       "reference": 93.8986292279299,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_acceleration_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 17.899253039858536,
-      "relative": 0.19062315591860046,
+      "difference": 17.899258375187785,
+      "relative": 0.19062321273869776,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 82.17041556064082,
+      "measured": 82.14780555940854,
       "reference": 82.58623879630859,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.4158232356677729,
-      "relative": -0.005035018445304949,
+      "difference": -0.4384332369000532,
+      "relative": -0.005308792884749343,
       "verdict": "within_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "max_acceleration_time_s",
-      "measured": 148.38260463533265,
+      "measured": 146.6333078826488,
       "reference": 164.03002289187944,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_acceleration_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -15.647418256546786,
-      "relative": -0.09539362356158908,
+      "difference": -17.396715009230633,
+      "relative": -0.10605811486533594,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "max_mach",
-      "measured": 1.0172752579733098,
+      "measured": 1.0179880349046522,
       "reference": 1.048313447628279,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_mach",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.031038189654969184,
-      "relative": -0.02960773776697273,
+      "difference": -0.030325412723626766,
+      "relative": -0.028927810467599614,
       "verdict": "within_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "max_speed_m_s",
-      "measured": 335.61754520001216,
+      "measured": 335.5747880384385,
       "reference": 345.0428340898991,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -9.425288889886929,
-      "relative": -0.02731628643947209,
+      "difference": -9.46804605146059,
+      "relative": -0.027440204855823033,
       "verdict": "within_target"
     },
     {
@@ -3254,157 +3257,157 @@
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "series_height_rms_m",
-      "measured": 367.11159450882104,
+      "measured": 408.512045734296,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 128.8
       },
-      "difference": 367.11159450882104,
+      "difference": 408.512045734296,
       "relative": null,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-prometheus-2022-generic-motor",
       "metric": "series_speed_rms_m_s",
-      "measured": 8.804475305038405,
+      "measured": 8.777869198002655,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case prometheus-2022-generic-motor, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 10.3
       },
-      "difference": 8.804475305038405,
+      "difference": 8.777869198002655,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "apogee_agl_m",
-      "measured": 2849.37745653202,
+      "measured": 2839.431377703305,
       "reference": 2798.3474433972315,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 51.03001313478853,
-      "relative": 0.01823576741880108,
+      "difference": 41.08393430607339,
+      "relative": 0.01468149868345045,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "apogee_drift_m",
-      "measured": 283.2989699777822,
+      "measured": 378.9862543558838,
       "reference": 443.0662280201456,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -159.76725804236344,
-      "relative": -0.36059452952730814,
+      "difference": -64.07997366426184,
+      "relative": -0.14462843162433092,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "apogee_time_s",
-      "measured": 25.80754358885062,
+      "measured": 25.758622605809425,
       "reference": 25.542210943191034,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.26533264565958703,
-      "relative": 0.010388006200783437,
+      "difference": 0.21641166261839118,
+      "relative": 0.008472706732385732,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "burnout_altitude_agl_m",
-      "measured": 684.395579162151,
+      "measured": 683.3137310489186,
       "reference": 681.6203856426741,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.7751935194768294,
-      "relative": 0.0040714649648575345,
+      "difference": 1.6933454062444753,
+      "relative": 0.0024842939587962644,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "burnout_speed_m_s",
-      "measured": 228.34955050311484,
+      "measured": 228.2631774152148,
       "reference": 227.56805378294882,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.7814967201660181,
-      "relative": 0.0034341231432747526,
+      "difference": 0.6951236322659895,
+      "relative": 0.0030545747555981145,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "flight_time_s",
-      "measured": 146.1504948553409,
+      "measured": 145.7724179318906,
       "reference": 144.01827379279166,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.1322210625492346,
-      "relative": 0.014805211910934288,
+      "difference": 1.7541441390989405,
+      "relative": 0.012180010861835077,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "impact_speed_m_s",
-      "measured": 22.431670828625276,
+      "measured": 22.431819873262363,
       "reference": 22.43230011637579,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": -0.0006292877505131855,
-      "relative": -0.000028052751935758903,
+      "difference": -0.0004802431134258711,
+      "relative": -0.000021408554224686444,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "landing_drift_m",
-      "measured": 684.2138280884593,
+      "measured": 573.7216941490302,
       "reference": 488.96085492317286,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 195.25297316528645,
-      "relative": 0.3993222999333254,
+      "difference": 84.76083922585735,
+      "relative": 0.17334892634539273,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "max_acceleration_m_s2",
-      "measured": 52.772818803635424,
+      "measured": 52.8240247863372,
       "reference": 52.83660887030596,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_acceleration_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.06379006667053488,
-      "relative": -0.0012073081152334274,
+      "difference": -0.012584083968761206,
+      "relative": -0.0002381697886715328,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "max_acceleration_power_on_m_s2",
-      "measured": 52.772818803635424,
+      "measured": 52.8240247863372,
       "reference": 52.83660887030596,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_acceleration_power_on_m_s2",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.06379006667053488,
-      "relative": -0.0012073081152334274,
+      "difference": -0.012584083968761206,
+      "relative": -0.0002381697886715328,
       "verdict": "within_target"
     },
     {
@@ -3423,27 +3426,27 @@
     {
       "case": "predicted-juno-iii",
       "metric": "max_mach",
-      "measured": 0.696538557144874,
+      "measured": 0.6967960009495247,
       "reference": 0.6962536597298492,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_mach",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.0002848974150247985,
-      "relative": 0.0004091862370035376,
+      "difference": 0.0005423412196754462,
+      "relative": 0.0007789420020942913,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "max_speed_m_s",
-      "measured": 230.59331746138034,
+      "measured": 230.50510987123513,
       "reference": 229.87915952641643,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case juno-iii, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.7141579349639073,
-      "relative": 0.0031066667219210894,
+      "difference": 0.6259503448187047,
+      "relative": 0.002722953860229222,
       "verdict": "within_target"
     },
     {
@@ -3475,131 +3478,131 @@
     {
       "case": "predicted-juno-iii",
       "metric": "series_height_rms_m",
-      "measured": 47.828731933730054,
+      "measured": 39.249224123291015,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case juno-iii, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 83.9
       },
-      "difference": 47.828731933730054,
+      "difference": 39.249224123291015,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-juno-iii",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.8404844439636999,
+      "measured": 0.5495712756082889,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case juno-iii, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 6.8
       },
-      "difference": 0.8404844439636999,
+      "difference": 0.5495712756082889,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "apogee_agl_m",
-      "measured": 542.9872098810449,
+      "measured": 542.1236525480567,
       "reference": 540.24904117462,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.apogee_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 2.738168706424972,
-      "relative": 0.005068345332870174,
+      "difference": 1.8746113734367782,
+      "relative": 0.003469902268333437,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "apogee_drift_m",
-      "measured": 109.28420917689034,
+      "measured": 115.52251403812399,
       "reference": 121.33611587896701,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.apogee_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -12.051906702076664,
-      "relative": -0.09932662352648954,
+      "difference": -5.81360184084302,
+      "relative": -0.047913202089327624,
       "verdict": "outside_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "apogee_time_s",
-      "measured": 11.332326101605927,
+      "measured": 11.323172738839146,
       "reference": 11.299144356800584,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.apogee_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.03318174480534353,
-      "relative": 0.002936659959156334,
+      "difference": 0.024028382038562057,
+      "relative": 0.0021265665151096297,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "burnout_altitude_agl_m",
-      "measured": 120.14145077551252,
+      "measured": 120.05349708804165,
       "reference": 119.95745034505774,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.burnout_altitude_agl_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.18400043045478753,
-      "relative": 0.0015338808046145536,
+      "difference": 0.09604674298391558,
+      "relative": 0.0008006734280166593,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "burnout_speed_m_s",
-      "measured": 97.024174256224,
+      "measured": 97.02019966012766,
       "reference": 96.97875222404545,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.burnout_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.0454220321785499,
-      "relative": 0.0004683709692780282,
+      "difference": 0.041447436082208355,
+      "relative": 0.000427386774233332,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "flight_time_s",
-      "measured": 40.09125469506364,
+      "measured": 40.04666894278978,
       "reference": 39.94475654222813,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.flight_time_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.14649815283551249,
-      "relative": 0.003667518981637553,
+      "difference": 0.10191240056165185,
+      "relative": 0.0025513336263274958,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "impact_speed_m_s",
-      "measured": 19.678059094790292,
+      "measured": 19.678063754308564,
       "reference": 19.673890566063807,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.impact_speed_m_s",
       "tolerance": {
         "relative": 0.001
       },
-      "difference": 0.004168528726484766,
-      "relative": 0.00021188126021577091,
+      "difference": 0.004173188244756432,
+      "relative": 0.0002121180978791715,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "landing_drift_m",
-      "measured": 54.904045219195,
+      "measured": 62.163956884224,
       "reference": 69.77226557179614,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.landing_drift_m",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -14.868220352601142,
-      "relative": -0.21309642492978303,
+      "difference": -7.608308687572141,
+      "relative": -0.1090448851735098,
       "verdict": "outside_target"
     },
     {
@@ -3644,27 +3647,27 @@
     {
       "case": "predicted-bella-lui",
       "metric": "max_mach",
-      "measured": 0.2922116649759663,
+      "measured": 0.2922688408412746,
       "reference": 0.2923470019221634,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.max_mach",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": -0.00013533694619710657,
-      "relative": -0.00046293256064633653,
+      "difference": -0.00007816108088881668,
+      "relative": -0.0002673572171936515,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "max_speed_m_s",
-      "measured": 98.3686836297958,
+      "measured": 98.36339160376991,
       "reference": 98.32895289863147,
       "source": "rocketpy 1.13.0 with upstream PRs #1188 and #1196 applied (corrections.py), validation/oracles/rocketpy/flight.py, case bella-lui, metrics.max_speed_m_s",
       "tolerance": {
         "relative": 0.03
       },
-      "difference": 0.039730731164326016,
-      "relative": 0.0004040593334222212,
+      "difference": 0.034438705138441605,
+      "relative": 0.0003502397221085522,
       "verdict": "within_target"
     },
     {
@@ -3696,26 +3699,26 @@
     {
       "case": "predicted-bella-lui",
       "metric": "series_height_rms_m",
-      "measured": 2.6307127402995847,
+      "measured": 1.8301074687934231,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case bella-lui, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 16.2
       },
-      "difference": 2.6307127402995847,
+      "difference": 1.8301074687934231,
       "relative": null,
       "verdict": "within_target"
     },
     {
       "case": "predicted-bella-lui",
       "metric": "series_speed_rms_m_s",
-      "measured": 0.27018913666101574,
+      "measured": 0.13709811454008644,
       "reference": 0.0,
       "source": "0, exact agreement with validation/oracles/rocketpy/flight.py, case bella-lui, series: the RMS of hpr's value less the reference's at its times",
       "tolerance": {
         "absolute": 2.9
       },
-      "difference": 0.27018913666101574,
+      "difference": 0.13709811454008644,
       "relative": null,
       "verdict": "within_target"
     }

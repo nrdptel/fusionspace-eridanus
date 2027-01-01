@@ -59,6 +59,7 @@ pub mod data_uncertainty;
 pub mod descent_wind;
 pub mod input_uncertainty;
 pub mod known_issues;
+pub mod large_angles;
 pub mod mapleaf;
 pub mod openrocket;
 pub mod predicted_first;

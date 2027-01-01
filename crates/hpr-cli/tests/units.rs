@@ -107,7 +107,7 @@ fn sim_gives_us_units_in_brackets() {
     holds_lines(
         &text,
         &[
-            "apogee                1012.4 m (3321 ft) above the site at 11.34 s",
+            "apogee                1007.7 m (3306 ft) above the site at 11.30 s",
             "rail exit speed       26.2 m/s (86 ft/s)",
             "vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`",
             "launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail \
@@ -116,12 +116,12 @@ fn sim_gives_us_units_in_brackets() {
             "event                   time                 height                    speed",
             "liftoff               0.00 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)",
             "rail exit             0.12 s      1.9 m      (6 ft)    26.2 m/s    (86 ft/s)",
-            "burnout               2.14 s    393.6 m   (1291 ft)   234.2 m/s   (768 ft/s)",
-            "apogee               11.34 s   1012.4 m   (3321 ft)     7.5 m/s    (25 ft/s)",
-            "ground hit          234.21 s      0.0 m      (0 ft)     7.5 m/s    (25 ft/s)",
+            "burnout               2.14 s    392.4 m   (1287 ft)   234.1 m/s   (768 ft/s)",
+            "apogee               11.30 s   1007.7 m   (3306 ft)     8.5 m/s    (28 ft/s)",
+            "ground hit          233.14 s      0.0 m      (0 ft)     7.5 m/s    (25 ft/s)",
             // Rounded up, as a top speed that reads low flatters a flutter margin (#2041).
-            "top speed             280.3 m/s (920 ft/s) at 1.73 s",
-            "landing               1106.7 m (3631 ft) from the pad at 234.21 s, at 7.5 m/s (25 ft/s)",
+            "top speed             280.2 m/s (920 ft/s) at 1.73 s",
+            "landing               1079.9 m (3543 ft) from the pad at 233.14 s, at 7.5 m/s (25 ft/s)",
         ],
     );
 }
@@ -204,13 +204,13 @@ fn mc_gives_feet_beside_meters() {
         &[
             "                apogee  landing distance  opening shock  opening airspeed",
             "            m AGL (ft)            m (ft)       m/s² (g)        m/s (ft/s)",
-            "nominal  1036.7 (3401)     1298.6 (4261)     24.3 (2.5)          7.4 (24)",
-            "mean     1036.7 (3401)     1298.6 (4261)     24.3 (2.5)          7.4 (24)",
+            "nominal  1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
+            "mean     1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
             "std dev     0.0    (0)        0.0    (0)      0.0 (0.0)          0.0  (0)",
-            "5%       1036.7 (3401)     1298.6 (4261)     24.3 (2.5)          7.4 (24)",
-            "median   1036.7 (3401)     1298.6 (4261)     24.3 (2.5)          7.4 (24)",
-            "95%      1036.7 (3401)     1298.6 (4261)     24.3 (2.5)          7.4 (24)",
-            "20 of 20 flights landed, centered 0.7 m (2 ft) west and 1298.6 m (4261 ft) south of \
+            "5%       1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
+            "median   1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
+            "95%      1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
+            "20 of 20 flights landed, centered 0.7 m (2 ft) west and 1274.2 m (4181 ft) south of \
              the pad",
             "landing ellipse                   semi-major            semi-minor  heading    flights inside",
             "50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T  100.0% (≥ 86.0%)",
@@ -369,12 +369,12 @@ fn mc_landing_meters_carry_a_tenth() {
     holds_lines(
         &text,
         &[
-            "30 of 30 flights landed, centered 0.7 m (2 ft) west and 1328.9 m (4360 ft) south of \
+            "30 of 30 flights landed, centered 0.7 m (2 ft) west and 1300.3 m (4266 ft) south of \
              the pad",
             "landing ellipse                   semi-major            semi-minor  heading    flights inside",
-            "50%                        500.6 m (1642 ft)          0.1 m (0 ft)   000° T   63.3% (≥ 30.8%)",
-            "95%                       1040.7 m (3415 ft)          0.2 m (1 ft)   000° T   90.0% (≥ 76.1%)",
-            "95%, the next flight      1136.9 m (3730 ft)          0.2 m (1 ft)   000° T   93.3% (≥ 76.1%)",
+            "50%                        481.8 m (1581 ft)          0.1 m (0 ft)   000° T   66.7% (≥ 33.8%)",
+            "95%                       1001.6 m (3286 ft)          0.2 m (1 ft)   000° T   90.0% (≥ 76.1%)",
+            "95%, the next flight      1094.2 m (3590 ft)          0.2 m (1 ft)   000° T   93.3% (≥ 76.1%)",
         ],
     );
 }
@@ -461,7 +461,7 @@ fn the_plot_gives_both_units() {
     assert!(
         figure.contains(
             "Apogee 1,043.3\u{a0}m (3,423\u{a0}ft) above the launch site at 11.48\u{a0}s; top \
-                         speed 281.1\u{a0}m/s (922\u{a0}ft/s) at 1.73\u{a0}s."
+                         speed 281.1\u{a0}m/s (923\u{a0}ft/s) at 1.73\u{a0}s."
         ),
         "{figure}"
     );

@@ -16,9 +16,9 @@ sensors, and how well its 90% intervals hold.
   port's Mach error and GNSS lag ([Sources](#sources)). The rest are HPR Sim's choices, recorded
   in [ADR-300, the smoother and its check][adr-300].
 - **How well it is validated:** only on [the synthetic flights](synthetic-flights.md), whose
-  truth is known. There, at burnout, the top speed, apogee and a drawn moment, 95.1% to 99.3% of
-  set B's truths lie inside the 90% intervals ([How well it holds](#how-well-it-holds)). A truth
-  is a synthetic flight's true height or speed. The lowest any one logger's intervals hold is 90.3%,
+  truth is known. There, 95.7% to 99.6% of set B's truths lie inside the 90% intervals, at burnout, the top speed,
+  apogee and a drawn moment ([How well it holds](#how-well-it-holds)). A truth
+  is a synthetic flight's true height or speed. The lowest any one logger's intervals hold is 91.7%,
   on the tuning set. The smoother's rules were set
   on that set ([the sets](synthetic-flights.md#the-sets)). Sets A and B were run while they
   were set, so they aren't untouched tests. A real log comes with no truth taken apart from it, so the smoother is unvalidated on real logs
@@ -91,33 +91,33 @@ past 5 km (3.1 mi) above its pad. The test
 The check, run by `cargo xtask synthetic`, compares each flight's smoothed height and speed with
 the truth. It does so at burnout, the top speed, apogee and one moment per flight, drawn at random from
 those its log holds. A cell fails if either side's misses are shown, at 99.9% confidence, to pass 5%, half of
-what a 90% interval allows. Each set's cells and each logger's must hold. The check fails on a log withheld
-for any reason but two: it has no barometer, or its file starts too late in the climb for a liftoff to be read.
+what a 90% interval allows. Each set's cells and each logger's must hold. The check also fails on a log withheld
+for any reason but two. The log may have no barometer, or its file may start too late in the climb for a liftoff to be read.
 
 The rules were set on the tuning set. But sets A and B were run as each change landed, and some
 changes were found on them ([ADR-300][adr-300], item 13). On set B, 751 of the 1,000 flights were
-smoothed. Of the rest, 155 logs have no barometer and 94 start too late. The share whose truth lay inside the 90% interval
+smoothed. Of the rest, 0 logs have no barometer and 249 start too late. The share whose truth lay inside the 90% interval
 was:
 
 | Moment | Height | Speed | Median standard error (height, speed) |
 |---|---:|---:|---:|
-| Burnout | 96.4% | 97.7% | 59.4 m (191 ft), 13.4 m/s (44 ft/s) |
-| Top speed | 96.9% | 95.1% | 62.9 m (206 ft), 14.5 m/s (47.6 ft/s) |
-| Apogee | 98.5% | 99.3% | 87 m (285 ft), 1.47 m/s (4.82 ft/s) |
-| A drawn moment | 98.4% | 97.6% | 20.7 m (67.9 ft), 1.09 m/s (3.58 ft/s) |
+| Burnout | 96.1% | 97.9% | 58.4 m (192 ft), 13.4 m/s (44 ft/s) |
+| Top speed | 96.7% | 95.7% | 61.7 m (202 ft), 13.5 m/s (44.3 ft/s) |
+| Apogee | 98.3% | 99.6% | 86 m (282 ft), 1.45 m/s (4.76 ft/s) |
+| A drawn moment | 98.7% | 97.5% | 21.1 m (69.2 ft), 1.1 m/s (3.61 ft/s) |
 
 The intervals are wide on purpose. Two terms are expected to lead the height interval: the
 day's air, which a log without a GNSS receiver can't measure, and the port's error. The widest
-are on barometer-only loggers, in the report's JSON per logger: up to 413 m (1,355 ft) at
-burnout, on set A, and 247 m/s (810 ft/s), both at moment, on set B.
+are on barometer-only loggers, both at burnout: up to 398 m (1,306 ft) on set A
+and 240 m/s (787 ft/s) on set B. The report's JSON has each logger's.
 
 Like real files, most of these logs start by liftoff ([where each starts](synthetic-flights.md#the-clock-and-the-files-start)).
 So 569 of set B's 751 were smoothed on [an assumed pad](#a-log-written-from-launch), and all 151 AltOS-like ones with their
 accelerometer set aside. Only the 500 Hz IMU's 182 logs test a pad, and an accelerometer, of the log's own.
 
-Across the three sets, each set's cells hold 95.1% to 100% of their truths. Per logger, the
-lowest cell holds 91.2% of its truths on set B, the 500 Hz IMU's speed at the top speed, and 93.6% on set A, the
-AltOS logger's height at apogee. The same logger's height at a drawn moment holds 89.7% on set A. On the tuning set the lowest holds 90.9% of its truths: the same logger's speed at a drawn moment. The rule still allows them: neither
+Across the three sets, each set's cells hold 95.7% to 100% of their truths. Per logger, the
+lowest cell holds 91.8% of its truths on set B, the 500 Hz IMU's speed at the top speed, and 94.3% on set A, the
+AltOS logger's height at apogee and at a drawn moment. On the tuning set the lowest hold 91.7% of their truths: the same logger's height at burnout and at the top speed. The rule still allows them: neither
 side's misses are shown to pass 5% of the truths.
 
 The [calibration set](synthetic-flights.md#the-sets) is a fourth set of 2,000 synthetic flights,
@@ -147,7 +147,7 @@ opens no later than half a second before the highest sample. A bay that rings lo
 [the ejection dip note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md) does, could still leave its charge outside the
 span.
 
-With that fix the truth lay above the speed's interval at apogee 8 times and below it twice in the
+With that fix the truth lay above the speed's interval at apogee 9 times and below it 3 times in the
 1,638. The intervals widened: their median standard error at apogee rose from 1.23 to 1.42 m/s (4.0
 to 4.7 ft/s). Those counts, and the ones before the fix, are on the synthetic logs as they were
 written then. On the logs written now ([where each file
@@ -159,8 +159,7 @@ an untouched test of the fix. The report's sets show the same: its apogee-speed 
 90%, the safe side for an interval.
 
 The 500 Hz IMU logger still leans. The truth lies above its interval on 4 of its 295 smoothed logs
-in the calibration set, 2 of 171 in set A and 5 of 182 in set B, and below it on none. An even split
-would put half on each side. All 11 fall on one side about once in 1,000 by chance. Its intervals at
+in the calibration set, 2 of 171 in set A and 5 of 182 in set B, and below it on none. An even split would put half on each side. All 11 fall on one side about once in 1,000 by chance. Its intervals at
 apogee are the narrowest of the five loggers': a median standard error of 0.76 m/s (2.5 ft/s) on the
 calibration set, against 1.5 to 1.8 m/s (4.8 to 5.8 ft/s) for the others. It alone carries a low-g
 accelerometer ([the loggers](synthetic-flights.md#the-loggers)), fused up to apogee, the likely
@@ -173,7 +172,7 @@ its receiver trusted from liftoff, which is wrong on purpose: a receiver lags a 
 analyze` can't be set that way. The check must catch it, and it does. B's 151 smoothed logs with
 a GNSS track were smoothed again that way, the rest left as they were. Two of them ran away and
 were withheld ([A track that runs away](#a-track-that-runs-away)). That leaves 749 of B's 751
-smoothed flights. Of those, 81 apogee truths lay below the interval, where a 90% interval would leave about 37.
+smoothed flights. Of those, 80 apogee truths lay below the interval, where a 90% interval would leave about 37.
 Every set and moment is in [the report][mutation].
 
 ### A track that runs away
@@ -226,8 +225,8 @@ liftoff, the track is withheld as diverged. Trusted by agreement, as shipped, th
 smooths. Its top speed reads within 2 m/s (6.6 ft/s) of the true 98.1 m/s (322 ft/s). At 30 s,
 on the way down, the true height and speed lie inside their 90% intervals.
 
-On the synthetic flights, the wrong setting runs away on 4 of the 141 logs set A smooths
-again. It does so on 2 of set B's 151 and on none of the tuning set's 24
+On the synthetic flights, the wrong setting runs away on 6 of the 141 logs set A smooths
+again. It does so on 2 of set B's 151 and on one of the tuning set's 24
 ([the report][mutation]). Those logs leave the wrong setting's cells, and it still fails on the
 rest, as it must. As shipped, the check fails if a single synthetic log with a barometer is
 withheld, for this reason or another, but for the few whose file starts too late in the climb to start a track from.
@@ -346,7 +345,7 @@ assumes it:
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. One that already
 starts later is left as it is. The cut keeps the logger's own zero, which is the pad's on every
 barometer but the RRC3's, so only an RRC3's log tests the error in a zero. On the [report][launch]'s sets A and B, every cell
-holds, overall and per logger (the command fails otherwise): 95.9% to 99.9% of truths lie inside the
+holds, overall and per logger (the command fails otherwise): 95.6% to 99.9% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
 smoothed apogee falls outside the reading's bound on 17 of the 445 on an assumed pad and 14 of the
 148 on their own. A log's own pad doesn't prevent it
@@ -362,8 +361,8 @@ A barometer-only log from the tuning set, as the report prints it:
 
 ```text,wrap
 pad assumed: too little of it in the log; heights on the readings' zero, noise from the flight's scatter
-barometer: 5501 samples, 5499 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.713; largest test ratio 0.647 at 98.7 s, Mach 0.06
-barometer de-weighted: charge 27.9–30.1 s
+barometer: 5472 samples, 5470 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.686; largest test ratio 0.494 at 14.2 s, Mach 0.49
+barometer de-weighted: charge 27.9–29.9 s
 pass back: every step smoothed
 ```
 

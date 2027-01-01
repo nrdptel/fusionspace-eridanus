@@ -65,7 +65,7 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 > **How far to trust it.** Readings of the altimeter's own log, measured, not simulated. Each
 > states a bound on its error, held on HPR Sim's synthetic flights. They're 171 flights,
 > 71 with an accelerometer, each logged at every rate from 500 to half a sample a second.
-> Every reading stayed within its bound, and the largest error took 0.71 of it.
+> Every reading stayed within its bound, and the largest error took 0.713 of it.
 >
 > The bounds were tuned on those flights, and no real log has a truth to test
 > them. They hold on [six simulated logger profiles](physics/synthetic-flights.md#the-loggers) and
@@ -347,9 +347,9 @@ that doesn't flatter a landing. So the mean descent rate below, 10.9 m/s (36 ft/
   its weight. So the motor burned out no sooner than the floor. It may have burned on after the
   top speed's time by any amount. The true burnout is 2.10 s.
 
-  The floor is loose by design: on the synthetic flights' tuning set, the top speed came 0.27 s
-  before the true burnout on average. The top speed's time ranged from 1.59 s before the true
-  burnout to 0.831 s after it. The floor lies its bound, about 1.3 s, earlier still
+  The floor is loose by design. On the synthetic flights' tuning set, the top speed came 0.27 s
+  before the true burnout on average. The top speed's time ranged from 1.64 s before the true
+  burnout to 0.941 s after it. The floor lies its bound, about 1.3 s, earlier still
   ([Checked against](physics/log-readings.md#checked-against)).
 - **Landing**, 45.80 s, within 2.11 s: the first sample back within the pad's allowance. The
   rocket touches down 0.34 s later, descending under its main at 6 m/s (20 ft/s).
@@ -519,7 +519,7 @@ a waiver or a load, unless the reading is a floor, which has no upper figure. A 
 
 An interval can lie wholly to one side of its reading, as the reading's error leans one way. Liftoff
 is read late, so its interval lies earlier (0.80 s, interval 0.41 to 0.64 s). The flight time, landing
-less liftoff, reads short, so its interval lies later (45.00 s, interval 45.23 to 46.08 s).
+less liftoff, reads short, so its interval lies later (45.00 s, interval 45.17 to 46.07 s).
 
 The last rows are [the smoother](physics/smoother.md)'s, every sensor together, also unchecked on a
 real flight ([evidence row G33](evidence.md#g33)). Its apogee is a cross-check: report the reading.
@@ -576,7 +576,7 @@ Two boards can agree and both be off by the day's air. A log that ends on the cl
 its top height and top speed, each without an interval, and a floor joins no spread. Nothing checks
 that the two logs are of one flight: that's your word.
 
-The offset's bound is the sum of the two liftoffs' bounds. It held on every one of the 1,138
+The offset's bound is the sum of the two liftoffs' bounds. It held on every one of the 1,139
 offsets the [two-logger synthetic flights](physics/synthetic-flights.md#two-loggers-and-stages)
 gave, the largest error 0.20 s and the median 0.03 s. Its 90% interval passed the same test as the
 readings' ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/two-logs.md)).

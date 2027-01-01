@@ -61,9 +61,9 @@ Read from the log
 Fitted by least squares
                          fitted      90% interval      told before the log
                          factor      factor            factor
-  drag scale             1.036       0.982 to 1.085 *  1.000 ± 0.109
-  impulse scale          0.958       0.924 to 0.993    1.000 ± 0.033
-  burn time scale        1.039       none              1.000 ± 0.055
+  drag scale             1.033       0.970 to 1.089 *  1.000 ± 0.109
+  impulse scale          0.959       0.925 to 0.995    1.000 ± 0.033
+  burn time scale        1.038       none              1.000 ± 0.055
   wind toward the east   0.0 m/s     none              0.0 ± 3.9 m/s
                          (0 ft/s)                      (0 ± 13 ft/s)
   wind toward the north  -6.3 m/s    none              -6.0 ± 3.9 m/s
@@ -82,8 +82,8 @@ Fitted by least squares
 
 The fitted flight
   heights' residual  0.8 m (3 ft) RMS, 0.2% of the heights' spread
-  apogee             993.5 m (3260 ft), top Mach 0.79; as stated, 1036.7 m (3401 ft)
-  simulations flown  53
+  apogee             993.5 m (3260 ft), top Mach 0.79; as stated, 1034.5 m (3394 ft)
+  simulations flown  51
 
 How far to trust it. Fitted: the simulation's drag, impulse, wind and mass moved until it passes
 through the log, on the inputs you gave. A scale is the factor that best fits this one flight, not
@@ -109,13 +109,13 @@ warning: drag, issue #756: under an open device the descent leaves out the airfr
 warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
 warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee and top speed then read low, the side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed reads high, the side that flatters. The apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height, and either way if not
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
-warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.79 at 1.8 s
-warning: flight, issue #1538: the rocket meets the air at 14.0° at 0.13 s, within 1 s of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such angles is in question. On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing measured on a whole hobby rocket says which is nearer, so how fast it weathercocks, its path and its drift may read high or low
+warning: stability, issue #1290: on two wind-tunnel models at Mach 0.6 and 0.8, the center of pressure sat 0.19 to 1.01 calibers aft of the tunnel's at three of four points, as the report's curves read. Fitted over −3° to 4°, one of them sat about 0.25 aft at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.79 at 1.8 s
+warning: flight, issue #1538: the rocket meets the air at 13.9° at 0.13 s, within 1 s of leaving the rail, as a crosswind turns it. From 4° to 28° HPR Sim's normal force is checked on seven finned models in wind tunnels, not on a real flight. It averages 12% low to 32% high there, with its center of pressure 1.14 calibers too far forward to 0.37 too far aft. On RocketPy's thirteen example designs, at 9.7° to 25.6° off the rail, it is 1.38 to 2.40 times RocketPy's. So how fast the rocket weathercocks, its path and its drift may read high or low
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.79 at 1.8 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.79 at 1.8 s
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.185%, while their top speeds agreed within 0.036%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.79 at 1.8 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
@@ -128,7 +128,7 @@ note: the fit flies the climb with nothing open: a flight whose parachute opened
 <!-- cli: end -->
 
 The fitted flight passes through the log: its heights miss by 0.8 m (3 ft) RMS. It got there with
-an impulse scale of `0.958` and a drag scale of `1.036`. Neither is what happened. The motor gave its
+an impulse scale of `0.959` and a drag scale of `1.033`. Neither is what happened. The motor gave its
 whole impulse and the logger read low. A close fit shows that some set of scales explains the log.
 It doesn't show that those scales are the cause.
 
@@ -216,12 +216,18 @@ three lowest of that scan's lows (points no higher than their neighbors) away fr
 stands. One found from the scan counts only within 12 m/s (27 mph), and the search from the wind
 you give counts wherever it ends
 ([the method](physics/flight-fit.md#a-second-answer-in-the-wind)). A test fits that design's
-flights in winds of 2 m/s (4.5 mph), 4, 6 and 9 m/s (20 mph) from calm air, one of them off a
+flights in winds of 2 m/s (4.5 mph), 4, 6, 9 and 12 m/s (27 mph) from calm air, one of them off a
 3 m (9.8 ft) rail and one told a wrong wind of 3 m/s (6.7 mph). Each interval holds the wind the
 flight was flown in (`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
 
 The scan found the wind on each of that test's flights, but it doesn't rule out a wrong answer,
-and no test counts how often one remains. It can miss a second answer between its points. It was
+and no test counts how often one remains. That design drifts farthest in about 9 m/s (20 mph), and
+less in a wind either side of it. So a fit from calm air can settle on the slower of two winds.
+Three of that design's flights, in 10.5 to 11.5 m/s (23 to 26 mph), come out at 6.8 to 8.3 m/s
+(15 to 19 mph), the strongest wind the slowest. The intervals of the two in the stronger winds miss the
+true wind, and the fit prints no caveat. Told a wind of 11.5 m/s (26 mph), it finds 11.2 m/s (25 mph).
+So give the fit your best guess of a strong wind. These winds are past the range the intervals were
+tested over. The scan can miss a second answer between its points too. It was
 tried on one design's flights and on the [synthetic flights](physics/synthetic-flights.md). It
 also ran on the two real logs with a track that
 [the report of fits of real logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) fits,
@@ -238,7 +244,7 @@ simulated flight of that design in a wind of 12.5 m/s (28 mph) toward the east, 
 air, it reads:
 
 ```text,wrap
-Caveat. The wind has a second answer, which the fit didn't take. A search ended at a wind of 12.2 m/s (27.3 mph) from 270°, past the 12 m/s (26.8 mph) the fit's scan of the wind reaches. It fits the log better than the fitted wind: a misfit (χ²) of 15.3 against 127.8. Past the scan's reach the fit can't tell the flight's wind from a wrong one, so the fitted wind stands. If the day's wind was near the second answer, fit again with that wind given. If you have no record of the day's wind, take the fitted wind, and the scales fitted with it, as unsettled. On the command line: `--wind 12.2 --wind-from 270`.
+Caveat. The wind has a second answer, which the fit didn't take. A search ended at a wind of 12.2 m/s (27.3 mph) from 270°, past the 12 m/s (26.8 mph) the fit's scan of the wind reaches. It fits the log better than the fitted wind: a misfit (χ²) of 20.4 against 46.5. Past the scan's reach the fit can't tell the flight's wind from a wrong one, so the fitted wind stands. If the day's wind was near the second answer, fit again with that wind given. If you have no record of the day's wind, take the fitted wind, and the scales fitted with it, as unsettled. On the command line: `--wind 12.2 --wind-from 270`.
 ```
 
 A wind toward the east blows from the west, which is 270° clockwise from north. The misfit, χ², is
@@ -249,7 +255,7 @@ given `--weather` or `--launch-time` prints the caveat without its last line of 
 `--wind` can't be given beside either. To fit again there, give `--wind` and `--wind-from` in
 place of that option. The refit then flies without that option's air.
 
-The fitted wind on that flight blew more than 4 m/s (9 mph) the other way, and its interval
+The fitted wind on that flight was 5.4 m/s (12 mph), less than half the flight's, and its interval
 missed the flight's wind. Fitted again with those two options, the fitted wind agrees with the
 flight's to within 0.5 m/s (2 ft/s), and the fit says no second answer
 (`fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach`, which also holds the block
@@ -278,9 +284,9 @@ were drawn from fixed ranges:
 - the structure's mass, a range of 2% either side of the weighed one;
 - the wind, a range up to 8.9 m/s (29 ft/s).
 
-The fastest of the first 1,000 flights of each set reached Mach 1.18, and the highest 4,810 m
-(15,780 ft). The fit was counted on some later ones too, whose speeds are in no report. A fitted
-flight past Mach 1.18 says so in a note.
+The fastest of the first 1,000 flights of each set reached Mach 1.14, and the highest 4,620 m
+(15,160 ft). The fit was counted on some later ones too, whose speeds are in no report. A fitted
+flight past Mach 1.14 says so in a note.
 
 A fitted value outside its range prints with a **†**, and a line under the
 table names the range. No test covers the fit's intervals out there, that parameter's or another's.

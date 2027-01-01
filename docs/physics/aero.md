@@ -50,7 +50,7 @@ and, less certainly, supersonic.
     he calculated by hand). Every center of pressure agrees within 1%, and so does every
     [normal-force slope](../glossary.md#normal-force-slope) but his six-fin Recruiter's. It is
     +2.87% high for the rocket and +3.42% for its fins, mostly from a different six-fin rule.
-    Against the same wind tunnel, Mach 0.6 to 4.63, from Mach 1.5: slope within +9.3% to −3.4% and
+    Against the same wind tunnel, Mach 0.6 to 4.63, from Mach 1.5: slope within +9.2% to −3.4% and
     center of pressure within 0.54 [calibers](../glossary.md#caliber). The long model misses the
     half-caliber target at Mach 1.8 and 2.3, where its body reads high. From Mach 0.8 to 1.2 the short model misses a target at four of five rows. The long one misses at all three from 0.9 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - *On a second measured body, the Basic Finner,* free flights in a Canadian range from Mach
@@ -105,7 +105,7 @@ and, less certainly, supersonic.
     0.79 calibers, against OpenRocket's 1.87. The gap to OpenRocket is measured on 14 probe
     designs and pinned by a test; nothing measured says which code is nearer
     ([Tube fins](#tube-fins), [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)).
-- **What it leaves out:** large angles and [stall](../glossary.md#stall), though a flight uses these models at every angle. Faster than sound ([transonic and supersonic](../glossary.md#transonic-and-supersonic)):
+- **What it leaves out:** the fins' [stall](../glossary.md#stall) past Mach 1.2, and how it moves their center of pressure at any speed ([Fins at large angles](#fins-at-large-angles)). Faster than sound ([transonic and supersonic](../glossary.md#transonic-and-supersonic)):
   - A steep boattail's drag in a thick boundary layer reads high, and nothing corrects for it.
   - A square or rounded fin's drag takes a blunt edge's formula, which reads far high for thin, sharp fins. An airfoil fin's doesn't, past Mach 1. On one measured airfoil it reads 11% high at Mach 1.65 and 2% low at Mach 2.4, or 4% and 21% low given that section's own, sharper edge. On thin double wedges it reads up to 70% high ([Airfoil fins faster than sound](#airfoil-fins-faster-than-sound)).
   - An airfoil fin's lift sits further forward than a flat plate's. The shift is a share of about 4% of its chord at Mach 2, on a section with a thickness ratio of 5%. HPR Sim leaves that out, so the stability margin reads high, the side that flatters.
@@ -127,6 +127,7 @@ Code:
 - [`hpr_aero::body`](../api/hpr_aero/body/index.html) (bodies of revolution)
 - [`hpr_aero::crossflow`](../api/hpr_aero/crossflow/index.html) (body lift)
 - [`hpr_aero::fins`](../api/hpr_aero/fins/index.html) (fin sets)
+- [`hpr_aero::fin_angle`](../api/hpr_aero/fin_angle/index.html) (fin sets at large angles)
 - [`hpr_aero::nose_drag`](../api/hpr_aero/nose_drag/index.html) (noses' drag through Mach 1)
 - [`hpr_aero::afterbody`](../api/hpr_aero/afterbody/index.html) (boattails faster than sound)
 - [`hpr_aero::shock_expansion`](../api/hpr_aero/shock_expansion/index.html) (the body faster than
@@ -255,6 +256,12 @@ Sources:
 - **[W21]** N. Wagner. *Theoretical and Experimental Investigation into the Flight of an X-Zylo*,
   arXiv:2102.02647, 2021, eq. 15, quoting J. Weissinger, *Zur Aerodynamik des Ringflügels*, 1955
   (`arxiv-2102.02647-x-zylo-ring-wing`).
+- **[DATCOM]** R. D. Finck. *USAF Stability and Control DATCOM*, AFWAL-TR-83-3048, revised 1978
+  (DTIC ADB072483), sections 2.2.1, 4.1.3.3 and 4.1.3.4.
+- **[HN83]** M. J. Hemsch and J. N. Nielsen. *Equivalent Angle-of-Attack Method for Estimating
+  Nonlinear Aerodynamics of Missile Fins*, Journal of Spacecraft and Rockets 20(4), 1983.
+- **[A01]** J. M. Allen. *Parametric Fin-Body and Fin-Plate Database for a Series of 12 Missile
+  Fins*, NASA TM-2001-210652, 2001.
 - **[PNK57]** W. C. Pitts, J. N. Nielsen and G. E. Kaattari. *Lift and Center of Pressure of
   Wing-Body-Tail Combinations at Subsonic, Transonic, and Supersonic Speeds*, NACA Report 1307,
   1957 (`naca-report-1307-pitts-nielsen-kaattari-1957-wing-body-tail-lift`).
@@ -356,8 +363,9 @@ What changes it:
 
   `Flow::axial(0.0)` gives the low-speed CP that Barrowman's method gives by hand.
 - **Angle.** `Flow::axial` gives the small-angle CP. At an angle of attack, body lift adds a force
-  at each body's side-view centroid (the center of its outline seen from the side). The CP moves
-  with it (*Bodies of revolution*, below).
+  at each body's side-view centroid (the center of its outline seen from the side), and the fins'
+  force follows a curve through their stall. The CP moves with both (*Bodies of revolution* and
+  [Fins at large angles](#fins-at-large-angles), below).
 - **Stability.** A rocket is statically stable when its CP is aft of its
   [center of gravity](../glossary.md#center-of-gravity-cg) (CG).
   - [`Assembly::mass_properties`](../api/hpr_design/config/struct.Assembly.html#method.mass_properties)
@@ -1721,7 +1729,7 @@ that, and both are gone:
 
 | drawing this | made the reading differ by | makes it differ by |
 |---|---|---|
-| a flare of 0.05882052°, the band's steep edge, at Mach 3 and 4° | −8.30% of the normal force and 1.16 [calibers](../glossary.md#caliber) | nothing |
+| a flare of 0.05882052°, the band's steep edge, at Mach 3 and 4° | −8.31% of the normal force and 1.16 [calibers](../glossary.md#caliber) | nothing |
 | a flare of 0.00090182°, which lifted the table's start from Mach 1.2 to Mach 2.2, at Mach 2 and 4° | −4.62% of the normal force and 0.75 calibers | nothing |
 
 The middle column's sizes are still measured, because they are the size of the fallback the
@@ -2533,6 +2541,168 @@ HPR Sim gives, per fin:
 - *Tuning the join to the wind tunnel* below would shrink its misses by fitting the model to its
   own check. The join's ends come from the sources' speed regions, set before measuring.
 
+#### Fins at large angles
+
+*New in [M1.14e](../decisions-and-roadmap.md#m1-14e)* ([ADR-494][adr-494]): until then a fin's force
+was its small-angle slope times $\sin\alpha$ at every angle, with no
+[stall](../glossary.md#stall).
+
+> **How far to trust it.** The curve is a published method's, with nothing fitted to a rocket. On
+> six rocket models in wind tunnels, from Mach 0.12 to 0.8, it puts the center of pressure nearer
+> the measured one than the old rule did ([how it compares](#how-the-curve-compares)). It read
+> high for the low, long fins of one test, those whose span is half their mean chord or less. No real
+> flight checks it.
+
+A rocket's fins are short wings. As the angle of attack grows, air spills around a fin's edges and
+rolls into vortices, which pull on the fin and add to its force. Past some angle the fin stalls:
+its force stops growing, then falls. Barrowman's slope has neither.
+
+HPR Sim multiplies a fin set's $C_{N\alpha} \sin\alpha$ by a factor $g(\alpha, M)$. It is 1 at zero
+angle, so the slope, center of pressure and static margin there don't change. It rises above 1,
+then falls past the stall.
+
+**Two fins alone.** Join a fin to its mirror image at the root and the pair is a wing. Its aspect
+ratio is $A = 2s^2/A_{\mathrm{fin}}$. The U.S. Air Force's handbook of methods ([DATCOM], section
+4.1.3.3) writes such a wing's normal force, on its own area, as
+
+$$
+C_N' = \tfrac12 C_{N\alpha}' \sin 2\alpha + C_{N\alpha\alpha} \sin^2\alpha,
+$$
+
+with $C_{N\alpha}'$ the slope at zero angle, which is HPR Sim's own for the fin. The coefficient
+$C_{N\alpha\alpha}$ changes with the angle. It comes from the handbook's charts:
+
+- The angle of the most lift, and how much lift that is, are in section 4.1.3.4 (its method 3). They
+  depend on the pair's aspect ratio, taper and sweep, and on how blunt the leading edge is.
+- Below that angle, $C_{N\alpha\alpha}$ is the value that gives that lift there, plus a correction
+  from Fig. 4.1.3.3-55a.
+- Past it, the force follows a second curve to 1.2 at 90°, a flat plate square to the air.
+
+That method is for short pairs, up to an aspect ratio of about 3 to 5 by their taper and sweep:
+$(C_1 + 1) A \cos\Lambda_{LE} = 4$, with $C_1$ from the handbook's chart against taper. The handbook
+calls 3 to 4 on that scale borderline. A longer fin stalls as its section does, which takes data a
+design file doesn't hold. HPR Sim gives it the curve of the longest pair the method covers, with the
+same taper and sweep. Very swept fins stop sooner, where a chart ends.
+
+A design's fin cross-section sets the bluntness $\Delta y$: how much higher the surface is at 6% of the
+chord than at 0.15%, in percent of the chord. A square edge has none, so it counts as sharp. A rounded
+edge is taken as a half circle. An airfoil's is 26.3 times its thickness ratio.
+
+**On a body.** The body speeds up the air crossing a fin, which the slope counts as $K_T(B)$. At
+an angle, the fin meets the air at a steeper angle than the rocket does:
+
+$$
+\tan\alpha_{\mathrm{eq}} = K_T(B)\, \tan\alpha\, \lvert\sin\Lambda\rvert,
+$$
+
+where $\Lambda$ is the angle between the fin and the crossing air. So a fin on a rocket stalls sooner
+than the same fin alone. This is the idea of the equivalent-angle method for missiles' fins
+([HN83]), whose abstract is all that was read here; the form above follows from the geometry. A set of three or more fins takes the mean over every roll angle; one or
+two fins take the factor of a fin square to the crossing air.
+
+**Near Mach 1.** The curve is for Mach numbers to 0.6. HPR Sim holds it to Mach 0.8, then lets the
+factor fade in a straight line to 1 at Mach 1.2. Both are HPR Sim's own choices. At Mach 1.2 measured
+fins fit $\sin\alpha$ better than a curve kept to that speed
+([below](#how-the-curve-compares)).
+
+**Worked example.** Cranfield's rocket model has a 2.35 in (59.7 mm) body and square-edged plate
+fins: root 3.25 in (82.6 mm), tip 1.55 in (39.4 mm), span 1.7 in (43.2 mm), the leading edge swept
+45°. It was tested at Mach 0.118. The pair's aspect ratio is 1.42 and its slope 1.96 per radian. The
+charts give a maximum lift coefficient of 1.17, at 31.1°.
+
+At $\alpha = 10^\circ$, $K_T(B) = 1.41$, so a fin square to the crossing air meets it at 13.9°. The
+mean over roll gives $g = 1.33$: the four fins push 33% harder than the slope says. At 45° the
+factor is 0.63. A test holds these numbers.
+
+##### How the curve compares
+
+`cargo xtask large-angles` scores both rules on seven models in wind tunnels, 4° to 28° at Mach
+0.12 to 0.8, and writes [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/large-angles.md).
+The points are read off the reports' plots and tables, and nothing is fitted to them. The curve was
+chosen on the first six, all rockets; the seventh, a winged body, was scored afterwards.
+
+- **The center of pressure** is nearer the measured one on all six rockets, taken over all their
+  angles. Past 15° the two Arcas models gain nothing. By band of angle it reads from
+  1.14 calibers ahead of the measured to 0.37 aft; with the old rule it was
+  1.62 ahead to 0.84 aft. Aft is the side that reads a rocket more stable than it is.
+- **It reads aft at single points on three models.** On Trailblazer the center of
+  pressure does from 4° to 20°, by up to 0.45 calibers. The old rule's read up to 0.97 calibers aft
+  there. On the two Arcas models the center of pressure does at 4° and Mach 0.8, by up to 0.28
+  calibers. The old rule was about right there. So a few degrees off its path, near Mach 0.8, a flight
+  is held steadier than before ([the table through Mach 1](#normal-force-through-mach-1)). The margins
+  HPR Sim prints are at zero angle and don't change.
+- **The normal force** reads −12% to +32%. Trailblazer's fins, the longest of the six, stall inside
+  the test: past 15° the old rule reads 47% high and the curve 4%. On Cranfield's three models it now
+  reads high, by up to 32%, where the old rule read low, and on two of them it misses by more than
+  before. Their bodies alone need three tenths to a half
+  of HPR Sim's [body lift](#body-lift).
+- **The winged body** gets worse in two figures, root mean square: its center of pressure misses by
+  0.21 calibers against 0.17, and its restoring moment by 19.1% against 16.9%. Its force misses by 10%
+  against 29%.
+- **How much body lift** is the open question. With the least that bodies alone have shown in tunnels,
+  about three tenths of Jorgensen's, the center of pressure would sit nearer on five of the seven. But it
+  would sit aft of the measured one, the side that flatters, in 14 of the 21 bands, and the Arcas
+  models' force would read 13% to 31% low. HPR Sim keeps Jorgensen's ([the decision][adr-494]).
+
+**Fins measured on a body.** NASA weighed six fins, one pair at a time, on a body 3 in (76 mm)
+across ([A01]). The ratio of each load to its own measured small-angle slope times $\sin\alpha$ is
+what $g$ stands for. A test holds these mean differences, from about 5° to 25°
+([`fins-on-body-at-angle.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/fins-on-body-at-angle.json)):
+
+| pair's aspect ratio | Mach | with the factor | with $\sin\alpha$ alone | the factor, never faded |
+|---|--:|--:|--:|--:|
+| 1.33 to 3 | 0.6 | +1% | −3% | +1% |
+| 1.33 to 3 | 0.9 | −2% | +1% | −4% |
+| 1.33 to 3 | 1.2 | −8% | −8% | −9% |
+| 0.67 and 1 | 0.6 | +42% | −28% | +42% |
+| 0.67 and 1 | 0.9 | +27% | −27% | +45% |
+| 0.67 and 1 | 1.2 | −15% | −15% | +71% |
+
+For the wider pairs the means hide the gain: the old rule reads low before the stall and high
+after it. Their root-mean-square difference falls from 21% to 11% at Mach 0.6, and from 19% to
+12% at Mach 0.9. A flight has HPR Sim's slope rather than the measured one. With that, at Mach 0.6,
+it falls from 30% to 15%, and the mean goes from +8% to +11%. For the two low fins it goes from 34%
+to 35%, and the mean from −31% to +34%.
+
+For the two narrow pairs the factor reads high at Mach 0.6 and 0.9, by as much as $\sin\alpha$ alone
+reads low or more.
+Published wings of aspect ratio 1 disagree with each other as much
+([the note on fins alone](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle-fins.md)).
+Cranfield's fins, whose pairs run from 0.59 to 1.42, side with the charts, so HPR Sim keeps them.
+Too much fin force puts the center of pressure too far aft, the side that flatters.
+
+**What it leaves out.** Each of these can leave real fins with less force than the model's, so its
+center of pressure can sit too far aft: the side that flatters.
+
+- **A small rocket's air.** The charts are for a [Reynolds number](../glossary.md#reynolds-number) of
+  1 to 10 million on the chord. A hobby fin leaving the rail is at a tenth to a half of a million,
+  where wings stall sooner.
+- **A square edge.** It counts as sharp, which has the most lift of all. If a real one acts like a
+  well-rounded edge instead, the model reads up to 11% high at 20° for aspect ratios of 1.4 to 3, and
+  up to 18% high for 1, on fins swept 45° or less whose tip is 0.3 to 0.6 of the root. On other shapes
+  it is more: 26% for an aspect ratio of 0.6 with no taper.
+- **The nose's vortices.** At a steep angle the nose sheds vortices, which take some of the lift of
+  the fins they pass.
+- **A long fin.** Past the method's limit a real fin stalls sooner than the pair HPR Sim reads.
+
+Three more:
+
+- **The fins' own center of pressure** stays at the quarter chord. It moves aft as a fin stalls, so
+  leaving that out reads a rocket less stable there, the cautious side.
+- **The roll angle.** Below 8° four fins at one roll angle are within a tenth of the mean over roll, and
+  below 15° within about a quarter. Past the stall they can be half below it with two fins square to
+  the crossing air, or 60% above it with all four at 45°. That is for a tip at least 0.3 of the root.
+  Pointed fins can be two thirds below it, or 85% above. Unswept fins of aspect ratio 3 to 4 differ
+  most. Where they fall below it, the model's center of pressure is too far aft, the side that
+  flatters. The roll forcing and roll damping keep their small-angle slopes.
+- **How deep the stall is.** For unswept fins that taper to a third of the root or less, at aspect
+  ratios of 3 to 4, the curve's force falls by about two
+  thirds to nine tenths past the stall at low speed. No unswept fin was measured here. The wings of
+  aspect ratio 2 and 3 in
+  [the note on fins alone](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle-fins.md)
+  lose no more than a third. Too little fin force reads a rocket less stable, the cautious side.
+- **[Tube fins](#tube-fins)** keep $\sin\alpha$.
+
 #### Roll: forcing and damping
 
 Fins set at a small angle to the rocket's axis, [cant](../glossary.md#cant), each push sideways as
@@ -2579,8 +2749,9 @@ C_l &= -N C_{l\delta}\, k_T(B)\, \delta \\
 $$
 
 The minus sign is the cant's direction. A positive cant turns fin 0's leading edge toward $-y_B$, so its lift pushes toward $-y_B$. That turns the rocket about $-z_B$ (a negative $C_l$), clockwise
-seen from ahead of the nose, looking aft. Its first term, summed over the sets, is $C_{l0}$. In flight the cant's forcing is scaled by $\cos\alpha$. The cant meets the air as it runs along the axis. So there is none broadside, and it reverses tail first, as the fins' normal force follows $\sin\alpha$
-([Rigid-body flight](flight.md#aerodynamics-in-flight)).
+seen from ahead of the nose, looking aft. Its first term, summed over the sets, is $C_{l0}$. In flight the cant's forcing is scaled by $\cos\alpha$. The cant meets the air as it runs along the axis. So there is none broadside, and it reverses tail first ([Rigid-body flight](flight.md#aerodynamics-in-flight)).
+The fins' normal force goes as $\sin\alpha$ times [a curve for large angles](#fins-at-large-angles). The cant's
+forcing has no such curve.
 Bodies of revolution add nothing, and fin-fin interference is left out, as in [N09] eq. 3.66.
 
 **Below Mach 0.8.** The cant is an angle of attack for each fin, so its lift is the fin's own normal force. It acts at its mean aerodynamic chord: $C_{l\delta} = (C_{N\alpha})_1 (r_t + y_{\mathrm{MAC}})/d$ ([B67] eq.
@@ -2792,10 +2963,12 @@ read on the nose cone
 [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). *Pods-\-powered with recovery deployment*
 flies since [M4.5i](../decisions-and-roadmap.md#m4-5i), as saved since [M4.5k](../decisions-and-roadmap.md#m4-5k). As saved, the design weighs its rail buttons' screw heads and takes each of its two pod sets' motors off that set's own pods ([ADR-168][adr-168]). With
 only the sustainer's motor it reads 1.61% below OpenRocket's apogee, and with only the booster's
-motors 3.42% below. Its staged flight reads 38.42% low because its sustainer is unstable when the air
-crosses it edge-on to its two-fin strake set. In the conditions of OpenRocket's record it turns over before apogee in both codes. That record's site is at 28.61° N, where the Earth's
-rotation tips HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.26 s
+motors 3.20% below. Its staged flight reads 53.83% high. The sustainer is unstable when the air
+crosses it edge-on to its two-fin strake set. It turns over before apogee in OpenRocket. In HPR Sim
+its fins' force grows faster than the angle ([fins at large angles](#fins-at-large-angles)), so it
+settles about 7° off its path and climbs
 ([HPR Sim's flights against OpenRocket's](../format/ork.md#the-simulators-flights-against-openrockets)).
+No logged flight checks either.
 
 **What neither code models.** OpenRocket documents no pod model of its own. On the probes its answer is HPR Sim's. Neither code
 turns the flow around the body, then. On `pods-fins-2` the upwash beside the body (below) would add
@@ -3202,8 +3375,9 @@ A flight looks up the table at its Mach number and angle of attack:
   with the angle plus one in its square. That is RASAero II's own shape through Mach 1.3 ($\alpha^2$ is within
   0.2% of $\sin^2\alpha$ to 4°), and an assumption faster than that.
 - **Past the largest angle** $\alpha_n$, the normal force splits in two. The linear share is the
-  slope at 0° times $\alpha_n$, at the 0° center of pressure. The share grows as $\sin\alpha$, as HPR Sim's own fins
-  do ([Aerodynamics in flight](flight.md#aerodynamics-in-flight)). The rest of the force, with the
+  slope at 0° times $\alpha_n$, at the 0° center of pressure. The share grows as $\sin\alpha$, as a
+  small-angle slope does. So a table's fins never stall, where HPR Sim's own do
+  ([Fins at large angles](#fins-at-large-angles)). The rest of the force, with the
   rest of the moment, grows as $\sin^2\alpha$. This is the form of the air crossing the body that HPR Sim's
   [body lift](#bodies-of-revolution) also takes ([G] p. 1; [N09] eq. 3.26). The force and center
   of pressure are continuous at $\alpha_n$, and the force is zero when the air comes from the tail.
@@ -3251,9 +3425,9 @@ gives no side force: RASAero II's rockets are symmetric.
 | Calisto's export, every row at 2° and 4° read again apart from the library | 4,999 rows; `CN` within 3e-16 relative, `CP` exact; columns at 0°, 2° and 4° of 2,500, 2,500 and 2,499 Mach numbers, from Mach 0.01 to 25 (to 24.99 in the last column) | [`normal-force-override.json`][override-fixture] |
 | The 0° column at 15 Mach numbers against the reading of the export made for [M1.8a](../decisions-and-roadmap.md#m1-8a), the normal force through Mach 1, which [`normal-force-vs-mach.json`][mach-fixture] holds | the same to 1e-12 relative. That reading applies the same 0° rule, so this checks the reading, not the rule | both files |
 | [Valetudo](../glossary.md#example-rockets) at 100 m/s (328 ft/s) on a table of 1.5 times HPR Sim's slope with the center of pressure 5 cm (2.0 in) further aft, against the small-angle equations of motion, in pitch and in yaw | period 1.104077 s against 1.104073 s, within the test's 3e-5 (1.44965 s on HPR Sim's own); the decay within 0.03%, the test's bound 1% | `hpr_sim::tests::pitch_oscillation_follows_a_normal_force_table` |
-| Tables of HPR Sim's own normal force flown in a crosswind: every 0.5° and every Mach 0.01, and at 0°, 2° and 4° only, where the flight uses the continuation past 4° | apogee within 1 cm (0.4 in) and 6 cm (3 in) of HPR Sim's own flight, the test's bounds 5 cm (2.0 in) and 10 cm (3.9 in) | `hpr_sim::tests::a_table_of_hpr_s_own_normal_force_flies_as_hpr_does` |
+| Tables of HPR Sim's own normal force flown in a crosswind: every 0.5° and every Mach 0.01, and at 0°, 2° and 4° only, where the flight uses the continuation past 4° | apogee within the test's 5 cm (2.0 in) of HPR Sim's own flight for the first. For the second, within 10 cm (3.9 in) of a flight whose fins follow $\sin\alpha$ as the continuation does, and 5 m (16 ft) to 8 m (26 ft) from one with the fins' curve | `hpr_sim::tests::a_table_of_hpr_s_own_normal_force_flies_as_hpr_does` |
 | The continuation past the last angle: a table shaped as RASAero II's (a part linear in the angle, one as $\sin^2\alpha$), and random tables | the $\sin^2\alpha$ part continues to 1e-12; the force never turns round, the center of pressure stays within the rocket, and nothing jumps as the table's values change with Mach number | `hpr_aero::table::tests` |
-| Calisto from a 5.2 m (17 ft) rail at 85° in a 5 m/s (16 ft/s) crosswind, up to Mach 0.745: on the export, on HPR Sim's own normal force, and on HPR Sim's own as a table at the export's angles | the export: apogee 1.38 m (4.53 ft) below HPR Sim's own, both near 2,810 m (9,220 ft), and 16.9 m (55 ft) further into the wind. HPR Sim's own as a table moves it 0.01 m (0.033 ft): the table's method, apart from its numbers. Each flight spends 2.2 to 2.3 s past 4° before apogee | [`normal-force-override.json`][override-fixture] |
+| Calisto from a 5.2 m (17 ft) rail at 85° in a 5 m/s (16 ft/s) crosswind, up to Mach 0.745: on the export, on HPR Sim's own normal force, and on HPR Sim's own as a table at the export's angles | the export: apogee 0.20 m (0.67 ft) above HPR Sim's own, both near 2,810 m (9,220 ft), and 3.5 m (11 ft) less far into the wind. HPR Sim's own as a table moves it 0.12 m (0.38 ft) down and 1.6 m (5.1 ft) further into the wind. That is the table's method, apart from its numbers: past 4° its fins never stall. Each flight spends 2.0 to 2.2 s past 4° before apogee | [`normal-force-override.json`][override-fixture] |
 
 The Calisto flights show how much the change matters. They are not a check of accuracy: nothing
 measured flew. `cargo xtask aero` writes the fixture from the export, which isn't committed, and
@@ -4410,33 +4584,35 @@ other programs.
   supersonic speeds. Nothing measures a separated boattail's supersonic normal force. HPR Sim holds
   the measured correlation at 16° rather than fading it, the conservative end
   ([the rule for a steep boattail](#the-body-faster-than-sound-in-a-flight)).
-- These are small-angle models. $\alpha$ is accepted over $[0, \pi]$, but fin slopes stay linear in $\alpha$
-  and nothing models stall. The flight engine uses them at every angle anyway
+- **Large angles** are checked on wind-tunnel models only, to 28° and Mach 0.8
+  ([Fins at large angles](#fins-at-large-angles)). A flight uses the model at every angle from 0° to 180°
   ([Rigid-body flight](flight.md)). So its results are least trustworthy where large angles occur:
   off the rail in a strong crosswind, and near apogee.
 - **Body lift in wind** (measured by flying both codes, not against a real flight;
   [ADR-026][adr-026], [ADR-037][adr-037]). A rocket that leaves the rail slowly in
   a crosswind meets the air at a steep angle. Juno III, one of RocketPy's example rockets, leaves
-  at 18 m/s (59 ft/s) in an 8.5 m/s (28 ft/s) wind, 26° off the airflow. There body lift is nearly half its normal
+  at 18 m/s (59 ft/s) in an 8.5 m/s (28 ft/s) wind, 26° off the airflow. There body lift is about half of its normal
   force. Much of it acts ahead of the rocket's center of mass, the nose's above all. So body lift moves
   the center of pressure forward and weakens the moment that
   [turns the rocket into the wind](../glossary.md#weathercocking). HPR Sim turns into it less than
-  RocketPy, whose normal force has no body term. Body lift's sideways push alone is about a sixth of its effect on the drift. At apogee, Juno III has drifted 245.3 m (805 ft) from the pad in HPR Sim and
-  396.6 m (1,301 ft) in RocketPy. Body lift is about half of that difference, and HPR Sim's rail release and
-  fin slope most of the rest. Flown in RocketPy with HPR Sim's
-  model, Juno III's apogee drift is 248.3 m (815 ft) with Jorgensen's crossflow.
-  There $\eta C_{dn}$ is about 0.91 at that speed ([Body lift](#body-lift)). With a constant $K$ across [G]'s range, the drift runs from 194.1 m (637 ft) at
-  $K = 1.5$ to 240.2 m (788 ft) at 1.0. The drift is 231.1 m (758 ft) at $K = 1.1$, the value HPR Sim used before
-  [M1.8e6](../decisions-and-roadmap.md#m1-8e6). It would be 328.0 m (1,076 ft) with no body lift. Calisto, off
+  RocketPy, whose normal force has no body term. At apogee, Juno III has
+  drifted 331.5 m (1,088 ft) from the pad in HPR Sim and 396.6 m (1,301 ft) in RocketPy.
+
+  RocketPy flown with HPR Sim's rail release, fin slope and fins at large angles drifts 397.1 m
+  (1,303 ft) with no body lift, and 328.1 m (1,076 ft) with Jorgensen's. $\eta C_{dn}$ is about
+  0.91 at that speed ([Body lift](#body-lift)). A fifth of that change is body lift's sideways push
+  alone; the rest is the turn. With a constant $K$ across [G]'s range, the drift runs from 281.2 m
+  (923 ft) at $K = 1.5$ to 321.1 m (1,053 ft) at 1.0. It is 313.3 m (1,028 ft) at $K = 1.1$, the
+  value HPR Sim used before [M1.8e6](../decisions-and-roadmap.md#m1-8e6). Calisto, off
   the rail at 28 m/s (92 ft/s) and 11°, changes its drift by under 0.5% across that range. Which is nearer a
   real flight is open: the [real flights](../accuracy.md#real-flights) so far compare heights, not
   drift.
 - **No airfoils.** Fins use the flat-plate lift slope ($2\pi$ per radian in two dimensions). An airfoil
   lift curve, such as the one Juno III's example gives its fins, is not modeled. RocketPy uses
   it, and its fin slope there is 7.6% steeper ([ADR-026][adr-026]).
-- In one measured case, fins at $\alpha = \pi/2$ give $C_N$ 17.4 against a flat-plate estimate near 5. In the same case,
-  at $\alpha = \pi$ the fins still give 34.7 while every body term vanishes. That case is a 54 mm (2.1 in)
-  four-fin rocket at Mach 0.3.
+- **Broadside and tail first.** At $\alpha = 90^\circ$ hobby fins take about a sixth to three
+  fifths of their slope's force, by [DATCOM]'s 1.2 for a flat plate square to the air. Past 90° they mirror: air from
+  30° off the tail pushes them as hard as air from 30° off the nose. No measurement here checks that.
 - **Speed.** The normal force and the drag buildup cover $0 \le M < 5$; a drag table covers any
   Mach number.
   - The drag buildup's transonic and supersonic terms are [N09]'s semi-empirical ones. [N09]
@@ -4445,20 +4621,18 @@ other programs.
     ([Drag through Mach 1](#drag-through-mach-1)).
   - Between Mach 0.8 and linear theory's start $M_s$, the normal force is the straight-line join
     of [Fins through Mach 1](#fins-through-mach-1). Against the wind tunnel its slope reads up to
-    27.1% high (Mach 1.2), and its CP 0.67 to 1.35 calibers aft at Mach 0.9: the flight margin reads high
+    29.7% high (Mach 0.9), and its CP 0.76 to 1.41 calibers aft at Mach 0.9: the flight margin reads high
     ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) warns). The body alone reads up to 39.6% high, at Mach 1.5, and still 13.5% to 16.6% high at Mach 2.96. It is within
     5% from Mach 3.96 to 4.63 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - Below the join, from Mach 0.6 (the slowest point of the TN D-4013 tunnel tests) to 0.8, the
-    fins are still on Prandtl-Glauert, yet the short Arcas Robin model's CP reads 0.117 calibers
-    aft of the report's curve at Mach 0.6 and 0.912 at 0.8, each beyond the reading's ±0.055. The
-    long model reads 0.360 calibers forward at Mach 0.6 and inside its ±0.071 at 0.8, so only one
-    of the two models shows the error. Both misses depend on the angles they are fitted over:
-    fitted on the tunnel's plotted points over the same angles, Mach 0.6 reads −0.03 calibers over
-    −2° to 2° and −0.49 over −3° to 4°, and Mach 0.8 +0.87 and +0.08
+    fins are still on Prandtl-Glauert, yet the short Arcas Robin model's CP reads 0.219 calibers aft of the report's curve at Mach 0.6 and 1.005 at 0.8, each beyond the reading's ±0.055. The
+    long model reads 0.195 aft at 0.8, beyond its ±0.071, and 0.219 calibers forward at Mach 0.6. The
+    short model's misses depend on the angles they are fitted over: fitted on the tunnel's plotted
+    points from −3° to 4°, it reads 0.31 calibers forward at Mach 0.6 and 0.25 aft at 0.8
     ([the fit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/arcas-fin-share-cp-station.md)).
     Below Mach 0.6 the tunnel has no data. A flight from Mach 0.6 may have its margin read high
     ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) warns, quoting the
-    report's-curve figures, 0.11 to 0.92 calibers, the larger side, and the −3° to 4° fit's 0.08). A
+    report's-curve figures, 0.19 to 1.01 calibers, the larger side, and the −3° to 4° fit's 0.25). A
     flight past Mach 0.8 prints both #1290 and #1198: they quote different tunnel points, and
     aren't added together.
   - [N09] eq. 3.35–3.36 would start moving a fin set's CP aft at Mach 0.5. By Mach 0.8 the CP would reach about 0.30 of the
@@ -4533,35 +4707,36 @@ from 1.41 to 2.88 with no trend. So they don't settle whether HPR Sim's 1.91 is 
 
 | Mach | $C_{N\alpha}$ measured, per rad | HPR Sim, per rad | difference | CP measured, m | HPR Sim CP, m | difference, calibers | body alone, measured / HPR Sim, per rad |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 0.6 | 11.05 | 10.54 | −4.6% | 0.7770 | 0.7837 | +0.12 | 1.53 / 1.91 |
-| **0.8** | 9.92 | 10.85 | +9.5% | 0.7375 | 0.7896 | +0.91 | 1.41 / 1.90 |
-| **0.9** | 10.22 | 12.77 | +25.0% | 0.7447 | 0.8215 | +1.34 | 2.44 / 1.91 |
-| **0.95** | 11.88 | 13.74 | +15.6% | 0.7952 | 0.8342 | +0.68 | 2.88 / 1.92 |
-| 1 | 15.79 | 14.69 | −6.9% | 0.8690 | 0.8455 | −0.41 | 1.58 / 1.92 |
-| **1.2** | 15.42 | 18.54 | +20.2% | 0.8862 | 0.8798 | −0.11 | 2.43 / 1.92 |
-| 1.5 | 13.43 | 14.65 | +9.1% | 0.8137 | 0.8274 | +0.24 | 2.19 / 3.06 |
+| 0.6 | 11.05 | 11.08 | +0.3% | 0.7770 | 0.7895 | +0.22 | 1.53 / 1.91 |
+| **0.8** | 9.92 | 11.37 | +14.7% | 0.7375 | 0.7949 | +1.00 | 1.41 / 1.90 |
+| **0.9** | 10.22 | 13.25 | +29.7% | 0.7447 | 0.8249 | +1.40 | 2.44 / 1.91 |
+| **0.95** | 11.88 | 14.17 | +19.2% | 0.7952 | 0.8370 | +0.73 | 2.88 / 1.92 |
+| 1 | 15.79 | 15.06 | −4.6% | 0.8690 | 0.8475 | −0.38 | 1.58 / 1.92 |
+| **1.2** | 15.42 | 18.53 | +20.2% | 0.8862 | 0.8798 | −0.11 | 2.43 / 1.92 |
+| 1.5 | 13.43 | 14.64 | +9.0% | 0.8137 | 0.8273 | +0.24 | 2.19 / 3.06 |
 | 1.8 | 11.99 | 12.44 | +3.8% | 0.7908 | 0.7880 | −0.05 | 2.61 / 3.28 |
-| 2.3 | 9.89 | 10.49 | +6.1% | 0.7505 | 0.7366 | −0.24 | 3.08 / 3.59 |
-| 2.96 | 8.77 | 9.09 | +3.6% | 0.6967 | 0.6855 | −0.20 | 3.28 / 3.83 |
-| 3.96 | 7.73 | 7.85 | +1.5% | 0.6312 | 0.6326 | +0.03 | 3.88 / 3.94 |
+| 2.3 | 9.89 | 10.49 | +6.0% | 0.7505 | 0.7366 | −0.24 | 3.08 / 3.59 |
+| 2.96 | 8.77 | 9.08 | +3.6% | 0.6967 | 0.6854 | −0.20 | 3.28 / 3.83 |
+| 3.96 | 7.73 | 7.84 | +1.4% | 0.6312 | 0.6326 | +0.03 | 3.88 / 3.94 |
 | 4.63 | 7.55 | 7.29 | −3.4% | 0.5876 | 0.6068 | +0.34 | 4.15 / 3.94 |
 
 | reference, Mach | $C_{N\alpha}$ difference | CP difference, calibers | rows within both targets |
 |---|--:|--:|---|
-| Arcas, long, 0.6 and 0.8 | +0.7%, +8.9% | −0.36, +0.07 | 2 of 2 |
-| Arcas, long, 0.9 to 1.2 | −8.8% to +27.1% | +0.67 to +2.36 | 0 of 3 |
-| Arcas, long, 1.8 to 2.96 | +8.3% to +9.3% | −0.53 to −0.44 | 1 of 3 |
-| Arcas, long, 3.96 and 4.63 | +2.7%, −2.4% | −0.14, +0.20 | 2 of 2 |
+| Arcas, long, 0.6 and 0.8 | +6.4%, +14.7% | −0.22, +0.20 | 2 of 2 |
+| Arcas, long, 0.9 to 1.2 | −6.2% to +27.1% | +0.67 to +2.41 | 0 of 3 |
+| Arcas, long, 1.8 to 2.96 | +8.3% to +9.2% | −0.53 to −0.44 | 1 of 3 |
+| Arcas, long, 3.96 and 4.63 | +2.7%, −2.5% | −0.14, +0.20 | 2 of 2 |
 | Calisto against RASAero II, 0.1 to 0.7 | +0.1% to +10.1% | −0.08 to +0.43 | 4 of 4 |
 | Calisto against RASAero II, 0.8 to 2.0 | −6.3% to +21.9% | −0.44 to +0.95 | 7 of 11 |
 
 What the misses come from:
 
-- **Faster than sound, every slope now passes, and the long model's CP at Mach 1.8 and 2.3 does not.** Until [M1.8e7](../decisions-and-roadmap.md#m1-8e7) and [M1.8e8](../decisions-and-roadmap.md#m1-8e8) the committed designs' vertical tip and lip kept the shock-expansion method off. So their bodies flew slender-body theory past Mach 1. They lifted 2.0 to 2.6 per rad where the tunnel's body alone lifts 2.2 to 4.6. The short model read −16.3% at Mach 2.96 and −28.0% at 4.63. With the cap ([Blunt tips](#blunt-tips)) and the lip adding nothing in the boattail's wake ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)), the body grows with Mach. It grows as the measurement does, though less steeply.  The whole rocket's rows from Mach
-  1.5 read +9.1% to −3.4% (short) and +9.3% to −2.4% (long). What is left is the body reading *high*: 15% to 19% above the tunnel fins off, at Mach 1.8 and 2.3 on the long model. That pulls the whole rocket's CP 0.53 and 0.52 calibers forward of the measured one, just outside the half-caliber target. [M1.8e6](../decisions-and-roadmap.md#m1-8e6) sized that excess and left it ([ADR-037][adr-037]). The body alone is judged against the 15% target in [The body alone, against the 15% target](#the-body-alone-against-the-15-target).  The fins' share is the fins-on reading less the fins-off one. It agrees with HPR Sim's fins within −1.4% to +7.0% at Mach 3.96 and 4.63. That agreement carries about 5% of doubt of its own. Over the boattail the models' fin roots follow its 15° surface below the cylinder. The design leaves that strip out, about 0.32 in² of each fin's 5.8 in² (5.5%).
-- **Mach 0.6, within the targets by errors that cancel.** Both models pass there. But HPR Sim's body is 25% and 19% above the fins-off readings, which are poorly determined at these speeds. HPR Sim's fins' share is 9.3% and 3.9% below the measured one.
+- **Faster than sound, every slope now passes, and the long model's CP at Mach 1.8 and 2.3 does not.** Until [M1.8e7](../decisions-and-roadmap.md#m1-8e7) and [M1.8e8](../decisions-and-roadmap.md#m1-8e8) the committed designs' vertical tip and lip kept the shock-expansion method off. So their bodies flew slender-body theory past Mach 1. They lifted 2.0 to 2.6 per rad where the tunnel's body alone lifts 2.2 to 4.6. The short model read −16.3% at Mach 2.96 and −28.0% at 4.63. With the cap ([Blunt tips](#blunt-tips)) and the lip adding no lift of its own in the boattail's wake ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)), the body grows with Mach. It grows as the measurement does, though less steeply.  The whole rocket's rows from Mach
+  1.5 read +9.0% to −3.4% (short) and +9.2% to −2.5% (long). What is left is the body reading *high*: 15% to 19% above the tunnel fins off, at Mach 1.8 and 2.3 on the long model. That pulls the whole rocket's CP 0.53 and 0.52 calibers forward of the measured one, just outside the half-caliber target. [M1.8e6](../decisions-and-roadmap.md#m1-8e6) sized that excess and left it ([ADR-037][adr-037]). The body alone is judged against the 15% target in [The body alone, against the 15% target](#the-body-alone-against-the-15-target).  The fins' share is the fins-on reading less the fins-off one. It agrees with HPR Sim's fins within −1.5% to +6.9% at Mach 3.96 and 4.63. That agreement carries about 5% of doubt of its own. Over the boattail the models' fin roots follow its 15° surface below the cylinder. The design leaves that strip out, about 0.32 in² of each fin's 5.8 in² (5.5%).
+- **Mach 0.6, within the targets by errors that cancel.** Both models pass there. But HPR Sim's body is 25% and 19% above the fins-off readings, which are poorly determined at these speeds. HPR Sim's fins' share is 3.6% below the measured one on the short model and 3.3% above it on the long one. Until the fins' curve at large angles ([M1.14e](../decisions-and-roadmap.md#m1-14e)) it was 9.3% and 3.9% below.
+- **Mach 0.8 to 0.95, worse with the fins' curve.** These slopes are lines fitted to 4°, where the curve adds about 7% to a fin's force at Mach 0.8, and about 5% at 0.9. That took the short model's slope from +9.5% to +14.7% at Mach 0.8 and from +25.0% to +29.7% at 0.9, and moved its CP 0.09 and 0.06 calibers further aft. The slope at zero angle is the same as before, and it is what reads high here.
 - **Transonic, Mach 0.8 to 1.2.** The fins' measured share lifts less at Mach 0.8 and 0.9 than at
-  0.6, then jumps at Mach 1. HPR Sim's fins lift more, by Prandtl-Glauert and then along the join to linear theory's peak at $M_s$ (1.2 for these fins). The long model's CP jumps forward at Mach 1, 2.36 calibers from HPR Sim's. No closed-form method covers this region, and the join is not fitted to it.
+  0.6, then jumps at Mach 1. HPR Sim's fins lift more, by Prandtl-Glauert and then along the join to linear theory's peak at $M_s$ (1.2 for these fins). The long model's CP jumps forward at Mach 1, 2.41 calibers from HPR Sim's. No closed-form method covers this region, and the join is not fitted to it.
 - **RASAero II** keeps its slope and CP constant through subsonic flow, where HPR Sim's rise with Prandtl-Glauert, so they part from Mach 0.8. Past Mach 1.2 Calisto's von Kármán nose flies the shock-expansion method behind a [Newtonian cap](#blunt-tips), so its cylinder carries lift. Mach 1.5 reads +12.9% and Mach 2 +8.3% (−3.1% and −16.8% on slender-body theory, before [M1.8e7](../decisions-and-roadmap.md#m1-8e7)). The wind tunnel sides with neither there. Below that the agreement is partly by construction: the Calisto design has the 2018 fins because they reproduce this export at low speed ([ADR-009][adr-009]). Past Mach 1 the result rests on the choice of RASAero's columns. RASAero's secant slope and CP to 4° include its crossflow lift. Against them, 3 of the 11 rows from Mach 0.8 are within the targets, not 7. The tightest of the three passes at Mach 1 by 0.00002 calibers. Against them Mach 2 is −9.6%. That comparison is a summary in the fixture's `secant_comparison`, not a second set of rows. The export stays in `refs/`, and the fixture commits its values once ([ADR-009][adr-009], [ADR-027][adr-027]). Calisto has no fins-off data, so its body and fins can't be split as the wind tunnel's can.
 
 So, for fins like these, whose linear theory starts at $M_s = 1.2$, trust HPR Sim's slope to about
@@ -5419,13 +5594,13 @@ square of the whole angle of attack. On these six rows the fits hold at zero the
 measured slope is a straight-line fit over the angles the models flew. The table gives each fit's
 mean squared yaw, 0.7 to 1.9 square degrees. HPR Sim's [body lift](../glossary.md#body-lift) grows
 with the angle, so at an angle its $C_N/\alpha$ is above its small-angle slope. At each fit's
-root-mean-square yaw the slope's miss is 0.8 to 2.4 percentage points smaller, and the center of
+root-mean-square yaw the slope's miss is 1.0 to 2.4 percentage points smaller, and the center of
 pressure 0.02 to 0.04 calibers further forward:
 
 | Mach | root-mean-square yaw, degrees | HPR Sim's $C_N/\alpha$ there, per rad | error | center-of-pressure error, calibers |
 |--:|--:|--:|--:|--:|
-| 1.077 | 0.95 | 14.01 | −24.1% | −0.10 |
-| 1.293 | 1.22 | 13.91 | −23.9% | −0.07 |
+| 1.077 | 0.95 | 14.06 | −23.9% | −0.10 |
+| 1.293 | 1.22 | 13.90 | −23.9% | −0.07 |
 | 1.832 | 0.84 | 10.59 | −10.1% | −0.36 |
 | 2.375 | 1.00 | 8.98 | −14.6% | −0.21 |
 | 2.718 | 1.38 | 8.39 | −6.9% | −0.31 |
@@ -5457,7 +5632,7 @@ tube's length.
 
 The row at
 Mach 1.077 goes to [the transonic increment](../decisions-and-roadmap.md#m1-14c), where the long
-Arcas Robin model's slope reads both ways against the tunnel's, from 8.8% low to 27.1% high
+Arcas Robin model's slope reads both ways against the tunnel's, from 6.2% low to 27.1% high
 ([Normal force through Mach 1](#normal-force-through-mach-1)). The two rows above Mach 2.5 go to
 [the extended band's](../decisions-and-roadmap.md#m1-14h).
 
@@ -5785,6 +5960,7 @@ ellipse's integrals ([N09] eq. 3.70–3.71). Supersonic forcing and damping with
 [adr-028]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0028-drag-through-mach-1-niskanens-appendix-b-stoneys.md
 [adr-349]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0349-m2-3c6-in-four-the-public-nose-probe-first.md
 [adr-351]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0351-m1-14b-in-eight-the-basic-finners-normal-force-first.md
+[adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 [adr-362]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md
 [wind-tunnel]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/arcas-robin-wind-tunnel.json
 [drag-fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/drag-vs-mach.json

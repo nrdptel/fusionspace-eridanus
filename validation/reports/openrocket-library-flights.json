@@ -10,11 +10,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.779586,
+      "apogee_percent": -1.779573,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -0.671015,
+        "flight_time_percent": -0.67102,
         "in_scope": true,
         "landing_speed_percent": 0.039714,
         "meets_targets": false,
@@ -30,7 +30,7 @@
       "margin_cal": -0.016633,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.358894,
+      "max_speed_percent": -0.358936,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -44,11 +44,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.575845,
+      "apogee_percent": -1.575871,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -0.625536,
+        "flight_time_percent": -0.625566,
         "in_scope": true,
         "landing_speed_percent": 0.038263,
         "meets_targets": false,
@@ -64,7 +64,7 @@
       "margin_cal": 0.002532,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.374374,
+      "max_speed_percent": -0.374407,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -78,13 +78,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.233843,
+      "apogee_percent": -1.233802,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.071569,
+        "flight_time_percent": -0.071513,
         "in_scope": true,
-        "landing_speed_percent": -1.578237,
+        "landing_speed_percent": -1.578235,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -100,7 +100,7 @@
       "margin_cal": 0.004105,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.106325,
+      "max_speed_percent": -0.106302,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -114,13 +114,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.869179,
+      "apogee_percent": 0.869269,
       "chute_early_s": 1.45,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.261788,
+        "flight_time_percent": -0.261728,
         "in_scope": true,
-        "landing_speed_percent": -0.055373,
+        "landing_speed_percent": -0.055372,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -136,7 +136,7 @@
       "margin_cal": 0.004361,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.340987,
+      "max_speed_percent": -0.340984,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -150,13 +150,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -2.18536,
+      "apogee_percent": -2.185274,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -1.144149,
+        "flight_time_percent": -1.142595,
         "in_scope": true,
-        "landing_speed_percent": -0.046131,
+        "landing_speed_percent": -0.046136,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -172,7 +172,7 @@
       "margin_cal": 0.004361,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.340987,
+      "max_speed_percent": -0.340984,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -186,11 +186,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -2.635216,
+      "apogee_percent": -2.635221,
       "chute_early_s": 0.55,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -1.714029,
+        "flight_time_percent": -1.714038,
         "in_scope": true,
         "landing_speed_percent": 0.002421,
         "meets_targets": true,
@@ -208,7 +208,7 @@
       "margin_cal": 0.004105,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -1.56535,
+      "max_speed_percent": -1.565347,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -222,11 +222,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -2.594616,
+      "apogee_percent": -2.594701,
       "chute_early_s": 0.04,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -1.693619,
+        "flight_time_percent": -1.693724,
         "in_scope": true,
         "landing_speed_percent": 0.002446,
         "meets_targets": true,
@@ -244,7 +244,7 @@
       "margin_cal": 0.004813,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -1.020791,
+      "max_speed_percent": -1.020799,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -258,13 +258,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -7.426927,
+      "apogee_percent": -7.426918,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -7.780608,
+        "flight_time_percent": -7.813123,
         "in_scope": false,
-        "landing_speed_percent": 0.019893,
+        "landing_speed_percent": 0.019895,
         "meets_targets": false,
         "meets_targets_once_sized": false,
         "outcome": "compared"
@@ -276,15 +276,15 @@
       "flight": "C03/1",
       "launch_mass_percent": 0.003,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.058152,
+      "margin_at_openrocket_alpha_cal": 0.058153,
       "margin_cal": 0.058153,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -3.539355,
+      "max_speed_percent": -3.539354,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": {
-        "apogee_percent": 0.02439,
+        "apogee_percent": 0.0244,
         "max_speed_percent": 0.116558
       },
       "reference_same": true,
@@ -297,13 +297,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -6.489612,
+      "apogee_percent": -6.489601,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -6.751119,
+        "flight_time_percent": -6.749339,
         "in_scope": false,
-        "landing_speed_percent": 0.019591,
+        "landing_speed_percent": 0.019592,
         "meets_targets": false,
         "meets_targets_once_sized": false,
         "outcome": "compared"
@@ -319,12 +319,12 @@
       "margin_cal": 0.05637,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -2.27153,
+      "max_speed_percent": -2.271527,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": {
-        "apogee_percent": 0.014748,
-        "max_speed_percent": 0.048918
+        "apogee_percent": 0.01476,
+        "max_speed_percent": 0.048919
       },
       "reference_same": true,
       "rod_clearance_cg_cal": 0.004178,
@@ -336,13 +336,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -7.314206,
+      "apogee_percent": -7.314204,
       "chute_early_s": 0.08,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -7.118784,
+        "flight_time_percent": -7.118781,
         "in_scope": true,
-        "landing_speed_percent": 0.020562,
+        "landing_speed_percent": 0.020559,
         "meets_targets": false,
         "meets_targets_once_sized": false,
         "outcome": "compared"
@@ -362,7 +362,7 @@
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": {
-        "apogee_percent": 0.03104,
+        "apogee_percent": 0.031042,
         "max_speed_percent": 0.035029
       },
       "reference_same": true,
@@ -375,11 +375,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -6.09307,
+      "apogee_percent": -6.093068,
       "chute_early_s": 0.4,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -5.690879,
+        "flight_time_percent": -5.690877,
         "in_scope": true,
         "landing_speed_percent": 0.020634,
         "meets_targets": false,
@@ -393,15 +393,15 @@
       "flight": "C03/4",
       "launch_mass_percent": 0.004,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.060459,
+      "margin_at_openrocket_alpha_cal": 0.06046,
       "margin_cal": 0.06046,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -1.660649,
+      "max_speed_percent": -1.66065,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": {
-        "apogee_percent": 0.032779,
+        "apogee_percent": 0.032781,
         "max_speed_percent": 0.024197
       },
       "reference_same": true,
@@ -414,13 +414,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -7.124835,
+      "apogee_percent": -7.124819,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -7.311508,
+        "flight_time_percent": -7.308723,
         "in_scope": false,
-        "landing_speed_percent": 0.019531,
+        "landing_speed_percent": 0.019529,
         "meets_targets": false,
         "meets_targets_once_sized": false,
         "outcome": "compared"
@@ -436,15 +436,15 @@
       "margin_cal": 0.072976,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -4.029747,
+      "max_speed_percent": -4.029738,
       "nose_column": {
-        "apogee_percent": -6.404008,
-        "max_speed_percent": -2.577255
+        "apogee_percent": -6.403986,
+        "max_speed_percent": -2.57729
       },
       "nose_column_skipped": null,
       "on_openrocket_s_drag": {
-        "apogee_percent": 0.009506,
-        "max_speed_percent": 0.037907
+        "apogee_percent": 0.009513,
+        "max_speed_percent": 0.037889
       },
       "reference_same": true,
       "rod_clearance_cg_cal": -0.012415,
@@ -456,11 +456,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 1.914055,
+      "apogee_percent": 1.914059,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 1.627098,
+        "flight_time_percent": 1.627102,
         "in_scope": true,
         "landing_speed_percent": 0.003828,
         "meets_targets": true,
@@ -472,7 +472,7 @@
       "flight": "C04/1",
       "launch_mass_percent": -0.001,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.022316,
+      "margin_at_openrocket_alpha_cal": 0.022317,
       "margin_cal": 0.022318,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
@@ -490,11 +490,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.488427,
+      "apogee_percent": -1.488525,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.8681,
+        "flight_time_percent": -0.868211,
         "in_scope": true,
         "landing_speed_percent": 0.003361,
         "meets_targets": true,
@@ -510,7 +510,7 @@
       "margin_cal": 0.000254,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.272683,
+      "max_speed_percent": -0.272685,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -524,11 +524,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.025267,
+      "apogee_percent": -1.025261,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.272642,
+        "flight_time_percent": -0.272656,
         "in_scope": true,
         "landing_speed_percent": 0.003275,
         "meets_targets": true,
@@ -544,7 +544,7 @@
       "margin_cal": 0.011339,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.087263,
+      "max_speed_percent": -0.087276,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -558,11 +558,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.247982,
+      "apogee_percent": -1.247781,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.254648,
+        "flight_time_percent": -0.254519,
         "in_scope": true,
         "landing_speed_percent": 0.003493,
         "meets_targets": true,
@@ -592,11 +592,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -0.43276,
+      "apogee_percent": -0.43285,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.237655,
+        "flight_time_percent": -0.237747,
         "in_scope": true,
         "landing_speed_percent": 0.003176,
         "meets_targets": true,
@@ -608,11 +608,11 @@
       "flight": "C05/4",
       "launch_mass_percent": 0.0,
       "mach": "transonic",
-      "margin_at_openrocket_alpha_cal": 0.000685,
+      "margin_at_openrocket_alpha_cal": 0.000686,
       "margin_cal": 0.000687,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.097369,
+      "max_speed_percent": 0.097385,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -626,11 +626,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.089212,
+      "apogee_percent": -1.089321,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.36689,
+        "flight_time_percent": -0.366981,
         "in_scope": true,
         "landing_speed_percent": 0.003489,
         "meets_targets": true,
@@ -646,7 +646,7 @@
       "margin_cal": 0.000166,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.211146,
+      "max_speed_percent": -0.211145,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -660,7 +660,7 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -0.530891,
+      "apogee_percent": -0.531199,
       "chute_early_s": null,
       "descent": {
         "outcome": "neither tool deploys a device"
@@ -672,14 +672,14 @@
       "flight": "C06/1",
       "launch_mass_percent": -0.77,
       "mach": "supersonic",
-      "margin_at_openrocket_alpha_cal": 0.053974,
+      "margin_at_openrocket_alpha_cal": 0.058471,
       "margin_cal": 0.060352,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.445745,
+      "max_speed_percent": 0.44573,
       "nose_column": {
-        "apogee_percent": 9.446401,
-        "max_speed_percent": 3.790765
+        "apogee_percent": 9.445948,
+        "max_speed_percent": 3.790743
       },
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -693,13 +693,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -2.127936,
+      "apogee_percent": -2.127902,
       "chute_early_s": 0.55,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -2.051991,
+        "flight_time_percent": -2.051979,
         "in_scope": true,
-        "landing_speed_percent": 0.000991,
+        "landing_speed_percent": 0.00101,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -711,11 +711,11 @@
       "flight": "C07/1",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.003238,
+      "margin_at_openrocket_alpha_cal": 0.003239,
       "margin_cal": 0.003239,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.768603,
+      "max_speed_percent": -0.768556,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -729,7 +729,7 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.125299,
+      "apogee_percent": -1.125298,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
@@ -766,13 +766,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.005403,
+      "apogee_percent": -1.005385,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -1.139182,
+        "flight_time_percent": -1.139203,
         "in_scope": true,
-        "landing_speed_percent": 0.018809,
+        "landing_speed_percent": 0.018893,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -786,7 +786,7 @@
       "margin_cal": 0.045475,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.19955,
+      "max_speed_percent": -0.199547,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -800,13 +800,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -0.56074,
+      "apogee_percent": -0.560712,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.734211,
+        "flight_time_percent": -0.7341,
         "in_scope": true,
-        "landing_speed_percent": 0.018817,
+        "landing_speed_percent": 0.018814,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -816,11 +816,11 @@
       "flight": "C09/2",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.04456,
+      "margin_at_openrocket_alpha_cal": 0.044561,
       "margin_cal": 0.044561,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.20079,
+      "max_speed_percent": -0.200777,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -834,13 +834,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -0.906041,
+      "apogee_percent": -0.905975,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.929927,
+        "flight_time_percent": -0.928329,
         "in_scope": true,
-        "landing_speed_percent": 0.018682,
+        "landing_speed_percent": 0.018766,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -850,11 +850,11 @@
       "flight": "C09/3",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.044141,
+      "margin_at_openrocket_alpha_cal": 0.044143,
       "margin_cal": 0.044143,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.503819,
+      "max_speed_percent": -0.503809,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -868,13 +868,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -3.108548,
+      "apogee_percent": -3.108833,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -2.970306,
+        "flight_time_percent": -2.970483,
         "in_scope": true,
-        "landing_speed_percent": 0.018721,
+        "landing_speed_percent": 0.018806,
         "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -884,11 +884,11 @@
       "flight": "C09/4",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.044397,
+      "margin_at_openrocket_alpha_cal": 0.044398,
       "margin_cal": 0.044398,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.473665,
+      "max_speed_percent": -0.473907,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -902,13 +902,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -3.621567,
+      "apogee_percent": -3.621468,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -3.456417,
+        "flight_time_percent": -3.456278,
         "in_scope": true,
-        "landing_speed_percent": 0.018709,
+        "landing_speed_percent": 0.018796,
         "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -918,11 +918,11 @@
       "flight": "C09/5",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.034973,
+      "margin_at_openrocket_alpha_cal": 0.034974,
       "margin_cal": 0.034974,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.410597,
+      "max_speed_percent": -0.410589,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -936,13 +936,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -4.82038,
+      "apogee_percent": -4.820259,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -4.59836,
+        "flight_time_percent": -4.598167,
         "in_scope": true,
-        "landing_speed_percent": 0.018629,
+        "landing_speed_percent": 0.018714,
         "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -952,11 +952,11 @@
       "flight": "C09/6",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.047776,
+      "margin_at_openrocket_alpha_cal": 0.047777,
       "margin_cal": 0.047777,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.889542,
+      "max_speed_percent": -0.889586,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -970,13 +970,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -4.778597,
+      "apogee_percent": -4.778583,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -4.549435,
+        "flight_time_percent": -4.549366,
         "in_scope": true,
-        "landing_speed_percent": 0.018522,
+        "landing_speed_percent": 0.018606,
         "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -986,11 +986,11 @@
       "flight": "C09/7",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.040203,
+      "margin_at_openrocket_alpha_cal": 0.040204,
       "margin_cal": 0.040204,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.835089,
+      "max_speed_percent": -0.835054,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1004,13 +1004,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -4.886505,
+      "apogee_percent": -4.88632,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -4.66896,
+        "flight_time_percent": -4.66879,
         "in_scope": true,
-        "landing_speed_percent": 0.018431,
+        "landing_speed_percent": 0.018516,
         "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -1020,11 +1020,11 @@
       "flight": "C09/8",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.039701,
+      "margin_at_openrocket_alpha_cal": 0.039702,
       "margin_cal": 0.039702,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.369121,
+      "max_speed_percent": -0.369109,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1038,13 +1038,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -4.396499,
+      "apogee_percent": -4.396389,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": -4.18433,
+        "flight_time_percent": -4.184252,
         "in_scope": true,
-        "landing_speed_percent": 0.018452,
+        "landing_speed_percent": 0.018453,
         "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -1058,7 +1058,7 @@
       "margin_cal": 0.038474,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.31657,
+      "max_speed_percent": -0.316617,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1072,11 +1072,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.530822,
+      "apogee_percent": 0.530979,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.4449,
+        "flight_time_percent": 0.445023,
         "in_scope": true,
         "landing_speed_percent": 0.007575,
         "meets_targets": true,
@@ -1091,11 +1091,11 @@
       "flight": "C11/2",
       "launch_mass_percent": 0.0,
       "mach": "transonic",
-      "margin_at_openrocket_alpha_cal": 0.000221,
+      "margin_at_openrocket_alpha_cal": 0.000222,
       "margin_cal": 0.000226,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.040072,
+      "max_speed_percent": 0.040164,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1109,11 +1109,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 1.013439,
+      "apogee_percent": 1.013442,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.912455,
+        "flight_time_percent": 0.912458,
         "in_scope": true,
         "landing_speed_percent": 0.007607,
         "meets_targets": true,
@@ -1128,7 +1128,7 @@
       "flight": "C11/3",
       "launch_mass_percent": 0.0,
       "mach": "transonic",
-      "margin_at_openrocket_alpha_cal": -0.000853,
+      "margin_at_openrocket_alpha_cal": -0.000852,
       "margin_cal": -0.000849,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
@@ -1146,11 +1146,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.585005,
+      "apogee_percent": -1.586469,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": 3.14126,
+        "flight_time_percent": 3.133151,
         "in_scope": true,
         "landing_speed_percent": 0.005646,
         "meets_targets": false,
@@ -1164,11 +1164,11 @@
       "flight": "C12/1",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.006998,
+      "margin_at_openrocket_alpha_cal": 0.010037,
       "margin_cal": 0.030809,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.297838,
+      "max_speed_percent": -0.297918,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1182,11 +1182,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.587452,
+      "apogee_percent": -1.588857,
       "chute_early_s": null,
       "descent": {
         "deployments_within": false,
-        "flight_time_percent": 2.851279,
+        "flight_time_percent": 2.843611,
         "in_scope": true,
         "landing_speed_percent": 0.005645,
         "meets_targets": false,
@@ -1200,11 +1200,11 @@
       "flight": "C12/2",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.007385,
+      "margin_at_openrocket_alpha_cal": 0.011115,
       "margin_cal": 0.036551,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.466759,
+      "max_speed_percent": -0.466716,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1218,11 +1218,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.35263,
+      "apogee_percent": -1.353772,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.558337,
+        "flight_time_percent": 0.550801,
         "in_scope": true,
         "landing_speed_percent": 0.005626,
         "meets_targets": true,
@@ -1236,11 +1236,11 @@
       "flight": "C12/3",
       "launch_mass_percent": 0.0,
       "mach": "subsonic",
-      "margin_at_openrocket_alpha_cal": 0.003301,
+      "margin_at_openrocket_alpha_cal": 0.004463,
       "margin_cal": 0.012458,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.180454,
+      "max_speed_percent": -0.180452,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1281,18 +1281,18 @@
         "deployments_within": 3,
         "flight_time_percent": {
           "count": 3,
-          "max": -6.751119,
-          "mean_absolute": 7.281078333333333,
-          "median": -7.311508,
-          "min": -7.780608
+          "max": -6.749339,
+          "mean_absolute": 7.290395,
+          "median": -7.308723,
+          "min": -7.813123
         },
         "flights": 3,
         "landing_speed_percent": {
           "count": 3,
-          "max": 0.019893,
-          "mean_absolute": 0.019671666666666667,
-          "median": 0.019591,
-          "min": 0.019531
+          "max": 0.019895,
+          "mean_absolute": 0.019672,
+          "median": 0.019592,
+          "min": 0.019529
         },
         "meeting_targets": 0,
         "meeting_targets_once_sized": 0
@@ -1302,18 +1302,18 @@
         "deployments_within": 21,
         "flight_time_percent": {
           "count": 31,
-          "max": 3.14126,
-          "mean_absolute": 1.9636009354838702,
-          "median": -0.8681,
-          "min": -7.118784
+          "max": 3.133151,
+          "mean_absolute": 1.9627395806451617,
+          "median": -0.868211,
+          "min": -7.118781
         },
         "flights": 31,
         "landing_speed_percent": {
           "count": 31,
           "max": 0.039714,
-          "mean_absolute": 0.06546377419354836,
+          "mean_absolute": 0.06548890322580644,
           "median": 0.005646,
-          "min": -1.578237
+          "min": -1.578235
         },
         "meeting_targets": 19,
         "meeting_targets_once_sized": 29
@@ -1365,24 +1365,24 @@
         "scored_by_cause": {
           "hpr's own drag coefficient": {
             "count": 3,
-            "max": -6.489612,
-            "mean_absolute": 7.013791333333334,
-            "median": -7.124835,
-            "min": -7.426927
+            "max": -6.489601,
+            "mean_absolute": 7.013779333333333,
+            "median": -7.124819,
+            "min": -7.426918
           },
           "no named cause": {
             "count": 26,
-            "max": 1.914055,
-            "mean_absolute": 1.9146982692307692,
-            "median": -1.300306,
-            "min": -4.886505
+            "max": 1.914059,
+            "mean_absolute": 1.9148560384615387,
+            "median": -1.3007765,
+            "min": -4.88632
           },
           "reference parachute open before apogee": {
             "count": 6,
-            "max": 0.869179,
-            "mean_absolute": 3.6057038333333327,
-            "median": -2.614916,
-            "min": -7.314206
+            "max": 0.869269,
+            "mean_absolute": 3.6057275,
+            "median": -2.614961,
+            "min": -7.314204
           }
         }
       },
@@ -1398,16 +1398,16 @@
         "scored_by_cause": {
           "hpr's own drag coefficient": {
             "count": 3,
-            "max": -2.27153,
-            "mean_absolute": 3.280210666666667,
-            "median": -3.539355,
-            "min": -4.029747
+            "max": -2.271527,
+            "mean_absolute": 3.2802063333333336,
+            "median": -3.539354,
+            "min": -4.029738
           },
           "no named cause": {
             "count": 32,
             "max": 1.328449,
-            "mean_absolute": 0.5915017187500001,
-            "median": -0.340987,
+            "mean_absolute": 0.5915141875,
+            "median": -0.340984,
             "min": -3.935917
           }
         }

@@ -2,10 +2,10 @@
 
 This note reads NASA TN D-4013's fins-on and fins-off plots for its two Arcas models past ±4°, where
 [finned-normal-force-at-angle](finned-normal-force-at-angle.md) left them, beside the simulators' two forms. It serves
-[issue #1538][i1538] and [M1.14e][m1-14e], which need a finned body's measured normal-force coefficient (C_N) and
-center of pressure (CP) past 17°. The models are 18.2 and 23.8 calibers long, with four fins of 0.93 caliber's span
-[2], tested tripped at Mach 0.60 and up, not at a tip-off's Mach under 0.2. **Inference** marks this note's own
-arithmetic. Read 2026-12-09.
+[issue #1538][i1538] and [M1.14e][m1-14e], which need a finned body's measured normal-force coefficient (C_N) and center
+of pressure (CP) past 17°. The models are 18.2 and 23.8 calibers long, with four fins of 0.93 caliber's span [2], tested
+tripped at Mach 0.60 and up, not at a tip-off's Mach under 0.2. **Inference** marks this note's own arithmetic. Read
+2026-12-09. HPR Sim's form here is the one before [ADR-494](../decisions/0494-fins-at-large-angles.md), with no stall.
 
 **In short: the pitch-up the report names comes in two stages; at roll 0° the second is the fins' share.** On all 11
 fins-on curves read past 4°, the CP is farthest aft at about 8°, then moves 0.8 to 2.3 calibers forward by the last
@@ -51,9 +51,12 @@ against α first goes from negative to positive (**Inference**, from [1] Figs. 7
 | Short, 0.80, 0° | 13.66 | 14.19 at 8.1° | 12.2° to 16.4° | 13.01 at 16.4° | 1.18 |
 | Short, 0.80, 45° | 13.50 | 14.08 at 8.1° | 12.2° to 16.4° | 13.19 at 20.7° | 0.89 |
 | Long, 0.60, 0° | 18.23 | 18.56 at 8.2° | 12.3° to 16.6° | 16.26 at 21.0° | 2.30 |
-| Long, 0.60, 45° | 17.77 | 17.97 at 8.2° | 16.6° to 21.0° | 16.87 at 21.0° | 1.11 |
+| Long, 0.60, 45° | 17.77 | 18.10 at 8.2° | 16.6° to 21.0° | 16.87 at 21.0° | 1.23 |
 | Long, 0.80, 0° | 17.87 | 18.35 at 8.2° | 8.2° to 12.5° | 16.11 at 21.3° | 2.24 |
-| Long, 0.80, 45° | 17.56 | 17.92 at 8.2° | 12.5° to 16.8° | 16.69 at 21.4° | 1.23 |
+| Long, 0.80, 45° | 17.56 | 18.01 at 8.2° | 12.5° to 16.8° | 16.69 at 21.4° | 1.32 |
+
+The long model's points at 8.2° and roll 45° sit between other symbols. First read at C_N 2.190 and 2.158, they were read
+again on 2026-12-25, by two readers apart, at 2.01 and 2.03, as the tables have them. The pooled errors below predate that.
 
 - At roll 22.5° the CP is farthest aft at 8.1° to 8.2°, then moves 1.15 to 1.98 calibers forward. Rolling 45° delays
   the turn one test angle at Mach 0.60 and halves the long model's move (at roll 0°, nearly twice the short one's).
@@ -107,7 +110,7 @@ roll. Fitted as the committed report fits, form H's hand model gives its four Ar
 | Short, 10° | 0.66, 5.71 | 2.81, 14.29 | 2.50, 14.10 | 1.66, 13.95 | 2.21, 12.89 |
 | Short, 15° | 1.31, 6.88 | 3.75, 13.56 | 4.09, 13.87 | 2.48, 13.95 | 3.72, 12.54 |
 | Short, 20° | 2.18, 7.82 | 5.00, 13.07 | 5.57, 13.37 | 3.31, 13.95 | 5.46, 12.26 |
-| Long, 10° | 0.78, 7.43 | 2.89, 18.41 | 2.72, 17.92 | 1.66, 18.36 | 2.43, 16.49 |
+| Long, 10° | 0.78, 7.43 | 2.89, 18.41 | 2.62, 17.97 | 1.66, 18.36 | 2.43, 16.49 |
 | Long, 15° | 1.60, 8.99 | 4.09, 17.29 | 4.41, 17.60 | 2.48, 18.36 | 4.21, 15.95 |
 | Long, 20° | 3.17, 11.16 | 5.76, 16.35 | 6.44, 16.98 | 3.31, 18.36 | 6.31, 15.55 |
 
@@ -134,9 +137,8 @@ roll. Fitted as the committed report fits, form H's hand model gives its four Ar
 ## The crossflow Reynolds number
 
 - **Below critical by the number.** Re on the diameter is 5.6 × 10⁵ at both Mach numbers, so Re_d·sin α is 0.98,
-  1.46, 1.92 and 2.02 × 10⁵ at 10°, 15°, 20° and 21° (**Inference**). Jorgensen's C_dn stays at 1.2 below "the
-  critical value of about 2 × 10⁵", then falls to 0.15 to 0.30 at crossflow Mach under about 0.5 (here 0.10 to 0.29)
-  [4, p. 15].
+  1.46, 1.92 and 2.02 × 10⁵ at 10°, 15°, 20° and 21° (**Inference**). Jorgensen's C_dn stays at 1.2 below "the critical
+  value of about 2 × 10⁵", then falls to 0.15 to 0.30 at crossflow Mach under 0.5 (here 0.10 to 0.29) [4, p. 15].
 - **The trip leaves it open.** The grit was put there "to obtain turbulent flow over the model" [1, p. 4], and the
   supercritical fall is the boundary layer turning turbulent before it separates [4, p. 15]; the rule has no term for
   a trip. Supercritical, it gives η·C_dn of 0.11 to 0.23 (**Inference**), far under the 0.70 to 0.80 these bodies need.
@@ -154,8 +156,7 @@ roll. Fitted as the committed report fits, form H's hand model gives its four Ar
    0.64 to 0.97 past 16.5° at roll 0°, and body lift at the measured need (η·C_dn 0.70 to 0.80 to 17°). Flying
    #1538's 13 crosswind flights with each, against form H as shipped, would bound the cost both ways.
 3. **The flight page's limit, "They overstate the forces at large α"** ([flight][fl]), holds on this body only past
-   the fins' break, and by roll: 8% to 17% at 0°, −1% to +8% at 22.5°, −8% to +2% at 45°. From 8° to 12.5° form H
-   reads up to 22% low, and Cranfield's table has it low to 17°. A sentence naming both would match the tests.
+   the fins' break, and by roll: 8% to 17% at 0°, −1% to +8% at 22.5°, −8% to +2% at 45°. Below it, it reads low.
 4. **RocketPy's form is the flattering one here:** past 16° its CP is 0.2 to 2.4 calibers aft of the measured and its
    C_N 26% to 49% low. A check holding HPR Sim to it at large angles holds it to the side this test says flatters.
 5. **The 2026-12-04 idea's check-cases row** ([ideas-accuracy-3](ideas-accuracy-3.md)) has HPR Sim's half here;
@@ -167,7 +168,6 @@ roll. Fitted as the committed report fits, form H's hand model gives its four Ar
 - Is the break between 12° and 16.5° the fins' stall or the forebody's vortices on them? Oil flow, a fins-alone test
   of this planform at Mach 0.6, or the side-force plots past 12° (not read) might split them.
 - Wall and sting effects from 12° to 21° are stated nowhere and bounded nowhere here.
-- Does the trip make this body's crossflow supercritical? η·C_dn is bounded only between 0.11 and 0.95.
 - Does the break move below Mach 0.6? The fins note has nothing at 0.8; here 0.80 breaks no later than 0.60.
 - TN D-4013's caliber drawing and TN D-4014's inches differ by up to 3% in the fin's sizes, 3.2% to 3.5% in its slope.
 - Not read: the Mach 0.90 to 1.20 panels, the 2° cant runs (Figs. 8 and 10), side force and yawing moment. The

@@ -1011,7 +1011,7 @@
       "type": "object",
       "properties": {
         "after_apogee": {
-          "description": "Whether it came after apogee, in the fall. With no recovery device opened, a peak in the\nfall is not a prediction: the fall rests on small-angle aerodynamics far outside their\nrange.",
+          "description": "Whether it came after apogee, in the fall. With no recovery device opened, a peak in the\nfall is not a prediction: the fall rests on aerodynamics far outside the angles they were\nchecked at.",
           "type": "boolean"
         },
         "height_above_ground_m": {
@@ -1957,7 +1957,7 @@
           }
         },
         "landing": {
-          "description": "Where and how fast the rocket landed. With no recovery device opened, the fall from apogee\nrests on small-angle aerodynamics far outside their range: not a prediction (the notes say\nso).",
+          "description": "Where and how fast the rocket landed. With no recovery device opened, the fall from apogee\nrests on aerodynamics far outside the angles they were checked at: not a prediction (the\nnotes say so).",
           "anyOf": [
             {
               "$ref": "#/$defs/Landing"

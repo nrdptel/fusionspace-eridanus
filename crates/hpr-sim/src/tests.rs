@@ -2,7 +2,7 @@
 
 use std::f64::consts::PI;
 
-use hpr_aero::Flow;
+use hpr_aero::{FinsAtAngle, Flow};
 use hpr_atmos::ConstantWind;
 use hpr_core::{DQuat, DVec3};
 
@@ -570,10 +570,10 @@ fn a_table_of_hpr_s_own_normal_force_flies_as_hpr_does() {
     // crosswind, lands its apogee where hpr's own components do: the table's static force at the
     // center of mass's flow and hpr's damping from the components add up to hpr's own. What's left
     // is the table's interpolation. The same at 0°, 2° and 4° only, a RASAero II export's angles,
-    // flies past 4° on the table's continuation: hpr's body lift grows as `sin² α`, the form the
-    // continuation gives its nonlinear share, so it lands close too.
-    let own = valetudo(windy(), FlightSettings::default());
-    let aero = own.aero().clone();
+    // flies past 4° on the table's continuation, which gives the nonlinear share `sin² α`. hpr's
+    // body lift grows that way, so without the fins' own curve past small angles its apogee is close too.
+    // With it (`FinsAtAngle::Datcom`) the export can't know the fins stall, and its apogee is 7.62 m off.
+    let own = |fins| valetudo(windy(), FlightSettings::default()).with_fins_at_angle(fins);
     let dense: Vec<f64> = (0..=178).map(|i| 0.5 * f64::from(i)).collect();
     let apogee = |sim: Simulation| {
         sim.run(&mut ())
@@ -582,22 +582,24 @@ fn a_table_of_hpr_s_own_normal_force_flies_as_hpr_does() {
             .unwrap()
             .sample
     };
-    let own = apogee(own);
-    let gap = |alphas_deg: &[f64]| {
+    let gap = |fins, alphas_deg: &[f64]| {
         let tabled = apogee(
-            valetudo(windy(), FlightSettings::default())
-                .with_normal_force_table(own_table(&aero, alphas_deg))
+            own(fins)
+                .with_normal_force_table(own_table(own(fins).aero(), alphas_deg))
                 .unwrap(),
         );
-        tabled.cg_enu_m - own.cg_enu_m
+        tabled.cg_enu_m - apogee(own(fins)).cg_enu_m
     };
-    // Measured: 7.8 mm on a 779 m apogee dense, and 5.5 cm at 0°, 2° and 4°. At 0°, 1°, 2°, 4°,
-    // 8°, 16°, 30°, 60° and 89°, every Mach 0.05, the interpolation between the wide columns put
-    // it 1.18 m upwind.
-    let dense_gap = gap(&dense);
+    // Measured: 1.8 mm dense, and 1.9 cm at 0°, 2° and 4° without the curve. At 0°, 1°, 2°, 4°, 8°,
+    // 16°, 30°, 60° and 89°, every Mach 0.05, the interpolation between the wide columns put it
+    // 1.18 m upwind (before the curve).
+    let dense_gap = gap(FinsAtAngle::Datcom, &dense);
     assert!(dense_gap.length() < 0.05, "{dense_gap:?}");
-    let export_gap = gap(&[0.0, 2.0, 4.0]);
+    let export = [0.0, 2.0, 4.0];
+    let export_gap = gap(FinsAtAngle::SinAlpha, &export);
+    let stalling_gap = gap(FinsAtAngle::Datcom, &export).length();
     assert!(export_gap.length() < 0.1, "{export_gap:?}");
+    assert!((5.0..8.0).contains(&stalling_gap), "{stalling_gap}");
 }
 
 /// Valetudo's windy environment: 5 m/s from the west.
@@ -605,8 +607,7 @@ fn windy() -> Environment {
     windy_environment(ConstantWind::new(5.0, 1.5 * PI).unwrap())
 }
 
-/// hpr's own whole-rocket normal force as the flight sums it, fin sets' force times `sin α/α`
-/// (ADR-011), as a table at `alphas_deg` and every Mach 0.01 to 1.
+/// hpr's own whole-rocket normal force as a table at `alphas_deg` and every Mach 0.01 to 1.
 fn own_table(aero: &hpr_aero::AeroModel, alphas_deg: &[f64]) -> hpr_aero::NormalForceTable {
     use hpr_aero::{NormalForceColumn, NormalForceTable};
     use hpr_core::interp::{Extrapolation, Interpolation, Table1D};
@@ -617,25 +618,13 @@ fn own_table(aero: &hpr_aero::AeroModel, alphas_deg: &[f64]) -> hpr_aero::Normal
         let alpha = alpha_deg.to_radians();
         let (mut slopes, mut cps) = (Vec::new(), Vec::new());
         for &mach in &machs {
-            if alpha == 0.0 {
-                let force = aero.normal_force(&Flow::axial(mach)).unwrap();
-                slopes.push(force.slope_per_rad);
-                cps.push(force.cp_station_m.unwrap());
-                continue;
-            }
-            let (mut force, mut moment) = (0.0, 0.0);
-            let components = aero.components(&Flow::new(mach, alpha, 0.0)).unwrap();
-            for (index, component) in components.iter().enumerate() {
-                let scale = if index >= aero.fin_set_start() {
-                    alpha.sin() / alpha
-                } else {
-                    1.0
-                };
-                force += component.normal_force.coefficient * scale;
-                moment += component.normal_force.moment_m * scale;
-            }
-            slopes.push(force / alpha);
-            cps.push(moment / force);
+            let force = aero.normal_force(&Flow::new(mach, alpha, 0.0)).unwrap();
+            slopes.push(if alpha == 0.0 {
+                force.slope_per_rad
+            } else {
+                force.coefficient / alpha
+            });
+            cps.push(force.cp_station_m.unwrap());
         }
         let table = |ys| {
             Table1D::new(
@@ -870,7 +859,7 @@ fn rk4_and_dormand_prince_fly_the_same_trajectory() {
     assert_eq!(fixed.termination, Termination::GroundHit);
     let apogee = |r: &crate::flight::FlightResult| r.event(EventKind::Apogee).unwrap().sample;
     let (a, b) = (apogee(&adaptive), apogee(&fixed));
-    // Measured: 1.2e-5 m and 2.1e-7 s, Dormand–Prince's own error at its tolerance; RK4 gives the
+    // Measured: 1.4e-5 m and 1.4e-7 s, Dormand–Prince's own error at its tolerance; RK4 gives the
     // same apogee at 2, 1 and 0.5 ms. Before motors were evaluated inside their burn at the
     // interval ends, RK4 converged at first order (5.1 mm at 2 ms).
     assert!((a.height_above_ground_m - b.height_above_ground_m).abs() < 4e-5);

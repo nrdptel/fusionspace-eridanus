@@ -30,12 +30,12 @@
 
 use std::path::Path;
 
-use hpr_aero::{DragTable, Flow, NormalForceColumn, NormalForceTable};
+use hpr_aero::{BodyLift, DragTable, FinsAtAngle, Flow, NormalForceColumn, NormalForceTable};
 use hpr_core::DVec3;
 use hpr_core::interp::{Extrapolation, Interpolation, Table1D};
 use hpr_design::{MassProperties, Rocket};
 use hpr_sim::{
-    Device, DeviceDrag, Direction, EventKind, FlightSettings, Rail, Sample, Simulation,
+    Device, DeviceDrag, Direction, EventKind, FlightSettings, Observer, Rail, Sample, Simulation,
     Termination, Trigger, UserEvent,
 };
 use serde::{Deserialize, Serialize};
@@ -106,6 +106,23 @@ pub enum NormalForce {
 /// the top of its path, is not recorded; the guided and the tip-off flight fly the same table.
 const RECORDED_TOP_ANGLE_RAD: f64 = 1.5;
 
+/// HPR Sim's own normal force with a part of it changed, to ask what a flight owes to that part.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OwnForce {
+    /// What the fin sets' normal force does past small angles of attack.
+    pub fins_at_angle: FinsAtAngle,
+    /// How the body's lift is sized.
+    pub body_lift: BodyLift,
+}
+
+impl OwnForce {
+    /// The normal force as HPR Sim flies it.
+    pub const SHIPPED: Self = Self {
+        fins_at_angle: FinsAtAngle::Datcom,
+        body_lift: BodyLift::JORGENSEN,
+    };
+}
+
 /// Flies, in HPR Sim, the flight of `case` (a case of the oracle's report, with its `rail` and
 /// `site`) in `wind` (one of the case's `winds`, with the wind and what the flight carried) on
 /// the constant drag coefficient `declared_cd0` (the report's `[Mach, C_D]` rows) and the
@@ -124,6 +141,23 @@ pub fn fly(
     wind: &Value,
     declared_cd0: &Value,
     (normal_force, tip_off): (NormalForce, bool),
+) -> Result<Flown, ValidateError> {
+    let how = (normal_force, tip_off, OwnForce::SHIPPED);
+    fly_watched(root, case, wind, declared_cd0, how, &mut ())
+}
+
+/// [`fly`] with HPR Sim's own normal force as `own` has it, watched by `observer`.
+///
+/// # Errors
+///
+/// As [`fly`], and whatever `observer` returns.
+pub fn fly_watched(
+    root: &Path,
+    case: &Value,
+    wind: &Value,
+    declared_cd0: &Value,
+    (normal_force, tip_off, own): (NormalForce, bool, OwnForce),
+    observer: &mut dyn Observer,
 ) -> Result<Flown, ValidateError> {
     let name = case["name"].as_str().unwrap_or("(unnamed)").to_owned();
     let label = format!(
@@ -219,6 +253,10 @@ pub fn fly(
             .with_reference_diameter_m(2.0 * radius_m)
             .map_err(|error| refuse(format!("the declared drag's reference diameter: {error}")))?,
     );
+    let simulation = simulation
+        .with_fins_at_angle(own.fins_at_angle)
+        .with_body_lift(own.body_lift)
+        .map_err(&failed)?;
     let simulation = match normal_force {
         NormalForce::Own => simulation,
         NormalForce::Recorded => {
@@ -382,7 +420,7 @@ pub fn fly(
             direction: Direction::Falling,
             function: Box::new(move |sample: &Sample| sample.height_above_ground_m - h0),
         });
-    let result = simulation.run(&mut ()).map_err(&failed)?;
+    let result = simulation.run(observer).map_err(&failed)?;
     if result.termination != Termination::GroundHit {
         return Err(refuse(format!(
             "the flight ended as {:?}, not at the ground",

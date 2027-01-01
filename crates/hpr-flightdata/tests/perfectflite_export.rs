@@ -318,7 +318,7 @@ fn a_swinging_flights_opening_and_drogue_read_where_the_log_puts_them() {
     let interval = opening.interval_s.unwrap();
     assert_eq!(
         format!("{:.2} {:.2}", interval.low, interval.high),
-        "89.47 108.31"
+        "89.49 108.33"
     );
     assert_eq!(format!("{:.1}", drogue.rate_m_s), "17.3");
     // Its bound, as `hpr analyze` prints it rounded up: within 1.4 m/s.

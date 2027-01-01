@@ -237,9 +237,9 @@ positions are checked against OpenRocket alone ([`.ork` design files](format/ork
 OpenRocket 24.12 ([Mass properties](physics/mass.md#checked-against-openrocket)). Pods and fins on a
 nose cone are read, weighed and flown ([Pods](physics/aero.md#pods)). So are parallel stages on a
 rocket of one stage on the axis ([Parallel stages](physics/design.md#parallel-stages)). Three results on OpenRocket's examples with these parts stand apart. A pod
-example's sustainer reads 38.42% below OpenRocket's apogee; it turns over before apogee in both
-programs. OpenRocket aborts its own flight of that example's first configuration, so that one is
-compared only up to the abort. And on two pod examples the stability margin reads about 0.07
+example's unstable sustainer reads 53.83% above OpenRocket's apogee; it turns over in OpenRocket and
+climbs in HPR Sim, and no logged flight checks either. OpenRocket aborts its own flight of that
+example's first configuration, so that one is compared only up to the abort. And on two pod examples the stability margin reads about 0.07
 calibers high, the flattering side. A part HPR Sim can't shape honestly is left out with a
 warning. A file from OpenRocket's development line flies its motors' nozzle exits
 ([the nozzle exit](format/ork.md#where-the-thrust-curve-comes-from)). One whose stored simulation
@@ -288,8 +288,8 @@ bound, unless the reading is a floor, which has no upper figure ([The
 90% intervals](physics/log-readings.md#the-90-intervals); not yet checked on a real flight,
 [evidence row G34](evidence.md#g34)). The library's smoother fuses a log's barometer, accelerometer
 and GNSS receiver into the height and vertical speed at every sample, each with a 90% interval. At
-four moments of each synthetic flight with a barometer, the three sets' intervals hold between 95.1%
-and 100% of the truths, and no logger's fewer than 90.3%. Those sets
+four moments of each synthetic flight with a barometer, the three sets' intervals hold between 95.7%
+and 100% of the truths, and no logger's fewer than 91.7%. Those sets
 were seen while its rules were set. It isn't yet checked against a real flight's ([The
 smoother](physics/smoother.md)).
 
@@ -412,9 +412,12 @@ Arcas Robin comparisons, with their measured error ranges, are in
 [Aerodynamics](physics/aero.md) and [Accuracy](accuracy.md).
 
 HPR Sim's models are for small angles of attack: its accuracy work assumes 15° or less
-([the operating envelope](VALIDATION.md#operating-envelope)). Nothing models [stall](glossary.md#stall), the loss of lift
-at a large angle of attack, yet a flight uses the same models at every angle. So results near
-rail exit in a strong crosswind, and near apogee, are the least trustworthy.
+([the operating envelope](VALIDATION.md#operating-envelope)). Below about Mach 1.2, the fins' force follows a
+published curve at every angle. It takes them through their [stall](glossary.md#stall), the loss of lift at a large
+angle of attack.
+It is checked in wind tunnels to 28° and against no real flight
+([Fins at large angles](physics/aero.md#fins-at-large-angles)). So results near rail exit in a strong
+crosswind, and near apogee, are the least trustworthy.
 
 ### Staging, two-stage rockets, clusters and air starts
 
@@ -709,13 +712,13 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
 - **Whole flights match RocketPy's in height, speed and time when both codes fly the same drag.**
   Six of RocketPy's example rockets agree within 3% on apogee, speeds, burnout and flight time
   ([the whole-flight cases](decisions-and-roadmap.md#m2-1b2)). So does where they go, except for
-  rockets that leave the rail slowly in a wind. There, three things move HPR Sim's drift: its
-  [body lift](glossary.md#body-lift), which RocketPy leaves out, its later release from the rail,
-  and for one rocket its simpler fin model. They put the apogee's drift −4.333% to −38.158% from
-  RocketPy's, and the landing's −21.686% to +36.678% ([report][report];
-  [Accuracy](accuracy.md#whole-flights-against-rocketpy)). With HPR Sim's own drag, against
-  RocketPy flying the drag its examples ship, HPR Sim's heights differ from RocketPy's by −10.205%
-  to +9.387% ([report][report]). The larger gaps are where the two drags differ most. HPR Sim's
+  two rockets that leave the rail slowly in a wind. There, four things move HPR Sim's drift. Two
+  RocketPy leaves out: its [body lift](glossary.md#body-lift) and its fins' force at a steep angle.
+  The others are its later release from the rail and, for one rocket, its simpler fin model. They put the
+  apogee's drift −5.048% and −16.417% from RocketPy's, and the landing's −11.204% and +15.710%
+  ([report][report]; [Accuracy](accuracy.md#whole-flights-against-rocketpy)). With HPR Sim's own drag, against
+  RocketPy flying the drag its examples ship, HPR Sim's heights differ from RocketPy's by
+  −11.371% to +9.381% ([report][report]). The larger gaps are where the two drags differ most. HPR Sim's
   drag is well below the example's for two rockets. It's above it at high speed for Prometheus
   2022, which flies through Mach 1
   ([Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)).
@@ -794,7 +797,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
     and center of pressure were checked at Mach 0 against Barrowman's worked examples. From Mach
     0.6 to 4.63, against the same wind tunnel, they miss at Mach 0.8, 0.9, 0.95 and 1.2 on the
     short model, and at 0.9, 1.0, 1.2, 1.8 and 2.3 on the long one. Where the center of pressure
-    misses up to Mach 1.2, it reads 0.67 to 2.36 calibers aft of the tunnel's, the flattering side
+    misses up to Mach 1.2, it reads 0.67 to 2.41 calibers aft of the tunnel's, the flattering side
     for the margin; the short model's miss at Mach 1.2 is on lift alone. At Mach 1.8 and 2.3 the long model's
     center of pressure reads 0.52 to 0.53 calibers forward, the cautious side. From Mach 2.96 up,
     both are within target.

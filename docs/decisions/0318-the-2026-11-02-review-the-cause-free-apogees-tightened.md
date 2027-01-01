@@ -1,6 +1,6 @@
 # ADR-318: The 2026-11-02 review: the cause-free apogees tightened (2026-11-02)
 
-- **Status:** accepted; tightens [M2.1][m2-1]'s gate on the apogee of the six RocketPy comparisons flown on the same inputs with no written model difference, as [ADR-289][adr-289] did, from 0.5% to 0.35%, and adds a one-sided stop: none of the nine same-drag apogees may read low by more than 0.001%.
+- **Status:** accepted; tightens [M2.1][m2-1]'s gate on the apogee of the six RocketPy comparisons flown on the same inputs with no written model difference, as [ADR-289][adr-289] did, from 0.5% to 0.35%, and adds a one-sided stop: none of the nine same-drag apogees may read low by more than 0.001%, amended by [ADR-494](0494-fins-at-large-angles.md) to 0.085% for Prometheus 2022 alone
 - **Summary:** In the RocketPy comparisons flown on the same inputs, the six apogees with no written model difference agree within 0.1123%, while RocketPy's own solver moves an apogee by at most 6.35e-6 of its value. The bound goes from 0.5% to 0.35%, 3.1 times the largest difference. All nine same-drag apogees read high, the cautious side for a waiver, and a test now stops one reading low. These bound agreement between two codes, not accuracy against a flight.
 
 [m2-1]: ../decisions-and-roadmap.md#m2-1

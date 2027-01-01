@@ -440,7 +440,7 @@ warning: flight, issue #1201: the design has no rail button or launch lug. So th
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.52 at 2.3 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.185%, while their top speeds agreed within 0.036%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
@@ -448,13 +448,13 @@ liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.15 s      1.8 m      (6 ft)    21.3 m/s    (69 ft/s)
 burnout               3.50 s    458.5 m   (1504 ft)   132.1 m/s   (433 ft/s)
 apogee               11.03 s    820.7 m   (2693 ft)     0.1 m/s     (0 ft/s)
-ground hit           29.32 s      0.0 m      (0 ft)    64.6 m/s   (212 ft/s)
+ground hit           29.24 s      0.0 m      (0 ft)    64.6 m/s   (212 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             175.1 m/s (575 ft/s) at 2.29 s
-top Mach number       0.526
-landing               17.1 m (56 ft) from the pad at 29.32 s, at 64.6 m/s (212 ft/s): with no recovery device opened soon after apogee, not a prediction
+top Mach number       0.516
+landing               34.1 m (112 ft) from the pad at 29.24 s, at 64.6 m/s (212 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -809,7 +809,7 @@ warning: stability, issue #172: the static margin read up to 0.1108 calibers abo
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.19 at 2.7 s
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.185%, while their top speeds agreed within 0.036%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.19 at 2.7 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
@@ -1019,12 +1019,10 @@ linked below writes it by stage, `[C6-7; 2× A3-4, B6-0]`. Its note begins with 
 [*Parts dropped still burning*](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#parts-dropped-still-burning)
 section holds.
 
-This sustainer is unstable, with a least margin of −4.21 calibers. OpenRocket's record flies it from
-a 0.15 m (5.9 in) rod at 28.61° N with no wind. In those conditions, HPR Sim's sustainer turns over
-at 2.05 s. `hpr sim`'s defaults are a 1.5 m (4.9 ft) rail on the equator with no wind. From there it turns
-over at about 3 s, still before its apogee. That launch tips it only in the plane
-its fins hold steady. Lean the rail 0.1° and it turns over at about 2 s, under thrust. Its apogee then
-falls from about 200 m (660 ft) to under 135 m (443 ft)
+This sustainer is unstable, with a least margin of −4.21 calibers. OpenRocket aborts its flight at
+1.81 s, as it starts to tumble. In HPR Sim it doesn't turn over. Its fins' force grows faster than
+the angle ([fins at large angles](physics/aero.md#fins-at-large-angles)), so it settles off its path
+and climbs. The apogee printed rests on that, and no logged flight checks it
 ([evidence row G17](evidence.md#g17)).
 
 `hpr sim` warns that the rocket is unstable under power and marks that apogee as not a prediction
@@ -1149,11 +1147,11 @@ a simulated flight, not a measurement
 
 static margin         2.63 calibers on the pad, 2.70 calibers off the rail; least in flight 2.70 calibers, at 0.21 s, before apogee
 CG and CP             0.478 m (18.8 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
-apogee                853.0 m (2799 ft) above the site at 11.31 s
-apogee, 50% range     795.1 to 907.4 m (2608 to 2977 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     738.8 to 1021.1 m (2423 to 3351 ft); such a range held the logged apogee on 50 of 60 flights
+apogee                851.9 m (2795 ft) above the site at 11.30 s
+apogee, 50% range     794.0 to 906.1 m (2605 to 2973 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     737.8 to 1019.9 m (2420 to 3346 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       30.1 m/s (98 ft/s)
-delay                 apogee 7.81 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
+delay                 apogee 7.80 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
@@ -1171,27 +1169,27 @@ warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth
 warning: drag, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.55 at 2.3 s
 warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
-warning: flight, issue #1538: the rocket meets the air at 9.3° at 0.21 s, within 1 s of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such angles is in question. On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing measured on a whole hobby rocket says which is nearer, so how fast it weathercocks, its path and its drift may read high or low
+warning: flight, issue #1538: the rocket meets the air at 9.3° at 0.21 s, within 1 s of leaving the rail, as a crosswind turns it. From 4° to 28° HPR Sim's normal force is checked on seven finned models in wind tunnels, not on a real flight. It averages 12% low to 32% high there, with its center of pressure 1.14 calibers too far forward to 0.37 too far aft. On RocketPy's thirteen example designs, at 9.7° to 25.6° off the rail, it is 1.38 to 2.40 times RocketPy's. So how fast the rocket weathercocks, its path and its drift may read high or low
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight, issue #2135: the rocket leaves a tilted rail with no play in its guides and no motion of the launcher. In missile tests those set the turn off the rail, 0 to 3.5 times the turn from gravity's pivot alone. On rigid hobby clamps a sketch gives up to 0.4° and 1.0°/s more down range. So the turn off the rail reads low, and the landing point may lie farther from the pad than flown. A landing area drawn from it is too small, the side that flatters. A soft mount's share is unbounded
 warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.55 at 2.3 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.55 at 2.3 s
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.185%, while their top speeds agreed within 0.036%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.55 at 2.3 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.21 s      3.3 m     (11 ft)    30.1 m/s    (98 ft/s)
-burnout               3.50 s    461.8 m   (1515 ft)   140.4 m/s   (461 ft/s)
-apogee               11.31 s    853.0 m   (2799 ft)    10.9 m/s    (36 ft/s)
-ground hit           28.36 s      0.0 m      (0 ft)    69.0 m/s   (227 ft/s)
+burnout               3.50 s    461.4 m   (1514 ft)   140.4 m/s   (461 ft/s)
+apogee               11.30 s    851.9 m   (2795 ft)    11.2 m/s    (37 ft/s)
+ground hit           28.33 s      0.0 m      (0 ft)    68.9 m/s   (227 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             181.3 m/s (595 ft/s) at 2.34 s
 top Mach number       0.547
-landing               297.5 m (976 ft) from the pad at 28.36 s, at 69.0 m/s (227 ft/s): with no recovery device opened soon after apogee, not a prediction
+landing               303.5 m (996 ft) from the pad at 28.33 s, at 68.9 m/s (227 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -1637,14 +1635,14 @@ configuration 1 of 1: [H128W-0] with --motor H54
 200 simulated flights, seed 2026: 0 failed, up to 1.5% of flights at 95%
                apogee  landing distance
            m AGL (ft)            m (ft)
-nominal  789.5 (2590)      274.7  (901)
-mean     795.0 (2608)      271.2  (890)
-std dev   34.0  (112)       43.0  (141)
-5%       741.4 (2432)      200.5  (658)
-median   794.5 (2607)      269.5  (884)
-95%      846.0 (2776)      340.6 (1117)
+nominal  788.3 (2586)      281.5  (923)
+mean     793.8 (2604)      277.8  (911)
+std dev   34.2  (112)       44.5  (146)
+5%       739.1 (2425)      202.3  (664)
+median   793.2 (2603)      277.2  (909)
+95%      844.8 (2772)      347.7 (1141)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
-value counts above): apogee 860.1 m (2822 ft); landing distance 368.1 m (1208 ft); the landing
+value counts above): apogee 859.4 m (2820 ft); landing distance 376.6 m (1236 ft); the landing
 distance is not a prediction, as 200 of 200 flights had no recovery device open soon after
 apogee
 
@@ -1660,12 +1658,12 @@ median         2.63          2.68             2.68
 95/95 lower bounds, calibers (at least 95% of flights above, at 95% confidence; a flight without
 one counted below): on the pad 2.56; off the rail 2.61; least in flight 2.61
 
-200 of 200 flights landed, centered 269.9 m (886 ft) west and 1.9 m (6 ft) north of the pad
+200 of 200 flights landed, centered 276.4 m (907 ft) west and 2.1 m (7 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                          50.7 m (166 ft)       31.0 m (102 ft)   089° T   48.5% (≥ 41.9%)
-95%                         105.4 m (346 ft)       64.4 m (211 ft)   089° T   93.5% (≥ 89.2%)
-95%, the next flight        106.8 m (350 ft)       65.3 m (214 ft)   089° T   93.5% (≥ 89.8%)
+50%                          52.4 m (172 ft)       33.0 m (108 ft)   089° T   49.5% (≥ 43.4%)
+95%                         108.9 m (357 ft)       68.6 m (225 ft)   089° T   93.0% (≥ 88.6%)
+95%, the next flight        110.3 m (362 ft)       69.5 m (228 ft)   089° T   93.5% (≥ 89.2%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
 each landing judged by the ellipse of the others, a failed flight counted outside
 the ellipses are not a prediction, as 200 of 200 flights had no recovery device open soon after
@@ -1688,13 +1686,13 @@ warning: drag of the nominal flight and 200 of 200 scattered, issue #18: skin fr
 warning: drag of the nominal flight and 200 of 200 scattered, issue #667: no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting. Against tests with a jet near the outside air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where it reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag, and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.52 at 2.3 s
 warning: flight of the nominal flight and 200 of 200 scattered, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability of the nominal flight and 200 of 200 scattered, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
-warning: flight of the nominal flight and 195 of 200 scattered, up to 99.1% at 95%, issue #1538: the rocket meets the air at 10.4° at 0.15 s, within 1 s of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such angles is in question. On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing measured on a whole hobby rocket says which is nearer, so how fast it weathercocks, its path and its drift may read high or low
+warning: flight of the nominal flight and 195 of 200 scattered, up to 99.1% at 95%, issue #1538: the rocket meets the air at 10.4° at 0.15 s, within 1 s of leaving the rail, as a crosswind turns it. From 4° to 28° HPR Sim's normal force is checked on seven finned models in wind tunnels, not on a real flight. It averages 12% low to 32% high there, with its center of pressure 1.14 calibers too far forward to 0.37 too far aft. On RocketPy's thirteen example designs, at 9.7° to 25.6° off the rail, it is 1.38 to 2.40 times RocketPy's. So how fast the rocket weathercocks, its path and its drift may read high or low
 warning: flight of the nominal flight and 200 of 200 scattered, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight of the nominal flight and 200 of 200 scattered, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight of the nominal flight and 200 of 200 scattered, issue #2135: the rocket leaves a tilted rail with no play in its guides and no motion of the launcher. In missile tests those set the turn off the rail, 0 to 3.5 times the turn from gravity's pivot alone. On rigid hobby clamps a sketch gives up to 0.4° and 1.0°/s more down range. So the turn off the rail reads low, and the landing point may lie farther from the pad than flown. A landing area drawn from it is too small, the side that flatters. A soft mount's share is unbounded
 warning: flight of the nominal flight and 200 of 200 scattered, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.52 at 2.3 s
 warning: flight of the nominal flight and 200 of 200 scattered, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight of the nominal flight and 200 of 200 scattered, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
+warning: flight of the nominal flight and 200 of 200 scattered, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.185%, while their top speeds agreed within 0.036%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 How far to trust it. Simulated from the design file, not measured; the spread above comes from the
@@ -1788,7 +1786,10 @@ So when some flights have no value for a figure, `hpr mc` says how many have one
 to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the `5%` they're
 placed below every flown flight, and for the `95%` above every one. That makes the `5%` the lowest
 and the `95%` the highest they could be, whatever the failed flights would have done. This run's
-mass scatter is 45%, chosen so that now and then a flight draws a negative mass and fails:
+mass scatter is 45%, chosen so that now and then a flight draws a negative mass and fails. The design
+has no parachute, so each flight falls on its airframe. The eight lightest, at under half the
+design's mass, are tail-heavy: they fall broadside and glide, landing 640 m (2,100 ft) or more away.
+They set the landing distance's `95%`, and none of these falls is a prediction:
 
 <!-- cli: example `hpr mc validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --runs 100 --mass-sd 0.45` -->
 
@@ -1800,14 +1801,14 @@ configuration 1 of 1: [H128W-0] with --motor H54
 100 simulated flights, seed 0: 2 failed, up to 6.2% of flights at 95%
                      apogee  landing distance
                  m AGL (ft)            m (ft)
-nominal        820.7 (2693)        17.1  (56)
-mean           798.6 (2620)        22.7  (75)
-std dev         32.7  (107)        44.6 (146)
-5%             748.4 (2455)        13.0  (43)
-median         809.9 (2657)        16.2  (53)
-95%            825.5 (2708)        32.6 (107)
-5%, at worst   714.4 (2344)        12.2  (40)
-95%, at worst  825.7 (2709)        35.8 (117)
+nominal        820.7 (2693)       34.1  (112)
+mean           798.6 (2620)       88.0  (289)
+std dev         32.7  (107)      214.6  (704)
+5%             748.4 (2455)        9.4   (31)
+median         809.9 (2657)       28.6   (94)
+95%            825.5 (2708)      663.9 (2178)
+5%, at worst   714.4 (2344)        3.4   (11)
+95%, at worst  825.7 (2709)      823.6 (2702)
 the rows from mean to 95% count only the flights with a value, of 100: 98 with an apogee (the
 rest up to 6.2% of flights at 95%), 98 with a landing (the rest up to 6.2% of flights at 95%);
 the two rows at worst are the 5% and 95% with each of the others placed past that end
@@ -1835,12 +1836,12 @@ pad (the rest up to 6.2% of flights at 95%), 98 with a margin off the rail (the 
 of flights at 95%), 98 with a margin in flight (the rest up to 6.2% of flights at 95%); the two
 rows at worst are the 5% and 95% with each of the others placed past that end
 
-98 of 100 flights landed, centered 22.7 m (75 ft) east and 0.0 m (0 ft) south of the pad
+98 of 100 flights landed, centered 87.9 m (288 ft) east and 0.0 m (0 ft) south of the pad
 2 didn't land, up to 6.2% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                          52.5 m (172 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
-95%                         109.2 m (358 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
-95%, the next flight        112.1 m (368 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
+50%                         252.7 m (829 ft)          0.0 m (0 ft)   090° T   90.0% (≥ 83.6%)
+95%                        525.3 m (1724 ft)          0.0 m (0 ft)   090° T   90.0% (≥ 83.6%)
+95%, the next flight       539.1 m (1769 ft)          0.0 m (0 ft)   090° T   92.0% (≥ 83.6%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
 each landing judged by the ellipse of the others, a failed flight counted outside
 98 of 100 flights landed, and each ellipse, the next flight's too, says where a flight that
@@ -1869,9 +1870,9 @@ warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting t
 warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit, the safe side for a waiver
 warning: flight of the nominal flight and 94 of 100 scattered, or 96 counting the 2 that failed, up to 98.7% at 95%, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.52 at 2.3 s
 warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
-warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
-warning: drag of 13 of 100 scattered flights, not the nominal one, or 15 counting the 2 that failed, up to 22.2% at 95%, first in flight 6, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Against bases measured near zero angle of attack with no support behind them, the rule reads 0.024 to 0.101 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.61 at 1.9 s
-warning: stability of 13 of 100 scattered flights, not the nominal one, or 15 counting the 2 that failed, up to 22.2% at 95%, first in flight 6, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.61 at 1.9 s
+warning: flight of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.185%, while their top speeds agreed within 0.036%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.52 at 2.3 s
+warning: drag of 9 of 100 scattered flights, not the nominal one, or 11 counting the 2 that failed, up to 17.6% at 95%, first in flight 15, issue #68: base drag reads high from Mach 0.6 to 0.95 against bases measured with no rear sting, by up to 0.053 on the base area (#1812). Against MIL-HDBK-762 it reads high from Mach 0.9 to 1.2 (0.172 against 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.62 at 1.8 s
+warning: stability of 9 of 100 scattered flights, not the nominal one, or 11 counting the 2 that failed, up to 17.6% at 95%, first in flight 15, issue #1290: on two wind-tunnel models at Mach 0.6 and 0.8, the center of pressure sat 0.19 to 1.01 calibers aft of the tunnel's at three of four points, as the report's curves read. Fitted over −3° to 4°, one of them sat about 0.25 aft at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.62 at 1.8 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 How far to trust it. Simulated from the design file, not measured; the spread above comes from the
@@ -2950,15 +2951,15 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
 liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s
-apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 370.4 to 410.2 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.07 to 10.61 s, 9.47 s after liftoff
+apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 370.4 to 410.1 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.62 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
-top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.6 to 82.8 m/s (238 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
-landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.45 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 11.9 m/s (32 to 40 ft/s)
-flight time       45.00 s, within 3.06 s, 90% interval 45.23 to 46.08 s
+top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.7 to 82.8 m/s (238 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
+landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.44 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 11.9 m/s (32 to 40 ft/s)
+flight time       45.00 s, within 3.06 s, 90% interval 45.17 to 46.07 s
 drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
-main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.82 to 21.25 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
+main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.84 to 21.27 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
-burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
+burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.25 s
 smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
 health card       pad assumed: too little of it in the log; heights on the readings' zero, noise from the flight's scatter
                   barometer: 984 samples, 982 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.0199; largest test ratio 0.0152 at 21.7 s, Mach 0.06
@@ -2979,7 +2980,7 @@ warning: readings, issue #774: the apogee time's bound counts the track's noise 
 warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals about 1 time in 5 or more. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted on the synthetic AltOS logs, whose accelerometer's scale is off by up to 10%, so on a closer part, such as the synthetic 500 Hz inertial one, it is wider than it needs to be, and on a part further off it is too narrow. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean by logger or design, so on some each holds less than it says
@@ -3018,13 +3019,13 @@ readings from the barometric altitude channel, sampled every 0.010 s in steps of
 2 channels: Baro Alt AGL (m) (altitude above ground), Axial accel (g) (acceleration)
 
 liftoff           2.30 s, within 0.81 s, 90% interval 1.98 to 2.17 s
-apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 258.1 to 286.6 m (847 to 941 ft); at 9.91 s, within 0.80 s, 90% interval 9.73 to 10.21 s, 7.61 s after liftoff
-top speed         68.9 m/s (226 ft/s), within 20.7 m/s (68 ft/s), 90% interval 63.2 to 73.4 m/s (207 to 241 ft/s), at 3.48 s, 55.9 m (183 ft) up: derived from the heights
-landing           40.77 s, within 1.82 s, 90% interval 40.44 to 41.33 s; 30.87 s from apogee, at 8.8 m/s (29 ft/s) on average, within 1.8 m/s (6 ft/s), 90% interval 7.9 to 9.6 m/s (26 to 32 ft/s)
-flight time       38.47 s, within 2.63 s, 90% interval 38.66 to 39.39 s
+apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 258.2 to 286.6 m (847 to 940 ft); at 9.91 s, within 0.80 s, 90% interval 9.73 to 10.22 s, 7.61 s after liftoff
+top speed         68.9 m/s (226 ft/s), within 20.7 m/s (68 ft/s), 90% interval 63.3 to 73.5 m/s (207 to 241 ft/s), at 3.48 s, 55.9 m (183 ft) up: derived from the heights
+landing           40.77 s, within 1.82 s, 90% interval 40.44 to 41.32 s; 30.87 s from apogee, at 8.8 m/s (29 ft/s) on average, within 1.8 m/s (6 ft/s), 90% interval 7.9 to 9.6 m/s (25 to 32 ft/s)
+flight time       38.47 s, within 2.63 s, 90% interval 38.62 to 39.38 s
 drogue descent    19.4 m/s (64 ft/s), within 2.4 m/s (8 ft/s), 90% interval 17.9 to 20.9 m/s (59 to 69 ft/s), from apogee at 9.91 s to the main's opening at 16.26 s, 272.3 m (893 ft) to 149.0 m (489 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
-main descent      6.0 m/s (20 ft/s), within 0.7 m/s (3 ft/s), 90% interval 5.6 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 16.26 s, within 0.98 s, 90% interval 15.72 to 16.12 s, to landing at 40.77 s, 149.0 m (489 ft) to 2.0 m (6 ft) up
-top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.3 m/s², at 2.59 s
+main descent      6.0 m/s (20 ft/s), within 0.7 m/s (3 ft/s), 90% interval 5.6 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 16.26 s, within 0.98 s, 90% interval 15.74 to 16.14 s, to landing at 40.77 s, 149.0 m (489 ft) to 2.0 m (6 ft) up
+top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.4 to 69.1 m/s², at 2.59 s
 burnout           3.45 s, within 0.07 s, 90% interval 3.45 to 3.48 s, 1.15 s after liftoff: from the accelerometer
 smoothed apogee   269.5 m (884 ft), 90% interval 255.4 to 283.6 m (838 to 931 ft), at 9.64 s
 health card       barometer: 4611 samples, 4611 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.291; largest test ratio 0.483 at 11.4 s, Mach 0.01
@@ -3048,7 +3049,7 @@ warning: readings, issue #779: the main's opening is read where the descent slow
 warning: readings, issue #787: burnout's bound from the accelerometer takes the noise of its averaged trace as the samples' noise over the square root of the samples averaged, which holds only where each sample's noise is its own; a part whose noise runs from sample to sample, through its own filter or a slow drift, keeps more of it through the average, so burnout's bound and its interval may be too narrow, and the synthetic flights, which draw each sample's noise apart, can't show it
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals about 1 time in 5 or more. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted on the synthetic AltOS logs, whose accelerometer's scale is off by up to 10%, so on a closer part, such as the synthetic 500 Hz inertial one, it is wider than it needs to be, and on a part further off it is too narrow. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean by logger or design, so on some each holds less than it says
@@ -3106,7 +3107,7 @@ readings from the barometric altitude channel, sampled every 0.200 s in steps of
 1 channel: Baro Alt AGL (m) (altitude above ground)
 
 liftoff           1.20 s, within 1.63 s, 90% interval 0.11 to 1.58 s
-apogee            547.8 m (1797 ft) above the pad, within 48.5 m (159 ft), 90% interval 515.7 to 580.3 m (1692 to 1904 ft); at 13.10 s, within 0.99 s, 90% interval 12.87 to 13.48 s, 11.90 s after liftoff
+apogee            547.8 m (1797 ft) above the pad, within 48.5 m (159 ft), 90% interval 515.7 to 580.1 m (1692 to 1904 ft); at 13.10 s, within 0.99 s, 90% interval 12.88 to 13.49 s, 11.90 s after liftoff
 top speed         withheld: the climb's samples come every 0.200 s, too far apart for a 0.5 s fit of 5 samples. That fit needs them at most 0.125 s apart
 landing           withheld: the log ends at 40.00 s, 280.8 m above the pad. It ends before the altitude comes within 2.0 m of the pad and stays under 5.0 m for 1 s
 flight time       withheld: the flight time needs landing, which is withheld above
@@ -3133,7 +3134,7 @@ warning: readings, issue #701: the heights are the altitude the log's record hol
 warning: readings, issue #725: the 90% intervals and lower ends were fitted and judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an interval hold less than it says
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals about 1 time in 5 or more. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
@@ -3184,8 +3185,8 @@ log 2  second-board.csv: unknown
 log 2's clock less log 1's: -53.50 s, within 1.91 s, 90% interval -53.59 to -53.41 s
 
 apogee, above each log's own pad
-  log 1  989.8 m (3247 ft), within 74.8 m (246 ft), 90% interval 943.5 to 1036.9 m (3095 to 3402 ft)
-  log 2  1001.3 m (3285 ft), within 75.7 m (249 ft), 90% interval 954.5 to 1048.9 m (3131 to 3442 ft)
+  log 1  989.8 m (3247 ft), within 74.8 m (246 ft), 90% interval 943.6 to 1036.6 m (3095 to 3401 ft)
+  log 2  1001.3 m (3285 ft), within 75.7 m (249 ft), 90% interval 954.5 to 1048.7 m (3131 to 3441 ft)
   spread 11.5 m (38 ft)
 
 apogee's time, after each log's liftoff
@@ -3199,8 +3200,8 @@ smoothed apogee
   spread 12.0 m (39 ft)
 
 top speed
-  log 1  176.3 m/s (578 ft/s), within 51.2 m/s (168 ft/s), 90% interval 162.2 to 187.4 m/s (532 to 615 ft/s)
-  log 2  177.6 m/s (582 ft/s), within 41.2 m/s (135 ft/s), 90% interval 166.2 to 186.5 m/s (545 to 612 ft/s)
+  log 1  176.3 m/s (578 ft/s), within 51.2 m/s (168 ft/s), 90% interval 162.5 to 187.6 m/s (533 to 616 ft/s)
+  log 2  177.6 m/s (582 ft/s), within 41.2 m/s (135 ft/s), 90% interval 166.4 to 186.6 m/s (546 to 613 ft/s)
   spread 1.2 m/s (4 ft/s)
 
 top acceleration
@@ -3212,8 +3213,8 @@ burnout, after each log's liftoff
   log 2  2.00 s, within 2.38 s, a floor: the true value may lie any amount above it
 
 flight time
-  log 1  61.70 s, within 1.51 s, 90% interval 61.80 to 62.21 s
-  log 2  61.70 s, within 1.71 s, 90% interval 61.82 to 62.28 s
+  log 1  61.70 s, within 1.51 s, 90% interval 61.78 to 62.20 s
+  log 2  61.70 s, within 1.71 s, 90% interval 61.79 to 62.27 s
   spread 0.00 s
 
 drogue descent
@@ -3225,7 +3226,7 @@ main's opening, above each log's own pad
   log 2  withheld: the descent shows one canopy
 
 main descent
-  log 1  19.4 m/s (64 ft/s), within 1.6 m/s (6 ft/s), 90% interval 18.5 to 20.3 m/s (60 to 67 ft/s)
+  log 1  19.4 m/s (64 ft/s), within 1.6 m/s (6 ft/s), 90% interval 18.4 to 20.3 m/s (60 to 67 ft/s)
   log 2  19.6 m/s (65 ft/s), within 1.6 m/s (6 ft/s), 90% interval 18.6 to 20.5 m/s (61 to 68 ft/s)
   spread 0.2 m/s (1 ft/s)
 
@@ -3245,7 +3246,7 @@ warning: log 1, readings, issue #774: the apogee time's bound counts the track's
 warning: log 1, readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more, whichever is more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
 warning: log 1, readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: log 1, readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
-warning: log 1, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
+warning: log 1, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals about 1 time in 5 or more. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: log 1, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: log 1, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: log 1, readings, issue #1070: the top acceleration's 90% interval is fitted on the synthetic AltOS logs, whose accelerometer's scale is off by up to 10%, so on a closer part, such as the synthetic 500 Hz inertial one, it is wider than it needs to be, and on a part further off it is too narrow. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean by logger or design, so on some each holds less than it says
@@ -3261,7 +3262,7 @@ warning: log 2, readings, issue #774: the apogee time's bound counts the track's
 warning: log 2, readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more, whichever is more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
 warning: log 2, readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: log 2, readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
-warning: log 2, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
+warning: log 2, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals about 1 time in 5 or more. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: log 2, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: log 2, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: log 2, readings, issue #1070: the top acceleration's 90% interval is fitted on the synthetic AltOS logs, whose accelerometer's scale is off by up to 10%, so on a closer part, such as the synthetic 500 Hz inertial one, it is wider than it needs to be, and on a part further off it is too narrow. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean by logger or design, so on some each holds less than it says
@@ -3400,15 +3401,15 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
 liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s
-apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 370.4 to 410.2 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.07 to 10.61 s, 9.47 s after liftoff
+apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 370.4 to 410.1 m (1215 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.62 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
-top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.6 to 82.8 m/s (238 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
-landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.45 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 11.9 m/s (32 to 40 ft/s)
-flight time       45.00 s, within 3.06 s, 90% interval 45.23 to 46.08 s
+top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.7 to 82.8 m/s (238 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
+landing           45.80 s, within 2.11 s, 90% interval 45.42 to 46.44 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 11.9 m/s (32 to 40 ft/s)
+flight time       45.00 s, within 3.06 s, 90% interval 45.17 to 46.07 s
 drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (67 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
-main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.82 to 21.25 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
+main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.84 to 21.27 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
-burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
+burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.25 s
 smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
 health card       pad assumed: too little of it in the log; heights on the readings' zero, noise from the flight's scatter
                   barometer: 984 samples, 982 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.0199; largest test ratio 0.0152 at 21.7 s, Mach 0.06
@@ -3417,7 +3418,7 @@ health card       pad assumed: too little of it in the log; heights on the readi
 
 with the day's air: the pad at 27.0 °C, 13.8 K over the standard's at its pressure altitude, 280.5 m (920 ft) (from --pressure); each height times 1.0483, then a 90% interval fitted with the air's errors drawn
 apogee            409.0 m (1342 ft) above the pad, 90% interval 398.0 to 412.3 m (1305 to 1353 ft)
-top speed         82.1 m/s (269 ft/s) up, 90% interval 77.9 to 83.2 m/s (255 to 274 ft/s)
+top speed         82.1 m/s (269 ft/s) up, 90% interval 77.9 to 83.3 m/s (255 to 274 ft/s)
 descent rate      11.5 m/s (38 ft/s) mean, 90% interval 10.8 to 11.7 m/s (35 to 39 ft/s)
 
 How far to trust it. Measured by the logger, read by HPR Sim from its log, not simulated. Each
@@ -3434,7 +3435,7 @@ warning: readings, issue #774: the apogee time's bound counts the track's noise 
 warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on every synthetic logger; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals about 1 time in 5 or more. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted on the synthetic AltOS logs, whose accelerometer's scale is off by up to 10%, so on a closer part, such as the synthetic 500 Hz inertial one, it is wider than it needs to be, and on a part further off it is too narrow. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean by logger or design, so on some each holds less than it says

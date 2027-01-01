@@ -274,8 +274,7 @@ fn viscous_growth(rows: &[ExportRow], machs: &[f64]) -> Result<Vec<Value>, Strin
         .collect()
 }
 
-/// hpr's own normal force for Calisto, as the flight sums it (fin sets' force times `sin α/α`,
-/// ADR-011), as a table at `alphas_deg` and `machs`.
+/// hpr's own normal force for Calisto as a table at `alphas_deg` and `machs`.
 fn own_table(root: &Path, alphas_deg: &[f64], machs: &[f64]) -> Result<NormalForceTable, String> {
     let aero: AeroModel = simulation(root, "the control")?.aero().clone();
     let mut columns = Vec::new();
@@ -283,29 +282,15 @@ fn own_table(root: &Path, alphas_deg: &[f64], machs: &[f64]) -> Result<NormalFor
         let alpha = alpha_deg.to_radians();
         let (mut slopes, mut cps) = (Vec::new(), Vec::new());
         for &mach in machs {
-            if alpha == 0.0 {
-                let force = aero
-                    .normal_force(&Flow::axial(mach))
-                    .map_err(|e| e.to_string())?;
-                slopes.push(force.slope_per_rad);
-                cps.push(force.cp_station_m.ok_or("no center of pressure")?);
-                continue;
-            }
-            let (mut force, mut moment) = (0.0, 0.0);
-            let components = aero
-                .components(&Flow::new(mach, alpha, 0.0))
+            let force = aero
+                .normal_force(&Flow::new(mach, alpha, 0.0))
                 .map_err(|e| e.to_string())?;
-            for (index, component) in components.iter().enumerate() {
-                let scale = if index >= aero.fin_set_start() {
-                    alpha.sin() / alpha
-                } else {
-                    1.0
-                };
-                force += component.normal_force.coefficient * scale;
-                moment += component.normal_force.moment_m * scale;
-            }
-            slopes.push(force / alpha);
-            cps.push(moment / force);
+            slopes.push(if alpha == 0.0 {
+                force.slope_per_rad
+            } else {
+                force.coefficient / alpha
+            });
+            cps.push(force.cp_station_m.ok_or("no center of pressure")?);
         }
         let table = |ys| {
             Table1D::new(
@@ -493,8 +478,8 @@ mod tests {
     }
 
     /// `docs/physics/aero.md`'s row on the Calisto flights quotes the fixture: how far the
-    /// export's apogee is below hpr's own, the ten meters both round to, how much further into
-    /// the wind the export puts it, how little hpr's own as a table moves it, and the time past 4°.
+    /// export's apogee is above hpr's own, the ten meters both round to, how much less far into
+    /// the wind the export puts it, how hpr's own as a table moves it, and the time past 4°.
     #[test]
     fn the_guide_quotes_the_flights() {
         let fixture = fixture(super::FIXTURE);
@@ -509,15 +494,19 @@ mod tests {
         let table = find("hpr's own as a table at the export's angles and Mach numbers");
         let export = find("the RASAero II export");
         let f = |flight: &Value, key: &str| flight[key].as_f64().unwrap();
-        let upwind = f(own, "apogee_east_m") - f(export, "apogee_east_m");
-        let moved = (f(table, "apogee_east_m") - f(own, "apogee_east_m"))
-            .hypot(f(table, "apogee_north_m") - f(own, "apogee_north_m"));
+        // The wind blows toward the east, so further west is further into it.
+        let less_upwind = f(export, "apogee_east_m") - f(own, "apogee_east_m");
+        let table_upwind = f(own, "apogee_east_m") - f(table, "apogee_east_m");
+        let table_down = f(own, "apogee_m") - f(table, "apogee_m");
+        // The rest of the table's move, across the wind, is under the row's last digit.
+        let across = f(own, "apogee_north_m") - f(table, "apogee_north_m");
+        assert!(across.abs() < 0.05, "{across}");
         let past: Vec<f64> = flights.iter().map(|x| f(x, "past_4_degrees_s")).collect();
         let (lo, hi) = past
             .iter()
             .fold((f64::MAX, f64::MIN), |(a, b), &p| (a.min(p), b.max(p)));
         // Both apogees to their kind's tens of meters (a simulated apogee, docs/writing.md,
-        // *Digits*), where they agree; the export's gap below HPR Sim's own to the centimeter.
+        // *Digits*), where they agree; the export's gap above HPR Sim's own to the centimeter.
         let tens = |x: f64| (x / 10.0).round() as i64 * 10;
         assert_eq!(
             tens(f(export, "apogee_m")),
@@ -525,15 +514,22 @@ mod tests {
             "the two apogees round to different tens of meters: reword the page's row"
         );
         let near = tens(f(own, "apogee_m"));
-        let below = f(own, "apogee_m") - f(export, "apogee_m");
-        // The row says `below` and writes the tens with one thousands comma.
-        assert!(below > 0.0, "{below}");
+        let above = f(export, "apogee_m") - f(own, "apogee_m");
+        // The row says `above`, `less far`, `down` and `further`, and writes the tens with one
+        // thousands comma.
+        for way in [above, less_upwind, table_down, table_upwind] {
+            assert!(
+                way > 0.0,
+                "{above} {less_upwind} {table_down} {table_upwind}"
+            );
+        }
         assert!((1_000..1_000_000).contains(&near), "{near}");
         let row = format!(
-            "the export: apogee {below:.2} m below HPR Sim's own, both near {},{:03} m, and \
-             {upwind:.1} m further into the wind. HPR Sim's own as a table moves it {moved:.2} m: \
-             the table's method, apart from its numbers. Each flight spends {lo:.1} to {hi:.1} s \
-             past 4° before apogee",
+            "the export: apogee {above:.2} m above HPR Sim's own, both near {},{:03} m, and \
+             {less_upwind:.1} m less far into the wind. HPR Sim's own as a table moves it \
+             {table_down:.2} m down and {table_upwind:.1} m further into the wind. That is the \
+             table's method, apart from its numbers: past 4° its fins never stall. Each flight \
+             spends {lo:.1} to {hi:.1} s past 4° before apogee",
             near / 1000,
             near % 1000,
         );

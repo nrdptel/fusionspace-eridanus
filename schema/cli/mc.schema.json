@@ -1288,7 +1288,7 @@
       "type": "object",
       "properties": {
         "after_apogee": {
-          "description": "Whether it came after apogee, in the fall. With no recovery device opened, a peak in the\nfall is not a prediction: the fall rests on small-angle aerodynamics far outside their\nrange.",
+          "description": "Whether it came after apogee, in the fall. With no recovery device opened, a peak in the\nfall is not a prediction: the fall rests on aerodynamics far outside the angles they were\nchecked at.",
           "type": "boolean"
         },
         "height_above_ground_m": {

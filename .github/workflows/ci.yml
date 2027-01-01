@@ -520,6 +520,11 @@ jobs:
       # force inside ADR-357's bars.
       - if: env.RUN == 'true'
         run: cargo run --locked --quiet --package xtask -- tip-off-model --check
+      # What large angles of attack cost (M1.14e, ADR-494): the same flights with and without the
+      # fins' curve through their stall, and both normal forces scored on the committed wind-tunnel
+      # points, against the committed report.
+      - if: env.RUN == 'true'
+        run: cargo run --locked --quiet --package xtask -- large-angles --check
       # The scoreboard held to main's (M0.10, ADR-240): none of HPR Sim's numbers worse than the
       # one main committed, unless an accepted ADR names it. Main is the checked-out commit's first
       # parent: on a pull request's run, main as GitHub merged the branch into it; on main's own

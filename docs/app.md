@@ -57,7 +57,7 @@ The same page also runs in a browser, on the engine built as
 2. The drawing shows the rocket to scale, its nose to the left. What the airframe hides is dashed.
    Two marks show the [center of gravity](glossary.md#center-of-gravity-cg) (CG) and the
    [center of pressure](glossary.md#center-of-pressure-cp) (CP) as the rocket leaves the rail.
-3. The result is on the right. The apogee comes first, about 1,070 m (3,510 ft) for the example.
+3. The result is on the right. The apogee comes first, about 1,040 m (3,410 ft) for the example.
    That is rounded here, and the app shows it to the meter or the foot, so its digits differ. Its
    range takes a few seconds more, or longer on a slow computer: it comes from a thousand flights
    with the inputs varied a little.

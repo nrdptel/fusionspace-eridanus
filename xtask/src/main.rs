@@ -78,6 +78,7 @@ mod guides;
 mod histories;
 #[cfg(test)]
 mod lanes;
+mod large_angles;
 mod layering;
 mod logs;
 mod mapleaf_flights;
@@ -149,6 +150,7 @@ Commands:
 {TIP_OFF}
 {TIP_OFF_MODEL}
 {TIP_OFF_FLIGHTS}
+{LARGE_ANGLES}
 {VALIDATE}
 {CENSUS}
 {CI_BUDGET}
@@ -200,6 +202,7 @@ fn usage() -> String {
         .replace("{TIP_OFF}", tip_off::USAGE)
         .replace("{TIP_OFF_MODEL}", tip_off_model::USAGE)
         .replace("{TIP_OFF_FLIGHTS}", tip_off_flights::USAGE)
+        .replace("{LARGE_ANGLES}", large_angles::USAGE)
         .replace("{VALIDATE}", validate::USAGE)
         .replace("{CENSUS}", census::USAGE)
         .replace("{CI_BUDGET}", ci_budget::USAGE)
@@ -253,6 +256,7 @@ fn main() -> ExitCode {
         Some("tip-off") => tip_off::run(&args.collect::<Vec<_>>()),
         Some("tip-off-model") => tip_off_model::run(&args.collect::<Vec<_>>()),
         Some("tip-off-flights") => tip_off_flights::run(&args.collect::<Vec<_>>()),
+        Some("large-angles") => large_angles::run(&args.collect::<Vec<_>>()),
         Some("validate") => validate::run(&args.collect::<Vec<_>>()),
         Some("census") => census::run(&args.collect::<Vec<_>>()),
         Some("ci-budget") => ci_budget::run(&args.collect::<Vec<_>>()),

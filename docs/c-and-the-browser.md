@@ -139,9 +139,9 @@ It prints:
 
 <!-- quote: crates/hpr-ffi/examples/fly.output.txt -->
 ```text
-Apogee:    2613.7 m above the pad at 22.88 s
+Apogee:    2612.8 m above the pad at 22.87 s
 Top speed: 244 m/s (Mach 0.73)
-Landing:   1279 m from the pad at 7.7 m/s
+Landing:   1259 m from the pad at 7.7 m/s
 ```
 
 After them come Calisto's warnings and the report's `trust` text. Some warnings name known issues the

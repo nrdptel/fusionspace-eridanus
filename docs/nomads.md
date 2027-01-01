@@ -275,8 +275,8 @@ RAP   level (hPa)   height (m)   temperature (°C)   humidity (%)   wind (m/s)  
               100        16739              -70.8             10         13.0        211
 
 Calisto to apogee      apogee (m above the pad)   east of the pad (m)   north (m)
-GFS                                        2863.0                -249.0      -129.2
-RAP                                        2861.2                -203.1       -82.8
+GFS                                        2861.8                -261.2      -135.5
+RAP                                        2860.6                -211.0       -86.1
 standard, calm                             2847.7                  -5.2         0.0
 ```
 
@@ -293,8 +293,8 @@ wind. At apogee it's west-southwest of the pad, upwind. The wind at the ground b
 west-southwest. The two soundings put it at 242° and 246°. A rocket just off the rail, still slow,
 turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.
 
-GFS's stronger wind near the ground turns Calisto further into the wind. Calisto ends 46 m (151 ft)
-further west of the pad and 46 m (151 ft) further south than in RAP's forecast. How much of that
+GFS's stronger wind near the ground turns Calisto further into the wind. Calisto ends 50 m (164 ft)
+further west of the pad and 49 m (161 ft) further south than in RAP's forecast. How much of that
 comes from the ground's wind and how much from the winds aloft isn't separated.
 
 The calm flight's 5.2 m (17 ft) west of the pad is Earth's rotation, as on the

@@ -3292,7 +3292,7 @@ mod tests {
         assert_eq!(warned.len(), 1);
         assert_eq!(warned[0].number(), 1538);
         // The metrics page's figures: 35.5° as tip-off starts at 12.6 m/s, 28.9° at the 16.2 m/s
-        // rail exit, then 4.3° at 1.4 s.
+        // rail exit, then 6.8° at 1.4 s.
         let left = result.event(EventKind::RailExit).unwrap().sample;
         let later = summary.max_angle_of_attack_rad.unwrap();
         for (value, page, within) in [
@@ -3300,7 +3300,7 @@ mod tests {
             (tip_off.value, 12.6, 0.05),
             (left.angle_of_attack_rad.to_degrees(), 28.9, 0.05),
             (exit.value, 16.2, 0.05),
-            (later.value.to_degrees(), 4.3, 0.05),
+            (later.value.to_degrees(), 6.8, 0.05),
             (later.time_s, 1.4, 0.05),
         ] {
             assert!(
@@ -3895,7 +3895,7 @@ mod tests {
 
     #[test]
     fn peaks_into_a_wind_are_through_the_air_and_the_speed_over_the_ground() {
-        // Valetudo leaves a rail leaned 10° toward the east into a 15 m/s wind from there, in air
+        // Valetudo leaves a rail leaned 10° toward the east into a 10 m/s wind from there, in air
         // of 1.225 kg/m³ and 340.294 m/s all the way up (the 1976 standard's sea level). The air
         // meets it faster than the ground passes it, so a top Mach number or dynamic pressure
         // read from the speed over the ground would be low, and a flutter margin on it high.
@@ -3904,7 +3904,7 @@ mod tests {
             &design("rocketpy-valetudo"),
             "example",
             analytic_environment(UniformAir::sea_level(), G)
-                .with_wind(ConstantWind::new(15.0, east).unwrap()),
+                .with_wind(ConstantWind::new(10.0, east).unwrap()),
             Rail {
                 elevation_rad: 80.0_f64.to_radians(),
                 azimuth_rad: east,
@@ -3915,7 +3915,7 @@ mod tests {
         .unwrap();
         let mut watchers = (
             FlightMetrics::new(),
-            ByHand::new(DVec3::new(-15.0, 0.0, 0.0), |_| (1.225, 340.294)),
+            ByHand::new(DVec3::new(-10.0, 0.0, 0.0), |_| (1.225, 340.294)),
         );
         let result = sim.run(&mut watchers).unwrap();
         let (metrics, by_hand) = watchers;

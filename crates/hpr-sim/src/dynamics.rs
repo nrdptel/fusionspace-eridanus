@@ -149,8 +149,6 @@ pub(crate) struct Evaluation {
 pub(crate) struct Vehicle {
     pub(crate) assembly: Assembly,
     pub(crate) aero: AeroModel,
-    /// The first fin set's index among the aerodynamic components.
-    first_fin_index: usize,
     motors: Vec<MotorTerms>,
     /// Each motor's ignition time on the flight's clock, `None` while it has no known time.
     ignition_s: Vec<Option<f64>>,
@@ -200,11 +198,9 @@ impl Vehicle {
             })
             .collect();
         let reference_area_m2 = aero.reference_area_m2();
-        let first_fin_index = aero.fin_set_start();
         Ok(Self {
             assembly,
             aero,
-            first_fin_index,
             motors,
             ignition_s,
             reference_area_m2,
@@ -623,8 +619,9 @@ impl Vehicle {
     ///   center of mass's Mach number), which gives the aerodynamic damping in pitch and yaw.
     ///   `C_N` acts along the crossing air `ŵ`, `C_Y` along `z_B × ŵ`, at the stations their
     ///   moments give (`docs/physics/frames.md`).
-    /// - Fin sets use `sin α` in place of their model's `α`, so their force vanishes when the air
-    ///   comes from the tail as well as from the nose.
+    /// - Every normal force follows the crossflow, `sin α`, so it vanishes when the air comes from
+    ///   the tail as well as from the nose; a fin set's also rises and stalls with the angle
+    ///   ([`hpr_aero::fin_angle`]).
     /// - With a normal-force table ([`hpr_aero::NormalForceTable`]), the table's normal force at
     ///   the center of mass's airflow acts at its center of pressure, and each component adds only
     ///   its force in its local flow less its force in the center of mass's: the damping, which
@@ -702,8 +699,7 @@ impl Vehicle {
         // Roll about the axis, from the fins' cant and against the roll rate:
         // `q A d (C_l0 cos α + C_lp p d/2V)`, the damping written as `ρ V A d² C_lp p/4`. The
         // cant meets the air as it runs along the axis, so its forcing follows the axial flow,
-        // `cos α`: none broadside, reversed tail first, as the fins' normal force follows
-        // `sin α` (ADR-011).
+        // `cos α`: none broadside, reversed tail first (ADR-011).
         let roll = self.aero.roll(out.mach)?;
         let d = self.aero.reference_diameter_m();
         out.moment.z += q * area * d * roll.forcing * angles.cos_alpha
@@ -732,14 +728,7 @@ impl Vehicle {
             index,
             &Flow::new(local_speed / sound, alpha_i, angles.roll_rad),
         )?;
-        // Fin normal force follows the crossflow `V sin α`, as the body terms do: the small-angle
-        // slope times `sin α` rather than `α`, so it vanishes for axial flow either way (ADR-011).
-        let fin_scale = if index >= self.first_fin_index && alpha_i > 0.0 {
-            angles.sin_alpha / alpha_i
-        } else {
-            1.0
-        };
-        let q_i = 0.5 * rho * local_speed * local_speed * self.reference_area_m2 * fin_scale;
+        let q_i = 0.5 * rho * local_speed * local_speed * self.reference_area_m2;
         let across = DVec3::new(angles.cos_roll, angles.sin_roll, 0.0);
         let side = DVec3::Z.cross(across);
         Ok((
@@ -829,13 +818,9 @@ struct FlowAngles {
     /// `φ`, rad in `[−π, π]`: the direction the air crosses the body, from `x_B` toward `y_B`,
     /// opposite the lateral velocity; zero when there is none.
     roll_rad: f64,
-    /// `cos α = v_z/|v|`: within a few ulps of `cos(alpha_rad)`, as are the three below.
+    /// `cos α = v_z/|v|`: within a few ulps of `cos(alpha_rad)`, as are the two below.
     cos_alpha: f64,
-    /// `sin α = w/|v|`, `w` the crossflow. `w` comes from `hypot` and `|v|` from a square root of
-    /// the sum of squares, which round apart, so it can exceed 1 by an ulp near α = 90°: clamp it
-    /// before any `asin` or `sqrt(1 − sin²α)`.
-    sin_alpha: f64,
-    /// `cos φ = −v_x/w`.
+    /// `cos φ = −v_x/w`, `w` the crossflow.
     cos_roll: f64,
     /// `sin φ = −v_y/w`.
     sin_roll: f64,
@@ -848,7 +833,7 @@ const FLOW_RATIO_MIN_SPEED: f64 = 3.054_936_363_499_605e-151;
 /// The flow angles of a body moving at `v` (body axes) through still air
 /// (`docs/physics/frames.md`): with the crossflow `w = √(v_x² + v_y²)`,
 ///
-/// - `α = atan2(w, v_z)`, and `cos α = v_z / |v|`, `sin α = w / |v|`;
+/// - `α = atan2(w, v_z)`, and `cos α = v_z / |v|`;
 /// - `φ = atan2(−v_y, −v_x)`, and `cos φ = −v_x / w`, `sin φ = −v_y / w`; with no crossflow
 ///   (`v_x = v_y = 0`) `φ = 0`, so `cos φ = 1` and `sin φ = 0`.
 ///
@@ -862,10 +847,10 @@ fn flow_angles(v: DVec3) -> FlowAngles {
     // `atan2` keeps full precision near 0 and π, where `acos` loses half the digits.
     let alpha_rad = crossflow.atan2(v.z);
     let speed = v.length();
-    let (cos_alpha, sin_alpha) = if (FLOW_RATIO_MIN_SPEED..=f64::MAX).contains(&speed) {
-        (v.z / speed, crossflow / speed)
+    let cos_alpha = if (FLOW_RATIO_MIN_SPEED..=f64::MAX).contains(&speed) {
+        v.z / speed
     } else {
-        (alpha_rad.cos(), alpha_rad.sin())
+        alpha_rad.cos()
     };
     let (roll_rad, cos_roll, sin_roll) = if v.x == 0.0 && v.y == 0.0 {
         (0.0, 1.0, 0.0)
@@ -881,7 +866,6 @@ fn flow_angles(v: DVec3) -> FlowAngles {
         alpha_rad,
         roll_rad,
         cos_alpha,
-        sin_alpha,
         cos_roll,
         sin_roll,
     }
@@ -1136,8 +1120,7 @@ mod tests {
     fn a_supersonic_flow_takes_the_body_s_terms_at_its_mach_number() {
         // Faster than sound the nose and the cylinder behind it take the shock-expansion shares at
         // the flow's Mach number (ADR-034). With no rotation every component sees the same flow,
-        // so the normal force is `q A Σ C_N,i` and its moment `q A Σ C_N,i X_i`, fins at
-        // `sin α/α` (ADR-011).
+        // so the normal force is `q A Σ C_N,i` and its moment `q A Σ C_N,i X_i`.
         let vehicle = valetudo();
         let aero = &vehicle.aero;
         let covered = aero
@@ -1160,14 +1143,9 @@ mod tests {
             let (mut force, mut moment, mut body) = (0.0, 0.0, 0.0);
             for index in 0..aero.component_count() {
                 let n = aero.component_normal_force(index, &flow).unwrap();
-                let scale = if index >= vehicle.first_fin_index {
-                    a.sin() / a
-                } else {
-                    body += n.coefficient * f64::from(u8::from(index < covered));
-                    1.0
-                };
-                force += n.coefficient * scale;
-                moment += n.moment_m * scale;
+                body += n.coefficient * f64::from(u8::from(index < covered));
+                force += n.coefficient;
+                moment += n.moment_m;
             }
             let got = (
                 out.force.truncate().length() / q_area,
@@ -1578,23 +1556,14 @@ mod tests {
             alpha_rad,
             roll_rad,
             cos_alpha: alpha_rad.cos(),
-            sin_alpha: alpha_rad.sin(),
             cos_roll: roll_rad.cos(),
             sin_roll: roll_rad.sin(),
         }
     }
 
     /// The fields' bits, so that `+0` and `−0` differ.
-    fn flow_bits(a: FlowAngles) -> [u64; 6] {
-        [
-            a.alpha_rad,
-            a.roll_rad,
-            a.cos_alpha,
-            a.sin_alpha,
-            a.cos_roll,
-            a.sin_roll,
-        ]
-        .map(f64::to_bits)
+    fn flow_bits(a: FlowAngles) -> [u64; 5] {
+        [a.alpha_rad, a.roll_rad, a.cos_alpha, a.cos_roll, a.sin_roll].map(f64::to_bits)
     }
 
     /// How far the cosines and sines taken from the components may sit from `cos` and `sin` of
@@ -1610,7 +1579,8 @@ mod tests {
 
     /// Zero velocity, with every sign of zero, and the purely axial flows give what the `atan2`
     /// path gave, bit for bit, except where that path's `sin(fl(π))` and `cos(fl(π/2))` leave
-    /// `1.2e-16` and `6.1e-17` in place of zero: there the quotients give the exact zero.
+    /// `1.2e-16` and `6.1e-17` in place of zero in `sin φ` and `cos α`: there the quotients give
+    /// the exact zero.
     #[test]
     fn flow_angles_keep_the_degenerate_cases() {
         let zeros = [0.0, -0.0];
@@ -1632,8 +1602,7 @@ mod tests {
                         flow_bits(flow_angles_by_atan2(v))
                     );
                 }
-                // Tail first along the axis: α = π and φ = 0 as before, `cos α = −1` and
-                // `sin α = +0`, where the `atan2` path gave `sin(fl(π)) = 1.2e-16`.
+                // Tail first along the axis: α = π and φ = 0 as before, and `cos α = −1`.
                 for z in [-1.0, -340.0] {
                     let v = DVec3::new(x, y, z);
                     let (got, was) = (flow_angles(v), flow_angles_by_atan2(v));
@@ -1642,9 +1611,7 @@ mod tests {
                     assert_eq!(got.alpha_rad, std::f64::consts::PI);
                     assert_eq!(got.roll_rad.to_bits(), 0.0f64.to_bits());
                     assert_eq!(got.cos_alpha, -1.0);
-                    assert_eq!(got.sin_alpha.to_bits(), 0.0f64.to_bits());
                     assert_eq!((got.cos_roll, got.sin_roll.to_bits()), (1.0, 0));
-                    assert_eq!(was.sin_alpha, std::f64::consts::PI.sin());
                 }
             }
         }
@@ -1663,12 +1630,11 @@ mod tests {
             );
             // Broadside: `cos α` is the exact zero, where `cos(fl(π/2))` was 6.1e-17.
             assert_eq!(got.cos_alpha.to_bits(), 0.0f64.to_bits());
-            assert_eq!(got.sin_alpha, 1.0);
             assert_eq!(was.cos_alpha, std::f64::consts::FRAC_PI_2.cos());
         }
         // A subnormal crossflow, or a speed whose squares underflow, would cost the quotients
         // their digits (`hypot(5e-324, 5e-324)` rounds to `5e-324`): there `cos φ` and `sin φ`,
-        // or `cos α` and `sin α`, come from the angles, bit for bit as before.
+        // or `cos α`, come from the angles, bit for bit as before.
         let tiny = f64::from_bits(1);
         for v in [
             DVec3::new(tiny, tiny, 1.0),
@@ -1680,13 +1646,13 @@ mod tests {
                 flow_bits(flow_angles_by_atan2(v)),
             );
             assert_eq!(
-                [got[0], got[1], got[4], got[5]],
-                [was[0], was[1], was[4], was[5]]
+                [got[0], got[1], got[3], got[4]],
+                [was[0], was[1], was[3], was[4]]
             );
         }
         let v = DVec3::new(1e-160, -1e-160, 1e-160);
         let (got, was) = (flow_angles(v), flow_angles_by_atan2(v));
-        assert_eq!(flow_bits(got)[..4], flow_bits(was)[..4]);
+        assert_eq!(flow_bits(got)[..3], flow_bits(was)[..3]);
     }
 
     /// One velocity component for [`flow_angles_match_the_atan2_path`]: zeros of both signs,
@@ -1727,7 +1693,6 @@ mod tests {
             proptest::prop_assert_eq!(got.roll_rad.to_bits(), was.roll_rad.to_bits());
             let pairs = [
                 (got.cos_alpha, was.cos_alpha),
-                (got.sin_alpha, was.sin_alpha),
                 (got.cos_roll, was.cos_roll),
                 (got.sin_roll, was.sin_roll),
             ];
@@ -1737,12 +1702,10 @@ mod tests {
                     "{v:?}: {new:e} against {old:e}"
                 );
             }
-            for (c, s) in [(got.cos_alpha, got.sin_alpha), (got.cos_roll, got.sin_roll)] {
-                proptest::prop_assert!((c.hypot(s) - 1.0).abs() <= 2.0 * f64::EPSILON);
-            }
-            // The signs the components give: `sin α ≥ 0`; `cos α` goes with `v_z`, `cos φ` with
-            // `−v_x` and `sin φ` with `−v_y` wherever the quotients are taken.
-            proptest::prop_assert!(got.sin_alpha.is_sign_positive());
+            let circle = got.cos_roll.hypot(got.sin_roll);
+            proptest::prop_assert!((circle - 1.0).abs() <= 2.0 * f64::EPSILON);
+            // The signs the components give: `cos α` goes with `v_z`, `cos φ` with `−v_x` and
+            // `sin φ` with `−v_y` wherever the quotients are taken.
             let speed = v.length();
             if (FLOW_RATIO_MIN_SPEED..=f64::MAX).contains(&speed) && z != 0.0 {
                 proptest::prop_assert_eq!(got.cos_alpha.is_sign_negative(), z < 0.0);

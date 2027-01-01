@@ -1,5 +1,6 @@
 """Where issue #50's gap in wind came from, measured in RocketPy 1.13.0 (M2.1d3, ADR-026; body
-lift updated in M1.8e6, ADR-037). A measurement, not a fixture or a check.
+lift updated in M1.8e6, ADR-037; the fins at large angles in M1.14e). A measurement, not a fixture
+or a check.
 
 In wind hpr's whole flights turned into the wind less than RocketPy's: Juno III's apogee drift was
 60.8% short. This script flies each whole-flight case that hpr flies, cumulatively:
@@ -21,22 +22,26 @@ In wind hpr's whole flights turned into the wind less than RocketPy's: Juno III'
    and calm): without it, as hpr flies them. The airfoil makes RocketPy's fin slope 7.6% steeper
    than hpr's thin-plate one.
 
-After step 5 RocketPy flies hpr's choices on every point the two codes' normal force and rail
-differ on but two small ones (hpr's `sin alpha` in place of `alpha`, and its drag factor at an
-angle of attack), so its drifts should land on hpr's.
+6. **+ fins at large angles**: each fin set's lift is its slope times `sin alpha` times hpr's
+   factor past small angles, worked in `fin_angle.py` from a separate reading of the DATCOM
+   charts. RocketPy's own is the slope times `alpha` at every angle.
+
+After step 6 RocketPy flies hpr's choices on every point the two codes' normal force and rail
+differ on but two small ones (hpr's `sin alpha` in place of `alpha` on the nose and tail, and its
+drag factor at an angle of attack), so its drifts should land on hpr's.
 
 Three more measurements follow each case: RocketPy's fin slope at Mach 0.1 with and without the
-airfoil, for a case whose fins carry one; the drifts of step 5 with body lift a constant `K` in
+airfoil, for a case whose fins carry one; the drifts of step 6 with body lift a constant `K` in
 place of Jorgensen's factor, at 0 (none), 1.0 and 1.5, the ends of the range Galejs cites, and 1.1,
 hpr's before M1.8e6, to show how much a drift in wind rests on body lift's size; and the drifts of
-step 5 with the nose's body lift alone, and with all of it placed at
+step 6 with the nose's body lift alone, and with all of it placed at
 the centre of mass at the rail exit, where it could only push the rocket sideways, not turn it.
 The two show how body lift acts: mostly by turning the rocket, through the lift ahead of its
 centre of mass.
 
 hpr takes each body component's airflow at its small-angle centre of pressure and applies body
 lift at its planform centroid; `BodyLift` takes the airflow at the centroid too. That, and the two
-small differences above, are why step 5 lands within 1.4% of hpr rather than on it.
+small differences above, are why step 6 lands within 1.1% of hpr rather than on it.
 
 It also prints, for each case, the check that found the first correction: at the released
 flight's rail exit, where the rotation rate is zero and so no damping acts, RocketPy's angular
@@ -63,6 +68,7 @@ from rocketpy.rocket.aero_surface.aero_surface import AeroSurface
 
 import flight
 import recovery
+from fin_angle import FinAngleFactor
 
 warnings.filterwarnings("ignore")
 
@@ -255,6 +261,55 @@ def add_body_lift(rocket, design, k=None, only=None, at_station_m=None):
     return [(surface.name, surface.lift_factor) for surface in surfaces]
 
 
+def bend_fins(rocket, design):
+    """Gives each of the rocket's fin sets hpr's force past small angles, `C_Na sin(alpha)` times
+    the factor of `fin_angle.py`, from hpr's design. RocketPy's slope, Mach correction and center
+    of pressure stay its own."""
+    parts = []
+
+    def find(node):
+        if isinstance(node, dict):
+            parts.extend(node[key] for key in ("fin_set",) if key in node)
+            for value in node.values():
+                find(value)
+        elif isinstance(node, list):
+            for value in node:
+                find(value)
+
+    find(design)
+    sets = [
+        surface for surface, _ in rocket.aerodynamic_surfaces
+        if type(surface).__name__ == "TrapezoidalFins"
+    ]
+    if len(sets) != len(parts):
+        fail(f"{len(sets)} fin sets in RocketPy and {len(parts)} in the design")
+    for fins, part in zip(sets, parts):
+        planform = part["planform"]
+        if planform["kind"] != "trapezoidal" or fins.n != part["count"] or fins.n < 3:
+            fail("bend_fins takes sets of three trapezoidal fins or more")
+        factor = FinAngleFactor(
+            planform["root_chord_m"],
+            planform["tip_chord_m"],
+            planform["span_m"],
+            planform["sweep_m"],
+            fins.rocket_radius,
+            part["cross_section"],
+            part["thickness_m"],
+        )
+        fins.cl = bent(fins.clalpha, factor)
+
+
+def bent(slope, factor):
+    """The lift coefficient `slope(M) sin(alpha) g(alpha, M)`."""
+    return Function(
+        lambda alpha, mach: slope.get_value_opt(mach)
+        * math.sin(alpha)
+        * factor.at(mach, abs(alpha)),
+        ["Alpha (rad)", "Mach"],
+        "Cl",
+    )
+
+
 def fail(message):
     sys.exit(f"wind_response.py: {message}")
 
@@ -309,6 +364,9 @@ def fly(case, inputs, env, variant):
                 variant.get("only"),
                 variant.get("at_station_m"),
             )
+    if variant["fins_at_angle"]:
+        with open(f"validation/designs/rocketpy-{base}.json") as file:
+            bend_fins(rocket, json.load(file))
     rail = dict(flight.RAILS[base])
     if variant["release"]:
         buttons = inputs["geometry"].get("rail_buttons") or fail(f"{base} has no rail buttons")
@@ -334,16 +392,25 @@ def fly(case, inputs, env, variant):
 
 VARIANTS = [
     {"label": "released", "corrected": False, "release": False, "body_lift": False,
-     "thin_fins": False},
+     "thin_fins": False, "fins_at_angle": False},
     {"label": "corrected", "corrected": True, "release": False, "body_lift": False,
-     "thin_fins": False},
+     "thin_fins": False, "fins_at_angle": False},
     {"label": "+ release at the last button", "corrected": True, "release": True,
-     "body_lift": False, "thin_fins": False},
+     "body_lift": False, "thin_fins": False, "fins_at_angle": False},
     {"label": "+ body lift", "corrected": True, "release": True, "body_lift": True,
-     "thin_fins": False},
+     "thin_fins": False, "fins_at_angle": False},
     {"label": "+ thin-plate fins", "corrected": True, "release": True, "body_lift": True,
-     "thin_fins": True},
+     "thin_fins": True, "fins_at_angle": False},
+    {"label": "+ fins at large angles", "corrected": True, "release": True, "body_lift": True,
+     "thin_fins": True, "fins_at_angle": True},
 ]
+
+
+# The case RocketPy can't finish with the fins' curve. A second after apogee the rocket falls tail
+# first, and the crossing air at its nose passes through zero. RocketPy's nose lift is its slope
+# times the angle, 180 degrees there, so it flips sign at once, and the solver creeps along the jump
+# by about 5e-11 s a call.
+STALLS = {"bella-lui-calm"}
 
 
 def main():
@@ -366,7 +433,10 @@ def main():
         print(f"{case['name']}:")
         slopes = {}
         for variant in VARIANTS:
-            if variant["thin_fins"] and not has_airfoil:
+            if variant["label"] == "+ thin-plate fins" and not has_airfoil:
+                continue
+            if variant["fins_at_angle"] and case["name"] in STALLS:
+                print(f"  {variant['label']:30s} not flown: RocketPy's solver stalls (STALLS)")
                 continue
             flown, metrics, (east, north), lifts = fly(case, inputs, env, variant)
             slopes[variant["thin_fins"]] = metrics["fin_slope_at_mach_0_1"]
@@ -393,7 +463,7 @@ def main():
                 f"  fin slope at Mach 0.1, per radian: {slopes[False]:.4f} with the airfoil, "
                 f"{slopes[True]:.4f} thin-plate, a ratio of {slopes[False] / slopes[True]:.4f}"
             )
-        last = dict(VARIANTS[-1] if has_airfoil else VARIANTS[-2])
+        last = dict(VARIANTS[-1], fins_at_angle=case["name"] not in STALLS)
         flown, _, _, _ = fly(case, inputs, env, last)
         rocket = flown.rocket
         nose_z = next(

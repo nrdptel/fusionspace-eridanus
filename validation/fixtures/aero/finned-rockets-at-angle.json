@@ -1,0 +1,989 @@
+{
+ "id": "finned-rockets-at-angle",
+ "generator": "Hand and script readings of the four reports named here, one entry a model.",
+ "models": [
+  {
+   "id": "cranfield-0.83",
+   "source": "K. D. Harris and G. G. Appleby, College of Aeronautics, Cranfield, Note 29 (1955), low-speed wind-tunnel tests of a 2.35 in diameter rocket model: the Table of Results, printed p. 11, runs with four fins of 0.83, 1.2 and 1.7 in span at + and x. No license is shown in the report; these are readings of its numbers.",
+   "reading": "Worked from the table's rows, which are not copied here: angle of attack, C_L, C_m about the pivot 8.5 in ahead of the base on the body's length 19.81 in, and C_D, on the body's largest cross-section. Each run is folded about its own zero-lift angle, zero_lift_deg, found on the line between its -1 and 2 deg rows: alpha_deg is the angle from it, c_n = |C_L| cos(alpha) + C_D sin(alpha), and the center of pressure is the pivot's station less C_m x 19.81 in / c_n, on the side of the angle. Rows nearer than 4 deg are left out: their center of pressure is a ratio of small numbers. The report gives C_L +-0.03, C_D +-0.02, C_m +-0.002 and the angle +-0.2 deg, with no wall corrections (printed pp. 5-6).",
+   "design_notes": "Lengths from Figs. 1 and 2 and p. 4: the fins are 0.048 in gauge plate with square edges, root 3.25 in, leading edge swept 45 deg, their last 1.17 in behind the base. The nose and the slightly thinner middle of the body are drawn, not dimensioned: a 6.0 in ellipsoid and a 2.164 in diameter neck give the traced outline's side view (9.61 of the cross-section), its centroid (10.45 in) and its slender-body center (3.5 in).",
+   "design": {
+    "name": "Cranfield 2.35 in rocket, 0.83 in fins",
+    "stages": [
+     {
+      "id": "model",
+      "name": "",
+      "components": [
+       {
+        "id": "nose",
+        "name": "",
+        "part": {
+         "nose_cone": {
+          "shape": {"kind": "elliptical"},
+          "length_m": 0.1524,
+          "base_radius_m": 0.029845,
+          "wall": {"kind": "filled"},
+          "shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "shoulder",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.00254,
+          "outer_radius_m": 0.029845,
+          "thickness_m": 0.029845,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "step-down",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.02286,
+          "fore_radius_m": 0.029845,
+          "aft_radius_m": 0.0274828,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "neck",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.2286,
+          "outer_radius_m": 0.0274828,
+          "thickness_m": 0.0274828,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "step-up",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.0254,
+          "fore_radius_m": 0.0274828,
+          "aft_radius_m": 0.029845,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "tail",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.071374,
+          "outer_radius_m": 0.029845,
+          "thickness_m": 0.029845,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        },
+        "children": [
+         {
+          "id": "fins",
+          "name": "",
+          "part": {
+           "fin_set": {
+            "count": 4,
+            "planform": {"kind": "trapezoidal", "root_chord_m": 0.08255, "tip_chord_m": 0.061468, "span_m": 0.021082, "sweep_m": 0.021082},
+            "thickness_m": 0.0012192,
+            "cross_section": "square",
+            "tab": null,
+            "cant_rad": 0.0,
+            "base_angle_rad": 0.0,
+            "material": {
+             "name": "Steel (plain carbon)",
+             "density": {"kind": "bulk", "kg_m3": 7850.0}
+            }
+           }
+          },
+          "position": {
+           "from": "absolute",
+           "station_m": 0.450342
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "reference_diameter": {"kind": "maximum"},
+    "configurations": []
+   },
+   "moment_station_calibers": 4.8128,
+   "runs": [
+    {
+     "mach": 0.118,
+     "roll_deg": 0.0,
+     "zero_lift_deg": 0.222,
+     "points": [
+      {"alpha_deg": 4.22, "c_n": 0.386, "cp_calibers": 5.315},
+      {"alpha_deg": 4.78, "c_n": 0.442, "cp_calibers": 5.404},
+      {"alpha_deg": 7.22, "c_n": 0.705, "cp_calibers": 5.47},
+      {"alpha_deg": 7.78, "c_n": 0.774, "cp_calibers": 5.499},
+      {"alpha_deg": 10.22, "c_n": 0.995, "cp_calibers": 5.541},
+      {"alpha_deg": 10.78, "c_n": 1.105, "cp_calibers": 5.538},
+      {"alpha_deg": 13.22, "c_n": 1.323, "cp_calibers": 5.641},
+      {"alpha_deg": 13.78, "c_n": 1.458, "cp_calibers": 5.657},
+      {"alpha_deg": 16.78, "c_n": 1.865, "cp_calibers": 5.685}
+     ]
+    },
+    {
+     "mach": 0.118,
+     "roll_deg": 45.0,
+     "zero_lift_deg": 0.111,
+     "points": [
+      {"alpha_deg": 4.11, "c_n": 0.364, "cp_calibers": 5.183},
+      {"alpha_deg": 4.89, "c_n": 0.443, "cp_calibers": 5.403},
+      {"alpha_deg": 7.11, "c_n": 0.683, "cp_calibers": 5.319},
+      {"alpha_deg": 7.89, "c_n": 0.768, "cp_calibers": 5.428},
+      {"alpha_deg": 10.11, "c_n": 0.926, "cp_calibers": 5.387},
+      {"alpha_deg": 10.89, "c_n": 1.056, "cp_calibers": 5.491},
+      {"alpha_deg": 13.11, "c_n": 1.273, "cp_calibers": 5.475},
+      {"alpha_deg": 13.89, "c_n": 1.389, "cp_calibers": 5.565},
+      {"alpha_deg": 16.89, "c_n": 1.765, "cp_calibers": 5.563}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cranfield-1.2",
+   "source": "K. D. Harris and G. G. Appleby, College of Aeronautics, Cranfield, Note 29 (1955), low-speed wind-tunnel tests of a 2.35 in diameter rocket model: the Table of Results, printed p. 11, runs with four fins of 0.83, 1.2 and 1.7 in span at + and x. No license is shown in the report; these are readings of its numbers.",
+   "reading": "Worked from the table's rows, which are not copied here: angle of attack, C_L, C_m about the pivot 8.5 in ahead of the base on the body's length 19.81 in, and C_D, on the body's largest cross-section. Each run is folded about its own zero-lift angle, zero_lift_deg, found on the line between its -1 and 2 deg rows: alpha_deg is the angle from it, c_n = |C_L| cos(alpha) + C_D sin(alpha), and the center of pressure is the pivot's station less C_m x 19.81 in / c_n, on the side of the angle. Rows nearer than 4 deg are left out: their center of pressure is a ratio of small numbers. The report gives C_L +-0.03, C_D +-0.02, C_m +-0.002 and the angle +-0.2 deg, with no wall corrections (printed pp. 5-6).",
+   "design_notes": "Lengths from Figs. 1 and 2 and p. 4: the fins are 0.048 in gauge plate with square edges, root 3.25 in, leading edge swept 45 deg, their last 1.17 in behind the base. The nose and the slightly thinner middle of the body are drawn, not dimensioned: a 6.0 in ellipsoid and a 2.164 in diameter neck give the traced outline's side view (9.61 of the cross-section), its centroid (10.45 in) and its slender-body center (3.5 in).",
+   "design": {
+    "name": "Cranfield 2.35 in rocket, 1.2 in fins",
+    "stages": [
+     {
+      "id": "model",
+      "name": "",
+      "components": [
+       {
+        "id": "nose",
+        "name": "",
+        "part": {
+         "nose_cone": {
+          "shape": {"kind": "elliptical"},
+          "length_m": 0.1524,
+          "base_radius_m": 0.029845,
+          "wall": {"kind": "filled"},
+          "shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "shoulder",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.00254,
+          "outer_radius_m": 0.029845,
+          "thickness_m": 0.029845,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "step-down",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.02286,
+          "fore_radius_m": 0.029845,
+          "aft_radius_m": 0.0274828,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "neck",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.2286,
+          "outer_radius_m": 0.0274828,
+          "thickness_m": 0.0274828,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "step-up",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.0254,
+          "fore_radius_m": 0.0274828,
+          "aft_radius_m": 0.029845,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "tail",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.071374,
+          "outer_radius_m": 0.029845,
+          "thickness_m": 0.029845,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        },
+        "children": [
+         {
+          "id": "fins",
+          "name": "",
+          "part": {
+           "fin_set": {
+            "count": 4,
+            "planform": {"kind": "trapezoidal", "root_chord_m": 0.08255, "tip_chord_m": 0.05207, "span_m": 0.03048, "sweep_m": 0.03048},
+            "thickness_m": 0.0012192,
+            "cross_section": "square",
+            "tab": null,
+            "cant_rad": 0.0,
+            "base_angle_rad": 0.0,
+            "material": {
+             "name": "Steel (plain carbon)",
+             "density": {"kind": "bulk", "kg_m3": 7850.0}
+            }
+           }
+          },
+          "position": {
+           "from": "absolute",
+           "station_m": 0.450342
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "reference_diameter": {"kind": "maximum"},
+    "configurations": []
+   },
+   "moment_station_calibers": 4.8128,
+   "runs": [
+    {
+     "mach": 0.118,
+     "roll_deg": 0.0,
+     "zero_lift_deg": 0.138,
+     "points": [
+      {"alpha_deg": 4.14, "c_n": 0.485, "cp_calibers": 5.907},
+      {"alpha_deg": 4.86, "c_n": 0.575, "cp_calibers": 6.219},
+      {"alpha_deg": 7.14, "c_n": 0.938, "cp_calibers": 5.918},
+      {"alpha_deg": 7.86, "c_n": 1.029, "cp_calibers": 6.082},
+      {"alpha_deg": 10.14, "c_n": 1.375, "cp_calibers": 5.996},
+      {"alpha_deg": 10.86, "c_n": 1.452, "cp_calibers": 6.153},
+      {"alpha_deg": 13.14, "c_n": 1.788, "cp_calibers": 6.095},
+      {"alpha_deg": 13.86, "c_n": 1.891, "cp_calibers": 6.226},
+      {"alpha_deg": 16.86, "c_n": 2.399, "cp_calibers": 6.247}
+     ]
+    },
+    {
+     "mach": 0.118,
+     "roll_deg": 45.0,
+     "zero_lift_deg": 0.5,
+     "points": [
+      {"alpha_deg": 4.5, "c_n": 0.508, "cp_calibers": 5.892},
+      {"alpha_deg": 4.5, "c_n": 0.593, "cp_calibers": 5.936},
+      {"alpha_deg": 7.5, "c_n": 0.95, "cp_calibers": 5.878},
+      {"alpha_deg": 7.5, "c_n": 0.977, "cp_calibers": 5.977},
+      {"alpha_deg": 10.5, "c_n": 1.318, "cp_calibers": 5.996},
+      {"alpha_deg": 10.5, "c_n": 1.391, "cp_calibers": 6.061},
+      {"alpha_deg": 13.5, "c_n": 1.722, "cp_calibers": 6.037},
+      {"alpha_deg": 13.5, "c_n": 1.784, "cp_calibers": 6.117},
+      {"alpha_deg": 16.5, "c_n": 2.233, "cp_calibers": 6.111}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cranfield-1.7",
+   "source": "K. D. Harris and G. G. Appleby, College of Aeronautics, Cranfield, Note 29 (1955), low-speed wind-tunnel tests of a 2.35 in diameter rocket model: the Table of Results, printed p. 11, runs with four fins of 0.83, 1.2 and 1.7 in span at + and x. No license is shown in the report; these are readings of its numbers.",
+   "reading": "Worked from the table's rows, which are not copied here: angle of attack, C_L, C_m about the pivot 8.5 in ahead of the base on the body's length 19.81 in, and C_D, on the body's largest cross-section. Each run is folded about its own zero-lift angle, zero_lift_deg, found on the line between its -1 and 2 deg rows: alpha_deg is the angle from it, c_n = |C_L| cos(alpha) + C_D sin(alpha), and the center of pressure is the pivot's station less C_m x 19.81 in / c_n, on the side of the angle. Rows nearer than 4 deg are left out: their center of pressure is a ratio of small numbers. One C_m, the 1.7 in fins' at 45 deg of roll and 14 deg, is printed as -1.463 and taken as -0.463. The report gives C_L +-0.03, C_D +-0.02, C_m +-0.002 and the angle +-0.2 deg, with no wall corrections (printed pp. 5-6).",
+   "design_notes": "Lengths from Figs. 1 and 2 and p. 4: the fins are 0.048 in gauge plate with square edges, root 3.25 in, leading edge swept 45 deg, their last 1.17 in behind the base. The nose and the slightly thinner middle of the body are drawn, not dimensioned: a 6.0 in ellipsoid and a 2.164 in diameter neck give the traced outline's side view (9.61 of the cross-section), its centroid (10.45 in) and its slender-body center (3.5 in).",
+   "design": {
+    "name": "Cranfield 2.35 in rocket, 1.7 in fins",
+    "stages": [
+     {
+      "id": "model",
+      "name": "",
+      "components": [
+       {
+        "id": "nose",
+        "name": "",
+        "part": {
+         "nose_cone": {
+          "shape": {"kind": "elliptical"},
+          "length_m": 0.1524,
+          "base_radius_m": 0.029845,
+          "wall": {"kind": "filled"},
+          "shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "shoulder",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.00254,
+          "outer_radius_m": 0.029845,
+          "thickness_m": 0.029845,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "step-down",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.02286,
+          "fore_radius_m": 0.029845,
+          "aft_radius_m": 0.0274828,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "neck",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.2286,
+          "outer_radius_m": 0.0274828,
+          "thickness_m": 0.0274828,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "step-up",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.0254,
+          "fore_radius_m": 0.0274828,
+          "aft_radius_m": 0.029845,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "tail",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.071374,
+          "outer_radius_m": 0.029845,
+          "thickness_m": 0.029845,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        },
+        "children": [
+         {
+          "id": "fins",
+          "name": "",
+          "part": {
+           "fin_set": {
+            "count": 4,
+            "planform": {"kind": "trapezoidal", "root_chord_m": 0.08255, "tip_chord_m": 0.03937, "span_m": 0.04318, "sweep_m": 0.04318},
+            "thickness_m": 0.0012192,
+            "cross_section": "square",
+            "tab": null,
+            "cant_rad": 0.0,
+            "base_angle_rad": 0.0,
+            "material": {
+             "name": "Steel (plain carbon)",
+             "density": {"kind": "bulk", "kg_m3": 7850.0}
+            }
+           }
+          },
+          "position": {
+           "from": "absolute",
+           "station_m": 0.450342
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "reference_diameter": {"kind": "maximum"},
+    "configurations": []
+   },
+   "moment_station_calibers": 4.8128,
+   "runs": [
+    {
+     "mach": 0.118,
+     "roll_deg": 0.0,
+     "zero_lift_deg": -0.372,
+     "points": [
+      {"alpha_deg": 5.37, "c_n": 0.828, "cp_calibers": 6.391},
+      {"alpha_deg": 6.63, "c_n": 1.127, "cp_calibers": 6.346},
+      {"alpha_deg": 8.37, "c_n": 1.315, "cp_calibers": 6.524},
+      {"alpha_deg": 9.63, "c_n": 1.589, "cp_calibers": 6.526},
+      {"alpha_deg": 11.37, "c_n": 1.969, "cp_calibers": 6.448},
+      {"alpha_deg": 12.63, "c_n": 2.13, "cp_calibers": 6.539},
+      {"alpha_deg": 14.37, "c_n": 2.452, "cp_calibers": 6.508},
+      {"alpha_deg": 17.37, "c_n": 2.966, "cp_calibers": 6.518}
+     ]
+    },
+    {
+     "mach": 0.118,
+     "roll_deg": 45.0,
+     "zero_lift_deg": -0.318,
+     "points": [
+      {"alpha_deg": 5.32, "c_n": 0.827, "cp_calibers": 6.392},
+      {"alpha_deg": 6.68, "c_n": 1.044, "cp_calibers": 6.459},
+      {"alpha_deg": 8.32, "c_n": 1.295, "cp_calibers": 6.485},
+      {"alpha_deg": 9.68, "c_n": 1.505, "cp_calibers": 6.605},
+      {"alpha_deg": 11.32, "c_n": 1.875, "cp_calibers": 6.485},
+      {"alpha_deg": 12.68, "c_n": 2.036, "cp_calibers": 6.581},
+      {"alpha_deg": 14.32, "c_n": 2.301, "cp_calibers": 6.509},
+      {"alpha_deg": 17.32, "c_n": 2.862, "cp_calibers": 6.445}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trailblazer",
+   "source": "C. A. Brown Jr. and L. E. Putnam, NASA TN D-1786 (1963), a low-subsonic wind-tunnel test of the Trailblazer II model: Fig. 7(b), printed p. 17, the first-stage fins of aspect ratio 1.5 (one fin's), Mach 0.156, fins at +. US Government work.",
+   "reading": "C_N and C_m read by script from the figure's symbols, +-0.04 in C_N and +-0.07 in C_m, each point's angle the mean of the two plots', which differ by up to 0.14 deg; the center of pressure is the moment station, 34.555 in, less 2.501 in x C_m/C_N. The report gives C_N +-0.1, C_m +-0.2 and the angle +-0.1 deg (printed p. 4).",
+   "design_notes": "Lengths from Figs. 3 to 5. The rounded nose tip is drawn as a cone's point, and the two strap-on motors are left out. The forward fins' 4 deg wedge takes hpr's square section, the nearest in leading-edge bluntness, and the aft fins' modified double wedge its airfoil section.",
+   "design": {
+    "name": "NASA Trailblazer II model, aspect-ratio-1.5 fins",
+    "stages": [
+     {
+      "id": "model",
+      "name": "",
+      "components": [
+       {
+        "id": "nose",
+        "name": "",
+        "part": {
+         "nose_cone": {
+          "shape": {"kind": "conical"},
+          "length_m": 0.0409702,
+          "base_radius_m": 0.0204851,
+          "wall": {"kind": "filled"},
+          "shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "payload",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.2683256,
+          "fore_radius_m": 0.0204851,
+          "aft_radius_m": 0.0245745,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "payload-aft",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.061468,
+          "fore_radius_m": 0.0245745,
+          "aft_radius_m": 0.0154305,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "second-stage",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.3700272,
+          "outer_radius_m": 0.0154305,
+          "thickness_m": 0.0154305,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        },
+        "children": [
+         {
+          "id": "forward-fins",
+          "name": "",
+          "part": {
+           "fin_set": {
+            "count": 4,
+            "planform": {"kind": "trapezoidal", "root_chord_m": 0.0601472, "tip_chord_m": 0.028829, "span_m": 0.0542798, "sweep_m": 0.0313182},
+            "thickness_m": 0.006223,
+            "cross_section": "square",
+            "tab": null,
+            "cant_rad": 0.0,
+            "base_angle_rad": 0.0,
+            "material": {
+             "name": "Steel (plain carbon)",
+             "density": {"kind": "bulk", "kg_m3": 7850.0}
+            }
+           }
+          },
+          "position": {
+           "from": "absolute",
+           "station_m": 0.6806438
+          }
+         }
+        ]
+       },
+       {
+        "id": "flare",
+        "name": "",
+        "part": {
+         "transition": {
+          "shape": {"kind": "conical"},
+          "clipped": false,
+          "length_m": 0.05207,
+          "fore_radius_m": 0.0154305,
+          "aft_radius_m": 0.0317627,
+          "wall": {"kind": "filled"},
+          "fore_shoulder": null,
+          "aft_shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "first-stage",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.4559046,
+          "outer_radius_m": 0.0317627,
+          "thickness_m": 0.0317627,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        },
+        "children": [
+         {
+          "id": "aft-fins",
+          "name": "",
+          "part": {
+           "fin_set": {
+            "count": 4,
+            "planform": {"kind": "trapezoidal", "root_chord_m": 0.1043178, "tip_chord_m": 0.0347726, "span_m": 0.1045464, "sweep_m": 0.0347726},
+            "thickness_m": 0.00381,
+            "cross_section": "airfoil",
+            "tab": null,
+            "cant_rad": 0.0,
+            "base_angle_rad": 0.0,
+            "material": {
+             "name": "Steel (plain carbon)",
+             "density": {"kind": "bulk", "kg_m3": 7850.0}
+            }
+           }
+          },
+          "position": {
+           "from": "absolute",
+           "station_m": 1.1558143
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "reference_diameter": {"kind": "maximum"},
+    "configurations": []
+   },
+   "moment_station_calibers": 13.8165,
+   "runs": [
+    {
+     "mach": 0.156,
+     "roll_deg": 0.0,
+     "points": [
+      {"alpha_deg": 4.07, "c_n": 1.958, "cp_calibers": 15.642},
+      {"alpha_deg": 6.09, "c_n": 3.057, "cp_calibers": 15.593},
+      {"alpha_deg": 8.08, "c_n": 4.156, "cp_calibers": 15.553},
+      {"alpha_deg": 10.13, "c_n": 5.359, "cp_calibers": 15.562},
+      {"alpha_deg": 12.14, "c_n": 6.371, "cp_calibers": 15.532},
+      {"alpha_deg": 14.19, "c_n": 7.191, "cp_calibers": 15.4},
+      {"alpha_deg": 16.26, "c_n": 7.47, "cp_calibers": 15.101},
+      {"alpha_deg": 18.27, "c_n": 7.191, "cp_calibers": 14.611},
+      {"alpha_deg": 20.27, "c_n": 7.452, "cp_calibers": 14.442},
+      {"alpha_deg": 22.3, "c_n": 8.045, "cp_calibers": 14.374},
+      {"alpha_deg": 24.29, "c_n": 8.812, "cp_calibers": 14.353},
+      {"alpha_deg": 26.38, "c_n": 9.632, "cp_calibers": 14.333},
+      {"alpha_deg": 28.37, "c_n": 10.522, "cp_calibers": 14.319}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arcas-robin-short",
+   "source": "NASA TN D-4013 (1967), a half-scale Arcas in Langley's 8-foot transonic tunnel, four fins at cant 0, Mach 0.60 and 0.80, rolled 0, 22.5 and 45 deg: C_N and C_m plotted to 21 deg in Figs. 7(b), 7(c), 9(b) and 9(c), printed pp. 22, 23, 41 and 42. US Government work.",
+   "reading": "Read from the plots by script; the center of pressure is the moment station less C_m/C_N in calibers. The report gives C_N +-0.03, C_m +-0.05 and the angle +-0.1 deg. 21 of the 31 points have a flag: a symbol in a cluster was read to the cluster's center, one touching a neighbor or half lost to its visible part, so they are less sure by an amount not measured. Every fins-on point from the nominal 4 deg up is here; the lowest read 3.99 to 4.07 deg.",
+   "design_notes": "The committed wind-tunnel designs, whose double-wedge fins take hpr's airfoil section.",
+   "design_file": "wind-tunnel-arcas-robin-short.json",
+   "moment_station_calibers": 12.74,
+   "runs": [
+    {
+     "mach": 0.6,
+     "roll_deg": 0.0,
+     "points": [
+      {"alpha_deg": 4.03, "c_n": 0.889, "cp_calibers": 14.03, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 6.08, "c_n": 1.522, "cp_calibers": 14.23},
+      {"alpha_deg": 8.09, "c_n": 2.182, "cp_calibers": 14.34},
+      {"alpha_deg": 12.22, "c_n": 3.527, "cp_calibers": 14.25},
+      {"alpha_deg": 16.39, "c_n": 3.857, "cp_calibers": 13.25},
+      {"alpha_deg": 20.51, "c_n": 5.157, "cp_calibers": 13.05, "flag": "C_m touching"}
+     ]
+    },
+    {
+     "mach": 0.6,
+     "roll_deg": 22.5,
+     "points": [
+      {"alpha_deg": 4.04, "c_n": 0.842, "cp_calibers": 13.85, "flag": "C_N cluster; C_m cluster"}
+     ]
+    },
+    {
+     "mach": 0.6,
+     "roll_deg": 45.0,
+     "points": [
+      {"alpha_deg": 4.04, "c_n": 0.795, "cp_calibers": 13.77, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 6.05, "c_n": 1.319, "cp_calibers": 14.06},
+      {"alpha_deg": 8.11, "c_n": 1.902, "cp_calibers": 14.14, "flag": "C_N half lost"},
+      {"alpha_deg": 12.21, "c_n": 3.194, "cp_calibers": 14.07, "flag": "C_N half lost"},
+      {"alpha_deg": 16.37, "c_n": 4.531, "cp_calibers": 13.8},
+      {"alpha_deg": 20.54, "c_n": 5.719, "cp_calibers": 13.32}
+     ]
+    },
+    {
+     "mach": 0.8,
+     "roll_deg": 0.0,
+     "points": [
+      {"alpha_deg": 4.02, "c_n": 0.834, "cp_calibers": 13.66, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 6.06, "c_n": 1.445, "cp_calibers": 13.97, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 8.09, "c_n": 2.11, "cp_calibers": 14.19, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 12.21, "c_n": 3.128, "cp_calibers": 13.9, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 16.41, "c_n": 3.817, "cp_calibers": 13.01, "flag": "C_N touching"},
+      {"alpha_deg": 20.61, "c_n": 5.268, "cp_calibers": 13.04, "flag": "C_m touching"}
+     ]
+    },
+    {
+     "mach": 0.8,
+     "roll_deg": 22.5,
+     "points": [
+      {"alpha_deg": 4.01, "c_n": 0.758, "cp_calibers": 13.5, "flag": "C_N cluster; C_m cluster"},
+      {"alpha_deg": 6.04, "c_n": 1.361, "cp_calibers": 14.04, "flag": "C_N cluster; C_m cluster"},
+      {"alpha_deg": 8.1, "c_n": 2.049, "cp_calibers": 14.21, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 12.23, "c_n": 3.125, "cp_calibers": 13.89, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 16.43, "c_n": 4.321, "cp_calibers": 13.48},
+      {"alpha_deg": 20.65, "c_n": 5.653, "cp_calibers": 13.06, "flag": "C_m touching"}
+     ]
+    },
+    {
+     "mach": 0.8,
+     "roll_deg": 45.0,
+     "points": [
+      {"alpha_deg": 3.99, "c_n": 0.754, "cp_calibers": 13.5, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 6.0, "c_n": 1.331, "cp_calibers": 13.93, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 8.1, "c_n": 1.926, "cp_calibers": 14.08, "flag": "C_N cluster"},
+      {"alpha_deg": 12.24, "c_n": 3.341, "cp_calibers": 14.07},
+      {"alpha_deg": 16.43, "c_n": 4.485, "cp_calibers": 13.6},
+      {"alpha_deg": 20.66, "c_n": 5.826, "cp_calibers": 13.19, "flag": "C_N half lost"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arcas-robin-long",
+   "source": "NASA TN D-4013 (1967), a half-scale Arcas in Langley's 8-foot transonic tunnel, four fins at cant 0, Mach 0.60 and 0.80, rolled 0, 22.5 and 45 deg: C_N and C_m plotted to 21 deg in Figs. 7(b), 7(c), 9(b) and 9(c), printed pp. 22, 23, 41 and 42. US Government work.",
+   "reading": "Read from the plots by script; the center of pressure is the moment station less C_m/C_N in calibers. The report gives C_N +-0.03, C_m +-0.05 and the angle +-0.1 deg. 20 of the 30 points have a flag: a symbol in a cluster was read to the cluster's center, one touching a neighbor or half lost to its visible part, so they are less sure by an amount not measured. The two at 8.2 deg rolled 45 deg, in clusters, were first read 0.18 and 0.13 too high in C_N and are here as two later readings, each made without the first, agree on them. Every fins-on point from the nominal 4 deg up is here; the lowest read 3.99 to 4.07 deg.",
+   "design_notes": "The committed wind-tunnel designs, whose double-wedge fins take hpr's airfoil section.",
+   "design_file": "wind-tunnel-arcas-robin-long.json",
+   "moment_station_calibers": 16.64,
+   "runs": [
+    {
+     "mach": 0.6,
+     "roll_deg": 0.0,
+     "points": [
+      {"alpha_deg": 3.99, "c_n": 0.875, "cp_calibers": 18.23, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 8.16, "c_n": 2.221, "cp_calibers": 18.56, "flag": "C_N cluster"},
+      {"alpha_deg": 12.33, "c_n": 3.735, "cp_calibers": 18.3, "flag": "C_N touching"},
+      {"alpha_deg": 16.6, "c_n": 4.307, "cp_calibers": 16.77},
+      {"alpha_deg": 21.0, "c_n": 6.189, "cp_calibers": 16.26}
+     ]
+    },
+    {
+     "mach": 0.6,
+     "roll_deg": 22.5,
+     "points": [
+      {"alpha_deg": 3.99, "c_n": 0.88, "cp_calibers": 17.99, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 8.15, "c_n": 2.163, "cp_calibers": 18.36, "flag": "C_N cluster"},
+      {"alpha_deg": 12.33, "c_n": 3.557, "cp_calibers": 18.05, "flag": "C_N touching"},
+      {"alpha_deg": 16.61, "c_n": 4.78, "cp_calibers": 17.24, "flag": "C_N touching"},
+      {"alpha_deg": 18.75, "c_n": 5.53, "cp_calibers": 16.94}
+     ]
+    },
+    {
+     "mach": 0.6,
+     "roll_deg": 45.0,
+     "points": [
+      {"alpha_deg": 4.01, "c_n": 0.843, "cp_calibers": 17.77, "flag": "C_N cluster; C_m cluster"},
+      {"alpha_deg": 8.15, "c_n": 2.01, "cp_calibers": 18.1, "flag": "C_N cluster; C_m half lost"},
+      {"alpha_deg": 12.36, "c_n": 3.396, "cp_calibers": 17.88, "flag": "C_N touching"},
+      {"alpha_deg": 16.62, "c_n": 5.027, "cp_calibers": 17.48, "flag": "C_N half lost"},
+      {"alpha_deg": 21.01, "c_n": 6.862, "cp_calibers": 16.87}
+     ]
+    },
+    {
+     "mach": 0.8,
+     "roll_deg": 0.0,
+     "points": [
+      {"alpha_deg": 4.07, "c_n": 0.87, "cp_calibers": 17.87, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 8.24, "c_n": 2.174, "cp_calibers": 18.35, "flag": "C_N cluster"},
+      {"alpha_deg": 12.51, "c_n": 3.369, "cp_calibers": 17.7, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 16.84, "c_n": 4.333, "cp_calibers": 16.52},
+      {"alpha_deg": 21.33, "c_n": 6.38, "cp_calibers": 16.11}
+     ]
+    },
+    {
+     "mach": 0.8,
+     "roll_deg": 22.5,
+     "points": [
+      {"alpha_deg": 4.05, "c_n": 0.851, "cp_calibers": 17.61, "flag": "C_N cluster; C_m cluster"},
+      {"alpha_deg": 8.24, "c_n": 2.132, "cp_calibers": 18.21, "flag": "C_N cluster"},
+      {"alpha_deg": 12.5, "c_n": 3.364, "cp_calibers": 17.63, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 16.87, "c_n": 4.812, "cp_calibers": 17.0},
+      {"alpha_deg": 21.35, "c_n": 6.571, "cp_calibers": 16.23}
+     ]
+    },
+    {
+     "mach": 0.8,
+     "roll_deg": 45.0,
+     "points": [
+      {"alpha_deg": 4.05, "c_n": 0.832, "cp_calibers": 17.56, "flag": "C_N cluster; C_m touching"},
+      {"alpha_deg": 8.22, "c_n": 2.03, "cp_calibers": 18.01, "flag": "C_N cluster"},
+      {"alpha_deg": 12.5, "c_n": 3.446, "cp_calibers": 17.79, "flag": "C_N cluster"},
+      {"alpha_deg": 16.83, "c_n": 4.924, "cp_calibers": 17.16},
+      {"alpha_deg": 21.36, "c_n": 7.076, "cp_calibers": 16.69}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jorgensen-winged-body",
+   "source": "L. H. Jorgensen, NASA TM X-3309 (1976), Fig. 13(a), body B1 with wing W5 at Mach 0.6; the last point NASA TR R-474 (1977), Fig. 31(a). US Government work.",
+   "reading": "Read from the figures by script, +-0.15 in C_N and +-0.05 calibers; the last point, taken on another support rig, is the center of a circle fitted to its symbol, +-0.5 in C_N.",
+   "design_notes": "No rocket's shape: two flat wing panels at mid-body, flown as a set of two fins square to the crossing air. Lengths in body diameters from TR R-474 Fig. 29(b) and TM X-3309 Table 1, on a body 0.1 m across; the edge taper is the report's typical section.",
+   "design": {
+    "name": "Jorgensen's body with wing 5",
+    "stages": [
+     {
+      "id": "model",
+      "name": "",
+      "components": [
+       {
+        "id": "nose",
+        "name": "",
+        "part": {
+         "nose_cone": {
+          "shape": {"kind": "ogive", "radius_ratio": 1.0},
+          "length_m": 0.3,
+          "base_radius_m": 0.05,
+          "wall": {"kind": "filled"},
+          "shoulder": null,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        }
+       },
+       {
+        "id": "body",
+        "name": "",
+        "part": {
+         "body_tube": {
+          "length_m": 0.7,
+          "outer_radius_m": 0.05,
+          "thickness_m": 0.05,
+          "material": {
+           "name": "Steel (plain carbon)",
+           "density": {"kind": "bulk", "kg_m3": 7850.0}
+          }
+         }
+        },
+        "children": [
+         {
+          "id": "wing",
+          "name": "",
+          "part": {
+           "fin_set": {
+            "count": 2,
+            "planform": {"kind": "trapezoidal", "root_chord_m": 0.3295, "tip_chord_m": 0.0924, "span_m": 0.2964, "sweep_m": 0.2371},
+            "thickness_m": 0.0055,
+            "cross_section": "rounded",
+            "tab": null,
+            "cant_rad": 0.0,
+            "base_angle_rad": 0.0,
+            "material": {
+             "name": "Steel (plain carbon)",
+             "density": {"kind": "bulk", "kg_m3": 7850.0}
+            }
+           }
+          },
+          "position": {
+           "from": "absolute",
+           "station_m": 0.3705
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "reference_diameter": {"kind": "maximum"},
+    "configurations": []
+   },
+   "moment_station_calibers": null,
+   "runs": [
+    {
+     "mach": 0.6,
+     "roll_deg": 90.0,
+     "points": [
+      {"alpha_deg": 7.6, "c_n": 10.07, "cp_calibers": 5.22},
+      {"alpha_deg": 11.34, "c_n": 13.7, "cp_calibers": 5.21},
+      {"alpha_deg": 15.17, "c_n": 16.5, "cp_calibers": 5.28},
+      {"alpha_deg": 18.76, "c_n": 17.81, "cp_calibers": 5.35},
+      {"alpha_deg": 22.56, "c_n": 18.67, "cp_calibers": 5.38},
+      {"alpha_deg": 27.47, "c_n": 21.06, "cp_calibers": 5.38}
+     ]
+    }
+   ]
+  }
+ ]
+}

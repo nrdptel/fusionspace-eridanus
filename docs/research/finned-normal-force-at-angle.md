@@ -1,12 +1,12 @@
 # A finned body's measured normal force and center of pressure at 10° to 30°, at low speed
 
-This note asks which public wind-tunnel tests give a finned slender body's normal-force coefficient (C_N) and center
-of pressure (CP) at 10° to 30° below Mach 0.3, and works three of them by hand beside the two forms the simulators
-use. It serves [issue #1538][i1538], the crosswind tip-off at 9.7° to 25.6°: there HPR Sim's C_N is 1.23 to 2.71
-times RocketPy's, and nothing measured said which is nearer. [The fins note](finned-normal-force-at-angle-fins.md)
-has the fins alone: a pair of aspect ratio 1 gains normal force to 35° to 40°, one of 3 only to 17° to 24°.
-[hagerty-tunnel-lift](hagerty-tunnel-lift.md) and [dtic-subsonic-finner-data](dtic-subsonic-finner-data.md) read
-[4] to [6] in October; the rest was read 2026-12-09. **Inference** marks this note's own arithmetic.
+This note asks which public wind-tunnel tests give a finned slender body's normal-force coefficient (C_N) and center of
+pressure (CP) at 10° to 30° below Mach 0.3, and works three by hand beside the two forms the simulators use. It serves
+[issue #1538][i1538], the crosswind tip-off at 9.7° to 25.6°: there HPR Sim's C_N was 1.23 to 2.71 times RocketPy's. Its
+form here predates [ADR-494](../decisions/0494-fins-at-large-angles.md): no stall. [The fins
+note](finned-normal-force-at-angle-fins.md) has the fins alone: a pair of aspect ratio 1 gains force to 35° to 40°, one
+of 3 to 17° to 24°. [hagerty-tunnel-lift](hagerty-tunnel-lift.md) and [dtic-subsonic-finner-data](dtic-subsonic-finner-data.md)
+read [4] to [6] in October; the rest was read 2026-12-09. **Inference** marks this note's arithmetic.
 
 **In short: on the one tabulated test that fits (Mach 0.118, to 17°), both forms read low: RocketPy's by 20% to 27%,
 HPR Sim's by 1% to 11%.** HPR Sim's is that close because two errors cancel. Its body alone reads 36% to 66% high

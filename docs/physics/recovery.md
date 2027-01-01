@@ -37,9 +37,9 @@ part drifts and lands.
     predicts a descent +9% faster than Kidwell's one flat streamer.
   - A `.ork` file's parachutes and streamers fly as [OpenRocket](../glossary.md#openrocket) flies
     them. The landing speed is within 0.03% of OpenRocket's on 50 of its 53 example flights and
-    within 0.2% on all 53. Of the 52 with no named cause for an apogee gap but an early parachute, drop the *Base drag
-    hack*'s three. The flight time of the other 49 is −5.14% to +2.90% off. One misses the 5%
-    target, since its apogee is lower than OpenRocket's
+    within 0.2% on all 53. Leave out the *Base drag hack*'s three and one whose unstable sustainer
+    climbs far higher in HPR Sim. The flight time of the other 49 is −5.14% to +2.90% off. One
+    misses the 5% target, since its apogee is lower than OpenRocket's
     ([From an OpenRocket file](#from-an-openrocket-file)).
   - Ejected pieces are a nose cone or payload that lands on its own
     ([ejection](../glossary.md#ejection)). They are checked against exact answers only: no
@@ -73,7 +73,8 @@ part drifts and lands.
     (*Parachute Recovery Systems Design Manual*, NWC TP 6575, §4.5.1). Leaving it out makes the
     descent under a device read fast and the wind's drift read short, the side that flatters a
     field's size. It matters most under a small drogue. Flown with the airframe hanging level,
-    Valetudo's landing under a 12 in drogue moves from 80 m (262 ft) to 183 m (600 ft) downwind
+    Valetudo's landing under a 12 in drogue moves from 95 m (312 ft) to
+    196 m (643 ft) downwind
     ([what the airframe's own drag would add](#airframe-drag)). `hpr sim` prints such a second
     landing under its landing line.
   - Canopies open together: after the main opens, its drag area and the drogue's are added, as
@@ -801,7 +802,8 @@ $$
 
 <a id="airframe-drag"></a>**What the airframe's own drag would add.** Without it the fall reads
 fast and the wind's drift reads short. In the example below, Valetudo's landing under a 12 in
-drogue moves from 80 m (262 ft) to 183 m (600 ft) downwind when the airframe hangs level. This is
+drogue moves from 95 m (312 ft) to
+196 m (643 ft) downwind when the airframe hangs level. This is
 a model with a stated high end, not a measurement: no logged descent has been compared with it
 yet ([descent rates against the logs](../decisions-and-roadmap.md#m2-12) is where that belongs).
 
@@ -837,9 +839,9 @@ on (`Device::airframe_beside`): half the high end, 0.105 m², then all of it, 0.
 
 | Drogue (in) | Drag area (m²) | Time under it, alone (s) | Lands downwind, alone (m) | Lands downwind, with 0.105 m² (m) | Lands downwind, with 0.209 m² (m) | Steady time ratio, with 0.209 m² | Flown time ratio, with 0.209 m² |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 12 | 0.109 | 20.0 | 80 | 141 | 183 | 1.71 | 1.57 |
-| 18 | 0.246 | 27.9 | 155 | 194 | 227 | 1.36 | 1.32 |
-| 24 | 0.438 | 36.3 | 222 | 252 | 278 | 1.22 | 1.20 |
+| 12 | 0.109 | 20.0 | 95 | 154 | 196 | 1.71 | 1.57 |
+| 18 | 0.246 | 28.0 | 168 | 208 | 240 | 1.36 | 1.32 |
+| 24 | 0.438 | 36.3 | 235 | 264 | 291 | 1.22 | 1.20 |
 
 The landings are distances downwind of the pad. The ratios are of the time under the drogue: the
 steady one from the equation, the flown one from the two flights.
@@ -851,11 +853,11 @@ steady one from the equation, the flown one from the two flights.
   fast fall, can take more than the steady ratio times as long.
 - **The landing moves by more than the ratio.** A landing is the wind's drift less how far upwind
   the rocket got, and Valetudo reaches apogee flying into the wind. Under the 12 in drogue the
-  flight with 0.209 m² lands at 61.5 s, against 48.6 s alone. The wind's 6 m/s (20 ft/s) for
-  those 12.9 s is about 77 m (253 ft) of the 103 m (338 ft) move. The rest is the upwind coast after apogee, which more drag cuts
+  flight with 0.209 m² lands at 61.5 s, against 48.7 s alone. The wind's 6 m/s (20 ft/s) for
+  those 12.8 s is about 77 m (253 ft) of the 101 m (331 ft) move. The rest is the upwind coast after apogee, which more drag cuts
   short. So the size of the move comes from flying the flight again, not from scaling its drift.
 - **A larger drogue is not clear of it.** The 24 in drogue's drag area is 2.5 times the airframe's
-  side area, and the landing still moves by a quarter, from 222 m (728 ft) to 278 m (912 ft).
+  side area, and the landing still moves by a quarter, from 235 m (771 ft) to 291 m (955 ft).
 - **The landing can move the other way.** Off a leaning
   rail in calm air a rocket lands downrange of the pad, and more drag after apogee brings that
   landing nearer while the fall still takes longer.
@@ -1159,9 +1161,9 @@ its own terminal speed, $v_e$ above, for its own mass and canopy in the air at t
 
 | Body | Mass (kg) | Flies on its own from (s) | Lands (s) | At (m/s) | speed $v_e$ (m/s) | East of the pad (m) |
 |---|--:|--:|--:|--:|--:|--:|
-| 0, the nose cone | 0.063 | 16.12 | 556.91 | 3.06 | 3.06 | 2,018.1 |
-| 1, the airframe | 0.556 | 16.12 | 330.15 | 4.54 | 4.54 | 1,108.7 |
-| 2, the payload | 0.250 | 264.66 | 329.75 | 4.57 | 4.57 | 1,107.1 |
+| 0, the nose cone | 0.063 | 16.12 | 556.44 | 3.06 | 3.06 | 2,000.3 |
+| 1, the airframe | 0.556 | 16.12 | 329.89 | 4.54 | 4.54 | 1,091.7 |
+| 2, the payload | 0.250 | 264.41 | 329.50 | 4.57 | 4.57 | 1,090.1 |
 
 The nose cone is light for its canopy, so it stays up 227 s longer and drifts 909 m (2,982 ft) further
 downwind. The airframe's body weighs 0.806 kg until the payload leaves, then 0.556 kg. The
@@ -1174,9 +1176,9 @@ no canopy and tumbles:
 
 | Body | Mass (kg) | Lands (s) | At (m/s) | speed $v_e$ (m/s) | East of the pad (m) | Moved from the first flight (m) |
 |---|--:|--:|--:|--:|--:|--:|
-| 0, the nose cone, tumbling | 0.063 | 129.64 | 14.8 | 14.8 | 271.4 | 1,746.7 |
-| 1, the airframe | 0.556 | 330.02 | 4.54 | 4.54 | 1,108.7 | 0.0 |
-| 2, the payload | 0.250 | 329.94 | 4.57 | 4.57 | 1,108.4 | 1.3 |
+| 0, the nose cone, tumbling | 0.063 | 129.40 | 14.8 | 14.8 | 253.9 | 1,746.4 |
+| 1, the airframe | 0.556 | 329.78 | 4.54 | 4.54 | 1,091.7 | 0.0 |
+| 2, the payload | 0.250 | 329.70 | 4.57 | 4.57 | 1,091.3 | 1.3 |
 
 Tumbling, the nose cone comes down nearly five times as fast as under its canopy, and lands 1.7 km (1.1 mi)
 nearer the pad. The push barely moves the other two. At 300 m (984 ft) it changes the payload's velocity by
@@ -1302,12 +1304,12 @@ drop stages under power, it is the sustainer's descent. On the 6 that drop a pay
 left to burn, it is the payload's. In each, it is the branch OpenRocket's record keeps
 ([Separation](#separation-in-a-ork-file)).
 
-- 49 flights: the report's 52 with no named cause for an apogee gap but an early parachute, less the *Base drag
-  hack*'s three (below). The landing speed is +0.00% to +0.02% off
-  OpenRocket's, and the flight time −5.14% to +2.90% (2.16% on average, either way). Most are
+- 49 flights: all 53 less the *Base drag hack*'s three and one of *Pods-\-powered with recovery
+  deployment* (both below). The landing speed is +0.00% to +0.02% off
+  OpenRocket's, and the flight time −5.14% to +2.90% (2.15% on average, either way). Most are
   shorter than OpenRocket's, since HPR Sim's rocket climbs less high. Among them
   are two of *Pods-\-powered with recovery deployment*. On its booster's flight, the two pods'
-  parachutes open at launch + 5.35 s in both programs, and the flight time is −2.51% off.
+  parachutes open at launch + 5.35 s in both programs, and the flight time is −2.32% off.
 - One of the 49 misses the flight time's target: *Three stage low power rocket* on C6-7, C6-0,
   C6-0, at −5.14%. Its apogee is 5.39% below OpenRocket's
   ([Staging](staging.md#against-openrocket)), so it has less far to fall. It lands within 0.009% of
@@ -1325,19 +1327,20 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
 - 33 devices are timed by a motor's charge. HPR Sim fires each up to 0.17 s sooner, since it starts the delay at
   the burn's end and OpenRocket at the thrust curve's last point
   ([where the delay starts](motor.md#delays)). With that taken out, the two agree to 0.001 s.
-- The *Base drag hack*'s three flights are among the 52
-  ([a part set to no drag](../format/ork.md#a-part-set-to-no-drag)). They land 0.11% to 0.12%
-  faster than OpenRocket, and their flight times are −2.70% to +2.31% off. All three meet every
+- The *Base drag hack*'s three flights
+  ([a part set to no drag](../format/ork.md#a-part-set-to-no-drag)) land 0.11% to 0.12%
+  faster than OpenRocket, and their flight times are −2.81% to +2.31% off. All three meet every
   target.
-- 1 flight with a named cause for an apogee gap: `[C6-7; B6-0]` of *Pods-\-powered with recovery
-  deployment*. Its sustainer turns over before apogee in both programs. It lands at OpenRocket's
-  speed (+0.00%), but its flight time is −41.31% off.
+- The last flight is `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment*. Its unstable
+  sustainer turns over before apogee in OpenRocket and climbs in HPR Sim, 53.83% higher
+  ([why](../format/ork.md#flights-openrocket-aborted)). It lands at OpenRocket's speed (+0.00%), but
+  its flight time is +64.96% off.
 - The private designs. On 34 descents, published only as differences
   ([report][library-report]), the landing speed is −1.58% to +0.04% off OpenRocket's and the
-  flight time −7.78% to +3.14%. 19 of 34 meet every target as written, and 29 do once each
+  flight time −7.81% to +3.13%. 19 of 34 meet every target as written, and 29 do once each
   deployment that misses is held by what is left of it. That sizing rests on numbers the private
   report does not publish. The other 5 are the five flights of one design, `C03`. Their apogees are 6.09%
-  to 7.43% below OpenRocket's, and their flight times 5.69% to 7.78% shorter. The −1.58% landing speed is not explained.
+  to 7.43% below OpenRocket's, and their flight times 5.69% to 7.81% shorter. The −1.58% landing speed is not explained.
 
 <a id="separation-in-a-ork-file"></a>**A stage that drops away under power.** Each device rides
 the part its stage is in ([`hpr::ork::separated_recovery`](../api/hpr/ork/fn.separated_recovery.html)),
@@ -1414,7 +1417,7 @@ The ejected pieces' tests are in `crates/hpr-sim/src/pieces.rs`, also analytic:
 
 | What | Result |
 |---|---|
-| The nose cone at apogee and a 250 g payload at 300 m (984 ft), from the pad in a 4 m/s (13 ft/s) wind, in uniform sea-level air (not the example's atmosphere, so its numbers differ) | all three land, each under its own canopy; the payload leaves at 300 m (984 ft) to 1e-6 m; landings pinned (the nose cone 897.5 m (2,945 ft) further downwind than the airframe, 4 m/s (13 ft/s) times its 223.9 s longer descent to 1%) |
+| The nose cone at apogee and a 250 g payload at 300 m (984 ft), from the pad in a 4 m/s (13 ft/s) wind, in uniform sea-level air (not the example's atmosphere, so its numbers differ) | all three land, each under its own canopy; the payload leaves at 300 m (984 ft) to 1e-6 m; landings pinned (the nose cone 896.7 m (2,942 ft) further downwind than the airframe, 4 m/s (13 ft/s) times its 223.7 s longer descent to 1%) |
 | The masses at each parting, with wind and a 0.6 rad/s body rate | the two bodies at the first parting, and the three pieces, add to the rocket's mass to 1e-12; the nose cone and the payload are their own components' masses to 1e-12 |
 | The linear momenta at each parting | at the first, from the rigid stack, they add to the stack's to 1e-9, and the nose cone starts at its own center of mass to 1e-12; at the second, on the way down, they add up by construction (one shared velocity), so only the masses test anything there |
 | Each piece's landing in uniform air | within 0.1% of its own $v_e$, the airframe's at its mass after the payload left |

@@ -11,9 +11,11 @@
 //! - a step in radius where one body component meets the next, `(2/A_ref)ΔA · sin α/α` at the
 //!   joint, reported with the aft component. This extrapolates Barrowman 1966 eq. 10 over the whole
 //!   body to a transition of zero length; Barrowman 1967 p. 18 assumes no discontinuities;
-//! - fin sets, `(C_Nα)₁ Σ sin² Λ_k · f_N · K_T(B)` at the fin's center of pressure, both at the
-//!   flow's Mach number ([`crate::fins::FinAero`]), and for one or two fins the side force
-//!   `(C_Nα)₁ Σ sin Λ cos Λ · K_T(B)` across the flow's plane ([`crate::fins::side_sum`]);
+//! - fin sets, `(C_Nα)₁ Σ sin² Λ_k · f_N · K_T(B) · g sin α/α` at the fin's center of pressure,
+//!   the slope and the center at the flow's Mach number ([`crate::fins::FinAero`]), with `g(α, M)`
+//!   the DATCOM's curve through the stall ([`crate::fin_angle`]), and for one or two fins the side
+//!   force `(C_Nα)₁ Σ sin Λ cos Λ · K_T(B)` across the flow's plane, with the same factor
+//!   ([`crate::fins::side_sum`]);
 //! - tube fin sets, `N` ring wings' slope at the ring's center of pressure below Mach 0.8
 //!   ([`crate::tube_fins`]), with no roll dependence or side force.
 //!
@@ -52,6 +54,7 @@ use crate::drag::{
     axial_drag_alpha_factor, body_friction_form_factor, couple_afterbody,
 };
 use crate::error::{AeroError, check_dimension, check_mach};
+use crate::fin_angle::{FinAngleFactor, FinPair, FinsAtAngle};
 use crate::fins::{
     FinAero, FinLoading, FinRollTerms, fin_count_factor, interference_factor,
     roll_damping_interference, roll_forcing_interference, roll_sum, side_sum,
@@ -965,7 +968,8 @@ pub struct Flow {
     /// Mach number: in `[0, 5)` for the normal force and the drag buildup.
     pub mach: f64,
     /// Total angle of attack between the body axis `+z_B` and the air-relative velocity, rad, in
-    /// `[0, π]`. The models are small-angle models (see `docs/physics/aero.md`).
+    /// `[0, π]`. The slopes are small-angle ones; past them fins and bodies follow curves of their
+    /// own (see `docs/physics/aero.md`).
     pub alpha_rad: f64,
     /// Roll angle of the lateral airflow, rad from `x_B` toward `y_B`: the direction in which the
     /// air crosses the body. Only fin sets of one or two fins depend on it.
@@ -1174,6 +1178,9 @@ pub struct FinSetAero {
     pub roll_damping_interference: f64,
     /// One fin's roll terms on this body ([`FinAero::roll_terms`]).
     pub roll: FinRollTerms,
+    /// What the set's normal force does past small angles of attack, as a factor on its slope
+    /// times `sin α` ([`crate::fin_angle`]).
+    pub at_angle: FinAngleFactor,
     /// For a fin set in a pod set, its copies: one per pod. `None` for the airframe's.
     pub pods: Option<PodFins>,
 }
@@ -1260,6 +1267,8 @@ pub struct AeroModel {
     crossflow_eta_low: f64,
     /// The body-lift and boattail rules.
     body_model: BodyModel,
+    /// What the fin sets' normal force does past small angles of attack.
+    fins_at_angle: FinsAtAngle,
     bodies: Vec<BodyAero>,
     /// The pod sets that hold a body component.
     pods: Vec<PodSetAero>,
@@ -1604,12 +1613,15 @@ impl AeroModel {
                         let span = fin.geometry().span_m;
                         let taper = fin.outline().tip_chord_m() / set.planform.root_chord_m();
                         let roll = fin.roll_terms(body_radius, layout.reference_diameter_m)?;
+                        let interference = interference_factor(span, body_radius)?;
+                        let pair =
+                            FinPair::new(*fin.geometry(), set.cross_section, set.thickness_m)?;
                         Ok(FinSetAero {
                             id: component.id.clone(),
                             count: set.count,
                             base_angle_rad: set.base_angle_rad,
                             count_factor: fin_count_factor(set.count)?,
-                            interference: interference_factor(span, body_radius)?,
+                            interference,
                             fore_station_m: component.fore_station_m,
                             cant_rad: set.cant_rad,
                             body_radius_m: body_radius,
@@ -1624,6 +1636,7 @@ impl AeroModel {
                             )?,
                             roll,
                             fin,
+                            at_angle: FinAngleFactor::new(pair, interference, set.count),
                             pods: None,
                         })
                     })()
@@ -1976,6 +1989,7 @@ impl AeroModel {
             fineness,
             crossflow_eta_low: crate::crossflow::crossflow_eta_low(fineness),
             body_model,
+            fins_at_angle: FinsAtAngle::default(),
             bodies,
             pods: pod_sets,
             supersonic_run,
@@ -2539,6 +2553,31 @@ impl AeroModel {
         self.body_model
     }
 
+    /// This model with its bodies' lift sized by `body_lift`, everything else unchanged: for
+    /// asking how much a result owes to it.
+    ///
+    /// # Errors
+    ///
+    /// [`AeroError::Domain`] for a `K` that isn't finite and non-negative.
+    pub fn with_body_lift(mut self, body_lift: BodyLift) -> Result<Self, AeroError> {
+        body_lift.validate()?;
+        self.body_model.body_lift = body_lift;
+        Ok(self)
+    }
+
+    /// What the fin sets' normal force does past small angles of attack.
+    pub fn fins_at_angle(&self) -> FinsAtAngle {
+        self.fins_at_angle
+    }
+
+    /// This model with its fin sets' normal force past small angles of attack by
+    /// `fins_at_angle`. No slope or center of pressure at zero angle changes.
+    #[must_use]
+    pub fn with_fins_at_angle(mut self, fins_at_angle: FinsAtAngle) -> Self {
+        self.fins_at_angle = fins_at_angle;
+        self
+    }
+
     /// The body's length over its largest diameter, which sets body lift's `η`.
     pub fn fineness(&self) -> f64 {
         self.fineness
@@ -2580,7 +2619,7 @@ impl AeroModel {
     /// then fin sets, then tube fin sets, in layout order.
     fn terms<'a>(&'a self, flow: &Flow) -> impl Iterator<Item = (&'a str, Term)> + 'a {
         let (potential, lift) = self.body_factors(flow);
-        let (mach, roll) = (flow.mach, flow.roll_rad);
+        let mach = flow.mach;
         let bodies = self.bodies.iter().enumerate().map(move |(index, body)| {
             let (slope, moment) = self.body_potential(index, body, mach);
             (
@@ -2595,12 +2634,23 @@ impl AeroModel {
         let fins = self
             .fin_sets
             .iter()
-            .map(move |set| (set.id.as_str(), fin_term(set, mach, roll)));
+            .map(move |set| (set.id.as_str(), self.fin_term(set, &flow)));
         let tubes = self
             .tube_fin_sets
             .iter()
-            .map(move |set| (set.id.as_str(), tube_fin_term(set, mach)));
+            .map(move |set| (set.id.as_str(), tube_fin_term(set, &flow)));
         bodies.chain(pods).chain(fins).chain(tubes)
+    }
+
+    /// A fin set's contribution at `flow`: its slope at the flow's Mach number times `sin α`, and
+    /// times the set's factor at that angle unless this model leaves it out
+    /// ([`FinsAtAngle::SinAlpha`]).
+    fn fin_term(&self, set: &FinSetAero, flow: &Flow) -> Term {
+        let factor = match self.fins_at_angle {
+            FinsAtAngle::Datcom => set.at_angle.at(flow.mach, flow.alpha_rad),
+            FinsAtAngle::SinAlpha => 1.0,
+        };
+        fin_term(set, flow, sinc(flow.alpha_rad) * factor)
     }
 
     /// A pod body's contribution at `flow`, over every pod: slender-body theory's slope at every
@@ -2657,10 +2707,10 @@ impl AeroModel {
         } else if let Some((pod, body)) = self.pod_body(index - self.bodies.len()) {
             self.pod_body_term(pod, body, flow)
         } else if let Some(set) = self.fin_sets.get(index - self.fin_set_start()) {
-            fin_term(set, flow.mach, flow.roll_rad)
+            self.fin_term(set, flow)
         } else if let Some(set) = self.tube_fin_sets.get(index - self.tube_fin_set_start()) {
             check_tube_fin_mach(flow.mach)?;
-            tube_fin_term(set, flow.mach)
+            tube_fin_term(set, flow)
         } else {
             return Err(AeroError::Domain {
                 what: "component index",
@@ -2877,14 +2927,15 @@ fn slender_station_m(body: &BodyAero, reference_area_m2: f64) -> f64 {
     }
 }
 
-/// A fin set's contribution at a checked `mach` and flow roll `roll`, per radian of `α`: over
-/// every pod for a pod's fins, each pod's turned by its roll.
-fn fin_term(set: &FinSetAero, mach: f64, roll: f64) -> Term {
+/// A fin set's contribution at a checked `flow`, per radian of `α`, its slope taken `at_angle`
+/// times over: over every pod for a pod's fins, each pod's turned by its roll.
+fn fin_term(set: &FinSetAero, flow: &Flow, at_angle: f64) -> Term {
+    let roll = flow.roll_rad;
     let FinLoading {
         slope_per_rad,
         cp_m,
-    } = set.fin.loading_at(mach);
-    let per_set = slope_per_rad * set.count_factor * set.interference;
+    } = set.fin.loading_at(flow.mach);
+    let per_set = slope_per_rad * set.count_factor * set.interference * at_angle;
     let station = set.fore_station_m + cp_m;
     let (roll_share, side_share) = match &set.pods {
         None => (
@@ -2910,10 +2961,12 @@ fn fin_term(set: &FinSetAero, mach: f64, roll: f64) -> Term {
     }
 }
 
-/// A tube fin set's contribution at a checked `mach`, per radian of `α`: a ring wing lifts the
-/// same whichever way the flow crosses it, so the set has no roll dependence and no side force.
-fn tube_fin_term(set: &TubeFinSetAero, mach: f64) -> Term {
-    let (slope, station) = set.loading_at(mach);
+/// A tube fin set's contribution at a checked `flow`, per radian of `α`, following the crossflow
+/// `sin α` at every angle: a ring wing lifts the same whichever way the flow crosses it, so the set
+/// has no roll dependence and no side force.
+fn tube_fin_term(set: &TubeFinSetAero, flow: &Flow) -> Term {
+    let (slope, station) = set.loading_at(flow.mach);
+    let slope = slope * sinc(flow.alpha_rad);
     Term {
         slope,
         moment: slope * station,
@@ -4042,15 +4095,17 @@ mod tests {
                 m.normal_force(&flow).unwrap(),
                 plain.normal_force(&flow).unwrap(),
             );
+            // At an angle the rings follow the crossflow, `sin α`.
+            let at_angle = slope * f64::sin(0.05) / 0.05;
             close(
                 with.slope_per_rad - without.slope_per_rad,
-                slope,
+                at_angle,
                 1e-12,
                 "slope",
             );
             close(
                 with.moment_slope_m - without.moment_slope_m,
-                slope * station,
+                at_angle * station,
                 1e-12,
                 "moment",
             );
@@ -4063,7 +4118,7 @@ mod tests {
             );
             let index = m.tube_fin_set_start();
             let own = m.component_normal_force(index, &flow).unwrap();
-            close(own.slope_per_rad, slope, 1e-12, "component slope");
+            close(own.slope_per_rad, at_angle, 1e-12, "component slope");
             close(
                 m.component_station_m(index, mach).unwrap(),
                 station,
@@ -4074,7 +4129,7 @@ mod tests {
             assert_eq!(listed[index].id, "tube-fins");
             close(
                 listed[index].normal_force.slope_per_rad,
-                slope,
+                at_angle,
                 1e-12,
                 "listed",
             );
@@ -4111,7 +4166,7 @@ mod tests {
                 "station",
             );
             let slope = m
-                .component_normal_force(index, &Flow::new(mach, 0.05, 0.0))
+                .component_normal_force(index, &Flow::axial(mach))
                 .unwrap()
                 .slope_per_rad;
             let per_ring = slope / 6.0 * m.reference_area_m2() / (d * length);
@@ -4584,7 +4639,7 @@ mod tests {
     fn two_fin_sets_push_across_the_flow() {
         let two = model(&finned_rocket(2));
         let set = &two.fin_sets()[0];
-        let alpha = 0.05;
+        let alpha = 0.05_f64;
         let f = two.normal_force(&flow(0.4, alpha, FRAC_PI_4)).unwrap();
         let one_fin = set
             .fin
@@ -4592,20 +4647,16 @@ mod tests {
             .single_fin_slope(two.reference_area_m2(), 0.4)
             .unwrap()
             * set.interference;
-        close(f.side_coefficient, one_fin * alpha, 1e-13, "side");
+        let force = one_fin * alpha.sin() * set.at_angle.at(0.4, alpha);
+        close(f.side_coefficient, force, 1e-13, "side");
         close(
             f.side_moment_m,
-            one_fin * alpha * set.cp_station_m(0.4).unwrap(),
+            force * set.cp_station_m(0.4).unwrap(),
             1e-13,
             "side moment",
         );
         let fins = &two.components(&flow(0.4, alpha, FRAC_PI_4)).unwrap()[4];
-        close(
-            fins.normal_force.coefficient,
-            one_fin * alpha,
-            1e-13,
-            "in plane",
-        );
+        close(fins.normal_force.coefficient, force, 1e-13, "in plane");
         let four = model(&finned_rocket(4))
             .normal_force(&flow(0.4, alpha, 0.3))
             .unwrap();
@@ -7028,7 +7079,7 @@ mod tests {
     ///
     /// The size of what that switch was worth is still here, because it is the size of the
     /// fallback: [`SupersonicFlare::SlenderBody`] is the reading the model used to drop to.
-    /// Against the method, at 4° on this rocket, it is −8.30% of the normal force and 1.16
+    /// Against the method, at 4° on this rocket, it is −8.31% of the normal force and 1.16
     /// calibers at Mach 3 and −4.62% and 0.75 calibers at Mach 2, which is what the two edges
     /// [issue #117](https://github.com/nrdptel/fusionspace-eridanus/issues/117) reported used to cross.
     ///
@@ -7099,13 +7150,13 @@ mod tests {
         };
         let (force, calibers) = dropped(0.058_820_517_4, 3.0);
         assert!(
-            (force + 0.083_0).abs() < 5e-5 && (calibers - 1.157_4).abs() < 5e-5,
+            (force + 0.083_1).abs() < 5e-5 && (calibers - 1.157_7).abs() < 5e-5,
             "at the band's steep edge the fallback moves the force {force:.4} and the center of \
              pressure {calibers:.4} calibers"
         );
         let (force, calibers) = dropped(9.018_246_55e-4, 2.0);
         assert!(
-            (force + 0.046_2).abs() < 5e-4 && (calibers - 0.752_2).abs() < 5e-4,
+            (force + 0.046_2).abs() < 5e-4 && (calibers - 0.752_5).abs() < 5e-4,
             "at the join's shallowest step the fallback moves the force {force:.4} and the center \
              of pressure {calibers:.4} calibers"
         );
@@ -7183,8 +7234,8 @@ mod tests {
     ///
     /// | crossing it | was worth | is worth |
     /// |---|---|---|
-    /// | the band's steep edge, 0.05882052°, at Mach 3 and 4° | −8.30% and 1.1574 calibers | nothing |
-    /// | the join's shallowest step, 0.00090182°, at Mach 2 and 4° | −4.62% and 0.7522 calibers | nothing |
+    /// | the band's steep edge, 0.05882052°, at Mach 3 and 4° | −8.31% and 1.1577 calibers | nothing |
+    /// | the join's shallowest step, 0.00090182°, at Mach 2 and 4° | −4.62% and 0.7525 calibers | nothing |
     ///
     /// What is left is the crossing itself, and it is small. At the turn where the pressure
     /// behind the corner lands on its tangent cone's, `η` has a pole: an angle a hair below it
@@ -7349,6 +7400,32 @@ mod tests {
                     force.slope_per_rad,
                     force.cp_station_m.unwrap() / model.reference_diameter_m(),
                 ));
+            }
+        }
+        read
+    }
+
+    /// As [`read_shape`], with the fins' force `C_Nα α`, not their curve's (ADR-494).
+    fn read_shape_on_straight_fins(rocket: &hpr_design::Rocket) -> Vec<(f64, f64)> {
+        let model = model(rocket).with_fins_at_angle(FinsAtAngle::SinAlpha);
+        assert!(model.supersonic_body().is_some(), "the method flies it");
+        let mut read = Vec::new();
+        for mach in SHAPE_MACHS {
+            for angle_rad in SHAPE_ANGLES_DEG.map(f64::to_radians) {
+                let at = flow(mach, angle_rad, 0.0);
+                let whole = model.normal_force(&at).unwrap();
+                let fins = model
+                    .component_normal_force(model.fin_set_start(), &at)
+                    .unwrap();
+                // `C_Nα sin α` to `C_Nα α`: what the fins are short of by.
+                let short = if angle_rad == 0.0 {
+                    0.0
+                } else {
+                    angle_rad / angle_rad.sin() - 1.0
+                };
+                let slope = whole.slope_per_rad + short * fins.slope_per_rad;
+                let moment_m = whole.moment_slope_m + short * fins.moment_slope_m;
+                read.push((slope, moment_m / slope / model.reference_diameter_m()));
             }
         }
         read
@@ -7582,6 +7659,8 @@ mod tests {
 
     /// And none jumps between those edges: over each shape's range, the center of pressure and
     /// the force move by at most a few times an even share of the way from one end to the other.
+    /// The body is what each sweep moves, so the fins take `C_Nα α`, on which these limits were
+    /// set. Their curve (ADR-494) carries less at 15°, which leaves the body a larger share.
     #[test]
     fn the_shapes_move_the_reading_smoothly() {
         type Sweep = (&'static str, Vec<hpr_design::Rocket>, f64, f64);
@@ -7645,7 +7724,7 @@ mod tests {
         ];
         let mut moved = Vec::new();
         for (what, rockets, most_force, most_calibers) in &sweeps {
-            let read: Vec<_> = rockets.iter().map(read_shape).collect();
+            let read: Vec<_> = rockets.iter().map(read_shape_on_straight_fins).collect();
             let (mut force, mut calibers) = (0.0_f64, 0.0_f64);
             for pair in read.windows(2) {
                 let moved = most_moved(&pair[0], &pair[1]);

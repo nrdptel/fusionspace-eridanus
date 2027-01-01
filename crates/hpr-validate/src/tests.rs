@@ -225,9 +225,11 @@ fn no_committed_gate_is_looser_than_the_milestone_says() {
     // Valetudo's and NDRT 2020's landing drift, and Juno III's two in calm air. M1.8a flies
     // Prometheus 2022 on the declared drag: 12 point metrics and 2 RMS rows (its drifts and its
     // main opening are not scored). M1.8b1 flies it on its own drag: 15 point targets and 2 RMS.
+    // M1.14e scores Prometheus 2022's two drifts and NDRT 2020's at apogee, now within the 3%
+    // (ADR-026's rule).
     assert_eq!(
         bounded.clone().count(),
-        94 + 10 + 75 + 10 + 42 + 6 + 6 + 14 + 17
+        94 + 10 + 75 + 10 + 42 + 6 + 6 + 14 + 17 + 3
     );
     for comparison in bounded {
         let allowed = comparison.tolerance.allowed(comparison.reference);
@@ -251,7 +253,7 @@ fn same_drag_speeds_and_cause_free_apogees_hold_adr_289s_bounds() {
     // ADR-289 holds the burnout and largest speeds of the same-drag flights to 0.2%, and held the
     // apogee of the six flights with no written model difference to 0.5%: the largest differences
     // measured were 0.056% and 0.112%, and RocketPy's own solver moves them by at most 0.0032% and
-    // 0.00064%. ADR-318 holds those six apogees to 0.35%, 3.1 times the largest (+0.1123%,
+    // 0.00064%. ADR-318 holds those six apogees to 0.35%, 3.2 times the largest (+0.1102%,
     // Valetudo). Juno III, Bella Lui and Prometheus 2022 in wind keep 3% on their apogee for the
     // causes their case files measure (hpr's rail release and body lift, and Juno III's fins). A
     // case file widened back, or a new same-drag case added at the old bound, fails here. The
@@ -350,11 +352,16 @@ fn descents_hold_adr_319s_bounds() {
 #[test]
 fn no_same_drag_apogee_reads_low_adr_318() {
     // Too low an apogee is the flattering side for a waiver: it tells a flyer the rocket stays
-    // under a ceiling it may pass. All nine same-drag flights read high (+0.038% to +1.21%), so the
-    // two-sided bounds above would let one swing to reading low unnoticed. None may read low by
-    // more than RocketPy's largest solver movement on the metric, 0.000635% between `rtol` 1e-6
-    // and 1e-8, rounded up (ADR-318).
+    // under a ceiling it may pass. The two-sided bounds above would let a flight that reads high
+    // swing to reading low unnoticed. None may read low by more than RocketPy's largest solver
+    // movement on the metric, 0.000635% between `rtol` 1e-6 and 1e-8, rounded up (ADR-318).
     const MOST_LOW: f64 = -0.00001;
+    // But Prometheus 2022, in wind. HPR Sim's fins push harder than their small-angle slope as it
+    // turns into the wind (ADR-494), which RocketPy's don't, and its apogee reads 0.0819% low.
+    // Given HPR Sim's rail release, body lift and fins, RocketPy's own apogee is 3,676.1 m against
+    // HPR Sim's 3,676.17 (`wind_response.py`), so nothing else puts it low. The stop is that
+    // reading, rounded up.
+    const PROMETHEUS: (&str, f64) = ("flight-prometheus-2022-generic-motor", -0.00085);
     // The stop stays outside the reference's own noise: a regenerated fixture whose solver moves
     // an apogee by more than 0.001% fails here, not silently inside the stop.
     let fixture = "validation/fixtures/flight/rocketpy-whole-flight.json";
@@ -384,9 +391,14 @@ fn no_same_drag_apogee_reads_low_adr_318() {
     assert_eq!(same_drag.len(), 9);
     for comparison in same_drag {
         let relative = comparison.relative.expect("the reference is not zero");
+        let stop = if comparison.case == PROMETHEUS.0 {
+            PROMETHEUS.1
+        } else {
+            MOST_LOW
+        };
         assert!(
-            relative >= MOST_LOW,
-            "{}'s apogee reads {relative} low, past {MOST_LOW} (ADR-318)",
+            relative >= stop,
+            "{}'s apogee reads {relative} low, past {stop} (ADR-318, ADR-494)",
             comparison.case
         );
     }
@@ -574,8 +586,8 @@ fn same_drag_times_burnout_heights_and_traces_hold_adr_294s_bounds() {
 fn same_drag_peaks_hold_adr_303s_bounds() {
     // ADR-303 holds the largest Mach number of the nine same-drag flights to 1%, and the largest
     // acceleration under power, with the whole flight's where it is scored, to 1% in the seven
-    // that aren't Bella Lui's. The largest differences measured were -0.235% (Prometheus 2022's
-    // Mach) and +0.248% (Valetudo's acceleration), 4.3 and 4.0 times inside 1%. Bella Lui keeps
+    // that aren't Bella Lui's. The largest differences measured were -0.184% (Juno III's Mach)
+    // and +0.248% (Valetudo's acceleration), 5.4 and 4.0 times inside 1%. Bella Lui keeps
     // 3% on its accelerations for the rail's variable-mass terms at its ignition spike (+1.78%).
     // A case file widened back, given a floor or marked not scored, or a new same-drag case added
     // at the old bound, fails here.
@@ -641,11 +653,11 @@ fn the_metrics_that_are_not_scored_are_these_and_no_others() {
     // - NDRT 2020's whole-flight maximum is the main opening, where RocketPy has added mass and hpr
     //   has none (ADR-012); the power-on maximum and the opening's time are gated.
     // - The drifts in wind where the two codes' models, not an error in either, carry them past 3%
-    //   (ADR-026): Juno III's and Bella Lui's, NDRT 2020's apogee drift and, since hpr flies it
-    //   (M1.8a, ADR-027), Prometheus 2022's two. hpr's body lift at the rail exit's angle of
-    //   attack, which RocketPy's linear normal force leaves out, its release at the last rail
-    //   button, and Juno III's flat-plate fin slope; with all three added to RocketPy
-    //   (`wind_response.py`) the drifts land within 1.3% of hpr's. Every other drift is gated.
+    //   (ADR-026): Juno III's and Bella Lui's. hpr's body lift and its fins' curve at the rail
+    //   exit's angle of attack, which RocketPy's linear normal force leaves out, its release at
+    //   the last rail button, and Juno III's flat-plate fin slope; with all four added to RocketPy
+    //   (`wind_response.py`) the drifts land within 1.1% of hpr's. Every other drift is gated:
+    //   NDRT 2020's apogee drift and Prometheus 2022's two since the fins' curve (ADR-494).
     // - Prometheus 2022's whole-flight maximum is its main opening, as NDRT 2020's is.
     // - In calm air (M2.1d2), Calisto's acceleration time for the same reason as in wind.
     //
@@ -655,9 +667,7 @@ fn the_metrics_that_are_not_scored_are_these_and_no_others() {
         "flight-calisto-tests-motor-at-minus-1.373",
         "max_acceleration_time_s",
     )];
-    expected.push(("flight-ndrt-2020-nose-to-tail", "apogee_drift_m"));
     expected.push(("flight-ndrt-2020-nose-to-tail", "max_acceleration_m_s2"));
-    expected.extend(drifts("flight-prometheus-2022-generic-motor"));
     expected.push((
         "flight-prometheus-2022-generic-motor",
         "max_acceleration_m_s2",
@@ -1030,8 +1040,9 @@ fn the_committed_cases_all_pass_and_the_report_says_so() {
     // seventeen fly in same-drag mode only (ADR-025).
     assert_eq!(report.comparisons.len(), 285);
     // Six drifts that M2.1b2 and M2.1d2 left unscored are gated since M2.1d3 (ADR-026);
-    // Prometheus 2022 adds its two drifts and its main opening (M1.8a).
-    assert_eq!(report.not_scored().len(), 11, "argued in the case files");
+    // Prometheus 2022 adds its two drifts and its main opening (M1.8a). M1.14e gates three of
+    // the drifts that were left, Prometheus 2022's two and NDRT 2020's at apogee.
+    assert_eq!(report.not_scored().len(), 8, "argued in the case files");
     assert!(report.gaps.is_empty());
     // Predicted mode's 102 rows are reported against a target and never count towards the verdict.
     let targeted = report
@@ -1058,7 +1069,7 @@ fn the_committed_cases_all_pass_and_the_report_says_so() {
     );
     let markdown = report.to_markdown();
     assert!(
-        markdown.contains("172 scored, all within tolerance"),
+        markdown.contains("175 scored, all within tolerance"),
         "{markdown}"
     );
     assert!(!markdown.contains("## Known gaps"), "{markdown}");
@@ -5669,6 +5680,10 @@ fn the_validated_range_is_the_fastest_public_reference() {
         // The open benchmark's scores (M2.6): each simulator's apogee on the flights
         // `real-flights.json` already holds, and its error: no Mach number in it.
         "benchmark.json",
+        // Finned models held at an angle in wind tunnels (M1.14e), Mach 0.12 to 0.8: none of them
+        // a flight, and each slower than the whole flights read below, so none sets the fastest
+        // reference.
+        "large-angles.json",
     ];
     // Only committed files: `latest-fast.json` is a local partial run, never committed.
     let listed = std::process::Command::new("git")

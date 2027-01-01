@@ -2710,9 +2710,10 @@ pub(crate) const EARLY_CHUTE: &str = "reference parachute open before apogee";
 /// The rocket turns over before apogee: OpenRocket's own flight tumbles before its apogee, hpr's
 /// least static margin to apogee, in the rocket's weakest plane, is negative, and hpr's angle of
 /// attack passes 90° before its apogee (ADR-168). Both tools then fly a rocket that is unstable
-/// in some plane, and where it turns over depends on what first tips it: OpenRocket's calm,
-/// vertical flight keeps its angle of attack at zero until it tumbles, hpr's turns over as the
-/// Earth's rotation tips it, so at another site it may not turn over at all.
+/// in some plane, and whether it turns over depends on what first tips it and on how the fins'
+/// force grows with the angle. OpenRocket's calm, vertical flight keeps its angle of attack at zero
+/// until it tumbles. No flight of the public report has this cause since hpr's fins follow DATCOM's
+/// curve (ADR-494): the one that had it no longer turns over in hpr.
 pub(crate) const TURNS_OVER: &str = "the rocket turns over before apogee in both tools";
 
 /// hpr's drag coefficient, not OpenRocket's: flown on OpenRocket's, hpr's apogee comes within 5%
@@ -4518,13 +4519,21 @@ mod tests {
     const DRAG_CAUSES_WRITTEN: [(&str, &str); 0] = [];
 
     /// Each flight more than 5% from OpenRocket's apogee that the report can't size, the
-    /// decision that writes its breakdown, and the gap it writes, in percent. A staged flight can't be flown on OpenRocket's drag,
-    /// which is recorded for the whole rocket, so its gap was sized once on OpenRocket's base rule.
-    const SIZED_IN_WRITING: [(&str, &str, f64); 1] = [(
-        "Three stage low power rocket [C6-7; C6-0; C6-0]",
-        "ADR-491",
-        -5.39,
-    )];
+    /// decision that writes its breakdown, and the gap it writes, in percent, in the report's order.
+    /// A staged flight can't be flown on OpenRocket's drag, which is recorded for the whole rocket.
+    /// The powered pods' sustainer turns over in OpenRocket's flight and not in hpr's. The
+    /// three-stage flight's gap was sized once on OpenRocket's base rule.
+    const SIZED_IN_WRITING: [(&str, &str, f64); 2] = [
+        (POWERED_PODS, "ADR-494", 53.83),
+        (
+            "Three stage low power rocket [C6-7; C6-0; C6-0]",
+            "ADR-491",
+            -5.39,
+        ),
+    ];
+
+    /// The flight whose unstable sustainer turns over in OpenRocket and not in hpr (ADR-494).
+    const POWERED_PODS: &str = "Pods--powered with recovery deployment [C6-7; B6-0]";
 
     fn named(flight: &Value) -> String {
         format!(
@@ -4605,14 +4614,13 @@ mod tests {
 
     #[test]
     fn every_apogee_more_than_5_percent_off_has_a_named_cause() {
-        // M2.2's parent asks a written cause for each. This report has two: a reference parachute
-        // open before apogee, which hpr does not fly from a `.ork`; and a rocket that turns over
-        // before apogee in both tools (M4.5i, ADR-168). A third, hpr's own drag, sized on
-        // OpenRocket's drag curves of the jar's examples (M2.2e9), is on none since ADR-491. A
-        // fourth, a drag coefficient
-        // stated on the rocket itself, which hpr does not apply, is on no example; a part's, the
-        // one some had, flies since M4.5h (ADR-167). A flight no probe can size is written up by
-        // name (`SIZED_IN_WRITING`).
+        // M2.2's parent asks a written cause for each. This report has one: a reference parachute
+        // open before apogee, which hpr does not fly from a `.ork`. A second, a rocket that turns
+        // over before apogee in both tools (M4.5i, ADR-168), is on none since ADR-494. A third,
+        // hpr's own drag, sized on OpenRocket's drag curves of the jar's examples (M2.2e9), is on
+        // none since ADR-491. A fourth, a drag coefficient stated on the rocket itself, which hpr
+        // does not apply, is on no example; a part's, the one some had, flies since M4.5h
+        // (ADR-167). A flight no probe can size is written up by name (`SIZED_IN_WRITING`).
         let (_, report) = committed();
         for flight in report["flights"].as_array().unwrap() {
             let percent = flight["metrics"]["apogee_m"]["relative_percent"].as_f64();
@@ -4633,9 +4641,11 @@ mod tests {
     /// M1.9c's bar (ADR-076 §1, set before these flights were measured): a two-stage design and a
     /// cluster design, each with every configuration hpr flies within 5% of OpenRocket's apogee
     /// (of its flight with nothing deployed, where its parachute opened before apogee) and of its
-    /// largest speed. A staged flight also separates when OpenRocket's does. One flight has missed
-    /// the bar since the base drag was held to measurements: it is named here, and so is what
-    /// makes its gap (ADR-491).
+    /// largest speed. A staged flight also separates when OpenRocket's does. Two flights miss the
+    /// bar, and each is named here with the decision that writes its gap: a three-stage one since
+    /// the base drag was held to measurements (ADR-491), and one whose unstable sustainer turns
+    /// over in OpenRocket and not in hpr (ADR-494). The second misses it in largest speed too, and
+    /// that is held to the figure written for it.
     #[test]
     fn a_two_stage_and_a_cluster_design_are_within_5_percent_of_openrocket() {
         let (_, report) = committed();
@@ -4652,12 +4662,14 @@ mod tests {
         assert!(!staged.is_empty(), "no staged design is flown");
         assert!(!clustered.is_empty(), "no cluster design is flown");
         // A flight that turns over before apogee in both tools has no rigid-body reference to be
-        // held to: OpenRocket's apogee is its tumble model's (ADR-168). One OpenRocket aborted
-        // has no apogee at all, and is held up to the abort instead (ADR-172). Each is named
-        // here, so that none joins unseen.
-        let mut turned_over = Vec::new();
+        // held to: OpenRocket's apogee is its tumble model's (ADR-168). None does since hpr's
+        // fins follow DATCOM's curve (ADR-494). One OpenRocket aborted has no apogee at all, and
+        // is held up to the abort instead (ADR-172). Each is named here, so that none joins
+        // unseen.
+        let mut turned_over: Vec<String> = Vec::new();
         let mut aborted = Vec::new();
         let mut missed = Vec::new();
+        let mut missed_speed = Vec::new();
         for flight in flights {
             let design = flight["design"].as_str().unwrap();
             if !staged.contains(design) && !clustered.contains(design) {
@@ -4685,6 +4697,12 @@ mod tests {
                         missed.push(named(flight));
                         continue;
                     }
+                    if what == "largest speed" && named(flight) == POWERED_PODS {
+                        // The figure ADR-494 writes, so the gap can't move behind its name.
+                        assert!((percent + 7.45).abs() < 0.01, "{at}: {what} {percent}% off");
+                        missed_speed.push(named(flight));
+                        continue;
+                    }
                     assert!(percent.abs() <= 5.0, "{at}: {what} {percent}% off");
                 }
             }
@@ -4705,15 +4723,13 @@ mod tests {
                 );
             }
         }
-        assert_eq!(
-            turned_over,
-            ["Pods--powered with recovery deployment \"[C6-7; B6-0]\""]
-        );
+        assert!(turned_over.is_empty(), "{turned_over:?}");
         assert_eq!(
             aborted,
             ["Pods--powered with recovery deployment \"[C6-7; 2× A3-4, B6-0]\""]
         );
         assert_eq!(missed, SIZED_IN_WRITING.map(|(name, ..)| name));
+        assert_eq!(missed_speed, [POWERED_PODS]);
     }
 
     /// M1.13's second bar (M1.13c2), at ADR-076's per-case 5%: every pod probe, one airframe
@@ -4849,8 +4865,9 @@ mod tests {
     /// 2.25% nearer than OpenRocket's;
     /// what the rod takes off the apogee against the vertical `pods-none`, within 0.5 points of
     /// OpenRocket's; and the margin at rod clearance at OpenRocket's angle of attack there,
-    /// within 0.006 calibers of OpenRocket's. The bounds were set after the measurement (0.03
-    /// degrees, 0.64%, 0.32 points and 0.0048 calibers at most). The distance's was about zero until
+    /// within 0.012 calibers of OpenRocket's. The bounds were set after the measurement (0.03
+    /// degrees, 0.64%, 0.32 points and 0.0110 calibers at most). The margin's was 0.006, on 0.0048
+    /// at most, until hpr's fins took DATCOM's curve (ADR-494). The distance's was about zero until
     /// the base's drag was held to measurements (ADR-491): the flights are lower and shorter since,
     /// so all four are 2.06% to 2.48% nearer at apogee, and the bound keeps its width about that. A
     /// bearing read anticlockwise turns the east probes 180 degrees, and an angle read from the
@@ -4961,8 +4978,12 @@ mod tests {
                 .as_f64()
                 .unwrap();
             let at_alpha = margin_at_openrocket_alpha_cal(flight).unwrap();
+            // hpr's fins gain force faster than the angle from the smallest angle up, and
+            // OpenRocket's keep the small-angle slope. So hpr's center of pressure moves forward
+            // less, and its margin reads above OpenRocket's, the side that reads a rocket more
+            // stable: by 0.0110 calibers at most, on rod-20-east (ADR-494).
             assert!(
-                (at_alpha - margin_or).abs() <= 0.006,
+                (at_alpha - margin_or).abs() <= 0.012,
                 "{design}: margin at OpenRocket's α {at_alpha:.4} cal in hpr, {margin_or:.4} in \
                  OpenRocket"
             );
@@ -5047,12 +5068,13 @@ mod tests {
         // OpenRocket's flight with nothing deployed (two fewer within). Flown on OpenRocket's
         // drag, nothing deployed, both come within 5% of that flight: what the parachute leaves
         // is in the drag coefficient (`drag_sized`). M4.5i's *Pods--powered* `[C6-7; B6-0]` is an
-        // eighth over 5% overall: its sustainer turns over before apogee in both tools
-        // (ADR-168), a cause no flight of OpenRocket's without it can size. On the measured base
+        // eighth over 5% overall: its sustainer turns over before apogee in OpenRocket, and did in
+        // hpr (ADR-168) until its fins took DATCOM's curve (ADR-494). No flight of OpenRocket's
+        // sizes that, so its gap is written up (`SIZED_IN_WRITING`). On the measured base
         // (ADR-491) most flights read lower: the base drag hack's E12-4 and the tube fin rocket
         // come within 5%, every early parachute's flight comes within 5% of OpenRocket's with
         // nothing deployed, so none needs OpenRocket's drag, and one three-stage flight goes past
-        // 5% low (`SIZED_IN_WRITING`).
+        // 5% low, written up too.
         assert_eq!(
             (sized, over, within, over_all, drag_sized),
             (15, 5, 5, 7, 0)

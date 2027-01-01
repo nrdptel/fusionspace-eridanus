@@ -199,21 +199,21 @@ event                time (s)   CG height (m)   speed (m/s)
 liftoff                  0.00             0.9           0.0
 rail exit                0.37             3.9          16.2
 burnout                  3.26           215.8         110.6
-apogee                  13.78           774.5           5.0
-drogue charge fires     13.78           774.5           5.0
-drogue opens            14.28           773.3           6.6
+apogee                  13.78           774.6           4.8
+drogue charge fires     13.78           774.6           4.8
+drogue opens            14.28           773.5           6.5
 main charge fires       39.00           150.0          27.0
 main opens              40.00           123.5          27.0
 landing                 58.70             0.0           8.1
 
-Apogee:     774.5 m (2541 ft) above the pad, 69.6 m from it at a bearing of 270°, at 13.78 s
+Apogee:     774.6 m (2541 ft) above the pad, 67.0 m from it at a bearing of 270°, at 13.78 s
 Top speed:  112.0 m/s (Mach 0.34), at 3.0 s
 Rail exit:  16.2 m/s
-Landing:    113.9 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.70 s
+Landing:    117.3 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.70 s
 ```
 
 The prose below rounds the apogee to the digits a simulated apogee is known to. The program
-prints `774.5 m (2541 ft)`, and the prose says 770 m (2,530 ft)
+prints `774.6 m (2541 ft)`, and the prose says 770 m (2,530 ft)
 ([Digits](writing.md#digits)).
 
 The heights are the center of gravity's, above the launch site. [Flight metrics](physics/metrics.md)
@@ -278,12 +278,12 @@ the motor as it burns.
   ([Rigid-body flight](physics/flight.md#equations-of-motion)).
 
 The speed is over the ground, so it includes the drift. At apogee the rocket is still moving
-sideways at 5.0 m/s (16 ft/s). At landing it falls at 6.4 m/s (21 ft/s) while the 5 m/s (11 mph)
+sideways at 4.8 m/s (16 ft/s). At landing it falls at 6.4 m/s (21 ft/s) while the 5 m/s (11 mph)
 wind carries it east. That's 8.1 m/s (27 ft/s) in all ($\sqrt{6.4^2 + 5^2} \approx 8.1$).
 
 Below the table:
 
-- Apogee is the highest point, in meters and feet, and where it was: 69.6 m (228 ft) from the pad
+- Apogee is the highest point, in meters and feet, and where it was: 67.0 m (220 ft) from the pad
   at a [bearing](glossary.md#bearing) of 270°. A bearing is a direction clockwise from north, so 270°
   is due west.
 - Top speed is the fastest the rocket went, over the ground, with its
@@ -301,7 +301,7 @@ Below the table:
   [what is left out](how-a-flight-is-simulated.md#what-is-left-out)). The simulator sets no minimum
   rail-exit speed and doesn't judge whether this one is enough. That call is your range safety
   officer's.
-- Landing is where the rocket came down, 113.9 m (374 ft) due east of the pad, and how fast it was
+- Landing is where the rocket came down, 117.3 m (385 ft) due east of the pad, and how fast it was
   falling. The rocket [weathercocks](glossary.md#weathercocking): it turns into the wind as it
   climbs, so its apogee is west of the pad. It then drifts east under its parachutes, past the
   pad.
@@ -317,13 +317,13 @@ Below the table:
   only in still air, where its drifts agree within 3%.
 
   Here it leaves the rail at 16.2 m/s (53 ft/s) in a 5 m/s (11 mph) wind, at a steep angle to the
-  airflow. At such angles, HPR Sim's drifts for two of RocketPy's rockets are 10 to 38% from
+  airflow. At such angles, HPR Sim's drifts for two of RocketPy's rockets are 5 to 16% from
   RocketPy's ([Accuracy](accuracy.md#whole-flights-against-rocketpy)). HPR Sim's [body
-  lift](glossary.md#body-lift) and its later release from the rail put them there. Body lift is a
-  sideways push on the body that RocketPy leaves out. How much body lift a body makes is itself
-  uncertain.
+  lift](glossary.md#body-lift), its fins' force at a steep angle and its later release from the rail
+  put them there. Body lift is a sideways push on the body that RocketPy leaves out. How much body
+  lift a body makes is itself uncertain.
 
-  So this example's apogee drift, 69.6 m (228 ft) upwind, and its landing point are the least
+  So this example's apogee drift, 67.0 m (220 ft) upwind, and its landing point are the least
   trustworthy numbers it prints. Drift and landing haven't been compared with any real flight yet
   ([real flights](accuracy.md#real-flights) compare heights).
 - The thrust is likely a little low for this site. HPR Sim flies the curve as measured, to match
@@ -372,9 +372,9 @@ Below the table:
   Valetudo's apogee under three drag models, from a 3 m rail in 5 m/s of wind
 
   drag coefficient                             apogee (m)
-  hpr's own, from the design                       774.5
-  0.728, from the rocket's OpenRocket file         754.5
-  1.05, from RocketPy's example curve              712.7
+  hpr's own, from the design                       774.6
+  0.728, from the rocket's OpenRocket file         754.6
+  1.05, from RocketPy's example curve              712.8
 
   hpr's own drag coefficient at Mach 0.3, motor burnt out, in sea-level air
 
@@ -384,7 +384,7 @@ Below the table:
 
   With the thrust corrected for the site's air, as if tested at sea level
 
-  apogee (m), hpr's own drag                       868.5
+  apogee (m), hpr's own drag                       868.6
   ```
 
   For this rocket, the three drag values on record move the apogee from 770 m (2,530 ft) to

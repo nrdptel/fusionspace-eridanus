@@ -695,19 +695,17 @@ The test `a_two_stage_and_a_cluster_design_are_within_5_percent_of_openrocket` i
 under thrust"). So it has no apogee to compare. Instead, `cargo xtask ork-flights` compares HPR Sim's
 height and speed with OpenRocket's just after the separation and at OpenRocket's last row. It
 needs the splits at one time and each value within 5%. Both separate at 0.86 s, where HPR Sim is
-1.46% lower (22.12 m (72.6 ft) against 22.44 m (73.6 ft)) and 0.60% slower. At 1.81 s HPR Sim is 2.18% lower (83.2 m (273 ft)
-against 85.0 m (279 ft)). It is 2.04% faster (78.4 m/s (257 ft/s) against 76.8 m/s (252 ft/s)). So the check is met
+1.27% lower (22.16 m (72.7 ft) against 22.44 m (73.6 ft)) and 0.53% slower. At 1.81 s HPR Sim is 1.93% lower (83.4 m (274 ft)
+against 85.0 m (279 ft)). It is 1.97% faster (78.3 m/s (257 ft/s) against 76.8 m/s (252 ft/s)). So the check is met
 ([the report's section](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#flights-openrocket-aborted);
 [`.ork`: Flights OpenRocket aborted](../format/ork.md#flights-openrocket-aborted)). This is
 weaker evidence than an apogee: two points on the way up, the second where OpenRocket's flight is
 breaking up. When OpenRocket aborts is its own call, too: its probe of the same configuration
 with nothing deployed aborts at 2.40 s, not 1.81 s. The sustainer's least static margin is −4.21
-calibers at the split. In the record's conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's
-sustainer turns over at 2.05 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the equator with no
-wind, it turns over at about 3 s, still before its apogee. That launch tips it only in the plane its fins hold steady.
-Lean the rail 0.1° and it turns over at about 2 s, under thrust
-([evidence row G17](../evidence.md#g17)). `hpr sim` warns that the sustainer is unstable under
-power and that its apogee is not a prediction
+calibers at the split. In HPR Sim it doesn't turn over. Its fins' force grows faster than the angle
+([fins at large angles](aero.md#fins-at-large-angles)), so it settles off its path and climbs. No logged
+flight checks that ([evidence row G17](../evidence.md#g17)). `hpr sim` warns that the sustainer is
+unstable under power and that its apogee is not a prediction
 ([Flight metrics: unstable under power](metrics.md#unstable-under-power);
 [#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)).
 

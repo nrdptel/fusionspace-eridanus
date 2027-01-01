@@ -589,7 +589,7 @@ found = "nothing new: the file specification defines `radialdirection` only as a
 [[row]]
 id = "G17"
 surface = "Flight models"
-claim = "When an unstable sustainer turns over depends on what first tips it, and `hpr sim`'s default launch tips it in one plane only: one whose fins hold that plane steady can turn over late, and its apogee then comes out above a slightly tipped launch's"
+claim = "The apogee printed for an unstable sustainer rests on how its fins' force grows with the angle, and one such sustainer climbs in HPR Sim and turns over in OpenRocket"
 pages = [
   "cli.md#separation",
   "physics/staging.md#against-openrocket",
@@ -599,7 +599,7 @@ pages = [
 ]
 kind = "reasoning"
 wanted = "real"
-not_checked = "an unstable sustainer's real flight"
+not_checked = "whether an unstable sustainer turns over in a real flight"
 issue = 670
 
 [[row.searched]]
@@ -1179,7 +1179,7 @@ found = "nothing for a family without a profile: the new files are Blue Raven an
 [[row]]
 id = "G33"
 surface = "The smoother"
-claim = "At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 95.1% and 100% of the synthetic flights' truths in the three sets' cells, and at least 90.3% in each logger's, on the 142, 683 and 751 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.9% to 99.9% overall on A and B, on the logger's own zero)"
+claim = "At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 95.7% and 100% of the synthetic flights' truths in the three sets' cells, and at least 91.7% in each logger's, on the 142, 683 and 751 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.6% to 99.9% overall on A and B, on the logger's own zero)"
 pages = ["physics/smoother.md#in-short", "accuracy.md#where-each-model-stands", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
@@ -1205,7 +1205,7 @@ found = "two flights with no license stated (cite only), each recorded by a seco
 [[row]]
 id = "G34"
 surface = "Flight-log readings' 90% intervals"
-claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most on days over 10 K from standard (#1055, #1061), times and burnout by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
+claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails, pooled where a set compares under 400. Heights, top speeds and descent rates miss most over 10 K from standard (#1055, #1061), times and burnout by logger (#1056, #1062); the top acceleration is fitted on its worse part (#1070)"
 pages = ["physics/log-readings.md#the-90-intervals", "start-here.md#flight-logs", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"

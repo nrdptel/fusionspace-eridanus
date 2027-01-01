@@ -671,8 +671,9 @@ impl LogFit {
     /// flight wasn't flown ([`fitted_max_mach`][Self::fitted_max_mach]).
     #[must_use]
     pub fn faster_than_reported(&self) -> Option<f64> {
-        self.fitted_max_mach
-            .filter(|&mach| (100.0 * mach).round() > 100.0 * calibrated::TOP_MACH_REPORTED)
+        self.fitted_max_mach.filter(|&mach| {
+            (100.0 * mach).round() > (100.0 * calibrated::TOP_MACH_REPORTED).round()
+        })
     }
 
     /// The parameter's row.

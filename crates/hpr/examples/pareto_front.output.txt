@@ -8,7 +8,7 @@ The front: 20 designs, each flown again to the same apogee and margin
 margin (cal)   apogee on the front (m), interpolated between the two designs either side
          2.0       3130
          2.5       3070
-         3.0       3020
+         3.0       3010
          3.5       2950
 
-At 2.5 calibers, CMA-ES alone (200 flights): apogee 3080 m; the front within 0.5%: yes
+At 2.5 calibers, CMA-ES alone (200 flights): apogee 3070 m; the front within 0.5%: yes

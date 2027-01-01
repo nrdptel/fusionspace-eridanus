@@ -2,11 +2,11 @@
 
 This note gathers what has been measured of tip-off, the turn a rocket picks up while its last guide alone holds it,
 and sizes its causes: gravity's pivot about that guide, the crosswind, the guides' play and the launcher's motion. It
-serves [M1.14b12][m1-14b12] and [issue #1538][i1538] (at 9.7° to 25.6° HPR Sim's normal-force coefficient is 1.23 to
-2.71 times RocketPy's, the other code the only reference), and the calm-air turns [the weathercock
-note](weathercock-turn-as-flown.md) left open. Trust: the tests are reports of 1955 to 1997 and one paper, none a finned
-rocket off a near-vertical rail, their splits resting on each report's own model; 50 of the 55 logs assume the rail's
-length. **Inference** marks this note's own arithmetic, by scripts kept with the cache. Read 2026-12-17.
+serves [M1.14b12][m1-14b12] and [issue #1538][i1538] (at 9.7° to 25.6° HPR Sim's normal-force coefficient was 1.23 to
+2.71 times RocketPy's; every HPR Sim figure here predates [ADR-494](../decisions/0494-fins-at-large-angles.md)), and the
+calm-air turns [the weathercock note](weathercock-turn-as-flown.md) left open. Trust: the tests are reports of 1955 to
+1997 and one paper, none a finned rocket off a near-vertical rail, their splits resting on each report's own model; 50
+of the 55 logs assume the rail's length. **Inference** marks this note's own arithmetic. Read 2026-12-17.
 
 **In short: no launch, sled or flight test found measures a rocket's normal force or its turn at 10° to 26° near
 rail-exit speeds, so nothing measured tells #1538's two coefficients apart yet.** Three launcher records measured the

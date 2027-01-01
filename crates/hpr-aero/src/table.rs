@@ -298,8 +298,9 @@ impl NormalForceColumn {
 ///   within 0.2% to 4°; faster, it grows more slowly, and the quadratic between the columns is an
 ///   assumption.
 /// - Past the last column's angle `α_n`, with `s = sin α / sin α_n`, the force at `α_n` grows
-///   as `s` at the last column's center of pressure, as HPR Sim's own fins follow `sin α` (the
-///   decision record on flight, [ADR-011][adr-011]). When the table starts at 0°, the part of
+///   as `s` at the last column's center of pressure, as a small-angle slope does (the decision
+///   record on flight, [ADR-011][adr-011]): a table's fins never stall, where HPR Sim's own do
+///   ([`crate::fin_angle`]). When the table starts at 0°, the part of
 ///   that force beyond the 0° slope's linear share (`(C_N/α)(0) · α_n`), the rest `R`, grows
 ///   faster, as `s²`, the cross flow's form (Galejs; Niskanen 2009 eq. 3.26), which RASAero II's
 ///   viscous part takes from Jorgensen (RASAero II Users Manual, 2019, p. 55): the force is

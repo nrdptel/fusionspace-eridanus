@@ -18,24 +18,23 @@
 # miss does not fail the run and a number that moves still shows in the committed report. The
 # misses, and why:
 #
-# - apogee_agl_m (-10.20%), apogee_time_s (-6.06%), flight_time_s (-6.90%) and landing_drift_m
-#   (-8.45%): the drag. hpr flies this rocket through Mach 1 since M1.8b1 (ADR-028), and its
+# - apogee_agl_m (-11.37%), apogee_time_s (-6.71%),
+#   flight_time_s (-7.68%) and landing_drift_m (-12.46%): the drag. hpr flies this rocket through Mach 1 since M1.8b1 (ADR-028), and its
 #   coasting C_D0 is 0.44 at Mach 0.1 (the example's 0.42), 0.46 at Mach 0.8 and 0.50 at Mach 1,
 #   where the example's falls to 0.30 at Mach 0.82 and is 0.37 at 0.99. The base is 0.15 to 0.22 of
 #   it (ADR-491), and keeps that under power, where the example's drag is 1.02 times its coasting
-#   one. So hpr burns out 3.0% slower and peaks at Mach 1.017 against 1.048 (both within target),
-#   then coasts to an apogee 438 m lower. Flown on the same drag the two codes agree on the apogee
-#   to +1.208% (`flight-prometheus-2022-generic-motor.toml`), so the rest is the drag: a lower
+#   one. So hpr burns out 3.0% slower and peaks at Mach 1.018 against 1.048 (both within target),
+#   then coasts to an apogee 488 m lower. Flown on the same drag the two codes agree on the apogee
+#   to -0.082% (`flight-prometheus-2022-generic-motor.toml`), so the rest is the drag: a lower
 #   apogee means a shorter descent and less time to drift.
-# - apogee_drift_m (-19.96%): the same drag on the climb, on top of the same-drag case's -7.29%,
-#   which `wind_response.py` measured as hpr's body lift and rail release (ADR-026) and which is not
-#   scored there.
-# - series_height_rms_m (367.1 m, target 128.8): the same drag over the whole trace: hpr peaks 438 m
-#   lower and lands 15.5 s sooner. Its speed RMS, 8.8 m/s, is within its 10.3 m/s target.
-# - max_acceleration_m_s2 (+19.06%) and max_acceleration_time_s (-9.54%): the whole flight's
+# - apogee_drift_m (-13.37%): the same drag on the climb. Flown on the same drag
+#   the two agree to +0.35%.
+# - series_height_rms_m (408.5 m, target 128.8): the same drag over the whole trace: hpr peaks 488 m
+#   lower and lands 17.3 s sooner. Its speed RMS, 8.8 m/s, is within its 10.3 m/s target.
+# - max_acceleration_m_s2 (+19.06%) and max_acceleration_time_s (-10.61%): the whole flight's
 #   maximum is the main parachute opening, not a flight load. RocketPy counts the canopy's added
 #   mass and hpr has none (ADR-012), which is why the same-drag case doesn't score it; here it comes
-#   15.6 s sooner because the apogee is lower.
+#   17.4 s sooner because the apogee is lower.
 id = "predicted-prometheus-2022-generic-motor"
 title = "Prometheus 2022 from the pad to the ground, predicted: hpr's own aerodynamics"
 reference = "validation/fixtures/flight/rocketpy-whole-flight-own-drag.json"

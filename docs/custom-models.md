@@ -160,8 +160,8 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 
 wind                    apogee   landing east  landing south  descent
                            (m)            (m)            (m)    (m/s)
-steady, from the west   1100.7            827              0      4.6
-veering                 1098.6           1346            781      4.6
+steady, from the west   1098.3            801              0      4.6
+veering                 1095.8           1318            777      4.6
 ```
 
 Both winds are the same at the ground, where a flier would measure them. Aloft, the veering wind is

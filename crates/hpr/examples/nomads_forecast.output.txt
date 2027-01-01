@@ -21,6 +21,6 @@ RAP   level (hPa)   height (m)   temperature (°C)   humidity (%)   wind (m/s)  
               100        16739              -70.8             10         13.0        211
 
 Calisto to apogee      apogee (m above the pad)   east of the pad (m)   north (m)
-GFS                                        2863.0                -249.0      -129.2
-RAP                                        2861.2                -203.1       -82.8
+GFS                                        2861.8                -261.2      -135.5
+RAP                                        2860.6                -211.0       -86.1
 standard, calm                             2847.7                  -5.2         0.0

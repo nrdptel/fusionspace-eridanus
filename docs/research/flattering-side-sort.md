@@ -138,9 +138,9 @@ names it, and M10.2b3 decides whether that warning can name them too.
 
 These issues are closed, and a warning still names each: #1788 and #1790 in `known_air.rs`, the others in `issues.rs`. Each was closed by a pull request that added, sized or counted its warning, not by a fix, and the error it warns of is unchanged, except #2127's, which [ADR-489](../decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md) made smaller:
 
-- **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.67 to 1.35 calibers aft
+- **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.76 to 1.41 calibers aft
   of the tunnel's center of pressure at Mach 0.9 on NASA TN D-4013's two Arcas Robin models.
-- **#1290** (the margin reads high from Mach 0.6), closed by #1458. It quotes 0.11 to 0.92 calibers on the short model, and about 0.08 fitted over −3° to 4°.
+- **#1290** (the margin reads high from Mach 0.6), closed by #1458. It quotes 0.19 to 1.01 calibers at three of four points on the two models, and about 0.25 on the short one at Mach 0.8, fitted over −3° to 4°.
 - **#1788** (the thermometer's 2 K and a logger that takes its pad as sea level), closed by #1804. It quotes no measured size.
 - **#1790** (a corrected top speed reads low on a humid field), closed by #1976. It quotes 0.4 to 0.5% of the speed.
 - **#585** (the default finish's apogee bias), closed by #2148, which flew the real-flight collection at two smooth finishes and sized the bias. #18's warning names it, and the default finish is unchanged.

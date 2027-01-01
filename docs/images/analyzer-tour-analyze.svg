@@ -11,22 +11,22 @@
 <text x="52" y="119" xml:space="preserve" fill="#0B0F1C">    0.40 s running median</text>
 <text x="52" y="135" xml:space="preserve" fill="#0B0F1C">1 channel: Altitude (ft) (altitude above ground)</text>
 <text x="52" y="167" xml:space="preserve" fill="#0B0F1C">liftoff           10.10 s, within 1.04 s, 90% interval 9.67 to 9.93 s</text>
-<text x="52" y="183" xml:space="preserve" fill="#0B0F1C">apogee            994.9 m (3264 ft) above the pad, within 75.7 m (249 ft), 90% interval 947.0 to</text>
-<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1042.3 m (3107 to 3420 ft); at 21.50 s, within 0.93 s, 90% interval 21.30 to 21.83 s, 11.40 s</text>
+<text x="52" y="183" xml:space="preserve" fill="#0B0F1C">apogee            994.9 m (3264 ft) above the pad, within 75.7 m (249 ft), 90% interval 948.1 to</text>
+<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1042.3 m (3110 to 3420 ft); at 21.50 s, within 0.93 s, 90% interval 21.29 to 21.86 s, 11.40 s</text>
 <text x="52" y="215" xml:space="preserve" fill="#0B0F1C">    after liftoff</text>
 <text x="52" y="231" xml:space="preserve" fill="#0B0F1C">top speed         withheld: the climb&apos;s speed reaches 264.9 m/s, at or above 227.7 m/s, where the</text>
 <text x="52" y="247" xml:space="preserve" fill="#0B0F1C">    barometer&apos;s port may read the transonic flow over the nose</text>
-<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">landing           249.10 s, within 4.04 s, 90% interval 248.48 to 250.44 s; 227.60 s from apogee,</text>
+<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">landing           249.10 s, within 4.04 s, 90% interval 248.38 to 250.32 s; 227.60 s from apogee,</text>
 <text x="52" y="279" xml:space="preserve" fill="#0B0F1C">    at 4.4 m/s (15 ft/s) on average, within 0.5 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16</text>
 <text x="52" y="295" xml:space="preserve" fill="#0B0F1C">    ft/s)</text>
-<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">flight time       239.00 s, within 4.93 s, 90% interval 239.66 to 240.87 s</text>
+<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">flight time       239.00 s, within 5.08 s, 90% interval 239.30 to 240.81 s</text>
 <text x="52" y="327" xml:space="preserve" fill="#0B0F1C">drogue descent    withheld: the descent shows no drogue&apos;s leg, which at the ground&apos;s density falls</text>
 <text x="52" y="343" xml:space="preserve" fill="#0B0F1C">    faster than 7.3 m/s up to the main&apos;s opening. That mark is 1.6 times the rate near the ground,</text>
 <text x="52" y="359" xml:space="preserve" fill="#0B0F1C">    4.3 m/s, or 3 m/s more if that is more. A drogue&apos;s leg would also fall on median faster than</text>
 <text x="52" y="375" xml:space="preserve" fill="#0B0F1C">    1.4 times the rate near the ground. So the rocket came down under one canopy, or under a drogue</text>
 <text x="52" y="391" xml:space="preserve" fill="#0B0F1C">    no faster than the mark, which reads as one. The main&apos;s descent is then the whole descent&apos;s,</text>
 <text x="52" y="407" xml:space="preserve" fill="#0B0F1C">    from apogee</text>
-<text x="52" y="423" xml:space="preserve" fill="#0B0F1C">main descent      4.4 m/s (15 ft/s), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16</text>
+<text x="52" y="423" xml:space="preserve" fill="#0B0F1C">main descent      4.4 m/s (15 ft/s), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15</text>
 <text x="52" y="439" xml:space="preserve" fill="#0B0F1C">    ft/s), from apogee at 21.50 s to landing at 249.10 s, 994.9 m (3264 ft) to 2.1 m (7 ft) up; the</text>
 <text x="52" y="455" xml:space="preserve" fill="#0B0F1C">    mean rate from apogee: height lost over time taken, so the fall from rest there is included</text>
 <text x="52" y="471" xml:space="preserve" fill="#0B0F1C">top acceleration  withheld: the log has no accelerometer; HPR Sim doesn&apos;t difference a height twice</text>
