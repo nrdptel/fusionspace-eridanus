@@ -75,7 +75,7 @@ fn a_wrong_motor_mass_moves_the_apogee_by_the_rocket() {
     let burnout = loaded - propellant;
     let by_propellant = |factor: f64| h128(factor * propellant, burnout + factor * propellant);
     for (ballast, share, changes) in [
-        (0.02, 0.286, [0.83, 1.93, -2.20, -0.84, 0.87]),
+        (0.02, 0.286, [0.83, 1.89, -2.18, -0.86, 0.88]),
         (1.5, 0.052, [-0.23, -2.07, 2.13, -0.61, 0.62]),
     ] {
         let (right, flown_share) = flown(ballast, h128(propellant, loaded));

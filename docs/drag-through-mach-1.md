@@ -20,7 +20,7 @@ physics behind the numbers HPR Sim prints.
 >
 > The tunnel comparison is one rocket's shape, with the bases left out. No hobby rocket's drag has
 > been measured for it. On the model the figure draws, HPR Sim's forebody drag read high at every
-> speed, by +7.0% to +154.1%, rounded outward. That's the side that flatters an apogee ceiling.
+> speed, by +7.0% to +51.1%, rounded outward. That's the side that flatters an apogee ceiling.
 >
 > On hobby rockets the evidence leans the other way ([below](#which-error-flatters)).
 
@@ -85,10 +85,10 @@ friction's falls with speed, by a step at the speed of sound in HPR Sim's rule a
 ([Aerodynamics](physics/aero.md#drag-through-mach-1) has the formulas).
 
 The guides' rocket's drag coefficient climbs to 0.69 by Mach 0.8 and 0.84 at Mach 1. It peaks at
-0.88 at Mach 1.07, 45% above its value at Mach 0.3, and by Mach 2 it's back down to 0.57
+0.86 at Mach 1.04, 42% above its value at Mach 0.3, and by Mach 2 it's back down to 0.56
 ([report][rocket-report]). The base's part of the drag coefficient grows from 0.15 at Mach 0.5 to
 0.25 at Mach 1, then falls ([report][rocket-report]). The nose's pressure drag, next to nothing at
-Mach 0.5, reaches 0.19 at Mach 1.1 ([report][rocket-report]).
+Mach 0.5, reaches 0.15 at Mach 1.05 ([report][rocket-report]).
 
 Drag grows with the square of the speed as well, so the two compound. Doubling the speed makes
 the dynamic pressure four times larger, and the coefficient is higher besides. So in the same air,
@@ -127,17 +127,19 @@ the model's measured forebody drag rose from 0.30 at Mach 0.6 to 0.69 at Mach 1.
 0.18 by Mach 4.63: the same rise and fall, on another rocket. The figure sets HPR Sim's forebody
 drag against the tunnel's, on the short model.
 
-![A chart of the Arcas Robin's forebody drag against Mach number: the wind tunnel's readings rise to a peak at the speed of sound and fall after it; HPR Sim's line runs above them at every speed, closest, as a share of the reading, at the speed of sound and furthest at the fastest speeds, each gap marked as the side that flatters an apogee ceiling.](images/drag-against-mach.svg)
+![A chart of the Arcas Robin's forebody drag against Mach number: the wind tunnel's readings rise to a peak at the speed of sound and fall after it; HPR Sim's line runs above them at every speed, closest, as a share of the reading, at the speed of sound and furthest just below it, each gap marked as the side that flatters an apogee ceiling.](images/drag-against-mach.svg)
 
 Each of the tunnel's points was read off the reports' plots to within 0.002 to 0.008 in drag
 coefficient either way. That's the band drawn round its dot, and most bands are smaller than the
 dot.
 
-HPR Sim's read +12.9% against the tunnel's at Mach 0.6. It read +51.0% at Mach 0.9, the most of the readings
-below the speed of sound. It read +7.1% at Mach 1, the least. Then it read more at every faster
-speed, to +154.0% at Mach 4.63, and at the faster speeds most of that is the fins. HPR Sim gives a
-fin's front edge the drag of a rounded edge, which grows with speed, where a thin, sharp fin's
-falls.
+HPR Sim's read +12.9% against the tunnel's at Mach 0.6. It read +51.0% at Mach 0.9, the most, and
++7.1% at Mach 1, the least. Faster than sound, from Mach 1.2 to 4.63, it read +12.6% to +31.3%.
+
+The comparison takes these thin, sharp fins as HPR Sim's airfoil section. Past the speed of sound its
+drag comes from how thin the fin is, how far its front edge is swept and how blunt that edge is. It
+falls with speed, as the tunnel's does. A fin drawn square or rounded keeps a blunt edge's drag, which
+grows with speed, so draw a sharp fin as an airfoil.
 
 With the fins off, HPR Sim's read +12.0% to +44.6% against the tunnel's on the short model, and up to +54.2% on
 the long one. Most of that comes from the boattail, which HPR Sim's rule over-predicts at these

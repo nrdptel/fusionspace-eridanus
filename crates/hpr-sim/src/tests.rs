@@ -1071,8 +1071,8 @@ fn a_supersonic_flight_flies_on_the_drag_buildup() {
         .unwrap();
         table.0
     };
-    // Measured: Mach 1.093 on the buildup against 1.192 on the table.
-    assert!((fastest.0 - 1.093).abs() < 0.005, "{}", fastest.0);
+    // Measured: Mach 1.101 on the buildup against 1.192 on the table.
+    assert!((fastest.0 - 1.101).abs() < 0.005, "{}", fastest.0);
     assert!(
         fastest.0 < on_table - 0.05,
         "{} against {on_table}",

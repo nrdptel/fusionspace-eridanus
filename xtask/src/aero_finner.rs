@@ -13,10 +13,16 @@
 //!   these rows, so each measured slope is a linear fit over the angles flown; beside the
 //!   small-angle figures the report gives hpr's `C_N/α` and CP at each fit's root-mean-square yaw.
 //!
+//! - **What hpr leaves out** ([`left_out`]): the lift the fins' wedge section adds, and the lift
+//!   the fins carry onto the body between them. Both are worked from published theory and set
+//!   beside hpr's slope, on the rows where the wedge's shock is attached. Neither is in the flight
+//!   model: they say where the miss comes from, not what hpr flies.
+//!
 //! No target is set: each error is reported as it is, beside the measurement's own probable error.
 
 use std::path::Path;
 
+use hpr_aero::blunt_tip::{wedge_detachment_angle_rad, wedge_pressure_coefficient};
 use hpr_aero::{AeroModel, Flow};
 use hpr_design::Rocket;
 use serde_json::{Value, json};
@@ -124,6 +130,128 @@ fn part(mach: f64, what: &str, terms: &[(f64, f64)], d: f64) -> Result<(f64, f64
     Ok((slope, cp))
 }
 
+/// Two parts of the Basic Finner's lift that hpr's fins leave out, at one supersonic Mach number.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LeftOut {
+    /// The wedge fins' slope over a thin plate's ([`wedge_lift_factor`]).
+    pub wedge_factor: f64,
+    /// The slope of the lift the fins carry onto the body, per rad on `π d²/4`.
+    pub carryover_per_rad: f64,
+    /// Where the carried lift acts, root chords aft of the fins' root leading edge.
+    pub carryover_station_chords: f64,
+    /// Whether the carried lift is the report's supersonic form ([`carryover`]) or, where the fin
+    /// tips' Mach waves reach the body, its slender-body one.
+    pub supersonic_carryover: bool,
+}
+
+/// How much steeper a wedge's lift rises with angle of attack than a thin plate's, for a wedge
+/// turning the flow by `deflection_rad` on each face behind an attached shock.
+///
+/// At a small angle of attack `α` the lower face turns the flow by `δ + α` and the upper by
+/// `δ − α`, so the lift slope is twice the pressure coefficient's own slope at `δ`, and the factor
+/// is that slope over linear theory's `2/β`, `β = √(M² − 1)`. The pressure is the exact oblique
+/// shock's (NACA Report 1135 eqs. 128 and 138, [`wedge_pressure_coefficient`]). To first order in
+/// `δ` it is Busemann's `1 + 2 C₂δ/C₁` (the same report's eq. 152). The pressure is even along
+/// each face, so the added lift acts where the plate's does.
+///
+/// It holds for a two-dimensional wedge. Taking it over a fin with tips is strip theory, as
+/// Barrowman's 1967 thesis does with Busemann's series (eq. 3-7).
+pub fn wedge_lift_factor(mach: f64, deflection_rad: f64) -> Result<f64, hpr_aero::AeroError> {
+    // Small against the wedge's 2.3 degrees and large against the shock solution's rounding.
+    const STEP_RAD: f64 = 1e-4;
+    let (up, down) = (
+        wedge_pressure_coefficient(mach, deflection_rad + STEP_RAD)?,
+        wedge_pressure_coefficient(mach, deflection_rad - STEP_RAD)?,
+    );
+    Ok((up - down) / (2.0 * STEP_RAD) * (mach * mach - 1.0).sqrt() / 2.0)
+}
+
+/// The lift rectangular fins carry onto the body beside them faster than sound, on a body that
+/// ends at their trailing edge: `(slope, station)`, the slope per rad on `π d²/4` for one pair of
+/// fins in the lifting plane (four crossed fins give the same) and the station in root chords aft
+/// of the root leading edge. `chord` is the root chord in body diameters.
+///
+/// NACA Report 1307 eq. 23 (p. 7), the pressure half a wing sends across a flat body of width
+/// `d`, integrated to the root's trailing edge only, as the report does for a body with no
+/// afterbody (p. 10). With an unswept leading edge its kernel is `cos⁻¹(βη/ξ)`. Integrating over
+/// `η`, then `ξ`, with `a = min(βd, c)`:
+///
+/// `I = [c²/2 + a c cos⁻¹(a/c) − ½ a² cosh⁻¹(c/a) − ½ c √(c² − a²)]/β`,
+///
+/// `L/(qα) = 2 · 4 I/(πβ)` for the pair. From `βd = c` up it is `4c²/(πβ²)`, acting two thirds of
+/// the way down the root.
+pub fn carryover(mach: f64, chord: f64) -> (f64, f64) {
+    let beta = (mach * mach - 1.0).sqrt();
+    let c = chord;
+    let a = beta.min(c);
+    let half = (c * c - a * a).max(0.0).sqrt();
+    let lift =
+        0.5 * c * c + a * c * (a / c).acos() - 0.5 * a * a * (c / a).acosh() - 0.5 * c * half;
+    let moment = c * c * c / 3.0 + 0.5 * a * c * c * (a / c).acos()
+        - 0.5 * a * a * half
+        - half * half * half / 3.0;
+    let on_reference = 4.0 / std::f64::consts::PI;
+    (
+        2.0 * 4.0 / (std::f64::consts::PI * beta) * (lift / beta) * on_reference,
+        moment / lift / c,
+    )
+}
+
+/// The body's share of the fins' lift in slender-body theory, `K_B(W)`: NACA Report 1307 eq. 21
+/// (p. 6) for `ratio`, the body's radius over the fins' reach from the axis. It is
+/// `(1 + r/s)² − K_W(B)`, with `K_W(B)` the report's eq. 14 (p. 4).
+pub fn slender_carryover_factor(ratio: f64) -> f64 {
+    let x = 1.0 / ratio;
+    let angle = 0.5 * (0.5 * (x - ratio)).atan() + std::f64::consts::FRAC_PI_4;
+    let fins = 2.0 / std::f64::consts::PI
+        * ((1.0 + ratio.powi(4)) * angle - ratio * ratio * ((x - ratio) + 2.0 * ratio.atan()))
+        / (1.0 - ratio).powi(2);
+    (1.0 + ratio).powi(2) - fins
+}
+
+/// The two parts hpr leaves out on the wedge-finned model at `mach`, or `None` where the wedge's
+/// bow wave stands off and the exact shock has no attached solution. `chord` and `span` are in
+/// body diameters and `plate_per_rad` is hpr's slope of the fins without the body's interference.
+///
+/// The carried lift follows Report 1307's own rule (p. 8): its supersonic form where
+/// `βA(1 + λ)(1/(βm) + 1)` passes 4 (eq. 22; `2βA` for a rectangle), slender-body theory below.
+/// The report gives the slender form no station of its own; it is put at the supersonic one's.
+pub fn left_out(
+    mach: f64,
+    deflection_rad: f64,
+    chord: f64,
+    span: f64,
+    plate_per_rad: f64,
+) -> Result<Option<LeftOut>, hpr_aero::AeroError> {
+    if deflection_rad >= wedge_detachment_angle_rad(mach)? {
+        return Ok(None);
+    }
+    let beta = (mach * mach - 1.0).sqrt();
+    let aspect_ratio = 2.0 * span / chord;
+    let supersonic_carryover = 2.0 * beta * aspect_ratio > 4.0;
+    let (supersonic, carryover_station_chords) = carryover(mach, chord);
+    Ok(Some(LeftOut {
+        wedge_factor: wedge_lift_factor(mach, deflection_rad)?,
+        carryover_per_rad: if supersonic_carryover {
+            supersonic
+        } else {
+            plate_per_rad * slender_carryover_factor(0.5 / (0.5 + span))
+        },
+        carryover_station_chords,
+        supersonic_carryover,
+    }))
+}
+
+/// Whether `value` is `null` or holds one anywhere inside.
+fn holds_null(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::Array(items) => items.iter().any(holds_null),
+        Value::Object(fields) => fields.values().any(holds_null),
+        _ => false,
+    }
+}
+
 /// The fixture, from the committed design and the committed reference.
 pub fn generate(root: &Path) -> Result<Value, String> {
     let reference = read(root, REFERENCE)?;
@@ -145,6 +273,15 @@ fn compare(reference: &Value, design: &str, rocket: &Rocket) -> Result<Value, St
         &reference["moment_reference_calibers"],
         "moment_reference_calibers",
     )?;
+    let geometry = |key: &str| number(&reference["geometry"][key], key);
+    let (chord, span, thickness) = (
+        geometry("fin_chord_calibers")?,
+        geometry("fin_span_calibers")?,
+        geometry("fin_base_thickness_calibers")?,
+    );
+    // Each face of the single wedge turns the flow by half the trailing edge's thickness over
+    // the chord.
+    let deflection = (0.5 * thickness / chord).atan();
     let mut rows = Vec::new();
     for (index, row) in reference["rows"]
         .as_array()
@@ -218,7 +355,17 @@ fn compare(reference: &Value, design: &str, rocket: &Rocket) -> Result<Value, St
              ({cp_error_calibers:+.2}, fit {cp_error:.2})",
             100.0 * cn_alpha_error
         );
-        let written = json!({
+        // What hpr leaves out, on the rows where the wedge's shock is attached.
+        let fin_set = &model.fin_sets()[0];
+        let parts_left_out = left_out(
+            mach,
+            deflection,
+            chord,
+            span,
+            hpr_fins / fin_set.interference,
+        )
+        .map_err(|e| format!("Mach {mach}: {e}"))?;
+        let mut written = json!({
             "mach": mach,
             "band": band(mach),
             "reference_cn_alpha_per_rad": cn_alpha,
@@ -239,11 +386,52 @@ fn compare(reference: &Value, design: &str, rocket: &Rocket) -> Result<Value, St
             "cn_alpha_error_at_rms_yaw": at_yaw.slope_per_rad / cn_alpha - 1.0,
             "cp_error_at_rms_yaw_calibers": hpr_cp_at_yaw - cp,
         });
+        if let (Some(out), Some(fields)) = (parts_left_out, written.as_object_mut()) {
+            let root = fin_set.fore_station_m / d;
+            let carried_cp = root + out.carryover_station_chords * chord;
+            // The errors with the wedge's lift alone, the carried lift alone, and both.
+            let with = |factor: f64, carried: f64| {
+                let slope = hpr_body + hpr_fins * factor + carried;
+                let moment =
+                    hpr_body * hpr_body_cp + hpr_fins * factor * hpr_fins_cp + carried * carried_cp;
+                [slope / cn_alpha - 1.0, moment / slope - cp]
+            };
+            let both = with(out.wedge_factor, out.carryover_per_rad);
+            println!(
+                "    with what it leaves out: wedge x{:.3}, carried {:.2} per rad \
+                 ({}): {:+.1}%, {:+.2} calibers",
+                out.wedge_factor,
+                out.carryover_per_rad,
+                if out.supersonic_carryover {
+                    "eq. 23"
+                } else {
+                    "slender"
+                },
+                100.0 * both[0],
+                both[1],
+            );
+            fields.insert(
+                "left_out".into(),
+                json!({
+                    "wedge_lift_factor": out.wedge_factor,
+                    "carryover_cn_alpha_per_rad": out.carryover_per_rad,
+                    "carryover_cp_calibers": carried_cp,
+                    "carryover_rule": if out.supersonic_carryover {
+                        "supersonic, NACA Report 1307 eq. 23"
+                    } else {
+                        "slender body, NACA Report 1307 eq. 21"
+                    },
+                    "with_wedge": with(out.wedge_factor, 0.0),
+                    "with_carryover": with(1.0, out.carryover_per_rad),
+                    "with_both": both,
+                }),
+            );
+        }
         // A non-finite figure is written as `null`, which `aero --check` would take as equal to
         // a `null`: refuse it here, by name.
         if let Some((key, _)) = written
             .as_object()
-            .and_then(|fields| fields.iter().find(|(_, value)| value.is_null()))
+            .and_then(|fields| fields.iter().find(|(_, value)| holds_null(value)))
         {
             return Err(format!("Mach {mach}: `{key}` is not a finite number"));
         }
@@ -274,6 +462,15 @@ fn compare(reference: &Value, design: &str, rocket: &Rocket) -> Result<Value, St
                  C_N over alpha and center of pressure at that angle of attack, where its body \
                  lift adds to the slope, and the two *_at_rms_yaw errors are those against \
                  DREV's. \
+                 left_out, on the rows where the fins' wedge holds its shock attached, is what \
+                 hpr's fins leave out, by published theory, not by the flight model: \
+                 wedge_lift_factor is the wedge section's lift slope over a thin plate's (the \
+                 exact oblique shock's, NACA Report 1135 eqs. 128 and 138), \
+                 carryover_cn_alpha_per_rad and carryover_cp_calibers the lift the fins carry \
+                 onto the body and where it acts, by carryover_rule (NACA Report 1307: eq. 23 \
+                 to the trailing edge, or eq. 21 where its p. 8 rule asks for it, put at eq. \
+                 23's station). Its with_* pairs are cn_alpha_error and cp_error_calibers with \
+                 those parts added to hpr's. \
                  No target is set (M1.14b1). Bands: ADR-143's, with the rows below Mach 1.5 \
                  apart.",
         "id": reference["id"],
@@ -287,6 +484,80 @@ fn compare(reference: &Value, design: &str, rocket: &Rocket) -> Result<Value, St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The wedge's exact factor against Busemann's second-order one (NACA Report 1135 eq. 152,
+    /// `C₂ = [(γ + 1)M⁴ − 4β²]/(2β⁴)`) worked by hand for the Basic Finner's 0.04 rad faces:
+    /// 1.097 at Mach 1.832 and 1.116 at 2.375. The exact one is steeper by the next order. A
+    /// wedge thinning to nothing lifts as a plate does.
+    #[test]
+    fn a_wedges_lift_slope_is_the_exact_shocks() {
+        let deflection = 0.04_f64.atan();
+        for (mach, second_order) in [(1.832_f64, 1.0973), (2.375, 1.1156), (3.147, 1.1503)] {
+            let beta2 = mach * mach - 1.0;
+            let c2 = (2.4 * mach.powi(4) - 4.0 * beta2) / (2.0 * beta2 * beta2);
+            let by_hand = 1.0 + 2.0 * c2 * deflection * beta2.sqrt() / 2.0;
+            assert!(
+                (by_hand - second_order).abs() < 1e-4,
+                "Mach {mach}: {by_hand}"
+            );
+            let exact = wedge_lift_factor(mach, deflection).unwrap();
+            assert!(
+                (0.0..0.01).contains(&(exact - by_hand)),
+                "Mach {mach}: {exact} against {by_hand}"
+            );
+        }
+        let thin = wedge_lift_factor(2.0, 2e-4).unwrap();
+        assert!((thin - 1.0).abs() < 1e-3, "{thin}");
+    }
+
+    /// Report 1307's eq. 23 stopped at the trailing edge, against its own double integral summed
+    /// over a grid, on both sides of `βd = c`; and the closed value `16c²/(π²β²)` past it.
+    #[test]
+    fn the_carried_lift_is_report_1307s_integral() {
+        use std::f64::consts::PI;
+        for (mach, chord) in [(1.2, 1.0), (1.293, 1.0), (1.832, 1.0), (1.832, 2.5)] {
+            let beta = (mach * mach - 1.0_f64).sqrt();
+            let n = 1500;
+            let (mut lift, mut moment) = (0.0, 0.0);
+            for i in 0..n {
+                let across = (f64::from(i) + 0.5) / f64::from(n);
+                for j in 0..n {
+                    let along = (f64::from(j) + 0.5) / f64::from(n) * chord;
+                    if beta * across < along {
+                        let p = (beta * across / along).acos();
+                        lift += p;
+                        moment += p * along;
+                    }
+                }
+            }
+            let cell = chord / f64::from(n * n);
+            let slope = 2.0 * 4.0 / (PI * beta) * lift * cell * 4.0 / PI;
+            let (closed, station) = carryover(mach, chord);
+            let what = format!("Mach {mach}, chord {chord}");
+            assert!(
+                (closed / slope - 1.0).abs() < 1e-3,
+                "{what}: {closed} {slope}"
+            );
+            assert!(
+                (station - moment / lift / chord).abs() < 1e-3,
+                "{what}: {station}"
+            );
+        }
+        let (slope, station) = carryover(2.0, 1.0);
+        assert!((slope - 16.0 / (3.0 * PI * PI)).abs() < 1e-12, "{slope}");
+        assert!((station - 2.0 / 3.0).abs() < 1e-12, "{station}");
+    }
+
+    /// Slender-body theory's body share at the Basic Finner's `r/s = 1/3`, 0.493, and its limits:
+    /// nothing with no body, and 2, the fins' own factor, as the fins shrink into it (Report
+    /// 1307 p. 6).
+    #[test]
+    fn the_slender_bodys_share_is_report_1307s() {
+        let finner = slender_carryover_factor(1.0 / 3.0);
+        assert!((finner - 0.4934).abs() < 1e-4, "{finner}");
+        assert!(slender_carryover_factor(1e-6).abs() < 1e-5);
+        assert!((slender_carryover_factor(0.999) - 2.0).abs() < 0.02);
+    }
 
     /// The center of pressure lies aft of the moment reference by `−C_mα / C_Nα`, and its probable
     /// error is the ratio's: worked by hand for a body with `C_Nα` 10 ± 3% and `C_mα` −20 ± 4%

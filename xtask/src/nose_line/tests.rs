@@ -75,7 +75,7 @@ fn the_public_record_is_the_oracles() {
 
 /// On M2.3c10's public probe, a fineness-3 tangent ogive on a 50 mm tube, the swap takes HPR
 /// Sim's pressure drag of the nose out of the rocket's drag and puts OpenRocket 24.12's in, above
-/// Mach 1 and nowhere else. HPR Sim's is the equivalent cone's, 0.15571, 0.13028 and 0.10421 at
+/// Mach 1 and nowhere else. HPR Sim's is the USAF DATCOM's chart, 0.11186, 0.10816 and 0.10151 at
 /// Mach 1.3, 1.5 and 2; OpenRocket's is 0.00098, 0.00073 and 0.00047. The nose's base is the
 /// rocket's reference area here.
 #[test]
@@ -114,7 +114,7 @@ fn the_swap_replaces_the_nose_s_pressure_drag_above_mach_1_only() {
             .drag(&Flow::new(mach, 0.0, 0.0), &conditions)
             .map(|drag| drag.zero_lift_coefficient)
     };
-    let expected = [(0.15571, 0.00098), (0.13028, 0.00073), (0.10421, 0.00047)];
+    let expected = [(0.11186, 0.00098), (0.10816, 0.00073), (0.10151, 0.00047)];
     for ((mach, openrocket, _), (hpr_pinned, openrocket_pinned)) in recorded.iter().zip(expected) {
         let nose = own
             .buildup_components(&Flow::new(*mach, 0.0, 0.0), &conditions)
@@ -218,13 +218,17 @@ fn mach_probe_column() -> Value {
     design["flights"][0].clone()
 }
 
-/// The control. The public Mach probe's nose is a cone, which the two programs give the same
-/// pressure drag at Mach 1.3, 1.5 and 2 (M2.3c10):
-/// flown past Mach 1.6 on OpenRocket's thrust and mass, with the cone's column from OpenRocket
-/// swapped in, HPR Sim's apogee moves by under 0.01% of itself. And a swap that never applies
-/// leaves the flight as it was, bit for bit.
+/// The control, on the public Mach probe, whose nose is a cone, flown past Mach 1.6 on OpenRocket's
+/// thrust and mass. HPR Sim's own pressure drag of that cone, read at the Mach numbers of
+/// OpenRocket's column and swapped in as that column is, moves the apogee by under 0.01% of itself:
+/// the swap adds nothing of its own. And OpenRocket's column is the nose's pressure drag: from Mach
+/// 1.3 it is Niskanen's eq. B.4 for this cone, 30 mm in radius and 200 mm long, within the 0.00005
+/// that reading a curve every 0.02 of Mach leaves. That column moves the apogee by −1.12%. The two
+/// programs' cones were one until ADR-490, and it too moved it by under 0.01% (M2.3c10); from Mach
+/// 1.2 HPR Sim's is now the exact flow's, and OpenRocket's reads higher at every row. And a swap that never
+/// applies leaves the flight as it was, bit for bit.
 #[test]
-fn a_cone_s_column_from_openrocket_moves_the_public_mach_probe_by_under_a_ten_thousandth() {
+fn a_cone_s_own_column_leaves_the_public_mach_probe_s_apogee_and_openrocket_s_lowers_it() {
     let probe = mach_probe();
     let layout = probe.build().unwrap().assembly().layout.clone();
     assert_eq!(tangent_ogive_nose(&layout), None);
@@ -240,14 +244,45 @@ fn a_cone_s_column_from_openrocket_moves_the_public_mach_probe_by_under_a_ten_th
             .with_mass_history(inputs.mass.clone())
             .unwrap()
     };
-    let cone = NoseColumn::of(&mach_probe_column()).unwrap().unwrap();
+    let recorded = mach_probe_column();
+    let own = AeroModel::new(&layout).unwrap();
+    let sin_half_angle = 0.030 / 0.030_f64.hypot(0.200);
+    let mut own_column = recorded.clone();
+    for row in own_column["rows"].as_array_mut().unwrap() {
+        let mach = row[0].as_f64().unwrap();
+        let nose = own
+            .buildup_components(&Flow::new(mach, 0.0, 0.0), &DragConditions::coasting(1.0e7))
+            .unwrap()
+            .into_iter()
+            .find(|component| component.id == nose_id)
+            .unwrap()
+            .drag
+            .pressure
+            * own.reference_area_m2()
+            / recorded["reference_area_m2"].as_f64().unwrap();
+        let theirs = row[1].as_f64().unwrap();
+        if mach >= 1.2 {
+            assert!(theirs > nose, "Mach {mach}: {theirs} against {nose}");
+        }
+        if mach >= 1.3 {
+            let eq_b4 = 2.1 * sin_half_angle * sin_half_angle
+                + 0.5 * sin_half_angle / (mach * mach - 1.0).sqrt();
+            assert!((theirs - eq_b4).abs() < 5e-5, "Mach {mach}: {theirs}");
+        }
+        row[1] = json!(nose);
+    }
+    let cone = NoseColumn::of(&recorded).unwrap().unwrap();
+    let own_cone = NoseColumn::of(&own_column).unwrap().unwrap();
     let before_m = fly(&on_histories()).unwrap();
-    let after_m =
-        fly(&on_histories().with_drag_model(NoseSwap::new(&nose_id, cone.clone()))).unwrap();
-    let moved = (after_m - before_m) / before_m;
-    eprintln!("the cone's column moves the Mach probe's apogee by {moved:+.3e} of itself");
-    assert!(moved.abs() < 1e-4, "{moved}");
-    assert!(moved != 0.0, "the swap did not apply");
+    let moved = |column: &NoseColumn| {
+        let swap = NoseSwap::new(&nose_id, column.clone());
+        (fly(&on_histories().with_drag_model(swap)).unwrap() - before_m) / before_m
+    };
+    let (by_own, by_openrocket) = (moved(&own_cone), moved(&cone));
+    eprintln!("the cones' columns move the apogee by {by_own:+.3e} and {by_openrocket:+.3e}");
+    assert!(by_own.abs() < 1e-4, "{by_own}");
+    assert!(by_own != 0.0, "the swap did not apply");
+    assert!((by_openrocket + 0.0112).abs() < 1e-4, "{by_openrocket}");
     let never = NoseSwap {
         above_mach: f64::INFINITY,
         ..NoseSwap::new(&nose_id, cone)

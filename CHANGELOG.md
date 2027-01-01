@@ -429,6 +429,14 @@ tables below keep them, since those releases have them:
   alone. In the library, `AeroModel::supersonic_readings` and `hpr_aero::SupersonicReading` replace
   `AeroModel::supersonic_fallback` and `SupersonicFallback`, and `stability_issue_warnings` takes a slice of them. #87, #120 and #121 stay open for what is left: no wind-tunnel test of some of these shapes was found, so their
   share is an estimate, and the flight still warns.
+- **Drag faster than sound, and at a step in radius, follows measured data and published methods**
+  ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
+  [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616),
+  [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706),
+  [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864)). 0.2.0 to 0.2.3 read an ogive nose up to 37% high
+  against measured ones faster than sound, charge an airfoil fin's whole thickness as a blunt edge, and give a step
+  within the boundary layer the drag of a flat face in clear air. So the apogee reads low. What is left errs both ways:
+  past Mach 1.2 noses read from 26% low to 12% high against the measured set.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high
@@ -441,7 +449,6 @@ tables below keep them, since those releases have them:
   at most on one service (`hpr motors update` 11), and uses an answer it couldn't save. It checks the
   bytes of each answer it saves, says when a copy is old, and refuses a name that isn't written as a motor's is
   ([At a launch site](https://hpr.fusionspace.co/online-data.html#at-a-launch-site)).
-
 - **The readings are held to the log without its first three samples,** as one or two of them can be bad. In 0.2.0 one or two bad ones at the
   height the climb is about to pass can read the apogee low, past its bound
   ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)).

@@ -158,10 +158,11 @@ fn banded_public(public: &Public, flight: &Value) -> (SplitFlight, Banded) {
 /// the three bands' parts, slowest first, each held within [`PUBLIC_WITHIN`]. `pods-none` stays
 /// below Mach 0.8, so its drag part is all in the slowest band; `mach-probe` passes Mach 1.2 and
 /// has a part in each. On `pods-none` the three are 0.79%, 0% and 0%; on `mach-probe`, −0.08%,
-/// +0.26% and +2.85%, which sum to its drag part of 3.03%.
+/// +0.55% and +3.73%, which sum to its drag part of 4.20%. Its nose is a cone, and past Mach 1.2
+/// HPR Sim's cone drags less than OpenRocket's (ADR-490).
 const PUBLIC_BANDS: [(&str, [f64; 3]); 2] = [
     ("pods-none.ork", [0.79, 0.0, 0.0]),
-    ("mach-probe.ork", [-0.08, 0.26, 2.85]),
+    ("mach-probe.ork", [-0.08, 0.55, 3.73]),
 ];
 const PUBLIC_WITHIN: f64 = 0.01;
 

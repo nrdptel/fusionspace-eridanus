@@ -790,7 +790,7 @@ fn nose_column_part(report: &Value, rows: &[Value]) -> String {
     let mut out = String::from(
         "\n## The nose's column swapped in\n\n\
          Above Mach 1, OpenRocket 24.12 gives a tangent-ogive nose far less pressure drag than \
-         hpr, which gives it the equivalent cone's ([OpenRocket's issue \
+         hpr, which gives it the USAF DATCOM chart's ([OpenRocket's issue \
          #3391](https://github.com/openrocket/openrocket/issues/3391)). Each flight whose own hpr \
          flight passes Mach 1 before its apogee, with a tangent-ogive nose at the front of its \
          airframe, is flown again with hpr's pressure drag of that nose replaced, above Mach 1, \

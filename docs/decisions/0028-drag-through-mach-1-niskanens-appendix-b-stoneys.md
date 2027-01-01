@@ -1,6 +1,6 @@
 # ADR-028: Drag through Mach 1: Niskanen's appendix B, Stoney's curves, and the Arcas Robin's axial force (2026-09-18)
 
-- **Status:** accepted; the ellipsoid's curve below Mach 1.2 replaced by ADR-173 (a measured value below Mach 0.8, the line to Mach 1.2 drawn after scaling)
+- **Status:** accepted; a cone's and an ogive's drag past Mach 1.2, and a step in radius's, replaced by ADR-490; the ellipsoid's curve below Mach 1.2 replaced by ADR-173 (a measured value below Mach 0.8, the line to Mach 1.2 drawn after scaling)
 - **Summary:** Drag through Mach 1: Niskanen's appendix B, Stoney's curves, and the Arcas Robin's axial force
 
 **Context.** M1.8b is too big for one pull request and is split into M1.8b1 (the buildup through

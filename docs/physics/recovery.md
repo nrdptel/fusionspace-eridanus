@@ -38,7 +38,7 @@ part drifts and lands.
   - A `.ork` file's parachutes and streamers fly as [OpenRocket](../glossary.md#openrocket) flies
     them. The landing speed is within 0.03% of OpenRocket's on 50 of its 53 example flights and
     within 0.2% on all 53. Of the 51 with no named cause for an apogee gap, drop the *Base drag
-    hack*'s three. The flight time of the other 48 is −1.57% to +3.16% off
+    hack*'s three. The flight time of the other 48 is −1.56% to +3.16% off
     ([From an OpenRocket file](#from-an-openrocket-file)).
   - Ejected pieces are a nose cone or payload that lands on its own
     ([ejection](../glossary.md#ejection)). They are checked against exact answers only: no
@@ -1307,10 +1307,10 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
   are two of *Pods-\-powered with recovery deployment*. On its booster's flight, the two pods'
   parachutes open at launch + 5.35 s in both programs, and the flight time is −1.02% off.
 - 40 of those 48 meet every target as written. The other 8 miss only on a deployment's time.
-  All 8 reach an apogee 0.63% to 4.34% below OpenRocket's, a climb gap the same report shows. And
+  All 8 reach an apogee 0.63% to 3.41% below OpenRocket's, a climb gap the same report shows. And
   OpenRocket opens a device set to a height at the end of its time step. That is 0.06 to 12.6 m (0.20 to 41.3 ft) below
   that height over the 15 such deployments. It is 0.36 to 11.2 m (1.2 to 36.7 ft) on the 8 that miss. With those two taken out, and the delay's start below, every deployment is within its target; the largest left
-  is 0.33 s. That is what "met once sized" means in the report: each deployment that misses is
+  is 0.27 s. That is what "met once sized" means in the report: each deployment that misses is
   held instead by what is left of it. For a device opened at apogee this holds by construction,
   as it takes out the apogee's own time. The evidence on the descent itself is the landing speed.
   On the dual-deploy flights it is also the drogue's speed as the main opens, within 0.07% on 5 of 6.

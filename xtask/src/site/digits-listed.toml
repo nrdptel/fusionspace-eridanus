@@ -5731,12 +5731,6 @@ why = "HPR Sim's skin-friction coefficient just above the jump at the critical R
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.0653"
-is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
-why = "A 5:1 cone's wave drag coefficient at Mach 1.5 by eq. B.4, a step the test the_guides_worked_example pins: a nose's coefficient, not a whole rocket's."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "0.5 calibers"
 near = "A hemisphere ("
 is = "constant"
@@ -5881,17 +5875,17 @@ why = "The share of the base's relief the model keeps behind the Arcas Robin's 1
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "6%"
-near = "low from Mach 1.6 (friction"
+figure = "5%"
+near = "low from Mach 1.2 (friction"
 is = "a difference from a tunnel's, a test's or a published figure"
-why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.6, a difference from a published figure (the section the sentence links)."
+why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.2, a difference from a published figure (the section the sentence links)."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "10%"
-near = "low from Mach 1.6 (friction"
+near = "low from Mach 1.2 (friction"
 is = "a difference from a tunnel's, a test's or a published figure"
-why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.6, a difference from a published figure (the section the sentence links)."
+why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.2, a difference from a published figure (the section the sentence links)."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -6781,10 +6775,10 @@ why = "The highest of the drag coefficients of DREV's single shots at Mach 1.077
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.701"
-near = "1.293"
-is = "a measurement quoted from a published source"
-why = "The lowest of the drag coefficients of DREV's single shots at Mach 1.293 (Table VIII): a figure quoted from a published source."
+figure = "0.08 calibers"
+near = "sharp in front"
+is = "chosen"
+why = "How thick the Basic Finner's fins are at the back, a size of the model, not a margin or a center of pressure."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -6963,14 +6957,14 @@ why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of 
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "16.5%"
+figure = "18.3%"
 near = "the band this comparison was added for, the drag"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 1.832, unsigned: a difference from a published measurement."
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "20.6%"
+figure = "22.1%"
 near = "the band this comparison was added for, the drag"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 2.375, unsigned: a difference from a published measurement."
@@ -6991,42 +6985,42 @@ why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's me
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "10.1%"
-near = "3.5% low, and the damping"
+figure = "7.0%"
+near = "7.5% low, and the damping"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's zero-lift drag on the Basic Finner reads above DREV's measured one at Mach 1.077, unsigned: a difference from a published measurement."
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "3.5%"
-near = "3.5% low, and the damping"
+figure = "7.5%"
+near = "7.5% low, and the damping"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 1.293, unsigned: a difference from a published measurement."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "25.4%"
-near = "3.5% low, and the damping"
+near = "7.5% low, and the damping"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's pitch damping on the Basic Finner reads above DREV's measured one at Mach 1.077, unsigned: a difference from a published measurement."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "16.8%"
-near = "3.5% low, and the damping"
+near = "7.5% low, and the damping"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 1.293, unsigned: a difference from a published measurement."
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "21.3%"
+figure = "22.8%"
 near = "From Mach 2.5 to 3.5 the drag reads"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 2.718, unsigned: a difference from a published measurement."
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "19.3%"
+figure = "21.0%"
 near = "From Mach 2.5 to 3.5 the drag reads"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 3.147, unsigned: a difference from a published measurement."
@@ -7505,13 +7499,6 @@ page = "docs/format/ork.md"
 figure = "+0.0074"
 is = "a difference between two codes' or two runs' results, not a bound"
 why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
-
-[[figure]]
-page = "docs/format/ork.md"
-figure = "11.16"
-near = "the nose column adds"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "Percentage points of apogee the nose column adds between two runs of HPR Sim, worked by subtraction from the committed runs: a difference between two runs' results, not a drag coefficient."
 
 [[figure]]
 page = "docs/format/ork.md"

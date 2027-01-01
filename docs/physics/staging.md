@@ -134,8 +134,8 @@ summary calls the top
 
 For example, the synthetic two-stage design, flown whole (its stages never part) off a 6 m
 (20 ft) vertical rail in calm air, its sustainer's I175 set to light on a timer, peaks at
-2,140 m (7,021 ft) at 17.0 s. Lit 0.5 s after that, still nose up, the I175 climbs it to
-3,300 m (10,800 ft) at 32.1 s, above the apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
+2,170 m (7,119 ft) at 17.1 s. Lit 0.5 s after that, still nose up, the I175 climbs it to
+3,300 m (10,800 ft) at 32.2 s, above the apogee printed. The warning names the motor, `411I175-14A`, lit at 17.6 s, 0.5 s after the
 apogee, and says the apogee reads low.
 
 ### Powered separation
@@ -254,15 +254,15 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 event                   time (s)   CG height (m)   speed (m/s)   mass (kg)
 liftoff                     0.00             0.5           0.0       2.480
 rail exit                   0.20             6.3          61.0       2.410
-separation                  2.23           643.0         341.2       1.904
-sustainer lights            2.73           797.4         280.7       0.779
-sustainer burnout           5.23          1798.9         403.2       0.550
-apogee                     18.42          3103.3           0.1       0.550
-parachute charge           18.42          3103.3           0.1       0.550
-parachute opens            18.42          3103.3           0.1       0.550
-sustainer lands           865.35             0.0           3.4       0.550
+separation                  2.23           648.5         349.9       1.904
+sustainer lights            2.73           806.2         285.7       0.779
+sustainer burnout           5.23          1833.4         418.6       0.550
+apogee                     18.55          3179.2           0.1       0.550
+parachute charge           18.55          3179.2           0.1       0.550
+parachute opens            18.55          3179.2           0.1       0.550
+sustainer lands           884.52             0.0           3.4       0.550
 
-The booster (1.125 kg) leaves at 2.23 s and 642.7 m, tumbling. It peaks at 745.0 m at 5.11 s and lands at 47.21 s at 17.9 m/s.
+The booster (1.125 kg) leaves at 2.23 s and 648.2 m, tumbling. It peaks at 751.4 m at 5.11 s and lands at 47.56 s at 17.9 m/s.
 issue #179: a booster dropped at a separation flies on as a point with only its devices' drag. A real one first coasts nose-first on its airframe's drag. As HPR Sim tumbles a design file's booster side-on from the split, its peak and drift likely read short. For a booster with nothing open at the split, see #354 (https://github.com/nrdptel/fusionspace-eridanus/issues/179)
 issue #666: a booster, middle or parallel stage dropped at a separation flies on as a point, a mass under its own devices' drag alone. No log of a dropped part's flight has checked that flight. So its peak, its descent rate, and where and when it lands may each read high or low. #179 says which way its airframe's drag likely leans (https://github.com/nrdptel/fusionspace-eridanus/issues/666)
 ```
@@ -271,15 +271,15 @@ How to read it:
 
 - **The split.** At 2.23 s the stack weighs 1.904 kg. The booster (its stage and a spent J760)
   takes 1.125 kg of that. The sustainer flies on at 1.904 − 1.125 = 0.779 kg, the mass shown when
-  it lights. The booster starts at 642.7 m (2,109 ft) rather than 643.0 m (2,110 ft). That is because its own center of
+  it lights. The booster starts at 648.2 m (2,127 ft) rather than 648.5 m (2,128 ft). That is because its own center of
   mass sits 0.3 m (0.98 ft) below the stack's.
 - **The coast.** Between the separation and the ignition the sustainer coasts for half a second
-  and slows from 341.2 to 280.7 m/s (1,119 to 921 ft/s). That is about 121 m/s², mostly drag, on a 0.78 kg rocket near
+  and slows from 349.9 to 285.7 m/s (1,148 to 937 ft/s). That is about 128 m/s², mostly drag, on a 0.78 kg rocket near
   Mach 1.
 - **The burn.** The I175 burns for 2.5 s and the mass falls to 0.550 kg: the sustainer's
   structure and a spent motor.
 - **Two landings.** The sustainer lands under its parachute at 3.4 m/s (11 ft/s). The booster tumbles from
-  the split, climbs only 102 m (335 ft) more (to 745.0 m (2,444 ft)), and lands at 17.9 m/s (59 ft/s). That short climb comes
+  the split, climbs only 103 m (338 ft) more (to 751.4 m (2,465 ft)), and lands at 17.9 m/s (59 ft/s). That short climb comes
   from tumbling side-on from near Mach 1 at once, and is likely too short (see *What it leaves
   out*).
 - **Two warnings.** The last two lines are the known issues of a booster flown on its own,

@@ -4554,6 +4554,29 @@ mod tests {
             .zero_lift_coefficient
     }
 
+    /// The documented method's pressure drag of a cone from Mach 1, on its base's area, for the sine
+    /// of its half-angle: eq. B.6 and B.5 at Mach 1, eq. B.4 from Mach 1.3, and the cubic that meets
+    /// both ends' values and slopes between them (Niskanen 2009, appendix B). OpenRocket 24.12's
+    /// cone is this; hpr's was until ADR-490.
+    fn documented_cone(sin_half_angle: f64, mach: f64) -> f64 {
+        let supersonic = |mach: f64| {
+            2.1 * sin_half_angle * sin_half_angle
+                + 0.5 * sin_half_angle / (mach * mach - 1.0).sqrt()
+        };
+        if mach >= 1.3 {
+            return supersonic(mach);
+        }
+        let from = sin_half_angle;
+        let from_slope = 4.0 / 2.4 * (1.0 - 0.5 * sin_half_angle);
+        let to = supersonic(1.3);
+        let to_slope = -0.5 * sin_half_angle * 1.3 / (1.3_f64 * 1.3 - 1.0).powf(1.5);
+        let (h, t) = (0.3, (mach - 1.0) / 0.3);
+        (2.0 * t.powi(3) - 3.0 * t * t + 1.0) * from
+            + (t.powi(3) - 2.0 * t * t + t) * h * from_slope
+            + (3.0 * t * t - 2.0 * t.powi(3)) * to
+            + (t.powi(3) - t * t) * h * to_slope
+    }
+
     /// M4.5h (#165, ADR-167): a part's stated drag coefficient changes hpr's drag as it changes
     /// OpenRocket 24.12's, on every probe of `drag_override.py`: the change from the same airframe
     /// with nothing stated, hpr's against OpenRocket's.
@@ -4562,11 +4585,12 @@ mod tests {
     /// the two codes' own drag of the parts it replaces, and OpenRocket's raising the friction of
     /// the parts left when an aft part is stated (ADR-167). Below Mach 0.6, where hpr's buildup and
     /// OpenRocket's agree closely on bodies and fins, that is at most 0.0059 here (the probes stating
-    /// the flare), and no more at any Mach number for all but the nose's and the boattail's;
+    /// the flare), and no more at any Mach number for all but the nose's and the boattail's, once the
+    /// three rules hpr has since changed are taken off (below);
     /// a step's base drag charged to the wrong part would move it by 0.043 or more (the `step`
     /// airframe's, the smallest), and a fin set's coefficient counted once by 1.0. The nose's and
     /// the boattail's probes are held only up to Mach 0.6: faster, the two codes' own drag of
-    /// those parts differs by up to 0.21 and 0.061, the buildups' difference, not the setting's.
+    /// those parts differs by up to 0.15 and 0.061, the buildups' difference, not the setting's.
     ///
     /// hpr's lugs and buttons drag more than OpenRocket's (0.036 and 0.032 more for the two of
     /// each here), so the probes that state them are held to 0.075; one instance counted wrong
@@ -4581,6 +4605,17 @@ mod tests {
     /// the boattail, which carries the base, moves hpr's drag by that much more. The difference
     /// is written out by hand from the probe's 8° cone, 25 mm to 18 mm in radius, and taken off
     /// before the probe is held as before.
+    ///
+    /// Since M1.14d3 (ADR-490) hpr's conical flare takes the exact flow's drag from Mach 1.2, and
+    /// OpenRocket's the documented method's, 0.062 more at Mach 1.2 and 0.009 more at Mach 2. So
+    /// stating the flare moves hpr's drag by that much less. It is taken off the same way, from the
+    /// probe's 9.43° cone, 0.1 mm to 25 mm in radius over 150 mm, and the exact cone's coefficients,
+    /// worked from Taylor and Maccoll's equation apart from hpr's table.
+    ///
+    /// hpr's step in radius takes Gaudet and Winter's weighed law where it reads less than the flat
+    /// face's or the base's drag, which OpenRocket's keeps. So stating the tube that carries a step
+    /// moves hpr's drag by less: the step up's by 0.20 to 0.38, the steps down's by up to 0.024, and only
+    /// from Mach 0.3 to 0.9. The law is written out again here from the report's table.
     #[test]
     fn a_stated_drag_coefficient_moves_the_drag_as_openrocket_s() {
         // The flat-base drag, (0.12 + 0.13 M²) on the base's area over the body's (Niskanen
@@ -4588,6 +4623,84 @@ mod tests {
         let (fore, aft) = (0.025_f64, 0.018_f64);
         let relief =
             |mach: f64| (0.12 + 0.13 * mach * mach) * (aft / fore).powi(2) * (1.0 - aft / fore);
+        // OpenRocket's drag of the flare less hpr's, past Mach 1 (the probes' Mach 1.2 and 2).
+        let (narrow, wide, length) = (0.0001_f64, 0.025_f64, 0.15_f64);
+        let flare_excess = |mach: f64| {
+            let (_, exact) = [(1.2_f64, 0.137_795), (2.0, 0.094_922)]
+                .into_iter()
+                .find(|(at, _)| (at - mach).abs() < 1e-12)
+                .expect("an exact cone at the probe's Mach number");
+            let sin_half_angle = (wide - narrow) / (wide - narrow).hypot(length);
+            (documented_cone(sin_half_angle, mach) - exact) * (1.0 - (narrow / wide).powi(2))
+        };
+        // Gaudet and Winter's drag of a step on its own frontal area (RAE TM Aero 1538, p. 9: `C` and
+        // `D` at Mach 0.2, 0.8, 1.4, 2.2 and 2.8), at sea level, behind the probes' 0.12 m nose and
+        // 0.4 m tube.
+        let wall_law = |table: [(f64, f64); 5], height: f64, mach: f64| {
+            let machs = [0.2, 0.8, 1.4, 2.2, 2.8];
+            let (reynolds_per_m, station, m2) = (mach * 340.294 / 1.4607e-5, 0.52, mach * mach);
+            let friction = 0.036 * f64::powf(reynolds_per_m * station, -1.0 / 6.0)
+                / f64::powf(1.0 + 0.15 * m2, 0.58);
+            let height_plus = height
+                * reynolds_per_m
+                * (friction / 2.0).sqrt()
+                * f64::powf(1.0 + 0.178 * m2, -1.26);
+            let above = machs
+                .iter()
+                .position(|&at| at > mach)
+                .expect("a Mach number under 2.8");
+            let below = above.saturating_sub(1);
+            let share = if above == below {
+                0.0
+            } else {
+                (mach - machs[below]) / (machs[above] - machs[below])
+            };
+            let ((c, d), (c_above, d_above)) = (table[below], table[above]);
+            friction
+                * ((c + share * (c_above - c)) * height_plus.log10() + d + share * (d_above - d))
+        };
+        // OpenRocket's drag of a step less hpr's, on the area of the body's 25 mm radius: the base's
+        // drag facing back, and the stagnation pressure's 0.85 on a flat face (Niskanen 2009, eq. 3.94,
+        // B.1 and B.2).
+        let step_down_excess = |narrow: f64, mach: f64| {
+            let base = if mach < 1.0 {
+                0.12 + 0.13 * mach * mach
+            } else {
+                0.25 / mach
+            };
+            let law = wall_law(
+                [
+                    (16.0, -6.0),
+                    (20.0, -13.0),
+                    (48.0, -18.0),
+                    (50.0, -30.0),
+                    (35.0, -12.0),
+                ],
+                wide - narrow,
+                mach,
+            );
+            (base - law).max(0.0) * (1.0 - (narrow / wide).powi(2))
+        };
+        let step_up_excess = |narrow: f64, mach: f64| {
+            let m2 = mach * mach;
+            let stagnation = if mach < 1.0 {
+                1.0 + m2 / 4.0 + m2 * m2 / 40.0
+            } else {
+                1.84 - 0.76 / m2 + 0.166 / m2.powi(2) + 0.035 / m2.powi(3)
+            };
+            let law = wall_law(
+                [
+                    (60.0, -80.0),
+                    (60.0, -70.0),
+                    (80.0, -65.0),
+                    (80.0, -65.0),
+                    (80.0, -65.0),
+                ],
+                wide - narrow,
+                mach,
+            );
+            (0.85 * stagnation - law).max(0.0) * (1.0 - (narrow / wide).powi(2))
+        };
         let record = drag_override_record();
         let variants = record["variants"].as_object().expect("variants");
         assert_eq!(variants.len(), 25);
@@ -4642,6 +4755,16 @@ mod tests {
                 if *name == "boattail, the boattail at 0.2" && mach <= 0.8 {
                     gap -= relief(mach);
                 }
+                if name.contains("the flare at") && mach > 1.0 {
+                    gap -= flare_excess(mach);
+                }
+                // The tube ahead of a step down carries its drag, and the tube behind a step up.
+                gap -= match *name {
+                    name if name.starts_with("flare, the tube") => step_down_excess(narrow, mach),
+                    "step, the fore tube at 0.3" => step_down_excess(0.02, mach),
+                    "step up, the aft tube at 0.3" => step_up_excess(0.02, mach),
+                    _ => 0.0,
+                };
                 if exact {
                     assert!(gap.abs() <= 1e-9, "{what}");
                 } else if name.contains("the fins") {
@@ -4737,17 +4860,18 @@ mod tests {
     }
 
     /// M2.3c10 (ADR-273, ADR-349): a fineness-3 tangent ogive's pressure drag at Mach 1.3, 1.5
-    /// and 2, on the nose's base area, in hpr and in OpenRocket 24.12, beside the equivalent
-    /// cone's.
+    /// and 2, on the nose's base area, in hpr and in OpenRocket 24.12, beside the documented
+    /// method's.
     ///
-    /// The equivalent cone has the nose's length and base diameter: its half-angle `ε` has
-    /// `sin ε = 1/√(1 + 4f²)` for fineness `f`, and Niskanen's eq. B.4 gives it
-    /// `2.1 sin² ε + 0.5 sin ε/√(M² − 1)` from Mach 1.3 up (2009, appendix B). Eq. B.8 multiplies
-    /// that by `0.72 (κ − ½)² + 0.82` for an ogive, which is exactly 1 for a tangent ogive
-    /// (`κ = 1`), so the documented method gives a tangent ogive its equivalent cone's drag.
+    /// That method (Niskanen 2009, appendix B) gives a tangent ogive the drag of its equivalent
+    /// cone, which has the nose's length and base diameter: its half-angle `ε` has
+    /// `sin ε = 1/√(1 + 4f²)` for fineness `f`, and eq. B.4 gives it
+    /// `2.1 sin² ε + 0.5 sin ε/√(M² − 1)` from Mach 1.3 up. Eq. B.8 multiplies that by
+    /// `0.72 (κ − ½)² + 0.82` for an ogive, which is exactly 1 for a tangent ogive (`κ = 1`).
     ///
-    /// - hpr's tangent ogive is the equivalent cone's at each Mach number: 0.15571, 0.13028 and
-    ///   0.10421.
+    /// - hpr's tangent ogive is the USAF DATCOM's chart (ADR-490): 0.11186, 0.10816 and 0.10151,
+    ///   28%, 17% and 3% under the method. Its cone is the exact cone's, 0.12699, 0.11315 and
+    ///   0.09552.
     /// - OpenRocket 24.12's cone, the control, is the same closed form, within 1e-12 at Mach 1.5
     ///   and 2 and 4.8e-6 below it at Mach 1.3: its per-component pressure column is the nose's
     ///   pressure drag alone.
@@ -4758,8 +4882,8 @@ mod tests {
     ///   (<https://github.com/openrocket/openrocket/issues/3391>) reports; a fix was merged
     ///   after 24.12 (pull request #3431).
     ///
-    /// Neither number is a measurement: whether the equivalent cone's value matches a measured
-    /// tangent ogive is open (#222, #616).
+    /// Neither number is a measurement. `hpr_aero::tests::noses_against_measurements` scores hpr's
+    /// nose against measured ones.
     #[test]
     fn a_tangent_ogive_s_pressure_drag_past_mach_1_beside_openrocket_24_12_s() {
         let record = nose_pressure_drag_record();
@@ -4784,14 +4908,15 @@ mod tests {
             designs.keys().map(String::as_str).collect::<Vec<_>>(),
             ["cone", "cone, wider body", "tangent ogive"]
         );
-        // Each row: the Mach number, the equivalent cone's coefficient, hpr's tangent ogive and
-        // OpenRocket 24.12's, all on the nose's base area; then OpenRocket's cone less the
-        // closed form, and how closely that is held. At Mach 1.5 and 2 OpenRocket's cone is the
-        // closed form within 1e-12; at Mach 1.3 it is 4.8e-6 below it (0.003%).
+        // Each row: the Mach number, the equivalent cone's coefficient by eq. B.4, hpr's tangent
+        // ogive and cone, and OpenRocket 24.12's tangent ogive, all on the nose's base area; then
+        // OpenRocket's cone less the closed form, and how closely that is held. At Mach 1.5 and 2
+        // OpenRocket's cone is the closed form within 1e-12; at Mach 1.3 it is 4.8e-6 below it
+        // (0.003%).
         let pinned = [
-            (1.3, 0.155_71, 0.155_71, 0.000_98, -4.8e-6, 1e-7),
-            (1.5, 0.130_28, 0.130_28, 0.000_73, 0.0, 1e-12),
-            (2.0, 0.104_21, 0.104_21, 0.000_47, 0.0, 1e-12),
+            (1.3, 0.155_71, [0.111_86, 0.126_99], 0.000_98, -4.8e-6, 1e-7),
+            (1.5, 0.130_28, [0.108_16, 0.113_15], 0.000_73, 0.0, 1e-12),
+            (2.0, 0.104_21, [0.101_51, 0.095_52], 0.000_47, 0.0, 1e-12),
         ];
         // Each design's document and rows, with its reference area over the nose's base area:
         // 1 where the nose's tube is the widest, 2.56 where the body widens to 80 mm.
@@ -4810,9 +4935,7 @@ mod tests {
         let (ogive, ogive_rows) = rows("tangent ogive", 1.0);
         let (cone, cone_rows) = rows("cone", 1.0);
         let (wide, wide_rows) = rows("cone, wider body", 2.56);
-        // Each document holds the nose its name says, as hpr reads it. hpr gives a tangent ogive
-        // and a cone the same pressure drag here, so without this the documents could be
-        // swapped and every number below would still hold.
+        // Each document holds the nose its name says, as hpr reads it.
         for (document, shape, widest_m) in [
             (
                 &ogive,
@@ -4835,7 +4958,7 @@ mod tests {
         // OpenRocket's coefficient of the nose as it returns it, and put on the nose's base area.
         let column = |row: &Value| number(&row["components"][nose]["pressure"]);
         let theirs = |row: &Value| column(row) * number(&row["reference_area_m2"]) / base_area_m2;
-        for (at, (mach, cone_pin, ours_pin, theirs_pin, cone_gap_pin, cone_gap_within)) in
+        for (at, (mach, cone_pin, ours_pins, theirs_pin, cone_gap_pin, cone_gap_within)) in
             pinned.into_iter().enumerate()
         {
             let closed_form = equivalent_cone(mach);
@@ -4844,19 +4967,14 @@ mod tests {
                 "{mach}: {closed_form}"
             );
 
-            // hpr: the tangent ogive is its equivalent cone, and so is the cone, on either body.
-            let ours = probe_part_pressure_drag(&ogive, nose, mach, base_area_m2);
-            assert!((ours - ours_pin).abs() < 5e-6, "hpr at Mach {mach}: {ours}");
-            assert!(
-                (ours - closed_form).abs() < 1e-12,
-                "hpr at Mach {mach}: {ours}"
-            );
-            for document in [&cone, &wide] {
-                let ours_cone = probe_part_pressure_drag(document, nose, mach, base_area_m2);
-                assert!(
-                    (ours_cone - closed_form).abs() < 1e-12,
-                    "hpr's cone at Mach {mach}: {ours_cone}"
-                );
+            // hpr: each nose its own drag, the cone's the same on either body.
+            for (document, pin) in [
+                (&ogive, ours_pins[0]),
+                (&cone, ours_pins[1]),
+                (&wide, ours_pins[1]),
+            ] {
+                let ours = probe_part_pressure_drag(document, nose, mach, base_area_m2);
+                assert!((ours - pin).abs() < 5e-6, "hpr at Mach {mach}: {ours}");
             }
 
             // OpenRocket 24.12: the cone is the closed form, so the column read is the nose's
@@ -4932,20 +5050,22 @@ mod tests {
     ///
     /// Niskanen's method gives a cone `sin ε` at Mach 1 and eq. B.4 from Mach 1.3, joined by the
     /// cubic that meets both ends' values and slopes (2009, appendix B, eq. B.3 to B.6); a
-    /// tangent ogive takes its equivalent cone's value (eq. B.8).
+    /// tangent ogive takes its equivalent cone's value (eq. B.8). hpr keeps `sin ε` and the slope
+    /// at Mach 1, and joins at Mach 1.2 to the exact cone or the DATCOM's ogive (ADR-490).
     ///
-    /// - hpr's tangent ogive is its cone at every row, bit for bit: 0.16440 at Mach 1, 0.23428 at
-    ///   Mach 1.1, the highest of the 31 rows, and 0.15571 at Mach 1.3.
-    /// - OpenRocket 24.12's cone, the control, is hpr's within 5e-6 at every even hundredth, so
-    ///   the column read is again the nose's pressure drag. Each odd hundredth of OpenRocket's,
-    ///   for both noses, is the mean of its two neighbors within 1e-15, as if OpenRocket read its
-    ///   curve every 0.02 and drew straight lines between. That leaves its cone within 0.00094
-    ///   (0.53%) of hpr's, the most at Mach 1.01.
-    /// - OpenRocket 24.12's tangent ogive is below hpr's at every row, by 0.155 to 0.163: 1.0%
-    ///   of it at Mach 1, rising to 32.2% at Mach 1.1 (the hump OpenRocket's issue #3391
-    ///   reports), and 0.6% at Mach 1.3.
+    /// - hpr's tangent ogive is 0.16440 at Mach 1, 0.19856 at Mach 1.05, the highest of the 31
+    ///   rows, and 0.11186 at Mach 1.3. It is never above its cone.
+    /// - OpenRocket 24.12's cone, the control, is the documented method's, worked here, within 5e-6
+    ///   at every even hundredth, so the column read is again the nose's pressure drag. Each odd
+    ///   hundredth of OpenRocket's, for both noses, is the mean of its two neighbors within 1e-15,
+    ///   as if OpenRocket read its curve every 0.02 and drew straight lines between. That leaves its
+    ///   cone within 0.00094 (0.53%) of the method's, the most at Mach 1.01. Against hpr's cone it
+    ///   is 46% higher at Mach 1.18, the most, and level at Mach 1.
+    /// - OpenRocket 24.12's tangent ogive is below hpr's at every row, by 0.064 to 0.163: 1.0%
+    ///   of it at Mach 1, rising to 48.4% at Mach 1.14 (the hump OpenRocket's issue #3391
+    ///   reports), and 0.9% at Mach 1.3.
     ///
-    /// Neither number is a measurement (#222, #616).
+    /// Neither number is a measurement; hpr-aero's `noses_against_measurements` has those.
     #[test]
     fn a_tangent_ogive_s_pressure_drag_from_mach_1_to_1_3_beside_openrocket_24_12_s() {
         let record = nose_pressure_drag_transonic_record();
@@ -5001,23 +5121,30 @@ mod tests {
         let (ogive, cone) = (document("tangent ogive"), document("cone"));
         // At Mach 1 the method gives the cone sin ε = 1/√37.
         let at_1 = probe_part_pressure_drag(cone, nose, 1.0, base_area_m2);
-        assert!((at_1 - 37_f64.sqrt().recip()).abs() < 1e-12, "{at_1}");
+        let sin_half_angle = 37_f64.sqrt().recip();
+        assert!((at_1 - sin_half_angle).abs() < 1e-12, "{at_1}");
+        let method_cone = |mach: f64| documented_cone(sin_half_angle, mach);
         let (mut least_gap, mut most_gap) = (f64::INFINITY, f64::NEG_INFINITY);
         let mut least_share = (f64::INFINITY, 0.0);
         let mut most_share = (f64::NEG_INFINITY, 0.0);
         let (mut odd_gap, mut odd_share, mut odd_at) = (0.0_f64, 0.0_f64, 0.0);
         let mut highest = (f64::NEG_INFINITY, 0.0);
+        let mut most_cone_excess = (f64::NEG_INFINITY, 0.0);
         for (step, (ogive_row, cone_row)) in ogive_rows.iter().zip(&cone_rows).enumerate() {
             let mach = number(&ogive_row["mach"]);
             let ours = probe_part_pressure_drag(ogive, nose, mach, base_area_m2);
             let ours_cone = probe_part_pressure_drag(cone, nose, mach, base_area_m2);
-            assert_eq!(ours, ours_cone, "hpr's ogive is its cone at Mach {mach}");
+            assert!(ours <= ours_cone, "hpr's ogive at Mach {mach}: {ours}");
+            let cone_excess = column(cone_row) / ours_cone - 1.0;
+            if cone_excess > most_cone_excess.0 {
+                most_cone_excess = (cone_excess, mach);
+            }
             if ours > highest.0 {
                 highest = (ours, mach);
             }
-            // OpenRocket's cone: hpr's at the even hundredths. At the odd ones each of its
+            // OpenRocket's cone: the method's at the even hundredths. At the odd ones each of its
             // columns is the mean of its two neighbors.
-            let cone_gap = column(cone_row) - ours_cone;
+            let cone_gap = column(cone_row) - method_cone(mach);
             if step % 2 == 0 {
                 assert!(cone_gap.abs() < 5e-6, "Mach {mach}: {cone_gap:e}");
             } else {
@@ -5029,7 +5156,7 @@ mod tests {
                 if cone_gap.abs() > odd_gap {
                     (odd_gap, odd_at) = (cone_gap.abs(), mach);
                 }
-                odd_share = odd_share.max(cone_gap.abs() / ours_cone);
+                odd_share = odd_share.max(cone_gap.abs() / method_cone(mach));
             }
             // OpenRocket's tangent ogive: below hpr's at every row.
             let gap = ours - column(ogive_row);
@@ -5046,33 +5173,46 @@ mod tests {
         }
         assert!((odd_gap - 0.000_94).abs() < 5e-6, "{odd_gap}");
         assert!((odd_at - 1.01_f64).abs() < 1e-12, "{odd_at}");
-        assert!((highest.1 - 1.1_f64).abs() < 1e-12, "{highest:?}");
+        assert!((highest.1 - 1.05_f64).abs() < 1e-12, "{highest:?}");
+        assert!(
+            (most_cone_excess.0 - 0.4613).abs() < 1e-3,
+            "{most_cone_excess:?}"
+        );
+        assert!(
+            (most_cone_excess.1 - 1.18_f64).abs() < 1e-12,
+            "{most_cone_excess:?}"
+        );
         assert!((odd_share - 0.0053).abs() < 5e-5, "{odd_share}");
         let share_at_1 = column(&ogive_rows[0]) / at_1;
         assert!((share_at_1 - 0.0099).abs() < 5e-5, "{share_at_1}");
-        assert!((least_gap - 0.1547).abs() < 1e-4, "{least_gap}");
+        assert!((least_gap - 0.0640).abs() < 1e-4, "{least_gap}");
         assert!((most_gap - 0.1628).abs() < 1e-4, "{most_gap}");
-        assert!((least_share.0 - 0.0063).abs() < 1e-4, "{least_share:?}");
+        assert!((least_share.0 - 0.0088).abs() < 1e-4, "{least_share:?}");
         assert!((least_share.1 - 1.3_f64).abs() < 1e-12, "{least_share:?}");
-        assert!((most_share.0 - 0.3223).abs() < 1e-4, "{most_share:?}");
-        assert!((most_share.1 - 1.1_f64).abs() < 1e-12, "{most_share:?}");
+        assert!((most_share.0 - 0.4841).abs() < 1e-4, "{most_share:?}");
+        assert!((most_share.1 - 1.14_f64).abs() < 1e-12, "{most_share:?}");
 
-        // The rows the aerodynamics page shows: Mach, hpr's tangent ogive (and cone), then
-        // OpenRocket 24.12's tangent ogive and its cone, all on the nose's base area.
+        // The rows the aerodynamics page shows: Mach, hpr's tangent ogive and cone, then OpenRocket
+        // 24.12's tangent ogive and its cone, all on the nose's base area.
         let shown = [
-            (1.0, 0.164_40, 0.001_62, 0.164_40),
-            (1.05, 0.218_16, 0.058_58, 0.217_41),
-            (1.1, 0.234_28, 0.075_51, 0.234_27),
-            (1.15, 0.224_41, 0.063_54, 0.224_12),
-            (1.2, 0.200_24, 0.038_24, 0.200_24),
-            (1.25, 0.173_45, 0.012_94, 0.173_63),
-            (1.3, 0.155_71, 0.000_98, 0.155_71),
+            (1.0, 0.164_40, 0.164_40, 0.001_62, 0.164_40),
+            (1.05, 0.198_56, 0.204_64, 0.058_58, 0.217_41),
+            (1.1, 0.174_48, 0.193_07, 0.075_51, 0.234_27),
+            (1.15, 0.131_73, 0.160_75, 0.063_54, 0.224_12),
+            (1.2, 0.109_91, 0.138_71, 0.038_24, 0.200_24),
+            (1.25, 0.111_76, 0.132_16, 0.012_94, 0.173_63),
+            (1.3, 0.111_86, 0.126_99, 0.000_98, 0.155_71),
         ];
-        for (mach, ours_pin, ogive_pin, cone_pin) in shown {
+        for (mach, ours_pin, ours_cone_pin, ogive_pin, cone_pin) in shown {
             let at = ((mach - 1.0) / 0.01_f64).round() as usize;
             assert!((number(&ogive_rows[at]["mach"]) - mach).abs() < 1e-12);
             let ours = probe_part_pressure_drag(ogive, nose, mach, base_area_m2);
             assert!((ours - ours_pin).abs() < 5e-6, "hpr at Mach {mach}: {ours}");
+            let ours_cone = probe_part_pressure_drag(cone, nose, mach, base_area_m2);
+            assert!(
+                (ours_cone - ours_cone_pin).abs() < 5e-6,
+                "hpr's cone at Mach {mach}: {ours_cone}"
+            );
             let theirs = column(&ogive_rows[at]);
             assert!(
                 (theirs - ogive_pin).abs() < 5e-6,

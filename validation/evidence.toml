@@ -1575,15 +1575,15 @@ found = "the competition's rule: EuRoC 2022's guide requires single-stage rocket
 [[row]]
 id = "G40"
 surface = "Aerodynamics"
-claim = "A tangent-ogive nose's pressure drag past Mach 1 is its equivalent cone's by the method in Niskanen's thesis, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1"
+claim = "A tangent-ogive nose's pressure drag is the USAF DATCOM's chart from Mach 1.2, joined to the cone's value at Mach 1 by a cubic, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1"
 pages = [
   "accuracy.md#the-tangent-ogive-noses-line",
   "physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412",
 ]
 kind = "code-to-code"
 wanted = "real"
-not_checked = "a measured pressure drag of a tangent ogive past Mach 1, including between Mach 1 and 1.3, committed as data with a test that scores HPR Sim's nose against it"
-issue = 616
+not_checked = "a measured pressure drag of a tangent ogive between Mach 1 and 1.24; from Mach 1.24 to 3.06 a test scores HPR Sim's nose against measured ones, committed as data"
+issue = 67
 
 [[row.searched]]
 on = "2026-10-16"

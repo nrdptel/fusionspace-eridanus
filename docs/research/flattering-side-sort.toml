@@ -70,6 +70,10 @@ closed = [
   { number = 1299, by = "ADR-483's pull request: the Blue Raven-like profile writes its barometer at 50 Hz beside 500 Hz of acceleration, and the Eggtimer-like one 20 Hz climbing and 2 Hz after apogee", fixed = true, listed_as = "unknown" },
   { number = 1301, by = "ADR-483's pull request: the 0.25% gain is kept, as a stated margin between the MS5607 datasheet's two rows, 0.125% at 0 to 50 C and 0.3125% at -20 to 85 C; narrowing it would err on the flattering side", fixed = true, listed_as = "unknown" },
   { number = 741, by = "ADR-488's pull request: the recovery page gives Knacke's speed curves and which way one coefficient errs, and each descent output says which end it takes; a test flies both cases. One coefficient still flies at every speed, so its row and its warning stay", fixed = false },
+  { number = 222, by = "M1.14d (ADR-490): faster than sound a tangent ogive takes DATCOM's chart and a cone exact cone theory, held to measured noses, and an airfoil fin DATCOM's round-edge wave drag; the base under power, its other half, stays with #633 and #667", fixed = true, listed_as = "mixed" },
+  { number = 616, by = "M1.14d (ADR-490): the aerodynamics page and a test score the nose's pressure drag against measured tangent ogives of fineness 2 to 7 from Mach 1.24 to 3.06", fixed = true, first_sort = "mixed", audit = "mixed", listed_as = "mixed" },
+  { number = 706, by = "M1.14d (ADR-490): a tangent ogive takes DATCOM's chart from Mach 1.2, 3.7% high at Mach 1.44 and 4.0% high at Mach 1.98 where the cone formula read 28% and 37% high", fixed = true, listed_as = "flattering" },
+  { number = 864, by = "M1.14d (ADR-490): a step in radius takes Gaudet and Winter's measured law at every height, never more than the flat face's or the base's rule, and past the boundary layer stays within 24% of the pressures Stoney gives for a step several layers tall", fixed = true, listed_as = "flattering" },
 ]
 
 [audit]
@@ -336,8 +340,8 @@ number = 67
 title = "Transonic cone and ogive drag reads 2 to 3 times the measured and handbook value"
 sort = "flattering"
 bears_on = "nose pressure drag, apogee, top speed"
-side = "drag reads high Mach 0.7 to 1.5 (#1828)"
-evidence = "Cone drag +87% at Mach 0.8, +105% at 0.85, +48% at 1.1 vs Stoney's TR R-100 cone; ogive 1.7 to 9.3x MIL-HDBK-762 from Mach 0.9 to 1.2 and 2.3x or more TN D-3516 to Mach 1.1; no low side shown."
+side = "drag reads high Mach 0.7 to 1.2 (#1828)"
+evidence = "Cone drag +87% at Mach 0.8, +105% at 0.85, +49% at 1.0, +22% at 1.1 vs Stoney's TR R-100 cone; ogive 2.1 to 9.3x MIL-HDBK-762 from Mach 0.9 to 1.1. Within 1% of the cone from 1.2 to 1.5 since M1.14d."
 warned = true
 warned_by = "issues.rs KnownIssue::TransonicNoseDrag (hpr sim, compare, fit, Python)"
 
@@ -366,8 +370,8 @@ number = 70
 title = "A sharp double-wedge fin section, with supersonic thin-airfoil wave drag"
 sort = "flattering"
 bears_on = "fin drag, apogee, top speed"
-side = "drag reads high past Mach 1, drawn as an airfoil, square or rounded (#1826)"
-evidence = "Sharp double-wedge Arcas fins take blunt-edge drag: fins-on rows read +39% to +154% vs TN D-4014; a beveled fin's measured-curve drag is 0.37-0.50 of the square-edge rule (2026-10-20)."
+side = "drag reads high past Mach 1 drawn square or rounded (#1826); drawn as an airfoil, 6% low to 48% high from Mach 1.2 to 3 on double wedges, and 11% high to 2% low on one airfoil section, or 4% and 21% low given its own edge"
+evidence = "Before ADR-490, sharp double-wedge Arcas fins' fins-on rows read +39% to +154% vs TN D-4014; its airfoil rule reads fins alone -6% to +48%, Mach 1.2 to 2.96. A beveled fin's measured-curve drag is 0.37-0.50 of the square-edge rule (2026-10-20)."
 warned = true
 warned_by = "issues.rs KnownIssue::SharpFinDrag, on fins of any section, airfoil, square or rounded, past Mach 1 (hpr sim, compare, fit, Python)"
 audit = "flattering"
@@ -480,16 +484,6 @@ side = "sign turns with the CG offset"
 evidence = "Off-axis CG lets thrust turn the rocket (10.5 m calm drift on a public example, not in OpenRocket); 2026-10-08: reversing the offset reverses the error; no reference sizes it."
 warned = true
 warned_by = "issues.rs KnownIssue::OffAxisCenterOfGravity (hpr sim, compare, fit, Python)"
-
-[[issue]]
-number = 222
-title = "Supersonic drag against OpenRocket: hpr's pressure drag about twice OpenRocket's"
-sort = "mixed"
-bears_on = "supersonic pressure and base drag, apogee"
-side = "nose drag high from Mach 1 to 1.5, close by Mach 2; powered base drag low"
-evidence = "A fineness-3 ogive nose reads 0.130 vs 0.107-0.119 (a tunnel test, theory) at Mach 1.5, where OpenRocket 24.12's 0.0007 is its confirmed defect; the motor case off the base reads about 0.2 low above Mach 1 (2026-10-29)."
-warned = true
-warned_by = "issues.rs KnownIssue::SupersonicPressureDrag (hpr sim, compare, fit, Python)"
 
 [[issue]]
 number = 228
@@ -783,17 +777,6 @@ warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::FinEdgeDrag's message (#8
 audit = "mixed"
 
 [[issue]]
-number = 616
-title = "Score the nose's supersonic pressure drag against measured tangent ogives"
-sort = "mixed"
-bears_on = "apogee, top speed (nose wave drag)"
-side = "drag high on slender noses near Mach 2 and at 1.4-1.5; low at Mach 3"
-evidence = "Fineness-5.75 ogive reads +38% at Mach 1.98 (RM A53E01) and +28% at Mach 1.44 (Report 1386); fineness-3 reads -6 to -7% vs theory at Mach 3."
-warned = true
-warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::OgiveWaveDrag's message (#706's) names it, on the same condition, an ogive nose or shoulder past Mach 1 (M10.2b14)"
-audit = "mixed"
-
-[[issue]]
 number = 618
 title = "Fly NASA's tabulated four-fin body (TM-2005-213541) at Mach 0.6, 0.9 and 1.19"
 sort = "unknown"
@@ -849,7 +832,7 @@ title = "Add Hart's fin-stabilized body (NACA RM L52E06) as a measured transonic
 sort = "flattering"
 bears_on = "apogee, top speed (transonic drag)"
 side = "drag reads high, apogee low"
-evidence = "Hand-worked from documented formulas against Hart's free-flight body (NACA RM L52E06): +19% to +38% drag from Mach 0.8 to 1.2, peak at 1.08 vs measured 1.04-1.05."
+evidence = "Hand-worked from documented formulas against Hart's free-flight body (NACA RM L52E06): +7% to +38% drag from Mach 0.8 to 1.2 since ADR-490, peak at 1.04 as measured (1.04-1.05)."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDrag's message (#68's) names it, on the same condition, every rocket past Mach 0.8 (M10.2b14)"
 
@@ -1052,16 +1035,6 @@ side = "-"
 evidence = "Adds two stability references (NAL TR-814, TN D-1786) to the validation report; the issue states no measured error in a printed number."
 
 [[issue]]
-number = 706
-title = "Tangent-ogive supersonic pressure drag from characteristics, not the equivalent "
-sort = "flattering"
-bears_on = "apogee and top speed (supersonic nose drag)"
-side = "drag reads high, apogee low"
-evidence = "Tangent ogive wave drag 0.130 vs references' 0.110-0.119 at fineness 3, Mach 1.5; at fineness 5.75, Mach 1.98, +38% against NACA RM A53E01 (2026-10-20 comment)."
-warned = true
-warned_by = "KnownIssue::OgiveWaveDrag in crates/hpr-sim/src/issues.rs (M10.2b14): an ogive nose or widening ogive shoulder, past Mach 1; the low side past Mach 1.98"
-
-[[issue]]
 number = 708
 title = "M6.5: start the tab's warned buzz band at Mach 0.54, not 0.7"
 sort = "not-accuracy"
@@ -1075,7 +1048,7 @@ title = "Size the real-flight apogee bias with the transonic nose and base terms
 sort = "flattering"
 bears_on = "apogee for flights past Mach 0.8"
 side = "transonic drag reads high, apogee low"
-evidence = "Transonic drag reads high: on Hart's body, error at Mach 1.0-1.2 is +24% to +29%, dropping to 0% to +9% with Stoney's measured nose curve (#67). The apogee cost is unsized."
+evidence = "Transonic drag reads high: on Hart's body, error at Mach 1.0-1.2 is +7% to +24% since ADR-490, or 0% to +9% with Stoney's measured nose curve (#67). The apogee cost is unsized."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDrag's message (#68's) names it, on the same condition, every rocket past Mach 0.8 (M10.2b14)"
 
@@ -1421,16 +1394,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Asks for import warnings in the still-planned .CDX1 importer; nothing prints from it today."
-
-[[issue]]
-number = 864
-title = "Charge a drawn step shorter than the boundary layer by a step law, not the nose-"
-sort = "flattering"
-bears_on = "drag and apogee"
-side = "drag high, apogee low"
-evidence = "A 0.5 mm proud band costs dC_D 0.021 vs 0.0035 by the measured step law, 6 times; a 0.2 mm step 0.8 vs 0.073 (flat-wall tunnel data, invented rocket)."
-warned = true
-warned_by = "KnownIssue::StepDrag in crates/hpr-sim/src/issues.rs (M10.2b13): a step up between body parts, or a step down shorter than the boundary layer at its station, at any speed"
 
 [[issue]]
 number = 866
@@ -2836,7 +2799,7 @@ title = "Raise the sharp-fin warning (#70) for fins drawn square or rounded too:
 sort = "flattering"
 bears_on = "fin leading-edge drag past Mach 1, apogee, top speed, drift"
 side = "drag reads high past Mach 1"
-evidence = "Beveled fins drawn square or rounded get the blunt-edge rule; bevel drag is 0.37 to 0.50 of it from Mach 1.5 to 1.75 (beveled Calisto C_D0 0.038 to 0.056 high, 7.1% to 10.3%); #70 warned for Airfoil fins only."
+evidence = "Beveled fins drawn square or rounded get the blunt-edge rule; bevel drag is 0.37 to 0.50 of it from Mach 1.5 to 1.75 (beveled Calisto C_D0 0.038 to 0.056 high, 7.1% to 10.3%); #70 then warned for Airfoil fins only."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::SharpFinDrag's message names it, for fins of any section past Mach 1 (hpr sim, compare, fit, Python)"
 since = true
@@ -2858,7 +2821,7 @@ title = "Nose-drag warnings: size #67 for an ogive by the ogive's data, give its
 sort = "flattering"
 bears_on = "nose pressure drag below Mach 0.8, apogee, top speed; warning text"
 side = "drag reads high below Mach 0.8; #67's warning names it from Mach 0.7"
-evidence = "A 3:1 tangent ogive takes 0.006 at Mach 0.7 (MIL-HDBK-762 has 0), then 8.8, 3.2 and 2.1 times the handbook at 0.9, 1.0 and 1.1. #67 warned from 0.8 without those sizes; #222 called its sign unresolved."
+evidence = "A 3:1 tangent ogive takes 0.006 at Mach 0.7 (MIL-HDBK-762 has 0), then 8.8, 3.2 and 2.1 times the handbook at 0.9, 1.0 and 1.1. #67 warned from 0.8 without those sizes."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::TransonicNoseDrag's message names it, from Mach 0.7 (hpr sim, compare, fit, Python)"
 since = true
@@ -3226,11 +3189,11 @@ since = true
 number = 1984
 title = "Follow-ups from the subsonic drag warnings (M10.2b13)"
 sort = "mixed"
-bears_on = "fin-body junction drag and step drag where the warnings miss"
-side = "junction drag low on fins thicker than about 7% of chord; a step's drag high where unwarned"
-evidence = "Hoerner's junction term turns unfavorable on fins thicker than about 7% of their chord, where leaving it out reads drag low against #69's 'reads high'; #864 charges a step high for part of a flight it doesn't warn on."
+bears_on = "fin-body junction drag where the warnings miss"
+side = "junction drag low on fins thicker than about 7% of chord"
+evidence = "Hoerner's junction term turns unfavorable on fins thicker than about 7% of their chord, where leaving it out reads drag low against #69's 'reads high'. M1.14d's measured step law closed its step half."
 warned = true
-warned_by = "issues.rs KnownIssue::ThickFinJunctionDrag (hpr sim, compare, fit, Python), on fins thicker than 7% of their root chord; a step's gap past #864's condition is not warned"
+warned_by = "issues.rs KnownIssue::ThickFinJunctionDrag (hpr sim, compare, fit, Python), on fins thicker than 7% of their root chord"
 since = true
 
 [[issue]]

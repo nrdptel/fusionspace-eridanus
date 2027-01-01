@@ -132,7 +132,7 @@ six-fin Recruiter's slope is 2.87% high. See [Aerodynamics](physics/aero.md#veri
 
 ### Base drag
 
-The drag on a rocket's flat aft end, its base. HPR Sim works it out on the base's area, with a coefficient of $0.12 + 0.13\,M^2$ below Mach 1 and $0.25/M$ above it ($M$ the [Mach number](#mach-number)). While a motor burns, the simulator subtracts the burning motors' cross-section from that area ([power-on drag](#power-on-and-power-off-drag)). This follows Niskanen, who takes from Fleeman that a base the size of the motor has no base drag. OpenRocket 24.12 keeps the whole base's drag, and HPR Sim can fly that rule for a comparison. OpenRocket's development line takes out the nozzle exit only when an exit diameter is entered. On a NACA missile model's measured flight below Mach 0.8, whose motor case is wider than its base, HPR Sim's rule leaves no base drag under power and reads low, so the apogee reads high ([which error flatters](drag-through-mach-1.md#which-error-flatters)); the whole base reads high, and the jet more than doubled the base drag, which neither rule does ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)). Two NACA RM-10 models measured a push on the base from Mach 0.8 to 1.8, so against those HPR Sim's rule reads high ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)). On one private design's supersonic flight, `C06/1`, the choice moves HPR Sim's apogee difference from OpenRocket's by about 24 percentage points. That is more than any other known cause ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). Behind a [boattail](#boattail) the base's pressure is higher and the simulator lowers the base drag to match: below Mach 0.8 the base keeps the base's diameter over the boattail's fore diameter of the flat-base value, from a wind-tunnel rule held to one measured flight ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)); faster than sound by the supersonic rule ([Boattails faster than sound](physics/aero.md#boattails-faster-than-sound)). See [Aerodynamics](physics/aero.md#drag).
+The drag on a rocket's flat aft end, its base. HPR Sim works it out on the base's area, with a coefficient of $0.12 + 0.13\,M^2$ below Mach 1 and $0.25/M$ above it ($M$ the [Mach number](#mach-number)). While a motor burns, the simulator subtracts the burning motors' cross-section from that area ([power-on drag](#power-on-and-power-off-drag)). This follows Niskanen, who takes from Fleeman that a base the size of the motor has no base drag. OpenRocket 24.12 keeps the whole base's drag, and HPR Sim can fly that rule for a comparison. OpenRocket's development line takes out the nozzle exit only when an exit diameter is entered. On a NACA missile model's measured flight below Mach 0.8, whose motor case is wider than its base, HPR Sim's rule leaves no base drag under power and reads low, so the apogee reads high ([which error flatters](drag-through-mach-1.md#which-error-flatters)); the whole base reads high, and the jet more than doubled the base drag, which neither rule does ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)). Two NACA RM-10 models measured a push on the base from Mach 0.8 to 1.8, so against those HPR Sim's rule reads high ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)). On one private design's supersonic flight, `C06/1`, the choice moves HPR Sim's apogee difference from OpenRocket's by about 31 percentage points. That is more than any other known cause ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). Behind a [boattail](#boattail) the base's pressure is higher and the simulator lowers the base drag to match: below Mach 0.8 the base keeps the base's diameter over the boattail's fore diameter of the flat-base value, from a wind-tunnel rule held to one measured flight ([the base under power, against a measured flight](accuracy.md#the-base-under-power-against-a-measured-flight)); faster than sound by the supersonic rule ([Boattails faster than sound](physics/aero.md#boattails-faster-than-sound)). See [Aerodynamics](physics/aero.md#drag).
 
 ### Baseline
 
@@ -358,6 +358,13 @@ on a datum within a few meters of [WGS 84](#wgs-84). See
 [A launch site's elevation](elevation.md#what-it-reads).
 
 ## D to F
+
+### DATCOM
+
+The *USAF Stability and Control DATCOM* (Data Compendium), the U.S. Air Force's handbook of methods and
+charts for estimating an aircraft's or missile's forces from its shape, and a U.S. Government work. HPR Sim
+takes two drag rules from it past Mach 1: a tangent ogive nose's and an airfoil fin's. See
+[Aerodynamics](physics/aero.md#drag-through-mach-1).
 
 ### Decision record (ADR)
 
@@ -1581,7 +1588,7 @@ expands around it, its pressure falls, and that pulls back on the boattail. It i
 steep rise in drag near Mach 1. HPR Sim has no separate term for it. It is part of the pressure drag
 of each nose, shoulder and step, which Niskanen's 2009 method carries through Mach 1. It is also part of each
 boattail's pressure drag ([Boattails faster than sound](physics/aero.md#boattails-faster-than-sound)). For
-fins, the simulator uses a blunt leading edge's formula, which reads far high for thin, sharp fins
+square and rounded fins, the simulator uses a blunt leading edge's formula, which reads far high for thin, sharp fins
 ([Drag limits](physics/aero.md#drag-limits)). See
 [Aerodynamics](physics/aero.md#drag-through-mach-1).
 

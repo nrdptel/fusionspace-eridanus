@@ -3315,15 +3315,15 @@ fn joins(flight: &Flight) -> Vec<hpr_sim::issues::SupersonicJoin> {
 
 /// #106 and #219 on a two-stage flight are each vehicle's (M10.1d6, ADR-201): on a J450DM the
 /// stack peaks below Mach 1.2, where every join starts, but the sustainer, lit by the separation
-/// on an H170M, peaks at Mach 1.33 at 4.36 s, after the 2.61 s split. The warning quotes the
+/// on an H170M, peaks at Mach 1.37 at 4.37 s, after the 2.61 s split. The warning quotes the
 /// sustainer's span, by name, and the sustainer's center of gravity, farther off the axis than
 /// the stack's ever is.
 #[test]
 fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
     let flight = two_stage_flight("J450DM", "H170M", 0.3);
     let top = flight.summary().max_mach.unwrap();
-    assert!((top.value - 1.3295).abs() < 5e-4, "{top:?}");
-    assert!((top.time_s - 4.36).abs() < 0.01, "{top:?}");
+    assert!((top.value - 1.3712).abs() < 5e-4, "{top:?}");
+    assert!((top.time_s - 4.37).abs() < 0.01, "{top:?}");
     let split_s = flight
         .result()
         .event(EventKind::Separation)
@@ -3370,7 +3370,7 @@ fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
 }
 
 /// A sustainer that stays below its own join start adds no #106 (M10.1d6, ADR-201). On a J760
-/// the stack passes its own join and warns alone, its span unnamed, under an H54 or an H125CT.
+/// or a J670LB, each with an H54, the stack passes its own join and warns alone, its span unnamed.
 #[test]
 fn a_sustainer_below_its_own_join_adds_no_106() {
     let stacked = two_stage_flight("J760", "H54", 2.0);
@@ -3391,7 +3391,7 @@ fn a_sustainer_below_its_own_join_adds_no_106() {
         warning(&stacked, 106).parts,
         ["nose", "sustainer-airframe", "interstage"]
     );
-    let short = two_stage_flight("J760", "H125CT", 2.0);
+    let short = two_stage_flight("J670LB", "H54", 2.0);
     let top = short.summary().max_mach.unwrap().value;
     assert!(top > 1.2 && top < 1.5, "{top}");
     let [join] = joins(&short)[..] else {

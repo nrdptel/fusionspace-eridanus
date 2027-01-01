@@ -722,10 +722,10 @@ What the example can't do yet, and where to go from here.
   carries a flight from Mach 0 to 5, like its normal force. A flight that reaches Mach 5 stops with
   an error. Near and above the speed of sound, the drag has been checked against one wind tunnel,
   which measured from Mach 0.6 to 4.63. The simulator reads high there at every Mach number the
-  tunnel measured, most of all with fins past Mach 1
+  tunnel measured, most of all near Mach 0.9
   ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)).
-- Against a worked example in a U.S. Army design handbook, the body alone reads 12.3% to 31.9%
-  high from Mach 0.9 to 1.2. From Mach 1.6 it reads 6.0% to 9.6% below the handbook
+- Against a worked example in a U.S. Army design handbook, the body alone reads 9.1% to 31.9%
+  high from Mach 0.9 to 1.1. From Mach 1.2 it reads 4.8% to 9.9% below the handbook
   ([Aerodynamics](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation)). Drag that reads
   high makes an apogee read low, the side that flatters a field's ceiling
   ([Trusting a simulation](trusting-a-simulation.md#which-miss-flatters)). Against
@@ -738,12 +738,12 @@ What the example can't do yet, and where to go from here.
   partly explained.
 - If your rocket goes supersonic, its drag there may be off either way. It reads low with Calisto's
   steep boattail, and on the Basic Finner, a finned cone and cylinder with no boattail. There its
-  drag at zero angle of attack reads 16.5% to 21.3% below that measured in free flights, from
+  drag at zero angle of attack reads 18.3% to 22.8% below that measured in free flights, from
   Mach 1.83 to 3.15. That's with its wedge fins' drag, which HPR Sim can't draw, added from
   published figures, and the cause isn't found
   ([Aerodynamics](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
-  With thin, sharp fins, the drag of all but the base read 29.8% to 154.1% high from
-  Mach 1.2 against the wind tunnel above. Treat a supersonic flight's apogee as rough.
+  With thin, sharp fins drawn as airfoils, the drag of all but the base read 12.6% to 31.2% high from
+  Mach 1.2 against the wind tunnel above. Drawn square or rounded it would read far higher. Treat a supersonic flight's apogee as rough.
 - Staging needs its settings. A motor lights at launch unless its `ignition` says otherwise. So a
   two-stage design flies with both stages burning at once, until you give the sustainer its
   ignition and the flight a separation ([Staging](physics/staging.md)). A `.ork` file's own
@@ -831,10 +831,10 @@ What the example can't do yet, and where to go from here.
 - Since [drag through Mach 1](decisions-and-roadmap.md#m1-8b1) was built, the drag buildup refuses
   those two nose shapes, naming the part. The CP still works, and so does a flight on a drag table
   from another tool. A flight on the simulator's own drag stops with that error.
-- Faster than sound, every fin section takes a blunt leading edge's drag. The square section takes
-  a flat face's, and the rounded and airfoil sections a rounded edge's. The airfoil section differs
-  from the rounded only in having no trailing-edge base drag. A blunt edge's drag reads far high
-  for thin, sharp fins. The one wind tunnel the simulator was measured against tested only
+- Faster than sound, a square or rounded fin takes a blunt leading edge's drag: the square section
+  a flat face's, and the rounded one a rounded edge's. The airfoil section is charged for a much
+  thinner edge and the wave drag of a thin section, with no trailing-edge base drag. A blunt edge's drag reads far high
+  for thin, sharp fins, so draw those as airfoils. The one wind tunnel the simulator was measured against tested only
   double-wedge fins, so how well square or rounded edges fare is unmeasured
   ([Drag limits](physics/aero.md#drag-limits)).
 

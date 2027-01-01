@@ -424,13 +424,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -4.833462,
+      "apogee_percent": -4.72075,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -4.967216,
+        "flight_time_percent": -4.865276,
         "in_scope": true,
-        "landing_speed_percent": 0.019532,
+        "landing_speed_percent": 0.01953,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -446,15 +446,15 @@
       "margin_cal": 0.072976,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.65326,
+      "max_speed_percent": -0.373106,
       "nose_column": {
-        "apogee_percent": -3.3538,
+        "apogee_percent": -3.353793,
         "max_speed_percent": 2.296413
       },
       "nose_column_skipped": null,
       "nose_column_whole_base": {
-        "apogee_percent": -6.973376,
-        "max_speed_percent": -4.277408
+        "apogee_percent": -6.973355,
+        "max_speed_percent": -4.277351
       },
       "on_openrocket_s_drag": null,
       "reference_same": true,
@@ -468,14 +468,14 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.878152,
+      "apogee_percent": 3.638066,
       "chute_early_s": null,
       "descent": {
-        "deployments_within": true,
-        "flight_time_percent": 0.772177,
+        "deployments_within": false,
+        "flight_time_percent": 3.122045,
         "in_scope": true,
         "landing_speed_percent": 0.003828,
-        "meets_targets": true,
+        "meets_targets": false,
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
@@ -488,7 +488,7 @@
       "margin_cal": 0.022318,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 1.3725,
+      "max_speed_percent": 2.901849,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -504,11 +504,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.255506,
+      "apogee_percent": 0.256104,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.366844,
+        "flight_time_percent": 0.367271,
         "in_scope": true,
         "landing_speed_percent": 0.003361,
         "meets_targets": true,
@@ -524,7 +524,7 @@
       "margin_cal": 0.000254,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.386694,
+      "max_speed_percent": 0.386811,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -540,11 +540,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.237017,
+      "apogee_percent": 0.237832,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.712021,
+        "flight_time_percent": 0.712656,
         "in_scope": true,
         "landing_speed_percent": 0.003275,
         "meets_targets": true,
@@ -560,7 +560,7 @@
       "margin_cal": 0.011339,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.605918,
+      "max_speed_percent": 0.606076,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -576,11 +576,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -0.028602,
+      "apogee_percent": -0.028177,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.517001,
+        "flight_time_percent": 0.517271,
         "in_scope": true,
         "landing_speed_percent": 0.003493,
         "meets_targets": true,
@@ -596,7 +596,7 @@
       "margin_cal": 0.00026,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.159313,
+      "max_speed_percent": 0.159359,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -612,11 +612,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.109063,
+      "apogee_percent": 0.109891,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.210235,
+        "flight_time_percent": 0.210902,
         "in_scope": true,
         "landing_speed_percent": 0.003176,
         "meets_targets": true,
@@ -632,7 +632,7 @@
       "margin_cal": 0.000687,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.559506,
+      "max_speed_percent": 0.559673,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -648,11 +648,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.244697,
+      "apogee_percent": 0.245057,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.432381,
+        "flight_time_percent": 0.4326,
         "in_scope": true,
         "landing_speed_percent": 0.003489,
         "meets_targets": true,
@@ -668,7 +668,7 @@
       "margin_cal": 0.000166,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.237369,
+      "max_speed_percent": 0.23744,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -684,7 +684,7 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 13.603813,
+      "apogee_percent": 30.132349,
       "chute_early_s": null,
       "descent": {
         "outcome": "neither tool deploys a device"
@@ -700,15 +700,15 @@
       "margin_cal": 0.060352,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 7.976115,
+      "max_speed_percent": 12.872148,
       "nose_column": {
-        "apogee_percent": 31.734819,
-        "max_speed_percent": 13.317913
+        "apogee_percent": 48.851771,
+        "max_speed_percent": 17.657199
       },
       "nose_column_skipped": null,
       "nose_column_whole_base": {
-        "apogee_percent": 0.448123,
-        "max_speed_percent": 0.823282
+        "apogee_percent": 8.937026,
+        "max_speed_percent": 3.665059
       },
       "on_openrocket_s_drag": {
         "apogee_percent": 1.107933,
@@ -721,18 +721,18 @@
       "site": "above_sea_level",
       "termination": "ground_hit",
       "whole_base_under_power": {
-        "apogee_percent": -10.711665,
-        "max_speed_percent": -3.434858
+        "apogee_percent": -1.012224,
+        "max_speed_percent": 0.329313
       }
     },
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.682864,
+      "apogee_percent": 0.688554,
       "chute_early_s": 0.55,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.467575,
+        "flight_time_percent": 0.5115,
         "in_scope": true,
         "landing_speed_percent": 0.00101,
         "meets_targets": true,
@@ -750,7 +750,7 @@
       "margin_cal": 0.003239,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 1.056259,
+      "max_speed_percent": 1.058561,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -766,13 +766,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 0.779832,
+      "apogee_percent": 0.795241,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.728417,
+        "flight_time_percent": 0.742754,
         "in_scope": true,
-        "landing_speed_percent": 0.00428,
+        "landing_speed_percent": 0.004281,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -789,7 +789,7 @@
       "margin_cal": 0.110841,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.540052,
+      "max_speed_percent": 0.552088,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -985,7 +985,7 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -2.569601,
+      "apogee_percent": -2.569525,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
@@ -1129,11 +1129,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 1.167291,
+      "apogee_percent": 1.20013,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.923449,
+        "flight_time_percent": 0.948546,
         "in_scope": true,
         "landing_speed_percent": 0.007575,
         "meets_targets": true,
@@ -1152,7 +1152,7 @@
       "margin_cal": 0.000226,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 1.217825,
+      "max_speed_percent": 1.231811,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -1191,7 +1191,7 @@
       "margin_cal": -0.000849,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.942595,
+      "max_speed_percent": 0.942602,
       "nose_column": null,
       "nose_column_skipped": null,
       "nose_column_whole_base": null,
@@ -1358,23 +1358,23 @@
       },
       "compared": 34,
       "in_scope": {
-        "deployments_within": 31,
+        "deployments_within": 30,
         "flight_time_percent": {
           "count": 34,
           "max": 3.716487,
-          "mean_absolute": 1.5280652058823532,
-          "median": 0.228074,
-          "min": -4.967216
+          "mean_absolute": 1.5982277352941177,
+          "median": 0.22840749999999999,
+          "min": -4.865276
         },
         "flights": 34,
         "landing_speed_percent": {
           "count": 34,
           "max": 0.039714,
-          "mean_absolute": 0.05978655882352941,
+          "mean_absolute": 0.05974217647058822,
           "median": 0.0075910000000000005,
           "min": -1.530102
         },
-        "meeting_targets": 31,
+        "meeting_targets": 30,
         "meeting_targets_once_sized": 34
       },
       "not_compared": {
@@ -1424,22 +1424,22 @@
         "scored_by_cause": {
           "hpr's own drag coefficient": {
             "count": 1,
-            "max": 13.603813,
-            "mean_absolute": 13.603813,
-            "median": 13.603813,
-            "min": 13.603813
+            "max": 30.132349,
+            "mean_absolute": 30.132349,
+            "median": 30.132349,
+            "min": 30.132349
           },
           "no named cause": {
             "count": 28,
-            "max": 1.167291,
-            "mean_absolute": 1.3170706071428566,
-            "median": -0.253257,
-            "min": -4.844351
+            "max": 3.638066,
+            "mean_absolute": 1.4134274285714283,
+            "median": -0.253242,
+            "min": -4.844469
           },
           "reference parachute open before apogee": {
             "count": 6,
             "max": 2.151293,
-            "mean_absolute": 1.5600058333333333,
+            "mean_absolute": 1.5609541666666662,
             "median": -0.315484,
             "min": -3.09433
           }
@@ -1457,17 +1457,17 @@
         "scored_by_cause": {
           "hpr's own drag coefficient": {
             "count": 1,
-            "max": 7.976115,
-            "mean_absolute": 7.976115,
-            "median": 7.976115,
-            "min": 7.976115
+            "max": 12.872148,
+            "mean_absolute": 12.872148,
+            "median": 12.872148,
+            "min": 12.872148
           },
           "no named cause": {
             "count": 34,
-            "max": 2.281658,
-            "mean_absolute": 0.48654741176470595,
-            "median": 0.2668085,
-            "min": -0.65326
+            "max": 2.901849,
+            "mean_absolute": 0.5241383235294118,
+            "median": 0.266802,
+            "min": -0.373106
           }
         }
       },

@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 87] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 86] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -307,7 +307,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 87] = [
     (
         1826,
         "crates/hpr-sim/src/issues.rs",
-        "1.5 to 1.75 (#1826). If these fins are sharp or beveled, {low}\"",
+        "rule from Mach 1.5 to 1.75 (#1826). Drawn as an airfoil, a fin's drag may read \\",
     ),
     (
         1827,
@@ -348,7 +348,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 87] = [
     (
         635,
         "crates/hpr-sim/src/issues.rs",
-        "0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that \\",
+        "0.8 to 1.2 (#635). What that \\",
     ),
     (
         709,
@@ -359,11 +359,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 87] = [
         622,
         "crates/hpr-sim/src/issues.rs",
         "Mach 1.3 to 3.1, and about 42% below the X-15's blunt fin at Mach 2.4 (#622 \\",
-    ),
-    (
-        616,
-        "crates/hpr-sim/src/issues.rs",
-        "Mach 1.44 on a 2.93:1 nose, and 38% at Mach 1.98 on a 5.75:1 one (#616 \\",
     ),
     (
         633,
@@ -1451,7 +1446,8 @@ fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
 
 /// M10.2b6 (ADR-412 decision 1): the known gaps of the changelog's entry for release 0.2.0,
 /// list by number every issue this record sorts as flattering, mixed or of unknown sign, warned or
-/// not, each in its sort's table under a heading that counts it; and #462, #504 and the fit's drag
+/// not, each in its sort's table under a heading that counts it, with each issue fixed after that
+/// release under the sort it had then (`listed_as`); and #462, #504 and the fit's drag
 /// interval (ADR-385), which the release goes ahead without. The release is out, so its entry keeps
 /// an issue fixed since (`listed_as`), and names it as fixed after 0.2.0 (ADR-488).
 #[test]
@@ -1515,7 +1511,8 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
         let table = gaps_table(gaps, heading);
         assert_eq!(
             table, sorted,
-            "CHANGELOG.md: the {sort} table isn't the record's {sort} rows, in order"
+            "CHANGELOG.md: the {sort} table isn't the record's {sort} rows and those fixed since, in \
+             order"
         );
         let counted = format!("**The {} {heading}", rows.len());
         assert!(gaps.contains(&counted), "CHANGELOG.md: no `{counted}`");

@@ -360,7 +360,7 @@ difference from the run with the right masses.
 |---|---:|---:|
 | loaded mass 10% heavy, all of it burnout mass | +1.9% | −2.1% |
 | loaded mass 10% light, all of it burnout mass | −2.2% | +2.1% |
-| propellant 12% heavy, burnout mass right | −0.8% | −0.6% |
+| propellant 12% heavy, burnout mass right | −0.9% | −0.6% |
 | propellant 12% light, burnout mass right | +0.9% | +0.6% |
 | propellant 5% light, loaded mass right | +0.8% | −0.2% |
 

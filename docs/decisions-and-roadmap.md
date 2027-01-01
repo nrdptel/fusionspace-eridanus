@@ -822,8 +822,8 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m1-14d"></a>[M1.14d][phase-1] | Faster than sound, Mach 1.2 to 2.5. First, done in [M1.14d1](#m1-14d1), the four shapes that took the whole body back to slender-body theory and so read more stable than they were: a step in a body's radius ([issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)), a flare behind a boattail too long for its wake ([issue #120](https://github.com/nrdptel/fusionspace-eridanus/issues/120)), a pointed tip steeper than 30° ([issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)) and a vertical tip steeper than its cap. Then drag, where HPR Sim reads 5.1% to 14.9% below RASAero II on RocketPy's Calisto rocket, and the body-alone misses [M1.8e](#m1-8e) left from Mach 1.5 to 2.3; and the rows from Mach 1.29 to 2.38 of [the Basic Finner's normal force](physics/aero.md#the-basic-finners-normal-force-against-drevs-range) | not yet done |
 | <a id="m1-14d1"></a>[M1.14d1][done-1] | The switches that overstate stability | done |
 | <a id="m1-14d2"></a>[M1.14d2][phase-1] | The body alone | not yet done |
-| <a id="m1-14d3"></a>[M1.14d3][phase-1] | Drag | not yet done |
-| <a id="m1-14d4"></a>[M1.14d4][phase-1] | The Basic Finner | not yet done |
+| <a id="m1-14d3"></a>[M1.14d3][done-1] | Drag | done |
+| <a id="m1-14d4"></a>[M1.14d4][done-1] | The Basic Finner | done |
 | <a id="m1-14e"></a>[M1.14e][phase-1] | Large angles of attack: what the legal 20 mph wind costs, and a high-angle model if it costs more than 1%; how long the first moments off the rail stay steep, which tests the 1 s the high-angle flag allows; and the issues about high angles | not yet done |
 | <a id="m1-14f"></a>[M1.14f][phase-1] | Missing physics, ranked: misalignments, airframe drag under a parachute, base drag with the motor burning, gusts, parachute opening loads and more | not yet done |
 | <a id="m1-14g"></a>[M1.14g][phase-1] | Generated figures on every accuracy and aerodynamics page, each with its reference and the error shown | not yet done |

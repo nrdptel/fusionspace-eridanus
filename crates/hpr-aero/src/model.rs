@@ -48,8 +48,8 @@ use crate::body::{BodyGeometry, sinc};
 use crate::crossflow::BodyLift;
 use crate::custom::{DragModel, DragQuery, SharedDragModel};
 use crate::drag::{
-    BUILDUP_MACH_LIMIT, ComponentDrag, ComponentDragTerms, Drag, DragConditions, MOTOR_POD_SETS,
-    axial_drag_alpha_factor, body_friction_form_factor, couple_afterbody,
+    BUILDUP_MACH_LIMIT, BodyAhead, ComponentDrag, ComponentDragTerms, Drag, DragConditions,
+    MOTOR_POD_SETS, axial_drag_alpha_factor, body_friction_form_factor, couple_afterbody,
 };
 use crate::error::{AeroError, check_dimension, check_mach};
 use crate::fins::{
@@ -1519,6 +1519,7 @@ impl AeroModel {
         let mut tube_fin_sets = Vec::new();
         let mut drag_terms = Vec::new();
         let mut previous_aft_area: Option<f64> = None;
+        let mut body_front_m: Option<f64> = None;
         let mut body_terms_at = Vec::new();
         let mut last_body_terms: Option<usize> = None;
         // The nose and what is behind it, for the shock-expansion method: the run stops at a gap,
@@ -1741,7 +1742,10 @@ impl AeroModel {
                             Part::Transition(transition) => Some(transition.shape),
                             _ => None,
                         },
-                        previous_aft_area,
+                        BodyAhead {
+                            aft_area_m2: previous_aft_area,
+                            front_station_m: *body_front_m.get_or_insert(component.fore_station_m),
+                        },
                         form_factor,
                         length_m,
                         reference_area_m2,
@@ -3029,6 +3033,8 @@ struct PodBuild {
     /// is one: its pods' bases then take that set's thrusting motors' area.
     motor_pod_set: Option<usize>,
     previous_aft_area: Option<f64>,
+    /// The station of the pod's front, where its boundary layer starts, once its first body is in.
+    front_m: Option<f64>,
     /// Each body component's index in the drag terms, and its geometry, fore to aft.
     terms_at: Vec<(usize, BodyGeometry)>,
 }
@@ -3077,6 +3083,7 @@ impl PodBuild {
             form_factor,
             motor_pod_set: None,
             previous_aft_area: None,
+            front_m: None,
             terms_at: Vec::new(),
         })
     }
@@ -3128,7 +3135,10 @@ impl PodBuild {
             component,
             &geometry,
             shape,
-            self.previous_aft_area,
+            BodyAhead {
+                aft_area_m2: self.previous_aft_area,
+                front_station_m: *self.front_m.get_or_insert(component.fore_station_m),
+            },
             form_factor,
             length_m,
             reference_area_m2,
@@ -8354,8 +8364,20 @@ mod tests {
     fn a_stated_drag_coefficient_replaces_the_part_s_own() {
         let plain = stepped_rocket();
         let (before, total) = shares(&plain);
-        let step = base_drag_coefficient(0.3).unwrap() * (1.0 - (0.022_f64 / 0.027).powi(2));
-        // The tail's share holds the step down from the body, a flat face's base drag.
+        // The tail's share holds the step down from the body: a base's drag on the ring it leaves
+        // bare, times what the boundary layer there leaves of a 5 mm step's.
+        let c_base = base_drag_coefficient(0.3).unwrap();
+        let in_layer = crate::step_drag::step_drag_factor(
+            crate::step_drag::StepFacing::Rearward,
+            0.005,
+            0.25 + 0.7,
+            0.3 * 340.294 / 1.4607e-5,
+            0.3,
+            c_base,
+        )
+        .unwrap();
+        assert!((0.8..1.0).contains(&in_layer), "{in_layer}");
+        let step = in_layer * c_base * (1.0 - (0.022_f64 / 0.027).powi(2));
         assert!(
             share(&before, "tail").pressure >= step,
             "{:?}",

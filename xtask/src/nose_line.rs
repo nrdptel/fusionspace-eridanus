@@ -1,9 +1,9 @@
 //! The tangent-ogive nose's line inside the drag part of the gap to OpenRocket (M2.3c13, ADR-349).
 //!
 //! From Mach 1.3 up, OpenRocket 24.12 gives a tangent-ogive nose almost no pressure drag, where
-//! HPR Sim gives it the equivalent cone's (M2.3c10; OpenRocket's issue #3391). Between Mach 1 and
-//! 1.3 each joins that value to its own at Mach 1. This line sizes what the two noses' difference
-//! above Mach 1 does to the apogee. On OpenRocket's thrust, mass and center of mass, HPR Sim
+//! HPR Sim gives it the USAF DATCOM chart's (M2.3c10; ADR-490; OpenRocket's issue #3391). Between
+//! Mach 1 and 1.3 each joins that value to its own at Mach 1, HPR Sim by Mach 1.2. This line
+//! sizes what the two noses' difference above Mach 1 does to the apogee. On OpenRocket's thrust, mass and center of mass, HPR Sim
 //! flies once more with its own pressure drag of the nose replaced, above Mach 1, by the column
 //! OpenRocket's public interface reports for the nose ([`NoseSwap`]):
 //!
@@ -85,7 +85,7 @@ pub(crate) const SKIPPED: [(&str, &str); 5] = [
 
 /// The Mach number from which M2.3c10's public probe shows OpenRocket 24.12 giving a
 /// tangent-ogive nose almost no pressure drag (its probe from Mach 1, #1500, shows OpenRocket's
-/// value at 0.6% to 32.2% of HPR Sim's below it). The report counts the swapped flights that
+/// value at 0.9% to 48.4% of HPR Sim's below it). The report counts the swapped flights that
 /// pass it.
 const PROBE_FROM_MACH: f64 = 1.3;
 
@@ -832,8 +832,8 @@ impl NoseLine {
             "\n### The tangent-ogive nose's line\n\nFor [M2.3c13](https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-3c13) \
              ([ADR-349](../../docs/decisions/0349-m2-3c6-in-four-the-public-nose-probe-first.md), [ADR-350](../../docs/decisions/0350-m2-3c13-the-nose-s-line-and-why-222-s-flight-is-not-in-it.md)), the drag part is \
              split once more. From Mach 1.3 up, OpenRocket 24.12 gives a tangent-ogive nose almost \
-             no pressure drag, where HPR Sim gives it the drag of the cone of its length and \
-             base; between Mach 1 and 1.3 each joins that to its own value at Mach 1 \
+             no pressure drag, where HPR Sim gives it the USAF DATCOM chart's; \
+             between Mach 1 and 1.3 each joins that to its own value at Mach 1 \
              (OpenRocket's issue #3391, fixed on its development line; no release carried the \
              fix by 2026-11-14). On \
              OpenRocket's thrust and mass, HPR Sim flies once more with its own pressure drag of \

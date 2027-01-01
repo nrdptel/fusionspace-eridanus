@@ -10,7 +10,7 @@ Stoney's noses, flown on one shared body, HPR Sim's cone-minus-von Kármán nose
 difference from Mach 0.8 to 1.2; his 3:1 parabola, within 0.7% of a 3:1 tangent ogive's radius, drags 0.000 to 0.116
 from Mach 0.9 to 1.2, near MIL-HDBK-762's ogive curve, where HPR Sim gives the ogive the cone's 0.062 to 0.234. How
 sure: high on signs and peak Mach, shared by four flight sets; medium on sizes, read off plots (±0.003 to ±0.01), with
-HPR Sim's side worked by hand from its formulas. **Inference** marks this note's own readings and arithmetic.
+HPR Sim's side worked by hand from its formulas. **Inference** marks this note's own readings and arithmetic. **Since this note,** [ADR-490](../decisions/0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md) lowered HPR Sim's ogive past Mach 1. Worked the same way, its nose column is 0.151 at Mach 1.1 and 0.084 at 1.2, its errors there +17% and +7%, and its peak is at Mach 1.04. The figures in this note are from before.
 
 ## 1. What HPR Sim does through Mach 1
 

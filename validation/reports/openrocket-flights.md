@@ -12,11 +12,11 @@ Written by `cargo xtask ork-flights` ([M2.2d2][m2-2d2], hpr's flights against Op
 - configurations flown: 54 (3 the record holds are not flown by hpr); apogee more than 5% from OpenRocket's: 8
 - fastest: Dual parachute deployment [J570W-P], OpenRocket's largest Mach number 1.147
 - apogee, hpr's own drag coefficient: 1 scored, median +6.95%, mean absolute 6.95%, from +6.95% to +6.95%
-- apogee, no named cause: 36 scored, median -0.18%, mean absolute 1.03%, from -4.34% to +1.95%
+- apogee, no named cause: 36 scored, median -0.18%, mean absolute 1.00%, from -3.41% to +1.95%
 - apogee, reference parachute open before apogee: 15 scored, median +0.10%, mean absolute 5.17%, from -1.24% to +13.80%
 - apogee, the rocket turns over before apogee in both tools: 1 scored, median -37.93%, mean absolute 37.93%, from -37.93% to -37.93%
 - largest speed, hpr's own drag coefficient: 1 scored, median +6.40%, mean absolute 6.40%, from +6.40% to +6.40%
-- largest speed, no named cause: 51 scored, median +0.46%, mean absolute 0.73%, from -0.69% to +6.10%
+- largest speed, no named cause: 51 scored, median +0.46%, mean absolute 0.71%, from -0.54% to +6.10%
 - largest speed, the rocket turns over before apogee in both tools: 1 scored, median -15.76%, mean absolute 15.76%, from -15.76% to -15.76%
 - margin at rod clearance, no named cause: 53 scored, median -0.0003 cal, mean absolute 0.0370 cal, from -1.0768 cal to +0.0764 cal
 - apogee against OpenRocket's own flights with the named causes removed, over the flights with a named cause, each counting its largest difference from them: 15 scored, median -0.72%, mean absolute 1.73%, from -1.37% to +8.92%
@@ -65,7 +65,7 @@ hpr's mass and center of mass less OpenRocket's ([M2.2e1][m2-2e1], decision [ADR
 | Deployable payload | [None; C6-7] | 266.6 | 265.3 | -0.48% | 77.42 | 77.92 | +0.64% | 0.228 | 4.186 | 4.191 | +0.0045 |
 | Dual parachute deployment | [H669N-P] | 593.1 | 579.9 | -2.24% | 135.42 | 135.44 | +0.02% | 0.398 | 4.460 | 4.446 | -0.0134 |
 | Dual parachute deployment | [H242T-P] | 698.4 | 684.9 | -1.93% | 140.98 | 141.07 | +0.06% | 0.415 | 4.317 | 4.306 | -0.0114 |
-| Dual parachute deployment | [J570W-P] | 2224.7 | 2128.2 | -4.34% | 388.59 | 385.90 | -0.69% | 1.147 | 3.276 | 3.266 | -0.0097 |
+| Dual parachute deployment | [J570W-P] | 2224.7 | 2148.9 | -3.41% | 388.59 | 388.86 | +0.07% | 1.147 | 3.276 | 3.266 | -0.0097 |
 | Dual parachute deployment | [H999N-P] | 897.8 | 871.7 | -2.91% | 190.83 | 190.91 | +0.04% | 0.561 | 4.206 | 4.193 | -0.0133 |
 | Dual parachute deployment | [I1299N-P] | 1159.0 | 1120.7 | -3.30% | 242.76 | 242.89 | +0.06% | 0.714 | 3.934 | 3.921 | -0.0130 |
 | Dual parachute deployment | [G64W-P] | 227.4 | 226.0 | -0.63% | 58.54 | 58.47 | -0.11% | 0.172 | 4.877 | 4.862 | -0.0151 |
@@ -208,8 +208,8 @@ Each configuration flown again with the file's parachutes and streamers, as `hpr
 [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 
 - descents compared: 53; not compared: OpenRocket's flight is aborted or does not land: 1
-- 51 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.01%, from +0.00% to +0.12%; flight time median +0.01%, mean absolute 0.90%, from -1.57% to +7.02%; every deployment within its target in 43; meeting every target 42, and 50 once each deployment that misses is held by what is left of it
-- 2 with a named cause for the apogee: landing speed median +0.00%, mean absolute 0.00%, from +0.00% to +0.00%; flight time median -23.41%, mean absolute 29.21%, from -52.62% to +5.80%; every deployment within its target in 2; meeting every target 0, and 0 once each deployment that misses is held by what is left of it
+- 51 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.01%, from +0.00% to +0.12%; flight time median -0.02%, mean absolute 0.88%, from -1.56% to +7.07%; every deployment within its target in 43; meeting every target 42, and 50 once each deployment that misses is held by what is left of it
+- 2 with a named cause for the apogee: landing speed median +0.00%, mean absolute 0.00%, from +0.00% to +0.00%; flight time median -23.43%, mean absolute 29.21%, from -52.64% to +5.78%; every deployment within its target in 2; meeting every target 0, and 0 once each deployment that misses is held by what is left of it
 
 | design | motors | deployments, OR / hpr (s) | left (s) | landing speed OR (m/s) | hpr | Δ | flight time OR (s) | hpr | Δ | targets |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---|
@@ -246,7 +246,7 @@ Each configuration flown again with the file's parachutes and streamers, as `hpr
 | Deployable payload | [None; C6-7] | 8.86 / 8.85 | – | 3.95 | 3.95 | +0.00% | 73.7 | 73.2 | -0.69% | met |
 | Dual parachute deployment | [H669N-P] | 10.35 / 10.17; 30.82 / 29.87 (misses) | -0.00; +0.13 | 4.18 | 4.18 | +0.00% | 64.8 | 65.5 | +1.17% | met once sized |
 | Dual parachute deployment | [H242T-P] | 11.47 / 11.30; 36.40 / 35.40 (misses) | -0.00; +0.16 | 4.18 | 4.18 | +0.00% | 70.2 | 71.1 | +1.31% | met once sized |
-| Dual parachute deployment | [J570W-P] | 17.40 / 16.90 (misses); 98.79 / 94.43 (misses) | -0.00; +0.33 | 4.43 | 4.43 | +0.00% | 130.1 | 128.1 | -1.57% | met once sized |
+| Dual parachute deployment | [J570W-P] | 17.40 / 16.96 (misses); 98.79 / 95.24 (misses) | -0.00; +0.27 | 4.43 | 4.43 | +0.00% | 130.1 | 128.9 | -0.95% | met once sized |
 | Dual parachute deployment | [H999N-P] | 12.20 / 11.98; 44.86 / 43.46 (misses) | -0.00; +0.14 | 4.23 | 4.23 | +0.00% | 79.3 | 78.7 | -0.66% | met once sized |
 | Dual parachute deployment | [I1299N-P] | 13.51 / 13.18 (misses); 56.15 / 54.21 (misses) | -0.00; +0.16 | 4.28 | 4.29 | +0.00% | 89.9 | 89.0 | -1.01% | met once sized |
 | Dual parachute deployment | [G64W-P] | 7.34 / 7.30; 12.52 / 12.12 (misses) | -0.00; +0.22 | 4.09 | 4.09 | +0.00% | 47.1 | 48.6 | +3.16% | met once sized |

@@ -1,5 +1,5 @@
 //! Optimization: CMA-ES checked against three test functions whose minima are known, then the
-//! nose ballast and body length that send a rocket to 3,048 m (10,000 ft) with a 2.20-caliber
+//! nose ballast and body length that send a rocket to 3,048 m (10,000 ft) with a 2.00-caliber
 //! static margin, the winner checked by flying it again.
 //!
 //! ```text
@@ -34,7 +34,7 @@ const TARGET_M: f64 = 3048.0;
 const HIT_M: f64 = 0.1;
 
 /// The static margin to give it, calibers.
-const MARGIN_CAL: f64 = 2.2;
+const MARGIN_CAL: f64 = 2.0;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let seed = 2026;
@@ -78,10 +78,14 @@ fn test_functions(seed: u64) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// A 66 mm rocket on a J760 with `ballast_kg` in its nose and a body tube `body_m` long.
+/// A 66 mm rocket on a J295 with `ballast_kg` in its nose and a body tube `body_m` long.
+///
+/// The motor burns for four seconds, so nearly every design stays below Mach 1.2. Past it a flight
+/// needs its shape's supersonic table, a fifth of a second or more to build, and here each body length
+/// is a new shape (the `motor_and_nose` example fixes the length and shares the tables).
 fn rocket(ballast_kg: f64, body_m: f64) -> Result<Rocket, Box<dyn Error>> {
     let fiberglass = || material("fiberglass_filament_wound");
-    let mut rocket = Rocket::new("66 mm on a J760", 0.066)?;
+    let mut rocket = Rocket::new("66 mm on a J295", 0.066)?;
     rocket
         .add_nose(
             Nose::hollow(
@@ -118,7 +122,7 @@ fn rocket(ballast_kg: f64, body_m: f64) -> Result<Rocket, Box<dyn Error>> {
                 .packed(0.03, 0.06)
                 .named("nose ballast"),
         )?
-        .set_motor(Motor::from_catalog("J760")?)?
+        .set_motor(Motor::from_catalog("1195J295-16A")?)?
         .add_parachute(Device::new(
             "parachute",
             DeviceDrag::canopy(CanopyType::FlatCircular, 1.2),
@@ -178,7 +182,7 @@ fn hit_the_target(seed: u64) -> Result<(), Box<dyn Error>> {
         .apogee_m()
         .ok_or("no apogee")?;
     println!(
-        "A 66 mm rocket on a J760: find the nose ballast and body length for a 3,048 m apogee"
+        "A 66 mm rocket on a J295: find the nose ballast and body length for a 3,048 m apogee"
     );
     println!("and a static margin of {MARGIN_CAL:.2} calibers at launch mass, at Mach 0.3");
     println!("Not yet validated: see the Accuracy page before trusting these numbers.");

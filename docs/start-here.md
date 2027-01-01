@@ -381,10 +381,12 @@ Sim's own drag flies from Mach 0 to 5. One that reaches Mach 5, the top of the m
 an error.
 
 Near and above the speed of sound, the
-[transonic and supersonic](glossary.md#transonic-and-supersonic) speeds, the drag is Niskanen's
-2009 method. It's semi-empirical: formulas fitted to measurements. Against NASA's wind-tunnel tests
-of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. It's
-highest with fins past Mach 1
+[transonic and supersonic](glossary.md#transonic-and-supersonic) speeds, the drag is mostly Niskanen's
+2009 method. It's semi-empirical: formulas fitted to measurements. From Mach 1.2 a cone's or an
+ogive's nose, and an airfoil fin, take other published methods, and the noses are held to
+[24 measurements](physics/aero.md#a-noses-drag-against-measured-ones). Against NASA's wind-tunnel tests
+of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. With its fins
+on it's 13% to 31% high from Mach 1.5
 ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So for a rocket
 of that shape that goes past Mach 1, HPR Sim's apogee would read low, and the real one could climb higher. Against other references the
 drag reads low faster than sound, so for your rocket expect neither side
@@ -788,8 +790,8 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   worked examples where it prints them. Several parts are also tested against RocketPy. Each test
   states its [tolerance](glossary.md#tolerance). The largest known gaps:
   - The drag was checked at Mach 0.3 against other programs' curves (below), and from Mach 0.6 to
-    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, most of all
-    with fins past Mach 1. Only 2 of 44 measurements are within the 10% target set before measuring
+    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, 13% to 31%
+    from Mach 1.5 with its fins on. Only 2 of 44 measurements are within the 10% target set before measuring
     ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). The normal force
     and center of pressure were checked at Mach 0 against Barrowman's worked examples. From Mach
     0.6 to 4.63, against the same wind tunnel, they miss at Mach 0.8, 0.9, 0.95 and 1.2 on the

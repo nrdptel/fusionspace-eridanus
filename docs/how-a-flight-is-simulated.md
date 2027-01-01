@@ -160,12 +160,13 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   drag all carry a flight from Mach 0 to 5. The normal force was checked against a wind tunnel to
   Mach 4.63 ([Aerodynamics](physics/aero.md#normal-force-through-mach-1)). The drag was checked at
   Mach 0.3 against other programs' curves, and from Mach 0.6 to 4.63 against the same wind tunnel.
-  Against the tunnel it reads high at every Mach number it measured, most of all with fins past
-  Mach 1
+  Against the tunnel it reads high at every Mach number it measured, most of all near
+  Mach 0.9
   ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)).
 
-  Near and above the speed of sound the drag is Niskanen's semi-empirical method (formulas fitted
-  to measurements). Against [Calisto](glossary.md#example-rockets)'s curve, the one real
+  Near and above the speed of sound the drag is mostly Niskanen's semi-empirical method (formulas fitted
+  to measurements). From Mach 1.2 a cone's or an ogive's nose, and an airfoil fin, take other published
+  methods ([Aerodynamics](physics/aero.md#drag-through-mach-1)). Against [Calisto](glossary.md#example-rockets)'s curve, the one real
   [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.1% low to 13.4% high from Mach
   0.85 to 1.15. From Mach 1.2 to 2.0 it reads 5.1% to 14.9% low, the most at Mach 2
   ([Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2);

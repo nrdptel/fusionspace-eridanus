@@ -3,7 +3,7 @@
   "generator": "cargo xtask aero",
   "id": "basic-finner-drev",
   "moment_reference_calibers": 5.5,
-  "note": "hpr's Basic Finner normal-force slope C_N_alpha (per radian, on pi d^2/4) and center of pressure (calibers aft of the nose tip) at a small angle of attack, against DREV-TM-9703 Table IX's six-degree-of-freedom range fits (Dupuis and Hathaway 1997, PDF pp. 48-49; validation/fixtures/aero/basic-finner-drev.json). The measured center of pressure is the moment reference less C_m_alpha over C_N_alpha; its probable error is the ratio's, to first order, from the fits' printed probable errors taken as independent, one printed as 0% taken as 0.5%. reference_cn_alpha_probable_error is that of the slope, as a fraction (0.02 for 2%). cn_alpha_error is hpr's over DREV's, minus 1; cp_error_calibers is hpr's center of pressure less DREV's, positive aft: a center of pressure too far aft overstates stability. hpr_body_* is the nose and cylinder's part of hpr's slope and where it acts, hpr_fins_* the four fins' with their interference with the body; the report measured no such parts. The fits hold their cubic terms at zero on these rows, so each measured slope is a linear fit over the angles flown: rms_yaw_deg is the square root of the fit's mean squared yaw, hpr_cn_over_alpha_at_rms_yaw_per_rad and hpr_cp_at_rms_yaw_calibers are hpr's C_N over alpha and center of pressure at that angle of attack, where its body lift adds to the slope, and the two *_at_rms_yaw errors are those against DREV's. No target is set (M1.14b1). Bands: ADR-143's, with the rows below Mach 1.5 apart.",
+  "note": "hpr's Basic Finner normal-force slope C_N_alpha (per radian, on pi d^2/4) and center of pressure (calibers aft of the nose tip) at a small angle of attack, against DREV-TM-9703 Table IX's six-degree-of-freedom range fits (Dupuis and Hathaway 1997, PDF pp. 48-49; validation/fixtures/aero/basic-finner-drev.json). The measured center of pressure is the moment reference less C_m_alpha over C_N_alpha; its probable error is the ratio's, to first order, from the fits' printed probable errors taken as independent, one printed as 0% taken as 0.5%. reference_cn_alpha_probable_error is that of the slope, as a fraction (0.02 for 2%). cn_alpha_error is hpr's over DREV's, minus 1; cp_error_calibers is hpr's center of pressure less DREV's, positive aft: a center of pressure too far aft overstates stability. hpr_body_* is the nose and cylinder's part of hpr's slope and where it acts, hpr_fins_* the four fins' with their interference with the body; the report measured no such parts. The fits hold their cubic terms at zero on these rows, so each measured slope is a linear fit over the angles flown: rms_yaw_deg is the square root of the fit's mean squared yaw, hpr_cn_over_alpha_at_rms_yaw_per_rad and hpr_cp_at_rms_yaw_calibers are hpr's C_N over alpha and center of pressure at that angle of attack, where its body lift adds to the slope, and the two *_at_rms_yaw errors are those against DREV's. left_out, on the rows where the fins' wedge holds its shock attached, is what hpr's fins leave out, by published theory, not by the flight model: wedge_lift_factor is the wedge section's lift slope over a thin plate's (the exact oblique shock's, NACA Report 1135 eqs. 128 and 138), carryover_cn_alpha_per_rad and carryover_cp_calibers the lift the fins carry onto the body and where it acts, by carryover_rule (NACA Report 1307: eq. 23 to the trailing edge, or eq. 21 where its p. 8 rule asks for it, put at eq. 23's station). Its with_* pairs are cn_alpha_error and cp_error_calibers with those parts added to hpr's. No target is set (M1.14b1). Bands: ADR-143's, with the rows below Mach 1.5 apart.",
   "reference_diameter_m": 0.03,
   "rows": [
     {
@@ -41,6 +41,24 @@
       "hpr_cp_calibers": 8.258266655260234,
       "hpr_fins_cn_alpha_per_rad": 11.515582426326803,
       "hpr_fins_cp_calibers": 9.426857463488837,
+      "left_out": {
+        "carryover_cn_alpha_per_rad": 4.261281541394247,
+        "carryover_cp_calibers": 9.663604811205595,
+        "carryover_rule": "slender body, NACA Report 1307 eq. 21",
+        "wedge_lift_factor": 1.1897862909653079,
+        "with_both": [
+          0.1034279148319861,
+          0.3922995066369577
+        ],
+        "with_carryover": [
+          -0.016194399179937702,
+          0.3017323791047435
+        ],
+        "with_wedge": [
+          -0.1298113594643603,
+          0.12919954471148642
+        ]
+      },
       "mach": 1.293,
       "reference_cn_alpha_per_rad": 18.27,
       "reference_cn_alpha_probable_error": 0.03,
@@ -62,6 +80,24 @@
       "hpr_cp_calibers": 7.536971715457051,
       "hpr_fins_cn_alpha_per_rad": 7.406709040673584,
       "hpr_fins_cp_calibers": 9.467574570250044,
+      "left_out": {
+        "carryover_cn_alpha_per_rad": 0.6880241175191343,
+        "carryover_cp_calibers": 9.666666666666668,
+        "carryover_rule": "supersonic, NACA Report 1307 eq. 23",
+        "wedge_lift_factor": 1.1020451806261125,
+        "with_both": [
+          0.010448540974017817,
+          -0.09221102795613856
+        ],
+        "with_carryover": [
+          -0.05371266122467444,
+          -0.20645332512163694
+        ],
+        "with_wedge": [
+          -0.047957581056468856,
+          -0.20779141118850752
+        ]
+      },
       "mach": 1.832,
       "reference_cn_alpha_per_rad": 11.78,
       "reference_cn_alpha_probable_error": 0.04,
@@ -83,6 +119,24 @@
       "hpr_cp_calibers": 7.116257499278768,
       "hpr_fins_cn_alpha_per_rad": 5.572851041076515,
       "hpr_fins_cp_calibers": 9.478118671285992,
+      "left_out": {
+        "carryover_cn_alpha_per_rad": 0.3493363368678582,
+        "carryover_cp_calibers": 9.666666666666668,
+        "carryover_rule": "supersonic, NACA Report 1307 eq. 23",
+        "wedge_lift_factor": 1.1203823336571552,
+        "with_both": [
+          -0.06400138453297766,
+          0.07069905008938271
+        ],
+        "with_carryover": [
+          -0.12777256451857621,
+          -0.08360315512599126
+        ],
+        "with_wedge": [
+          -0.09720826066110111,
+          -0.013864109297636595
+        ]
+      },
       "mach": 2.375,
       "reference_cn_alpha_per_rad": 10.52,
       "reference_cn_alpha_probable_error": 0.02,
@@ -104,6 +158,24 @@
       "hpr_cp_calibers": 6.912436088877281,
       "hpr_fins_cn_alpha_per_rad": 4.842136841715499,
       "hpr_fins_cp_calibers": 9.48170392226133,
+      "left_out": {
+        "carryover_cn_alpha_per_rad": 0.2537977060089957,
+        "carryover_cp_calibers": 9.666666666666668,
+        "carryover_rule": "supersonic, NACA Report 1307 eq. 23",
+        "wedge_lift_factor": 1.1364902710768021,
+        "with_both": [
+          0.00844928539406209,
+          -0.0106521997673239
+        ],
+        "with_carryover": [
+          -0.06490305313165579,
+          -0.1915001280040194
+        ],
+        "with_wedge": [
+          -0.019719161443784272,
+          -0.08221448249996577
+        ]
+      },
       "mach": 2.718,
       "reference_cn_alpha_per_rad": 9.01,
       "reference_cn_alpha_probable_error": 0.02,
@@ -125,6 +197,24 @@
       "hpr_cp_calibers": 6.701506773273576,
       "hpr_fins_cn_alpha_per_rad": 4.17017279646627,
       "hpr_fins_cp_calibers": 9.484759210324075,
+      "left_out": {
+        "carryover_cn_alpha_per_rad": 0.18207660941505904,
+        "carryover_cp_calibers": 9.666666666666668,
+        "carryover_rule": "supersonic, NACA Report 1307 eq. 23",
+        "wedge_lift_factor": 1.1581704826428265,
+        "with_both": [
+          -0.033176733448317064,
+          0.050901227041988406
+        ],
+        "with_carryover": [
+          -0.10907986853704621,
+          -0.16213105507003345
+        ],
+        "with_wedge": [
+          -0.054129162610004,
+          -0.008517736697640998
+        ]
+      },
       "mach": 3.147,
       "reference_cn_alpha_per_rad": 8.69,
       "reference_cn_alpha_probable_error": 0.01,

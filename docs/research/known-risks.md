@@ -38,7 +38,7 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   flies it (ADR-153), `hpr sim` too (ADR-159, dropped stages' descents unvalidated, #179);
   parallel stages only on one axial stage (ADR-171); a fin on a nose cone flies with its root along the surface (ADR-166), its
   supersonic tip cone approximate there; tube fins fly, drag likely low (#228); screw heads read
-  simpler, warned; supersonic pressure drag twice OR's on `C06` (#222);
+  simpler, warned;
 - `polished` 2 µm may be 0.5 µm in a newer OR (ADR-061). Pods (ADR-092) fly without pod–body
   interference, a single pod's moments dropped (#213); two motor pod sets refused (#214).
 - Drag: against RASAero II's Calisto hpr reads −14.9% to −5.1% supersonic (ADR-030); against

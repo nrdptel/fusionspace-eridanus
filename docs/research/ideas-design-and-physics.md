@@ -146,7 +146,9 @@ From the 2026-10-10 planning review:
 
 From the 2026-10-15 planning review:
 
-- SOON: a measured reference for a tangent ogive's wave drag. User: a flyer of a minimum-diameter
+- DONE in [M1.14d](../decisions-and-roadmap.md#m1-14d), its rows on
+  [the aerodynamics page](../physics/aero.md#a-noses-drag-against-measured-ones): a measured
+  reference for a tangent ogive's wave drag. User: a flyer of a minimum-diameter
   rocket past Mach 1, where the nose is most of the pressure drag. Workflow: the aerodynamics
   validation report scores HPR Sim's nose pressure drag against a published wind-tunnel measurement
   of ogive-cylinders, the half of [#222][i-222] that the OpenRocket comparison can't settle. Moves:

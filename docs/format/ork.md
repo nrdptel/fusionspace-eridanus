@@ -33,7 +33,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
 > catalog, 154 of the 170 motor configurations fly, and 161 with OpenRocket's motor database. On all
 > 53 of OpenRocket's example flights, HPR Sim lands within 0.2% of OpenRocket's landing speed; 45
 > apogees are within 5% of OpenRocket's, and the other 8 each have a named cause, from −37.93% to
-> +13.80%. One private flight, the supersonic one, is off by +13.60%. The pod examples' stability margin reads 0.070 to 0.076 calibers above OpenRocket's, the flattering side. A written file
+> +13.80%. One private flight, the supersonic one, is off by +30.13%. The pod examples' stability margin reads 0.070 to 0.076 calibers above OpenRocket's, the flattering side. A written file
 > reaches its original's apogee in OpenRocket within 0.002%.
 
 **The details, one claim at a time.**
@@ -62,7 +62,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
 - **Parachutes and streamers fly as OpenRocket flies them.** HPR Sim lands within 0.03% of
   OpenRocket's landing speed on 50 of its 53 example flights and within 0.2% on all 53. Take the
   51 with no named cause for an apogee gap, less the *Base drag hack*'s three. On these, HPR Sim's
-  flight time is −1.57% to +3.16% off
+  flight time is −1.56% to +3.16% off
   ([flown as OpenRocket flies them](#flown-as-openrocket-flies-them)). Stage separations are flown as
   [described below](#when-parachutes-open-and-stages-separate). A lone
   separation with nothing left to burn, such as a payload's, is flown under one condition. The
@@ -81,7 +81,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
   0.071 to 0.076 above, the flattering side
   ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325),
   [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). Where nothing named
-  explains a difference, HPR Sim's apogee is from 4.34% low to 1.95% high. Eight apogees are more
+  explains a difference, HPR Sim's apogee is from 3.41% low to 1.95% high. Eight apogees are more
   than 5% off, each with a named cause. The eighth, 37.93% low, is *Pods-\-powered with recovery
   deployment* on `[C6-7; B6-0]`. Its sustainer turns over before apogee in both programs, and
   OpenRocket's record of it has an apogee to compare. OpenRocket aborts the same example's first
@@ -93,12 +93,10 @@ can't fly as written, such as a payload that would coast with no drag after its 
 - **One private flight is far off, and it is the supersonic one.** On the private designs, one
   apogee is more than 5% from OpenRocket's. It is `C06/1` (a private design's first motor
   configuration, under an [anonymized id](#the-simulators-flights-of-the-private-designs)), the
-  only supersonic flight, at +13.60%. Flown on OpenRocket's own drag it reads +1.11%, so its cause
-  is in the drag. The nose hides part of the difference: HPR Sim gives it more drag than OpenRocket
-  does, which lowers HPR Sim's apogee. On a 3:1 tangent ogive most of that gap is HPR Sim reading high at
-  Mach 1 and 1.1, and a defect in OpenRocket 24.12 from Mach 1.3. The base rule while a motor burns raises HPR Sim's apogee. Which code is right for the base,
-  and for the fins, is open
-  ([#222: HPR Sim's supersonic pressure drag and base drag under power](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
+  only supersonic flight, at +30.13%. Flown on OpenRocket's own drag it reads +1.11%, so its cause
+  is in the drag. With OpenRocket's base drag under power alone it reads −1.01%, so nearly all of the
+  gap is that one rule. Which base drag is right while the motor burns is open
+  ([#633: the motor case and the base under power](https://github.com/nrdptel/fusionspace-eridanus/issues/633),
   [a supersonic flight](#a-supersonic-flight-and-a-cause-in-the-drag)).
 - **Pods are read, weighed and flown** ([Pods](#pods)). Five small probe designs with pods of
   bodies, fins, a tail cone, winglets or motors are compared with OpenRocket. So is OpenRocket's
@@ -2761,7 +2759,7 @@ has the model and the full results. The reasoning is in
   in OpenRocket. `apogee`, `altitude`, `ejection` and `launch` fly; `never`, and `ejection` on a
   plugged motor, open nothing.
 - **How close.** On 48 of OpenRocket's example flights, the landing speed is +0.00% to +0.02% off
-  OpenRocket's and the flight time −1.57% to +3.16%. The 48 are the report's 51 with no named cause
+  OpenRocket's and the flight time −1.56% to +3.16%. The 48 are the report's 51 with no named cause
   for an apogee gap, less the *Base drag hack*'s three. The flight time of those three runs up to
   +7.02%. 40 meet every target set before measuring. The other 8 miss only on a deployment's time,
   which the climb's own apogee gap and OpenRocket's time step explain
@@ -3066,7 +3064,7 @@ OpenRocket's on ordinary hobby rockets.
   where OpenRocket's recorded mass falls as if every motor of the booster's type burned from
   launch ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). Whether that
   accounts for the gap is not sized.
-- On the 36 flights with no named cause, HPR Sim's apogee is from 4.34% low to 1.95% high against OpenRocket's. Only 14
+- On the 36 flights with no named cause, HPR Sim's apogee is from 3.41% low to 1.95% high against OpenRocket's. Only 14
   read high:
   - the five *Airstart timing* flights
   - the *ARC payload rocket*
@@ -3074,7 +3072,7 @@ OpenRocket's on ordinary hobby rockets.
   - four of the five *Pods-\-airframes and winglets* flights
   - both *Parallel booster staging* flights (+1.23% and +0.68% high against OpenRocket's, [Parallel stages](#parallel-stages))
   - *Base drag hack (short-wide)*, the highest
-- On the six *Dual parachute deployment* flights, HPR Sim's apogee is 0.63% to 4.34% low against OpenRocket's. The cause
+- On the six *Dual parachute deployment* flights, HPR Sim's apogee is 0.63% to 3.41% low against OpenRocket's. The cause
   is not traced.
 - A two-stage design, a three-stage design, a cluster, an air start and boosters beside the core
   fly. Every flight of each is within 5% of OpenRocket's apogee and largest speed, the bar
@@ -3193,11 +3191,11 @@ the record's, and that every outcome, summary and table follows from HPR Sim's f
 
 | metric | named cause | flights | median difference | range of differences |
 |---|---|---:|---:|--:|
-| apogee | none | 36 | −0.18% | −4.34% to +1.95% |
+| apogee | none | 36 | −0.18% | −3.41% to +1.95% |
 | apogee | OpenRocket's parachute opened before apogee | 15 | +0.10% | −1.24% to +13.80% |
 | apogee | HPR Sim's own drag, sized on OpenRocket's | 1 | +6.95% | +6.95% |
 | apogee | the rocket turns over before apogee in both tools | 1 | −37.93% | −37.93% |
-| largest speed | none | 51 | +0.46% | −0.69% to +6.10% |
+| largest speed | none | 51 | +0.46% | −0.54% to +6.10% |
 | largest speed | HPR Sim's own drag, sized on OpenRocket's | 1 | +6.40% | +6.40% |
 | largest speed | the rocket turns over before apogee in both tools | 1 | −15.76% | −15.76% |
 | margin at rod clearance | none | 53 | −0.0003 cal | −1.0768 to +0.0764 cal |
@@ -3230,7 +3228,7 @@ on an A8-5, is also the one whose margin is 0.0580 cal short.
   (see [below](#staged-clustered-and-air-start-flights)). The other two are the two
   *Parallel booster staging* flights, 0.041% and 0.063% heavier. The 36th, the *Base drag hack* on
   a C11-5, is 0.21% heavier, which would lower its apogee, yet it reads 1.95% high. On the largest
-  miss, *Dual parachute deployment* with a J570W (−4.34%), HPR Sim is 0.01% *lighter* as it leaves
+  miss, *Dual parachute deployment* with a J570W (−3.41%), HPR Sim is 0.01% *lighter* as it leaves
   the rod. That would raise its apogee, not lower it.
 - **The largest launch-mass differences are on the *Base drag hack*.** Its three flights are
   0.18% to 0.21% heavier at launch, which would lower their apogees, yet all three read high.
@@ -3355,8 +3353,8 @@ between 1.1 and 1.35 g·m on all six motors. Over those motors the rocket's mass
 **What it leaves out.** Every flight is calm and vertical, with no wind and no recovery. One
 flight, the *Dual parachute deployment* example on a J570W, is briefly faster than sound
 (OpenRocket's largest Mach number is 1.147). The other 52 stay below Mach 0.72, so this barely
-tests HPR Sim faster than sound. That flight is also the largest gap with no named cause: −4.34% in
-apogee, with its largest speed −0.69%. The Earth is not the same in both programs. HPR Sim's is the
+tests HPR Sim faster than sound. That flight is also the largest gap with no named cause: −3.41% in
+apogee, with its largest speed +0.07%. The Earth is not the same in both programs. HPR Sim's is the
 [WGS 84](../glossary.md#wgs-84) ellipsoid, with its gravity and rotation. OpenRocket's runs record
 a flat Earth for 23 of the 53 flights and a spherical one for the other 30 (the record's
 `geodetic` field). Each program keeps its own
@@ -3626,7 +3624,7 @@ HPR Sim at 0.6851 (the [mass survey's fin-section cause](../physics/mass.md#chec
 That cause is sized on the structure alone, not on this flight. A fifth, `C12`, reads larger too,
 but mostly because it leaves a tilted rod at an angle of attack ([below](#a-tilted-launch-rod)).
 
-One flight, the only supersonic one, climbs 13.60% higher than OpenRocket's, and the cause is the
+One flight, the only supersonic one, climbs 30.13% higher than OpenRocket's, and the cause is the
 drag coefficient ([below](#a-supersonic-flight-and-a-cause-in-the-drag)). Nobody without the private
 library can fly these flights again. CI checks only that the report adds up and names nothing of a
 design.
@@ -3651,7 +3649,7 @@ Flying tube fins
 
 The twentieth, `C04`, flies since [the unlit-motor work](../decisions-and-roadmap.md#m2-2e10).
 One of its motors is set to light at an event that never comes. HPR Sim now flies that motor
-unlit, as OpenRocket does ([above](#delays-and-ignition)). HPR Sim's apogee is 0.88% above
+unlit, as OpenRocket does ([above](#delays-and-ignition)). HPR Sim's apogee is 3.64% above
 OpenRocket's (the report's row `C04/1`). It is a staged flight, the kind in which OpenRocket's
 recorded mass has gone wrong before
 ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). A check run locally on the
@@ -3715,11 +3713,11 @@ The 35 flights (from the committed report):
 
 | metric | flights | median difference | lowest difference | highest difference |
 |---|---:|---:|---:|---:|
-| apogee, no named cause | 28 | −0.25% | −4.84% | +1.17% |
+| apogee, no named cause | 28 | −0.25% | −4.84% | +3.64% |
 | apogee, OpenRocket's parachute open before apogee | 6 | −0.32% | −3.09% | +2.15% |
-| apogee, HPR Sim's own drag coefficient | 1 | +13.60% | +13.60% | +13.60% |
-| largest speed, no named cause | 34 | +0.27% | −0.65% | +2.28% |
-| largest speed, HPR Sim's own drag coefficient | 1 | +7.98% | +7.98% | +7.98% |
+| apogee, HPR Sim's own drag coefficient | 1 | +30.13% | +30.13% | +30.13% |
+| largest speed, no named cause | 34 | +0.27% | −0.37% | +2.90% |
+| largest speed, HPR Sim's own drag coefficient | 1 | +12.87% | +12.87% | +12.87% |
 | margin at rod clearance | 35 | +0.0308 cal | −0.0166 cal | +0.1108 cal |
 | mass at launch | 35 | +0.000% | −0.770% | +0.070% |
 | center of mass at rod clearance | 35 | −0.0004 cal | −0.1102 cal | +0.0198 cal |
@@ -3728,11 +3726,11 @@ For example, `C09/9` reads −4.84% in apogee: HPR Sim's rocket peaks 4.84% lowe
 the same design and motor. Its largest speed is +0.26%, so the two agree on the climb under thrust
 and part on the coast, where drag matters most.
 
-- One apogee is more than 5% from OpenRocket's: `C06/1`, +13.60%. Its cause is sized
+- One apogee is more than 5% from OpenRocket's: `C06/1`, +30.13%. Its cause is sized
   [below](#a-supersonic-flight-and-a-cause-in-the-drag). No flight has a part with a drag override.
 - An early parachute lowers OpenRocket's apogee, so it can make HPR Sim read high but not low. It
   cannot explain the four that read low (`C03/3`, `C03/4`, `C02/4`, `C02/5`). It could explain
-  `C07/1`, which reads +0.68% with the parachute 0.55 s early. It could also explain `C02/2`, which
+  `C07/1`, which reads +0.69% with the parachute 0.55 s early. It could also explain `C02/2`, which
   reads +2.15% with the parachute 1.45 s early, the longest of the six. How much of either it
   explains is not measured.
 - The 14 flights of `C03` and `C09`, launched above sea level, all read low in apogee. The 15th
@@ -3810,8 +3808,8 @@ cargo xtask ork-flights --library --check   # compares with the committed one
 
 #### A supersonic flight, and a cause in the drag
 
-`C06/1` is the first supersonic flight in either OpenRocket report. HPR Sim's apogee is 13.60% above
-OpenRocket's, and its largest speed 7.98% above. The mass at launch is within 0.8%, and the
+`C06/1` is the first supersonic flight in either OpenRocket report. HPR Sim's apogee is 30.13% above
+OpenRocket's, and its largest speed 12.87% above. The mass at launch is within 0.8%, and the
 difference builds during the burn. No parachute opens early, and no part states its own drag
 coefficient. [The work on causes for apogees more than 5% off](../decisions-and-roadmap.md#m2-2e4)
 asks for a written cause with a size, not just a candidate.
@@ -3829,9 +3827,10 @@ two ways. They pull opposite ways:
   base high, and the jet more than doubled the base drag, which neither rule does
   ([the base under power, against a measured flight](../accuracy.md#the-base-under-power-against-a-measured-flight)).
   On `C06/1` the
-  choice moves HPR Sim's apogee difference from +13.60% to −10.71%, about 24 percentage points.
+  choice moves HPR Sim's apogee difference from +30.13% to −1.01%, about 31 percentage points.
   That is more than any other known cause
-  ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222), open on this and on the fins' pressure drag).
+  ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633) and
+  [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667) hold the question).
   - The measurement is a committed probe, `validation/oracles/openrocket/base_drag.py`. It records
     OpenRocket's base drag on its own example designs, the rows while a motor burns against the
     rows after, in `validation/fixtures/ork/openrocket-base-drag.json`. Take all 42 of its
@@ -3844,14 +3843,14 @@ two ways. They pull opposite ways:
     powered-pods example that burns pod motors keeps its base whole too. HPR Sim's opt-in treats
     a pod's motors the same way.
 - **Supersonic pressure drag.** This is the drag from the pressure on the nose, the fins' edges and
-  any step faster than sound. Much of it is [wave drag](../glossary.md#wave-drag). HPR Sim's is
-  about twice OpenRocket's, read from OpenRocket's per-component output but not kept as a record.
-  OpenRocket gives the nose almost none well above Mach 1, and the fins about a
-  quarter of HPR Sim's. So HPR Sim's rule gives more supersonic pressure drag than OpenRocket's
-  ([#222: the supersonic drag gap to OpenRocket](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). On a 3:1 tangent
-  ogive, most of the nose's gap from Mach 1.3 is a defect in OpenRocket 24.12. Most of it at Mach 1
-  and 1.1 is HPR Sim's nose reading high, and it still does near Mach 1.5
-  ([a tangent ogive past Mach 1](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
+  any step faster than sound. Much of it is [wave drag](../glossary.md#wave-drag). When this gap
+  was first sized, before [M1.14d](../decisions-and-roadmap.md#m1-14d), HPR Sim's was about twice OpenRocket's, read from OpenRocket's per-component output but
+  not kept as a record. OpenRocket gave the nose almost none well above Mach 1, and the airfoil fins
+  about a quarter of HPR Sim's. That work settled both against
+  published references. A measured tangent ogive drags far more than OpenRocket's
+  ([a nose's drag against measured ones](../physics/aero.md#a-noses-drag-against-measured-ones)). On
+  airfoil fins HPR Sim read high: on a fin 5% thick its rule gave three to four times what it does now
+  ([airfoil fins faster than sound](../physics/aero.md#airfoil-fins-faster-than-sound)).
 
 **How the cause is sized.** HPR Sim flies the flight again on OpenRocket's own drag coefficient. An
 oracle, `validation/oracles/openrocket/drag_curves.py`, flies each configuration as `flights.py`
@@ -3870,21 +3869,19 @@ The report also flies HPR Sim's own drag with OpenRocket's base rule alone, thro
 
 | `C06/1`, flown by HPR Sim on | apogee $\Delta$ | largest speed $\Delta$ |
 |---|---:|---:|
-| its own drag | +13.60% | +7.98% |
+| its own drag | +30.13% | +12.87% |
 | OpenRocket's drag coefficient | +1.11% | +1.04% |
-| its own drag with OpenRocket's base rule | −10.71% | −3.43% |
-| its own drag with OpenRocket's nose column | +31.73% | +13.32% |
-| its own drag with OpenRocket's nose column and base rule | +0.45% | +0.82% |
+| its own drag with OpenRocket's base rule | −1.01% | +0.33% |
+| its own drag with OpenRocket's nose column | +48.85% | +17.66% |
+| its own drag with OpenRocket's nose column and base rule | +8.94% | +3.67% |
 
 On OpenRocket's drag the flight is within the 5% bar, so the drag is the cause. Switching HPR Sim to
-OpenRocket's base rule alone lowers its apogee from +13.60% to −10.71%, 24.3 percentage points.
-Switching the rest of the drag to OpenRocket's then raises it to +1.11%, 11.8 percentage points.
-A look at OpenRocket's per-component columns, not kept as a record, points that rest to the
-supersonic pressure drag. The second number is by subtraction, and the split depends on which
-change is made first. On a 3:1 tangent ogive, most of the nose's part from Mach 1.3 is a defect in OpenRocket 24.12. At
-Mach 1 and 1.1 most of it is HPR Sim's nose reading high, and it still does near Mach 1.5
-([a tangent ogive past Mach 1](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
-Which is right for the fins is open. The public report has no supersonic flight.
+OpenRocket's base rule alone lowers its apogee from +30.13% to −1.01%, 31.1 percentage points.
+Switching the rest of the drag to OpenRocket's then raises it to +1.11%, 2.1 percentage points. The
+second number is by subtraction, and the split depends on which change is made first. Before
+[M1.14d](../decisions-and-roadmap.md#m1-14d) held HPR Sim's noses to measured ones and its airfoil
+fins to a published method, this apogee read +13.60%, and −10.71% on OpenRocket's base rule. The
+supersonic drag that came off had hidden more than half of what the base rule does. Neither code has been checked against a measurement on this shape, and the public report has no supersonic flight.
 
 The last two rows swap the nose. Any flight that passes Mach 1 in HPR Sim before its apogee, with
 a tangent-ogive nose at the front of its airframe, is flown twice more, or skipped under a reason
@@ -3902,21 +3899,20 @@ collection, which is taken on OpenRocket's.
 Above Mach 1, OpenRocket's column is far below HPR Sim's pressure drag of the nose
 ([OpenRocket's issue #3391](https://github.com/openrocket/openrocket/issues/3391)). On
 [the public probe](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412),
-OpenRocket's is 0.6% to 32.2% of HPR Sim's from Mach 1 to 1.3, and under 1% at Mach 1.3, 1.5
+OpenRocket's is 0.9% to 48.4% of HPR Sim's from Mach 1 to 1.3, and under 1% at Mach 1.3, 1.5
 and 2. Flown on that column, HPR Sim has less drag and climbs higher. On `C06/1` the column alone
-raises the apogee from +13.60% to +31.73%.
+raises the apogee from +30.13% to +48.85%.
 
-With OpenRocket's base rule as well, `C06/1`'s apogee comes to +0.45%. That is 0.66 percentage
-points below the flight on OpenRocket's whole drag coefficient, +1.11%. By subtraction again,
-with the base rule already in: from its −10.71%, the nose column adds 11.16 of the 11.82 points
-that the rest of OpenRocket's drag adds. So on this flight the two rules, the base under power
-and the nose's pressure drag, leave under a point of the gap.
+With OpenRocket's base rule as well, `C06/1`'s apogee comes to +8.94%. By subtraction again,
+with the base rule already in: from its −1.01%, the nose column adds 9.9 percentage points, and the
+rest of OpenRocket's drag takes 7.8 off, to +1.11%. So on this flight HPR Sim's nose drags more than
+OpenRocket's, and the rest of its drag less. The two largely cancel. What makes up that rest isn't traced.
 
 That holds for one flight, not for the library. `C03/5`, transonic and within 5% of OpenRocket's,
-moves from −4.83% to −3.35% with the column, and to −6.97% with the base rule as well. No
-committed fixture or report row scores either code's nose against a measured tangent ogive yet. The published values
-read so far put OpenRocket's nearer at Mach 1 and 1.1, and HPR Sim's nearer from Mach 1.3
-([a tangent ogive past Mach 1](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
+moves from −4.72% to −3.35% with the column, and to −6.97% with the base rule as well. HPR Sim's
+pressure drag of the nose is checked against measured ones past Mach 1.24, and a measured tangent
+ogive drags far more than OpenRocket's
+([a nose's drag against measured ones](../physics/aero.md#a-noses-drag-against-measured-ones)).
 
 The drag curves are OpenRocket's numbers for private designs, so they stay in the gitignored
 `corpus-out/` with the other records.

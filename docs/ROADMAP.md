@@ -267,8 +267,6 @@ ADR-470): lines `N. M<id> title`, ids open in this file (`cargo test -p xtask` c
     re-measured.
     - [ ] **M1.14d2 The body alone** (#2139, #2084, M1.8e's misses). *Done when:* a cited rule moves
       cone-cylinders toward the tunnel, or an ADR shows none does.
-    - [ ] **M1.14d3 Drag** (#222). *Done when:* M1.8's Cd bullet.
-    - [ ] **M1.14d4 The Basic Finner** (#619, #1502). *Done when:* re-measured.
   - [ ] **M1.14e Large angle of attack.** *Done when:* its cost measured; past 1%, a model built.
   - [ ] **M1.14f Audit's physics gaps.** *Done when:* each cited and tested, or measured negligible.
   - [ ] **M1.14g Figures.** *Done when:* accuracy and aero pages show CI-checked plots with errors.
