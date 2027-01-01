@@ -22,7 +22,7 @@ impulse, wind and mass, and where the fit fails its tests.
   flight predicted with it would come out low. It's a recorded gap
   ([ADR-368, the gap recorded and not fitted away][adr-368];
   [issue #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On set A the interval on
-  the wind toward the east misses on the low side too: 106 of 1,500 truths lie below it, where the
+  the wind toward the east misses on the low side too. 106 of 1,500 truths lie below it, and the
   test passes at 104 or fewer. So the real wind can be further toward the west than that interval
   says. It's the second recorded gap ([ADR-495, the wind's gap][adr-495];
   [issue #2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). Every other interval
@@ -149,7 +149,7 @@ the wrong low.
 
 An answer found from a low of the scan counts only if its wind lies inside the scan's reach. That limit is 12 m/s (39 ft/s). Past that lie
 lows the scan never saw. One such search is in [the report's slice][slice]: set B's flight 14,569 flew in
-6.4 m/s (14 mph), and its search from a low of the scan ends at 12.2 m/s (27 mph), with a lower
+6.4 m/s (14 mph). Its search from a low of the scan ends at 12.2 m/s (27 mph), with a lower
 $\chi^2$ than the answer near the flight's wind. [The decision record][adr-382] has the rule. The search
 from the stated wind counts wherever it ends. The scan's lowest point needn't be the flight's wind,
 since the other inputs are held where a wrong wind left them. That's why it starts from several
@@ -469,8 +469,8 @@ cause more than their share of misses (above). Of the
 flights counted, 2,447 on set A had a posterior, 673 of them with fewer than 100 effective draws. Across all 2,447, the fewest was 1 and the median 147. On set B, 893 of 2,451 had fewer than 100;
 the fewest was 1 and the median 128. That's over a quarter on set A and over a third on set B, the
 loss on logs with a track. A
-draw fails when it can't be weighed, as when its flight can't fly. That's 1,067 of 1,223,500 on set A,
-and 1,288 of 1,225,500 on set B. On set B one flight with something to fit has no posterior; on set
+draw fails when it can't be weighed, as when its flight can't fly. That's 1,067 of 1,223,500 on set A
+and 1,288 of 1,225,500 on set B. On set B one flight with something to fit has no posterior. On set
 A every one has. Making the counts pass is
 [M7.3c4, the Bayesian intervals passing][m7-3c4].
 
