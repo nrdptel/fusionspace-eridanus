@@ -1483,8 +1483,8 @@ const HANDOVER_CORNER_RAD: f64 = 1e-9;
 const STEEPEST_WALL: f64 = 1e6;
 
 /// How much further the flow behind a corner could turn before it slows to Mach 1, rad, below which
-/// the lift reads the corner's loading no larger ([`ElementFlow::loading`]): 2°, the margin a
-/// pointed tip keeps ([`TIP_MARGIN_DEG`]). Mach 1.13.
+/// the lift holds eq. 5's Mach number ([`ElementFlow::loading`]): 2°, the margin a pointed tip
+/// keeps ([`TIP_MARGIN_DEG`]). Mach 1.13.
 const SONIC_MARGIN_RAD: f64 = TIP_MARGIN_DEG * PI / 180.0;
 
 /// Below this angle an element is a cylinder: its tangent cone is the free stream.
@@ -1566,11 +1566,11 @@ impl ElementFlow {
         self.eta_rate().max(self.least_rate)
     }
 
-    /// `Λ` at `x_m` as the lift takes it: [`Self::at`]'s, with the corner's own no larger than one
-    /// that leaves the flow [`SONIC_MARGIN_RAD`] of turn short of Mach 1. Eq. 5's `λ` grows without
-    /// bound as the flow behind a corner slows to Mach 1, and a reduced element carries its
-    /// corner's loading along its whole length. What the march passes on isn't changed: `λ₂/λ₁`
-    /// cancels at the next corner.
+    /// `Λ` at `x_m` as the lift takes it: [`Self::at`]'s, with the Mach number of the corner's own
+    /// `λ₂` no closer to 1 than [`SONIC_MARGIN_RAD`] of turn short of it, and its pressure `p₂`
+    /// unchanged. Eq. 5's `λ` grows without bound as the flow behind a corner slows to Mach 1, and a
+    /// reduced element carries its corner's loading along its whole length. What the march passes on
+    /// isn't changed: `λ₂/λ₁` cancels at the next corner.
     fn loading(&self, x_m: f64) -> f64 {
         let short = Self {
             load: self.load * self.short_of_sonic,

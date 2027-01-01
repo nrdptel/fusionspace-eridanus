@@ -96,11 +96,11 @@ march has no rule for says nothing about the nose and the tubes ahead. It costs 
 
 9. **No share is read off one of the method's own poles.** Rule 7 holds what the march read at the
    last speed it could, and two of TN 3527's rates have a pole just there. Eq. 5's loading grows
-   without bound as the flow behind a corner slows to Mach 1. So the lift counts a corner's loading
-   no larger than one that leaves the flow 2° of turn short of Mach 1, the margin a tip keeps. And
-   eq. 9 has no rate on a tube or a boattail whose pressure is already its tangent cone's but still
-   changing, so the march stops there. Without the two, a flare close behind a step could hold tens
-   of thousands per radian, and a short ogive's tube 11.9 (`a_held_share_is_never_a_poles`).
+   without bound as the flow behind a corner slows to Mach 1. So the lift takes that equation's
+   Mach number no closer to 1 than 2° of turn short of it, the margin a tip keeps. And eq. 9 has no
+   rate on a tube or a boattail whose pressure is already its tangent cone's but still changing, so
+   the march stops there. Without the two, a flare close behind a step could hold tens of thousands
+   per radian, and a short ogive's tube 11.9 (`a_held_share_is_never_a_poles`).
 
 **What still takes slender-body theory whole** (#2169): a body whose first part is a transition or a
 tube, and one with a part that lifts behind a gap. So would be one whose nose, a tube ahead of any
@@ -124,8 +124,8 @@ to 2.00, twenty runs in all ([the steep-tip note][steep-tip];
 - **The miss that is left** is low, the side that flatters, on five of the eight and eight of the
   twenty like for like (six and twelve at no angle). With 5 calibers of tube the center of pressure
   sits 0.23 to 0.67 calibers aft on all twelve runs, which flatters too. A 33° tip on 2.5
-  calibers of tube at Mach 1.96 is read at its own angle and still misses by 17%, so that miss is the march's own behind a cone
-  (#2139), not this rule's.
+  calibers of tube at Mach 1.96 is read at its own angle and still misses by 17%, so that miss is
+  the march's own behind a cone (#2139), not this rule's.
 
 Nothing measures a bare step's normal force faster than sound, nor a lip's out of its wake. So the
 readings carry their bounds instead. If a step's real share were nothing, or potential flow's, the

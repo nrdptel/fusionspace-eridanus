@@ -905,9 +905,9 @@ passes Mach 1.2 never pays it.
 
 **Where the march stops.** At some speeds a corner turns the flow further than it can go and stay faster than sound. The march stops there. The parts ahead of that corner keep their shares. Each part behind it holds the share it had at the last Mach number the march reached it. HPR Sim narrows that Mach number down between two rows of the table by halving the gap, until no smaller step exists in the computer's numbers. So the share held moves smoothly with the shape (test `a_part_the_march_does_not_reach_holds_its_share_and_costs_no_other_its_own`).
 
-**Near Mach 1 behind a corner.** Two of the method's terms grow without bound just where a part is lost. HPR Sim holds both, and no measurement checks either rule.
+**Behind a corner.** Two of the method's terms grow without bound just where a part is lost. HPR Sim holds both, and no measurement checks either rule.
 
-- Eq. 5's loading grows as the flow behind a corner slows to Mach 1. The lift counts a corner's loading no larger than the one 2° of turn short of Mach 1. That is the margin [a steep pointed tip](#a-steep-pointed-tip) keeps.
+- Eq. 5's loading grows as the flow behind a corner slows to Mach 1. The lift takes that equation's Mach number no closer to 1 than 2° of turn short of it, and keeps the corner's own pressure. That is the margin [a steep pointed tip](#a-steep-pointed-tip) keeps.
 - Eq. 9's fade has no rate where a tube's or a boattail's pressure already equals its tangent cone's but is still changing. The march stops there.
 
 Without them a flare close behind a step could hold tens of thousands per radian (test `a_held_share_is_never_a_poles`).
