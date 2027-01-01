@@ -44,7 +44,7 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   interference, a single pod's moments dropped (#213).
 - Drag: against RASAero II's Calisto hpr reads −14.9% to −5.1% supersonic (ADR-030); against
   MIL-HDBK-762 the body reads 6–10% low past Mach 1.6 and high through Mach 1 (#67, #68); against
-  the Arcas Robin it reads high at every row (#70, #72, #73). A flat base reads up to 0.053 high from
+  the Arcas Robin it reads high at every row (#70, #72, #73). A flat base reads up to 0.054 high from
   Mach 0.6 to 0.95 and, with a jet, from 0.13 low to 0.12 high from Mach 0.98 to 2.4 (ADR-491); no hobby base is measured.
 - In wind, a slow rocket's drift rests on body lift: Juno III's apogee drift is 332 m in hpr, 321 to
   281 m over Galejs's `K` 1.0 to 1.5 (oracle corrections, #1196).

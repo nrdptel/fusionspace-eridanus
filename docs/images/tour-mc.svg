@@ -72,7 +72,7 @@
 <text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">    read low, and the flutter margin and largest dynamic pressure look better than they are. This</text>
 <text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.83 at 1.7 s</text>
 <text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight and 200 of 200 scattered, issue #68: base drag reads high from</text>
-<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    Mach 0.6 to 0.95 against bases measured with no rear sting, by up to 0.053 on the base area</text>
+<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    Mach 0.6 to 0.95 against bases measured with no rear sting, by up to 0.054 on the base area</text>
 <text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    (#1812). Against MIL-HDBK-762 it reads high from Mach 0.9 to 1.2 (0.172 against 0.156 at Mach</text>
 <text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic</text>
 <text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">    pressure look better than they are. On Hart&apos;s measured free flight of a fin-stabilized body,</text>
@@ -109,9 +109,9 @@
 <text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight and 200 of 200 scattered, issue #667: no hobby rocket&apos;s base</text>
 <text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">    drag has been measured with its motor burning. HPR Sim keeps the drag the base has coasting.</text>
 <text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    Against tests with a jet near the outside air&apos;s pressure, leaving its nozzle at up to Mach 3.5,</text>
-<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    that reads up to 0.07 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to</text>
+<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    that reads up to 0.08 off, either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to</text>
 <text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">    1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was cold,</text>
-<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    from 0.12 low to 0.09 high. It isn&apos;t checked slower than Mach 0.6. Where it reads low, the</text>
+<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    from 0.13 low to 0.09 high. It isn&apos;t checked slower than Mach 0.6. Where it reads low, the</text>
 <text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">    apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment</text>
 <text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">    speed reads low. A jet at a higher pressure or from a faster nozzle can leave less base drag,</text>
 <text x="52" y="1879" xml:space="preserve" fill="#0B0F1C">    and two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8</text>

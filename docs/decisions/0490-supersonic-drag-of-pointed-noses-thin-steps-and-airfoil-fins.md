@@ -1,6 +1,6 @@
 # ADR-490: Supersonic drag of pointed noses, thin steps and airfoil fins (2026-12-22)
 
-- **Status:** accepted; replaces eq. B.4 for cones and eq. B.8's use of it for ogives past Mach 1.2 (ADR-028's nose method), and the rounded-edge rule for airfoil fins past Mach 1; adds a boundary-layer law for steps in radius; closes #222, #616, #706 and #864, narrows #67
+- **Status:** accepted; replaces eq. B.4 for cones and eq. B.8's use of it for ogives past Mach 1.2 (ADR-028's nose method), and the rounded-edge rule for airfoil fins past Mach 1; adds a boundary-layer law for steps in radius; closes #222, #706 and #864; scores #616's noses, narrows #67
 - **Summary:** four of the drag buildup's rules read high faster than sound, and each now has a published replacement held to measurements. A sharp cone takes exact cone theory, an ogive the USAF DATCOM's chart, an airfoil fin the DATCOM's round-edge rule, and a step in radius a law weighed in a tunnel. On the five measured noses from Mach 1.4 to 1.5 the error halves, 17% to 8%, and against NASA's tunnel the Arcas Robin's fins-on drag reads 13% to 31% high from Mach 1.5 where it read 39% to 154%. The Basic Finner's missing lift is worked out beside the model and left out of it.
 
 [verification]: ../physics/aero.md#a-noses-drag-against-measured-ones

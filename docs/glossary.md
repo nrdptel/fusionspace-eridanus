@@ -364,7 +364,8 @@ on a datum within a few meters of [WGS 84](#wgs-84). See
 The *USAF Stability and Control DATCOM* (Data Compendium), the U.S. Air Force's handbook of methods and
 charts for estimating an aircraft's or missile's forces from its shape, and a U.S. Government work. HPR Sim
 takes two drag rules from it past Mach 1: a tangent ogive nose's and an airfoil fin's. See
-[Aerodynamics](physics/aero.md#drag-through-mach-1).
+[Aerodynamics](physics/aero.md#drag-through-mach-1). The curve its fins follow through their stall is
+DATCOM's too ([Fins at large angles](physics/aero.md#fins-at-large-angles)).
 
 ### Decision record (ADR)
 

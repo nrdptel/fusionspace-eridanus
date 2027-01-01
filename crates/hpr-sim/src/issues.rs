@@ -16,7 +16,7 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#67][i67] | the closed-form cone's pressure drag reads high from Mach 0.7 to 1.2, about twice a measured cone's at Mach 0.85; its warning also names [#1828][i1828], the same closed form on a tangent ogive, 0.006 where the handbook has 0 at Mach 0.7, about 9 times the handbook at 0.9, 3 times at 1 and twice at 1.1 | a nose or a shoulder of some length whose shape takes it ([`takes_cone_formula`]), past Mach 0.7 |
-//! | [#68][i68] | base drag reads high from Mach 0.9 to 1.2 against a handbook's, low from 1.5 and against one body by 1.28; its warning also names [#1812][i1812], measured bases with no rear sting up to 0.053 under the rule from Mach 0.6 to 0.95, and from 0.02 over it to 0.05 under from Mach 1 to 1.25, and past Mach 0.8 [#635][i635], a measured rocket's whole drag, worked by hand from HPR Sim's formulas, 7% to 23% high from Mach 0.8 to 1.2, and [#709][i709], which would size what that does to the apogee | every rocket, past Mach 0.6 |
+//! | [#68][i68] | base drag reads high from Mach 0.9 to 1.2 against a handbook's, low from 1.5 and against one body by 1.28; its warning also names [#1812][i1812], measured bases with no rear sting up to 0.054 under the rule from Mach 0.6 to 0.95, and from 0.03 over it to 0.05 under from Mach 1 to 1.25, and past Mach 0.8 [#635][i635], a measured rocket's whole drag, worked by hand from HPR Sim's formulas, 7% to 23% high from Mach 0.8 to 1.2, and [#709][i709], which would size what that does to the apogee | every rocket, past Mach 0.6 |
 //! | [#70][i70] | a sharp fin section's drag reads high, supersonic, drawn square or rounded, and may read either way drawn as an airfoil; its warning also names [#1826][i1826], a beveled fin drawn square or rounded | a fin set of any section, past Mach 1 |
 //! | [#72][i72] | a steep boattail's drag reads high, from its transonic rise; its warning also names [#1827][i1827], the rise from Mach 0.8 | a boattail steeper than 10°, past Mach 0.8 |
 //! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +34.7% on a measured 16° one and 82% to 92% low on 10° ones | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
@@ -27,7 +27,7 @@
 //! | [#1514][i1514] | a square trailing edge's base drag, `0.25/M`, reads low against two-dimensional bases; its warning names [#622][i622], which would size it on a whole rocket's drag | a square-edged fin set, past Mach 1 |
 //! | [#870][i870] | a rail button's screw head has no drag, so the drag reads low | a rail button with a screw head above zero, any flight |
 //! | [#1572][i1572] | below Mach 0.8 the base behind a boattail keeps `d_B/d₁` of a flat base's drag, set on one missile's flight and no hobby rocket's | a base the boattail rule relieves, on any vehicle the flight flies ([`boattail_base_issue_warnings`]) |
-//! | [#667][i667] | while a motor burns, the base keeps its coasting drag, which tests with a jet from nozzles to Mach 3.5 put up to 0.07 off either way from Mach 0.6 to 0.9 and from 0.13 low to 0.12 high from Mach 0.98 to 1.2, and two powered flights high from Mach 0.8 to 1.8 | every flight whose motor burned ([`powered_base_issue_warnings`]) |
+//! | [#667][i667] | while a motor burns, the base keeps its coasting drag, which tests with a jet from nozzles to Mach 3.5 put up to 0.08 off either way from Mach 0.6 to 0.9 and from 0.13 low to 0.12 high from Mach 0.98 to 1.2, and two powered flights high from Mach 0.8 to 1.8 | every flight whose motor burned ([`powered_base_issue_warnings`]) |
 //! | [#1513][i1513] | the Basic Finner's zero-lift drag, its wedge fins' drag from published figures, reads 7.0% high at Mach 1.077 and 7.5% to 22.8% low from 1.293 to 3.147 against its free flights, cause not found; its warning names [#678][i678], HPR Sim under RASAero II's Calisto past Mach 1 | every rocket, past Mach 1; the low side past [`FINNED_DRAG_HIGH_TOP_MACH`], or #678's where it isn't |
 //! | [#228][i228] | tube fins' drag: five flights without drag inserts of a near twin of OpenRocket's *Tube fin rocket* put its drag coefficient near 2.5 against HPR Sim's 1.68 on OpenRocket's, so it may read low; its warning names [#767][i767], each tube's flow taken as unchoked up to Mach 0.8 whatever its length | a tube fin set, any flight |
 //!
@@ -259,7 +259,7 @@ pub const TRANSONIC_NOSE_DRAG_TOP_MACH: f64 = hpr_aero::nose_drag::CONE_SUPERSON
 /// measured bases held with no rear sting put it high from Mach 0.6 ([issue #1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812),
 /// `docs/research/cylinder-base-drag.md` §5): Cubbage's tunnel cylinder held from upstream
 /// +0.033 to +0.043 from Mach 0.6 to 0.9, Hart's finless body in free flight +0.007 to +0.027
-/// from Mach 0.7 to 0.95, his finned one +0.046 to +0.053, on the base area
+/// from Mach 0.7 to 0.95, his finned one +0.046 to +0.054, on the base area
 /// (`validation/fixtures/aero/flat-base-pressure.json`). MIL-HDBK-762's sample, 0.163 at Mach 0.7
 /// as the rule has, puts it high only from Mach 0.9.
 /// `the_base_drag_warnings_range_is_the_measured_bases` recomputes the edge and the most.
@@ -929,7 +929,7 @@ pub enum KnownIssue {
     BoattailBaseDrag,
     /// [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667): while a motor burns, the
     /// base keeps the drag it has coasting. Tests with a jet, from nozzles to Mach 3.5, put that up
-    /// to 0.07 off either way on the base area from Mach 0.6 to 0.9 and from 0.13 low to 0.12 high
+    /// to 0.08 off either way on the base area from Mach 0.6 to 0.9 and from 0.13 low to 0.12 high
     /// from Mach 0.98 to 1.2 (`hpr_aero::drag`'s tests); two powered flights put it high from Mach 0.8 to 1.8.
     ///
     /// It reads back `base_drag_rule` too, the name of the base's warning in a flight saved by a
@@ -1934,14 +1934,14 @@ impl IssueWarning {
             KnownIssue::BaseDrag => {
                 let mut what = format!(
                     "base drag reads high from Mach {BASE_DRAG_HIGH_MACH} to 0.95 against bases \
-                     measured with no rear sting, by up to 0.053 on the base area (#1812). \
+                     measured with no rear sting, by up to 0.054 on the base area (#1812). \
                      Against MIL-HDBK-762 it reads high from Mach \
                      {BASE_DRAG_HIGH_HANDBOOK_MACH} to {BASE_DRAG_HIGH_TOP_MACH} (0.172 against \
                      0.156 at Mach 0.9). So {low}"
                 );
                 if past(mach, SUPERSONIC_DRAG_MACH) {
                     what.push_str(&format!(
-                        ". From Mach 1 to 1.25 the bases with no sting put it from 0.02 low to \
+                        ". From Mach 1 to 1.25 the bases with no sting put it from 0.03 low to \
                          0.05 high. Where it is low, {high}"
                     ));
                 }
@@ -2296,10 +2296,10 @@ impl IssueWarning {
             KnownIssue::PoweredBaseDrag => format!(
                 "no hobby rocket's base drag has been measured with its motor burning. HPR Sim \
                  keeps the drag the base has coasting. Against tests with a jet near the outside \
-                 air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.07 off, \
+                 air's pressure, leaving its nozzle at up to Mach 3.5, that reads up to 0.08 off, \
                  either way, on the base area from Mach 0.6 to 0.9. From Mach 0.98 to 1.2 it \
                  reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, where every jet was \
-                 cold, from 0.12 low to 0.09 high. It isn't checked slower than Mach 0.6. Where \
+                 cold, from 0.13 low to 0.09 high. It isn't checked slower than Mach 0.6. Where \
                  it reads low, {high}. A jet at a higher pressure or from a faster nozzle can \
                  leave less base drag, and two rockets flown with their motors burning measured a \
                  base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, {low}"
@@ -5189,7 +5189,7 @@ mod tests {
         assert!(first.contains("(#1812)"), "{first}");
         // Past Mach 1 the measured bases put it either way.
         let either = format!(
-            "From Mach 1 to 1.25 the bases with no sting put it from 0.02 low to 0.05 high. Where \
+            "From Mach 1 to 1.25 the bases with no sting put it from 0.03 low to 0.05 high. Where \
              it is low, {HIGH}"
         );
         let either = either.as_str();
@@ -5414,6 +5414,8 @@ mod tests {
         assert_eq!(first_high, BASE_DRAG_HIGH_MACH);
         let (_, high) = ends(&inside);
         let message = message_past(KnownIssue::BaseDrag);
+        // Rounded up, so the bound the message prints holds.
+        let high = (high * 1e3).ceil() / 1e3;
         let quoted = format!("by up to {high:.3} on the base area (#1812)");
         assert!(message.contains(&quoted), "{quoted:?} not in {message}");
         // The low side's: Hart's finless body at Mach 1.28, the note's §5.
@@ -9148,10 +9150,10 @@ mod tests {
             "no hobby rocket's base drag has been measured with its motor burning. HPR Sim keeps \
              the drag the base has coasting.",
             "Against tests with a jet near the outside air's pressure, leaving its nozzle at up \
-             to Mach 3.5, that reads up to 0.07 off, either way, on the base area from Mach 0.6 \
+             to Mach 3.5, that reads up to 0.08 off, either way, on the base area from Mach 0.6 \
              to 0.9.",
             "From Mach 0.98 to 1.2 it reads from 0.13 low to 0.12 high, and from Mach 1.6 to 2.4, \
-             where every jet was cold, from 0.12 low to 0.09 high.",
+             where every jet was cold, from 0.13 low to 0.09 high.",
             "It isn't checked slower than Mach 0.6.",
             "A jet at a higher pressure or from a faster nozzle can leave less base drag, and two \
              rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 \

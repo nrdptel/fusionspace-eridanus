@@ -34,10 +34,10 @@ and, less certainly, supersonic.
     ([a tangent ogive past Mach 1](#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
   - *Below Mach 1.05 the base's drag is held to measured bases, none of them a hobby rocket's.* Faster it is a
     textbook rule, 17% low at Mach 2, so the apogee there reads high. Hart's finless body puts it 11% low by Mach 1.28. Coasting, it is
-    fitted to a full-scale flat base to Mach 0.82, and reads up to 0.053 high on three others from
+    fitted to a full-scale flat base to Mach 0.82, and reads up to 0.054 high on three others from
     Mach 0.6 to 0.95. That is more drag than measured, so the apogee reads too low
     ([which error flatters](../drag-through-mach-1.md#which-error-flatters)). While a motor burns the whole
-    base keeps the same drag. Tests with a jet near the outside air's pressure put that up to 0.07 off either way from Mach 0.6 to 0.9, and
+    base keeps the same drag. Tests with a jet near the outside air's pressure put that up to 0.08 off either way from Mach 0.6 to 0.9, and
     from 0.13 low to 0.12 high from Mach 0.98 to 1.2. A jet at a higher pressure can leave far less drag: two NACA RM-10 models measured a push from Mach 0.8 to 1.8 ([Drag limits](#drag-limits)). Slower
     than Mach 0.6, where every burn starts, no flat base with a jet has been checked ([The flat base](#the-flat-base)). A small motor's jet has not been measured on a hobby rocket's base
     ([evidence row G14](../evidence.md#g14)).
@@ -2612,7 +2612,7 @@ charts give a maximum lift coefficient of 1.17, at 31.1°.
 
 At $\alpha = 10^\circ$, $K_T(B) = 1.41$, so a fin square to the crossing air meets it at 13.9°. The
 mean over roll gives $g = 1.33$: the four fins push 33% harder than the slope says. At 45° the
-factor is 0.63. A test holds these numbers.
+factor is 0.64. A test holds these numbers.
 
 ##### How the curve compares
 
@@ -3767,12 +3767,12 @@ the rule this one replaced.
 |---|--:|--:|--:|
 | the full-scale base, fitted ([P86]) | 0.30 to 0.82 | −0.021 to +0.035 | −0.002 to +0.002 |
 | Hart's body with no fins, flown free ([H52]) | 0.7 to 0.95 | +0.028 to +0.071 | +0.007 to +0.027 |
-| Hart's body with four fins ([H52]) | 0.7 to 0.95 | +0.067 to +0.102 | +0.046 to +0.053 |
+| Hart's body with four fins ([H52]) | 0.7 to 0.95 | +0.067 to +0.102 | +0.046 to +0.054 |
 | a cylinder in a small tunnel ([C56]) | 0.6 to 0.9 | +0.049 to +0.086 | +0.033 to +0.043 |
 | the last three | 1.0 | +0.032 to +0.080 | −0.002 to +0.046 |
 | Hart's two bodies | 1.05 to 1.25 | the same | −0.023 to +0.024 |
 
-So a coasting base with fins just ahead of it may drag up to 0.053 less than HPR Sim says. That is about a third
+So a coasting base with fins just ahead of it may drag up to 0.054 less than HPR Sim says. That is about a third
 of HPR Sim's base drag at Mach 0.8. The measurements are loose too. Hart gives his error as up to 0.03 at Mach 0.8, and two flights of
 one finned shape differed by up to 0.06. Against MIL-HDBK-762's curve HPR Sim reads 0.016 high at Mach 0.9 and 0.033 at Mach 1.
 
@@ -4503,7 +4503,7 @@ and Cubbage's long, gentle boattails 0 to 0.008, where they measure 0.011 to 0.0
 - **Fast drag terms off the measurements, each warned of on a flight it applies to**
   ([M10.2b14](../decisions-and-roadmap.md#m10-2b14), the fast drag warnings; the same
   [list of drag warnings](../VALIDATION.md#operating-envelope) has each one's evidence):
-  - From Mach 0.6 to 0.95 a coasting flat base reads up to 0.053 high on measured bases held with
+  - From Mach 0.6 to 0.95 a coasting flat base reads up to 0.054 high on measured bases held with
     nothing behind them ([The flat base](#the-flat-base); [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68)).
     While a motor burns the base keeps that drag, which no test of a hobby motor's jet checks.
     NACA's RM-10 models, flown with their motors burning, measured a base thrust from Mach 0.8 to

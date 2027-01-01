@@ -1,7 +1,7 @@
 # ADR-491: The flat base is held to its measurements, coasting and under power (2026-12-23)
 
 - **Status:** accepted; closes [#913][i-913] and [#633][i-633]; replaces the flat-base coefficient of [ADR-009][adr-009] and its rule that a burning motor's area comes off the base; withdraws the switch of [ADR-097][adr-097] and the motor areas and pod-set limit of [ADR-092][adr-092] and [ADR-168][adr-168]; keeps [ADR-362][adr-362]'s relief behind a boattail
-- **Summary:** HPR Sim's base drag read low below Mach 0.5 and high past it against a full-scale flat base, and lost the motor case's area while a motor burned, which left a tight airframe almost none. It now takes $0.15\,(1-M^2)^{-1/8}$ to Mach 0.82, within 0.003 of that base's four measured points, and joins the old $0.25/M$ at Mach 1.05. While a motor burns, the whole base keeps that drag: tests with a jet near the outside air's pressure, from nozzles to Mach 3.5, put it up to 0.07 off either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12 high from Mach 0.98 to 1.2.
+- **Summary:** HPR Sim's base drag read low below Mach 0.5 and high past it against a full-scale flat base, and lost the motor case's area while a motor burned, which left a tight airframe almost none. It now takes $0.15\,(1-M^2)^{-1/8}$ to Mach 0.82, within 0.003 of that base's four measured points, and joins the old $0.25/M$ at Mach 1.05. While a motor burns, the whole base keeps that drag: tests with a jet near the outside air's pressure, from nozzles to Mach 3.5, put it up to 0.08 off either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12 high from Mach 0.98 to 1.2.
 
 [adr-009]: 0009-subsonic-drag-buildup-surface-finishes-and-drag.md
 [adr-030]: 0030-the-afterbody-faster-than-sound-a-boattails-wave.md
@@ -75,7 +75,7 @@ base's area ([the readings][fixture], [their reader][reader]). A test pins every
 |---|---|---:|---:|
 | TP-2638, on which the rule is fitted | 0.30 to 0.82 | −0.021 to +0.035 | −0.002 to +0.002 |
 | Hart's finless body, free flight | 0.7 to 0.95 | +0.028 to +0.071 | +0.007 to +0.027 |
-| Hart's body with four fins | 0.7 to 0.95 | +0.067 to +0.102 | +0.046 to +0.053 |
+| Hart's body with four fins | 0.7 to 0.95 | +0.067 to +0.102 | +0.046 to +0.054 |
 | Cubbage's cylinder (NACA RM L56C21) | 0.6 to 0.9 | +0.049 to +0.086 | +0.033 to +0.043 |
 | those three | 1.0 | +0.032 to +0.080 | −0.002 to +0.046 |
 

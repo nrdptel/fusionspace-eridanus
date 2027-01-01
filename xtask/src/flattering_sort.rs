@@ -302,7 +302,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 84] = [
     (
         1812,
         "crates/hpr-sim/src/issues.rs",
-        "measured with no rear sting, by up to 0.053 on the base area (#1812). \\",
+        "measured with no rear sting, by up to 0.054 on the base area (#1812). \\",
     ),
     (
         1826,

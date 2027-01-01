@@ -53,8 +53,9 @@
 //! **A set of fins** of three or more takes the mean of that over roll, so it keeps the same force
 //! at any roll, as its slope has it. The sum over four fins at one roll differs from the mean by up
 //! to a tenth of it below 8° and about a quarter below 15°. Past the stall it can be half of it
-//! less with two fins square to the crossing air, and 60% more with all four at 45° to it. A set of
-//! one or two fins takes the factor of a fin square to the crossing air, where it carries the most.
+//! less with two fins square to the crossing air, and 60% more with all four at 45° to it, where the
+//! tip is 0.3 of the root or more; two thirds less and 85% more on a pointed fin. A set of one or
+//! two fins takes the factor of a fin square to the crossing air, where it carries the most.
 //!
 //! **Where it stands.** DATCOM's curve is for Mach numbers to 0.6. HPR Sim reads its Mach 0.6
 //! charts to Mach 0.8, then lets the factor fall linearly back to 1 at Mach 1.2: its own choices,
@@ -579,9 +580,8 @@ impl PairCurve {
 /// no jump in its slope but at 90°, where the curve is its own mirror image, so a flight's
 /// integrator keeps its order; between Mach numbers it is linear.
 ///
-/// The table is within 1% of the sum it stands for on sets of four fins of ordinary shapes, and
-/// within 2% on any the charts cover. A set of one or two fins has no mean over roll to smooth the
-/// corner at the stall, where the table reads up to 6% high, 1% to 3% on ordinary shapes.
+/// A set of one or two fins has no mean over roll to smooth the corner at the stall, so the table
+/// is further from the sum it stands for there, and reads high.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct FinAngleFactor {
     /// The pair of fins it was worked from.

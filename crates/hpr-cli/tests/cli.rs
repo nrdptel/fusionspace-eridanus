@@ -17026,19 +17026,14 @@ fn fit_finds_the_wind_a_track_was_flown_in_from_calm_air() {
         if rail == "1.5" && matches!((flown, told), ("2" | "4" | "6" | "12", "0") | ("6", "6")) {
             assert_eq!(own.contains(&1654), flown == "12", "{case}: {own:?}");
         }
-        // Within 0.5 m/s of the flight's wind, but off the short rail in 9 m/s. The drift is
-        // greatest near there, so a track tells that wind least (its interval is 4 m/s either
-        // side), and the calm air told pulls it further. From 10.5 to 11.5 m/s it is pulled to a
-        // slower wind (`fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow`).
+        // Within 0.5 m/s of the flight's wind. Off the short rail in 9 m/s the drift is greatest, so
+        // a track tells that wind least (told calm air, its interval is about 6 m/s either side), and
+        // the fit reads 8.53 m/s. From 10.5 to 11.5 m/s it is pulled to a slower wind
+        // (`fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow`).
         let east = fit_parameter(&document, "wind_east_m_s")["value"]
             .as_f64()
             .unwrap();
-        let near = if flown == "9" && rail == "1.5" {
-            1.0
-        } else {
-            0.5
-        };
-        assert!((east - truth).abs() < near, "{case}: {east}");
+        assert!((east - truth).abs() < 0.5, "{case}: {east}");
         if flown == "9" && told == "0" && rail == "1.5" {
             let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
             assert!(!out.contains("Caveat. The fitted wind"), "{out}");

@@ -23,6 +23,7 @@
 [fins]: ../research/finned-normal-force-at-angle-fins.md
 [arcas]: ../research/finned-arcas-normal-force-to-21-degrees.md
 [body]: ../research/body-lift-below-critical-crossflow.md
+[i1052]: https://github.com/nrdptel/fusionspace-eridanus/issues/1052
 [i1538]: https://github.com/nrdptel/fusionspace-eridanus/issues/1538
 
 **Context.** [M1.14e][m1-14e] asks what large angles of attack cost a flight in the 20 mph
@@ -150,6 +151,14 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   and 11.1. Only the last flight is kept in a test; the others were fitted once. The last two's intervals miss the true wind and nothing is said. Told a wind of 11.5 m/s, the fit
   finds it. These winds are past the 8.9 m/s (20 mph) the safety codes stop at and the intervals were
   tested to. `fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow` pins the gap at 11.5 m/s.
+- **Three test bounds moved with these forces,** none on a number a flight prints:
+  - On the 54 mm design's log with a track, flown past the wind scan's reach, the second answer's misfit is held under half
+    the standing one's. It was held under a quarter. In 12.5 m/s it is 20.3 against 46.5, where it was 15.2 against 127.8, and
+    in 13 m/s 21.4 against 59.5, where it was 12.9 against 126.9. The notice still gives the better answer.
+  - The test of a log that isn't the design's now fits a dual-deploy rocket's. It passes to about 2.1 m (6.9 ft), held under 2.5 m;
+    the level 1 rocket's log, which the fit no longer settles on, was held under 2 m.
+  - On days over 10 K warmer than standard, the drogue's rate of descent lay above its interval on 24 of 121 readings. So the
+    warning of [issue #1052][i1052] says about 1 time in 5 or more, held at 19 in 100, where it said more often than 1 in 5.
 - On its own drag, Prometheus 2022's apogee reads −11.4% from RocketPy's, not −10.2%, and its landing
   drift −12.5%, not −8.5%.
 - NDRT 2020's drift at apogee on its own drag reads +12.7%, not +10.7%.

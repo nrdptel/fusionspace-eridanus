@@ -9625,7 +9625,7 @@ why = "Percentage points of apogee between two runs of HPR Sim, with and without
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.053"
+figure = "0.054"
 near = "fins just ahead of it may drag up to"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "The largest error on Hart's finned body from Mach 0.7 to 0.95, HPR Sim's base drag coefficient less the measured: a difference from a measured figure."

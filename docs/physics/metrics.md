@@ -312,7 +312,7 @@ from Mach 0.8 their own center moves aft too. Past that their slope falls and th
 grow, and the center of pressure mostly moves forward again
 ([Your rocket's center of pressure](aero.md#your-rockets-center-of-pressure)). Valetudo is slow:
 at its rail exit, at Mach 0.051, both margins read 3.09 calibers. Near Mach 1, HPR Sim puts the
-Arcas Robin's center of pressure up to 2.41 calibers behind the wind tunnel's
+Arcas Robin's center of pressure up to 2.42 calibers behind the wind tunnel's
 ([Normal force through Mach 1](aero.md#normal-force-through-mach-1)). So there its flight margin
 reads high.
 
@@ -679,7 +679,7 @@ What it leaves out:
 - It reads $C_{m\alpha}$ at Mach 0, not at the flight's Mach number. So a rocket whose flight margin
   can't be given at speed, where its static margin can, raises nothing for it.
 - The flight margin may read high, the side that flatters, so a rocket unstable at speed can pass
-  with no flag. From Mach 0.6 to 1.2 the center of pressure sat up to 2.41 calibers too far aft of a
+  with no flag. From Mach 0.6 to 1.2 the center of pressure sat up to 2.42 calibers too far aft of a
   wind tunnel's ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
   [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). From Mach 1.42 to 2.00
   the method for the body put it 0.23 to 0.67 too far aft on twelve wind-tunnel runs

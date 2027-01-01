@@ -435,8 +435,8 @@ tables below keep them, since those releases have them:
   area of its case off the base. So a rocket whose motor nearly fills its airframe keeps almost no base drag under
   power, and its apogee reads high. Coasting, they read the base's drag low below Mach 0.5 and high past it, against
   a full-scale flat base. The guides' Level 1 rocket now peaks at 1,043 m (3,423 ft) where it peaked at 1,065 m
-  (3,494 ft). What is left coasting is up to 0.053 high on the base's area from Mach 0.6 to 0.95 (apogee low), and low
-  past Mach 1.5, and by up to 0.023 near Mach 1.2 on one body (apogee high). Under power it is up to 0.07 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
+  (3,494 ft). Coasting, it is still up to 0.054 high on the base's area from Mach 0.6 to 0.95 (apogee low). It is low
+  past Mach 1.5, and up to 0.024 low near Mach 1.2 on one body (apogee high). Under power it is up to 0.08 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
   high faster, against jets near the outside air's pressure. Slower than Mach 0.6, where every burn starts, no
   flat base with a jet has been checked, and no hobby rocket's base has been measured at all.
 - **Drag faster than sound, and at a step in radius, follows measured data and published methods**
@@ -453,7 +453,7 @@ tables below keep them, since those releases have them:
   thirteen example designs in a 20 mph (8.94 m/s) crosswind the change moves the landing point by up to 8.2% of the
   apogee, and the apogee by up to 1.2%, lower on ten of them. The margin at zero angle is as it was. No real flight
   has checked the force just off the rail, so #1538 stays open and the flight still warns. A badly unstable rocket can now
-  settle into a climb where it turned over before, and its apogee reads too high: it is no prediction, as the warning says.
+  settle into a climb where it turned over before, and its apogee can read too high: it is no prediction, as the warning says.
   A rocket with no parachute open can now glide down tail first, so its landing speed, or the speed at a main that opens late,
   can read far too slow: 16.4 m/s (54 ft/s) on the level 1 guide rocket, where the small-angle rule gave 70.8 m/s (232 ft/s). The warnings say so.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with

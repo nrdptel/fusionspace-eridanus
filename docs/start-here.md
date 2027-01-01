@@ -393,11 +393,11 @@ drag reads low faster than sound, so for your rocket expect neither side
 ([the other comparisons](drag-through-mach-1.md#what-this-guide-leaves-out)).
 
 Its base drag, on the flat aft end, is held to measured bases with nothing behind them. It is fitted
-to one of them to Mach 0.82. On the others it reads up to 0.053 high to Mach 0.95. That is about a third
+to one of them to Mach 0.82. On the others it reads up to 0.054 high to Mach 0.95. That is about a third
 of the base's drag, so an apogee reads low.
-Faster it follows a body NACA flew, to about Mach 1.05. From Mach 1.5 to 2 it reads 5% to 17% low against a
+From there to Mach 1.05 its shape is taken from a body NACA flew, so that body is no test of it there. From Mach 1.5 to 2 it reads 5% to 17% low against a
 published fit to many measured bases. While a motor burns
-it keeps the same drag. Tests with a jet near the outside air's pressure put that within 0.07 from Mach 0.6 to 0.9. Faster, to Mach 2.4, they
+it keeps the same drag. Tests with a jet near the outside air's pressure put that within 0.08 from Mach 0.6 to 0.9. Faster, to Mach 2.4, they
 put it from 0.13 low to 0.12 high. A jet at a higher pressure can leave far less drag. None is a hobby motor's, and slower
 than Mach 0.6, where most of those burn, nothing has been checked ([The flat base](physics/aero.md#the-flat-base);
 [issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68)).
@@ -418,6 +418,11 @@ angle of attack.
 It is checked in wind tunnels to 28° at Mach 0.8 and slower, and against no real flight
 ([Fins at large angles](physics/aero.md#fins-at-large-angles)). So results near rail exit in a strong
 crosswind, and near apogee, are the least trustworthy.
+
+So is a fall with nothing open. HPR Sim can glide the rocket down tail first. The speed it lands at, or the
+speed when a late main opens, can then read far too slow. The level 1 guide rocket hits at 16.4 m/s
+(54 ft/s) so, where nose first it hit at 70.8 m/s (232 ft/s). Never read it as a safe speed
+([Broadside and tail first](physics/aero.md#validity-and-open-questions)).
 
 ### Staging, two-stage rockets, clusters and air starts
 
@@ -749,7 +754,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   ([the bands](accuracy.md#the-drag-part-by-mach-band)). The largest term in that share is the
   base drag ([by term](accuracy.md#the-slowest-band-by-term)).
   On a NACA missile model's measured flight below Mach 0.8, HPR Sim's base drag reads high behind its
-  long boattail. It is 1.3 to 1.8 times the measured under power, and 2.7 to 4.3 times coasting. Too much
+  long boattail. It is 1.2 to 1.8 times the measured under power, and 2.7 to 4.3 times coasting. Too much
   drag, so an apogee that reads low. Behind a boattail it keeps $d_B/d_1$ of the flat-base value, on
   Stoney's rule. Here $d_B$ is the base's diameter and $d_1$ the boattail's fore diameter
   ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)).
@@ -798,7 +803,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
     and center of pressure were checked at Mach 0 against Barrowman's worked examples. From Mach
     0.6 to 4.63, against the same wind tunnel, they miss at Mach 0.8, 0.9, 0.95 and 1.2 on the
     short model, and at 0.9, 1.0, 1.2, 1.8 and 2.3 on the long one. Where the center of pressure
-    misses up to Mach 1.2, it reads 0.67 to 2.41 calibers aft of the tunnel's, the flattering side
+    misses up to Mach 1.2, it reads 0.67 to 2.42 calibers aft of the tunnel's, the flattering side
     for the margin; the short model's miss at Mach 1.2 is on lift alone. At Mach 1.8 and 2.3 the long model's
     center of pressure reads 0.52 to 0.53 calibers forward, the cautious side. From Mach 2.96 up,
     both are within target.

@@ -266,7 +266,7 @@ pub const BASE_DRAG_PEAK_MACH: f64 = 1.05;
 ///
 /// The rule replaces eq. 3.94's `0.12 + 0.13 M²` below Mach 1, which read 0.021 low at Mach 0.30
 /// and 0.035 high at Mach 0.82 on TP-2638's body, and 0.071 high at Mach 0.9 on Hart's
-/// ([ADR-491][adr-491]). It still reads high, by up to 0.053 from Mach 0.6 to 0.95, on the measured
+/// ([ADR-491][adr-491]). It still reads high, by up to 0.054 from Mach 0.6 to 0.95, on the measured
 /// bases with fins just ahead of them or in a small tunnel.
 ///
 /// It holds with a motor burning too: the whole face keeps this value
@@ -2705,7 +2705,7 @@ mod tests {
     /// the rule: within 0.01 at Mach 0.30 and 0.50 and within 0.02 at 0.71 and 0.82, and within
     /// 0.003 at all four. The other three had no part in those constants. Hart's finless body gave
     /// the shape from Mach 0.82 to 1.05, so only the other two check it there. The rule reads high on
-    /// all three from Mach 0.6 to 0.95, by 0.007 to 0.053: too much drag there, so an apogee that reads low, the flattering
+    /// all three from Mach 0.6 to 0.95, by 0.007 to 0.054: too much drag there, so an apogee that reads low, the flattering
     /// side for a waiver's ceiling. It reads up to 0.023 low on the finless flight past Mach 1.1.
     /// To Mach 1 it is nearer every one of them than the rule it replaced, Fleeman's
     /// `0.12 + 0.13 M²`, which a square trailing edge keeps.

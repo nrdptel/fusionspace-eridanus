@@ -353,7 +353,7 @@ title = "Base drag: Fleeman's formula against Love's correlation of measured bas
 sort = "mixed"
 bears_on = "base drag, apogee, top speed"
 side = "drag high Mach 0.6 to 0.95; either way to 1.25; low above 1.5 (#1812)"
-evidence = "Since ADR-491, fitted to TP-2638 to Mach 0.82: up to +0.053 against Hart's and Cubbage's bases from Mach 0.6 to 0.95, above MIL-HDBK-762 from Mach 0.9 to 1.2, 5-17% below Love's correlation from Mach 1.5."
+evidence = "Since ADR-491, fitted to TP-2638 to Mach 0.82: up to +0.054 against Hart's and Cubbage's bases from Mach 0.6 to 0.95, above MIL-HDBK-762 from Mach 0.9 to 1.2, 5-17% below Love's correlation from Mach 1.5."
 warned = true
 warned_by = "issues.rs KnownIssue::BaseDrag (hpr sim, compare, fit, Python)"
 
@@ -876,7 +876,7 @@ title = "Evidence G14: base drag with the motor burning, measured"
 sort = "unknown"
 bears_on = "apogee, top speed (power-on base drag)"
 side = "sign unsettled"
-evidence = "The whole base keeps its coasting drag (ADR-491): against jets, within 0.07 to Mach 0.9 and -0.13 to +0.11 past it. Two powered flights measured a base thrust from Mach 0.8 to 1.8 (2026-12-04). No hobby motor's jet is measured."
+evidence = "The whole base keeps its coasting drag (ADR-491): against jets, within 0.08 to Mach 0.9 and -0.13 to +0.12 past it. Two powered flights measured a base thrust from Mach 0.8 to 1.8 (2026-12-04). No hobby motor's jet is measured."
 warned = true
 warned_by = "KnownIssue::PoweredBaseDrag in crates/hpr-sim/src/issues.rs (ADR-491): every flight on HPR Sim's drag whose motor burned, at any speed"
 
@@ -2724,7 +2724,7 @@ title = "Start the base-drag warning where measured bases put the rule high, nea
 sort = "flattering"
 bears_on = "base drag, apogee, top speed (Mach 0.6 to 0.8)"
 side = "drag reads high from about Mach 0.6"
-evidence = "The rule reads high from Mach 0.6 to 0.9 against traced bases with no support behind them (Hart, Peck, Cubbage, Lee and Summers), by up to 0.053 on the base area; +0.002 at 0.71 on TP-2638, its fit since ADR-491. #68 warned only from 0.8."
+evidence = "The rule reads high from Mach 0.6 to 0.9 against traced bases with no support behind them (Hart, Peck, Cubbage, Lee and Summers), by up to 0.054 on the base area; +0.002 at 0.71 on TP-2638, its fit since ADR-491. #68 warned only from 0.8."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::BaseDrag's message names it from Mach 0.6 (hpr sim, compare, fit, Python)"
 audit = "flattering"

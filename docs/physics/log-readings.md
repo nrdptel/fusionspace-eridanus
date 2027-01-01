@@ -1088,7 +1088,7 @@ the readings as they stand.
 
 The rates it splits are their running [median by time](#a-rate-counts-for-its-time) over 2 s, or twice the fit where that is longer. So a
 spike of the fit's noise on a long leg is taken out, while a step, the opening, stays where
-it is. The raw rate was tried when the rule was chosen. On 2 of the 64
+it is. The raw rate was tried when the rule was chosen. On 2 of the 87
 tuning flights whose main's opening their own logs gave then, the walk missed the drogue. A noise spike on a 125 s main leg stopped it 125 s
 after the opening.
 
@@ -1412,10 +1412,10 @@ An interval need not hold its reading. Liftoff is read late, so its interval lie
 
 Each interval comes from the reading's own bound. The synthetic flights' calibration set is 2,000
 flights on a seed no other set shares ([the sets](synthetic-flights.md#the-sets)). Each of its flights' own logs was read. 362 of them are the GNSS-only tracker's, which give none of these
-readings, so 964 are left for the height track's. The top speed is also withheld at or above 227.7 m/s
+readings, so 1,638 are left for the height track's. The top speed is also withheld at or above 227.7 m/s
 (747 ft/s), where the barometer's port may read the transonic flow over the nose
 ([Each reading](#each-reading)), which leaves 594 top speeds. The rest have fewer for reasons of
-their own. 964 files start early enough to give a liftoff and so a flight time. 640 logs hold an accelerometer. 148 of the AltOS-like ones state a top
+their own. 964 files start early enough to give a liftoff and so a flight time. 641 logs hold an accelerometer. 148 of the AltOS-like ones state a top
 acceleration that isn't a floor. Of the 641, 565 state a burnout that isn't a floor. 636
 logs show a drogue, so 636 give its rate and the main's opening, and 1,318 the main's rate. An Eggtimer's never do: its 2 samples a second after apogee are too few. Each reading's error was then taken
 as a share of its bound: the reading $r$ less the truth, over the bound $b$. The interval runs
@@ -1427,7 +1427,7 @@ $$
 $$
 
 Each point is the $\lfloor 0.05 (n + 1) \rfloor$-th from its end of the $n$ sorted shares, the
-split-conformal rank (Lei and colleagues, 2018): the 81st of 1,638, the 48th of 964 and the 28th of the 578 top
+split-conformal rank (Lei and colleagues, 2018): the 81st of 1,638, the 48th of 964 and the 29th of the 594 top
 speeds. Each tail then misses about 5% on average over flights drawn as those are. The main's
 opening, where the split and the walk differ, takes the interval about each of the two places
 ([The canopies](#the-canopies)). Burnout, where its bound runs on to where [the thrust may have ended](#the-accelerometer), has
@@ -1564,19 +1564,19 @@ test in each band of it ([below](#with-the-days-air-given)). A band holds 34 to 
 to show a small lean. A true miss of 8% to 22% on one side, not 5%, would pass half the time.
 
 The times lean by logger. An Eggtimer log's rate drops from 20 to 2 samples a second at
-apogee. There 22 of 185 apogee times on A and 14 of 186 on B lie later than the interval. On the AltOS logs, which drop from 100 to 10, 19 of 185 and 15 of 186 do. On the 500 Hz IMU logs more lie earlier, 16 of 171 and 26 of 182 ([#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056)).
+apogee. There 14 of 181 apogee times on A and 14 of 169 on B lie later than the interval. On the AltOS logs, which drop from 100 to 10, 22 of 185 and 14 of 186 do. On the 500 Hz IMU logs more lie earlier, 11 of 171 and 14 of 182 ([#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056)).
 Liftoff on the PerfectFlite and Eggtimer logs leaves its truth above the interval more often than below (14 to 0 of 125 and
 8 to 1 of 63 on A). On the AltOS and 500 Hz IMU logs it lies below more often. On the 500 Hz IMU logs, landing and the
-flight time leave theirs above it, 21 of 171 and 15 of 171 on A. On the Eggtimer logs both leave theirs below it. For landing that is 12 of 181 on A and 17 of 169 on B, and for the flight
-time 22 of 63 and 37 of 83. This lean by logger is an open issue ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)).
+flight time leave theirs above it, 21 of 171 and 15 of 171 on A. On the Eggtimer logs both leave theirs below it. For landing that is 16 of 181 on A and 14 of 169 on B, and for the flight
+time 17 of 63 and 20 of 83. This lean by logger is an open issue ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)).
 Burnout's interval leans too. On the 500 Hz IMU logs 8 of 171 truths on A and 12 of 182 on B lie after it and none before.
 On the AltOS logs 11 of 137 and 22 of 141 lie before it, and 1 and 5 after.
 The top acceleration's one pair of points serves two accelerometers. The AltOS-like part's scale is off by up to 10%,
 the 500 Hz IMU's by up to 3%, and one bound covers both. So the pair is fitted and tested on the AltOS logs alone. There 7 of 88 truths on A and 13 of 90 on B lie outside the interval, 2 and 6 of them above it. On the IMU's the interval is wider than it needs to be. On a part whose scale is off by more than 10% it would be too narrow
 ([#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070)). The report's bold rows
 mark each group whose counts alone fail. The report also counts each reading on each design of each
-set, and 28 of those 212 counts fail. So a reading can hold on the set and miss on a design. The Cavour's
-landing time lies inside its interval in 86 of 163 flights. The report gives each design's, each
+set, and 29 of those 212 counts fail. So a reading can hold on the set and miss on a design. The Cavour's
+landing time lies inside its interval in 96 of 163 flights. The report gives each design's, each
 logger's and each band's counts. A day more than 15 K from standard, or a logger noisier than these,
 can see more misses still. No real flight has checked an interval ([evidence row
 G34](../evidence.md#g34)).
@@ -2832,7 +2832,7 @@ that profile's ADXL375-class part read at 20 Hz. That is consistent with its noi
 most of a thrust's plateau as one value. But no test pins a quiet part that reads as flat
 ([ADR-283][adr-283]).
 
-At every rate from 5 to 500 samples a second, the main's opening was found on 64 tuning flights with a barometer, each within
+At every rate from 5 to 500 samples a second, the main's opening was found on 87 tuning flights with a barometer, each within
 its bound. On no log was a main named on a flight that opened one canopy or none. Those are
 counted as none to read. On logs sampled once a second or slower, the
 canopies are read only where coarse steps widen the descent's fit enough to hold 5 samples.

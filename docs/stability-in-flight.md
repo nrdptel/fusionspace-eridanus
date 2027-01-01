@@ -16,12 +16,13 @@ numbers HPR Sim prints.
 > ([comparison][tunnel]).
 >
 > That's one shape, in two lengths, at small angles. No hobby rocket's center of pressure
-> has been measured for them. At larger angles HPR Sim is checked against
-> [seven models in wind tunnels](physics/aero.md#how-the-curve-compares).
+> has been measured. At larger angles HPR Sim is checked against
+> [seven models in wind tunnels](physics/aero.md#how-the-curve-compares), mostly reading the
+> cautious side.
 >
 > From just below the speed of sound, HPR Sim's center of pressure read up to 2.42 calibers aft of
 > the tunnel's on a longer model. On the one the figure draws, it read up to 1.41 calibers aft.
-> That side flatters a margin.
+> Aft flatters a margin.
 
 The guide gives ranges, not verdicts. The safety code and the range safety officer (the RSO)
 decide whether a rocket flies.
@@ -175,10 +176,11 @@ the printed one.
 
 HPR Sim's body lift has been checked against wind-tunnel tests of bodies without fins
 ([Body lift](physics/aero.md#body-lift)), and its whole rocket against seven finned models
-([How the curve compares](physics/aero.md#how-the-curve-compares)). On six of the seven, averaged
-over each band of angles, its center of pressure read ahead of the tunnel's. So the margin at an
-angle reads low there, the cautious side. On the seventh it read aft until the fins stalled, which
-reads a margin high.
+([How the curve compares](physics/aero.md#how-the-curve-compares)). Averaged over each band of
+angles, its center of pressure read ahead of the tunnel's on six of the seven, so the margin at an
+angle reads low there, the cautious side. Not every point does. On the model with the longest fins
+it read aft until they stalled. On the two Arcas Robin models it read a little aft a few degrees
+off the path, below the speed of sound. Aft reads a margin high.
 
 ## What this guide leaves out
 
