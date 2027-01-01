@@ -3015,7 +3015,9 @@ mod tests {
         assert_eq!(failed_room(std::iter::empty()), 5);
     }
 
-    /// The worked example on the fit's page is this flight's.
+    /// The worked example on the fit's page is this flight's. Its count of simulated flights is
+    /// held to the nearest ten, as the platforms fly between 256 and 259 of them
+    /// (ADR-495); every other number is held as printed.
     #[test]
     fn the_pages_worked_example_is_a_real_flights() {
         let files = files();
@@ -3029,9 +3031,9 @@ mod tests {
         assert!(page.contains("Calisto"));
         let rms_m = made[0].rms_m.unwrap();
         let quoted = format!(
-            "{rms_m:.2} m ({:.1} ft), in {} simulated flights",
+            "{rms_m:.2} m ({:.1} ft), in about {} simulated flights",
             rms_m / 0.3048,
-            made[0].flown
+            (made[0].flown + 5) / 10 * 10
         );
         assert!(
             hpr_forensics::synthetic::designs::DESIGNS[made[0].design]
@@ -3793,8 +3795,8 @@ mod tests {
         assert_eq!((known.counts.below, known.counts.given), (75, 1_000));
         assert_eq!((wind.counts.below, wind.counts.given), (106, 1_500));
         assert!(!wind.passes() && fails_below_alone(&wind), "{wind:?}");
-        // One fewer below on either passes, so the entry would leave the list on the platform that
-        // writes the report. Another platform may stand 5 flights off the recorded count, passing
+        // One fewer below on set B, or two on set A, passes, so the entry would leave the list on
+        // the platform that writes the report. Another platform may stand 5 flights off the recorded count, passing
         // or not, and no further.
         let eased = |set: usize, check: usize, fewer: u64, room: u64| {
             let mut checks = vec![report.sets[set].checks[check].clone()];

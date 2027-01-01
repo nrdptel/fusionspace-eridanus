@@ -992,7 +992,8 @@ pub struct KnownGap {
 /// east): each has more truths below it than the 5% a 90% interval allows, on the set named, and
 /// holds its other two counts. `cargo xtask fit` holds each cell to its entry: the run stops if
 /// the cell passes, so that a gap that closes leaves the list, if it fails on another count, or
-/// if the count below grows. A surface that prints such an interval reads this list for the
+/// if the count below grows. On a platform that didn't write the report, a count may stand 5
+/// flights off, so there a cell that near may pass. A surface that prints such an interval reads this list for the
 /// caveat it must carry ([`known_gap_of`]).
 ///
 /// [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md

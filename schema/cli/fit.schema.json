@@ -325,7 +325,7 @@
           "minimum": 0
         },
         "flights": {
-          "description": "The flights of the set.",
+          "description": "The flights counted: the set's, or for a wind those of the logger with a track.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0

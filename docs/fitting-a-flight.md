@@ -12,8 +12,9 @@ simulation of it. Seeing how far the two lie apart, with nothing fitted, is
 > rocket's drag at every speed. The fit takes the design, the motor's file, the rail, the site and the air as right.
 > Whatever they or the simulation get wrong goes into the scales, with nothing to say so.
 > The 90% intervals were tested on [synthetic flights](physics/synthetic-flights.md) only, and no
-> real flight has checked them ([what it leaves out](#what-it-leaves-out)). One fails its test:
-> the drag scale's lower end reads too high more often than a 90% interval should
+> real flight has checked them ([what it leaves out](#what-it-leaves-out)). Two fail their
+> tests, the drag scale's and the wind toward the east's. Each lower end reads too high more often
+> than a 90% interval should
 > ([the caveat](#the-caveat)).
 
 The tests run the command on one public logged flight, NDRT's 2020 flight, and on the invented log

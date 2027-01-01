@@ -819,8 +819,10 @@ and B (not those of pure noise) is made twice more. The heights in its log are m
 Another platform may give either, on that line only. Two flights are marked so today, one in each set, and a third would fail the check
 ([the record of that rule](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0484-a-side-that-turns-on-rounding.md)).
 
-One least-squares verdict is held as failing, not passing: the drag scale's on set B
-([why it stands](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md);
+Two least-squares verdicts are held as failing, not passing. One is the drag scale's on set B
+([why it stands](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md)).
+The other is the wind toward the east's on set A
+([why it stands](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md);
 [the counts](physics/flight-fit.md#how-well-it-holds)).
 
 Each platform fits the slice in parts, in jobs of their own: part K of N fits every Nth fit of the

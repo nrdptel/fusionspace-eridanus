@@ -29,8 +29,7 @@ the calibration set. The regenerated [report][report] reads:
 At 1,500 flights a tail passes with 49 to 104 truths, and 75 are meant. Most of the change is one
 design's. Valetudo went from 4 below, 129 inside and 2 above to 18, 107 and 10. The other nine
 designs together went from 97 below to 88. What moved Valetudo's count is not measured. Set A flies
-the fit's own model, so a difference between two models isn't the cause, as it may be for set B's
-drag.
+the fit's own model, so a difference between two models isn't the cause.
 
 **Decision.**
 
@@ -49,6 +48,12 @@ drag.
    east and prints a caveat under its table, as the drag scale's does. The [fit's
    page](../physics/flight-fit.md#how-well-it-holds), the guide, the accuracy page and the evidence
    register say it too.
+
+**The page's worked example.** Its test held the count of simulated flights exactly. The
+same fit flies 258 on a Mac, 256 on Linux, and 257 or 259 on Windows by the processor. Every fitted
+number on the page agrees on all of them.
+The page now says "about 260", and the test holds the count to the nearest ten. It holds the other
+numbers as before.
 
 **Which way it errs.** The truth lies below the interval too often, so the interval's lower end
 reads too high. The real wind can be further toward the west than the interval says.

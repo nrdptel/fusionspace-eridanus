@@ -2787,8 +2787,8 @@ no latitude and longitude it is raised to the minimum, 5.16 m/s (16.9 ft/s), if 
 hpr fit flight.pf2 rocket.ork --motor CTI-J350 --wind 4 --temperature 28
 ```
 
-The drag scale's interval fails one of its tests on synthetic flights, so it prints with a caveat
-that says which way it errs ([the caveat](fitting-a-flight.md#the-caveat)). On a log with latitude
+The intervals on the drag scale and on the wind toward the east each fail one of their tests on
+synthetic flights, so each prints with a caveat that says which way it errs ([the caveat](fitting-a-flight.md#the-caveat)). On a log with latitude
 and longitude the fit scans the wind for a second answer before it settles. Where a search ended
 past the scan's limit of 12 m/s (27 mph) and fits the log better, a caveat says so, and `--json` gives it
 as `wind_past_scan`

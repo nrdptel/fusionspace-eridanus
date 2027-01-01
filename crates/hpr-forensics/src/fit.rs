@@ -53,11 +53,12 @@
 //! **How far to trust it.** The errors are linearized about the solution, so they say nothing of a
 //! second solution elsewhere; the wind's scan looks for one, and can miss one between its points. The 90% intervals are tested on synthetic flights
 //! ([`crate::synthetic::fits`] and the committed report), where the fit knows the design, rail,
-//! site and day's air. They hold there but for the drag scale's on the set flown with a model
-//! unlike the fit's own: too many of its truths lie below the interval, so the fitted drag reads
-//! high ([ADR-368][adr-368], a recorded gap). Those are the least-squares fit's. The Bayesian
-//! option's fail on five of its ten: the drag scale's on both sets, the impulse scale's on the set
-//! flown with the fit's own model, and the wind's two on the other. On a real
+//! site and day's air. They hold there but for two, each with too many truths below the interval.
+//! One is the drag scale's on the set flown with a model unlike the fit's own, so the fitted drag
+//! reads high ([ADR-368][adr-368], a recorded gap). The other is the wind toward the east's on the
+//! set flown with the fit's own model ([ADR-495][adr-495], another). Those are the least-squares
+//! fit's. The Bayesian option's fail on three of its ten: the drag scale's on the set flown with
+//! the fit's own model, and the wind's two on the other. On a real
 //! flight its model's errors go into the scales with nothing to say so. A scale is the factor that
 //! best fits one flight, not the rocket's drag at every Mach.
 //!
@@ -67,6 +68,7 @@
 //! [adr-317]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0317-m7-3c-in-two-the-sampler-then-the-test.md
 //! [adr-320]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0320-m7-3c2-the-bayesian-option-in-two-blocks.md
 //! [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
+//! [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 
 use std::cell::{Cell, RefCell};
 

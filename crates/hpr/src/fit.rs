@@ -23,7 +23,8 @@
 //!   HPR Sim's, so where its drag is known to read wrong ([`hpr_sim::issues`]) the fitted scale
 //!   takes that error in.
 //! - **A caveat on an interval that fails its test** ([`Caveat`]): the drag scale's does, on
-//!   synthetic flights flown with a model unlike the fit's own ([ADR-368][adr-368]).
+//!   synthetic flights flown with a model unlike the fit's own ([ADR-368][adr-368]), and the wind
+//!   toward the east's, on flights flown with the fit's own ([ADR-495][adr-495]).
 //! - **The known issues the fit itself meets** ([`LogFit::fit_issues`]): where a fitted value or
 //!   its interval is known to lean or isn't checked, such as the wind fitted from a track, which
 //!   reads slow on noise-free synthetic logs.
@@ -34,6 +35,7 @@
 //!
 //! [m7-3f]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-3f
 //! [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
+//! [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 //! [adr-381]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0381-m7-3f-the-fit-on-the-command-line-and-in-python.md
 
 use hpr_analysis::montecarlo::{FlightInputs, dispersed_motor};
@@ -206,11 +208,17 @@ impl Caveat {
         let below = grouped(self.below);
         let meant = grouped(self.meant);
         if parameter.is_speed() {
+            // The truths lie below the interval: west of an east wind's, south of a north wind's.
+            let toward = if parameter == Parameter::WindNorth {
+                "south"
+            } else {
+                "west"
+            };
             return format!(
                 "The 90% interval on the {name} fails its test. On {flights} synthetic flights \
                  flown with the fit's own model, {below} truths lay below the interval, where a \
                  90% interval leaves {meant}. So its lower end can read too high: the wind flown \
-                 in can be further toward the west than the interval says. Recorded, not fixed: \
+                 in can be further toward the {toward} than the interval says. Recorded, not fixed: \
                  {WIND_INTERVAL_ISSUE_URL}"
             );
         }

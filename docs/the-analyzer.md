@@ -42,8 +42,9 @@ fetch a motor's curve when neither the design file nor the bundled catalog has i
   ([Comparing a flight with its simulation](comparing-a-flight.md)).
 - `hpr fit` moves the simulation's drag, impulse, wind and mass until it passes through the log's
   heights. It gives most of them an interval
-  ([Fitting a simulation to a flight](fitting-a-flight.md)). The drag's interval fails one of its
-  synthetic tests, so the fitted drag can read high ([the caveat](fitting-a-flight.md#the-caveat)).
+  ([Fitting a simulation to a flight](fitting-a-flight.md)). Two of them, the drag's and the
+  east wind's, each fail a synthetic test, so the fitted drag can read high
+  ([the caveat](fitting-a-flight.md#the-caveat)).
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
 the analyzer prints the known gaps that bear on what it read, each naming the issue that tracks

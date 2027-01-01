@@ -233,7 +233,8 @@ A residual can't say whether the log, the simulation or the clocks got it wrong.
 [Fitting a simulation to a flight](fitting-a-flight.md) finds which inputs would explain the
 flight. It moves the drag, impulse, wind and mass until the simulation passes through the log.
 Its drag interval fails one of its synthetic tests: the fitted drag can read high, so a flight
-predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)).
+predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)). The east wind's
+interval fails one too.
 [Comparing a flight with its simulation](comparing-a-flight.md) covers the weather and the plot.
 
 ## From Python

@@ -2884,7 +2884,7 @@ pub enum FitNoInterval {
 pub struct FitCaveat {
     /// The synthetic flights whose truth lay below the interval, as recorded.
     pub below: u64,
-    /// The flights of the set.
+    /// The flights counted: the set's, or for a wind those of the logger with a track.
     pub flights: u64,
     /// How many a 90% interval is meant to leave below it.
     pub meant: u64,

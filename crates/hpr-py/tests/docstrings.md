@@ -331,9 +331,10 @@ outside it, or for the wind that the fitted wind is faster. No test covers the f
 intervals out there, and ``text`` marks the value with a ``†``.
 
 ``caveat`` is ``None`` for an interval that passes its test on the synthetic flights. The
-drag scale's doesn't: on flights flown with a model unlike the fit's own, ``below`` of
-``flights`` truths lay below it where ``meant`` are meant. Its ``message`` says which way
-that errs: the fitted drag may read high, and a flight predicted from it low.
+drag scale's and the wind toward the east's don't: ``below`` of ``flights`` truths lay
+below each where ``meant`` are meant. Its ``message`` says which way that errs. The fitted
+drag may read high, and a flight predicted from it low. The real wind may be further
+toward the west.
 
 ``readings`` says what was read from the log and where each came from: ``liftoff`` (or
 ``None`` for a log that starts in flight), ``apogee``, ``height_track`` and

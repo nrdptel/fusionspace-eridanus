@@ -203,7 +203,7 @@ Flight 83 of set A flies the Calisto design (one of the
 −1.255 m (−4.12 ft), with a logger that holds a track. It is the set's first flight of that design whose file
 has a fix from before liftoff. The report keeps only counts, so a test,
 `the_pages_worked_example_is_a_real_flights`, fits this flight again and checks these rows.
-Its heights fit to 1.58 m (5.2 ft), in 258 simulated flights. The table is the least-squares fit's;
+Its heights fit to 1.58 m (5.2 ft), in about 260 simulated flights. The table is the least-squares fit's;
 some of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
 value; the mass's, times the weighed mass:
 
@@ -273,8 +273,7 @@ Those counts have limits:
 
 - Sets A and B were seen. The stop before a charge, the barometer's unknowns, the track's floor, the split of shares by track
   and set B's truth were chosen after reading their counts. So were which logs are counted and which
-  hold a wind, the wind's flight count, the misfit's cut of 0.1, and both widenings. Only the shares themselves come from flights kept apart. With the shares as they
-  stood before that stop, set B's drag would just have passed ([the count](https://github.com/nrdptel/fusionspace-eridanus/issues/1108#issuecomment-8234748164)).
+  hold a wind, the wind's flight count, the misfit's cut of 0.1, and both widenings. Only the shares themselves come from flights kept apart.
 - Set B's drag fails. 75 of its 1,000 truths lie below their intervals, 1 more than passes. Its 882
   inside and 43 above pass. Its fit runs high by 0.00577 on average, and what makes it run high
   isn't measured. A drag scale that reads high makes a flight predicted with it come out low, the
