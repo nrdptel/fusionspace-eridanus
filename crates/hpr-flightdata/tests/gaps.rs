@@ -1616,6 +1616,7 @@ fn gaps_in_a_row_over_a_drogues_leg_arent_one_canopy() {
 #[test]
 fn gaps_in_a_row_about_the_mains_opening_read_it_no_faster() {
     let mut given = 0;
+    let (mut openings, mut intervals) = (0, 0);
     for (drogue_m_s, main_m_s) in [(22.0, 6.5), (30.0, 5.0)] {
         let rocket = Rocket {
             burns: &[(0.0, 1.2, 90.0)],
@@ -1656,11 +1657,20 @@ fn gaps_in_a_row_about_the_mains_opening_read_it_no_faster() {
                     time.is_none(),
                     opened_s,
                 );
+                openings += usize::from(opening.is_some());
+                intervals += usize::from(opening.is_some_and(|o| o.interval_s.is_some()));
             }
         }
     }
     println!("{given} of 240 legs with bursts about the opening given");
     assert!(given > 180, "{given}");
+    // The rate at the opening is asked of the leg from there too. Asked from before the gaps it
+    // took in the drogue's fall, passed the main's mark, and left no time bounded.
+    println!("{intervals} of {openings} openings with an interval");
+    assert!(
+        openings > 60 && intervals == openings,
+        "{intervals} of {openings}"
+    );
 }
 
 /// A logger that slows from 50 samples a second to 2 for 13 s, from soon after the main opens, and speeds up again,

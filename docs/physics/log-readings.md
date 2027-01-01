@@ -1029,7 +1029,7 @@ So where the two differ, the opening's bound adds the time between them
 ([ADR-374][adr-374]). It holds an opening at the split or at the walk's start, each with the
 margin it would have alone. The 90% interval runs from the lower end of the interval about the
 split to the upper end of the interval about the walk's start, each with the bound about that one
-place. On the swinging flight below it runs from 0.42 s before the reading of 90.00 s to 18.34 s
+place. On the swinging flight below it runs from 0.53 s before the reading of 90.00 s to 18.31 s
 after it. A wide bound is a finding: the log can't place the opening, or where the two legs meet,
 any closer. The reading, and the opening's height, are still
 the split's.
@@ -1064,7 +1064,7 @@ a drogue at 18 m/s (59 ft/s) and a main opened 750 m (2,461 ft) up.
   descent at about 17.3 m/s (56.8 ft/s) and puts the opening between 87 and 92 s, the log's
   header giving the main charge at 87.15 s. The walk read the opening at 108.45 s and the
   drogue's descent at 14.6 m/s (48 ft/s). The split reads 90.00 s and the drogue's descent
-  17.3 m/s (57 ft/s), within 1.4 m/s (5 ft/s). The opening's bound is 19.21 s: 0.76 s around the
+  17.3 m/s (57 ft/s), within 1.4 m/s (5 ft/s). The opening's bound is 19.41 s: 0.96 s around the
   split, and 18.45 s more to the walk's start at the swing. The log alone can't rule that out. The charge fired 2.85 s before the reading: the
   bound leaves out the time a canopy takes to come out and fill.
 
@@ -1151,7 +1151,8 @@ One canopy can land slower than it fell, as in rising air. It passes this last t
 
 Next, in any descent with a drogue, and no gap that may hide the main's opening, HPR Sim asks when the rate last stood nearer the drogue's than the mark. If that is longer before
 the opening than a fit and a median can blur, the drogue's leg ends there. The main's leg still starts at the opening found. The opening's bound reaches back over the
-time between, and its height is given as a floor.
+time between, and its height is given as a floor. That place is itself read late, as an opening is. So the 90% interval starts sooner than it, by
+[the same share of the bound](#the-90-intervals) an opening's does ([ADR-493][adr-493]).
 
 The log can't tell this from a drogue that comes out late, after a faster fall. So the drogue's bound takes in the rate to the main's opening too.
 Take an invented rocket that falls from 793 m (2,602 ft) at up to 40 m/s (131 ft/s). At 230 m (755 ft) its drogue comes out late, and at 105 m (344 ft) its main opens.
@@ -1219,20 +1220,33 @@ $$
 \tau = \frac{v_m}{2g} \ln\frac{v_1 + v_m}{v_1 - v_m},
 $$
 
-where $v_m$ is the main's rate at the opening's height, the rate near the ground grown by
-$\exp(h/2H)$. So the run starts no later than $\tau$, half a window and a sample after the
-opening. The bound is $\tau$, half the fit (1 s, or longer in a slow log) and two sample intervals. One interval is for the sample
-the run starts on, and one more is HPR Sim's margin. A canopy's
+where $v_m$ is the main's rate at the opening's height. HPR Sim reads it two ways and takes the
+faster ([ADR-493][adr-493], the opening's bound takes the faster of two rates). One is the rate near
+the ground grown by $\exp(h/2H)$. It is read over the last 2 s before landing. On a coarse log, or
+under a swinging rocket, those few samples can read it slow, by a fifth or more. The bound would
+then allow too little time. The other comes from the main's whole leg, which averages the scatter
+out. A leg that loses $h$ in $T$ falls at $v_m = (2H/T)\,(\exp(h/2H) - 1)$ at its top. The leg is
+taken from the walk's start, since from an earlier split it could hold a fast stretch of the drogue.
+So the run starts no later than $\tau$, half a window and a sample after the opening. The rates' own
+scatter near the mark can still hold it back. The margin below holds one sample of that, and no more.
+
+The bound is $\tau$, half the fit (1 s, or longer in a slow log) and two sample intervals. One interval is for the sample the run
+starts on, and one more is HPR Sim's margin. A canopy's
 [filling time](../glossary.md#inflation-and-filling-time) isn't in it: the synthetic flights open
 each canopy at once ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779), the
 opening's bound and a canopy's filling time). Where the split is earlier than the walk's start,
 the bound adds the time between them ([ADR-374][adr-374]). Its two sample intervals are then
 the coarser of the two places'.
 
+High up, the main's rate can itself be past the mark, and then no slowing time is bounded. The bound
+holds the whole time since apogee, and no 90% interval is given. Where the last 2 s read true, that
+takes an opening 6.6 km (21,600 ft) up. Where they read a third slow, about 900 m (2,950 ft) is enough.
+
 **A worked example.** On the invented PerfectFlite flight, the main's rate near the ground is 6.0 m/s (20 ft/s), so the
 run's mark is 9.6 m/s (31.5 ft/s). That is 1.6 times the rate, more than 3 m/s (9.8 ft/s) above it. The
 run back from landing starts at 21.40 s, 148.4 m (487 ft) up. There the main's rate is 6.06 m/s
-(19.9 ft/s), the rate near the ground grown by $\exp(148.4/14{,}000)$. From there the main slows
+(19.9 ft/s), the rate near the ground grown by $\exp(148.4/14{,}000)$. The whole leg gives a
+little less, so the first is taken. From there the main slows
 any fall to the mark within
 
 $$
@@ -3342,6 +3356,7 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
 [adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 [adr-485]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0485-a-sensor-that-falls-behind-in-the-climb.md
 [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
+[adr-493]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0493-the-mains-opening-bound-takes-the-faster-of-two-rates.md
 [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 [adr-308]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0308-m7-2e-in-four-the-intervals-by-reading-then-the-surfaces.md
 [noise]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-sensor-noise.md

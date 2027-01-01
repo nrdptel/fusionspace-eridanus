@@ -281,6 +281,7 @@ fn a_logger_that_slows_for_a_stretch_shows_two_canopies() {
 #[test]
 fn a_main_that_opens_slowly_shows_two_canopies() {
     let (mut floors, mut late) = (0, 0);
+    let (mut followed, mut intervals) = (0, 0);
     for (drogue_m_s, main_m_s) in [(25.0, 4.0), (20.0, 6.0), (30.0, 7.0)] {
         // The mark is 1.6 times the main's rate, or 3 m/s more if that is more.
         let mark = f64::max(1.6 * main_m_s, main_m_s + 3.0);
@@ -317,7 +318,21 @@ fn a_main_that_opens_slowly_shows_two_canopies() {
                     };
                     holds(&what, Some((first.rate_m_s, first.bound_m_s)), drogue);
                     // The main's leg is read from the opening found, so it is held to the mean from there.
-                    let from_s = last.opening.map_or(f64::NAN, |opening| opening.time_s);
+                    let opening = last.opening.expect("two canopies have an opening");
+                    let (from_s, opened_s) = (opening.time_s, flown.opened.1);
+                    // Where the opening is followed back to the drogue's rate, its bound holds the truth, and so does its 90%
+                    // interval, which reaches back past that place (ADR-493). A main that hangs under the mark isn't followed
+                    // back, and its opening can be read later than either says (#779).
+                    if opening.height_is_floor {
+                        followed += 1;
+                        let held = (from_s - opened_s).abs() <= opening.bound_s;
+                        assert!(held, "{what}: opened at {opened_s:.2} s, {opening:?}");
+                        if let Some(stated) = opening.interval_s {
+                            intervals += 1;
+                            let held = stated.low <= opened_s && opened_s <= stated.high;
+                            assert!(held, "{what}: opened at {opened_s:.2} s, {opening:?}");
+                        }
+                    }
                     let main = flown.at(from_s) / (flown.landing_s - from_s);
                     holds(&what, Some((last.rate_m_s, last.bound_m_s)), main);
                     // An opening followed back is read low, so its height is a floor, and truly under the main's.
@@ -336,6 +351,11 @@ fn a_main_that_opens_slowly_shows_two_canopies() {
     assert!(floors > 50, "{floors} of 90");
     println!("{late} of 90 opening times are past their bounds");
     assert!(late < 40, "{late} of 90");
+    println!("{followed} of 90 followed back, {intervals} with an interval");
+    assert!(
+        followed >= 45 && intervals >= 45,
+        "{followed} followed back, {intervals} intervals"
+    );
 }
 
 /// A main whose rate swings past its mark and back as it opens. The two seconds before the opening found aren't fast then, and

@@ -542,6 +542,10 @@ tables below keep them, since those releases have them:
 - **A motor still burning in the last second before the top no longer makes the top acceleration read 1 g low**
   ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). On a log that doesn't say whether gravity is in its readings, 0.2.0 to 0.2.3 can take that push for a
   coast. The top is now withheld, and the reason says why.
+- **The bound on when a main opened now holds on a coarse log**
+  ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779), in part). An opening is read late, and 0.2.0 to
+  0.2.3 can bound how late too tightly where a log has a few samples a second: by 1.0 s on a test descent whose opening
+  they read 1.3 s late. No reading moves, only the bound. #779 stays open for the time a canopy takes to fill.
 - **The warning that a log's barometer may be off by its gain starts lower,** at 4,600 m (15,092 ft) above the pad, not 4,800 m
   (15,748 ft): the highest synthetic flight that tests the analyzer now reaches 4,620 m (15,157 ft), not 4,810 m
   (15,781 ft)

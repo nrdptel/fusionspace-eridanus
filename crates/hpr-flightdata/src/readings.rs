@@ -1079,16 +1079,20 @@ pub struct Opening {
     /// [ADR-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
     pub time_s: f64,
     /// The bound on its error, s: the time the main takes to slow the drogue's descent to the
-    /// run's mark, worked out from the rate the main settles to; half the rate's fit; and two
-    /// intervals. Where the walk back from landing starts the main later, the time between the
-    /// two is added, so the bound holds an opening at either ([ADR-374]). Where the main opens slowly, the bound
+    /// run's mark, worked out from the rate the main settles to, the faster of its rate near the
+    /// ground and its whole leg's ([ADR-493]); half the rate's fit; and two intervals. Where the
+    /// walk back from landing starts the main later, the time between the two is added, so the
+    /// bound holds an opening at either ([ADR-374]). Where the main opens slowly, the bound
     /// also reaches back to where the drogue let go.
     ///
+    /// [ADR-493]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0493-the-mains-opening-bound-takes-the-faster-of-two-rates.md
     /// [ADR-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
     pub bound_s: f64,
     /// Its 90% interval, s on the track's clock ([`interval::MAIN_OPENING_SHARES`]): where the
     /// walk starts later, from the interval about this reading's lower end to the interval about
-    /// the walk's start's upper end.
+    /// the walk's start's upper end; where the main opens slowly, from the interval about where the
+    /// drogue let go. `None` where the main's rate at that height is past the mark:
+    /// the bound then holds the time since apogee, which the shares weren't fitted on.
     pub interval_s: Option<Interval>,
     /// The filtered track's height then, m above the pad.
     pub height_m: f64,
