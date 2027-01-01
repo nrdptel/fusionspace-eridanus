@@ -439,6 +439,9 @@ tables below keep them, since those releases have them:
   past Mach 1.5, and up to 0.024 low near Mach 1.2 on one body (apogee high). Under power it is up to 0.08 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
   high faster, against jets near the outside air's pressure. Slower than Mach 0.6, where every burn starts, no
   flat base with a jet has been checked, and no hobby rocket's base has been measured at all.
+- **The library loses the base rule it no longer needs:** `with_full_base_drag_under_power`, `with_pod_motors`,
+  `MOTOR_POD_SETS`, `IssueDetail::MotorBurned` and the two motor areas of `DragConditions`, whose `thrusting` now
+  takes the Reynolds number alone. `KnownIssue::BaseDragRule` is now `PoweredBaseDrag`.
 - **Drag faster than sound, and at a step in radius, follows measured data and published methods**
   ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
   [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616),
