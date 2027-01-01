@@ -127,7 +127,7 @@ note: the fit flies the climb with nothing open: a flight whose parachute opened
 <!-- cli: end -->
 
 The fitted flight passes through the log: its heights miss by 0.8 m (3 ft) RMS. It got there with
-an impulse scale of `0.959` and a drag scale of `1.033`. Neither is what happened. The motor gave its
+an impulse scale of `0.957` and a drag scale of `1.035`. Neither is what happened. The motor gave its
 whole impulse and the logger read low. A close fit shows that some set of scales explains the log.
 It doesn't show that those scales are the cause.
 

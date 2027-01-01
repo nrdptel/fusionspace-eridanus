@@ -593,8 +593,8 @@ one's source
 The test rocket above prints these two lines:
 
 ```text
-apogee, 50% range     764.8 to 876.1 m (2509 to 2875 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     709.3 to 989.1 m (2327 to 3245 ft); such a range held the logged apogee on 50 of 60 flights
+apogee, 50% range     764.8 to 876.1 m (2509 to 2875 ft); such a range held the logged apogee on 23 of 60 flights
+apogee, 90% range     709.3 to 989.1 m (2327 to 3245 ft); such a range held the logged apogee on 51 of 60 flights
 ```
 
 - **The 50% range** runs from the 25% point to the 75% point
