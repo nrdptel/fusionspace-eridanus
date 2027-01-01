@@ -905,12 +905,12 @@ passes Mach 1.2 never pays it.
 
 **Where the march stops.** At some speeds a corner turns the flow further than it can go and stay faster than sound. The march stops there. The parts ahead of that corner keep their shares. Each part behind it holds the share it had at the last Mach number the march reached it. HPR Sim narrows that Mach number down between two rows of the table by halving the gap, until no smaller step exists in the computer's numbers. So the share held moves smoothly with the shape (test `a_part_the_march_does_not_reach_holds_its_share_and_costs_no_other_its_own`).
 
-**Behind a corner.** Two of the method's terms grow without bound just where a part is lost. HPR Sim holds both, and no measurement checks either rule.
+**Behind a corner.** Two of the method's terms ([SD56] eqs. 5 and 9) grow without bound just where a part is lost. HPR Sim limits the first and stops the march at the second. No measurement checks either rule.
 
-- Eq. 5's loading grows as the flow behind a corner slows to Mach 1. The lift takes that equation's Mach number no closer to 1 than 2° of turn short of it, and keeps the corner's own pressure. That is the margin [a steep pointed tip](#a-steep-pointed-tip) keeps.
-- Eq. 9's fade has no rate where a tube's or a boattail's pressure already equals its tangent cone's but is still changing. The march stops there.
+- The lift per unit length (eq. 5) grows as the flow behind a corner slows to Mach 1. HPR Sim takes eq. 5's Mach number no closer to 1 than 2° of turn short of it, and keeps the corner's own pressure. [A steep pointed tip](#a-steep-pointed-tip) keeps a 2° margin too, in its cone's angle.
+- The fade toward the tangent cone's pressure (eq. 9) has no rate where a tube's or a boattail's pressure already equals its tangent cone's but is still changing. The march stops there.
 
-Without them a flare close behind a step could hold tens of thousands per radian (test `a_held_share_is_never_a_poles`).
+Without them a flare close behind a step could hold a slope of tens of thousands per radian. The test `a_held_share_is_never_a_poles` bounds such shares.
 
 **The join.** Write SB for slender-body theory and SE for the shock-expansion method. From Mach 1.2 to Mach 1.5, each part's slope, moment and station move linearly from SB's to SE's, with the weight $w$ held to 0 to 1:
 
@@ -1878,7 +1878,7 @@ The error grows with the step, and with its distance from the center of pressure
 
 **In short:** the march starts from the flow on the tip's cone, and that flow must be faster than sound. The cone where it falls to Mach 1 is the *sonic angle*. It grows with speed: 25.3° at Mach 1.5, 36.6° at Mach 2 and 46.4° at Mach 3. HPR Sim reads a tip at its own angle up to 2° short of that. It reads a steeper tip as a cone 2° short of it.
 
-> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Fitted over the tunnel's angles, body lift included, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. On five of those eight runs the body's push toward unstable reads low, the side that flatters. Nothing checks a steep tip past Mach 2.
+> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Fitted over the tunnel's angles, body lift included, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. Fitted that way, the body's push toward unstable reads low on five of the eight, the side that flatters. Nothing checks a steep tip past Mach 2.
 
 **The rule.** The nose ahead of where its wall falls to the limiting angle carries that cone's slope on its own area. The march starts there, with that cone's flow. It is what a flare past its corner's limit already does ([A flare through the method](#a-flare-through-the-method)). The reading is continuous in the tip's angle and in the speed.
 
