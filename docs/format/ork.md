@@ -3956,7 +3956,8 @@ OpenRocket's parachute opens 0.08 s early on `C03/3` and 0.40 s early on `C03/4`
 apogee, so it can't be why HPR Sim reads low. On those two, the apogee on OpenRocket's drag is compared
 with OpenRocket's flight with nothing deployed.
 
-The gap used to be smaller, −4.72% to −2.00%. HPR Sim then took the motor case's area off the base while
+The gap used to be smaller, −4.72% to −2.00%
+([ADR-491](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)). HPR Sim then took the motor case's area off the base while
 a motor burned, and the drag missing there hid part of it. It now keeps the whole base, as OpenRocket
 does. What still differs at the base is the coefficient. HPR Sim's is higher than OpenRocket's below
 about Mach 0.5 and lower past it, and is set on a full-scale measured base
