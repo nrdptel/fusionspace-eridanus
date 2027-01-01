@@ -425,9 +425,9 @@ tables below keep them, since those releases have them:
   [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121),
   [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)). Past Mach 1.2, 0.2.0 to 0.2.3 move the whole
   body to another theory if it has a step in radius, a long lip, a steep nose tip or a flare that isn't quite a cone.
-  With full-size fins that puts the center of pressure too far aft, so the margin reads high: by up to 1.03 calibers at
-  Mach 3 on the test rockets. With small fins or none it can go the other way. Now each shape changes its own share
-  alone. #87, #120 and #121 stay open for what is left: no wind-tunnel test of some of these shapes was found, so their
+  With full-size fins that puts the center of pressure too far aft, so the margin reads high. With small fins or none it can go the other way. Now each shape changes its own share
+  alone. In the library, `AeroModel::supersonic_readings` and `hpr_aero::SupersonicReading` replace
+  `AeroModel::supersonic_fallback` and `SupersonicFallback`, and `stability_issue_warnings` takes a slice of them. #87, #120 and #121 stay open for what is left: no wind-tunnel test of some of these shapes was found, so their
   share is an estimate, and the flight still warns.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or

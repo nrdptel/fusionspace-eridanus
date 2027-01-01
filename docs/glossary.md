@@ -1426,7 +1426,7 @@ a sustainer. It is flown in six degrees of freedom with its own shape and mass. 
 
 The cone that touches a body along one short element of it: the same half-angle, with its apex on
 the axis. HPR Sim's supersonic body method works element by element. Each element's pressure
-relaxes toward the pressure on its own tangent cone, looked up in tables that stop at 30°. A
+relaxes toward the pressure on its own tangent cone, looked up in tables that stop at 30°, or at 47.5° for a pointed tip. A
 cylinder's tangent cone is the free stream. See
 [Bodies faster than sound](physics/aero.md#bodies-faster-than-sound).
 

@@ -60,8 +60,8 @@ and, less certainly, supersonic.
     he calculated by hand). Every center of pressure agrees within 1%, and so does every
     [normal-force slope](../glossary.md#normal-force-slope) but his six-fin Recruiter's. It is
     +2.87% high for the rocket and +3.42% for its fins, mostly from a different six-fin rule.
-    Against the same wind tunnel, Mach 0.6 to 4.63, from Mach 1.5: slope within +9.4% to −3.3% and
-    center of pressure within 0.53 [calibers](../glossary.md#caliber). The long model misses the
+    Against the same wind tunnel, Mach 0.6 to 4.63, from Mach 1.5: slope within +9.3% to −3.4% and
+    center of pressure within 0.54 [calibers](../glossary.md#caliber). The long model misses the
     half-caliber target at Mach 1.8 and 2.3, where its body reads high. From Mach 0.8 to 1.2 the short model misses a target at four of five rows. The long one misses at all three from 0.9 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - *On a second measured body, the Basic Finner,* free flights in a Canadian range from Mach
     1.08 to 3.15 show HPR Sim's slope 9.3% to 24.9% low and its center of pressure 0.03 to 0.34
@@ -121,7 +121,7 @@ and, less certainly, supersonic.
   - A flight takes a pointed nose and its cylinder from the shock-expansion method, which marches along the body and adds the cylinder's lift.
   - A boattail behind them comes from a measured correlation of boattails of 4° to 9.5°, an extrapolation for steeper ones. HPR Sim stops reading it past the angle where the flow separates ([The body faster than sound in a flight](#the-body-faster-than-sound-in-a-flight)).
 
-  A nose with a vertical tip (power-series, Haack, elliptical) takes a Newtonian cap ahead of the method, checked on a sphere-cone only ([Blunt tips](#blunt-tips)). A lip inside a boattail's wake adds no lift of its own ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)). A **conical** [flare](../glossary.md#flare) flush with the tube ahead of it flies the method too, last in its run, while its corner's shock stays attached. Checked against **one** measured flare, it reads −1.9% and +7.0% at Mach 1.9 and 2.3 and +13.4% at 2.96. It reads +51.5% and +50.4% at 3.95 and 4.63 ([What a marched flare is worth](#what-a-marched-flare-is-worth)). A flare shallow enough to turn the flow almost not at all is read by an older, rougher method instead. Nothing measures it ([A near-flat flare](#a-near-flat-flare)). Any other widening shape carries slender-body theory's share, and [a step](#a-step-in-radius) a share no tunnel run checks. The rest of the body keeps the method. Body lift leaves out the fall in crossflow drag past the critical crossflow Reynolds number ([Body lift](#body-lift)). It reads too large at the few degrees a slope is fitted over. The body alone misses the 15% target the milestone set on six of eleven wind-tunnel rows, by +39.6% at worst. It is within 5% at Mach 3.96 and 4.63 ([The body alone, against the 15% target](#the-body-alone-against-the-15-target)). There are no damping coefficients for pitch and yaw: a flight takes that damping from each part's own local flow. The roll forcing near Mach 1.5 reads high, the roll damping reads high faster than sound, and no committed comparison checks roll below Mach 1.5 ([Roll: forcing and damping](#roll-forcing-and-damping)).
+  A nose with a vertical tip (power-series, Haack, elliptical) takes a Newtonian cap ahead of the method, checked on a sphere-cone only ([Blunt tips](#blunt-tips)). A lip inside a boattail's wake adds no lift of its own ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)). A **conical** [flare](../glossary.md#flare) flush with the tube ahead of it flies the method too, last in its run, while its corner's shock stays attached. Checked against **one** measured flare, it reads −1.9% and +7.0% at Mach 1.9 and 2.3 and +13.4% at 2.96. It reads +51.5% and +50.4% at 3.95 and 4.63 ([What a marched flare is worth](#what-a-marched-flare-is-worth)). A flare shallow enough to turn the flow almost not at all is read by an older, rougher method instead. Nothing measures it ([A near-flat flare](#a-near-flat-flare)). Any other widening shape carries slender-body theory's share, and [a step](#a-step-in-radius) a share no tunnel run checks. The rest of the body keeps the method. A body led by a transition or a tube, or with a part that lifts behind a gap, flies slender-body theory whole ([issue #2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)). Body lift leaves out the fall in crossflow drag past the critical crossflow Reynolds number ([Body lift](#body-lift)). It reads too large at the few degrees a slope is fitted over. The body alone misses the 15% target the milestone set on six of eleven wind-tunnel rows, by +39.6% at worst. It is within 5% at Mach 3.96 and 4.63 ([The body alone, against the 15% target](#the-body-alone-against-the-15-target)). There are no damping coefficients for pitch and yaw: a flight takes that damping from each part's own local flow. The roll forcing near Mach 1.5 reads high, the roll damping reads high faster than sound, and no committed comparison checks roll below Mach 1.5 ([Roll: forcing and damping](#roll-forcing-and-damping)).
 
 ## Code and conventions
 
@@ -742,8 +742,8 @@ For a worked example with numbers, see
 
 > **How far to trust it.** As far as the method's own checks above, for a pointed nose and cylinder. A boattail behind them takes Washington and Pettis's measured increment ([WP68]), within about 15% for conical boattails of 4° to 9.5°. A steeper, shorter, longer or narrower boattail, like the Arcas Robin's 15°, is an extrapolation, and so is a transition that isn't conical. Past 16° nothing measures what a boattail carries: holding the 16° reading is worth 0.67 to 1.35 calibers of center of pressure at 30°, most at the lowest speeds. The join between the method and slender-body theory is a judgment, not a measurement, and no flight checks it yet.
 
-A flight past Mach 1.2, where the method starts to take over, with a boattail
-it flies warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the
+A flight past Mach 1.2, where the method starts to take over, warns if it has a boattail.
+That is [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the
 margin may read high or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 The fastest public flight compared is OpenRocket's *Dual parachute deployment* example, at Mach 1.147 in OpenRocket ([its report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)). The fastest compared with RocketPy is Prometheus: see its `max_mach` rows in the [validation report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md). The private flights that go faster are compared by whole-flight figures such as apogee, so none checks the join between the method and slender-body theory.
@@ -765,11 +765,11 @@ The fastest public flight compared is OpenRocket's *Dual parachute deployment* e
 
 A flight past Mach 1.2 with one of the first six raises [a warning](../VALIDATION.md#the-stability-warnings), with a size where one is known. A step, a lip or a flare raises it once its slender-body share reaches 0.02 per radian. That is 0.14 mm (0.005 in) of radius for a step on a 54 mm (2.1 in) rocket. Where a rocket has two of these parts, add their sizes: nothing says the errors cancel. The last two raise no warning of their own. Every body found with one already warns of its boattail, its flare or its steep tip. Two kinds of body still take slender-body theory whole, at every speed. Their first part is a transition or a tube, or a part that lifts sits behind a gap ([issue #2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)).
 
-<a id="a-tube-behind-a-boattail"></a>**A tube behind a boattail.** With only a caliber or two of tube ahead of the boattail, the march often can't read the tube behind it. Where it can, the two corners may leave the pressure almost no slope. The method then carries the lift just behind the corner along the whole tube. On a 54 mm (2.1 in) test rocket with 1 m (3.3 ft) of tail, that gave the tube 3 to 8 per radian, more than the rest of the body. So HPR Sim lets the lift fade no slower than it would along a tube in the boattail's place. The tube's share then stays between −0.09 and 0.87 per radian on eight test rockets, and 1 m (3.3 ft) of tail carries at most 0.07 more than 0.3 m (1 ft) (test `a_tail_tube_behind_a_boattail_carries_no_more_the_longer_it_is`).
+<a id="a-tube-behind-a-boattail"></a>**A tube behind a boattail.** With only a caliber or two of tube ahead of the boattail, the march often can't read the tube behind it. Where it can, the two corners may leave the pressure almost no slope. The method then carries the lift just behind the corner along the whole tube. So HPR Sim lets the lift fade no slower than it would along a tube in the boattail's place. The tube's share then stays between −0.09 and 0.87 per radian on eight test rockets, and 1 m (3.3 ft) of tail carries at most 0.07 more than 0.3 m (1 ft) (test `a_tail_tube_behind_a_boattail_carries_no_more_the_longer_it_is`).
 
 No tunnel run found says what such a tube carries. The check is first-order supersonic theory, a simpler model than the march, solved in the test `a_tail_tube_against_first_order_theory`. The test finds the flow at a small angle from doublets along the body's axis, by the procedure [NACA TN 2744](https://ntrs.nasa.gov/citations/19930083480) (pp. 11–12) gives for a body at no angle. This theory gives the tube a small share, mostly downward: −0.85 to 0.64 per radian on five test rockets at Mach 1.5, 2, 2.5, 3 and 3.5. There too the share barely grows with length: 1 m (3.3 ft) of tail is within 0.2 of 0.3 m (1 ft).
 
-Put the theory's share in place of HPR Sim's, and the center of pressure moves. Aft of the theory's is the side that flatters. The largest numbers are for fins of half size:
+Put the theory's share in place of HPR Sim's, and the center of pressure moves. The table says where HPR Sim's sits beside the theory's. Aft is the side that flatters. The largest numbers are for fins of half size:
 
 | tail | Mach 1.5 to 2.5 | Mach 1.5 to 3.5 |
 |--:|---|---|
@@ -792,7 +792,7 @@ So the flattering side grows with speed. The theory itself is weakest at the fas
 
 With the tests' full-size fins, each moved the center of pressure **aft**. So the rocket read more stable than one drawn a hair differently, the side that flatters. With small fins or none, a lip could move it forward, and so could a step or a steep tip at 0°. The sizes are kept as a record of how far apart the two theories sit. The tests that pinned them went with the rule.
 
-**What a small change of shape does now.** Two tests draw each of those shapes but the flare across its old edge. `no_shape_switches_the_method_off` takes every edge from both sides and finds the same reading. `the_shapes_move_the_reading_smoothly` draws each shape on in small steps, from Mach 1.25 to 4.9 at 0°, 4° and 15°. The largest move in one step:
+**What a small change of shape does now.** Two tests draw each of those shapes but the flare across its old edge. `no_shape_switches_the_method_off` takes every edge from both sides and finds the same reading. `the_shapes_move_the_reading_smoothly` draws each shape on in small steps, from Mach 1.3 to 3.5 at 0°, 4° and 15°. The largest move in one step:
 
 | the shape, drawn on in steps | normal force, the most in a step | center of pressure |
 |---|--:|--:|
@@ -966,7 +966,7 @@ Arcas Robin models.
 > **How far to trust it.** HPR Sim gives a lip in the wake no lift of its own faster than sound, which is what the measured pitching moment supports. The moment, though, bounds the lip rather than measuring it. Nothing measures a lip out of the wake.
 
 **The rule.** The method marches a lip as a tube of its fore radius. Slender-body theory's
-$2\,\Delta A/A_{\mathrm{ref}}$ is then added for as much of the lip as is **out of** the boattail's wake. So a lip wholly in the wake carries what a plain tube there would, −0.009 to −0.014 per radian on the Arcas Robin. Below the join it keeps slender-body theory's share, and the join blends the two, so nothing jumps. HPR Sim takes the shelter's share from
+$2\,\Delta A/A_{\mathrm{ref}}$ is then added for as much of the lip as is **out of** the boattail's wake. So a lip wholly in the wake carries what a plain tube there would: on the Arcas Robin −0.015 per radian at Mach 1.5, shrinking to −0.006 at Mach 4.63. Below the join it keeps slender-body theory's share, and the join blends the two, so nothing jumps. HPR Sim takes the shelter's share from
 its drag model ([ADR-030][adr-030], which takes the same lip's drag away). The lip is wholly in the wake up to a rise of a quarter of the boattail's drop in diameter. From a rise of half that drop it is not in the wake at all. The wake fades over any tube between them. On top of that fraction the normal force asks one thing the drag model doesn't. The lip must be no longer than the boattail's drop in diameter, the wake's own scale. Otherwise it grows out of the wake however little it rises. [ADR-039][adr-039], the lip's decision record, sets out the readings behind the share itself.
 
 **A lip part way out of the wake.** The drag model grades how much of a lip the wake covers, and since [M1.8e10](../decisions-and-roadmap.md#m1-8e10) the normal force reads the same number ([ADR-041][adr-041]). It is the whole wake fraction, not the rise alone. The shelter fades with
@@ -987,49 +987,49 @@ size (`a_lip_out_of_its_wake_reads_too_far_aft_if_it_carries_nothing`: lips 20 m
 (12 in) long, rising 1 mm (0.039 in) to 5 mm (0.20 in); a longer lip is worse). A flight with such a lip warns of it past Mach 1.2
 ([issue #120](https://github.com/nrdptel/fusionspace-eridanus/issues/120)).
 
-**Why nothing.** Three readings point the same way.
+**Why it adds nothing.** Three readings point the same way.
 
 - The tunnel itself. TN D-4014 ([D4014] p. 6) traces an odd chamber axial force at Mach 1.50 and 1.80, fins off, to the reflex lip. The report says the effect is "masked" once separation runs over the boattail at higher Mach numbers or the fins thicken the boundary layer. It says the longer model shows none of it, "probably because of the thicker boundary layer at the model base". So the lip does something at those two speeds, and those are the very rows whose moment implies a *negative* share below. What it does there isn't a normal force this model can carry.
 - Seiff's own limits. His embedded Newtonian flare method holds for "thin shock layers when the flow is not extensively separated" ([S62] p. 13). He notes that "a 90° ramp will invariably separate the flow" (p. 4). The Arcas lip's face stands about 57° to the axis, behind a 15° expansion.
 - The size, at most. Taken anyway as an upper bound (eq. 9, p. 12), Seiff's method gives 0.044 per radian at Mach 1.5, falling to 0.014 at 4.63. Slender-body theory gives 0.178 at every speed. For a conical flare at one dynamic pressure, eq. 9 is $2(q_1/q_\infty)\cos^2\theta\,\Delta A/A_{\mathrm{ref}}$. Here $q_1$ is the flow that has expanded through the boattail's turn. Seiff measures $\theta$ from the local stream. Here it is taken to the axis, 56.8°, the looser of the two.
 
-**What the moment says, and what it can't.** For each fins-off row, there is a share at the lip's station that would put HPR Sim's center of pressure on the measured one. It runs from −0.276 ± 0.068 per radian (short model, Mach 1.5) to +0.236 ± 0.084 (long, Mach 3.96). It changes sign with Mach number and with the model's length. Fitting one share:
+**What the moment says, and what it can't.** Take away the tube's share HPR Sim flies on the lip. For each fins-off row, there is then a whole share for the lip that would put HPR Sim's center of pressure on the measured one. It runs from −0.291 ± 0.068 per radian (short model, Mach 1.5) to +0.229 ± 0.084 (long, Mach 3.96). It changes sign with Mach number and with the model's length. Fitting one share:
 
 | rows | share, per radian | $\chi^2$ per degree of freedom | from zero | from slender-body theory's 0.178 |
 |---|--:|--:|--:|--:|
-| all eleven | +0.028 ± 0.019 | 4.7 | 1.5 σ | 8.0 σ |
-| the short model's six | −0.010 ± 0.022 | 6.8 | 0.5 σ | 8.4 σ |
-| the long model's five | +0.117 ± 0.034 | 0.9 | 3.4 σ | 1.8 σ |
+| all eleven | +0.019 ± 0.019 | 4.9 | 1.0 σ | 8.5 σ |
+| the short model's six | −0.019 ± 0.022 | 7.1 | 0.9 σ | 8.8 σ |
+| the long model's five | +0.108 ± 0.034 | 0.9 | 3.2 σ | 2.1 σ |
 
 A $\chi^2$ per degree of freedom of 1 means rows agreeing within their own error bars. The short model's
-6.8 means its rows disagree among themselves. The long model's 0.9 means its five agree, on a share of +0.117. That is five times Seiff's bound at that speed and three standard errors above zero, yet
+7.1 means its rows disagree among themselves. The long model's 0.9 means its five agree, on a share of +0.108. That is at least twice Seiff's bound at any of these speeds and three standard errors above zero, yet
 still two below slender-body theory's.
 
 So the moment does not settle the lip, and the model doesn't rest on it. Each row's share blames the lip for *every* miss in the center of pressure. HPR Sim's body alone reads 15% to 19% high against the tunnel on the long model at Mach 1.8 and 2.3. That shifts its center of
 pressure by far more than any lip. The short model's own fit comes out negative, which no flare can
-produce. What the moment does say is that slender-body theory's 0.178 at the base is too much. It is eight standard errors out on the short model, two on the long.
+produce. What the moment does say is that slender-body theory's 0.178 at the base is too much. It is nearly nine standard errors out on the short model, two on the long.
 
 **How it was checked.** The committed designs, fins off, through a flight's path, fitted at the
 tunnel's plotted angles as [Checking the shock-expansion method](#checking-the-shock-expansion-method)
 fits them. Slopes are on the body's cross-section; centers of pressure are aft
 of the nose tip. The last column is where HPR Sim's whole-body center of pressure would sit if the
-lip carried slender-body theory's share instead of a straight tube's. HPR Sim's slopes here are fitted over
+lip's whole share were slender-body theory's. HPR Sim's slopes here are fitted over
 the tunnel's angles, so they carry body lift. The same bodies' slopes at $\alpha \to 0$, in
 [Checking the shock-expansion method](#checking-the-shock-expansion-method)'s table, are lower.
 
 | model | Mach | measured, per rad | HPR Sim, as committed, per rad | vs measured | measured CP, calibers | HPR Sim's CP, calibers | HPR Sim's CP with the lip at slender-body theory's share, calibers |
 |---|--:|--:|--:|--:|--:|--:|--:|
-| short | 1.5 | 2.192 | 3.059 | +39.6% | 1.00 | 2.55 | 3.41 |
-| short | 1.8 | 2.613 | 3.278 | +25.5% | 2.36 | 3.01 | 3.79 |
-| short | 2.3 | 3.078 | 3.588 | +16.6% | 3.56 | 3.65 | 4.33 |
-| short | 2.96 | 3.284 | 3.830 | +16.6% | 3.21 | 3.71 | 4.40 |
-| short | 3.96 | 3.884 | 3.939 | +1.4% | 4.88 | 4.54 | 5.13 |
-| short | 4.63 | 4.149 | 3.943 | −5.0% | 5.05 | 4.70 | 5.28 |
-| long | 1.8 | 3.159 | 3.758 | +19.0% | 4.61 | 4.25 | 5.13 |
-| long | 2.3 | 3.525 | 4.061 | +15.2% | 5.04 | 4.85 | 5.64 |
-| long | 2.96 | 3.868 | 4.391 | +13.5% | 5.33 | 4.60 | 5.44 |
-| long | 3.96 | 4.455 | 4.420 | −0.8% | 6.19 | 5.17 | 5.95 |
-| long | 4.63 | 4.615 | 4.419 | −4.2% | 6.40 | 5.94 | 6.63 |
+| short | 1.5 | 2.192 | 3.059 | +39.6% | 1.00 | 2.55 | 3.48 |
+| short | 1.8 | 2.613 | 3.278 | +25.5% | 2.36 | 3.01 | 3.84 |
+| short | 2.3 | 3.078 | 3.588 | +16.6% | 3.56 | 3.65 | 4.37 |
+| short | 2.96 | 3.284 | 3.830 | +16.6% | 3.21 | 3.71 | 4.43 |
+| short | 3.96 | 3.884 | 3.939 | +1.4% | 4.88 | 4.54 | 5.16 |
+| short | 4.63 | 4.149 | 3.943 | −5.0% | 5.05 | 4.70 | 5.30 |
+| long | 1.8 | 3.159 | 3.758 | +19.0% | 4.61 | 4.25 | 5.19 |
+| long | 2.3 | 3.525 | 4.061 | +15.2% | 5.04 | 4.85 | 5.68 |
+| long | 2.96 | 3.868 | 4.391 | +13.5% | 5.33 | 4.60 | 5.47 |
+| long | 3.96 | 4.455 | 4.420 | −0.8% | 6.19 | 5.17 | 5.98 |
+| long | 4.63 | 4.615 | 4.419 | −4.2% | 6.40 | 5.94 | 6.65 |
 
 The rows are in
 [`validation/fixtures/aero/arcas-robin-lip.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/arcas-robin-lip.json),
@@ -1842,7 +1842,7 @@ form and the generalized method are the same reading, and the two branches meet.
 
 **In short:** a **step** is a joint where one part's radius does not match the next one's, so the rocket's outline jumps rather than bending. Examples are a 54 mm (2.1 in) tube butted straight onto a 75 mm (3.0 in) one, and a coupler standing proud of the airframe. The [shock-expansion method](#bodies-faster-than-sound) marches past the joint as if it were flush, and the step adds a share of its own there. **Nothing measures a bare step's normal force faster than sound,** so that share is a judgment, and a flight with a step warns of it ([issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)).
 
-**The march.** The joint is drawn out into a short cone, away from the axis and back. As that cone shrinks to no length, the march turns the flow away and then back by the same angle, at the same radius. The pressure, its gradient and the loading all return to what they were (test `a_step_is_the_limit_of_a_drawn_out_joint`). So the tube behind a step carries the same loading as before, on its own radius. That is HPR Sim's reading, not the report's. Every turn of this march is without loss, while TN 3527 (Appendix B, p. 26) wants a shock where a body has a sharp concave corner. Turned 16° out and back through a plane one, the flow would lose 6% of its total pressure at Mach 1.6 and 22% at Mach 3. Its static pressure would still return within 4%.
+**The march.** The joint is drawn out into a short cone, away from the axis and back. As that cone shrinks to no length, the march turns the flow away and then back by the same angle, at the same radius. The pressure, its gradient and the loading all return to what they were (test `a_step_is_the_limit_of_a_drawn_out_joint`). So the tube behind a step carries the same loading as before, on its own radius. That is HPR Sim's reading, not the report's. Every turn of this march is without loss, while TN 3527 (Appendix B, p. 26) wants a shock where a body has a sharp concave corner. That shock's loss is left out.
 
 **A step down** is a [boattail](#the-body-faster-than-sound-in-a-flight) of no length. HPR Sim already reads a boattail steeper than 16° at that angle, since the flow leaves its wall. A step down takes the same reading: Washington and Pettis's increment for a 16° boattail between the same two radii, at the joint. So a chamfer drawn steeper and steeper closes on the step's reading (test `a_steepening_boattail_becomes_a_step`). Their boattails ran from 4° to 9.5°, so 16° already stretches the correlation. A small step stretches it further: at Mach 3, one of less than 27% of the radius reads the held end of their curve.
 
@@ -1861,7 +1861,7 @@ form and the generalized method are the same reading, and the two branches meet.
 
 The error grows with the step, and with its distance from the center of pressure. The worst place on that rocket is its base: there, each millimeter of a step up whose real share is nothing reads the center of pressure 0.09 calibers too far aft. Smaller fins hold it less: with fins half the size the same millimeter is worth 0.35. `a_step_reads_between_nothing_and_potential_flow` pins the table and both bounds.
 
-**The nearest measurement** is a notch, not a step. NASA TN D-916 ([J61] pp. 6, 10, 11) cut one into a blunt-nosed cylinder at Mach 3.10. It steps down at 45° to 0.47 of the area, then flares back out at 5.57°. The notch changed the pitching moment's slope by about 0.6 (±0.15) of what slender-body theory gives for it. The test doesn't separate the step from the flare. By itself the step's share could be anything from nothing to about 0.8 of slender-body theory's, and HPR Sim's 0.23 at Mach 3 is inside that.
+**The nearest measurement** is a notch, not a step. NASA TN D-916 ([J61] pp. 6, 10, 11) cut one into a blunt-nosed cylinder at Mach 3.10. It steps down at 45° to 0.47 of the area, then flares back out at 5.57°. The test doesn't separate the step from the flare, so it doesn't check either.
 
 **What this replaced.** Until [M1.14d](../decisions-and-roadmap.md#m1-14d) a step took the whole body off the method, whatever its size past a few hundredths of a nanometer. [M1.8e15](../decisions-and-roadmap.md#m1-8e15) measured that at −8.65% of the normal force and 1.03 calibers of center of pressure, and [ADR-049][adr-049] kept it. [ADR-489][adr-489] sets out what changed.
 
@@ -1871,7 +1871,7 @@ The error grows with the step, and with its distance from the center of pressure
 
 **In short:** the march starts from the flow on the tip's cone, and that flow must be faster than sound. The cone where it falls to Mach 1 is the *sonic angle*. It grows with speed: 25.3° at Mach 1.5, 36.6° at Mach 2 and 46.4° at Mach 3. HPR Sim reads a tip at its own angle up to 2° short of that. It reads a steeper tip as a cone 2° short of it.
 
-> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. The slope reads 25% low to 12% high and the center of pressure 0.46 calibers forward to 0.35 aft of the tunnel's. On six of those eight runs the body's push toward unstable reads low, the side that flatters. Nothing checks a steep tip past Mach 2.
+> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Like for like, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. On five of those eight runs the body's push toward unstable reads low, the side that flatters. Nothing checks a steep tip past Mach 2.
 
 **The rule.** The nose ahead of where its wall falls to the limiting angle carries that cone's slope on its own area. The march starts there, with that cone's flow. It is what a flare past its corner's limit already does ([A flare through the method](#a-flare-through-the-method)). The reading is continuous in the tip's angle and in the speed.
 
@@ -1892,11 +1892,20 @@ The error grows with the step, and with its distance from the center of pressure
 | 40° | 2.5 | 1.96 | 33.9° | 2.62 | 2.13 | 0.72 | 0.26 | −13.7% | −14.2% |
 | 40° | 5 | 1.96 | 33.9° | 2.46 | 2.39 | 0.57 | 0.62 | −3.4% | −10.3% |
 
-HPR Sim's moment is closer to the tunnel's than slender-body theory's on all twenty runs. That theory reads low on every one, by 9% to 34%. HPR Sim reads 22% low to 10% high. Behind the short tube it reads low on every run, by 2% to 22%. At Mach 1.96 that miss grows with the tip's angle, from 4% at 10° to 7% at 20° and 22% at 33°. That 33° tip is read at its own angle there, so the miss is the march's own behind a cone, not the steep tip's rule. Behind the long tubes the moment errs both ways, but the center of pressure sits aft of the tunnel's on all twelve runs, by 0.05 to 0.56 calibers. Aft is the side that flatters, and a flight past Mach 1.4 warns of it. Finding what it misses is the next piece of work ([issue #2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139)).
+The table's readings are at no angle of attack. There HPR Sim's moment is closer to the tunnel's than slender-body theory's on all twenty runs. That theory reads low on every one, by 9% to 34%, and HPR Sim reads 22% low to 10% high.
+
+**Like for like** is a fairer test. Twelve runs have a tube of five calibers or a little more, the long ones below. Eight have one half as long. The measured slopes are straight lines over a few degrees, so they hold some crossflow lift. Fit HPR Sim over the same angles, with the [body lift](#body-lift) a flight adds, and its moment rises by 3 to 11 points:
+
+| tube | runs | runs the moment reads low on | moment, HPR Sim | center of pressure, HPR Sim | runs closer than slender-body theory with the same body lift |
+|---|--:|--:|--:|---|--:|
+| the long ones | 12 | 2 | −5.9% to +15.9% | 0.23 to 0.67 calibers aft | 8 |
+| the short one | 8 | 6 | −17.2% to +4.7% | 0.41 calibers forward to 0.12 aft | 8 |
+
+So behind the long tubes the center of pressure sits aft of the tunnel's on all twelve runs. Aft is the side that flatters, and a flight past Mach 1.4 warns of it. Behind the short tube the largest miss is a 33° tip's at Mach 1.96, 17% low. HPR Sim reads that tip at its own angle there. So the miss is the march's own behind a cone, not the steep tip's rule. Finding what it misses is the next piece of work ([issue #2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139)).
 
 At Mach 1.46 the shock stands off a 33° or a 40° tip, which no method here computes, and 13% of the reading there is still slender-body theory's.
 
-The measured slopes are straight lines over a few degrees, so they may hold some crossflow lift. The table's readings hold none. With the [body lift](#body-lift) a flight adds, fitted over the same angles, the moment reads 17% low to 16% high on the eight steep-tip runs. The rows are in
+The rows, on both bases, are in
 [`validation/fixtures/aero/cone-cylinders.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/cone-cylinders.json), written by `cargo xtask aero`.
 
 ### Blunt tips
@@ -2177,10 +2186,7 @@ So the cap HPR Sim flies is set by the march's range rather than by a chart's ed
 the method has a *rule* for what the loading does where the surface pressure crosses its tangent cone's. Such a rule is one whose answer stops changing as the nose is cut finer. It is judged together with the reading of $\eta < 0$ that sets the gap it sheds. TN 3527 does not state either, because its own bodies never cross. So this is a modeling decision rather than a measurement to look up ([issue #108: a steeper handover crosses the tangent cone above Mach
 4](https://github.com/nrdptel/fusionspace-eridanus/issues/108)). The milestone that would then move the
 cap, [M1.8e16, the blunt tip's handover past 24°](../decisions-and-roadmap.md#m1-8e16), waits on that ([ADR-044][adr-044] records the measurement behind this section). Both are deferred
-as beyond the [operating envelope](../VALIDATION.md#operating-envelope), since the crossing bites above Mach 4. The vertical-tip switch's error below that is part of
-[M1.14d: supersonic accuracy](../decisions-and-roadmap.md#m1-14d), and of
-[M1.14h: the extended band](../decisions-and-roadmap.md#m1-14h) above Mach 2.5
-([ADR-143][adr-143]).
+as beyond the [operating envelope](../VALIDATION.md#operating-envelope), since the crossing bites above Mach 4.
 All three tables are held to
 [`blunt-tips.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/blunt-tips.json)
 by a test, cell by cell. The second shows the two ends of the sweep, and the fixture holds 26° and
@@ -4032,7 +4038,8 @@ other programs.
   ([#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120),
   [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
 - **The body behind a steep pointed tip reads its push toward unstable low on most measured runs,**
-  the side that flatters. On four cone-cylinders with tips of 33° and 40° it reads 22% low to 7% high
+  the side that flatters. On four cone-cylinders with tips of 33° and 40° it reads 22% low to 7% high at no
+  angle of attack, and 18% low to 16% high with body lift
   ([A steep pointed tip](#a-steep-pointed-tip),
   [issue #2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139)).
 - **The body alone misses the 15% target on six of eleven wind-tunnel rows**, the one
@@ -4054,7 +4061,7 @@ other programs.
   each part's moment as computed, so no number reads wrong
   ([ADR-201](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md)).
 - **A blunt tip's handover is capped where the method's march still settles, not where its
-  theory runs out.** The cap is 24° and the cone slopes reach 30°. At 30° the committed Arcas
+  theory runs out.** The cap is 24° and the cone slopes reach 47.5°. At 30° the committed Arcas
   Robin nose reads nearer the report's own sphere-cone. But its answer starts to follow the element
   count above Mach 4, so the cap stays. What that is worth is measured on both sides in
   [What the cap is worth](#what-the-cap-is-worth). The way out is
@@ -4100,7 +4107,7 @@ other programs.
   - Between Mach 0.8 and linear theory's start $M_s$, the normal force is the straight-line join
     of [Fins through Mach 1](#fins-through-mach-1). Against the wind tunnel its slope reads up to
     27.1% high (Mach 1.2), and its CP 0.67 to 1.35 calibers aft at Mach 0.9: the flight margin reads high
-    ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) warns). The body alone reads up to 37.7% high, at Mach 1.5, still 14% to 17% high at Mach 2.96, and within
+    ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) warns). The body alone reads up to 39.6% high, at Mach 1.5, and still 13.5% to 16.6% high at Mach 2.96. It is within
     5% from Mach 3.96 to 4.63 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - Below the join, from Mach 0.6 (the slowest point of the TN D-4013 tunnel tests) to 0.8, the
     fins are still on Prandtl-Glauert, yet the short Arcas Robin model's CP reads 0.117 calibers
@@ -4176,10 +4183,10 @@ reason below.
 
 The short model (the Arcas Robin itself, 18.2 calibers long), rows outside the targets in bold.
 The last column is the body alone: the fins-off wind-tunnel reading, and HPR Sim's body terms fitted
-the same way. The design's lip sits in the boattail's wake and carries nothing faster than sound
+the same way. The design's lip sits in the boattail's wake and adds no lift of its own faster than sound
 ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)). The design's vertical tip flies behind a
 Newtonian cap ([Blunt tips](#blunt-tips)). So the body flies the method to its base from Mach 1.2.
-With fins off it reads 3.02 to 3.95 per radian from Mach 1.5, where it read 1.90 to 2.09 on slender-body
+With fins off it reads 3.06 to 3.94 per radian from Mach 1.5, where it read 1.90 to 2.09 on slender-body
 theory. Below the join its [body lift](#body-lift) grows as $\sin^2\alpha$ and with the crossflow Mach number. So
 the body terms' fitted slope moves a little with Mach and with the angles each plot covers (1.90
 to 2.09). From Mach 0.6 to 1.2 the fins-off readings, on a coarse grid (±0.02 per point), scatter
@@ -4193,12 +4200,12 @@ from 1.41 to 2.88 with no trend. So they don't settle whether HPR Sim's 1.91 is 
 | **0.95** | 11.88 | 13.74 | +15.6% | 0.7952 | 0.8342 | +0.68 | 2.88 / 1.92 |
 | 1 | 15.79 | 14.69 | −6.9% | 0.8690 | 0.8455 | −0.41 | 1.58 / 1.92 |
 | **1.2** | 15.42 | 18.54 | +20.2% | 0.8862 | 0.8798 | −0.11 | 2.43 / 1.92 |
-| 1.5 | 13.43 | 14.61 | +8.8% | 0.8137 | 0.8282 | +0.25 | 2.19 / 3.02 |
-| 1.8 | 11.99 | 12.46 | +3.9% | 0.7908 | 0.7883 | −0.04 | 2.61 / 3.29 |
-| 2.3 | 9.89 | 10.50 | +6.2% | 0.7505 | 0.7369 | −0.24 | 3.08 / 3.60 |
-| 2.96 | 8.77 | 9.10 | +3.7% | 0.6967 | 0.6858 | −0.19 | 3.28 / 3.84 |
-| 3.96 | 7.73 | 7.85 | +1.6% | 0.6312 | 0.6330 | +0.03 | 3.88 / 3.95 |
-| 4.63 | 7.55 | 7.30 | −3.3% | 0.5876 | 0.6073 | +0.34 | 4.15 / 3.95 |
+| 1.5 | 13.43 | 14.65 | +9.1% | 0.8137 | 0.8274 | +0.24 | 2.19 / 3.06 |
+| 1.8 | 11.99 | 12.44 | +3.8% | 0.7908 | 0.7880 | −0.05 | 2.61 / 3.28 |
+| 2.3 | 9.89 | 10.49 | +6.1% | 0.7505 | 0.7366 | −0.24 | 3.08 / 3.59 |
+| 2.96 | 8.77 | 9.09 | +3.6% | 0.6967 | 0.6855 | −0.20 | 3.28 / 3.83 |
+| 3.96 | 7.73 | 7.85 | +1.5% | 0.6312 | 0.6326 | +0.03 | 3.88 / 3.94 |
+| 4.63 | 7.55 | 7.29 | −3.4% | 0.5876 | 0.6068 | +0.34 | 4.15 / 3.94 |
 
 | reference, Mach | $C_{N\alpha}$ difference | CP difference, calibers | rows within both targets |
 |---|--:|--:|---|
@@ -4211,7 +4218,7 @@ from 1.41 to 2.88 with no trend. So they don't settle whether HPR Sim's 1.91 is 
 
 What the misses come from:
 
-- **Faster than sound, every slope now passes, and the long model's CP at Mach 1.8 and 2.3 does not.** Until [M1.8e7](../decisions-and-roadmap.md#m1-8e7) and [M1.8e8](../decisions-and-roadmap.md#m1-8e8) the committed designs' vertical tip and lip kept the shock-expansion method off. So their bodies flew slender-body theory past Mach 1. They lifted 2.0 to 2.6 per rad where the tunnel's body alone lifts 2.2 to 4.6. The short model read −16.3% at Mach 2.96 and −28.0% at 4.63. With the cap ([Blunt tips](#blunt-tips)) and the lip carrying nothing in the boattail's wake ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)), the body grows with Mach. It grows as the measurement does, though less steeply.  The whole rocket's rows from Mach
+- **Faster than sound, every slope now passes, and the long model's CP at Mach 1.8 and 2.3 does not.** Until [M1.8e7](../decisions-and-roadmap.md#m1-8e7) and [M1.8e8](../decisions-and-roadmap.md#m1-8e8) the committed designs' vertical tip and lip kept the shock-expansion method off. So their bodies flew slender-body theory past Mach 1. They lifted 2.0 to 2.6 per rad where the tunnel's body alone lifts 2.2 to 4.6. The short model read −16.3% at Mach 2.96 and −28.0% at 4.63. With the cap ([Blunt tips](#blunt-tips)) and the lip adding nothing in the boattail's wake ([A lip in a boattail's wake](#a-lip-in-a-boattails-wake)), the body grows with Mach. It grows as the measurement does, though less steeply.  The whole rocket's rows from Mach
   1.5 read +9.1% to −3.4% (short) and +9.3% to −2.4% (long). What is left is the body reading *high*: 15% to 19% above the tunnel fins off, at Mach 1.8 and 2.3 on the long model. That pulls the whole rocket's CP 0.53 and 0.52 calibers forward of the measured one, just outside the half-caliber target. [M1.8e6](../decisions-and-roadmap.md#m1-8e6) sized that excess and left it ([ADR-037][adr-037]). The body alone is judged against the 15% target in [The body alone, against the 15% target](#the-body-alone-against-the-15-target).  The fins' share is the fins-on reading less the fins-off one. It agrees with HPR Sim's fins within −1.4% to +7.0% at Mach 3.96 and 4.63. That agreement carries about 5% of doubt of its own. Over the boattail the models' fin roots follow its 15° surface below the cylinder. The design leaves that strip out, about 0.32 in² of each fin's 5.8 in² (5.5%).
 - **Mach 0.6, within the targets by errors that cancel.** Both models pass there. But HPR Sim's body is 25% and 19% above the fins-off readings, which are poorly determined at these speeds. HPR Sim's fins' share is 9.3% and 3.9% below the measured one.
 - **Transonic, Mach 0.8 to 1.2.** The fins' measured share lifts less at Mach 0.8 and 0.9 than at
@@ -4219,7 +4226,7 @@ What the misses come from:
 - **RASAero II** keeps its slope and CP constant through subsonic flow, where HPR Sim's rise with Prandtl-Glauert, so they part from Mach 0.8. Past Mach 1.2 Calisto's von Kármán nose flies the shock-expansion method behind a [Newtonian cap](#blunt-tips), so its cylinder carries lift. Mach 1.5 reads +12.9% and Mach 2 +8.3% (−3.1% and −16.8% on slender-body theory, before [M1.8e7](../decisions-and-roadmap.md#m1-8e7)). The wind tunnel sides with neither there. Below that the agreement is partly by construction: the Calisto design has the 2018 fins because they reproduce this export at low speed ([ADR-009][adr-009]). Past Mach 1 the result rests on the choice of RASAero's columns. RASAero's secant slope and CP to 4° include its crossflow lift. Against them, 3 of the 11 rows from Mach 0.8 are within the targets, not 7. The tightest of the three passes at Mach 1 by 0.00002 calibers. Against them Mach 2 is −9.6%. That comparison is a summary in the fixture's `secant_comparison`, not a second set of rows. The export stays in `refs/`, and the fixture commits its values once ([ADR-009][adr-009], [ADR-027][adr-027]). Calisto has no fins-off data, so its body and fins can't be split as the wind tunnel's can.
 
 So, for fins like these, whose linear theory starts at $M_s = 1.2$, trust HPR Sim's slope to about
-10% from Mach 1.5 up. The rows run +9.4% to −3.3%. From Mach 1.5 up, trust its CP to about half a
+10% from Mach 1.5 up. From Mach 1.5 up, trust its CP to about half a
 caliber. The long model misses that by 0.03 at Mach 1.8 and 0.02 at 2.3. Between Mach 0.8 and
 $M_s$, in the join, trust neither. A fin set's own $M_s$ is
 [`FinSetAero::fin`](../api/hpr_aero/model/struct.FinSetAero.html#structfield.fin)`.supersonic_mach`,

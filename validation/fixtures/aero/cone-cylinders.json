@@ -1,6 +1,6 @@
 {
   "generator": "cargo xtask aero (xtask/src/aero_cone_cylinders.rs)",
-  "note": "Cone-cylinders measured in NASA CR-413 (Figs. 7(h), 7(i), 8(h), 8(i), read off the charts to about 0.03 per radian and 0.03 calibers; the report states no test accuracy) and ARC CP 507 (p. 6, tabulated; tips rounded to a fifth of the body's radius), against HPR Sim's body as a flight reads it, per radian on the cylinder's cross-section. cp_calibers is behind the shoulder. hpr is the slope where the angle of attack vanishes, the shock-expansion method's own (blended with slender-body theory below Mach 1.5); hpr_fitted is a straight line through HPR Sim's force over fitted_to_deg, as the measured slope is one, so it holds body lift too. slender_body is what a tip past 30 degrees read before. body_moment_error is the error in the body's moment about a point 8 calibers behind the shoulder, minus being the side that flatters a rocket's stability. tip_read_at_deg is the angle the tip is read at: its own, or 2 degrees short of the one whose surface flow is sonic.",
+  "note": "Cone-cylinders measured in NASA CR-413 (Figs. 7(h), 7(i), 8(h), 8(i), read off the charts to about 0.03 per radian and 0.03 calibers; the report states no test accuracy) and ARC CP 507 (p. 6, tabulated; tips rounded to a fifth of the body's radius), against HPR Sim's body as a flight reads it, per radian on the cylinder's cross-section. cp_calibers is behind the shoulder. hpr is the slope where the angle of attack vanishes, the shock-expansion method's own (blended with slender-body theory below Mach 1.5); hpr_fitted is a straight line through HPR Sim's force over fitted_to_deg, as the measured slope is one, so it holds body lift too, and is the like-for-like reading. slender_body is what a tip past 30 degrees read before, and slender_body_fitted the same with HPR Sim's body lift added. body_moment_error is the error in the body's moment about a point 8 calibers behind the shoulder, minus being the side that flatters a rocket's stability. tip_read_at_deg is the angle the tip is read at: its own, or 2 degrees short of the one whose surface flow is sonic.",
   "rows": [
     {
       "cylinder_calibers": 2.5,
@@ -31,6 +31,13 @@
         "c_n_alpha_error": -0.24442765394786548,
         "cp_calibers": -0.9452136366029515,
         "cp_error_calibers": -0.4752136366029516
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1314111152138312,
+        "c_n_alpha": 2.2100437928084578,
+        "c_n_alpha_error": -0.16507601329487798,
+        "cp_calibers": -0.8115181397191948,
+        "cp_error_calibers": -0.34151813971919487
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 10.0
@@ -65,6 +72,13 @@
         "cp_calibers": -0.9452136366029515,
         "cp_error_calibers": -0.3852136366029515
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.07697933415277514,
+        "c_n_alpha": 2.363521094339999,
+        "c_n_alpha_error": -0.07385537055642677,
+        "cp_calibers": -0.5311264012826947,
+        "cp_error_calibers": 0.028873598717305327
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 10.0
     },
@@ -97,6 +111,13 @@
         "c_n_alpha_error": -0.3297587131367292,
         "cp_calibers": -0.9452136366029515,
         "cp_error_calibers": -0.7052136366029516
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.20779672399471139,
+        "c_n_alpha": 2.2106872076703192,
+        "c_n_alpha_error": -0.2591530805394372,
+        "cp_calibers": -0.8112062327756894,
+        "cp_error_calibers": -0.5712062327756894
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 10.0
@@ -131,6 +152,13 @@
         "cp_calibers": -0.9452136366029515,
         "cp_error_calibers": -0.5952136366029516
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1676372843748135,
+        "c_n_alpha": 2.3644814275319948,
+        "c_n_alpha_error": -0.1852234915465215,
+        "cp_calibers": -0.530227127758612,
+        "cp_error_calibers": -0.18022712775861205
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 10.0
     },
@@ -163,6 +191,13 @@
         "c_n_alpha_error": -0.15895710681244746,
         "cp_calibers": -0.9452136366029515,
         "cp_error_calibers": -0.17521363660295153
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.08721607101125317,
+        "c_n_alpha": 2.1846115749198223,
+        "c_n_alpha_error": -0.0813239802692085,
+        "cp_calibers": -0.7137520576373885,
+        "cp_error_calibers": 0.05624794236261155
       },
       "source": "ARC CP 507",
       "tip_read_at_deg": 10.0
@@ -197,6 +232,13 @@
         "cp_calibers": -0.9452136366029515,
         "cp_error_calibers": -0.3952136366029515
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1514291656968466,
+        "c_n_alpha": 2.1848824396355617,
+        "c_n_alpha_error": -0.16734663123644755,
+        "cp_calibers": -0.7134465618816646,
+        "cp_error_calibers": -0.1634465618816645
+      },
       "source": "ARC CP 507",
       "tip_read_at_deg": 10.0
     },
@@ -229,6 +271,13 @@
         "c_n_alpha_error": -0.30939226519337015,
         "cp_calibers": -0.4579129032424371,
         "cp_error_calibers": -0.577912903242437
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.20772174850988423,
+        "c_n_alpha": 2.1637491337391648,
+        "c_n_alpha_error": -0.25284905602929386,
+        "cp_calibers": -0.35594557180521946,
+        "cp_error_calibers": -0.47594557180521946
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 20.0
@@ -263,6 +312,13 @@
         "cp_calibers": -0.4579129032424371,
         "cp_error_calibers": -0.4379129032424371
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.14245742649619952,
+        "c_n_alpha": 2.31330276486531,
+        "c_n_alpha_error": -0.1513929696018672,
+        "cp_calibers": -0.10444786943826426,
+        "cp_error_calibers": -0.08444786943826425
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 20.0
     },
@@ -295,6 +351,13 @@
         "c_n_alpha_error": -0.3946731234866828,
         "cp_calibers": -0.4579129032424371,
         "cp_error_calibers": -0.7379129032424372
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.2910423585395038,
+        "c_n_alpha": 2.164180200683312,
+        "c_n_alpha_error": -0.3449817794542033,
+        "cp_calibers": -0.35572633004697657,
+        "cp_error_calibers": -0.6357263300469767
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 20.0
@@ -329,6 +392,13 @@
         "cp_calibers": -0.4579129032424371,
         "cp_error_calibers": -0.577912903242437
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.2509476092842976,
+        "c_n_alpha": 2.314065397953867,
+        "c_n_alpha_error": -0.27161932705260716,
+        "cp_calibers": -0.10363736719582575,
+        "cp_error_calibers": -0.22363736719582575
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 20.0
     },
@@ -361,6 +431,13 @@
         "c_n_alpha_error": -0.20854768500197862,
         "cp_calibers": -0.4579129032424371,
         "cp_error_calibers": -0.2379129032424371
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.14110194858801184,
+        "c_n_alpha": 2.1594403381813874,
+        "c_n_alpha_error": -0.1454529726231154,
+        "cp_calibers": -0.26185307118595713,
+        "cp_error_calibers": -0.04185307118595713
       },
       "source": "ARC CP 507",
       "tip_read_at_deg": 20.0
@@ -395,6 +472,13 @@
         "cp_calibers": -0.4579129032424371,
         "cp_error_calibers": -0.5279129032424371
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.24193009341086025,
+        "c_n_alpha": 2.1596462663430023,
+        "c_n_alpha_error": -0.2723563792644871,
+        "cp_calibers": -0.2615915098319311,
+        "cp_error_calibers": -0.3315915098319311
+      },
       "source": "ARC CP 507",
       "tip_read_at_deg": 20.0
     },
@@ -427,6 +511,13 @@
         "c_n_alpha_error": -0.28083423229054305,
         "cp_calibers": -0.25664416063576384,
         "cp_error_calibers": -0.7366441606357639
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1619039102022215,
+        "c_n_alpha": 2.1460434340924976,
+        "c_n_alpha_error": -0.22831951309151477,
+        "cp_calibers": -0.16721778274887858,
+        "cp_error_calibers": -0.6472177827488785
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 22.062894000000004
@@ -461,6 +552,13 @@
         "cp_calibers": -0.25664416063576384,
         "cp_error_calibers": -0.33664416063576386
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.04483626920588224,
+        "c_n_alpha": 2.29276683309144,
+        "c_n_alpha_error": -0.04587314478092375,
+        "cp_calibers": 0.07139312083146045,
+        "cp_error_calibers": -0.008606879168539555
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 22.062894000000004
     },
@@ -493,6 +591,13 @@
         "c_n_alpha_error": -0.33687002652519893,
         "cp_calibers": -0.25664416063576384,
         "cp_error_calibers": -0.7966441606357639
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.22076932654776737,
+        "c_n_alpha": 2.1467248903115785,
+        "c_n_alpha_error": -0.2882211902149938,
+        "cp_calibers": -0.16694841717681738,
+        "cp_error_calibers": -0.7069484171768174
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 33.0
@@ -527,6 +632,13 @@
         "cp_calibers": -0.25664416063576384,
         "cp_error_calibers": -0.6566441606357638
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.16832464071557662,
+        "c_n_alpha": 2.2938028683610123,
+        "c_n_alpha_error": -0.20271016045845935,
+        "cp_calibers": 0.07222716622579985,
+        "cp_error_calibers": -0.3277728337742002
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 33.0
     },
@@ -559,6 +671,13 @@
         "c_n_alpha_error": -0.27299163940385307,
         "cp_calibers": -0.19862559876570166,
         "cp_error_calibers": -0.7786255987657016
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.14907420111178415,
+        "c_n_alpha": 2.140992576066139,
+        "c_n_alpha_error": -0.2217402486128175,
+        "cp_calibers": -0.1128047756505712,
+        "cp_error_calibers": -0.6928047756505712
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 22.062894000000004
@@ -593,6 +712,13 @@
         "cp_calibers": -0.19862559876570166,
         "cp_error_calibers": -0.18862559876570165
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.0026612169784892004,
+        "c_n_alpha": 2.286635178433039,
+        "c_n_alpha_error": 0.014028903961436301,
+        "cp_calibers": 0.12183832157696439,
+        "cp_error_calibers": 0.1318383215769644
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 22.062894000000004
     },
@@ -626,6 +752,13 @@
         "cp_calibers": -0.19862559876570166,
         "cp_error_calibers": -0.9186255987657016
       },
+      "slender_body_fitted": {
+        "body_moment_error": -0.09045033488262844,
+        "c_n_alpha": 2.1417379904267446,
+        "c_n_alpha_error": -0.1837888755995638,
+        "cp_calibers": -0.11251080033788209,
+        "cp_error_calibers": -0.832510800337882
+      },
       "source": "NASA CR-413",
       "tip_read_at_deg": 33.906546
     },
@@ -658,6 +791,13 @@
         "c_n_alpha_error": -0.18732222673709864,
         "cp_calibers": -0.19862559876570166,
         "cp_error_calibers": -0.7686255987657016
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.014433282247529489,
+        "c_n_alpha": 2.2877553465817355,
+        "c_n_alpha_error": -0.0703960395848291,
+        "cp_calibers": 0.12270921303903053,
+        "cp_error_calibers": -0.4472907869609694
       },
       "source": "NASA CR-413",
       "tip_read_at_deg": 33.906546

@@ -931,7 +931,7 @@ impl ShockExpansionBody {
             let index = flows
                 .partition_point(|f| f.corner_x_m <= x)
                 .saturating_sub(1);
-            flows[index].at(x).1
+            flows[index].loading(x)
         };
         let mut breaks: Vec<f64> = flows
             .iter()
@@ -1004,6 +1004,7 @@ impl ShockExpansionBody {
                 cone_pressure: cone.surface_pressure_ratio,
                 cone_slope: vertex_slope,
                 least_rate: 0.0,
+                short_of_sonic: 1.0,
             };
             (
                 None,
@@ -1154,6 +1155,7 @@ impl ShockExpansionBody {
             cone_pressure: cone.surface_pressure_ratio,
             cone_slope,
             least_rate: 0.0,
+            short_of_sonic: 1.0,
         };
         let loading = if held_tip_rad.is_some() {
             CapLoading::Held {
@@ -1429,7 +1431,23 @@ fn turned(
         cone_pressure,
         cone_slope,
         least_rate: 0.0,
+        short_of_sonic: lambda(p2, m2.max(inverse_prandtl_meyer(SONIC_MARGIN_RAD)))
+            .min(lambda(p2, m2))
+            / lambda(p2, m2),
     };
+    // On a tube or a boattail whose pressure sits exactly at its tangent cone's, eq. 9 has no rate:
+    // it grows past any bound as the gap closes from the side that relaxes, and the other side is
+    // refused below. So this is refused too.
+    if flow.pressure == flow.cone_pressure
+        && flow.gradient != 0.0
+        && element.angle_rad <= CONE_ANGLE_FLOOR_RAD
+    {
+        return Err(AeroError::Unsupported(format!(
+            "behind the corner at {} m, the pressure is its tangent cone's and still changing, so \
+             the rate it relaxes at has no value",
+            element.corner_x_m
+        )));
+    }
     // Where the element has no tangent cone of its own (a cylinder's is the free
     // stream, a boattail's is footnote 8's), there is nothing for the reduction to
     // relax toward, and a reduced element would carry its corner's loading over any
@@ -1463,6 +1481,11 @@ const HANDOVER_CORNER_RAD: f64 = 1e-9;
 /// The steepest a wall that narrows is taken to be, as a slope: 89.99994°. A profile that closes on
 /// a vertical wall has an infinite one at its end, and the corners' arithmetic needs a number.
 const STEEPEST_WALL: f64 = 1e6;
+
+/// How much further the flow behind a corner could turn before it slows to Mach 1, rad, below which
+/// the lift reads the corner's loading no larger ([`ElementFlow::loading`]): 2°, the margin a
+/// pointed tip keeps ([`TIP_MARGIN_DEG`]). Mach 1.13.
+const SONIC_MARGIN_RAD: f64 = TIP_MARGIN_DEG * PI / 180.0;
 
 /// Below this angle an element is a cylinder: its tangent cone is the free stream.
 const CONE_ANGLE_FLOOR_RAD: f64 = 1e-9;
@@ -1500,10 +1523,15 @@ struct ElementFlow {
     /// The slowest `η` may grow, per m: on a tube behind a boattail, as it would on one in the
     /// boattail's place ([`Self::decay_rate`]); zero elsewhere.
     least_rate: f64,
+    /// How much of `load` the lift counts ([`Self::loading`]): 1 but where the flow behind the
+    /// corner is within [`SONIC_MARGIN_RAD`] of turn of Mach 1.
+    short_of_sonic: f64,
 }
 
 impl ElementFlow {
-    /// `dη/dx` from eq. 9: zero where the pressure already sits at its tangent cone's.
+    /// `dη/dx` from eq. 9: zero where the pressure already sits at its tangent cone's. With a
+    /// gradient that is the reading of an element with a cone of its own, whose rate has a pole there
+    /// and is zero on the far side; [`turned`] refuses any other.
     fn eta_rate(&self) -> f64 {
         let gap = self.cone_pressure - self.pressure;
         if gap == 0.0 || self.gradient == 0.0 {
@@ -1530,12 +1558,25 @@ impl ElementFlow {
     /// on its fineness-3 ogive at Mach 5.05 (issue #81).
     ///
     /// Behind a boattail the two corners can leave a tube almost no gradient, and then eq. 9 carries
-    /// the loading along the whole of it, however long: 3 to 8 per radian on a 1 m tail of 54 mm.
+    /// the loading along the whole of it, however long.
     /// First-order supersonic theory gives 1 m of tail within 0.2 per radian of what it gives 0.3 m. So
     /// there HPR Sim lets it relax no slower than along a tube in the boattail's place
     /// ([`Self::least_rate`], ADR-489).
     fn decay_rate(&self) -> f64 {
         self.eta_rate().max(self.least_rate)
+    }
+
+    /// `Λ` at `x_m` as the lift takes it: [`Self::at`]'s, with the corner's own no larger than one
+    /// that leaves the flow [`SONIC_MARGIN_RAD`] of turn short of Mach 1. Eq. 5's `λ` grows without
+    /// bound as the flow behind a corner slows to Mach 1, and a reduced element carries its
+    /// corner's loading along its whole length. What the march passes on isn't changed: `λ₂/λ₁`
+    /// cancels at the next corner.
+    fn loading(&self, x_m: f64) -> f64 {
+        let short = Self {
+            load: self.load * self.short_of_sonic,
+            ..*self
+        };
+        short.at(x_m).1
     }
 
     /// `p/p₀` and `Λ` at `x_m` (eqs. 8, 9 and 19).
@@ -3073,6 +3114,41 @@ mod tests {
         }
     }
 
+    /// A tube is held to the rate of one in a boattail's place only until a flare turns the flow
+    /// out again: a tube behind a flare relaxes toward the free stream on its own.
+    #[test]
+    fn a_flare_ends_what_holds_a_tail_tube() {
+        let cone = |fore_r: f64, aft_r: f64| {
+            let length_m = (aft_r - fore_r).abs() / f64::to_radians(8.0).tan();
+            let shape = NoseShape::Conical {};
+            let profile = if fore_r == 0.0 {
+                Profile::nose(shape, length_m, aft_r)
+            } else {
+                Profile::transition(shape, length_m, fore_r, aft_r, false)
+            };
+            BodySegment::Profile {
+                profile: profile.unwrap(),
+            }
+        };
+        let tube = |radius_m| BodySegment::Cylinder {
+            length_m: 0.3,
+            radius_m,
+        };
+        let (r, tail_r) = (0.027, 0.022);
+        let parts = [
+            cone(0.0, r),
+            tube(r),
+            cone(r, tail_r),
+            tube(tail_r),
+            cone(tail_r, r),
+            tube(r),
+        ];
+        let march = ShockExpansionBody::new(&parts, 1).unwrap();
+        let flows = march.march(2.0).unwrap().whole().unwrap().flows;
+        let held: Vec<bool> = flows.iter().map(|flow| flow.least_rate > 0.0).collect();
+        assert_eq!(held, [false, false, false, true, false, false]);
+    }
+
     /// A step in radius passes the flow on unchanged ([`ShockExpansionBody::new`]) because that is
     /// what a joint of any angle does as it is drawn to no length at one radius: it turns the
     /// flow away and back, and eqs. 4 and 5 and the Prandtl–Meyer turn give the pressure, its
@@ -3650,7 +3726,7 @@ mod tests {
     /// the distance from it is stepped as a square.
     fn stone_slope(mach: f64, half_angle_deg: f64) -> f64 {
         const G: f64 = 1.4;
-        const STEPS: usize = 1500;
+        const STEPS: usize = 500;
         let cone_rad = half_angle_deg.to_radians();
         let shock_rad = cone_flow(mach, cone_rad).unwrap().shock_angle_rad;
         // The free stream's speed, density and dynamic pressure's double are 1.
@@ -3673,11 +3749,37 @@ mod tests {
             let (up, down) = (shock(shock_rad + 1e-6), shock(shock_rad - 1e-6));
             [0, 1, 2].map(|k| (up[k] - down[k]) / 2e-6)
         };
-        // `y = [u₀, v₀, u₁, v₁, p₁, w₁]` over `ξ` from 1 at the shock to 0 at the surface.
-        let slope = |xi: f64, y: [f64; 6], entropy: f64| -> [f64; 6] {
+        // Everything is over `ξ`, from 1 at the shock to 0 at the surface.
+        let place = |xi: f64| {
             let theta = cone_rad + (shock_rad - cone_rad) * xi * xi;
-            let stretch = 2.0 * (shock_rad - cone_rad) * xi;
-            let [u0, v0, u1, v1, p1, w1] = y;
+            (theta, 2.0 * (shock_rad - cone_rad) * xi)
+        };
+        let h = -1.0 / STEPS as f64;
+        // The unperturbed `[u₀, v₀]` first, at every step's ends and middle. `w₁′` divides by
+        // `v₀`, which goes to zero as `ξ²`. Stepped along with the rest, the last step's own guess
+        // at its middle is zero to rounding, and the answer then differs between platforms.
+        let base_slope = |xi: f64, [u0, v0]: [f64; 2]| {
+            let (theta, stretch) = place(xi);
+            [v0 * stretch, turning(theta, u0, v0) * stretch]
+        };
+        let halves = 2 * STEPS;
+        let at = |half: usize| (halves - half) as f64 / halves as f64;
+        let mut base = vec![[u2, v2]];
+        for half in 0..halves {
+            let (y, h) = (base[half], 0.5 * h);
+            let add = |k: [f64; 2], s: f64| [y[0] + s * k[0], y[1] + s * k[1]];
+            let middle = 0.5 * (at(half) + at(half + 1));
+            let k1 = base_slope(at(half), y);
+            let k2 = base_slope(middle, add(k1, 0.5 * h));
+            let k3 = base_slope(middle, add(k2, 0.5 * h));
+            let k4 = base_slope(at(half + 1), add(k3, h));
+            base.push([0, 1].map(|k| y[k] + h / 6.0 * (k1[k] + 2.0 * k2[k] + 2.0 * k3[k] + k4[k])));
+        }
+        // `y = [u₁, v₁, p₁, w₁]` at the half step `half`.
+        let slope = |half: usize, y: [f64; 4], entropy: f64| -> [f64; 4] {
+            let (theta, stretch) = place(at(half));
+            let [u0, v0] = base[half];
+            let [u1, v1, p1, w1] = y;
             let a2 = sound(u0, v0);
             let rho0 = rho2 * (a2 / a22).powf(1.0 / (G - 1.0));
             let p0 = p2 * (rho0 / rho2).powf(G);
@@ -3698,12 +3800,13 @@ mod tests {
             let determinant = v0 * v0 / a2 - 1.0;
             let v1_by = (a * v0 / a2 - b / rho0) / determinant;
             let p1_by = (v0 * b - rho0 * a) / determinant;
-            let w1_by = if v0 == 0.0 {
+            // At the surface itself the stretch is zero, and so is `v₀`, to rounding.
+            let w1_by = if stretch == 0.0 {
                 0.0
             } else {
                 (p1 / (rho0 * sin) - u0 * w1 - v0 * w1 * cot) / v0
             };
-            [v0, v0_by, v1, v1_by, p1_by, w1_by].map(|by| by * stretch)
+            [v1, v1_by, p1_by, w1_by].map(|by| by * stretch)
         };
         // The surface's `v₁` and `p₁` for a shock tilted by `tilt`.
         let surface = |tilt: f64| {
@@ -3714,15 +3817,12 @@ mod tests {
             let rho1 = turn * by_angle[2] - tilt * p0_by / a22;
             let entropy = p1 / p2 - G * rho1 / rho2;
             let mut y = [
-                u2,
-                v2,
                 -turn * shock_rad.sin() - tilt * v2,
                 turn * by_angle[0] - tilt * v0_by,
                 p1,
                 turn + tilt * v2 / shock_rad.sin(),
             ];
-            let h = -1.0 / STEPS as f64;
-            let add = |y: [f64; 6], k: [f64; 6], s: f64| {
+            let add = |y: [f64; 4], k: [f64; 4], s: f64| {
                 let mut sum = y;
                 for (sum, k) in sum.iter_mut().zip(k) {
                     *sum += s * k;
@@ -3730,16 +3830,16 @@ mod tests {
                 sum
             };
             for step in 0..STEPS {
-                let xi = 1.0 + h * step as f64;
-                let k1 = slope(xi, y, entropy);
-                let k2 = slope(xi + 0.5 * h, add(y, k1, 0.5 * h), entropy);
-                let k3 = slope(xi + 0.5 * h, add(y, k2, 0.5 * h), entropy);
-                let k4 = slope(xi + h, add(y, k3, h), entropy);
-                for k in 0..6 {
+                let half = 2 * step;
+                let k1 = slope(half, y, entropy);
+                let k2 = slope(half + 1, add(y, k1, 0.5 * h), entropy);
+                let k3 = slope(half + 1, add(y, k2, 0.5 * h), entropy);
+                let k4 = slope(half + 2, add(y, k3, h), entropy);
+                for k in 0..4 {
                     y[k] += h / 6.0 * (k1[k] + 2.0 * k2[k] + 2.0 * k3[k] + k4[k]);
                 }
             }
-            (y[3], y[4])
+            (y[1], y[2])
         };
         // Both are linear in the tilt.
         let (flat, tilted) = (surface(0.0), surface(1.0));
@@ -3751,8 +3851,7 @@ mod tests {
 
     /// The cone slopes past 30° are Stone's theory: [`stone_slope`] gives NASA SP-3007's 18 values
     /// from 25° to 30° back within 2 × 10⁻⁵, and the committed 42 from 32.5° to 47.5° within
-    /// 1.3 × 10⁻⁴, a hundredth of a percent. That is this solver's own error, which grows as the
-    /// shock nears detachment.
+    /// 1 × 10⁻⁵.
     #[test]
     fn the_steep_cone_slopes_are_stones_theory() {
         let mut most = (0.0_f64, 0.0_f64);
@@ -3770,7 +3869,7 @@ mod tests {
                 *side = side.max(off);
             }
         }
-        assert!(most.0 < 2e-5 && most.1 < 1.3e-4, "{most:?}");
+        assert!(most.0 < 2e-5 && most.1 < 1e-5, "{most:?}");
     }
 
     #[test]

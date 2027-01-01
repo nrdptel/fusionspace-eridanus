@@ -149,7 +149,7 @@ why = "The nose radius of NASA TN D-4865's sphere-cone, in diameters: the tested
 [[figure]]
 page = "docs/accuracy.md"
 figure = "0.178"
-near = "sits 8.0 standard errors"
+near = "sits 8.5 standard errors"
 is = "constant"
 why = "Slender-body theory's normal-force slope for the lip, a closed form of its areas: a theory's value set against the fit, not a measured or simulated result."
 
@@ -4520,7 +4520,7 @@ why = "The Arcas Robin's boattail angle, the turn the flow expands through ahead
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "−0.276"
+figure = "−0.291"
 near = "It runs from"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The lip's share per radian that would put HPR Sim's center of pressure on the tunnel's, short model at Mach 1.5 (implied_share_per_rad in arcas-robin-lip.json, which aero_lip's test pins): a figure fitted from the measured moment, with its standard error after it, not a center of pressure in calibers."
@@ -6037,20 +6037,6 @@ why = "How far HPR Sim's slope may be trusted against the wind tunnel from Mach 
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "+9.4%"
-near = "The rows run"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "The largest of the table's slope differences from the wind tunnel from Mach 1.5 up: a difference from a tunnel's figure."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "−3.3%"
-near = "The rows run"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "The smallest of the table's slope differences from the wind tunnel from Mach 1.5 up: a difference from a tunnel's figure."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "0.03"
 near = "misses that by"
 is = "a difference from a tunnel's, a test's or a published figure"
@@ -6163,7 +6149,7 @@ why = "The Arcas Robin short model's center of pressure at Mach 1.5, which NASA'
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.8282"
+figure = "0.8274"
 near = "1.5"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's center of pressure for the same model at Mach 1.5, in meters from the nose tip, taken over −2° to 2° as the tunnel's is: a computed position."
@@ -6177,7 +6163,7 @@ why = "The Arcas Robin short model's center of pressure at Mach 1.8, which NASA'
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.7883"
+figure = "0.7880"
 near = "1.8"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's center of pressure for the same model at Mach 1.8, in meters from the nose tip, taken over −2° to 2° as the tunnel's is: a computed position."
@@ -6191,7 +6177,7 @@ why = "The Arcas Robin short model's center of pressure at Mach 2.3, which NASA'
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.7369"
+figure = "0.7366"
 near = "2.3"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's center of pressure for the same model at Mach 2.3, in meters from the nose tip, taken over −2° to 2° as the tunnel's is: a computed position."
@@ -6205,7 +6191,7 @@ why = "The Arcas Robin short model's center of pressure at Mach 2.96, which NASA
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.6858"
+figure = "0.6855"
 near = "2.96"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's center of pressure for the same model at Mach 2.96, in meters from the nose tip, taken over −2° to 2° as the tunnel's is: a computed position."
@@ -6219,7 +6205,7 @@ why = "The Arcas Robin short model's center of pressure at Mach 3.96, which NASA
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.6330"
+figure = "0.6326"
 near = "3.96"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's center of pressure for the same model at Mach 3.96, in meters from the nose tip, taken over −2° to 2° as the tunnel's is: a computed position."
@@ -6233,7 +6219,7 @@ why = "The Arcas Robin short model's center of pressure at Mach 4.63, which NASA
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.6073"
+figure = "0.6068"
 near = "4.63"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's center of pressure for the same model at Mach 4.63, in meters from the nose tip, taken over −2° to 2° as the tunnel's is: a computed position."

@@ -3,18 +3,20 @@
 //! with the candidate shares for the lip and what the measured pitching moment says about them,
 //! written by `cargo xtask aero` to `validation/fixtures/aero/arcas-robin-lip.json`.
 //!
-//! - **What hpr flies:** the lip, wholly in the boattail's wake, carries no potential-flow slope
-//!   faster than sound, so the shock-expansion method covers the body to its base. Each row holds
+//! - **What hpr flies:** the lip, wholly in the boattail's wake, is marched as a tube of its fore
+//!   radius and adds no share of its own, so the shock-expansion method covers the body to its
+//!   base. That tube's share is `flown`, a small download. Each row holds
 //!   the committed design's fitted slope and center of pressure beside the same design with the
 //!   lip left off (M1.8e7's comparison) and beside the measurement.
-//! - **The candidates:** zero (flown); slender-body theory's `2 ΔA/A_ref`, which hpr flies below
+//! - **The candidates:** zero; slender-body theory's `2 ΔA/A_ref`, which hpr flies below
 //!   the join; and Seiff's embedded Newtonian upper bound (NASA TN D-1304 eq. 9, printed p. 12:
 //!   `C_Nα = 4 ∫ (q₁/q∞) cos²θ (r/r_c) d(r/r_c)`, which for a conical flare at one `q₁` is
 //!   `2 (q₁/q∞) cos²θ ΔA/A_ref`), with `q₁` the dynamic pressure of the flow that has expanded
 //!   through the boattail's own turn. `θ` is taken to the axis (56.8° for the Arcas lip); Seiff's
 //!   is to the local stream, 15° steeper behind this boattail, which would give a smaller share,
 //!   so this is the looser bound of the two.
-//! - **The moment check:** each row's `implied_share` is the lip share that would put hpr's center
+//! - **The moment check:** each row's `implied_share` is the whole share of the lip, in place of the
+//!   `flown` one, that would put hpr's center
 //!   of pressure on the measured one, with the standard error the readings leave. The summary
 //!   fits one share to every row.
 //!
@@ -279,12 +281,19 @@ pub fn generate(root: &Path) -> Result<Value, String> {
                     }),
                 );
             }
+            // The body less what it flies on the lip, a straight tube's share.
+            let (flown, flown_moment_m) = table
+                .share(3, mach)
+                .ok_or(format!("{id} at Mach {mach}: no share for the lip"))?;
+            let (flown, flown_moment) = (scale * flown, scale * flown_moment_m / diameter_m);
+            let bare_slope = fitted_slope - flown;
+            let bare_cp = (fitted_slope * fitted_cp - flown_moment) / bare_slope;
             // The share at the lip's station that would put hpr's center of pressure on the
             // measured one, and what the reading's uncertainty leaves of it.
             let lever = lip_station - measured_cp;
-            let implied = fitted_slope * (measured_cp - fitted_cp) / lever;
-            let implied_error = (fitted_slope * (lip_station - fitted_cp) / (lever * lever)).abs()
-                * measured_cp_error;
+            let implied = bare_slope * (measured_cp - bare_cp) / lever;
+            let implied_error =
+                (bare_slope * (lip_station - bare_cp) / (lever * lever)).abs() * measured_cp_error;
             if !(implied.is_finite() && implied_error.is_finite() && implied_error > 0.0) {
                 return Err(format!(
                     "{id} at Mach {mach}: the lip's implied share isn't a number (its lever is \
@@ -293,13 +302,13 @@ pub fn generate(root: &Path) -> Result<Value, String> {
             }
             let candidates = json!({
                 "zero": 0.0,
+                "flown": flown,
                 "slender_body": lip.slender_body(area),
                 "seiff": lip.seiff(mach, area)?,
             });
             // Where each candidate would put the center of pressure.
-            let with_share = |share: f64| {
-                (fitted_slope * fitted_cp + share * lip_station) / (fitted_slope + share)
-            };
+            let with_share =
+                |share: f64| (bare_slope * bare_cp + share * lip_station) / (bare_slope + share);
             fit.0 += implied / (implied_error * implied_error);
             fit.1 += 1.0 / (implied_error * implied_error);
             fit.3 += 1;
@@ -375,19 +384,19 @@ pub fn generate(root: &Path) -> Result<Value, String> {
     let dof = fit.3.saturating_sub(1).max(1) as f64;
     Ok(json!({
         "generator": "cargo xtask aero (xtask/src/aero_lip.rs)",
-        "note": "The lip behind a boattail faster than sound (M1.8e8): hpr flies a lip wholly in a \
-                 boattail's wake with no potential-flow slope above the supersonic join, so the \
+        "note": "The lip behind a boattail faster than sound (M1.8e8): hpr marches a lip wholly in a \
+                 boattail's wake as a straight tube above the supersonic join, so the \
                  committed Arcas Robin designs fly the shock-expansion method to their base. Rows \
                  hold the design as committed and the same design with the lip left off (M1.8e7), \
                  both through the flight's path with hpr's current body model, fitted at the \
                  tunnel's plotted angles as arcas-robin-crossflow.json fits them, against TN \
                  D-4014's fins-off measurement. Slopes are per radian on the body's cross-section; \
                  centers of pressure are calibers aft of the nose tip, hpr's from the same fits \
-                 over |alpha| <= 4.5 deg. candidates_per_rad holds the lip's share under the rule \
-                 flown (zero), slender-body theory (2 dA/A_ref, which hpr flies below the join) \
+                 over |alpha| <= 4.5 deg. candidates_per_rad holds no share for the lip, the tube's \
+                 share flown, slender-body theory (2 dA/A_ref, which hpr flies below the join) \
                  and Seiff's embedded Newtonian bound (NASA TN D-1304 eq. 9). implied_share is \
-                 the share at the lip's station that would put hpr on the measured center of \
-                 pressure, with the standard error the readings leave. No targets.",
+                 the lip's whole share, in place of the one flown, that at its station would put \
+                 hpr on the measured center of pressure, with the standard error the readings leave. No targets.",
         "configurations": configurations,
         "one_share_fitted_to_every_row": {
             "share_per_rad": mean,

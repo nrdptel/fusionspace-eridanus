@@ -131,7 +131,7 @@ pub enum SupersonicReading {
         component: String,
     },
     /// [Issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip past
-    /// 30°, read as the steepest cone the march starts from
+    /// 30°, read no steeper than the steepest cone the march starts from
     /// ([`crate::shock_expansion::steepest_tip_rad`]), or a blunt nose steeper than 24° all the
     /// way to its base, whose Newtonian cap covers it whole
     /// ([`ShockExpansionBody::has_steep_tip`]).
@@ -297,10 +297,13 @@ pub enum SupersonicFlare {
 
 /// The choices in the bodies' normal-force model ([`AeroModel::with_body_model`]). The default is
 /// HPR Sim's current model, [`BodyModel::CURRENT`]; [`BodyModel::BEFORE_M1_8E6`] takes each of these
-/// choices as it was before M1.8e6. What a step, a lip or a steep tip costs (ADR-489) isn't a choice. Change one choice with [`BodyModel::with_body_lift`],
+/// choices as it was before [M1.8e6](https://hpr.fusionspace.co/decisions-and-roadmap.html#m1-8e6). What a step, a lip or a steep tip costs isn't a
+/// choice ([ADR-489][adr-489]). Change one choice with [`BodyModel::with_body_lift`],
 /// [`BodyModel::with_supersonic_boattail`] or [`BodyModel::with_supersonic_flare`]. In JSON, for
 /// example `{"body_lift": {"kind": "galejs", "k": 1.1}, "supersonic_boattail": "footnote8"}`; a
 /// missing field takes the current choice.
+///
+/// [adr-489]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 #[non_exhaustive]
@@ -6379,6 +6382,70 @@ mod tests {
         }
     }
 
+    /// No held share is a value the march takes at one point alone. Two of its rates have a pole
+    /// right where a part is lost, and the edge is found to the last bit, so the table used to hold
+    /// what sits on the pole. On a short ogive's tube, at the Mach number where the pressure behind
+    /// the shoulder is the free stream's, the loading didn't relax: 11.9 per radian from Mach 4.05
+    /// up on this rocket's 56.7 mm nose, and none on one a millimeter longer. On a flare close
+    /// behind a step up, the corner's loading grows without bound as its flow slows to Mach 1:
+    /// tens of thousands per radian, held down to Mach 1.2.
+    #[test]
+    fn a_held_share_is_never_a_poles() {
+        // The most part 1 or 2 carries at any row, as its slope.
+        let most = |parts: Vec<hpr_design::Component>, part: usize| {
+            let model = model(&one_stage(parts, ReferenceDiameter::Maximum {}));
+            let table = model.supersonic_body().unwrap();
+            table
+                .rows
+                .iter()
+                .map(|row| row[part].slope_per_rad.abs())
+                .fold(0.0, f64::max)
+        };
+        let r = 0.027;
+        for nose_m in [0.0550, 0.0556, 0.0567, 0.0578, 0.0600, 0.0643, 0.0685] {
+            let tube = most(
+                vec![
+                    component("nose", nose(OGIVE, nose_m, r), None),
+                    component("body", body_part(1.0, r, r), None),
+                ],
+                1,
+            );
+            assert!(tube < 1.5, "a {nose_m} m ogive's tube carries {tube}");
+        }
+        // (step up, tube behind it, m, flare angle, degrees, the nose)
+        for (step_m, tube_m, deg, shape) in [
+            (0.010, 0.012, 25.0, CONE),
+            (0.010, 0.005, 20.0, OGIVE),
+            (0.007, 0.012, 30.0, CONE),
+            (0.004, 0.005, 15.0, CONE),
+            (0.002, 0.0005, 25.0, CONE),
+            (0.002, 0.0005, 25.0, OGIVE),
+            (0.0, 0.030, 20.0, CONE),
+        ] {
+            let fore_r = r + step_m;
+            let aft_r = 1.4 * fore_r;
+            let flare = most(
+                vec![
+                    component("nose", nose(shape, 0.0953, r), None),
+                    component("body", body_part(tube_m, fore_r, fore_r), None),
+                    component(
+                        "flare",
+                        body_part((aft_r - fore_r) / f64::to_radians(deg).tan(), fore_r, aft_r),
+                        None,
+                    ),
+                    component("tail", body_part(0.8, aft_r, aft_r), None),
+                ],
+                2,
+            );
+            let slender = 2.0 * (1.0 - (fore_r / aft_r).powi(2));
+            assert!(
+                flare < 1.3 * slender,
+                "a {deg}° flare {tube_m} m behind a {step_m} m step carries {flare}, where \
+                 slender-body theory gives {slender}"
+            );
+        }
+    }
+
     /// A nose's shape and its length, m, the calibers of tube behind it, and the boattail's angle,
     /// degrees, and aft radius over its fore one ([`forward_boattail`]).
     type ForwardBoattail = (NoseShape, f64, f64, f64, f64);
@@ -6444,8 +6511,7 @@ mod tests {
 
     /// **A tail tube's share settles with its length**, on eight rockets with a boattail well
     /// forward. Behind one the pressure can be left almost no gradient, and TN 3527's eq. 9 then
-    /// carries the loading along the whole tube: 1 m of it read 3 to 8 per radian on two of these,
-    /// more than the rest of the body. Relaxing no slower than a tube in the boattail's place would,
+    /// carries the loading along the whole tube. Relaxing no slower than a tube in the boattail's place would,
     /// the share stays from 0.09 below nothing to 0.87, under half a nose's, and 1 m carries at most
     /// 0.07 more than 0.3 m. A tube the march reaches nowhere takes nothing. A small change of shape
     /// can take one from reached somewhere to nowhere, and its share to nothing: worth 0.12 calibers

@@ -19,7 +19,7 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
 - Aero (M1.5a) is small-angle only; the Recruiter's six fins miss the printed slope by +3.42%
   (ADR-008). Body lift (Jorgensen, M1.8e6) reads 1–16% high where the crossflow is supersonic. The
   normal force misses the tunnel between Mach 0.8 and 1.2, its CP aft (the flight margin high) at Mach
-  0.9 (#1198 warns); fins off, the body reads 14–38% high from
+  0.9 (#1198 warns); fins off, the body reads high from
   Mach 1.5 to 2.96 (M1.8e9's bullet).
 - A blunt tip's cap (M1.8e7) is checked only on a sphere-cone (#101); a boattail past 16° is worth
   0.67 to 1.35 calibers of doubt.
@@ -29,9 +29,9 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
 - A shape the march has no rule for costs its own share, not the body's (ADR-489). Unmeasured: a step
   (#87: up to 0.09 cal too far aft per mm on a 54 mm rocket, 0.35 with half-size fins), a lip out of
   its wake (#120: 0.11 and 0.32 a mm of rise, lips to 300 mm), a flare not conical (#2127), a blunt nose steeper than
-  24° to its base (#121: to 0.7 and 2 cal aft of slender-body theory's), a tube behind a boattail
+  24° to its base (#121: to 0.8 and 2 cal aft of slender-body theory's), a tube behind a boattail
   (#681: to 0.77 cal aft of first-order theory's). A pointed tip past its start reads its body's
-  moment 22% low to 7% high on eight runs, minus flattering (#121, #2139).
+  moment 18% low to 16% high on eight runs, like for like, minus flattering (#121, #2139).
 - `.ork` (M3.1): `hpr sim` flies 116 of 170 configurations offline after one fetch, 161 with
   `--accept-design-errors` (M4.5j's report; 20 need the flag since #1273 checks shoulders); powered splits, several in turn (ADR-160), unpowered
   before apogee when the part keeping the nose opens a device by the split (ADR-165); recovery flown as OR

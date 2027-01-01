@@ -126,8 +126,8 @@
 //! | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a drogue beside an open main adds its whole drag, so the descent rate reads low | a device still attached when a later one on its body opens ([`recovery_issue_warnings`]) |
 //! | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | a motor lit falling with no apogee before it isn't counted as late, and the starting height is in no top | a flight begun in the air on its way down ([`late_ignition_issue_warnings`]) |
 //! | [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) | a flare the method has no rule for carries slender-body theory's share, which way the margin errs unknown | such a flare, past [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]) |
-//! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on measured cone-cylinders, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
-//! | [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140) | the cone tables overstate a tip's normal-force slope near its sonic angle | a pointed tip within [`NEAR_SONIC_CONE_RAD`] of its sonic angle, or past it, past its join ([`supersonic_body_issue_warnings`]) |
+//! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on cones with 5 calibers of measured tube, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
+//! | [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140) | the cone tables mostly overstate a tip's normal-force slope near its sonic angle | a pointed tip within [`NEAR_SONIC_CONE_RAD`] of its sonic angle, or past it, past its join ([`supersonic_body_issue_warnings`]) |
 //!
 //! One more was opened after that sort, and is HPR Sim's normal force's too:
 //! [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169), a body shape the
@@ -684,8 +684,8 @@ pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 
 /// The Mach number past which a vehicle the shock-expansion method flies past its join's start
 /// meets #2139 ([`KnownIssue::MarchedCenterOfPressure`]): the lowest of the measured
-/// cone-cylinders' Mach numbers, 1.4 to 2.2, against which the method's march, HPR Sim's
-/// and others', reads the center of pressure aft (`docs/research/steep-tip-body-measured.md`). Exclusive,
+/// cone-cylinders' Mach numbers, against which the method's march reads the center of pressure aft:
+/// HPR Sim's from 1.42 to 2.00, others' to 2.2 (`docs/research/steep-tip-body-measured.md`). Exclusive,
 /// as every Mach edge here.
 pub const MARCHED_CP_MACH: f64 = 1.4;
 
@@ -829,7 +829,7 @@ pub enum KnownIssue {
     /// theory's, which no measurement of a bare step checks
     /// ([`hpr_aero::SupersonicReading::RadiusStep`]). The margin reads high where the real share is
     /// larger on a step down behind the center of pressure (`hpr_aero`'s
-    /// `a_step_reads_between_nothing_and_potential_flow`). Until ADR-489 a step took the whole body
+    /// `a_step_reads_between_nothing_and_potential_flow`). A step used to take the whole body
     /// off the shock-expansion method, and the name is from then, as the next four's are.
     RadiusStepFallback,
     /// [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120): the part of a lip out of its
@@ -837,7 +837,7 @@ pub enum KnownIssue {
     /// unmeasured too. A lip sits at the tail, so a share too large reads the margin high.
     LongLipFallback,
     /// [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip steeper than
-    /// 30° is read as the steepest cone the method starts from, and a blunt nose steeper than 24° to
+    /// 30° is read no steeper than the steepest cone the method starts from, and a blunt nose steeper than 24° to
     /// its base as a Newtonian cap whole ([`hpr_aero::SupersonicReading::SteepTip`]).
     SteepTipFallback,
     /// [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the
@@ -1023,7 +1023,8 @@ pub enum KnownIssue {
     /// [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139): faster
     /// than sound HPR Sim marches the body from its nose (NACA TN 3527). On twelve measured runs of
     /// cones on about 5 calibers of tube, from Mach 1.42 to 2.00, the march put the center of pressure
-    /// 0.05 to 0.56 calibers aft (`validation/fixtures/aero/cone-cylinders.json`), and others'
+    /// 0.23 to 0.67 calibers aft, fitted over the tunnel's angles with body lift
+    /// (`validation/fixtures/aero/cone-cylinders.json`), and others'
     /// implementations of it say the same to Mach 2.2 (`docs/research/steep-tip-body-measured.md`).
     /// A center of pressure aft of the true one reads
     /// the margin high ([`supersonic_body_issue_warnings`], past [`MARCHED_CP_MACH`]).
@@ -2007,7 +2008,7 @@ impl IssueWarning {
                  cone the shock-expansion method can start from. That is 23° at Mach 1.5 and 44° \
                  at Mach 3. A blunt nose steeper than 24° to its base is read as a Newtonian cap \
                  whole. On four wind-tunnel \
-                 bodies with tips of 33° and 40°, HPR Sim's nose and tube carried 75% to 112% of the \
+                 bodies with tips of 33° and 40°, HPR Sim's nose and tube carried 80% to 125% of the \
                  measured lift. Nothing measured checks such a blunt nose. One of up to 60° on a \
                  54 mm test rocket puts the center of pressure up to 0.8 calibers either way from \
                  slender-body theory's. With fins half the size it is up to 2 aft. Where the nose \
@@ -2026,8 +2027,8 @@ impl IssueWarning {
             // `a_body_the_method_cannot_start_on_keeps_slender_body_terms`.
             KnownIssue::OtherShapeFallback => format!(
                 "the shock-expansion method doesn't fly this body, so slender-body theory carries \
-                 it past Mach {SUPERSONIC_SWITCH_MACH}. The body starts with a transition and not \
-                 a nose, or has a part that lifts behind a gap. On test rockets led by a widening \
+                 it past Mach {SUPERSONIC_SWITCH_MACH}. The body starts with a transition or a \
+                 tube and not a nose, or has a part that lifts behind a gap. On test rockets led by a widening \
                  transition, run to Mach 4, the center of pressure sat aft of a nose cone's with \
                  fins. That was by up to 0.78 calibers, with the largest fins tried, 1.11 \
                  calibers in span. Without fins, on a pointed one, it sat forward at Mach 3. That \
@@ -2734,8 +2735,8 @@ impl IssueWarning {
             KnownIssue::MarchedCenterOfPressure => "faster than sound, HPR Sim marches the body \
                  from its nose as NACA TN 3527 does. Twelve wind-tunnel runs tried cones on 5 \
                  calibers of tube. On them, from Mach 1.42 to 2.00, the march put the center of \
-                 pressure 0.05 to 0.56 calibers aft of the measured one. On eight with 2.5 \
-                 calibers of tube it sat from 0.46 forward to 0.05 aft. TN 3527 itself was tested \
+                 pressure 0.23 to 0.67 calibers aft of the measured one. On eight with 2.5 \
+                 calibers of tube it sat from 0.41 forward to 0.12 aft. TN 3527 itself was tested \
                  from Mach 3 only. So the margin may read high, the side that flatters"
                 .to_owned(),
             KnownIssue::ImportedNormalForceTable => "the normal force and its center come from the \
@@ -6102,7 +6103,7 @@ mod tests {
                 [
                     "issue #121: past Mach 1.2 a pointed nose tip is read no steeper than the cone the \
                      shock-expansion method can start from. That is 23° at Mach 1.5 and 44° at Mach 3",
-                    "carried 75% to 112% of the measured lift. Nothing measured checks such a blunt nose. \
+                    "carried 80% to 125% of the measured lift. Nothing measured checks such a blunt nose. \
                      One of up to 60° on a 54 mm test rocket puts the center of pressure up to 0.8 \
                      calibers either way from slender-body theory's. With fins half the size it is up to \
                      2 aft",
@@ -8526,7 +8527,7 @@ mod tests {
         let message = warning.message();
         for words in [
             "issue #2139: faster than sound, HPR Sim marches the body from its nose",
-            "from Mach 1.42 to 2.00, the march put the center of pressure 0.05 to 0.56 calibers aft of the \
+            "from Mach 1.42 to 2.00, the march put the center of pressure 0.23 to 0.67 calibers aft of the \
              measured one.",
             "So the margin may read high, the side that flatters.",
         ] {

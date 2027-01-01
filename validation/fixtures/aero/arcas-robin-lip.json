@@ -29,14 +29,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.01487488492647754,
               "seiff": 0.043976483909808156,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 2.7724445122962487,
-            "cp_with_slender_body": 3.409753358632839,
-            "implied_share_per_rad": -0.27583088772157666,
-            "implied_share_standard_error": 0.06836921567887658
+            "cp_with_seiff": 2.8459875001941692,
+            "cp_with_slender_body": 3.477354629248967,
+            "implied_share_per_rad": -0.29070532161265134,
+            "implied_share_standard_error": 0.06836922675826505
           },
           "mach": 1.5,
           "measured": {
@@ -62,14 +63,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.01215767724746585,
               "seiff": 0.03837500316987611,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 3.183880103370091,
-            "cp_with_slender_body": 3.7891500673894827,
-            "implied_share_per_rad": -0.13484210263708193,
-            "implied_share_standard_error": 0.06204197224917181
+            "cp_with_seiff": 3.2386780013279846,
+            "cp_with_slender_body": 3.8396235168976602,
+            "implied_share_per_rad": -0.14699942830026136,
+            "implied_share_standard_error": 0.06204197918825392
           },
           "mach": 1.8,
           "measured": {
@@ -95,14 +97,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.010141192500318875,
               "seiff": 0.03149532949801758,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 3.7717410408720435,
-            "cp_with_slender_body": 4.331788559510026,
-            "implied_share_per_rad": -0.02033918502394306,
-            "implied_share_standard_error": 0.05518687506663765
+            "cp_with_seiff": 3.812018167922426,
+            "cp_with_slender_body": 4.36900116102482,
+            "implied_share_per_rad": -0.030480068160502933,
+            "implied_share_standard_error": 0.05518687985184984
           },
           "mach": 2.3,
           "measured": {
@@ -128,14 +131,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.00857357976026606,
               "seiff": 0.024780467864690018,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 3.8123394124251506,
-            "cp_with_slender_body": 4.4016655998472,
-            "implied_share_per_rad": -0.11835001090836414,
-            "implied_share_standard_error": 0.07292143146078386
+            "cp_with_seiff": 3.8466888135851156,
+            "cp_with_slender_body": 4.433259574948259,
+            "implied_share_per_rad": -0.12692332409741494,
+            "implied_share_standard_error": 0.07292143711743145
           },
           "mach": 2.96,
           "measured": {
@@ -161,14 +165,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.007127294402134285,
               "seiff": 0.017381799154661003,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.604427222440689,
-            "cp_with_slender_body": 5.133776759571874,
-            "implied_share_per_rad": 0.10041352354694189,
-            "implied_share_standard_error": 0.04633806446259034
+            "cp_with_seiff": 4.628855855137875,
+            "cp_with_slender_body": 5.1563401381372485,
+            "implied_share_per_rad": 0.09328650974639859,
+            "implied_share_standard_error": 0.04633806768181682
           },
           "mach": 3.96,
           "measured": {
@@ -194,14 +199,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.006473193006998899,
               "seiff": 0.013648368545052792,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.746487264878228,
-            "cp_with_slender_body": 5.281916451860531,
-            "implied_share_per_rad": 0.10414302073084936,
-            "implied_share_standard_error": 0.043152485238878296
+            "cp_with_seiff": 4.768441641701233,
+            "cp_with_slender_body": 5.30215794089238,
+            "implied_share_per_rad": 0.09767011108083584,
+            "implied_share_standard_error": 0.04315248826013124
           },
           "mach": 4.63,
           "measured": {
@@ -241,14 +247,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.012158285688149445,
               "seiff": 0.03837500316987611,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.44423215544537,
-            "cp_with_slender_body": 5.128664555651048,
-            "implied_share_per_rad": 0.07049403417368916,
-            "implied_share_standard_error": 0.0796958439568029
+            "cp_with_seiff": 4.50591311271731,
+            "cp_with_slender_body": 5.1860595665752065,
+            "implied_share_per_rad": 0.058336039000948234,
+            "implied_share_standard_error": 0.07969585000424476
           },
           "mach": 1.8,
           "measured": {
@@ -274,14 +281,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.010145355389062685,
               "seiff": 0.03149532949801758,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.992511897417572,
-            "cp_with_slender_body": 5.640418277551539,
-            "implied_share_per_rad": 0.04224008418656782,
-            "implied_share_standard_error": 0.07390138971439389
+            "cp_with_seiff": 5.0389326712116995,
+            "cp_with_slender_body": 5.683693908832038,
+            "implied_share_per_rad": 0.032094970509350965,
+            "implied_share_standard_error": 0.07390139406742992
           },
           "mach": 2.3,
           "measured": {
@@ -307,14 +315,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.008589971936139383,
               "seiff": 0.024780467864690018,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.722621986841759,
-            "cp_with_slender_body": 5.435885470440294,
-            "implied_share_per_rad": 0.15382879820533923,
-            "implied_share_standard_error": 0.09755054107656642
+            "cp_with_seiff": 4.7641305689036075,
+            "cp_with_slender_body": 5.47434604156238,
+            "implied_share_per_rad": 0.14523904300025367,
+            "implied_share_standard_error": 0.09755054628230547
           },
           "mach": 2.96,
           "measured": {
@@ -340,14 +349,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.00716658177719817,
               "seiff": 0.017381799154661003,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 5.2480175180930795,
-            "cp_with_slender_body": 5.9473829143729064,
-            "implied_share_per_rad": 0.2360684244431406,
-            "implied_share_standard_error": 0.08448882619570003
+            "cp_with_seiff": 5.280431364113521,
+            "cp_with_slender_body": 5.977396637281431,
+            "implied_share_per_rad": 0.22890205563047006,
+            "implied_share_standard_error": 0.08448883037459536
           },
           "mach": 3.96,
           "measured": {
@@ -373,14 +383,15 @@
           },
           "lip": {
             "candidates_per_rad": {
+              "flown": -0.006519644381114743,
               "seiff": 0.013648368545052792,
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 5.99073173560095,
-            "cp_with_slender_body": 6.625468200816759,
-            "implied_share_per_rad": 0.1171661947494855,
-            "implied_share_standard_error": 0.059932010962382445
+            "cp_with_seiff": 6.016837275449023,
+            "cp_with_slender_body": 6.6497438922106165,
+            "implied_share_per_rad": 0.1106467654394845,
+            "implied_share_standard_error": 0.0599320138039273
           },
           "mach": 4.63,
           "measured": {
@@ -393,27 +404,27 @@
     }
   ],
   "generator": "cargo xtask aero (xtask/src/aero_lip.rs)",
-  "note": "The lip behind a boattail faster than sound (M1.8e8): hpr flies a lip wholly in a boattail's wake with no potential-flow slope above the supersonic join, so the committed Arcas Robin designs fly the shock-expansion method to their base. Rows hold the design as committed and the same design with the lip left off (M1.8e7), both through the flight's path with hpr's current body model, fitted at the tunnel's plotted angles as arcas-robin-crossflow.json fits them, against TN D-4014's fins-off measurement. Slopes are per radian on the body's cross-section; centers of pressure are calibers aft of the nose tip, hpr's from the same fits over |alpha| <= 4.5 deg. candidates_per_rad holds the lip's share under the rule flown (zero), slender-body theory (2 dA/A_ref, which hpr flies below the join) and Seiff's embedded Newtonian bound (NASA TN D-1304 eq. 9). implied_share is the share at the lip's station that would put hpr on the measured center of pressure, with the standard error the readings leave. No targets.",
+  "note": "The lip behind a boattail faster than sound (M1.8e8): hpr marches a lip wholly in a boattail's wake as a straight tube above the supersonic join, so the committed Arcas Robin designs fly the shock-expansion method to their base. Rows hold the design as committed and the same design with the lip left off (M1.8e7), both through the flight's path with hpr's current body model, fitted at the tunnel's plotted angles as arcas-robin-crossflow.json fits them, against TN D-4014's fins-off measurement. Slopes are per radian on the body's cross-section; centers of pressure are calibers aft of the nose tip, hpr's from the same fits over |alpha| <= 4.5 deg. candidates_per_rad holds no share for the lip, the tube's share flown, slender-body theory (2 dA/A_ref, which hpr flies below the join) and Seiff's embedded Newtonian bound (NASA TN D-1304 eq. 9). implied_share is the lip's whole share, in place of the one flown, that at its station would put hpr on the measured center of pressure, with the standard error the readings leave. No targets.",
   "one_share_fitted_to_each_model": [
     {
-      "chi_squared_per_degree_of_freedom": 6.816778903883318,
+      "chi_squared_per_degree_of_freedom": 7.093014808623538,
       "id": "arcas-robin-short",
       "rows": 6,
-      "share_per_rad": -0.010178451490384988,
-      "standard_error": 0.022400675160475014
+      "share_per_rad": -0.019249685982446862,
+      "standard_error": 0.022400677147071602
     },
     {
-      "chi_squared_per_degree_of_freedom": 0.8730761386482034,
+      "chi_squared_per_degree_of_freedom": 0.9096668010188889,
       "id": "arcas-robin-long",
       "rows": 5,
-      "share_per_rad": 0.11652047533834094,
-      "standard_error": 0.0340181483270491
+      "share_per_rad": 0.1078487933639969,
+      "standard_error": 0.034018150235140175
     }
   ],
   "one_share_fitted_to_every_row": {
-    "chi_squared_per_degree_of_freedom": 4.725213603575442,
+    "chi_squared_per_degree_of_freedom": 4.884080042381216,
     "rows": 11,
-    "share_per_rad": 0.02814303177518446,
-    "standard_error": 0.018708775237485823
+    "share_per_rad": 0.019192648082562137,
+    "standard_error": 0.018708776712226986
   }
 }

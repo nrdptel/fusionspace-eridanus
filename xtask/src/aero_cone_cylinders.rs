@@ -156,7 +156,11 @@ pub fn generate(_root: &Path) -> Result<Value, String> {
             sums.1 += alpha * force.coefficient;
             sums.2 += alpha * force.moment_m;
         }
-        let fitted = compared(body, sums.1 / sums.0, behind(sums.2 / sums.1));
+        let (fitted_slope, fitted_cp) = (sums.1 / sums.0, behind(sums.2 / sums.1));
+        // Slender-body theory as the old rule flew it has the same body lift, which the fit adds.
+        let lift = fitted_slope - slope;
+        let lift_moment = fitted_slope * fitted_cp - slope * cp;
+        let slender_cp = -shoulder / 3.0;
         let limit = hpr_aero::shock_expansion::steepest_tip_rad(body.mach)
             .ok_or("no limit on the tip's angle")?
             .to_degrees();
@@ -172,8 +176,10 @@ pub fn generate(_root: &Path) -> Result<Value, String> {
                 "fitted_to_deg": body.fitted_to_deg,
             },
             "hpr": compared(body, slope, cp),
-            "hpr_fitted": fitted,
-            "slender_body": compared(body, 2.0, -shoulder / 3.0),
+            "hpr_fitted": compared(body, fitted_slope, fitted_cp),
+            "slender_body": compared(body, 2.0, slender_cp),
+            "slender_body_fitted":
+                compared(body, 2.0 + lift, (2.0 * slender_cp + lift_moment) / (2.0 + lift)),
         }));
     }
     Ok(json!({
@@ -186,7 +192,9 @@ pub fn generate(_root: &Path) -> Result<Value, String> {
                  where the angle of attack vanishes, the shock-expansion method's own (blended \
                  with slender-body theory below Mach 1.5); hpr_fitted is a straight line through \
                  HPR Sim's force over fitted_to_deg, as the measured slope is one, so it holds \
-                 body lift too. slender_body is what a tip past 30 degrees read before. \
+                 body lift too, and is the like-for-like reading. slender_body is what a tip \
+                 past 30 degrees read before, and slender_body_fitted the same with HPR Sim's \
+                 body lift added. \
                  body_moment_error is the error in the body's moment about a point 8 calibers \
                  behind the shoulder, minus being the side that flatters a rocket's stability. \
                  tip_read_at_deg is the angle the tip is read at: its own, or 2 degrees short of \
@@ -212,9 +220,11 @@ mod tests {
         );
     }
 
-    /// Which way the body errs, as `docs/physics/aero.md` states it. On every body the moment the
-    /// fins have to outweigh reads closer to the tunnel's than slender-body theory's does, which
-    /// reads low on all of them, the side that flatters.
+    /// Which way the body errs, as `docs/physics/aero.md` states it, at no angle of attack and like
+    /// for like: fitted over the tunnel's angles, body lift included. The moment the fins have to
+    /// outweigh reads closer to the tunnel's than slender-body theory's does on all twenty runs at
+    /// no angle, and on sixteen like for like. Slender-body theory reads low on every run either
+    /// way, the side that flatters.
     #[test]
     fn the_body_errs_as_the_docs_say() {
         let fresh = generate(&crate::designs::root().unwrap()).unwrap();
@@ -232,6 +242,8 @@ mod tests {
             (true, "hpr", "c_n_alpha_error", (-0.2458, 0.1182)),
             (true, "hpr", "cp_error_calibers", (-0.4625, 0.3499)),
             (true, "hpr", "body_moment_error", (-0.2168, 0.0694)),
+            (true, "hpr_fitted", "c_n_alpha_error", (-0.1972, 0.2453)),
+            (true, "hpr_fitted", "cp_error_calibers", (-0.4098, 0.5559)),
             (true, "hpr_fitted", "body_moment_error", (-0.1715, 0.1589)),
             (true, "slender_body", "c_n_alpha_error", (-0.3369, -0.1131)),
             (
@@ -257,25 +269,50 @@ mod tests {
             );
         }
         // By the tube's length, as #2139's warning quotes them: aft on every long one.
-        for (long, runs, want) in [(true, 12, (0.0451, 0.5629)), (false, 8, (-0.4625, 0.0459))] {
+        let long = |row: &Value| row["cylinder_calibers"].as_f64().unwrap() > 4.0;
+        for (of, tube_is_long, runs, want) in [
+            ("hpr", true, 12, (0.0451, 0.5629)),
+            ("hpr", false, 8, (-0.4625, 0.0459)),
+            ("hpr_fitted", true, 12, (0.2321, 0.6635)),
+            ("hpr_fitted", false, 8, (-0.4098, 0.1122)),
+        ] {
             let calibers: Vec<f64> = rows
                 .iter()
-                .filter(|row| (row["cylinder_calibers"].as_f64().unwrap() > 4.0) == long)
-                .map(|row| row["hpr"]["cp_error_calibers"].as_f64().unwrap())
+                .filter(|row| long(row) == tube_is_long)
+                .map(|row| row[of]["cp_error_calibers"].as_f64().unwrap())
                 .collect();
             let low = calibers.iter().copied().fold(f64::INFINITY, f64::min);
             let high = calibers.iter().copied().fold(f64::NEG_INFINITY, f64::max);
             assert_eq!(calibers.len(), runs);
             assert!(
                 (low - want.0).abs() < 5e-4 && (high - want.1).abs() < 5e-4,
-                "long tubes {long}: {low} to {high}, not {want:?}"
+                "{of}, long tubes {tube_is_long}: {low} to {high}, not {want:?}"
             );
         }
-        for row in rows {
-            let error = |of: &str| row[of]["body_moment_error"].as_f64().unwrap();
-            assert!(
-                error("hpr").abs() < error("slender_body").abs() && error("slender_body") < 0.0,
-                "{row}"
+        // How many runs read the moment low, and how many closer than slender-body theory, behind
+        // (long tubes, short ones).
+        for (hpr, slender, low, closer) in [
+            ("hpr", "slender_body", (4, 8), (12, 8)),
+            ("hpr_fitted", "slender_body_fitted", (2, 6), (8, 8)),
+        ] {
+            let error = |row: &Value, of: &str| row[of]["body_moment_error"].as_f64().unwrap();
+            let count = |keep: &dyn Fn(&Value) -> bool| {
+                let kept = |is: bool| {
+                    let runs = rows.iter().filter(|row| long(row) == is && keep(row));
+                    runs.count()
+                };
+                (kept(true), kept(false))
+            };
+            assert_eq!(count(&|row| error(row, hpr) < 0.0), low, "{hpr} low");
+            assert_eq!(
+                count(&|row| error(row, hpr).abs() < error(row, slender).abs()),
+                closer,
+                "{hpr} closer"
+            );
+            assert_eq!(
+                count(&|row| error(row, slender) < 0.0),
+                (12, 8),
+                "{slender}"
             );
         }
     }

@@ -540,7 +540,9 @@ The margin's checks, case by case:
   - [#681, a boattail or blunt tip faster than sound](https://github.com/nrdptel/fusionspace-eridanus/issues/681): a boattail takes Washington and
     Pettis's measured increment, within about 15% for the conical boattails of 4° to 9.5° it was
     measured on. One steeper than 16° takes the 16° reading, worth 0.67 to 1.35 calibers of
-    center of pressure on one finless test body's 30° boattail. A blunt tip's
+    center of pressure on one finless test body's 30° boattail. No measurement checks a tube
+    behind a boattail. On test rockets with 1 m (3.3 ft) of one, the center of pressure sits from
+    1.33 calibers forward to 0.77 aft of where first-order supersonic theory puts it. A blunt tip's
     [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
     sphere-cone, and 40.2% high at Mach 1.5 on the nose of the Arcas Robin, a sounding rocket
     measured in a NASA wind tunnel.
@@ -548,7 +550,11 @@ The margin's checks, case by case:
   On seeing either, leave room both ways near a limit that matters past Mach 1.2, and compare the
   margin there with another program's. A flare that isn't conical or has a part that lifts behind it, a step in radius, or a lip that
   stands out of its boattail's wake carries a share no measurement checks, and warns of its own issue
-  past Mach 1.2 ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127),
+  past Mach 1.2. A step or such a lip may read the margin high. On a 54 mm (2.1 in) test rocket at
+  Mach 3 that is up to 0.09 calibers for each millimeter of a step, and 0.11 for each millimeter a
+  lip rises. With fins half the size it is 0.35 and 0.32. A steep nose tip warns too, and may read
+  the margin high ([#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)). The issues
+  for the rest are ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127),
   [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87),
   [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120)). A body led by a widening
   transition in place of a nose cone doesn't fly the supersonic method at all. On test rockets with
