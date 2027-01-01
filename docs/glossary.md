@@ -1286,9 +1286,10 @@ The International System of Units: meters, kilograms and seconds, and units buil
 A way to work out the air's forces on a long, thin body from how fast its cross-section grows
 along its length. At any Mach number, it gives a nose as wide as the reference a normal-force slope of 2 per
 radian, whatever its shape. A transition gets $2\Delta A/A_{\mathrm{ref}}$ and a plain tube nothing, at any Mach number too. Barrowman's method uses it
-for every body part. HPR Sim uses it below Mach 1.2, and at every speed for bodies the
-shock-expansion method can't take. These are steps, a pointed tip steeper than 30° and a nose too short for its cap. A fourth is a
-widening shape that isn't a cone, isn't flush with the part ahead of it, or rides in a boattail's wake. NASA's wind tunnel
+for every body part. HPR Sim uses it below Mach 1.2, and at every speed for a body the shock-expansion
+method doesn't fly: one that starts with a transition or a tube, or has a part that lifts behind a gap. Past Mach 1.2
+it also gives the share of a step up in radius, of a flare that isn't conical or has a part that lifts behind it, and of
+a lip out of its boattail's wake. NASA's wind tunnel
 shows a real body lifting more past Mach 3. See
 [Aerodynamics](physics/aero.md#bodies-of-revolution).
 
@@ -1425,7 +1426,7 @@ a sustainer. It is flown in six degrees of freedom with its own shape and mass. 
 
 The cone that touches a body along one short element of it: the same half-angle, with its apex on
 the axis. HPR Sim's supersonic body method works element by element. Each element's pressure
-relaxes toward the pressure on its own tangent cone, looked up in tables that stop at 30°. A
+relaxes toward the pressure on its own tangent cone, looked up in tables that stop at 30°, or at 47.5° for a pointed tip. A
 cylinder's tangent cone is the free stream. See
 [Bodies faster than sound](physics/aero.md#bodies-faster-than-sound).
 

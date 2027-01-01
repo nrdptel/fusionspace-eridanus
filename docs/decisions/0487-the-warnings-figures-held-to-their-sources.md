@@ -1,6 +1,6 @@
 # ADR-487: The aerodynamic warnings' figures, held to their sources (2026-12-21)
 
-- **Status:** accepted; finishes what [ADR-451](0451-m10-2b8-the-checklist.md) decision 4 left open under #1812, #1826, #1827, #1828 and #2127; replaces [ADR-180](0180-the-drag-issue-warnings.md) decision 5's words for #222; changes no model, tolerance or reference
+- **Status:** accepted; finishes what [ADR-451](0451-m10-2b8-the-checklist.md) decision 4 left open under #1812, #1826, #1827, #1828 and #2127; replaces [ADR-180](0180-the-drag-issue-warnings.md) decision 5's words for #222; [ADR-489](0489-a-shape-the-march-cant-turn-costs-its-own-share.md) replaces its words for #2127 and #2169; changes no model, tolerance or reference
 - **Summary:** Finishes five issues whose warnings ADR-451 started. Each size they ask a warning to quote is now recomputed by a test from its fixture, research note or model run. Base drag's range grows to 0.024 to 0.101, as a finned body flown free and NASA TP-2638's base were left out. On a 3:1 tangent ogive, #222's message now says most of the gap is HPR Sim's at Mach 1 and 1.1 and OpenRocket 24.12's confirmed defect from Mach 1.3, with HPR Sim still 10% to 22% high at Mach 1.5. A conical flare with a boattail or a second flare behind it now warns as #2127 and names the flare. The two shape warnings give their sizes at zero angle of attack.
 
 [i222]: https://github.com/nrdptel/fusionspace-eridanus/issues/222

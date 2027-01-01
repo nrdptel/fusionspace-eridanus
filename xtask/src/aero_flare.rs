@@ -744,24 +744,29 @@ fn reads_from_mach(readings: &Value) -> Result<Value, String> {
                 }
                 if reads(mid)? { high = mid } else { low = mid }
             }
+            let first = march(&segments, high, area, false)?
+                .read
+                .ok_or(format!("model 2 doesn't read at Mach {high}"))?;
             let below = march(&segments, low, area, true)?;
             let below_corner = below
                 .corner
                 .ok_or(format!("model 2 has no corner at Mach {low}"))?;
             Ok(json!({
                 "note": format!(
-                    "The slowest flow hpr reads model 2 in: below it the march refuses, so a \
-                     flared body drops to slender-body theory however the flare is drawn out. The \
+                    "The slowest flow the march reads model 2 in, however the flare is drawn out. \
+                     Below it a flight's flare holds the share it has here (ADR-489). The \
                      refusal is the corner's isentropic turn running out (ADR-045), not the shock \
                      detaching (ADR-047). Swept every {step} Mach from {from} to {to}, where the \
                      reading turns on exactly once, and that one crossing bisected to f64 \
-                     resolution.",
+                     resolution. held_at_1_5 is that share at the report's Mach 1.50, with the \
+                     nose's and the cone's own there, against the measured fit.",
                 ),
                 "mach": high,
                 "swept": [from, to, step],
                 "refused_just_below": below.refused,
                 "wedge_limit_deg_just_below": below_corner.limit_deg,
                 "march_edge_deg_just_below": below_corner.march_edge.and_then(MarchEdge::degrees),
+                "held_at_1_5": held(readings, &g, high, &first)?,
             }))
         }
         other => Err(format!(
@@ -770,6 +775,57 @@ fn reads_from_mach(readings: &Value) -> Result<Value, String> {
             other.len()
         )),
     }
+}
+
+/// Model 2 at the report's slowest run, Mach 1.50, as a flight reads a flare the march can't reach
+/// there (ADR-489): the flare with the share it has in `first`, the slowest reading there is, at
+/// Mach `reached`, and everything ahead of it with its own at Mach 1.50.
+fn held(readings: &Value, g: &Geometry, reached: f64, first: &Reading) -> Result<Value, String> {
+    let mach = 1.5;
+    if reached <= mach {
+        return Err(format!(
+            "the march reaches model 2's flare from Mach {reached}, so nothing is held at Mach {mach}"
+        ));
+    }
+    let segments = g.segments()?;
+    let (_, ahead) = segments.split_last().ok_or("a body with no segments")?;
+    let area = PI * g.base_r * g.base_r;
+    let calibers = 2.0 * g.base_r;
+    let ahead = ShockExpansionBody::new(ahead, DEFAULT_ELEMENTS_PER_CURVE)
+        .and_then(|body| body.segment_slopes(mach, area))
+        .map_err(|e| format!("the body ahead of the flare at Mach {mach}: {e}"))?;
+    let slope_per_rad =
+        first.flare_slope_per_rad + ahead.iter().map(|share| share.slope_per_rad).sum::<f64>();
+    let moment_m = first.flare_slope_per_rad * first.flare_station_m
+        + ahead.iter().map(|share| share.moment_slope_m).sum::<f64>();
+    let row = readings["rows"]
+        .as_array()
+        .and_then(|rows| rows.iter().find(|row| row["mach"].as_f64() == Some(mach)))
+        .ok_or(format!("{READINGS}: no row at Mach {mach}"))?;
+    let length_calibers = readings["reference"]["length_over_base_diameter"]
+        .as_f64()
+        .ok_or(format!("{READINGS}: no reference length"))?;
+    let (n_a, n_c) = pairs(row, "alpha_deg_c_n")?;
+    let (m_a, m_c) = pairs(row, "alpha_deg_c_m")?;
+    let measured = slope(&n_a, &n_c);
+    let measured_cp = -slope(&m_a, &m_c) * length_calibers / measured;
+    let (fitted, fitted_cp) = flown_fit(
+        slope_per_rad,
+        moment_m / slope_per_rad / calibers,
+        &n_a,
+        mach,
+        g.length / calibers,
+        g.planform(),
+    );
+    Ok(json!({
+        "zero_alpha_c_n_alpha": slope_per_rad,
+        "zero_alpha_cp_calibers": moment_m / slope_per_rad / calibers,
+        "flare_share_c_n_alpha": first.flare_slope_per_rad,
+        "fitted_c_n_alpha": fitted,
+        "fitted_c_n_alpha_error": fitted / measured - 1.0,
+        "cp_calibers": fitted_cp,
+        "cp_error_calibers": fitted_cp - measured_cp,
+    }))
 }
 
 /// The same report's model 1 (the sphere-cone of `blunt-tips.json`, read from the same figure,
@@ -1076,7 +1132,7 @@ mod tests {
     /// angles it does not, where the reading is the same radii drawn out (ADR-047).
     #[test]
     fn the_flare_is_read_as_the_model_reads_it() {
-        let (mut drawn_out, mut as_drawn) = (0, 0);
+        let (mut drawn_out, mut as_drawn, mut held) = (0, 0, 0);
         for flare_deg in [10.0, 18.5, 30.0] {
             let (design, segments, area) = flared_design(flare_deg);
             let rocket: Rocket = serde_json::from_str(&design).unwrap();
@@ -1090,16 +1146,9 @@ mod tests {
                 .supersonic_body()
                 .unwrap_or_else(|| panic!("{flare_deg}°: no supersonic table"));
             // Rows the table stores: every twentieth of a Mach number, so no interpolation.
-            // Below the join's start the table has no row of its own and `share` carries the
-            // lead row's, which the join's weight then takes to nothing.
             for step in [30, 32, 34, 36, 40, 50, 60, 70, 80, 90] {
                 let mach = f64::from(step) / 20.0;
-                if mach < table.join_start_mach {
-                    continue;
-                }
-                let Some((slope, moment)) = table.share(0, mach) else {
-                    continue;
-                };
+                let (slope, moment) = table.share(0, mach).unwrap();
                 let mut want = (slope, moment);
                 for index in 1..3 {
                     let (s, m) = table
@@ -1109,10 +1158,18 @@ mod tests {
                 }
                 let marched = march(&segments, mach, area, false).unwrap();
                 let Some(got) = &marched.read else {
-                    panic!(
-                        "{flare_deg}° at Mach {mach}: the model read it and `march` refused: {:?}",
-                        marched.refused
-                    )
+                    // The march doesn't reach the flare, so the model holds the share it has at
+                    // the slowest flow the march does reach it in (ADR-489).
+                    let share = first_reading(&segments, mach, area);
+                    let (flare, moment) = table.share(2, mach).unwrap();
+                    assert!(
+                        (flare - share.flare_slope_per_rad).abs() <= 1e-9 * flare,
+                        "{flare_deg}° at Mach {mach}: the model holds {flare}, not {}",
+                        share.flare_slope_per_rad
+                    );
+                    assert!((moment / flare - share.flare_station_m).abs() <= 1e-9);
+                    held += 1;
+                    continue;
                 };
                 assert!(
                     (got.slope_per_rad - want.0).abs() <= 1e-12 * want.0.abs(),
@@ -1135,10 +1192,29 @@ mod tests {
             }
         }
         assert!(
-            drawn_out >= 3 && as_drawn >= 3,
-            "{drawn_out} row(s) read a flare drawn out and {as_drawn} read one as drawn; both \
-             sides of the corner's limit have to be pinned"
+            drawn_out >= 3 && as_drawn >= 3 && held >= 2,
+            "{drawn_out} row(s) read a flare drawn out, {as_drawn} as drawn and {held} hold its \
+             share; both sides of the corner's limit and a held share have to be pinned"
         );
+    }
+
+    /// The body's reading at the slowest flow above Mach `refused` that [`march`] reads it in.
+    fn first_reading(segments: &[BodySegment], refused: f64, area: f64) -> Reading {
+        let read = |mach: f64| march(segments, mach, area, false).unwrap().read;
+        let (mut low, mut high) = (refused, refused);
+        while read(high).is_none() {
+            low = high;
+            high += 0.05;
+        }
+        for _ in 0..60 {
+            let mid = 0.5 * (low + high);
+            if read(mid).is_some() {
+                high = mid;
+            } else {
+                low = mid;
+            }
+        }
+        read(high).unwrap()
     }
 
     fn fixture() -> Value {
@@ -1304,6 +1380,18 @@ mod tests {
                 7,
             ),
             num(f(&fixture, "/reads_from_mach/march_edge_deg_just_below"), 7),
+            // The flare's held share, at the report's Mach 1.50.
+            format!(
+                "**{}** in the slope and **{} calibers** in the center of pressure against the tunnel",
+                pct(f(
+                    &fixture,
+                    "/reads_from_mach/held_at_1_5/fitted_c_n_alpha_error"
+                )),
+                num(
+                    f(&fixture, "/reads_from_mach/held_at_1_5/cp_error_calibers"),
+                    2
+                ),
+            ),
         ];
         // The one row the prose quotes to more digits than its table: model 1 at Mach 1.90, where
         // the flared body is the worse of the two and the unflared one is nearly exact.

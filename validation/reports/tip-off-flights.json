@@ -223,7 +223,11 @@
     ],
     "split": {
       "in_the_wind": null,
-      "in_still_air": null,
+      "in_still_air": {
+        "raised": 0,
+        "not_moved": 15,
+        "lowered": 8
+      },
       "away": 14,
       "toward": 9,
       "away_points": 0.0142,
@@ -311,7 +315,11 @@
       },
       "split": {
         "in_the_wind": null,
-        "in_still_air": null,
+        "in_still_air": {
+          "raised": 0,
+          "not_moved": 15,
+          "lowered": 8
+        },
         "away": 14,
         "toward": 9,
         "away_points": 0.0142,

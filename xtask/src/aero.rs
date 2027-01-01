@@ -44,6 +44,8 @@ pub const USAGE: &str = "\
                            compare the body's supersonic normal force (second-order
                            shock-expansion) with NACA TN 3527's tables and the Arcas Robin
                            and write validation/fixtures/aero/shock-expansion.json;
+                           compare the body on ten measured cone-cylinders and write
+                           validation/fixtures/aero/cone-cylinders.json;
                            size the Arcas Robin body's remaining supersonic gap by source
                            and write validation/fixtures/aero/arcas-robin-gap.json;
                            compare the Basic Finner's normal force and center of pressure
@@ -215,6 +217,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         (
             crate::aero_bullet::FIXTURE,
             crate::aero_bullet::generate(&root)?,
+        ),
+        (
+            crate::aero_cone_cylinders::FIXTURE,
+            crate::aero_cone_cylinders::generate(&root)?,
         ),
         (
             crate::aero_finner::FIXTURE,

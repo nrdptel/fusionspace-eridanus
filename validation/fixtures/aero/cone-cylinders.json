@@ -1,0 +1,806 @@
+{
+  "generator": "cargo xtask aero (xtask/src/aero_cone_cylinders.rs)",
+  "note": "Cone-cylinders measured in NASA CR-413 (Figs. 7(h), 7(i), 8(h), 8(i), read off the charts to about 0.03 per radian and 0.03 calibers; the report states no test accuracy) and ARC CP 507 (p. 6, tabulated; tips rounded to a fifth of the body's radius), against HPR Sim's body as a flight reads it, per radian on the cylinder's cross-section. cp_calibers is behind the shoulder. hpr is the slope where the angle of attack vanishes, the shock-expansion method's own (blended with slender-body theory below Mach 1.5); hpr_fitted is a straight line through HPR Sim's force over fitted_to_deg, as the measured slope is one, so it holds body lift too, and is the like-for-like reading. slender_body is what a tip past 30 degrees read before, and slender_body_fitted the same with HPR Sim's body lift added. body_moment_error is the error in the body's moment about a point 8 calibers behind the shoulder, minus being the side that flatters a rocket's stability. tip_read_at_deg is the angle the tip is read at: its own, or 2 degrees short of the one whose surface flow is sonic.",
+  "rows": [
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 10.0,
+      "hpr": {
+        "body_moment_error": -0.024518719280181678,
+        "c_n_alpha": 2.596170241685305,
+        "c_n_alpha_error": -0.019202779869548436,
+        "cp_calibers": -0.4240924404311892,
+        "cp_error_calibers": 0.04590755956881076
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.04610605058914685,
+        "c_n_alpha": 2.8062140344937627,
+        "c_n_alpha_error": 0.06014886078343906,
+        "cp_calibers": -0.3578057537525843,
+        "cp_error_calibers": 0.1121942462474157
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.647,
+        "cp_calibers": -0.47,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.20203588508315962,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.24442765394786548,
+        "cp_calibers": -0.9452136366029515,
+        "cp_error_calibers": -0.4752136366029516
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1314111152138312,
+        "c_n_alpha": 2.2100437928084578,
+        "c_n_alpha_error": -0.16507601329487798,
+        "cp_calibers": -0.8115181397191948,
+        "cp_error_calibers": -0.34151813971919487
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 10.0
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 10.0,
+      "hpr": {
+        "body_moment_error": 0.0221627855031028,
+        "c_n_alpha": 2.694931636902905,
+        "c_n_alpha_error": 0.05600769471116962,
+        "cp_calibers": -0.28565311382480907,
+        "cp_error_calibers": 0.274346886175191
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.12621668562846855,
+        "c_n_alpha": 3.058452731242904,
+        "c_n_alpha_error": 0.19845326459361434,
+        "cp_calibers": -0.04404736821229038,
+        "cp_error_calibers": 0.5159526317877097
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.552,
+        "cp_calibers": -0.56,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.1810332342781409,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.2163009404388715,
+        "cp_calibers": -0.9452136366029515,
+        "cp_error_calibers": -0.3852136366029515
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.07697933415277514,
+        "c_n_alpha": 2.363521094339999,
+        "c_n_alpha_error": -0.07385537055642677,
+        "cp_calibers": -0.5311264012826947,
+        "cp_error_calibers": 0.028873598717305327
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 10.0
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 10.0,
+      "hpr": {
+        "body_moment_error": -0.0398051103728313,
+        "c_n_alpha": 2.857220695243404,
+        "c_n_alpha_error": -0.04248636218384583,
+        "cp_calibers": -0.26307383837701837,
+        "cp_error_calibers": -0.023073838377018374
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.024794828367452615,
+        "c_n_alpha": 3.0679079029137233,
+        "c_n_alpha_error": 0.028119270413446085,
+        "cp_calibers": -0.21335581265005388,
+        "cp_error_calibers": 0.026644187349946113
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 2.984,
+        "cp_calibers": -0.24,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.2723966627349952,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.3297587131367292,
+        "cp_calibers": -0.9452136366029515,
+        "cp_error_calibers": -0.7052136366029516
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.20779672399471139,
+        "c_n_alpha": 2.2106872076703192,
+        "c_n_alpha_error": -0.2591530805394372,
+        "cp_calibers": -0.8112062327756894,
+        "cp_error_calibers": -0.5712062327756894
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 10.0
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 10.0,
+      "hpr": {
+        "body_moment_error": 0.014604350458695903,
+        "c_n_alpha": 3.071005938986305,
+        "c_n_alpha_error": 0.05823774603249654,
+        "cp_calibers": -0.005711720350932037,
+        "cp_error_calibers": 0.34428827964906794
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.1086603326229243,
+        "c_n_alpha": 3.4354873665183,
+        "c_n_alpha_error": 0.18383437853835272,
+        "cp_calibers": 0.1802289701781068,
+        "cp_error_calibers": 0.5302289701781068
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 2.902,
+        "cp_calibers": -0.35,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.2616932665390418,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.3108201240523777,
+        "cp_calibers": -0.9452136366029515,
+        "cp_error_calibers": -0.5952136366029516
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1676372843748135,
+        "c_n_alpha": 2.3644814275319948,
+        "c_n_alpha_error": -0.1852234915465215,
+        "cp_calibers": -0.530227127758612,
+        "cp_error_calibers": -0.18022712775861205
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 10.0
+    },
+    {
+      "cylinder_calibers": 5.1,
+      "half_angle_deg": 10.0,
+      "hpr": {
+        "body_moment_error": 0.03032337978051136,
+        "c_n_alpha": 2.5637421246265655,
+        "c_n_alpha_error": 0.07810854694136471,
+        "cp_calibers": -0.3812859719092123,
+        "cp_error_calibers": 0.3887140280907877
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.08526142996546193,
+        "c_n_alpha": 2.7483536995463878,
+        "c_n_alpha_error": 0.15574167348460377,
+        "cp_calibers": -0.23518175311681544,
+        "cp_error_calibers": 0.5348182468831846
+      },
+      "mach": 1.42,
+      "measured": {
+        "c_n_alpha": 2.378,
+        "cp_calibers": -0.77,
+        "fitted_to_deg": 2.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.14215412119620374,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.15895710681244746,
+        "cp_calibers": -0.9452136366029515,
+        "cp_error_calibers": -0.17521363660295153
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.08721607101125317,
+        "c_n_alpha": 2.1846115749198223,
+        "c_n_alpha_error": -0.0813239802692085,
+        "cp_calibers": -0.7137520576373885,
+        "cp_error_calibers": 0.05624794236261155
+      },
+      "source": "ARC CP 507",
+      "tip_read_at_deg": 10.0
+    },
+    {
+      "cylinder_calibers": 5.1,
+      "half_angle_deg": 10.0,
+      "hpr": {
+        "body_moment_error": 0.09960073670086089,
+        "c_n_alpha": 3.0886998069547644,
+        "c_n_alpha_error": 0.17709596301629738,
+        "cp_calibers": 0.012897338717496432,
+        "cp_error_calibers": 0.5628973387174965
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.1507448811057337,
+        "c_n_alpha": 3.273582246590326,
+        "c_n_alpha_error": 0.2475542098286303,
+        "cp_calibers": 0.11347398298184164,
+        "cp_error_calibers": 0.6634739829818417
+      },
+      "mach": 2.0,
+      "measured": {
+        "c_n_alpha": 2.624,
+        "cp_calibers": -0.55,
+        "fitted_to_deg": 2.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.20257331010171964,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.23780487804878048,
+        "cp_calibers": -0.9452136366029515,
+        "cp_error_calibers": -0.3952136366029515
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1514291656968466,
+        "c_n_alpha": 2.1848824396355617,
+        "c_n_alpha_error": -0.16734663123644755,
+        "cp_calibers": -0.7134465618816646,
+        "cp_error_calibers": -0.1634465618816645
+      },
+      "source": "ARC CP 507",
+      "tip_read_at_deg": 10.0
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 20.0,
+      "hpr": {
+        "body_moment_error": -0.10161791743313553,
+        "c_n_alpha": 2.5609727050442626,
+        "c_n_alpha_error": -0.11568622063388723,
+        "cp_calibers": -0.005360739376229384,
+        "cp_error_calibers": -0.12536073937622938
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.050596020168911515,
+        "c_n_alpha": 2.7247218387834273,
+        "c_n_alpha_error": -0.059143011469810935,
+        "cp_calibers": 0.048416016172337484,
+        "cp_error_calibers": -0.07158398382766251
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.896,
+        "cp_calibers": 0.12,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.25874364577410836,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.30939226519337015,
+        "cp_calibers": -0.4579129032424371,
+        "cp_error_calibers": -0.577912903242437
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.20772174850988423,
+        "c_n_alpha": 2.1637491337391648,
+        "c_n_alpha_error": -0.25284905602929386,
+        "cp_calibers": -0.35594557180521946,
+        "cp_error_calibers": -0.47594557180521946
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 20.0
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 20.0,
+      "hpr": {
+        "body_moment_error": -0.0262769366426876,
+        "c_n_alpha": 2.733257079148207,
+        "c_n_alpha_error": 0.00266217136764757,
+        "cp_calibers": 0.21147541901008582,
+        "cp_error_calibers": 0.2314754190100858
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.05752931522550653,
+        "c_n_alpha": 3.046559844013517,
+        "c_n_alpha_error": 0.11759348643195788,
+        "cp_calibers": 0.41102850806125213,
+        "cp_error_calibers": 0.43102850806125215
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.726,
+        "cp_calibers": -0.02,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.22626367836439376,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.2663242846661775,
+        "cp_calibers": -0.4579129032424371,
+        "cp_error_calibers": -0.4379129032424371
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.14245742649619952,
+        "c_n_alpha": 2.31330276486531,
+        "c_n_alpha_error": -0.1513929696018672,
+        "cp_calibers": -0.10444786943826426,
+        "cp_error_calibers": -0.08444786943826425
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 20.0
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 20.0,
+      "hpr": {
+        "body_moment_error": -0.07103686316329505,
+        "c_n_alpha": 3.0248278040471392,
+        "c_n_alpha_error": -0.0844952166927544,
+        "cp_calibers": 0.16651234691303873,
+        "cp_error_calibers": -0.1134876530869613
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.02526600920816513,
+        "c_n_alpha": 3.1890080047304514,
+        "c_n_alpha_error": -0.03480387266027496,
+        "cp_calibers": 0.20371259709336575,
+        "cp_error_calibers": -0.07628740290663427
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 3.304,
+        "cp_calibers": 0.28,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.3368132124946338,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.3946731234866828,
+        "cp_calibers": -0.4579129032424371,
+        "cp_error_calibers": -0.7379129032424372
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.2910423585395038,
+        "c_n_alpha": 2.164180200683312,
+        "c_n_alpha_error": -0.3449817794542033,
+        "cp_calibers": -0.35572633004697657,
+        "cp_error_calibers": -0.6357263300469767
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 20.0
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 20.0,
+      "hpr": {
+        "body_moment_error": 0.002243517561456576,
+        "c_n_alpha": 3.331900505136332,
+        "c_n_alpha_error": 0.04875684769793254,
+        "cp_calibers": 0.46948524272329717,
+        "cp_error_calibers": 0.3494852427232972
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.0756023603268341,
+        "c_n_alpha": 3.645965903090199,
+        "c_n_alpha_error": 0.14761281180050334,
+        "cp_calibers": 0.6144545336002718,
+        "cp_error_calibers": 0.4944545336002718
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 3.177,
+        "cp_calibers": 0.12,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.3243064520496751,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.37047529115517785,
+        "cp_calibers": -0.4579129032424371,
+        "cp_error_calibers": -0.577912903242437
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.2509476092842976,
+        "c_n_alpha": 2.314065397953867,
+        "c_n_alpha_error": -0.27161932705260716,
+        "cp_calibers": -0.10363736719582575,
+        "cp_error_calibers": -0.22363736719582575
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 20.0
+    },
+    {
+      "cylinder_calibers": 5.1,
+      "half_angle_deg": 20.0,
+      "hpr": {
+        "body_moment_error": -0.04547975074124844,
+        "c_n_alpha": 2.504758044536458,
+        "c_n_alpha_error": -0.008801723570851738,
+        "cp_calibers": 0.084170608959095,
+        "cp_error_calibers": 0.304170608959095
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.0009411576410437439,
+        "c_n_alpha": 2.6641983827178453,
+        "c_n_alpha_error": 0.05429298880801148,
+        "cp_calibers": 0.21064374764035576,
+        "cp_error_calibers": 0.43064374764035573
+      },
+      "mach": 1.42,
+      "measured": {
+        "c_n_alpha": 2.527,
+        "cp_calibers": -0.22,
+        "fitted_to_deg": 2.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.1856405416882163,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.20854768500197862,
+        "cp_calibers": -0.4579129032424371,
+        "cp_error_calibers": -0.2379129032424371
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.14110194858801184,
+        "c_n_alpha": 2.1594403381813874,
+        "c_n_alpha_error": -0.1454529726231154,
+        "cp_calibers": -0.26185307118595713,
+        "cp_error_calibers": -0.04185307118595713
+      },
+      "source": "ARC CP 507",
+      "tip_read_at_deg": 20.0
+    },
+    {
+      "cylinder_calibers": 5.1,
+      "half_angle_deg": 20.0,
+      "hpr": {
+        "body_moment_error": 0.06858500030108572,
+        "c_n_alpha": 3.3465237441270608,
+        "c_n_alpha_error": 0.12753495422070782,
+        "cp_calibers": 0.48459746576610296,
+        "cp_error_calibers": 0.41459746576610296
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.10794088092495358,
+        "c_n_alpha": 3.506170010470063,
+        "c_n_alpha_error": 0.18132412751686755,
+        "cp_calibers": 0.5626075172079059,
+        "cp_error_calibers": 0.4926075172079059
+      },
+      "mach": 2.0,
+      "measured": {
+        "c_n_alpha": 2.968,
+        "cp_calibers": 0.07,
+        "fitted_to_deg": 2.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.2812859740347279,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.3261455525606469,
+        "cp_calibers": -0.4579129032424371,
+        "cp_error_calibers": -0.5279129032424371
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.24193009341086025,
+        "c_n_alpha": 2.1596462663430023,
+        "c_n_alpha_error": -0.2723563792644871,
+        "cp_calibers": -0.2615915098319311,
+        "cp_error_calibers": -0.3315915098319311
+      },
+      "source": "ARC CP 507",
+      "tip_read_at_deg": 20.0
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 33.0,
+      "hpr": {
+        "body_moment_error": -0.10625275190837125,
+        "c_n_alpha": 2.3623858757853355,
+        "c_n_alpha_error": -0.15052647400743058,
+        "cp_calibers": 0.08806501910003217,
+        "cp_error_calibers": -0.3919349808999678
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.05777047015413328,
+        "c_n_alpha": 2.508429309877833,
+        "c_n_alpha_error": -0.0980117548084023,
+        "cp_calibers": 0.14450287771120263,
+        "cp_error_calibers": -0.33549712228879736
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.781,
+        "cp_calibers": 0.48,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.21038619195645947,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.28083423229054305,
+        "cp_calibers": -0.25664416063576384,
+        "cp_error_calibers": -0.7366441606357639
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.1619039102022215,
+        "c_n_alpha": 2.1460434340924976,
+        "c_n_alpha_error": -0.22831951309151477,
+        "cp_calibers": -0.16721778274887858,
+        "cp_error_calibers": -0.6472177827488785
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 22.062894000000004
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 33.0,
+      "hpr": {
+        "body_moment_error": 0.020064414290462462,
+        "c_n_alpha": 2.521570491051305,
+        "c_n_alpha_error": 0.04934269290524562,
+        "cp_calibers": 0.3009802080834817,
+        "cp_error_calibers": 0.22098020808348168
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.1075580861267369,
+        "c_n_alpha": 2.814337324142745,
+        "c_n_alpha_error": 0.17117658099989397,
+        "cp_calibers": 0.5102156374790515,
+        "cp_error_calibers": 0.4302156374790515
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.403,
+        "cp_calibers": 0.08,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.13232994104215645,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.1677070328755722,
+        "cp_calibers": -0.25664416063576384,
+        "cp_error_calibers": -0.33664416063576386
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.04483626920588224,
+        "c_n_alpha": 2.29276683309144,
+        "c_n_alpha_error": -0.04587314478092375,
+        "cp_calibers": 0.07139312083146045,
+        "cp_error_calibers": -0.008606879168539555
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 22.062894000000004
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 33.0,
+      "hpr": {
+        "body_moment_error": -0.2167813344887891,
+        "c_n_alpha": 2.274625518993086,
+        "c_n_alpha_error": -0.24581381996250462,
+        "cp_calibers": 0.25282642487144347,
+        "cp_error_calibers": -0.28717357512855657
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.17149546307854924,
+        "c_n_alpha": 2.4213504093046647,
+        "c_n_alpha_error": -0.1971649836522995,
+        "cp_calibers": 0.3014769914355081,
+        "cp_error_calibers": -0.23852300856449193
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 3.016,
+        "cp_calibers": 0.54,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.26605519795800736,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.33687002652519893,
+        "cp_calibers": -0.25664416063576384,
+        "cp_error_calibers": -0.7966441606357639
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.22076932654776737,
+        "c_n_alpha": 2.1467248903115785,
+        "c_n_alpha_error": -0.2882211902149938,
+        "cp_calibers": -0.16694841717681738,
+        "cp_error_calibers": -0.7069484171768174
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 33.0
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 33.0,
+      "hpr": {
+        "body_moment_error": -0.1354115510871814,
+        "c_n_alpha": 2.5604773114083508,
+        "c_n_alpha_error": -0.11001831372667681,
+        "cp_calibers": 0.6168455901019133,
+        "cp_error_calibers": 0.2168455901019133
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.05896771592654959,
+        "c_n_alpha": 2.854280179769363,
+        "c_n_alpha_error": -0.007897052565393303,
+        "cp_calibers": 0.7912265783993867,
+        "cp_error_calibers": 0.3912265783993867
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 2.877,
+        "cp_calibers": 0.4,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.2447684758762083,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.30483142161974275,
+        "cp_calibers": -0.25664416063576384,
+        "cp_error_calibers": -0.6566441606357638
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.16832464071557662,
+        "c_n_alpha": 2.2938028683610123,
+        "c_n_alpha_error": -0.20271016045845935,
+        "cp_calibers": 0.07222716622579985,
+        "cp_error_calibers": -0.3277728337742002
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 33.0
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 40.0,
+      "hpr": {
+        "body_moment_error": -0.08914307838525826,
+        "c_n_alpha": 2.3623858757853355,
+        "c_n_alpha_error": -0.1412628586749053,
+        "cp_calibers": 0.12965407790278138,
+        "cp_error_calibers": -0.4503459220972186
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.04151503632996112,
+        "c_n_alpha": 2.5033784518514746,
+        "c_n_alpha_error": -0.0900114678838696,
+        "cp_calibers": 0.1845625747687144,
+        "cp_error_calibers": -0.39543742523128556
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.751,
+        "cp_calibers": 0.58,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.1967022431670813,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.27299163940385307,
+        "cp_calibers": -0.19862559876570166,
+        "cp_error_calibers": -0.7786255987657016
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.14907420111178415,
+        "c_n_alpha": 2.140992576066139,
+        "c_n_alpha_error": -0.2217402486128175,
+        "cp_calibers": -0.1128047756505712,
+        "cp_error_calibers": -0.6928047756505712
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 22.062894000000004
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 40.0,
+      "hpr": {
+        "body_moment_error": 0.06936017960995722,
+        "c_n_alpha": 2.521570491051305,
+        "c_n_alpha_error": 0.11821307807153225,
+        "cp_calibers": 0.3399437847320401,
+        "cp_error_calibers": 0.34994378473204013
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.15889518091009402,
+        "c_n_alpha": 2.808205669484344,
+        "c_n_alpha_error": 0.24532402194427672,
+        "cp_calibers": 0.5459155725615501,
+        "cp_error_calibers": 0.5559155725615501
+      },
+      "mach": 1.46,
+      "measured": {
+        "c_n_alpha": 2.255,
+        "cp_calibers": -0.01,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.0921962182786259,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.11308203991130816,
+        "cp_calibers": -0.19862559876570166,
+        "cp_error_calibers": -0.18862559876570165
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.0026612169784892004,
+        "c_n_alpha": 2.286635178433039,
+        "c_n_alpha_error": 0.014028903961436301,
+        "cp_calibers": 0.12183832157696439,
+        "cp_error_calibers": 0.1318383215769644
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 22.062894000000004
+    },
+    {
+      "cylinder_calibers": 2.5,
+      "half_angle_deg": 40.0,
+      "hpr": {
+        "body_moment_error": -0.1368273793619058,
+        "c_n_alpha": 2.1296672011949713,
+        "c_n_alpha_error": -0.18838902393484325,
+        "cp_calibers": 0.2575016066061073,
+        "cp_error_calibers": -0.46249839339389265
+      },
+      "hpr_fitted": {
+        "body_moment_error": -0.08565030189338252,
+        "c_n_alpha": 2.271405191621716,
+        "c_n_alpha_error": -0.13437302148562658,
+        "cp_calibers": 0.31023758797318013,
+        "cp_error_calibers": -0.40976241202681984
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 2.624,
+        "cp_calibers": 0.72,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.14162741235115195,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.23780487804878048,
+        "cp_calibers": -0.19862559876570166,
+        "cp_error_calibers": -0.9186255987657016
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.09045033488262844,
+        "c_n_alpha": 2.1417379904267446,
+        "c_n_alpha_error": -0.1837888755995638,
+        "cp_calibers": -0.11251080033788209,
+        "cp_error_calibers": -0.832510800337882
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 33.906546
+    },
+    {
+      "cylinder_calibers": 5.0,
+      "half_angle_deg": 40.0,
+      "hpr": {
+        "body_moment_error": -0.03412849950077956,
+        "c_n_alpha": 2.3915175304869782,
+        "c_n_alpha_error": -0.028233429302324864,
+        "cp_calibers": 0.615072935101145,
+        "cp_error_calibers": 0.04507293510114507
+      },
+      "hpr_fitted": {
+        "body_moment_error": 0.05468979356513204,
+        "c_n_alpha": 2.6792728770687138,
+        "c_n_alpha_error": 0.08869275784994479,
+        "cp_calibers": 0.8020599846141159,
+        "cp_error_calibers": 0.23205998461411592
+      },
+      "mach": 1.96,
+      "measured": {
+        "c_n_alpha": 2.461,
+        "cp_calibers": 0.57,
+        "fitted_to_deg": 4.0
+      },
+      "slender_body": {
+        "body_moment_error": -0.1032515753134412,
+        "c_n_alpha": 2.0,
+        "c_n_alpha_error": -0.18732222673709864,
+        "cp_calibers": -0.19862559876570166,
+        "cp_error_calibers": -0.7686255987657016
+      },
+      "slender_body_fitted": {
+        "body_moment_error": -0.014433282247529489,
+        "c_n_alpha": 2.2877553465817355,
+        "c_n_alpha_error": -0.0703960395848291,
+        "cp_calibers": 0.12270921303903053,
+        "cp_error_calibers": -0.4472907869609694
+      },
+      "source": "NASA CR-413",
+      "tip_read_at_deg": 33.906546
+    }
+  ]
+}

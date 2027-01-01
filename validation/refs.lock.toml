@@ -458,6 +458,33 @@ dest = "refs/papers/nasa-tn-d-4865-jackson-1968.pdf"
 license = "US government work"
 mode = "fetched"
 
+[[file]]
+name = "nasa-cr-413-hamner-leff-1966"
+title = "R. L. Hamner and A. D. Leff, Linear aerodynamic loads on cone-cylinders at Mach numbers from 0.7 to 2.0, NASA CR-413, 1966"
+url = "https://ntrs.nasa.gov/api/citations/19660010161/downloads/19660010161.pdf"
+sha256 = "c413740381e66db47c08418e1f58b19df2b8d45bd8b0408f34cc31b58dae7751"
+dest = "refs/papers/nasa-cr-413-hamner-leff-1966.pdf"
+license = "NASA contractor report; public use permitted on NTRS"
+mode = "fetched"
+
+[[file]]
+name = "arc-cp-507-huntley-1959"
+title = "E. Huntley, Wind tunnel measurements of normal force and pitching moment on four cone-cylinder combinations at transonic and supersonic speeds, ARC CP 507, 1959"
+url = "https://web.archive.org/web/20151001191136id_/http://naca.central.cranfield.ac.uk/reports/arc/cp/0507.pdf"
+sha256 = "a875beed40c4030470d9ee65243b893871edce92065bda790c06a418711078a6"
+dest = "refs/papers/arc-cp-507-huntley-1959.pdf"
+license = "Crown copyright 1960; cited, never committed"
+mode = "fetched"
+
+[[file]]
+name = "nasa-tn-d-916-jaquet-1961"
+title = "B. M. Jaquet, Aerodynamic characteristics at a Mach number of 3.10 of several fourth-stage shapes of the Scout research vehicle, NASA TN D-916, 1961"
+url = "https://ntrs.nasa.gov/api/citations/19980227876/downloads/19980227876.pdf"
+sha256 = "0c3cbda32718b6864cab11d2e3e53e68b78eb53985bb4f18f77ad9ea002f57cf"
+dest = "refs/papers/nasa-tn-d-916-jaquet-1961.pdf"
+license = "US government work"
+mode = "fetched"
+
 # NTRS's API returns 404 for this one; the Internet Archive serves NTRS's own scan.
 [[file]]
 name = "nasa-tn-d-1304-seiff-1962"

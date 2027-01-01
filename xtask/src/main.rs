@@ -20,6 +20,7 @@ mod aero_base_power;
 mod aero_blunt;
 mod aero_body;
 mod aero_bullet;
+mod aero_cone_cylinders;
 mod aero_crossflow;
 mod aero_drag;
 mod aero_finner;

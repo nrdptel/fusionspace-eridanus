@@ -8,11 +8,11 @@
           "handover_radius_ratio": 0.1634832726687533,
           "hpr": {
             "committed": {
-              "cp_calibers": 2.4019184133006948,
-              "cp_error_calibers": 1.4008260936466743,
-              "fitted_c_n_alpha": 3.0066202068231913,
-              "fitted_c_n_alpha_error": 0.3716334703397952,
-              "zero_alpha_c_n_alpha": 1.842680087112524
+              "cp_calibers": 2.6207247256810366,
+              "cp_error_calibers": 1.6196324060270162,
+              "fitted_c_n_alpha": 3.072724026695518,
+              "fitted_c_n_alpha_error": 0.40179032608380627,
+              "zero_alpha_c_n_alpha": 1.908829949442758
             },
             "fitted": {
               "cp_calibers": 2.590646269894057,
@@ -409,7 +409,8 @@
     {
       "cap_ends_at": {
         "1.25": {
-          "reaches": "past the sphere: the method doesn't hold"
+          "length_share": 0.07942778428400821,
+          "radius_share": 0.34297364661729035
         },
         "1.5": {
           "length_share": 0.07838940881786176,

@@ -297,6 +297,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M1.14i1 The drag part of the gap to OpenRocket, by Mach band ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.14i2 The part below Mach 0.8, by term ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.14i3 Its largest term, held to a measurement ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
+- M1.14d1 The switches that overstate stability ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.10 Evidence register ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.7 Held-out flights, predictions first ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.7a The halves and the fits' guard ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
@@ -1612,6 +1613,10 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M1.14i2 The part below Mach 0.8, by term.** *Done when:* ADR-359's for M1.14i2.
     - [x] **M1.14i3 Its largest term, held to a measurement.** *Done when:* ADR-359's for M1.14i3.
       Met (ADR-362): behind a boattail the base keeps d_B/d₁ of the flat-base drag.
+  - **M1.14d** is open; its entry: [roadmap](ROADMAP.md#phase-1-physics-core-the-heart-with-validation-interleaved).
+    - [x] **M1.14d1 The switches that overstate stability** (#87, #120, #121, vertical tips).
+      *Done when:* none takes the body off the method, tested across each old edge; bodies
+      measured past 30° score its rule; each unmeasured reading warns, side and size.
 - [x] **M2.10 Evidence register** (ADR-278). Each claim the site makes about what backs a reader,
   model or check is a row of `validation/evidence.toml` with the kind of evidence (real, sibling,
   code-to-code, spec, calibration, reasoning, none) and the kind wanted. *Done when:* the register

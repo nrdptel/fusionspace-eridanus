@@ -282,7 +282,8 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
     0.6 its flight margin may read high (#1290), and past Mach 0.8 more so
     (#1198), both after #172, which needs only a margin. Past the body's supersonic join's start
     its conical interstage is a flare the method flies (#680), and past Mach 1.4 the method's
-    center of pressure may sit aft (#2139), naming the nose.
+    center of pressure may sit aft (#2139), naming the nose, whose tip is also near the angle a
+    cone's flow turns sonic at as the join starts (#2140).
     Its rail buttons put its center of gravity off the axis (#219). Its interstage's fore
     shoulder reaches past the sustainer's aft centering ring (#1777), at any speed. Past the
     body's supersonic join's start its damping stations leave their centers of pressure (#106):
@@ -297,7 +298,7 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
     warnings = flight.issue_warnings
     assert [warning["issue"] for warning in warnings] == [
         67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
-        2139, 219, 1777, 2134, 106, 2137, 1521, 1019,
+        2139, 2140, 219, 1777, 2134, 106, 2137, 1521, 1019,
     ]
     assert [warning["parts"] for warning in warnings] == [
         ["nose", "interstage"],
@@ -318,6 +319,7 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
         [],
         ["interstage"],
         ["nose"],
+        ["nose"],
         [],
         ["interstage"],
         [],
@@ -334,21 +336,21 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
             "issue", "kind", "url", "max_mach", "time_s", "parts", "message"
         }
     assert [warning["kind"] for warning in warnings] == (
-        ["drag"] * 10 + ["flight"] + ["stability"] * 7
+        ["drag"] * 10 + ["flight"] + ["stability"] * 8
         + ["flight", "stability", "flight", "flight", "flight", "flight", "flight"]
     )
     # Flown on a drag table of its own, the flight's drag isn't hpr's, so it meets none of the
     # drag issues, #18 among them; the normal force is still hpr's, so #730, #1020, #172, #1290,
     # #1198 and #680 stay, and so do the motor's #1264, the flight path's, the shoulder's, the
-    # Earth's rate's and the top Mach number's, which no drag changes, as do the march's #2139,
-    # the launch's #2134 and the pitch damping's #2137.
+    # Earth's rate's and the top Mach number's, which no drag changes, as do the march's #2139
+    # and #2140, the launch's #2134 and the pitch damping's #2137.
     table = hpr.DragTable([(0.0, 0.5), (3.0, 0.5)])
     tabled = hpr.Flight(
         rocket, hpr.Environment(32.99, -106.97, 1400.0), 1.5, drag_table=table
     )
     assert tabled.max_mach > 1.0
     assert [warning["issue"] for warning in tabled.issue_warnings] == [
-        1264, 730, 1020, 172, 1290, 1198, 680, 2139, 219, 1777, 2134, 106, 2137, 1521, 1019
+        1264, 730, 1020, 172, 1290, 1198, 680, 2139, 2140, 219, 1777, 2134, 106, 2137, 1521, 1019
     ]
 
 

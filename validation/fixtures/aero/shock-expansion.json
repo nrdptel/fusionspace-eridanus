@@ -7,10 +7,10 @@
         "rows": [
           {
             "as_designed": {
-              "bodies_c_n_alpha": 1.8522190610436258,
-              "bodies_c_n_alpha_error": -0.1550094512225877,
-              "bodies_cp_calibers": -2.15595077320158,
-              "covered_c_n_alpha": 1.8522190610436258
+              "bodies_c_n_alpha": 1.8939550645162806,
+              "bodies_c_n_alpha_error": -0.13596930137213548,
+              "bodies_cp_calibers": -1.9037671144810626,
+              "covered_c_n_alpha": 1.8939550645162806
             },
             "in_flight": {
               "bodies_c_n_alpha": 2.5519429083240626,
@@ -39,10 +39,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.143159869935454,
-              "bodies_c_n_alpha_error": -0.17978885630217534,
-              "bodies_cp_calibers": -0.5371158532863926,
-              "covered_c_n_alpha": 2.143159869935454
+              "bodies_c_n_alpha": 2.1310021926879883,
+              "bodies_c_n_alpha_error": -0.18444173474570147,
+              "bodies_cp_calibers": -0.6439453229087554,
+              "covered_c_n_alpha": 2.1310021926879883
             },
             "in_flight": {
               "bodies_c_n_alpha": 2.7242991200624256,
@@ -71,10 +71,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.3938078233141953,
-              "bodies_c_n_alpha_error": -0.2221649857703153,
-              "bodies_cp_calibers": 0.613844912466478,
-              "covered_c_n_alpha": 2.3938078233141953
+              "bodies_c_n_alpha": 2.3836666308138765,
+              "bodies_c_n_alpha_error": -0.22546022715768377,
+              "bodies_cp_calibers": 0.5390765123868417,
+              "covered_c_n_alpha": 2.3836666308138765
             },
             "in_flight": {
               "bodies_c_n_alpha": 2.9311022022065734,
@@ -103,10 +103,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.612302052941766,
-              "bodies_c_n_alpha_error": -0.20455331374433172,
-              "bodies_cp_calibers": 1.5471146608814361,
-              "covered_c_n_alpha": 2.612302052941766
+              "bodies_c_n_alpha": 2.6037284731815,
+              "bodies_c_n_alpha_error": -0.20716397111527873,
+              "bodies_cp_calibers": 1.492319456457602,
+              "covered_c_n_alpha": 2.6037284731815
             },
             "in_flight": {
               "bodies_c_n_alpha": 3.1240443601404015,
@@ -135,10 +135,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.735048434711876,
-              "bodies_c_n_alpha_error": -0.29590308865273074,
-              "bodies_cp_calibers": 2.257647054321268,
-              "covered_c_n_alpha": 2.735048434711876
+              "bodies_c_n_alpha": 2.727921140309742,
+              "bodies_c_n_alpha_error": -0.29773790295112323,
+              "bodies_cp_calibers": 2.2160256907364584,
+              "covered_c_n_alpha": 2.727921140309742
             },
             "in_flight": {
               "bodies_c_n_alpha": 3.3001170100032793,
@@ -167,10 +167,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.718186106966553,
-              "bodies_c_n_alpha_error": -0.3448146523385295,
-              "bodies_cp_calibers": 2.426159722205865,
-              "covered_c_n_alpha": 2.718186106966553
+              "bodies_c_n_alpha": 2.711712913959554,
+              "bodies_c_n_alpha_error": -0.34637493594085556,
+              "bodies_cp_calibers": 2.388534562661421,
+              "covered_c_n_alpha": 2.711712913959554
             },
             "in_flight": {
               "bodies_c_n_alpha": 3.3710296083801996,
@@ -205,10 +205,10 @@
         "rows": [
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.1431933831969605,
-              "bodies_c_n_alpha_error": -0.3214603649951877,
-              "bodies_cp_calibers": -1.97799978001676,
-              "covered_c_n_alpha": 2.1431933831969605
+              "bodies_c_n_alpha": 2.131035097508811,
+              "bodies_c_n_alpha_error": -0.3253097043958231,
+              "bodies_cp_calibers": -2.1248768172556014,
+              "covered_c_n_alpha": 2.131035097508811
             },
             "in_flight": {
               "bodies_c_n_alpha": 2.724345873775973,
@@ -237,10 +237,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.394134059675274,
-              "bodies_c_n_alpha_error": -0.3209001617487026,
-              "bodies_cp_calibers": -0.49975360289133813,
-              "covered_c_n_alpha": 2.394134059675274
+              "bodies_c_n_alpha": 2.383988704286211,
+              "bodies_c_n_alpha_error": -0.32377790753569036,
+              "bodies_cp_calibers": -0.6030185598053583,
+              "covered_c_n_alpha": 2.383988704286211
             },
             "in_flight": {
               "bodies_c_n_alpha": 2.9316079665344597,
@@ -269,10 +269,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.6139769125345556,
-              "bodies_c_n_alpha_error": -0.32420684305078795,
-              "bodies_cp_calibers": 0.6857404041075433,
-              "covered_c_n_alpha": 2.6139769125345556
+              "bodies_c_n_alpha": 2.6053869405984162,
+              "bodies_c_n_alpha_error": -0.32642761410082755,
+              "bodies_cp_calibers": 0.6096454680634517,
+              "covered_c_n_alpha": 2.6053869405984162
             },
             "in_flight": {
               "bodies_c_n_alpha": 3.1270590206399316,
@@ -301,10 +301,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.739996224197268,
-              "bodies_c_n_alpha_error": -0.3850052181667868,
-              "bodies_cp_calibers": 1.5969723826822222,
-              "covered_c_n_alpha": 2.739996224197268
+              "bodies_c_n_alpha": 2.7328296424200698,
+              "bodies_c_n_alpha_error": -0.3866137643237615,
+              "bodies_cp_calibers": 1.5388370184492361,
+              "covered_c_n_alpha": 2.7328296424200698
             },
             "in_flight": {
               "bodies_c_n_alpha": 3.3134433400215277,
@@ -333,10 +333,10 @@
           },
           {
             "as_designed": {
-              "bodies_c_n_alpha": 2.724404223106963,
-              "bodies_c_n_alpha_error": -0.40966885919368035,
-              "bodies_cp_calibers": 1.8227690861521744,
-              "covered_c_n_alpha": 2.724404223106963
+              "bodies_c_n_alpha": 2.7178845787258483,
+              "bodies_c_n_alpha_error": -0.4110815530489137,
+              "bodies_cp_calibers": 1.770132627592987,
+              "covered_c_n_alpha": 2.7178845787258483
             },
             "in_flight": {
               "bodies_c_n_alpha": 3.395320337967031,

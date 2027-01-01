@@ -2040,13 +2040,12 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
             .find(|warning| warning.number() == number)
             .map(|warning| warning.parts.clone())
     };
-    // The I377 the test rockets carry, or a J570, which takes them past Mach 1.9.
+    // A J570 takes the test rockets past Mach 1.9, and an H170 leaves them below Mach 1.2, where
+    // the join starts.
     let on = |rocket: &Rocket, fast: bool| {
         let mut rocket = rocket.clone();
-        if fast {
-            let motor = Motor::from_catalog("J570W").unwrap();
-            rocket.set_motor(motor.with_delay_s(12.0).unwrap()).unwrap();
-        }
+        let motor = Motor::from_catalog(if fast { "J570W" } else { "H170M" }).unwrap();
+        rocket.set_motor(motor.with_delay_s(12.0).unwrap()).unwrap();
         rocket
     };
     let ids = |rocket: &Rocket| -> Vec<String> {
@@ -2083,9 +2082,11 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
     assert_eq!(parts(&fast, 680), Some(vec![flare.clone()]));
     assert_eq!(parts(&fast, 681), Some(vec![nose.clone()]));
     assert_eq!(parts(&fast, 672), None);
-    let slow = Flight::builder(&flared, &environment, 1.8).fly().unwrap();
+    let slow = Flight::builder(&on(&flared, false), &environment, 1.8)
+        .fly()
+        .unwrap();
     let top = slow.max_mach().unwrap();
-    assert!(top > 1.2 && top < start, "{top} against {start}");
+    assert!(top > 0.6 && top < start, "{top} against {start}");
     assert_eq!(parts(&slow, 680), None);
     assert_eq!(parts(&slow, 681), None);
     let boattailed = fit::shaped(haack, 0.25, rounded, fit::Tail::SteepBoattail);
@@ -2137,10 +2138,10 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
     assert_eq!(parts(&tabled, 672), Some(Vec::new()));
 }
 
-/// #2127 through a flight: a conical flare with a boattail or a second flare behind it takes the
-/// whole body off the shock-expansion method, and past Mach 1.2 the warning names that flare, not
-/// the part behind it, in place of #2169's, which names no part. Below Mach 1.2 it meets neither;
-/// with a tube behind the flare the method flies the body, and it meets neither either.
+/// #2127 through a flight: a conical flare with a boattail or a second flare behind it carries
+/// slender-body theory's share, and past Mach 1.2 the warning names that flare, not the part behind
+/// it, and says that which way the margin errs isn't known. It never meets #2169, as the method flies
+/// the rest of the body. Below Mach 1.2 it meets neither, nor does one with a tube behind the flare.
 #[test]
 fn a_flare_ahead_of_a_boattail_or_a_second_flare_is_named_on_a_fast_flight() {
     let environment = environment();
@@ -2174,7 +2175,7 @@ fn a_flare_ahead_of_a_boattail_or_a_second_flare_is_named_on_a_fast_flight() {
         assert_eq!(parts(&fast, 2169), None, "{behind_m} m");
         let message = warning(&fast, 2127).message();
         assert!(
-            message.contains("the flight margin may read high"),
+            message.contains("which way the margin errs isn't known"),
             "{message}"
         );
         rocket
@@ -3313,10 +3314,10 @@ fn joins(flight: &Flight) -> Vec<hpr_sim::issues::SupersonicJoin> {
 }
 
 /// #106 and #219 on a two-stage flight are each vehicle's (M10.1d6, ADR-201): on a J450DM the
-/// stack peaks below its own join, which starts at Mach 1.38, but the sustainer, lit by the
-/// separation on an H170M, peaks at Mach 1.33 at 4.36 s, after the 2.61 s split, past its own,
-/// which starts at 1.20. The warning quotes the sustainer's span, by name, and the sustainer's
-/// center of gravity, farther off the axis than the stack's ever is.
+/// stack peaks below Mach 1.2, where every join starts, but the sustainer, lit by the separation
+/// on an H170M, peaks at Mach 1.33 at 4.36 s, after the 2.61 s split. The warning quotes the
+/// sustainer's span, by name, and the sustainer's center of gravity, farther off the axis than
+/// the stack's ever is.
 #[test]
 fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
     let flight = two_stage_flight("J450DM", "H170M", 0.3);
@@ -3341,22 +3342,7 @@ fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
         message.contains("from Mach 1.20 to 1.50 on the sustainer after the first separation"),
         "{message}"
     );
-    assert!(!message.contains("1.38"), "{message}");
     assert_eq!(warning(&flight, 106).parts, ["nose", "sustainer-airframe"]);
-    // The stack's own join starts past the flight's top: read on the stack alone, the flight
-    // would warn of none.
-    let stack = hpr_aero::AeroModel::new(
-        &serde_json::from_str::<hpr_design::Rocket>(include_str!(
-            "../../../validation/designs/synthetic-two-stage-75mm-54mm.json"
-        ))
-        .unwrap()
-        .layout()
-        .unwrap(),
-    )
-    .unwrap();
-    let stack_start = stack.supersonic_body().unwrap().join_start_mach;
-    assert!((stack_start - 1.3805).abs() < 5e-5, "{stack_start}");
-    assert!(top.value < stack_start);
     // #219 quotes the sustainer's offset at its burnout, 0.0996 mm, past the stack's largest at
     // its ends, 0.0632 mm.
     let offset_m = match warning(&flight, 219).detail {
@@ -3384,9 +3370,7 @@ fn a_sustainer_past_its_own_join_warns_of_106_with_its_own_span() {
 }
 
 /// A sustainer that stays below its own join start adds no #106 (M10.1d6, ADR-201). On a J760
-/// with an H54 the stack passes its own join and warns alone, its span unnamed; with an H125CT
-/// the stack peaks at Mach 1.3801, just short of its join's 1.3805, and the sustainer below 1.2,
-/// so though the flight passes Mach 1.2, the sustainer's join start, neither vehicle meets it.
+/// the stack passes its own join and warns alone, its span unnamed, under an H54 or an H125CT.
 #[test]
 fn a_sustainer_below_its_own_join_adds_no_106() {
     let stacked = two_stage_flight("J760", "H54", 2.0);
@@ -3396,10 +3380,10 @@ fn a_sustainer_below_its_own_join_adds_no_106() {
         panic!("{:?}", joins(&stacked))
     };
     assert_eq!(join.vehicle, 0);
-    assert!((join.join_start_mach - 1.3805).abs() < 5e-5, "{join:?}");
+    assert_eq!(join.join_start_mach, 1.2);
     let message = warning(&stacked, 106).message();
     assert!(
-        message.contains("from Mach 1.38 to 1.68. There, a body"),
+        message.contains("from Mach 1.20 to 1.50. There, a body"),
         "{message}"
     );
     assert!(!message.contains("sustainer after"), "{message}");
@@ -3409,8 +3393,11 @@ fn a_sustainer_below_its_own_join_adds_no_106() {
     );
     let short = two_stage_flight("J760", "H125CT", 2.0);
     let top = short.summary().max_mach.unwrap().value;
-    assert!(top > 1.2 && top < 1.3805, "{top}");
-    assert!(!numbers(&short).contains(&106), "{:?}", numbers(&short));
+    assert!(top > 1.2 && top < 1.5, "{top}");
+    let [join] = joins(&short)[..] else {
+        panic!("{:?}", joins(&short))
+    };
+    assert_eq!(join.vehicle, 0);
     // Its sustainer is a flown vehicle; only its own speed keeps it out.
     assert!(numbers(&short).contains(&219));
 }

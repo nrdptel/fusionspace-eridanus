@@ -22,7 +22,7 @@ fn numbers(compared: &LogComparison) -> Vec<u32> {
 
 /// ADR-163 §4's list, each issue on a comparison whose flight meets its condition (M10.2b1): #67,
 /// #68, #70, #72 and #222 on an ogive nose, airfoil fins and a steep boattail past Mach 1; #121
-/// on a conical tip past the cone tables' 30°; #120 on a lip longer than its boattail's drop; #87
+/// on a conical tip steeper than 30°; #120 on a lip longer than its boattail's drop; #87
 /// on a step in radius; #172 on every one. A subsonic flight's comparison carries none of the
 /// other eight, whose conditions are speeds it never reached and shapes it doesn't have.
 #[test]
@@ -43,10 +43,10 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Every
-    // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; the supersonic one
-    // #2139 and #2140 for its marched nose. Those off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
-    // its join, and #1020 for each center of pressure, which passes its fins' leading edge between
-    // Mach 1 and 1.25) are the same flight's.
+    // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; one past Mach 1.2 #2140 for
+    // its marched nose, and past Mach 1.4 #2139. Those off the list (#73, #18, #1290, #1198, #106, #681 for
+    // the boattail the method marches past its join, and #1020 for each center of pressure, which passes its
+    // fins' leading edge between Mach 1 and 1.25) are the same flight's.
     assert_eq!(
         numbers(&sharp),
         [
@@ -58,21 +58,36 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
         numbers(&steep_tip),
         [
             67, 68, 70, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
-            1201, 2134, 2137, 1521, 1019
+            2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
             67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 120, 172,
-            1290, 1198, 1201, 2134, 2137, 1521, 1019
+            1290, 1198, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
+    // The step's drag and the steep tip's keep those two under the Mach number #2139 starts past.
+    let starts_past = hpr_sim::issues::MARCHED_CP_MACH;
+    for (run, past) in [
+        (&sharp, true),
+        (&lip, true),
+        (&step, false),
+        (&steep_tip, false),
+    ] {
+        assert_eq!(
+            run.max_mach.unwrap() > starts_past,
+            past,
+            "{:?}",
+            run.max_mach
+        );
+    }
     assert_eq!(
         numbers(&step),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264,
-            1020, 87, 172, 1290, 1198, 1201, 2134, 2137, 1521, 1019
+            1020, 87, 172, 1290, 1198, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message. So are the four of

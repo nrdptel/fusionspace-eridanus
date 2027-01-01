@@ -2,9 +2,9 @@
 
 This note asks which tables give a sharp cone's normal-force slope and center of pressure at small angles of attack
 past a 30° half-angle, where the shock detaches, whether tunnel tests check them, and what reading a steeper tip as a
-30° one would cost. HPR Sim's cone tables stop at 30°
+30° one would cost. HPR Sim's cone tables stopped at 30° then
 ([ADR-042, slopes to 30° from Sims's tables](../decisions/0042-cone-slopes-from-24-to-30-come-from-simss-tables.md)),
-and past that the whole body falls back to slender-body theory: −7.7% of the normal force and a center of pressure
+and past that the whole body fell back to slender-body theory until [ADR-489](../decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md): −7.7% of the normal force and a center of pressure
 0.81 calibers aft on the tests' rocket at Mach 3 and 4°
 ([#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)), among the switches [M1.14d](../ROADMAP.md)
 names first. It builds on [the body gap's smaller sources](body-supersonic-gap-sources.md). Read 2026-12-16;
@@ -26,7 +26,7 @@ tip read as a 30° one would overstate its own normal force by 5% at 32.5° to 4
 - **The 30° rule's price.** A steeper tip read as 30° has its slope overstated by 5.1% to 5.3% at 32.5°, 10.9% to
   11.5% at 35°, 25.0% to 27.2% at 40° and 46.6% to 48.2% at 45°. A cone-cylinder's slope reads high by as much; a tip
   of half the body's radius passes on 14% to 31% of it (§6). Both move a finned rocket's center of pressure forward,
-  the conservative side, where today's switch moves it aft.
+  the conservative side, where the switch of the time moved it aft.
 
 **How sure:** high on the slopes, limits and the cone's center of pressure (two tables, an independent script,
 SP-3007's Table 1). Moderate on bodies: a re-implemented TN 3527 march, no measured steep-tipped body.
@@ -141,7 +141,7 @@ The rule always overstates a steeper tip's slope, which falls with the angle at 
 | 45° | 3 to 3.5 | +6.7% to +10.1%, 0.084 to 0.15 cal | +1.6% to +2.7%, 0.032 to 0.054 cal |
 
 - **Which way it errs.** On a finned rocket the extra nose lift moves the center of pressure forward, so the margin
-  reads low, the conservative side; normal-force loads read high. HPR Sim's switch errs the other way.
+  reads low, the conservative side; normal-force loads read high. HPR Sim's old switch erred the other way.
 - **The method's own reach.** TN 3527 fails where √(M² − 1)·tan δ_v is "appreciably greater than 2.5" (p. 18): 2.81
   at 40° and Mach 3.5, 2.83 at 45° and Mach 3; at Mach 3.5, 8 of the 32 runs at 40° and 45° had elements reduced to
   its generalized method. Inside the sonic angle at Mach 2.5 and below it stays within the 2.12 tested (**Inference**).

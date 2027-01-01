@@ -40,14 +40,12 @@
 //! two fin or tube fin sets on one body but fin sets side by side on one stage, as a two-stage
 //! stack's fins one behind the other or two tube fin sets beside each other, at any speed
 //! ([#730][i730]), a
-//! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), two of the
-//! supersonic switches (#87, #121), #172 on every flight ([ADR-189][adr-189]), and the
+//! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), a step in radius, a lip out of
+//! a boattail's wake or a steep nose tip past Mach 1.2 (#87, #120, #121), #172 on every flight ([ADR-189][adr-189]), and the
 //! center of pressure on every flight with a margin from Mach 0.6 ([#1290][i1290]) and past
 //! Mach 0.8 ([#1198][i1198]). #1198's warning names three comparisons of the normal force
 //! through Mach 1 not yet made in full ([#618][i618], [#619][i619], [#710][i710]) and a gap read
-//! by eye ([#1346][i1346]). The third switch, #120, warns where the margin can read high or
-//! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
-//! none. So does [#679][i679], on every tube fin set at any speed: no measurement of a tube fin's
+//! by eye ([#1346][i1346]). [#679][i679] warns where the margin can read high or low, on every tube fin set at any speed: no measurement of a tube fin's
 //! normal force was found, and one weak one of its center of pressure. Its warning names [#228][i228]'s center of pressure,
 //! [#234][i234], the body's interference left out, and [#767][i767].
 //!
@@ -127,14 +125,14 @@
 //! | [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135) | guide play and launcher motion are left out, so a tilted rail's turn reads low | a flight that leaves a tilted rail ([`launch_issue_warnings`]) |
 //! | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a drogue beside an open main adds its whole drag, so the descent rate reads low | a device still attached when a later one on its body opens ([`recovery_issue_warnings`]) |
 //! | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | a motor lit falling with no apogee before it isn't counted as late, and the starting height is in no top | a flight begun in the air on its way down ([`late_ignition_issue_warnings`]) |
-//! | [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) | a flare the method doesn't take, or takes and stops at with a part that lifts behind it, puts the whole body on slender-body theory, the margin high | that switch, past [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]) |
-//! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on measured cone-cylinders, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
-//! | [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140) | the cone tables overstate a tip's normal-force slope near its sonic angle | a pointed tip within [`NEAR_SONIC_CONE_RAD`] of its sonic angle past its join ([`supersonic_body_issue_warnings`]) |
+//! | [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) | a flare the method has no rule for carries slender-body theory's share, which way the margin errs unknown | such a flare, past [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]) |
+//! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on cones with 5 calibers of measured tube, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
+//! | [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140) | the cone tables mostly overstate a tip's normal-force slope near its sonic angle | a pointed tip within [`NEAR_SONIC_CONE_RAD`] of its sonic angle, or past it, past its join ([`supersonic_body_issue_warnings`]) |
 //!
 //! One more was opened after that sort, and is HPR Sim's normal force's too:
 //! [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169), a body shape the
 //! supersonic method has no rule for, such as a widening transition leading the body, which puts
-//! the whole body on slender-body theory, the margin high with fins; it warns on that switch past
+//! the whole body on slender-body theory, the margin high with fins; it warns past
 //! [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]).
 //!
 //! Three messages name another issue on their own's condition: #1033's
@@ -686,15 +684,14 @@ pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 
 /// The Mach number past which a vehicle the shock-expansion method flies past its join's start
 /// meets #2139 ([`KnownIssue::MarchedCenterOfPressure`]): the lowest of the measured
-/// cone-cylinders' Mach numbers, 1.4 to 2.2, against which re-implementations of the method's
-/// march read the center of pressure aft (`docs/research/steep-tip-body-measured.md`). Exclusive,
+/// cone-cylinders' Mach numbers, against which the method's march reads the center of pressure aft:
+/// HPR Sim's from 1.42 to 2.00, others' to 2.2 (`docs/research/steep-tip-body-measured.md`). Exclusive,
 /// as every Mach edge here.
 pub const MARCHED_CP_MACH: f64 = 1.4;
 
 /// How near its sonic angle a pointed tip's cone meets #2140 ([`KnownIssue::ConeTableNearSonic`]),
-/// rad: 2.5°, the span short of the sonic angle the near-sonic note's ten rows hold. Measured
-/// slopes read 0.74 to 0.92 of the cone tables' theory within 0.7° of it, and 0.81 to 1.09 from
-/// there to 2.5° (`docs/research/steep-cone-near-sonic.md` §2).
+/// rad: 2.5°, the span short of the sonic angle the near-sonic note's ten rows hold
+/// (`docs/research/steep-cone-near-sonic.md`).
 pub const NEAR_SONIC_CONE_RAD: f64 = 2.5 * std::f64::consts::PI / 180.0;
 
 /// The highest free-stream Mach number [`sonic_surface_mach`] looks to: past it a cone whose
@@ -827,39 +824,31 @@ pub enum KnownIssue {
     /// isn't sized, and no test of a whole fin settles it. So the message keeps its condition on
     /// the sign.
     SupersonicPressureDrag,
-    /// [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87): a step in radius takes the whole
-    /// body off the shock-expansion method faster than Mach 1.2.
+    /// [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87): faster than Mach 1.2
+    /// a step down in radius adds a 16° boattail's share at its joint, and a step up slender-body
+    /// theory's, which no measurement of a bare step checks
+    /// ([`hpr_aero::SupersonicReading::RadiusStep`]). The margin reads high where the real share is
+    /// larger on a step down behind the center of pressure (`hpr_aero`'s
+    /// `a_step_reads_between_nothing_and_potential_flow`). A step used to take the whole body
+    /// off the shock-expansion method, and the name is from then, as the next four's are.
     RadiusStepFallback,
-    /// [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120): a lip longer than its boattail's
-    /// drop in diameter does the same. Its center of pressure moves either way, so its margin
-    /// can read high or low.
+    /// [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120): the part of a lip out of its
+    /// boattail's wake adds slender-body theory's share ([`hpr_aero::SupersonicReading::LongLip`]),
+    /// unmeasured too. A lip sits at the tail, so a share too large reads the margin high.
     LongLipFallback,
-    /// [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip steeper than the cone
-    /// tables' 30° does the same.
+    /// [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip steeper than
+    /// 30° is read no steeper than the steepest cone the method starts from, and a blunt nose steeper than 24° to
+    /// its base as a Newtonian cap whole ([`hpr_aero::SupersonicReading::SteepTip`]).
     SteepTipFallback,
     /// [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the
-    /// shock-expansion method doesn't take ([`hpr_aero::SupersonicFallback::Flare`]: one not
-    /// conical, behind a boattail, or ahead of another part that carries lift) takes the whole body
-    /// off the method, so it keeps slender-body theory at every speed. Computed on the flared test
-    /// rocket past its join, the center of pressure sits aft of the method's, so the margin reads
-    /// high: at 4° by up to 0.91 calibers for a flare drawn a hair off a cone (`hpr_aero`'s
-    /// `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`) and 1.20
-    /// for a slight boattail or second flare behind a conical one
-    /// (`a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named`), and there by 1.67 at
-    /// 0°, where both of the simulator's margins are taken, with fins 0.4 calibers in span, and
-    /// further with smaller ones. That sizes the switch against
-    /// the method, not against a tunnel.
+    /// shock-expansion method has no rule for ([`hpr_aero::SupersonicReading::Flare`]: one not
+    /// conical, or ahead of another part that carries lift) carries slender-body theory's share.
     FlareFallback,
-    /// [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): a body shape the
-    /// shock-expansion method has no rule for ([`hpr_aero::SupersonicFallback::Other`], such as a
-    /// widening transition leading the body) takes the whole body off the method too, as does the
-    /// method failing on a body it took. Computed on a leading transition with fins, against a nose
-    /// cone of its length and base, past the join from Mach 1.3 to 4, the center of pressure sits
-    /// aft, by up to 0.78 calibers at 0°, where both of the simulator's margins are taken, with
-    /// the largest fins tried, 1.11 calibers in span, at Mach 4. So the margin reads high. Without
-    /// fins it moved forward, 1.59 calibers at Mach 3 and 0°
-    /// (`hpr_aero`'s `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`).
-    /// That sizes the switch against the method, not against a tunnel.
+    /// [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): a body the
+    /// shock-expansion method doesn't fly ([`hpr_aero::SupersonicReading::WholeBody`]: one led by a
+    /// transition, or one with a part that lifts behind a gap) keeps slender-body theory at every speed. With fins that puts the center of pressure aft of the method's, by
+    /// `hpr_aero`'s `a_body_the_method_cannot_start_on_keeps_slender_body_terms`, so the margin
+    /// reads high.
     OtherShapeFallback,
     /// [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172): the static margin read up to
     /// 0.1108 calibers higher than OpenRocket's on four private designs, cause unknown.
@@ -1028,22 +1017,24 @@ pub enum KnownIssue {
     /// shock-expansion method's cylinder, within about 15% for conical boattails of 4° to 9.5°
     /// and unchecked on a whole rocket; a blunt tip flies a Newtonian cap checked on one
     /// sphere-cone, where the body's normal force reads 1.2% low to 32.1% high, and extrapolated
-    /// to the Arcas Robin's power-series nose, 37.2% high at Mach 1.5 (`docs/physics/aero.md`).
+    /// to the Arcas Robin's power-series nose, 40.2% high at Mach 1.5 (`docs/physics/aero.md`).
     /// The sign is not measured, so the margin may read high or low.
     SupersonicBoattailOrBluntTip,
-    /// [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139): re-implementations of
-    /// the march HPR Sim flies faster than sound (NACA TN 3527's) put the center of pressure 0.16
-    /// to 0.56 calibers aft of measured on cones with cylinders 4 to 5.1 calibers long, from Mach 1.4
-    /// to 2.2, and HPR Sim's own march isn't yet flown on those bodies
-    /// (`docs/research/steep-tip-body-measured.md`). A center of pressure aft of the true one reads
+    /// [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139): faster
+    /// than sound HPR Sim marches the body from its nose (NACA TN 3527). On twelve measured runs of
+    /// cones on about 5 calibers of tube, from Mach 1.42 to 2.00, the march put the center of pressure
+    /// 0.23 to 0.67 calibers aft, fitted over the tunnel's angles with body lift
+    /// (`validation/fixtures/aero/cone-cylinders.json`), and others'
+    /// implementations of it say the same to Mach 2.2 (`docs/research/steep-tip-body-measured.md`).
+    /// A center of pressure aft of the true one reads
     /// the margin high ([`supersonic_body_issue_warnings`], past [`MARCHED_CP_MACH`]).
     MarchedCenterOfPressure,
     /// [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140): faster than sound the
-    /// method takes a pointed nose tip's normal force from its cone tables, which run right up to
-    /// the sonic angle, where the cone's surface flow turns sonic. Measured cones within 0.7° of
-    /// it read 0.74 to 0.92 of the theory, so the tables overstate the tip's normal-force slope by
-    /// 9% to 35% there; from there to 2.5° they read 0.81 to 1.09, so the slope reads 8% low to
-    /// 23% high (`docs/research/steep-cone-near-sonic.md` §2). That moves the nose's center of
+    /// method takes a pointed nose tip's normal force from its cone tables, read no closer than 2°
+    /// to the sonic angle, where the cone's surface flow turns sonic
+    /// ([`hpr_aero::shock_expansion::steepest_tip_rad`]). Against measured cones that reads the
+    /// tip's normal-force slope 5% low to 46% high within 2.5° of it, and 2% to 113% high past it
+    /// (`docs/research/steep-cone-near-sonic.md`). That moves the nose's center of
     /// pressure, the tip's own unscored, so which way the margin errs isn't known
     /// ([`supersonic_body_issue_warnings`], [`NEAR_SONIC_CONE_RAD`]).
     ConeTableNearSonic,
@@ -2000,55 +1991,62 @@ impl IssueWarning {
                  airfoil fin (3 mm on an 80 mm chord) probably reads high too, scaled from tests \
                  of one airfoil section. A thicker fin isn't sized. If HPR Sim's drag is high, {low}"
             ),
-            KnownIssue::RadiusStepFallback | KnownIssue::SteepTipFallback => {
-                let switch = if self.issue == KnownIssue::RadiusStepFallback {
-                    "a step in radius"
-                } else {
-                    "a pointed tip steeper than the cone tables' 30°"
-                };
-                format!(
-                    "{switch} takes the whole body off the shock-expansion method from Mach \
-                     {SUPERSONIC_SWITCH_MACH}. With fins about a caliber in span, slender-body \
-                     theory then puts the center of pressure aft, and the margin reads high. With \
-                     much smaller fins or none the center of pressure can move forward"
-                )
-            }
-            // The size: `hpr_aero`'s
-            // `a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named` pins it.
+            // The sizes: `hpr_aero`'s `a_step_reads_between_nothing_and_potential_flow`.
+            KnownIssue::RadiusStepFallback => format!(
+                "past Mach {SUPERSONIC_SWITCH_MACH} a step down in radius takes the share of a \
+                 16° boattail, and a step up slender-body theory's. No wind-tunnel run of a bare \
+                 step was found to check either. Say the real share is anywhere from nothing to \
+                 slender-body theory's. Then on a 54 mm test rocket at Mach 3, the center of \
+                 pressure sits at most 0.09 calibers too far aft for each millimeter of radius. \
+                 With fins half the size that is 0.35. So the margin may read high, the side that \
+                 flatters"
+            ),
+            // The sizes: `validation/fixtures/aero/cone-cylinders.json`, and `hpr_aero`'s
+            // `a_steep_blunt_nose_against_slender_body_theory`.
+            KnownIssue::SteepTipFallback => format!(
+                "past Mach {SUPERSONIC_SWITCH_MACH} a pointed nose tip is read no steeper than the \
+                 cone the shock-expansion method can start from. That is 23° at Mach 1.5 and 44° \
+                 at Mach 3. A blunt nose steeper than 24° to its base is read as a Newtonian cap \
+                 whole. On four wind-tunnel \
+                 bodies with tips of 33° and 40°, HPR Sim's nose and tube carried 80% to 125% of the \
+                 measured lift. Nothing measured checks such a blunt nose. One of up to 60° on a \
+                 54 mm test rocket puts the center of pressure up to 0.8 calibers either way from \
+                 slender-body theory's. With fins half the size it is up to 2 aft. Where the nose \
+                 carries too little, the center of pressure sits too far aft. So the margin may \
+                 read high, the side that flatters"
+            ),
+            // The sizes: `hpr_aero`'s `a_flare_not_quite_conical_costs_its_own_share`.
             KnownIssue::FlareFallback => format!(
-                "a flare the shock-expansion method doesn't take moves the whole body off the \
-                 method from Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or sits \
-                 behind a boattail or ahead of another part that lifts. One test rocket has a 2° \
-                 flare and fins 0.4 calibers in span. At Mach 4, a slight boattail or second flare \
-                 behind that flare put the center of pressure 1.67 calibers aft of the method's. \
-                 Smaller fins moved it further. That is at zero angle of attack, where \
-                 HPR Sim takes its margins, and sets one calculation against another, not a \
-                 measurement. So the flight margin may read high, the side that flatters. A flare \
-                 behind a boattail is not sized, and may read either way. The static margin, taken \
-                 at Mach 0, does not change"
+                "a flare the shock-expansion method has no rule for carries slender-body theory's \
+                 share past Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or has \
+                 another part that lifts behind it. On a flared test rocket, that put the center \
+                 of pressure 0.06 calibers forward to 0.05 aft of a true cone's. That is from \
+                 Mach 1.5 to 4. So which way the margin errs isn't known"
             ),
-            // The size: `hpr_aero`'s
-            // `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins` pins it.
+            // The sizes: `hpr_aero`'s
+            // `a_body_the_method_cannot_start_on_keeps_slender_body_terms`.
             KnownIssue::OtherShapeFallback => format!(
-                "a body shape the shock-expansion method has no rule for moves the whole body \
-                 off the method past Mach {SUPERSONIC_SWITCH_MACH}. Such shapes include a \
-                 widening transition leading the body; the same happens if the method fails on a \
-                 body. On test rockets led by such a transition, run to Mach 4, the center of \
-                 pressure sat aft of a nose cone's with fins, by up to 0.78 calibers, with the \
-                 largest fins tried, 1.11 calibers in span. Without fins, on a pointed one, it sat \
-                 forward at Mach 3. That is at \
-                 zero angle of attack, where HPR Sim takes its margins, and sets one calculation \
-                 against another, not a measurement. So with fins the flight margin may read high, \
-                 the side that flatters. The static margin, taken at Mach 0, does not change"
+                "the shock-expansion method doesn't fly this body, so slender-body theory carries \
+                 it past Mach {SUPERSONIC_SWITCH_MACH}. The body starts with a transition or a \
+                 tube and not a nose, or has a part that lifts behind a gap. On test rockets led by a widening \
+                 transition, run to Mach 4, the center of pressure sat aft of a nose cone's with \
+                 fins. That was by up to 0.78 calibers, with the largest fins tried, 1.11 \
+                 calibers in span. Without fins, on a pointed one, it sat forward at Mach 3. That \
+                 is at zero angle of attack, where HPR Sim takes its margins, and sets one \
+                 calculation against another, not a measurement. So with fins the flight margin \
+                 may read high, the side that flatters. The static margin, taken at Mach 0, does \
+                 not change"
             ),
-            // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
-            // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
+            // The sizes: `hpr_aero`'s
+            // `a_lip_out_of_its_wake_reads_too_far_aft_if_it_carries_nothing`.
             KnownIssue::LongLipFallback => format!(
-                "a lip longer than its boattail's drop in diameter takes the whole body off the \
-                 shock-expansion method from Mach {SUPERSONIC_SWITCH_MACH}. Slender-body theory \
-                 then moves the center of pressure either way, so the margin can read high or \
-                 low. On test rockets it read high with fins a caliber in span, and either way \
-                 with smaller fins or none"
+                "a lip reaches out of its boattail's wake, and past Mach {SUPERSONIC_SWITCH_MACH} \
+                 what is out of it carries slender-body theory's share of the lift. No \
+                 measurement of a lip out of the wake checks that. If its real share were \
+                 nothing, the center of pressure would sit too far aft. On a 54 mm test rocket at \
+                 Mach 3, that is up to 0.11 calibers for each millimeter of rise. With fins half \
+                 the size it is 0.32. Both are for lips up to 300 mm long. So the margin may read \
+                 high, the side that flatters"
             ),
             KnownIssue::MarginReadsHigh => format!(
                 "the static margin read up to {MARGIN_HIGH_BOUND_CAL} calibers above OpenRocket's \
@@ -2710,30 +2708,36 @@ impl IssueWarning {
             KnownIssue::SupersonicBoattailOrBluntTip => "faster than sound, a boattail takes \
                  Washington and Pettis's measured increment. It is within about 15% for conical \
                  boattails of 4° to 9.5°, unchecked on a whole rocket, and an extrapolation for \
-                 any other. One steeper than 16° takes the 16° reading. On one finless test body's \
-                 30° boattail, that holds the center of pressure 0.67 to 1.35 calibers forward of \
-                 letting the increment fade. Those figures span Mach 1.5 to 4.63. A blunt or \
-                 vertical nose tip takes a Newtonian cap checked on one sphere-cone only, where \
+                 any other. One steeper than 16° takes the 16° reading. On one finless test \
+                 body's 30° boattail, that holds the center of pressure 0.67 to 1.35 calibers \
+                 forward of letting the increment fade. Those figures span Mach 1.5 to 4.63. A \
+                 tube behind a boattail keeps the last share the method could read for it, or \
+                 none. No tunnel run checks that. First-order supersonic theory gives the tube \
+                 another share, and so another center of pressure. HPR Sim's sat from 0.20 \
+                 calibers forward to 0.25 aft of it on five finned test rockets from Mach 1.5 to \
+                 3.5. That is with 0.3 m of tail. With 1 m it sat from 1.33 forward to 0.77 aft, \
+                 and aft only at Mach 3 and above. Aft is the side that flatters. A blunt or \
+                 vertical nose tip takes a Newtonian cap checked on one sphere-cone only. There \
                  the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
-                 power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach \
+                 power-series nose the body reads 40.2% high at Mach 1.5 and within 5% past Mach \
                  3. So the margin may read high or low"
                 .to_owned(),
             // The sizes: `docs/research/steep-cone-near-sonic.md`'s summary.
             KnownIssue::ConeTableNearSonic => "faster than sound, HPR Sim takes the pointed nose \
-                 tip's normal force from its cone tables. They run right up to the sonic angle, \
-                 where the cone's surface flow turns sonic. This flight passes Mach numbers where \
-                 the tip is within 2.5° of it. Within 0.7° of it, measured cones read 0.74 to \
-                 0.92 of the theory, so the tip's normal-force slope reads 9% to 35% high. From \
-                 there to 2.5° they read 0.81 to 1.09, so it reads 8% low to 23% high. That moves the \
-                 nose's center of pressure, and which way the margin errs isn't known"
+                 tip's normal force from its cone tables, read no closer than 2° to the sonic \
+                 angle, where the cone's surface flow turns sonic. This flight passes Mach numbers \
+                 where the tip is within 2.5° of that angle, or past it. Against measured cones, \
+                 the tip's normal-force slope then reads 5% low to 46% high near the angle, and 2% \
+                 to 113% high past it. That moves the nose's center of pressure, and which way the \
+                 margin errs isn't known"
                 .to_owned(),
-            // The sizes: the issue's, from `docs/research/steep-tip-body-measured.md`.
+            // The sizes: `validation/fixtures/aero/cone-cylinders.json`.
             KnownIssue::MarchedCenterOfPressure => "faster than sound, HPR Sim marches the body \
-                 from its nose as NACA TN 3527 does. Re-implementations of that march put the \
-                 center of pressure 0.16 to 0.56 calibers aft of measured, from Mach 1.4 to 2.2. \
-                 The bodies were cones on cylinders 4 to 5.1 calibers long. HPR Sim's own march isn't yet flown on \
-                 those bodies, and TN 3527 was tested from Mach 3 only. So the margin may read \
-                 high, the side that flatters"
+                 from its nose as NACA TN 3527 does. Twelve wind-tunnel runs tried cones on 5 \
+                 calibers of tube. On them, from Mach 1.42 to 2.00, the march put the center of \
+                 pressure 0.23 to 0.67 calibers aft of the measured one. On eight with 2.5 \
+                 calibers of tube it sat from 0.41 forward to 0.12 aft. TN 3527 itself was tested \
+                 from Mach 3 only. So the margin may read high, the side that flatters"
                 .to_owned(),
             KnownIssue::ImportedNormalForceTable => "the normal force and its center come from the \
                  flight's own table, read from a RASAero II export, and the damping from HPR Sim. \
@@ -4025,8 +4029,8 @@ pub fn stage_inertia_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> 
 /// `vehicles` is a vehicle the flight flew as a rigid body, in order, with its aerodynamics and its
 /// top Mach number while it was the one flying: the launch stack first, then each sustainer a
 /// powered separation handed the flight to ([`crate::Simulation::flown_vehicles`],
-/// [`crate::FlightMetrics::max_mach_by_vehicle`]). A sustainer is a shorter body than the stack,
-/// so its join can start lower, and a stack the method doesn't fly can leave a sustainer it does.
+/// [`crate::FlightMetrics::max_mach_by_vehicle`]). Every join starts at Mach 1.2, but a stack may
+/// never get there, or be one the method doesn't fly, and still leave a sustainer that meets this.
 /// The warning lists the body parts the method covers on any vehicle that meets it, each once, in
 /// the layout's order, and keeps each such vehicle's join ([`IssueDetail::SupersonicJoins`]).
 /// Inside the join a nose's or cylinder's station is joined linearly between the two models'
@@ -4035,13 +4039,13 @@ pub fn stage_inertia_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> 
 /// local flow for pitch and yaw damping, and the margins never read it.
 ///
 /// The stations rejoin their centers of pressure at the join's end,
-/// [`hpr_aero::SUPERSONIC_JOIN_WIDTH_MACH`] past its start, unless the body's shape takes less
-/// than all of the method ([`hpr_aero::SupersonicBody::shape_weight`] below 1, or NaN), so the
-/// join never ends, or a covered part keeps slender-body theory's station while its force takes
-/// the method's (a boattail, a cylinder behind it: [`hpr_aero::SupersonicBody::has_station`]):
-/// then the gap holds at every speed past the start, and the message says so.
+/// [`hpr_aero::SUPERSONIC_JOIN_WIDTH_MACH`] past its start, unless a covered part keeps
+/// slender-body theory's station while its force takes the method's (a boattail, a cylinder
+/// behind it: [`hpr_aero::SupersonicBody::has_station`]), or carries a step's share that its
+/// station leaves out ([`hpr_aero::SupersonicBody::has_own_share`]): then the gap holds at every
+/// speed past the start, and the message says so.
 ///
-/// A vehicle no faster than [`SUPERSONIC_SWITCH_MACH`], the earliest the join can start, meets
+/// A vehicle no faster than [`SUPERSONIC_SWITCH_MACH`], where every join starts, meets
 /// none without building the method's table; nor does one with no top Mach number (it took no
 /// step), nor a flight with none (`max_mach`, the flight's, which the warning quotes). A NaN top
 /// Mach number for the flight counts as past every vehicle's join. The stations are HPR Sim's even
@@ -4081,10 +4085,8 @@ pub fn body_station_issue_warnings(
             continue;
         }
         let covered = body.covered.min(aero.bodies().len());
-        // A NaN shape weight counts as less than all of the method, so the join never ends.
-        let endless = body.shape_weight.is_nan()
-            || body.shape_weight < 1.0
-            || (0..covered).any(|index| !body.has_station(index));
+        let endless =
+            (0..covered).any(|index| !body.has_station(index) || body.has_own_share(index));
         joins.push(SupersonicJoin {
             vehicle,
             join_start_mach: body.join_start_mach,
@@ -4122,23 +4124,22 @@ pub fn body_station_issue_warnings(
 /// start (exclusive; a NaN for it or for the flight counts as past), so one no faster than
 /// [`SUPERSONIC_SWITCH_MACH`] never builds the method's table. A vehicle on a normal-force table of
 /// the flight's own meets neither: the table takes the method's place, and [#672][i672] is its
-/// issue ([`normal_force_table_issue_warnings`]). A lip in a boattail's wake, which carries nothing
-/// faster than sound, meets neither, nor does a flight with no top Mach number.
+/// issue ([`normal_force_table_issue_warnings`]). A lip in a boattail's wake, which the method
+/// marches as a tube, meets neither, nor does a flight with no top Mach number.
 ///
-/// A vehicle also past [`MARCHED_CP_MACH`] meets [#2139][i2139], naming its nose: re-implementations
-/// of the march put measured cone-cylinders' center of pressure aft, so the margin may read high.
+/// A vehicle also past [`MARCHED_CP_MACH`] meets [#2139][i2139], naming its nose: behind a
+/// cone and about 5 calibers of tube the march's center of pressure sat aft of the measured on every
+/// run, so the margin may read high.
 ///
 /// A vehicle with a pointed tip ([`hpr_aero::AeroModel::pointed_tip_half_angle_rad`]) meets
 /// [#2140][i2140], naming its nose, where its speeds past its join's start reach the Mach numbers
-/// at which the tip's half-angle lies within [`NEAR_SONIC_CONE_RAD`] short of its sonic angle:
-/// past the Mach number at which the tip's surface flow turns sonic, or the join's start if
-/// later, and that edge below the one at which a cone [`NEAR_SONIC_CONE_RAD`] steeper turns sonic.
-/// A NaN half-angle meets it.
+/// at which the tip's half-angle lies within [`NEAR_SONIC_CONE_RAD`] short of its sonic angle, or
+/// past it: the join starting below the Mach number at which a cone [`NEAR_SONIC_CONE_RAD`]
+/// steeper turns sonic. A NaN half-angle meets it.
 ///
-/// Two flares meet neither #680 nor #681 though slender-body theory flies them past Mach 1.2. One
-/// the method doesn't march (not conical, or followed by a part that carries lift) takes the whole
-/// body off the method; losing it reads the margin high on the flared test rocket, and
-/// [#2127][i2127] warns of it ([`stability_issue_warnings`]). A conical flare the method marches
+/// Two flares meet neither #680 nor #681. One the method has no rule for (not conical, or followed
+/// by a part that carries lift) carries slender-body theory's share, and [#2127][i2127] warns of it
+/// ([`stability_issue_warnings`]). A conical flare the method marches
 /// flies slender-body theory until the vehicle passes its join's start, as every body does there.
 ///
 /// [i2127]: https://github.com/nrdptel/fusionspace-eridanus/issues/2127
@@ -4196,9 +4197,8 @@ pub fn supersonic_body_issue_warnings(
         if let Some(tip_rad) = aero.pointed_tip_half_angle_rad()
             && let Some(nose) = marched.first()
         {
-            let from = largest(sonic_surface_mach(tip_rad), body.join_start_mach);
             let until = sonic_surface_mach(tip_rad + NEAR_SONIC_CONE_RAD);
-            if tip_rad.is_nan() || (past(top_mach, from) && from < until) {
+            if tip_rad.is_nan() || body.join_start_mach < until {
                 name(&mut near_sonic, &nose.id);
             }
         }
@@ -4207,13 +4207,13 @@ pub fn supersonic_body_issue_warnings(
         {
             name(&mut tails, &nose.id);
         }
-        // The nose widens from its tip, so only a part behind it can be a flare. The method
-        // marches only a part whose radii it can compare, so no area here is NaN.
+        if let Some(flare) = aero.supersonic_marched_flare() {
+            name(&mut flares, &flare.id);
+        }
+        // The nose widens from its tip, so only a part behind it can narrow.
         for part in marched.iter().skip(1) {
             let geometry = &part.geometry;
-            if geometry.aft_area_m2 > geometry.fore_area_m2 {
-                name(&mut flares, &part.id);
-            } else if geometry.aft_area_m2 < geometry.fore_area_m2 {
+            if geometry.aft_area_m2 < geometry.fore_area_m2 {
                 name(&mut tails, &part.id);
             }
         }
@@ -5095,48 +5095,48 @@ pub fn fin_carryover_issue_warnings(
 }
 
 /// The stability issues a flight meets ([ADR-181][adr-181]): one whose top Mach number is
-/// `max_mach`, whose aerodynamics stopped the supersonic body run for `fallback`
-/// ([`hpr_aero::AeroModel::supersonic_fallback`]), and whose smallest static margin is
-/// `min_static_margin`. Issues #87, #120, #121, #2127 and #2169 (any other rule) when their switch
-/// stopped the run and the flight is past [`SUPERSONIC_SWITCH_MACH`], naming the component (the
-/// flare, for #2127; none for #121 and #2169); #172 whenever the flight has a
+/// `max_mach`, whose body has `readings` by rules nothing measured checks
+/// ([`hpr_aero::AeroModel::supersonic_readings`]), and whose smallest static margin is
+/// `min_static_margin`. Issues #87, #120, #121, #2127 and #2169, one warning each, when the flight
+/// is past [`SUPERSONIC_SWITCH_MACH`], naming every component read so (none for #121 and #2169);
+/// #172 whenever the flight has a
 /// smallest static margin, #1290 when it also reaches [`SUBSONIC_CP_MACH`], and #1198 when it
 /// passes [`TRANSONIC_CP_MACH`]. A flight with no top Mach number meets none.
 ///
 /// [adr-181]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md
 #[must_use]
 pub fn stability_issue_warnings(
-    fallback: Option<&hpr_aero::SupersonicFallback>,
+    readings: &[hpr_aero::SupersonicReading],
     min_static_margin: Option<Peak>,
     max_mach: Option<Peak>,
 ) -> Vec<IssueWarning> {
-    use hpr_aero::SupersonicFallback as Fallback;
+    use hpr_aero::SupersonicReading as Reading;
     let Some(max_mach) = max_mach else {
         return Vec::new();
     };
-    let mut warnings = Vec::new();
+    let mut warnings: Vec<IssueWarning> = Vec::new();
     if past(max_mach.value, SUPERSONIC_SWITCH_MACH) {
-        let switch = match fallback {
-            Some(Fallback::RadiusStep { component }) => {
-                Some((KnownIssue::RadiusStepFallback, vec![component.clone()]))
+        for reading in readings {
+            let (issue, part) = match reading {
+                Reading::RadiusStep { component } => {
+                    (KnownIssue::RadiusStepFallback, Some(component))
+                }
+                Reading::LongLip { component } => (KnownIssue::LongLipFallback, Some(component)),
+                Reading::SteepTip => (KnownIssue::SteepTipFallback, None),
+                Reading::Flare { component } => (KnownIssue::FlareFallback, Some(component)),
+                Reading::WholeBody => (KnownIssue::OtherShapeFallback, None),
+                _ => continue,
+            };
+            // Two steps are one warning that names both.
+            match warnings.iter_mut().find(|warning| warning.issue == issue) {
+                Some(warning) => warning.parts.extend(part.cloned()),
+                None => warnings.push(IssueWarning {
+                    issue,
+                    max_mach,
+                    parts: part.cloned().into_iter().collect(),
+                    detail: None,
+                }),
             }
-            Some(Fallback::LongLip { component }) => {
-                Some((KnownIssue::LongLipFallback, vec![component.clone()]))
-            }
-            Some(Fallback::SteepTip) => Some((KnownIssue::SteepTipFallback, Vec::new())),
-            Some(Fallback::Flare { component }) => {
-                Some((KnownIssue::FlareFallback, vec![component.clone()]))
-            }
-            Some(Fallback::Other) => Some((KnownIssue::OtherShapeFallback, Vec::new())),
-            _ => None,
-        };
-        if let Some((issue, parts)) = switch {
-            warnings.push(IssueWarning {
-                issue,
-                max_mach,
-                parts,
-                detail: None,
-            });
         }
     }
     if min_static_margin.is_some() {
@@ -6036,148 +6036,143 @@ mod tests {
     }
 
     #[test]
-    fn each_switch_warns_just_past_mach_1_2_naming_its_part() {
-        use hpr_aero::SupersonicFallback as Fallback;
-        let step = Fallback::RadiusStep {
-            component: "tube".to_owned(),
+    fn each_unmeasured_reading_warns_just_past_mach_1_2_naming_its_parts() {
+        use hpr_aero::SupersonicReading as Reading;
+        let part = |id: &str| id.to_owned();
+        let step = |id: &str| Reading::RadiusStep {
+            component: part(id),
         };
-        let lip = Fallback::LongLip {
-            component: "lip".to_owned(),
+        let lip = Reading::LongLip {
+            component: part("lip"),
         };
-        let flare = Fallback::Flare {
-            component: "flare".to_owned(),
+        let flare = Reading::Flare {
+            component: part("flare"),
         };
-        let numbers = |fallback: &Fallback, mach: f64| -> Vec<(u32, Vec<String>)> {
-            stability_issue_warnings(Some(fallback), None, at(mach))
+        let numbers = |readings: &[Reading], mach: f64| -> Vec<(u32, Vec<String>)> {
+            stability_issue_warnings(readings, None, at(mach))
                 .into_iter()
                 .map(|w| (w.number(), w.parts))
                 .collect()
         };
-        for (fallback, number, parts) in [
-            (&step, 87, vec!["tube".to_owned()]),
-            (&lip, 120, vec!["lip".to_owned()]),
-            (&Fallback::SteepTip, 121, Vec::new()),
-            (&flare, 2127, vec!["flare".to_owned()]),
-            (&Fallback::Other, 2169, Vec::new()),
-        ] {
-            assert!(numbers(fallback, SUPERSONIC_SWITCH_MACH).is_empty());
-            assert_eq!(
-                numbers(fallback, above(SUPERSONIC_SWITCH_MACH)),
-                vec![(number, parts.clone())]
-            );
-            assert_eq!(numbers(fallback, f64::NAN), vec![(number, parts)]);
-        }
-        assert!(stability_issue_warnings(None, None, at(3.0)).is_empty());
-        // Each size is the most its test in `hpr_aero` pins at zero angle of attack.
-        let most = |test: &str| {
-            let source = include_str!("../../hpr-aero/src/model.rs");
-            format!(
-                "{:.2} calibers",
-                pinned(source, &format!("fn {test}()"), "(most_0 - ")
-            )
-        };
-        // #2127's message: the switch, its size and the side.
-        let message = stability_issue_warnings(Some(&flare), None, at(3.0))[0].message();
-        for words in [
-            "issue #2127: a flare the shock-expansion method doesn't take",
-            "moves the whole body off the method from Mach 1.2",
-            "One test rocket has a 2° flare and fins 0.4 calibers in span. At Mach 4, a slight boattail \
-             or second flare behind that flare put the center of pressure 1.67 calibers aft of the \
-             method's. Smaller fins moved it further. That is at zero angle of attack, \
-             where HPR Sim takes its margins, and sets one calculation against another, not a \
-             measurement",
-            "So the flight margin may read high, the side that flatters. A flare behind a boattail \
-             is not sized, and may read either way. The static margin, taken at Mach 0, does not \
-             change",
-            &most("a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named"),
-        ] {
-            assert!(message.contains(words), "{words:?} not in {message}");
-        }
-        assert!(stability_issue_warnings(Some(&step), None, None).is_empty());
-        // #2169's message: the switch, its shapes, its size and the side.
-        let message = stability_issue_warnings(Some(&Fallback::Other), None, at(3.0))[0].message();
-        for words in [
-            "issue #2169: a body shape the shock-expansion method has no rule for",
-            "off the method past Mach 1.2",
-            "Such shapes include a widening transition leading the body",
-            "the same happens if the method fails on a body",
-            "On test rockets led by such a transition, run to Mach 4, the center of pressure sat \
-             aft of a nose cone's with fins, by up to 0.78 calibers, with the largest fins tried, \
-             1.11 calibers in span. Without fins, on a pointed one, it sat forward at Mach 3. That is at zero angle of attack, where \
-             HPR Sim takes its margins, and sets one calculation against another, not a measurement",
-            "So with fins the flight margin may read high, the side that flatters. The static \
-             margin, taken at Mach 0, does not change",
-            &most("a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins"),
-        ] {
-            assert!(message.contains(words), "{words:?} not in {message}");
-        }
-        // A part behind a flare is #2127's.
-        assert!(!message.contains("flare"), "{message}");
-    }
-
-    /// Issue #1705: the long lip's warning states no one-sided direction. Its center of
-    /// pressure moves aft with full-size fins and either way with smaller ones or none
-    /// (`hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size`). So the message
-    /// says the margin can read high or low, names the high side's condition, and never says
-    /// that small fins read low. The step's and the steep tip's, which stay aft down to fins of
-    /// half the size, keep theirs.
-    #[test]
-    fn the_long_lips_warning_says_its_margin_reads_either_way() {
-        use hpr_aero::SupersonicFallback as Fallback;
-        let message = |fallback: &Fallback| {
-            let warnings = stability_issue_warnings(Some(fallback), None, at(3.0));
-            assert_eq!(warnings.len(), 1);
-            warnings[0].message()
-        };
-        let lip = message(&Fallback::LongLip {
-            component: "lip".to_owned(),
-        });
-        assert!(
-            lip.contains(
-                "moves the center of pressure either way, so the margin can read high or low"
+        for (readings, wanted) in [
+            (vec![step("tube")], vec![(87, vec![part("tube")])]),
+            (vec![lip.clone()], vec![(120, vec![part("lip")])]),
+            (vec![Reading::SteepTip], vec![(121, Vec::new())]),
+            (vec![flare.clone()], vec![(2127, vec![part("flare")])]),
+            (vec![Reading::WholeBody], vec![(2169, Vec::new())]),
+            // Each once, in the order the body has them, a second step in the first's warning.
+            (
+                vec![Reading::SteepTip, step("tube"), flare.clone(), step("tail")],
+                vec![
+                    (121, Vec::new()),
+                    (87, vec![part("tube"), part("tail")]),
+                    (2127, vec![part("flare")]),
+                ],
             ),
-            "{lip}"
-        );
-        assert!(
-            lip.contains("it read high with fins a caliber in span"),
-            "{lip}"
-        );
-        assert!(
-            lip.contains("either way with smaller fins or none"),
-            "{lip}"
-        );
-        // No rule that a rocket reads low: the meter-long lip reads high with small fins too.
-        assert!(!lip.contains("reads low"), "{lip}");
-        for fallback in [
-            Fallback::RadiusStep {
-                component: "tube".to_owned(),
-            },
-            Fallback::SteepTip,
         ] {
-            let message = message(&fallback);
-            // Both directions, as the lip's: `hpr_aero`'s sweep of the fins' size
-            // (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`) finds each.
-            for words in [
-                "With fins about a caliber in span, slender-body theory then puts the center of \
-                 pressure aft, and the margin reads high",
-                "With much smaller fins or none the center of pressure can move forward",
-            ] {
+            assert!(numbers(&readings, SUPERSONIC_SWITCH_MACH).is_empty());
+            assert_eq!(numbers(&readings, above(SUPERSONIC_SWITCH_MACH)), wanted);
+            assert_eq!(numbers(&readings, f64::NAN), wanted);
+        }
+        assert!(stability_issue_warnings(&[], None, at(3.0)).is_empty());
+        assert!(stability_issue_warnings(&[step("tube")], None, None).is_empty());
+        // Each message says what is read, that it is unmeasured or by how much, and the side.
+        for (reading, words) in [
+            (
+                step("tube"),
+                [
+                    "issue #87: past Mach 1.2 a step down in radius takes the share of a 16° boattail",
+                    "at most 0.09 calibers too far aft for each millimeter of radius. With fins half the \
+                     size that is 0.35",
+                    "So the margin may read high, the side that flatters",
+                ],
+            ),
+            (
+                lip,
+                [
+                    "issue #120: a lip reaches out of its boattail's wake",
+                    "No measurement of a lip out of the wake checks that. If its real share were \
+                     nothing, the center of pressure would sit too far aft. On a 54 mm test rocket at \
+                     Mach 3, that is up to 0.11 calibers for each millimeter of rise. With fins half \
+                     the size it is 0.32. Both are for lips up to 300 mm long",
+                    "So the margin may read high, the side that flatters",
+                ],
+            ),
+            (
+                Reading::SteepTip,
+                [
+                    "issue #121: past Mach 1.2 a pointed nose tip is read no steeper than the cone the \
+                     shock-expansion method can start from. That is 23° at Mach 1.5 and 44° at Mach 3",
+                    "carried 80% to 125% of the measured lift. Nothing measured checks such a blunt nose. \
+                     One of up to 60° on a 54 mm test rocket puts the center of pressure up to 0.8 \
+                     calibers either way from slender-body theory's. With fins half the size it is up to \
+                     2 aft",
+                    "So the margin may read high, the side that flatters",
+                ],
+            ),
+            (
+                flare,
+                [
+                    "issue #2127: a flare the shock-expansion method has no rule for",
+                    "0.06 calibers forward to 0.05 aft of a true cone's",
+                    "which way the margin errs isn't known",
+                ],
+            ),
+            (
+                Reading::WholeBody,
+                [
+                    "issue #2169: the shock-expansion method doesn't fly this body",
+                    "aft of a nose cone's with fins. That was by up to 0.78 calibers, with the largest fins \
+                     tried, 1.11 calibers in span. Without fins, on a pointed one, it sat forward at \
+                     Mach 3. That is at zero angle of attack",
+                    "So with fins the flight margin may read high, the side that flatters",
+                ],
+            ),
+        ] {
+            let message = stability_issue_warnings(&[reading], None, at(3.0))[0].message();
+            for words in words {
                 assert!(message.contains(words), "{words:?} not in {message}");
             }
+            // No part takes the whole body off the method but the last, and none says it reads low.
+            assert!(!message.contains("off the"), "{message}");
             assert!(!message.contains("reads low"), "{message}");
         }
+        // The sizes of #2127 and #2169 are the ones `hpr_aero`'s tests pin, rounded outward aft.
+        let source = include_str!("../../hpr-aero/src/model.rs");
+        let up = |calibers: f64| (calibers * 100.0).ceil() / 100.0;
+        let flare = "fn a_flare_not_quite_conical_costs_its_own_share()";
+        let forward = pinned(source, flare, "assert_ends(ends(&calibers), (-");
+        let before = format!("assert_ends(ends(&calibers), (-{forward}, ");
+        let aft = up(pinned(source, flare, &before));
+        let size = format!("{forward:.2} calibers forward to {aft:.2} aft");
+        assert!(
+            message_past(KnownIssue::FlareFallback).contains(&size),
+            "{size}"
+        );
+        let whole = "fn a_body_the_method_cannot_start_on_keeps_slender_body_terms()";
+        let least = pinned(source, whole, "assert_ends(calibers, (");
+        let most = up(pinned(
+            source,
+            whole,
+            &format!("assert_ends(calibers, ({least}, "),
+        ));
+        let size = format!("up to {most:.2} calibers");
+        assert!(
+            message_past(KnownIssue::OtherShapeFallback).contains(&size),
+            "{size}"
+        );
     }
 
     #[test]
     fn a_margin_meets_172_on_any_flight_that_has_one() {
         let margin = at(1.5);
-        let numbers: Vec<u32> = stability_issue_warnings(None, margin, at(0.3))
+        let numbers: Vec<u32> = stability_issue_warnings(&[], margin, at(0.3))
             .iter()
             .map(IssueWarning::number)
             .collect();
         assert_eq!(numbers, vec![172]);
-        assert!(stability_issue_warnings(None, None, at(0.3)).is_empty());
-        let message = stability_issue_warnings(None, margin, at(0.3))[0].message();
+        assert!(stability_issue_warnings(&[], None, at(0.3)).is_empty());
+        let message = stability_issue_warnings(&[], margin, at(0.3))[0].message();
         assert!(message.contains("0.1108 calibers"), "{message}");
         assert!(message.contains("four private designs"), "{message}");
     }
@@ -6189,7 +6184,7 @@ mod tests {
     fn a_margin_past_mach_0_8_meets_1198() {
         let margin = at(1.5);
         let numbers = |mach: f64| -> Vec<u32> {
-            stability_issue_warnings(None, margin, at(mach))
+            stability_issue_warnings(&[], margin, at(mach))
                 .iter()
                 .map(IssueWarning::number)
                 .collect()
@@ -6199,10 +6194,10 @@ mod tests {
         assert_eq!(numbers(above(TRANSONIC_CP_MACH)), [172, 1290, 1198]);
         assert_eq!(numbers(3.0), [172, 1290, 1198]);
         assert_eq!(numbers(f64::NAN), [172, 1290, 1198]);
-        assert!(stability_issue_warnings(None, None, at(3.0)).is_empty());
+        assert!(stability_issue_warnings(&[], None, at(3.0)).is_empty());
         assert!(KnownIssue::TransonicCenterOfPressure.is_stability());
         assert!(KnownIssue::TransonicCenterOfPressure.has_mach_condition());
-        let warning = stability_issue_warnings(None, margin, at(0.95)).remove(2);
+        let warning = stability_issue_warnings(&[], margin, at(0.95)).remove(2);
         let message = warning.message();
         assert!(
             message.starts_with(
@@ -6235,7 +6230,7 @@ mod tests {
     fn a_margin_from_mach_0_6_meets_1290() {
         let margin = at(1.5);
         let numbers = |mach: f64| -> Vec<u32> {
-            stability_issue_warnings(None, margin, at(mach))
+            stability_issue_warnings(&[], margin, at(mach))
                 .iter()
                 .map(IssueWarning::number)
                 .collect()
@@ -6245,10 +6240,10 @@ mod tests {
         assert_eq!(numbers(SUBSONIC_CP_MACH), [172, 1290]);
         assert_eq!(numbers(0.7), [172, 1290]);
         assert_eq!(numbers(f64::NAN), [172, 1290, 1198]);
-        assert!(stability_issue_warnings(None, None, at(0.7)).is_empty());
+        assert!(stability_issue_warnings(&[], None, at(0.7)).is_empty());
         assert!(KnownIssue::SubsonicCenterOfPressure.is_stability());
         assert!(KnownIssue::SubsonicCenterOfPressure.has_mach_condition());
-        let warning = stability_issue_warnings(None, margin, at(0.75)).remove(1);
+        let warning = stability_issue_warnings(&[], margin, at(0.75)).remove(1);
         let message = warning.message();
         assert!(
             message.starts_with(
@@ -8218,14 +8213,14 @@ mod tests {
     }
 
     #[test]
-    fn each_vehicle_meets_106_by_its_own_join_and_its_own_top_speed() {
-        // M10.1d6 (ADR-201): a two-stage stack's body is longer than its sustainer's, so its
-        // join starts later; each vehicle is judged on its own join and the speed it reached
-        // while it flew, and the warning keeps each one's join, naming the vehicles.
+    fn each_vehicle_meets_106_by_its_own_top_speed() {
+        // M10.1d6 (ADR-201): each vehicle, a two-stage stack and its sustainer, is judged on the
+        // speed it reached while it flew, and the warning keeps each one's join, naming the
+        // vehicles. Every body's join starts at Mach 1.2 (M1.14d).
         let two_stage = crate::testing::design("synthetic-two-stage-75mm-54mm");
         let stack = AeroModel::new(&two_stage.layout().unwrap()).unwrap();
         let stack_start = stack.supersonic_body().unwrap().join_start_mach;
-        assert!(stack_start > 1.35, "{stack_start}");
+        assert_eq!(stack_start, SUPERSONIC_SWITCH_MACH);
         let sustainer = synthetic_aero(None);
         let sustainer_start = sustainer.supersonic_body().unwrap().join_start_mach;
         assert_eq!(sustainer_start, SUPERSONIC_SWITCH_MACH);
@@ -8248,9 +8243,9 @@ mod tests {
             },
             other => panic!("{other:?}"),
         };
-        // The sustainer alone past its own join, the stack below its: the sustainer's join, by
+        // The sustainer alone past its join's start, the stack below: the sustainer's join, by
         // name, and its parts.
-        let alone = warn(1.33, 1.33, 1.33);
+        let alone = warn(1.1, 1.33, 1.33);
         assert_eq!(joins_of(&alone), [join(1, sustainer_start)]);
         assert_eq!(alone[0].parts, ["nose", "sustainer-airframe"]);
         let message = alone[0].message();
@@ -8290,8 +8285,8 @@ mod tests {
             )),
             "{message}"
         );
-        // Neither past its own join, though the flight's top is past the sustainer's: none.
-        assert!(warn(1.3, 1.1, 1.3).is_empty());
+        // Neither past its join, though the flight's top is: none.
+        assert!(warn(1.15, 1.1, 1.3).is_empty());
         // At each join's start exactly, none; a NaN top for the flight warns of both.
         assert!(warn(stack_start, sustainer_start, stack_start).is_empty());
         assert_eq!(joins_of(&warn(0.5, 0.5, f64::NAN)).len(), 2);
@@ -8412,9 +8407,9 @@ mod tests {
         assert!((1.72..1.79).contains(&thirty_two), "{thirty_two}");
         assert!(sonic_surface_mach(f64::NAN).is_nan());
         assert_eq!(sonic_surface_mach(80.0_f64.to_radians()), f64::INFINITY);
-        // #2140 on both sides: a conical nose of 25° meets it past the Mach number its tip turns
-        // sonic at, when that is below the one a 27.5° cone does, and the join started; a slender
-        // 7° cone, whose window lies below every join's start, never does; nor does a blunt tip.
+        // #2140 on both sides: a conical nose of 25°, past its sonic angle where the join starts,
+        // meets it past there; a slender 7° cone, whose window lies below the join's start, never
+        // does; nor does a blunt tip.
         let conical = |half_angle_deg: f64| {
             let mut rocket = buttonless();
             let Part::BodyTube(tube) = &rocket.stages[0].components[1].part else {
@@ -8445,12 +8440,14 @@ mod tests {
             tip.to_degrees()
         );
         let start = steep.supersonic_body().unwrap().join_start_mach;
-        let from = largest(sonic_surface_mach(tip), start);
         let until = sonic_surface_mach(tip + NEAR_SONIC_CONE_RAD);
-        assert!(from < until, "{from} {until}");
-        assert!(near(&steep, from).is_empty());
+        assert!(
+            start < sonic_surface_mach(tip) && start < until,
+            "{start} {until}"
+        );
+        assert!(near(&steep, start).is_empty());
         let nose = vec![vec!["nose".to_owned()]];
-        for mach in [above(from), until, 3.0, f64::NAN] {
+        for mach in [above(start), until, 3.0, f64::NAN] {
             assert_eq!(near(&steep, mach), nose, "{mach}");
         }
         let slender = conical(7.0);
@@ -8476,10 +8473,9 @@ mod tests {
         let message = warning.message();
         for words in [
             "issue #2140: faster than sound, HPR Sim takes the pointed nose tip's normal force",
-            "within 2.5° of it",
-            "Within 0.7° of it, measured cones read 0.74 to 0.92 of the theory",
-            "reads 9% to 35% high",
-            "From there to 2.5° they read 0.81 to 1.09, so it reads 8% low to 23% high",
+            "read no closer than 2° to the sonic angle",
+            "within 2.5° of that angle, or past it",
+            "reads 5% low to 46% high near the angle, and 2% to 113% high past it",
             "which way the margin errs isn't known",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
@@ -8531,7 +8527,8 @@ mod tests {
         let message = warning.message();
         for words in [
             "issue #2139: faster than sound, HPR Sim marches the body from its nose",
-            "0.16 to 0.56 calibers aft of measured, from Mach 1.4 to 2.2.",
+            "from Mach 1.42 to 2.00, the march put the center of pressure 0.23 to 0.67 calibers aft of the \
+             measured one.",
             "So the margin may read high, the side that flatters.",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
@@ -8718,7 +8715,7 @@ mod tests {
             ),
             (
                 KnownIssue::SupersonicBoattailOrBluntTip,
-                "37.2% high at Mach 1.5",
+                "40.2% high at Mach 1.5",
             ),
             (KnownIssue::ImportedNormalForceTable, "to Mach 0.75"),
         ] {
@@ -8743,15 +8740,21 @@ mod tests {
         assert_eq!(
             message(KnownIssue::SupersonicBoattailOrBluntTip),
             "issue #681: faster than sound, a boattail takes Washington and Pettis's measured \
-             increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on a \
-             whole rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
-             reading. On one finless test body's 30° boattail, that holds the center of pressure \
-             0.67 to 1.35 calibers forward of letting the increment fade. Those figures span Mach \
-             1.5 to 4.63. A blunt or vertical nose tip takes a Newtonian cap checked on one \
-             sphere-cone only, where the body's normal force reads 1.2% low to 32.1% high. On the \
-             Arcas Robin's power-series nose the body reads 37.2% high at Mach 1.5 and within 5% \
-             past Mach 3. So the margin may read high or low. This flight reaches Mach 2.50 at 2.5 \
-             s (https://github.com/nrdptel/fusionspace-eridanus/issues/681)"
+             increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on \
+             a whole rocket, and an extrapolation for any other. One steeper than 16° takes the \
+             16° reading. On one finless test body's 30° boattail, that holds the center of \
+             pressure 0.67 to 1.35 calibers forward of letting the increment fade. Those figures \
+             span Mach 1.5 to 4.63. A tube behind a boattail keeps the last share the method \
+             could read for it, or none. No tunnel run checks that. First-order supersonic theory \
+             gives the tube another share, and so another center of pressure. HPR Sim's sat from \
+             0.20 calibers forward to 0.25 aft of it on five finned test rockets from Mach 1.5 to \
+             3.5. That is with 0.3 m of tail. With 1 m it sat from 1.33 forward to 0.77 aft, and \
+             aft only at Mach 3 and above. Aft is the side that flatters. A blunt or vertical \
+             nose tip takes a Newtonian cap checked on one sphere-cone only. There the body's \
+             normal force reads 1.2% low to 32.1% high. On the Arcas Robin's power-series nose \
+             the body reads 40.2% high at Mach 1.5 and within 5% past Mach 3. So the margin may \
+             read high or low. This flight reaches Mach 2.50 at 2.5 s \
+             (https://github.com/nrdptel/fusionspace-eridanus/issues/681)"
         );
         assert_eq!(
             message(KnownIssue::ImportedNormalForceTable),
@@ -8766,7 +8769,7 @@ mod tests {
     }
 
     #[test]
-    fn a_boattail_keeps_106_at_every_speed_and_a_step_in_radius_meets_none() {
+    fn a_boattail_and_a_step_in_radius_keep_106_at_every_speed() {
         // A conical boattail behind the airframe keeps slender-body theory's station while its
         // force takes the method's, so its gap holds past the join's end: the message says every
         // speed past the start.
@@ -8796,7 +8799,8 @@ mod tests {
             )),
             "{message}"
         );
-        // A step down in radius takes the body off the method: no table, so no station issue.
+        // A step down in radius adds its share at the joint, which the tube behind it doesn't
+        // move its station for, so its gap holds past the join's end too.
         let step = Part::BodyTube(hpr_design::BodyTube {
             length_m: 0.1,
             outer_radius_m: 0.02,
@@ -8804,8 +8808,11 @@ mod tests {
             material: wood(),
         });
         let stepped = synthetic_aero(Some(step));
-        assert!(stepped.supersonic_body().is_none());
-        assert!(station_warnings(&stepped, 2.0).is_empty());
+        assert!(stepped.supersonic_body().unwrap().has_own_share(2));
+        let [warning] = &station_warnings(&stepped, 2.0)[..] else {
+            panic!("one warning")
+        };
+        assert!(warning.message().contains("at every speed past Mach 1.20"));
         // Both forms of the message, as a record would hold them.
         let quoted = |join_end_mach| {
             IssueWarning {

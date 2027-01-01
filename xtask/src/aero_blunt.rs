@@ -158,15 +158,14 @@ fn coverage(root: &Path) -> Result<Value, String> {
     // The report's own model, for scale: its cap is the sphere, and it ends where the cone starts.
     let mut by_mach = serde_json::Map::new();
     for mach in COVERAGE_MACHS {
-        // Below about Mach 1.4 the sphere is steeper than the handover all the way to the cone,
-        // so the method doesn't hold there at all.
-        let value = match sphere_cone.handover_m(mach) {
-            Ok(Some(x)) => json!({
+        // Below about Mach 1.48 the sphere is steeper than the handover all the way to the cone,
+        // so the cap ends where the cone starts.
+        let value = match sphere_cone.handover_m(mach).map_err(|e| e.to_string())? {
+            Some(x) => json!({
                 "length_share": x / sphere_cone_length,
                 "radius_share": (x * (2.0 * 0.175 - x)).sqrt() / 0.5,
             }),
-            Ok(None) => json!({ "reaches": "no cap" }),
-            Err(_) => json!({ "reaches": "past the sphere: the method doesn't hold" }),
+            None => json!({ "reaches": "no cap" }),
         };
         by_mach.insert(format!("{mach}"), value);
     }

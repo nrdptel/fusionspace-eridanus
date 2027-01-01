@@ -1,6 +1,6 @@
 # ADR-039: A lip in a boattail's wake carries nothing faster than sound (2026-09-19)
 
-- **Status:** accepted
+- **Status:** accepted; a lip out of its wake amended by [ADR-489](0489-a-shape-the-march-cant-turn-costs-its-own-share.md), which keeps the body on the method
 - **Summary:** A lip in a boattail's wake carries nothing faster than sound
 
 **Context.** M1.8e7 gave the committed Arcas Robin designs' vertical tip a Newtonian cap, but their

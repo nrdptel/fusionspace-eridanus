@@ -260,7 +260,7 @@ sustainer burnout           5.23          1798.9         403.2       0.550
 apogee                     18.42          3103.3           0.1       0.550
 parachute charge           18.42          3103.3           0.1       0.550
 parachute opens            18.42          3103.3           0.1       0.550
-sustainer lands           865.34             0.0           3.4       0.550
+sustainer lands           865.35             0.0           3.4       0.550
 
 The booster (1.125 kg) leaves at 2.23 s and 642.7 m, tumbling. It peaks at 745.0 m at 5.11 s and lands at 47.21 s at 17.9 m/s.
 issue #179: a booster dropped at a separation flies on as a point with only its devices' drag. A real one first coasts nose-first on its airframe's drag. As HPR Sim tumbles a design file's booster side-on from the split, its peak and drift likely read short. For a booster with nothing open at the split, see #354 (https://github.com/nrdptel/fusionspace-eridanus/issues/179)

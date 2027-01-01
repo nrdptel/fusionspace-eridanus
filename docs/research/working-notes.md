@@ -170,8 +170,8 @@ learn something the next person needs. Each bullet is one topic; keep the file u
   `arcas-robin-gap.json`'s last digits whatever you changed.
 - **M1.8a to e19** (ADR-027 to ADR-050). Measurements: the guide's aero page and *Known issues*.
   Working notes: `cargo xtask aero` writes the aero fixtures (scratch in `refs/scratch/m18*/`);
-  `SupersonicBody` tabulates every 0.05 Mach from max(1.2, its start), joined over 0.3;
-- `BEFORE_M1_8E6` keeps the old rules and `CONE_SLOPES` runs to 30°; a mesh-following answer is
+  `SupersonicBody` tabulates every 0.05 Mach from 1.2, joined over 0.3 (unreached parts: ADR-489);
+- `BEFORE_M1_8E6` keeps the old rules, not the switches; `CONE_SLOPES` runs to 47.5° (tips), 30° (rest); a mesh-following answer is
   marked by the pressure **crossing** its tangent cone's, not `η < 0`; the near-flat flare's edges
   come from `flare_reduction_turns_rad` (#108).
 - **Debrief, folded in** (ADR-046): `hpr-flightdata` is off `hpr-sim` and must stay off it (`forbids

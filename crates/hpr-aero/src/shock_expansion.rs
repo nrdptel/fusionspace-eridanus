@@ -78,8 +78,9 @@
 //! pointed tip's cone shock must be attached; a blunt or vertical tip (an infinite slope, or a
 //! [`BodySegment::SphericalCap`]) takes TN D-4865's Newtonian cap and starts the march at its
 //! handover ([`crate::blunt_tip`], [`HandoverStart`]). Fig. 2 spans Mach 3 to 10; below Mach 3 its
-//! Mach 3 curve is held, and above 10 its Mach 10 curve, both assumptions. Viscous crossflow is
-//! not part of it: the method is the slope at `α → 0`.
+//! Mach 3 curve is held, and above 10 its Mach 10 curve, both assumptions. A step in radius, and a
+//! wall narrowing faster than 16°, are read by HPR Sim's own rules ([`ShockExpansionBody::new`]).
+//! Viscous crossflow is not part of it: the method is the slope at `α → 0`.
 //!
 //! [B67]: https://ntrs.nasa.gov/citations/19660030728
 
@@ -88,7 +89,9 @@ use hpr_design::{NoseShape, Profile};
 use serde::{Deserialize, Serialize};
 use std::f64::consts::PI;
 
-use crate::afterbody::{GAMMA, MAX_TURNING_RAD, inverse_prandtl_meyer, prandtl_meyer};
+use crate::afterbody::{
+    GAMMA, MAX_TURNING_RAD, SEPARATION_ONSET_RAD, inverse_prandtl_meyer, prandtl_meyer,
+};
 use crate::error::{AeroError, check_dimension};
 
 /// `(γ − 1)/2`.
@@ -227,11 +230,35 @@ pub enum HandoverStart {
     Newtonian,
 }
 
-/// A blunt tip's Newtonian cap at one Mach number: where it hands over and its `C_p,max`.
+/// The part of the nose ahead of the march at one Mach number: where it hands over to the
+/// elements, and the loading it carries.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Cap {
     end_x_m: f64,
-    c_p_max: f64,
+    loading: CapLoading,
+}
+
+/// What a [`Cap`] carries per unit length, `Λ`, where the profile's slope is `dr/dx`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum CapLoading {
+    /// A blunt tip's: modified Newtonian, `C_p,max sin δ cos δ` ([`crate::blunt_tip`]).
+    Newtonian { c_p_max: f64 },
+    /// A pointed tip steeper than [`steepest_tip_rad`]: `tan δ · (dC_N/dα)_tc` with the cone's
+    /// slope held at that limit's, TN 3527's own form for a vertex cone. Over the tip it sums to
+    /// that slope on the tip's own base area, two thirds of the way along a conical one.
+    Held { cone_slope_per_rad: f64 },
+}
+
+impl CapLoading {
+    /// `Λ` where the profile's slope is `slope` (`dr/dx`, infinite at a vertical tip).
+    fn at(self, slope: f64) -> f64 {
+        match self {
+            Self::Newtonian { c_p_max } => {
+                crate::blunt_tip::newtonian_loading_at_slope(c_p_max, slope)
+            }
+            Self::Held { cone_slope_per_rad } => slope * cone_slope_per_rad,
+        }
+    }
 }
 
 /// The flow over the body at one Mach number: a blunt tip's cap, then each element's flow.
@@ -242,6 +269,19 @@ struct March {
     /// The total pressure the march expands from, over the free stream's static pressure: what
     /// turns a surface pressure back into a surface Mach number ([`mach_from_pressure`]).
     total: f64,
+    /// The corner that stopped the march, m aft of the vertex, and why; `None` where it reached
+    /// the body's end. The flows ahead of the corner stand: nothing behind them changes them.
+    stopped: Option<(f64, AeroError)>,
+}
+
+impl March {
+    /// The march to the body's end, or the error that stopped it.
+    fn whole(self) -> Result<Self, AeroError> {
+        match self.stopped {
+            Some((_, error)) => Err(error),
+            None => Ok(self),
+        }
+    }
 }
 
 /// The flow on one element of the tangent body ([`ShockExpansionBody::element_flows`]): its state
@@ -333,19 +373,56 @@ pub struct ShockExpansionSlope {
     pub center_of_pressure_m: f64,
 }
 
+impl SegmentSlope {
+    /// The share `t` of the way from `a` to `b`, each part linearly.
+    pub(crate) fn between(a: Self, b: Self, t: f64) -> Self {
+        Self {
+            slope_per_rad: a.slope_per_rad + t * (b.slope_per_rad - a.slope_per_rad),
+            moment_slope_m: a.moment_slope_m + t * (b.moment_slope_m - a.moment_slope_m),
+        }
+    }
+}
+
 impl ShockExpansionBody {
     /// Lays out a body from its segments, nose first: a curved segment gets
     /// `elements_per_curve` equal steps in `x` (tangent at both ends and between), a straight
     /// one a single element. Behind a blunt tip the steps are counted from the handover aft, laid
-    /// out at each Mach number ([`crate::blunt_tip`]); the segments its cap covers get none.
+    /// out at each Mach number ([`crate::blunt_tip`]); the segments its cap covers get none. The
+    /// same goes for a pointed tip steeper than [`steepest_tip_rad`].
+    ///
+    /// **A step in radius** between two segments is marched across: the flow behind it is the
+    /// flow ahead of it, turned only by the difference between the two segments' own angles.
+    /// That is a reading of HPR Sim's, not the report's. Draw the step out as a cone of any angle
+    /// the flow can turn through, and let its length go to zero at a fixed radius: the flow turns
+    /// away and back at one station, and eqs. 4, 5 and the Prandtl–Meyer turn return the pressure,
+    /// its gradient and the loading to what they were (`a_step_is_the_limit_of_a_drawn_out_joint`).
+    /// Both turns are isentropic there, as every turn of this march is. TN 3527's Appendix B
+    /// (p. 26) wants a shock at a sharp concave corner of the body itself, whose losses are left
+    /// out. The step's own force, on its face and in the flow it upsets, is not in the method: a
+    /// caller adds it.
+    ///
+    /// **A wall narrowing faster than 16°** ([`SEPARATION_ONSET_RAD`], where a boattail's flow
+    /// starts to separate) turns the flow no further than that. The flow leaves the wall at 16°,
+    /// goes on straight, and the next part turns it back at the radius it has come in to. At 16°
+    /// that is the wall itself, and as a wall steepens to a step its length goes to zero and it is
+    /// the step's rule, so neither end of the range is a switch
+    /// (`a_steepening_boattail_becomes_a_step`). HPR Sim's reading, not the report's: TN 3527 has
+    /// no separated flow.
+    ///
+    /// **A tube behind a boattail** relaxes no slower than a tube in the boattail's place would.
+    /// The two corners can cancel most of the pressure's gradient, and eq. 9 would then carry the
+    /// loading along the whole tube, however long. HPR Sim's reading too; in first-order theory
+    /// the share barely grows with the length either (`a_tail_tube_against_first_order_theory`).
+    /// Where the march can't follow the tube in the boattail's place, as behind a 45° cone past
+    /// Mach 4.5, it stops at the tail tube as well.
     ///
     /// # Errors
     ///
     /// - [`AeroError::Unsupported`] if the first segment doesn't close to a point at its front
     ///   (pointed, or blunt with a vertical tip), a spherical cap isn't the first segment, the
-    ///   radius steps between segments (by more than a millionth of it), the radius falls to zero
-    ///   anywhere but the tip, or, for a pointed nose, the tangent lines of consecutive elements
-    ///   don't meet in order along the body (a profile the tangent body can't follow).
+    ///   radius falls to zero anywhere but the tip, or, for a pointed nose, the tangent lines of
+    ///   consecutive elements don't meet in order along the body (a profile the tangent body can't
+    ///   follow).
     /// - [`AeroError::Domain`] for no segments, elements per curve outside
     ///   `1..=`[`MAX_ELEMENTS_PER_CURVE`], a negative or non-finite cylinder dimension, or a
     ///   spherical cap whose radius isn't finite and positive or whose length isn't in
@@ -401,26 +478,15 @@ impl ShockExpansionBody {
         let blunt = tip_slope.is_infinite();
         let mut laid = Vec::with_capacity(segments.len());
         let mut station = 0.0;
-        let mut previous_aft: Option<f64> = None;
         for segment in segments {
-            if let Some(aft) = previous_aft {
-                let fore = segment.fore_radius_m();
-                if (fore - aft).abs() > 1e-6 * aft.max(fore) {
-                    return Err(AeroError::Unsupported(format!(
-                        "the second-order shock-expansion method needs a continuous profile; the \
-                         radius steps from {aft} m to {fore} m at {station} m"
-                    )));
-                }
-            }
             laid.push((station, *segment));
             station += segment.length_m();
-            previous_aft = Some(segment.aft_radius_m());
         }
         let length_m = station;
         let elements = if blunt {
             Vec::new()
         } else {
-            lay_out(&laid, length_m, elements_per_curve, 0.0)?
+            lay_out(&laid, length_m, elements_per_curve, 0.0, None)?
         };
         Ok(Self {
             segments: laid,
@@ -501,37 +567,54 @@ impl ShockExpansionBody {
         self.blunt
     }
 
+    /// Whether the nose is steeper than what measurements of the way HPR Sim reads a tip cover: a
+    /// pointed tip past 30°, the last of Sims's cone tables, or a blunt one steeper than its
+    /// handover's cap ([`crate::blunt_tip::MAX_HANDOVER_RAD`]) all the way to its base.
+    pub fn has_steep_tip(&self) -> bool {
+        if !self.blunt {
+            return past_sims_tables(self.vertex_angle_rad());
+        }
+        let nose = &self.segments[..nose_segments(&self.segments)];
+        nose.last().is_some_and(|(_, segment)| {
+            segment.radius_and_slope(segment.length_m()).1 > self.handover_cap_rad.tan()
+        })
+    }
+
     /// Where a blunt tip's cap hands over to the method at Mach `mach`, m aft of the vertex:
-    /// where the body's slope first falls to [`crate::blunt_tip::handover_angle_rad`], or to the
-    /// body's own cap ([`Self::with_handover_cap_rad`]). `None` for a pointed tip.
+    /// where the nose's slope first falls to [`crate::blunt_tip::handover_angle_rad`], or to the
+    /// body's own cap ([`Self::with_handover_cap_rad`]). A nose steeper than that all the way to
+    /// its base hands over there: the march turns the flow from the handover's slope onto whatever
+    /// follows, in the corner behind it. `None` for a pointed tip.
     ///
     /// # Errors
     ///
-    /// - [`AeroError::Domain`] for a Mach number that isn't finite and above 1, or a handover cap
-    ///   outside `(0, `[`crate::blunt_tip::CONE_TABLE_CAP_RAD`]`]`.
-    /// - [`AeroError::Unsupported`] if the body is steeper than the handover's slope all the way
-    ///   to its end.
+    /// [`AeroError::Domain`] for a Mach number that isn't finite and above 1, or a handover cap
+    /// outside `(0, `[`crate::blunt_tip::CONE_TABLE_CAP_RAD`]`]`.
     pub fn handover_m(&self, mach: f64) -> Result<Option<f64>, AeroError> {
         check_mach(mach)?;
         if !self.blunt {
             return Ok(None);
         }
         let angle = crate::blunt_tip::handover_angle_capped_rad(mach, self.handover_cap_rad)?;
-        let target = angle.tan();
-        // The cap ends where the nose's slope first falls to the handover's, which needn't be in
-        // the first segment: behind a spherical cap the nose can carry on through another curved
-        // segment ([`nose_segments`]). Take the first of the nose's segments that is shallower
-        // than the handover at its aft end, and bisect inside it: the slope falls from infinite
-        // at the tip, so the segments ahead of that one are steeper all through. The search stops
-        // where the nose does: a cap that reached a cylinder would hand over at no angle at all,
-        // with none of the total pressure the tip took out of the flow.
+        Ok(Some(self.falls_to_m(angle)))
+    }
+
+    /// The first station where the nose's slope is no steeper than `angle_rad`, m aft of the
+    /// vertex. On a profile it is found to the last bit of an `f64`. A nose steeper than that all
+    /// the way (a steep cone) has it in the corner at its base. The search stops where the nose
+    /// does: a cap has no reading of a part behind it, which may be steeper still.
+    fn falls_to_m(&self, angle_rad: f64) -> f64 {
+        let target = angle_rad.tan();
+        let mut base_m = 0.0;
         for (start, segment) in &self.segments[..nose_segments(&self.segments)] {
             let length = segment.length_m();
+            if segment.radius_and_slope(0.0).1 <= target {
+                return *start;
+            }
             if segment.radius_and_slope(length).1 > target {
+                base_m = start + length;
                 continue;
             }
-            // Bisect to the last bit of an `f64` for the first station where the slope is at most
-            // the handover's.
             let (mut low, mut high) = (0.0_f64, length);
             for _ in 0..HANDOVER_BISECTIONS {
                 let mid = 0.5 * (low + high);
@@ -544,13 +627,9 @@ impl ShockExpansionBody {
                     high = mid;
                 }
             }
-            return Ok(Some(start + high));
+            return start + high;
         }
-        Err(AeroError::Unsupported(format!(
-            "the nose is steeper than the blunt tip's handover slope, {}°, all the way to its \
-             end at Mach {mach}",
-            angle.to_degrees()
-        )))
+        base_m
     }
 
     fn radius_and_slope_m(&self, x_m: f64) -> (f64, f64) {
@@ -574,15 +653,15 @@ impl ShockExpansionBody {
     /// - [`AeroError::Domain`] for a Mach number that isn't above 1, or a reference area that
     ///   isn't positive.
     /// - [`AeroError::Unsupported`] where the method doesn't hold: a tip cone whose shock
-    ///   detaches, a tangent cone steeper than the cone tables' 30°, a corner the flow can't turn
-    ///   supersonically, a tip cone whose surface flow is subsonic, a cylinder's or a boattail's
+    ///   detaches or whose surface flow is subsonic (only below Mach 1.1, where a steep tip isn't
+    ///   read drawn out: [`steepest_tip_rad`]), a surface behind the nose steeper than the cone
+    ///   tables' 30°, a corner the flow can't turn supersonically, a cylinder's or a boattail's
     ///   element whose pressure moves away from the one it relaxes toward (the free stream's and
     ///   footnote 8's; neither is a tangent cone of that element's own flow, so the reduction of
     ///   [`flare_reduction_turns_rad`] is not read there), or a lift that doesn't sum to a
-    ///   positive force; and for a blunt tip, whose elements are laid out at each Mach number, a
-    ///   nose steeper than the handover's slope all the way to its end, or a tangent body whose
-    ///   elements don't meet in order behind the handover (as [`Self::new`] says for a pointed
-    ///   one).
+    ///   positive force; and behind a blunt or a steep tip, whose elements are laid out at each
+    ///   Mach number, a tangent body whose elements don't meet in order (as [`Self::new`] says
+    ///   for the others).
     ///
     /// The report states the method for Mach number over nose fineness from 0.4 to 2 (Summary,
     /// p. 1); `slope` doesn't enforce that range, and its own Mach 6.28 rows are at 2.09.
@@ -591,7 +670,8 @@ impl ShockExpansionBody {
         mach: f64,
         reference_area_m2: f64,
     ) -> Result<ShockExpansionSlope, AeroError> {
-        let windows = self.windows(mach, reference_area_m2)?;
+        let march = self.march(mach)?.whole()?;
+        let windows = self.windows(&march, reference_area_m2)?;
         let (force, moment) = total_lift(&windows)?;
         Ok(ShockExpansionSlope {
             slope_per_rad: 2.0 * PI * force / reference_area_m2,
@@ -612,19 +692,54 @@ impl ShockExpansionBody {
         mach: f64,
         reference_area_m2: f64,
     ) -> Result<Vec<SegmentSlope>, AeroError> {
-        let windows = self.windows(mach, reference_area_m2)?;
+        let march = self.march(mach)?.whole()?;
+        let windows = self.windows(&march, reference_area_m2)?;
         total_lift(&windows)?;
+        Ok(self.shares_of(&windows, reference_area_m2))
+    }
+
+    /// [`Self::segment_slopes`] for as far down the body as the march gets at Mach `mach`: `None`
+    /// for the segment holding the corner that stopped it and for every one behind it. Faster than
+    /// sound nothing aft changes the flow ahead of it, and the method marches downstream alone, so
+    /// the shares ahead of that corner are the ones the whole body would have.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::slope`], less the corners that stop the march past the nose tip and the check
+    /// that the lift sums to a positive force.
+    pub fn reached_segment_slopes(
+        &self,
+        mach: f64,
+        reference_area_m2: f64,
+    ) -> Result<Vec<Option<SegmentSlope>>, AeroError> {
+        let march = self.march(mach)?;
+        let shares = self.shares_of(&self.windows(&march, reference_area_m2)?, reference_area_m2);
+        let reached_m = march.stopped.map_or(f64::INFINITY, |(corner_m, _)| {
+            corner_m + 1e-9 * self.length_m
+        });
+        Ok(self
+            .segments
+            .iter()
+            .zip(shares)
+            .map(|((start, segment), share)| {
+                (start + segment.length_m() <= reached_m).then_some(share)
+            })
+            .collect())
+    }
+
+    /// Each segment's slope and moment from the pieces [`Self::windows`] gives.
+    fn shares_of(&self, windows: &[(f64, [f64; 2])], reference_area_m2: f64) -> Vec<SegmentSlope> {
         let per_unit = 2.0 * PI / reference_area_m2;
         let mut shares = vec![SegmentSlope::default(); self.segments.len()];
         for (start_m, [force, moment]) in windows {
             let index = self
                 .segments
-                .partition_point(|(start, _)| *start <= start_m)
+                .partition_point(|(start, _)| start <= start_m)
                 .saturating_sub(1);
             shares[index].slope_per_rad += per_unit * force;
             shares[index].moment_slope_m += per_unit * moment;
         }
-        Ok(shares)
+        shares
     }
 
     /// The flow the method computes on each element of the tangent body at Mach `mach`, in order
@@ -637,7 +752,8 @@ impl ShockExpansionBody {
     /// As [`Self::slope`], less the check that the lift sums to a positive force.
     pub fn element_flows(&self, mach: f64) -> Result<Vec<ElementFlowReport>, AeroError> {
         Ok(self
-            .flows(mach)?
+            .march(mach)?
+            .whole()?
             .flows
             .iter()
             .map(|flow| ElementFlowReport {
@@ -672,8 +788,7 @@ impl ShockExpansionBody {
     /// As [`Self::slope`], less the check that the lift sums to a positive force, and
     /// [`AeroError::Unsupported`] where the surface flow at the aft end is not supersonic.
     pub fn aft_flow(&self, mach: f64) -> Result<AftFlow, AeroError> {
-        check_mach(mach)?;
-        let march = self.flows(mach)?;
+        let march = self.march(mach)?.whole()?;
         // `flows` starts with the vertex's or the handover's element, so it is never empty.
         let last = march.flows[march.flows.len() - 1];
         let (pressure, loading) = last.at(self.length_m);
@@ -701,14 +816,13 @@ impl ShockExpansionBody {
     /// # Errors
     ///
     /// - [`AeroError::Domain`] for a Mach number that isn't finite and above 1.
-    /// - [`AeroError::Unsupported`] where the march fails, as for [`Self::slope`]: a detached tip
-    ///   shock, a tangent cone past the cone tables' 30°, a corner the flow can't turn, subsonic surface
-    ///   flow, or a cylinder's or boattail's element that would be reduced. An `Ok` count doesn't
-    ///   promise that [`Self::slope`] succeeds: it also needs a positive total lift.
+    /// - [`AeroError::Unsupported`] where the march fails, as for [`Self::slope`]. An `Ok` count
+    ///   doesn't promise that [`Self::slope`] succeeds: it also needs a positive total lift.
     pub fn reduced_elements(&self, mach: f64) -> Result<usize, AeroError> {
         check_mach(mach)?;
         Ok(self
-            .flows(mach)?
+            .march(mach)?
+            .whole()?
             .flows
             .iter()
             .filter(|f| f.is_reduced())
@@ -779,7 +893,7 @@ impl ShockExpansionBody {
         let mut crossings = 0;
         // The last element that had a gap: where it starts, and which side of its cone it is on.
         let mut last: Option<(f64, bool)> = None;
-        for flow in &self.flows(mach)?.flows {
+        for flow in &self.march(mach)?.whole()?.flows {
             let gap = flow.cone_pressure - flow.pressure;
             if gap == 0.0 {
                 continue;
@@ -797,34 +911,34 @@ impl ShockExpansionBody {
 
     /// The integrals of the lift per unit length and of its moment about the vertex (both over
     /// `2π`), one per piece between consecutive corners, segment starts, a blunt tip's handover
-    /// and the body's end, keyed by the piece's forward end.
+    /// and the body's end or the corner that stopped the march, keyed by the piece's forward end.
     fn windows(
         &self,
-        mach: f64,
+        march: &March,
         reference_area_m2: f64,
     ) -> Result<Vec<(f64, [f64; 2])>, AeroError> {
-        check_mach(mach)?;
         check_dimension("reference area", reference_area_m2, false)?;
-        let March { cap, flows, .. } = self.flows(mach)?;
+        let March { cap, flows, .. } = march;
+        let end_m = match &march.stopped {
+            Some((corner_m, _)) => corner_m.min(self.length_m),
+            None => self.length_m,
+        };
         let cap_end_m = cap.map_or(0.0, |c| c.end_x_m);
         let loading = |x: f64| {
             if let Some(cap) = cap.filter(|c| x < c.end_x_m) {
-                return crate::blunt_tip::newtonian_loading_at_slope(
-                    cap.c_p_max,
-                    self.radius_and_slope_m(x).1,
-                );
+                return cap.loading.at(self.radius_and_slope_m(x).1);
             }
             let index = flows
                 .partition_point(|f| f.corner_x_m <= x)
                 .saturating_sub(1);
-            flows[index].at(x).1
+            flows[index].loading(x)
         };
         let mut breaks: Vec<f64> = flows
             .iter()
             .map(|f| f.corner_x_m)
             .chain(self.segments.iter().map(|(start, _)| *start))
-            .chain([0.0, cap_end_m, self.length_m])
-            .filter(|x| *x >= 0.0 && *x <= self.length_m)
+            .chain([0.0, cap_end_m, end_m])
+            .filter(|x| *x >= 0.0 && *x <= end_m)
             .collect();
         breaks.sort_by(f64::total_cmp);
         breaks.dedup();
@@ -851,12 +965,23 @@ impl ShockExpansionBody {
             .collect()
     }
 
+    /// The steepest cone a pointed tip starts its march from at Mach `mach`, where the tip is
+    /// steeper than that ([`steepest_tip_rad`]); `None` for a tip that starts from its own.
+    fn held_tip_rad(&self, mach: f64) -> Option<f64> {
+        let limit = steepest_tip_rad(mach)?;
+        (!self.blunt && self.vertex_angle_rad() > limit).then_some(limit)
+    }
+
     /// Marches the flow over the tangent body's elements at Mach `mach`: from the vertex's cone
-    /// for a pointed tip, or from a blunt tip's handover, behind its Newtonian cap.
-    fn flows(&self, mach: f64) -> Result<March, AeroError> {
-        let (cap, elements, first, total) = if self.blunt {
-            let (cap, elements, first, total) = self.handover_flow(mach)?;
-            (cap, std::borrow::Cow::Owned(elements), first, total)
+    /// for a pointed tip, or from the handover of a blunt tip or of a pointed one too steep to
+    /// start from ([`steepest_tip_rad`]). It stops at a corner it can't turn
+    /// ([`March::stopped`]).
+    fn march(&self, mach: f64) -> Result<March, AeroError> {
+        check_mach(mach)?;
+        let held_tip = self.held_tip_rad(mach);
+        let (cap, elements, first, total) = if self.blunt || held_tip.is_some() {
+            let (cap, elements, first, total) = self.handover_flow(mach, held_tip)?;
+            (Some(cap), std::borrow::Cow::Owned(elements), first, total)
         } else {
             // `new` lays out a pointed body's elements, the vertex's first.
             let vertex = self.elements[0];
@@ -878,6 +1003,8 @@ impl ShockExpansionBody {
                 load: vertex.angle_rad.tan() * vertex_slope,
                 cone_pressure: cone.surface_pressure_ratio,
                 cone_slope: vertex_slope,
+                least_rate: 0.0,
+                short_of_sonic: 1.0,
             };
             (
                 None,
@@ -887,90 +1014,107 @@ impl ShockExpansionBody {
             )
         };
         let mut flows = vec![first];
+        let mut stopped = None;
+        // Behind a boattail, the rate at which a tube in its place would have relaxed, or why the
+        // flow can't follow one: it can't follow the tail tube either, whose rate has grown past
+        // any bound as that point is neared, so the march stops there.
+        let mut in_its_place = None;
         for element in &elements[1..] {
-            let before = flows[flows.len() - 1];
-            let (p1, load1) = before.at(element.corner_x_m);
-            let gradient1 = before.gradient_at(p1);
-            let m1 = mach_from_pressure(total, p1)?;
-            let nu2 = prandtl_meyer(m1) + (before.angle_rad - element.angle_rad);
-            if !(nu2 > 0.0 && nu2 < MAX_TURNING_RAD) {
-                return Err(AeroError::Unsupported(format!(
-                    "the flow at Mach {m1} can't turn through {} rad supersonically at {} m",
-                    before.angle_rad - element.angle_rad,
-                    element.corner_x_m
-                )));
+            let before = &flows[flows.len() - 1];
+            let is_tube = |angle_rad: f64| angle_rad.abs() <= CONE_ANGLE_FLOOR_RAD;
+            if element.angle_rad > CONE_ANGLE_FLOOR_RAD {
+                in_its_place = None;
+            } else if !is_tube(element.angle_rad) && in_its_place.is_none() {
+                in_its_place = Some(if is_tube(before.angle_rad) {
+                    // The tube ahead, carried on, keeps its rate. Turning the flow at its end by
+                    // nothing would give the same but for rounding, which is all that is left of
+                    // the pressure's gap where the tube is long.
+                    Ok(before.eta_rate())
+                } else {
+                    let tube = Element {
+                        angle_rad: 0.0,
+                        ..*element
+                    };
+                    turned(mach, total, before, &tube)
+                        .map(|flow| flow.eta_rate())
+                        .map_err(|error| {
+                            AeroError::Unsupported(format!(
+                                "the tube behind a boattail is held to one in the boattail's \
+                                 place, which can't be read: {error}"
+                            ))
+                        })
+                });
             }
-            let m2 = inverse_prandtl_meyer(nu2);
-            let p2 = total / total_over_static(m2);
-            let (b1, b2) = (b_factor(p1, m1), b_factor(p2, m2));
-            let (o1, o2) = (area_ratio(m1), area_ratio(m2));
-            let gradient2 = b2 / element.corner_radius_m
-                * (o1 / o2 * before.angle_rad.sin() - element.angle_rad.sin())
-                + b2 * o1 / (b1 * o2) * gradient1;
-            let load2 = lambda(p2, m2) / lambda(p1, m1) * load1;
-            let (cone_pressure, cone_slope) = if element.angle_rad > CONE_ANGLE_FLOOR_RAD {
-                (
-                    cone_flow(mach, element.angle_rad)?.surface_pressure_ratio,
-                    cone_normal_force_slope(mach, element.angle_rad)?,
-                )
-            } else {
-                // A cylinder's tangent cone is the free stream; a boattail's is footnote 8's.
-                (1.0, 2.0)
-            };
-            let flow = ElementFlow {
-                corner_x_m: element.corner_x_m,
-                corner_radius_m: element.corner_radius_m,
-                angle_rad: element.angle_rad,
-                pressure: p2,
-                gradient: gradient2,
-                load: load2,
-                cone_pressure,
-                cone_slope,
-            };
-            // Where the element has no tangent cone of its own (a cylinder's is the free
-            // stream, a boattail's is footnote 8's), there is nothing for the reduction to
-            // relax toward, and a reduced element would carry its corner's loading over any
-            // length. Nothing measures what that is worth, so hpr refuses those (issue #123).
-            if flow.is_reduced() && element.angle_rad <= CONE_ANGLE_FLOOR_RAD {
-                return Err(AeroError::Unsupported(format!(
-                    "behind the corner at {} m, the element has no tangent cone of its own. The \
-                     pressure moves away from the one it relaxes toward",
-                    element.corner_x_m
-                )));
+            let flow = turned(mach, total, before, element).and_then(|flow| match &in_its_place {
+                Some(rate) if is_tube(element.angle_rad) => Ok(ElementFlow {
+                    least_rate: rate.clone()?,
+                    ..flow
+                }),
+                _ => Ok(flow),
+            });
+            match flow {
+                Ok(flow) => flows.push(flow),
+                Err(error) => {
+                    stopped = Some((element.corner_x_m, error));
+                    break;
+                }
             }
-            flows.push(flow);
         }
-        Ok(March { cap, flows, total })
+        Ok(March {
+            cap,
+            flows,
+            total,
+            stopped,
+        })
     }
 
-    /// A blunt tip at Mach `mach` ([`crate::blunt_tip`]): its Newtonian cap and handover
-    /// (TN D-4865), the elements from the handover aft, the flow just behind the handover (as
-    /// [`HandoverStart`] says) and the total pressure the march expands from.
+    /// The nose ahead of the march at Mach `mach`, and where the march starts: a blunt tip's
+    /// Newtonian cap (TN D-4865, [`crate::blunt_tip`]), or, with `held_tip_rad`, the pointed tip
+    /// steeper than that cone. With them the elements from the handover aft, the flow just behind
+    /// the handover (as [`HandoverStart`] says; a pointed tip's is always the tangent cone's) and
+    /// the total pressure the march expands from.
     fn handover_flow(
         &self,
         mach: f64,
-    ) -> Result<(Option<Cap>, Vec<Element>, ElementFlow, f64), AeroError> {
-        // A blunt body always has a handover where the method holds.
-        let Some(end_x_m) = self.handover_m(mach)? else {
-            return Err(AeroError::Unsupported(
-                "a blunt tip without a handover".to_owned(),
-            ));
+        held_tip_rad: Option<f64>,
+    ) -> Result<(Cap, Vec<Element>, ElementFlow, f64), AeroError> {
+        let angle_rad = match held_tip_rad {
+            Some(angle) => angle,
+            None => crate::blunt_tip::handover_angle_capped_rad(mach, self.handover_cap_rad)?,
         };
-        let elements = lay_out(
-            &self.segments,
-            self.length_m,
-            self.elements_per_curve,
-            end_x_m,
-        )?;
-        // `lay_out` always returns the handover's element first.
+        let end_x_m = self.falls_to_m(angle_rad);
+        // The element at the handover's slope. Where the profile passes that slope, it is the
+        // first one laid out. Where only a corner does, the element has no length, and the march
+        // turns the flow from it onto what follows.
+        let elements = if end_x_m < self.length_m {
+            lay_out(
+                &self.segments,
+                self.length_m,
+                self.elements_per_curve,
+                end_x_m,
+                Some(angle_rad),
+            )?
+        } else {
+            vec![Element {
+                on_nose: true,
+                corner_x_m: end_x_m,
+                corner_radius_m: self.radius_m(end_x_m),
+                angle_rad,
+            }]
+        };
         let handover = elements[0];
         let cone = cone_flow(mach, handover.angle_rad)?;
         let cone_slope = cone_normal_force_slope(mach, handover.angle_rad)?;
-        let (pressure, load, total) = match self.handover_start {
+        let start = if held_tip_rad.is_some() {
+            HandoverStart::TangentCone
+        } else {
+            self.handover_start
+        };
+        let (pressure, load, total) = match start {
             HandoverStart::TangentCone => {
                 if cone.surface_mach <= 1.0 {
                     return Err(AeroError::Unsupported(format!(
-                        "the flow on the cone tangent at the blunt tip's handover is subsonic \
+                        "the flow on the cone tangent at the tip's handover is subsonic \
                          (Mach {}) at Mach {mach}",
                         cone.surface_mach
                     )));
@@ -1010,12 +1154,19 @@ impl ShockExpansionBody {
             load,
             cone_pressure: cone.surface_pressure_ratio,
             cone_slope,
+            least_rate: 0.0,
+            short_of_sonic: 1.0,
         };
-        let cap = Cap {
-            end_x_m,
-            c_p_max: crate::blunt_tip::newtonian_pressure_coefficient_max(mach)?,
+        let loading = if held_tip_rad.is_some() {
+            CapLoading::Held {
+                cone_slope_per_rad: cone_slope,
+            }
+        } else {
+            CapLoading::Newtonian {
+                c_p_max: crate::blunt_tip::newtonian_pressure_coefficient_max(mach)?,
+            }
         };
-        Ok((Some(cap), elements, first, total))
+        Ok((Cap { end_x_m, loading }, elements, first, total))
     }
 }
 
@@ -1058,7 +1209,13 @@ fn nose_segments(segments: &[(f64, BodySegment)]) -> usize {
 /// The tangent body's elements over `segments` (each with its fore station, the body `length_m`
 /// long): tangent at `elements_per_curve` equal steps along a curved segment (a straight one
 /// takes one element), counted from `start_m` (the vertex, or a blunt tip's handover, whose cap
-/// may cover whole segments). The first element starts at `start_m`.
+/// may cover whole segments). The first element starts at `start_m`. The corners are the wall's;
+/// the flow's angle along an element is the wall's too, down to −[`SEPARATION_ONSET_RAD`]
+/// ([`ShockExpansionBody::new`]).
+///
+/// `from_rad` is the angle the cap hands over at, where there is a cap. Where the wall at `start_m`
+/// has another, the cap ended in a corner, at the nose's base: the first element then has no
+/// length, and the wall's own follows it from the same corner, as at a joint anywhere else.
 ///
 /// # Errors
 ///
@@ -1069,9 +1226,10 @@ fn lay_out(
     length_m: f64,
     elements_per_curve: usize,
     start_m: f64,
+    from_rad: Option<f64>,
 ) -> Result<Vec<Element>, AeroError> {
     let nose_segments = nose_segments(segments);
-    // The tangency points: (x, r, slope, on the nose).
+    // The tangency points: (x, r, slope, on the nose, behind a step at x).
     let mut points = Vec::new();
     for (index, (start, segment)) in segments.iter().enumerate() {
         // A blunt tip's cap can cover whole segments: those carry no elements, and the one the
@@ -1090,23 +1248,80 @@ fn lay_out(
         for i in 0..count {
             let local = from + span * i as f64 / steps as f64;
             let (r, slope) = segment.radius_and_slope(local);
-            points.push((start + local, r, slope, index < nose_segments));
+            // A profile that closes on a vertical wall (an elliptical boattail) has no corner
+            // arithmetic of its own there; the flow has long left it.
+            let slope = slope.max(-STEEPEST_WALL);
+            // The segment starts at a step: the tangent line ahead of it stops at the joint.
+            let stepped = i == 0
+                && index > 0
+                && *start >= start_m
+                && segments[index - 1].1.aft_radius_m() != r;
+            points.push((start + local, r, slope, index < nose_segments, stepped));
         }
     }
 
-    let Some(&(x0, r0, t0, _)) = points.first() else {
+    let Some(&(x0, r0, t0, first_on_nose, _)) = points.first() else {
         return Err(AeroError::Unsupported(format!(
             "a blunt tip's cap reaches the body's end at {start_m} m"
         )));
     };
-    let mut elements = vec![Element {
-        on_nose: true,
-        corner_x_m: x0,
-        corner_radius_m: r0,
-        angle_rad: t0.atan(),
-    }];
+    // The angle the flow takes along a surface of slope `t`: the surface's, down to the inward
+    // angle where it leaves the wall.
+    let along = |t: f64| t.atan().max(-SEPARATION_ONSET_RAD);
+    // The corner behind which the flow last turned, and the radius it had there. Where the wall falls
+    // away faster than the separation angle, the flow comes in at that angle until it meets the
+    // wall again, so at any corner it is at the larger of the two radii. A wall that falls no
+    // faster it never leaves.
+    let arriving = |(from_x, from_r): (f64, f64), x: f64, wall_r: f64| {
+        (from_r - (x - from_x) * SEPARATION_ONSET_RAD.tan()).max(wall_r)
+    };
+    let mut line = (x0, r0);
+    let corner = from_rad.filter(|from| (from - t0.atan()).abs() > HANDOVER_CORNER_RAD);
+    let mut elements = match corner {
+        None => vec![Element {
+            on_nose: true,
+            corner_x_m: x0,
+            corner_radius_m: r0,
+            angle_rad: along(t0),
+        }],
+        Some(from_rad) => {
+            // The radius the flow arrives at: the cap's end, whatever step follows it.
+            let corner_radius_m = segments
+                .iter()
+                .take_while(|(start, segment)| start + segment.length_m() <= start_m)
+                .last()
+                .map_or(r0, |(_, segment)| segment.aft_radius_m());
+            line = (x0, corner_radius_m.max(r0));
+            [(true, from_rad), (first_on_nose, along(t0))]
+                .map(|(on_nose, angle_rad)| Element {
+                    on_nose,
+                    corner_x_m: x0,
+                    corner_radius_m,
+                    angle_rad,
+                })
+                .to_vec()
+        }
+    };
     let (mut xp, mut rp, mut tp) = (x0, r0, t0);
-    for &(x, r, t, on_nose) in &points[1..] {
+    for &(x, r, t, on_nose, stepped) in &points[1..] {
+        if stepped {
+            // The flow behind a step is the flow ahead of it, turned by the segments' own angles
+            // alone, at the joint and at the radius it arrives at. With no turn between them the
+            // element ahead carries on.
+            let corner_radius_m = arriving(line, x, rp + tp * (x - xp));
+            if (along(t) - along(tp)).abs() > NEARLY_PARALLEL_RAD {
+                elements.push(Element {
+                    on_nose,
+                    corner_x_m: x,
+                    corner_radius_m,
+                    angle_rad: along(t),
+                });
+            }
+            // Behind a step down the flow comes in from the edge; a step up past it lifts it.
+            line = (x, corner_radius_m.max(r));
+            (xp, rp, tp) = (x, r, t);
+            continue;
+        }
         // A point on the previous element's line adds nothing. Nor does one whose tangent turns
         // by under `NEARLY_PARALLEL_RAD`: its corner with the previous tangent would be lost in the
         // profile's rounding (a blunt tip's handover close to the nose's end packs its elements
@@ -1138,15 +1353,113 @@ fn lay_out(
                  profile turns too quickly for its elements"
             )));
         }
-        elements.push(Element {
-            on_nose,
-            corner_x_m: corner_x,
-            corner_radius_m: corner_r,
-            angle_rad: t.atan(),
-        });
+        // Past the separation angle the wall may go on turning: the flow doesn't follow it.
+        if along(t) != along(tp) {
+            let corner_radius_m = arriving(line, corner_x, corner_r);
+            elements.push(Element {
+                on_nose,
+                corner_x_m: corner_x,
+                corner_radius_m,
+                angle_rad: along(t),
+            });
+            line = (corner_x, corner_radius_m);
+        }
         (xp, rp, tp) = (x, r, t);
     }
     Ok(elements)
+}
+
+/// The flow just behind `element`'s corner at Mach `mach`, from the flow `before` it (TN 3527 eqs. 3
+/// to 7): the Prandtl–Meyer turn, the pressure's gradient and the loading, with the element's own
+/// tangent cone. `total` is the total pressure the march expands from, over the free stream's
+/// static pressure.
+///
+/// # Errors
+///
+/// [`AeroError::Unsupported`] where the flow can't turn the corner supersonically, the element's
+/// tangent cone is past the tables (behind the nose, past 30°) or has no attached shock, or a
+/// cylinder's or boattail's element has nothing to relax toward.
+fn turned(
+    mach: f64,
+    total: f64,
+    before: &ElementFlow,
+    element: &Element,
+) -> Result<ElementFlow, AeroError> {
+    // Only a tip is measured past Sims's 30° (issue #121), so nothing behind the nose reads there.
+    if !element.on_nose && past_sims_tables(element.angle_rad) {
+        return Err(AeroError::Unsupported(format!(
+            "a surface at {}° at {} m, behind the nose, is past Sims's cone tables' 30°",
+            element.angle_rad.to_degrees(),
+            element.corner_x_m
+        )));
+    }
+    let (p1, load1) = before.at(element.corner_x_m);
+    let gradient1 = before.gradient_at(p1);
+    let m1 = mach_from_pressure(total, p1)?;
+    let nu2 = prandtl_meyer(m1) + (before.angle_rad - element.angle_rad);
+    if !(nu2 > 0.0 && nu2 < MAX_TURNING_RAD) {
+        return Err(AeroError::Unsupported(format!(
+            "the flow at Mach {m1} can't turn through {} rad supersonically at {} m",
+            before.angle_rad - element.angle_rad,
+            element.corner_x_m
+        )));
+    }
+    let m2 = inverse_prandtl_meyer(nu2);
+    let p2 = total / total_over_static(m2);
+    let (b1, b2) = (b_factor(p1, m1), b_factor(p2, m2));
+    let (o1, o2) = (area_ratio(m1), area_ratio(m2));
+    let gradient2 = b2 / element.corner_radius_m
+        * (o1 / o2 * before.angle_rad.sin() - element.angle_rad.sin())
+        + b2 * o1 / (b1 * o2) * gradient1;
+    let load2 = lambda(p2, m2) / lambda(p1, m1) * load1;
+    let (cone_pressure, cone_slope) = if element.angle_rad > CONE_ANGLE_FLOOR_RAD {
+        (
+            cone_flow(mach, element.angle_rad)?.surface_pressure_ratio,
+            cone_normal_force_slope(mach, element.angle_rad)?,
+        )
+    } else {
+        // A cylinder's tangent cone is the free stream; a boattail's is footnote 8's.
+        (1.0, 2.0)
+    };
+    let flow = ElementFlow {
+        corner_x_m: element.corner_x_m,
+        corner_radius_m: element.corner_radius_m,
+        angle_rad: element.angle_rad,
+        pressure: p2,
+        gradient: gradient2,
+        load: load2,
+        cone_pressure,
+        cone_slope,
+        least_rate: 0.0,
+        short_of_sonic: lambda(p2, m2.max(inverse_prandtl_meyer(SONIC_MARGIN_RAD)))
+            .min(lambda(p2, m2))
+            / lambda(p2, m2),
+    };
+    // On a tube or a boattail whose pressure sits exactly at its tangent cone's, eq. 9 has no rate:
+    // it grows past any bound as the gap closes from the side that relaxes, and the other side is
+    // refused below. So this is refused too.
+    if flow.pressure == flow.cone_pressure
+        && flow.gradient != 0.0
+        && element.angle_rad <= CONE_ANGLE_FLOOR_RAD
+    {
+        return Err(AeroError::Unsupported(format!(
+            "behind the corner at {} m, the pressure is its tangent cone's and still changing, so \
+             the rate it relaxes at has no value",
+            element.corner_x_m
+        )));
+    }
+    // Where the element has no tangent cone of its own (a cylinder's is the free
+    // stream, a boattail's is footnote 8's), there is nothing for the reduction to
+    // relax toward, and a reduced element would carry its corner's loading over any
+    // length. Nothing measures what that is worth, so hpr refuses those (issue #123).
+    if flow.is_reduced() && element.angle_rad <= CONE_ANGLE_FLOOR_RAD {
+        return Err(AeroError::Unsupported(format!(
+            "behind the corner at {} m, the element has no tangent cone of its own. The \
+             pressure moves away from the one it relaxes toward",
+            element.corner_x_m
+        )));
+    }
+    Ok(flow)
 }
 
 /// The method's Mach number: finite and above 1.
@@ -1160,6 +1473,19 @@ fn check_mach(mach: f64) -> Result<(), AeroError> {
         })
     }
 }
+
+/// A surface behind a tip's handover off its slope by more than this, rad, meets it in a corner; by
+/// less, the handover sits on the profile, whose slope is found to rounding.
+const HANDOVER_CORNER_RAD: f64 = 1e-9;
+
+/// The steepest a wall that narrows is taken to be, as a slope: 89.99994°. A profile that closes on
+/// a vertical wall has an infinite one at its end, and the corners' arithmetic needs a number.
+const STEEPEST_WALL: f64 = 1e6;
+
+/// How much further the flow behind a corner could turn before it slows to Mach 1, rad, below which
+/// the lift holds eq. 5's Mach number ([`ElementFlow::loading`]): 2°, the margin a pointed tip
+/// keeps ([`TIP_MARGIN_DEG`]). Mach 1.13.
+const SONIC_MARGIN_RAD: f64 = TIP_MARGIN_DEG * PI / 180.0;
 
 /// Below this angle an element is a cylinder: its tangent cone is the free stream.
 const CONE_ANGLE_FLOOR_RAD: f64 = 1e-9;
@@ -1194,10 +1520,18 @@ struct ElementFlow {
     cone_pressure: f64,
     /// `(dC_N/dα)` of the tangent cone, per rad.
     cone_slope: f64,
+    /// The slowest `η` may grow, per m: on a tube behind a boattail, as it would on one in the
+    /// boattail's place ([`Self::decay_rate`]); zero elsewhere.
+    least_rate: f64,
+    /// How much of `load` the lift counts ([`Self::loading`]): 1 but where the flow behind the
+    /// corner is within [`SONIC_MARGIN_RAD`] of turn of Mach 1.
+    short_of_sonic: f64,
 }
 
 impl ElementFlow {
-    /// `dη/dx` from eq. 9: zero where the pressure already sits at its tangent cone's.
+    /// `dη/dx` from eq. 9: zero where the pressure already sits at its tangent cone's. With a
+    /// gradient that is the reading of an element with a cone of its own, whose rate has a pole there
+    /// and is zero on the far side; [`turned`] refuses any other.
     fn eta_rate(&self) -> f64 {
         let gap = self.cone_pressure - self.pressure;
         if gap == 0.0 || self.gradient == 0.0 {
@@ -1222,8 +1556,27 @@ impl ElementFlow {
     /// Eq. 10 read literally would pass the gradient on; that diverges as elements are added.
     /// This happens on sharp noses at high Mach number, and it departs from the report's values
     /// on its fineness-3 ogive at Mach 5.05 (issue #81).
+    ///
+    /// Behind a boattail the two corners can leave a tube almost no gradient, and then eq. 9 carries
+    /// the loading along the whole of it, however long.
+    /// First-order supersonic theory gives 1 m of tail within 0.2 per radian of what it gives 0.3 m. So
+    /// there HPR Sim lets it relax no slower than along a tube in the boattail's place
+    /// ([`Self::least_rate`], ADR-489).
     fn decay_rate(&self) -> f64 {
-        self.eta_rate().max(0.0)
+        self.eta_rate().max(self.least_rate)
+    }
+
+    /// `Λ` at `x_m` as the lift takes it: [`Self::at`]'s, with the Mach number of the corner's own
+    /// `λ₂` no closer to 1 than [`SONIC_MARGIN_RAD`] of turn short of it, and its pressure `p₂`
+    /// unchanged. Eq. 5's `λ` grows without bound as the flow behind a corner slows to Mach 1, and a
+    /// reduced element carries its corner's loading along its whole length. What the march passes on
+    /// isn't changed: `λ₂/λ₁` cancels at the next corner.
+    fn loading(&self, x_m: f64) -> f64 {
+        let short = Self {
+            load: self.load * self.short_of_sonic,
+            ..*self
+        };
+        short.at(x_m).1
     }
 
     /// `p/p₀` and `Λ` at `x_m` (eqs. 8, 9 and 19).
@@ -1235,7 +1588,9 @@ impl ElementFlow {
     }
 
     /// `∂p/∂s` where the pressure is `pressure` (eq. 10); zero on an element of the generalized
-    /// method (see [`Self::decay_rate`]).
+    /// method (see [`Self::decay_rate`]). On a tube held to [`Self::least_rate`] it dies away with
+    /// the pressure's gap, from the corner's own, so a tube of no length passes the corner's on. There
+    /// it is less than the slope of the pressure itself, which eq. 10 would have it equal.
     fn gradient_at(&self, pressure: f64) -> f64 {
         let gap = self.cone_pressure - self.pressure;
         if gap == 0.0 || self.is_reduced() {
@@ -1954,16 +2309,66 @@ fn rk4(theta: f64, y: [f64; 2], h: f64) -> [f64; 2] {
     ]
 }
 
+/// How far short of its sonic angle a pointed tip's cone still starts a march, degrees
+/// ([`steepest_tip_rad`]).
+///
+/// It is read off sharp cones tested alone (`docs/research/steep-cone-near-sonic.md`): 1.6° to
+/// 4.9° short of the angle, eight measured slopes sit within −3% and +5% of the theory the tables
+/// hold, and the four 0.7° short or closer all read 8% to 26% low.
+pub const TIP_MARGIN_DEG: f64 = 2.0;
+
+/// The Mach numbers of [`SONIC_CONE_DEG`].
+const SONIC_CONE_MACHS: [f64; 29] = [
+    1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.55, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3,
+    2.4, 2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 5.0,
+];
+
+/// The cone half-angle, degrees, whose surface flow is sonic at each of [`SONIC_CONE_MACHS`]:
+/// [`cone_flow`]'s own, tabulated so that a march needn't search for it. NASA SP-3007 lists the
+/// inverse, the Mach number for each of twelve angles to 30°. For the nine past Mach 1.1 the solver
+/// gives the angle back within 0.0005° (`the_sonic_angles_are_the_solvers_and_sims_s`).
+const SONIC_CONE_DEG: [f64; 29] = [
+    9.10425, 11.79004, 14.18182, 16.37049, 18.40114, 20.29869, 22.07805, 23.74897, 25.31859,
+    26.79280, 28.17696, 30.69551, 32.91391, 34.86980, 36.59771, 38.12839, 39.48861, 40.70142,
+    41.78647, 42.76048, 44.79798, 46.39581, 47.67031, 48.70224, 49.54890, 50.25171, 50.84125,
+    51.34041, 52.13334,
+];
+
+/// The steepest cone a pointed tip starts its march from at Mach `mach`, rad:
+/// [`TIP_MARGIN_DEG`] short of the angle where the cone's surface flow turns sonic, and no
+/// steeper than the cone tables' last column. `None` below Mach 1.1, where a tip has only its own
+/// cone.
+///
+/// A steeper tip is read by the slope of this one ([`ShockExpansionBody::slope`]): the nose ahead
+/// of where its surface falls to this angle carries that cone's slope on its own area, and the
+/// march starts there with that cone's flow. It is what a flare past its corner's limit already
+/// does ([`flare_corner_limit_rad`]), and it is continuous in the tip's angle and in the Mach
+/// number. The march can't start closer: at the sonic angle its loading on whatever follows the
+/// tip falls to zero like `√(M − M_sonic)`, where measured cylinders behind such tips carry
+/// more than behind slender ones (`docs/research/steep-tip-body-measured.md`).
+///
+/// A cone's slope falls as it steepens, so the tip's own share reads high, by up to the ratio of
+/// the two cones' slopes.
+pub fn steepest_tip_rad(mach: f64) -> Option<f64> {
+    if !(mach.is_finite() && mach >= SONIC_CONE_MACHS[0]) {
+        return None;
+    }
+    let held = mach.min(SONIC_CONE_MACHS[SONIC_CONE_MACHS.len() - 1]);
+    let sonic_deg = linear(&SONIC_CONE_MACHS, &SONIC_CONE_DEG, held);
+    let last_deg = CONE_ANGLES_DEG[CONE_ANGLES_DEG.len() - 1];
+    Some((sonic_deg - TIP_MARGIN_DEG).min(last_deg).to_radians())
+}
+
 /// The semivertex angles of [`CONE_SLOPES`], degrees.
-const CONE_ANGLES_DEG: [f64; 22] = [
+const CONE_ANGLES_DEG: [f64; 29] = [
     0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0,
-    22.0, 24.0, 25.0, 27.5, 30.0,
+    22.0, 24.0, 25.0, 27.5, 30.0, 32.5, 35.0, 37.5, 40.0, 42.5, 45.0, 47.5,
 ];
 
 /// The Mach numbers of [`CONE_SLOPES`]' rows.
 const CONE_MACHS: [f64; 6] = [3.0, 4.0, 5.0, 6.0, 8.0, 10.0];
 
-/// `dC_N/dα` at `α = 0` for cones, per radian on the base area, from two sources.
+/// `dC_N/dα` at `α = 0` for cones, per radian on the base area, from three sources.
 ///
 /// To 24°, TN 3527 Fig. 2 (p. 40, from its ref. 14), read by hand at [`CONE_ANGLES_DEG`] for each
 /// of [`CONE_MACHS`] from a 400-dpi render against the chart's 0.2° by 0.002 grid, to about
@@ -1972,7 +2377,7 @@ const CONE_MACHS: [f64; 6] = [3.0, 4.0, 5.0, 6.0, 8.0, 10.0];
 /// 12 of Table I's cone-alone values (4.1° to 9.5°, Mach 3 to 6.28) to their printed two
 /// decimals.
 ///
-/// Past 24°, where the chart stops, the last three columns are J. L. Sims, *Tables for Supersonic
+/// Past 24°, where the chart stops, the next three columns are J. L. Sims, *Tables for Supersonic
 /// Flow Around Right Circular Cones at Small Angle of Attack*, NASA SP-3007 (1964), Table 2
 /// (printed p. 20), at his own 25°, 27.5° and 30°, from the same theory the chart plots (Stone's,
 /// which Sims says gives expressions "identical to those found by Kopal", p. 7; Fig. 2 plots
@@ -1984,51 +2389,67 @@ const CONE_MACHS: [f64; 6] = [3.0, 4.0, 5.0, 6.0, 8.0, 10.0];
 /// the chart is read to, so the hand reading is the looser of the two there
 /// (`sims_and_fig_2_agree_where_they_overlap`). The chart's columns are kept below 24° rather
 /// than replaced by Sims's so that nothing already validated moves; M1.8e12 revisits that.
-const CONE_SLOPES: [[f64; 22]; 6] = [
+///
+/// Past 30°, where Sims stops, the last seven columns are Stone's theory solved for this table,
+/// `γ = 1.4`: the first-order equations in the angle of attack over the Taylor–Maccoll cone, the
+/// entropy change held constant around the cone, the shock's own tilt found so that no flow
+/// crosses the surface. The same solver gives Sims's 18 values from 25° to 30° back within
+/// 2 × 10⁻⁵, Kopal's own tables (MIT Technical Report 3, 1947) within 0.08% to 50°, and the
+/// tests' separate one agrees (`the_steep_cone_slopes_are_stones_theory`). At Mach 3 and 47.5° the
+/// surface flow is already subsonic; no tip is read there ([`steepest_tip_rad`]), and the value
+/// only carries the interpolation to Mach 4.
+const CONE_SLOPES: [[f64; 29]; 6] = [
     // Mach 3
     [
         2.000, 1.976, 1.953, 1.931, 1.911, 1.892, 1.874, 1.858, 1.843, 1.831, 1.820, 1.810, 1.799,
-        1.776, 1.750, 1.721, 1.687, 1.648, 1.605, 1.5798551, 1.5174588, 1.4497109,
+        1.776, 1.750, 1.721, 1.687, 1.648, 1.605, 1.5798551, 1.5174588, 1.4497109, 1.3774086,
+        1.3014252, 1.2227973, 1.1428381, 1.0634998, 0.9887358, 0.9324051,
     ],
     // Mach 4
     [
         2.000, 1.963, 1.935, 1.912, 1.893, 1.877, 1.865, 1.856, 1.849, 1.844, 1.838, 1.831, 1.823,
-        1.805, 1.782, 1.753, 1.718, 1.678, 1.634, 1.6096523, 1.5454397, 1.4756774,
+        1.805, 1.782, 1.753, 1.718, 1.678, 1.634, 1.6096523, 1.5454397, 1.4756774, 1.4012121,
+        1.3228990, 1.2416415, 1.1584285, 1.0744220, 0.9912085, 0.9115800,
     ],
     // Mach 5
     [
         2.000, 1.958, 1.927, 1.904, 1.885, 1.873, 1.865, 1.863, 1.863, 1.862, 1.859, 1.853, 1.847,
-        1.828, 1.805, 1.775, 1.740, 1.699, 1.652, 1.6272149, 1.5613461, 1.4900257,
+        1.828, 1.805, 1.775, 1.740, 1.699, 1.652, 1.6272149, 1.5613461, 1.4900257, 1.4141026,
+        1.3343974, 1.2517736, 1.1671270, 1.0814573, 0.9959883, 0.9124859,
     ],
     // Mach 6
     [
         2.000, 1.950, 1.917, 1.890, 1.878, 1.874, 1.874, 1.876, 1.879, 1.880, 1.877, 1.872, 1.865,
-        1.847, 1.822, 1.790, 1.754, 1.713, 1.666, 1.6381839, 1.5710540, 1.4986224,
+        1.847, 1.822, 1.790, 1.754, 1.713, 1.666, 1.6381839, 1.5710540, 1.4986224, 1.4217181,
+        1.3411280, 1.2576814, 1.1722342, 1.0857027, 0.9991845, 0.9141354,
     ],
     // Mach 8
     [
         2.000, 1.926, 1.891, 1.883, 1.884, 1.890, 1.899, 1.904, 1.907, 1.908, 1.905, 1.899, 1.891,
-        1.870, 1.843, 1.811, 1.771, 1.727, 1.678, 1.6503536, 1.5816157, 1.5078364,
+        1.870, 1.843, 1.811, 1.771, 1.727, 1.678, 1.6503536, 1.5816157, 1.5078364, 1.4297833,
+        1.3481983, 1.2638609, 1.1775717, 1.0902006, 1.0027147, 0.9163582,
     ],
     // Mach 10
     [
         2.000, 1.904, 1.885, 1.887, 1.897, 1.908, 1.916, 1.921, 1.924, 1.924, 1.921, 1.916, 1.907,
-        1.884, 1.855, 1.819, 1.779, 1.734, 1.684, 1.6564935, 1.5868584, 1.5123524,
+        1.884, 1.855, 1.819, 1.779, 1.734, 1.684, 1.6564935, 1.5868584, 1.5123524, 1.4337008,
+        1.3516085, 1.2668294, 1.1801383, 1.0923680, 1.0044557, 0.9175553,
     ],
 ];
 
-/// Whether a tangent cone of `half_angle_rad` is steeper than the cone tables reach, 30°
-/// (NASA SP-3007 Table 2), so that [`cone_normal_force_slope`] refuses it at every Mach number
-/// ([issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)). A millionth of a degree over
-/// admits 30° itself through the degree conversion's rounding.
-pub(crate) fn past_cone_tables(half_angle_rad: f64) -> bool {
-    half_angle_rad.to_degrees() > CONE_ANGLES_DEG[CONE_ANGLES_DEG.len() - 1] + 1e-6
+/// Whether a surface of `half_angle_rad` is past NASA SP-3007's 30°, where the cone slopes are
+/// computed ([`CONE_SLOPES`]) and only a few measured bodies, all tips, check the march behind it
+/// ([issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)). A millionth of a
+/// degree over admits 30° itself through the degree conversion's rounding.
+pub(crate) fn past_sims_tables(half_angle_rad: f64) -> bool {
+    half_angle_rad.to_degrees() > 30.0 + 1e-6
 }
 
 /// A cone's normal-force slope at `α → 0`, per radian on its base area, interpolated linearly
 /// between the table's angles and Mach numbers; below Mach 3 its Mach 3 row, above 10 its Mach 10
-/// row. The slopes are TN 3527's Fig. 2 to 24°, and NASA SP-3007's tables of the same theory from
-/// there to 30° ([ADR-042: cone slopes past Fig. 2's edge][adr-042]).
+/// row. The slopes are TN 3527's Fig. 2 to 24°, NASA SP-3007's tables of the same theory from
+/// there to 30° ([ADR-042: cone slopes past Fig. 2's edge][adr-042]), and the theory itself,
+/// solved here, from there to 47.5°.
 ///
 /// [adr-042]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-042-cone-slopes-from-24-to-30-come-from-simss-tables-where-tn-3527s-chart-stops-2026-09-20
 ///
@@ -2036,7 +2457,7 @@ pub(crate) fn past_cone_tables(half_angle_rad: f64) -> bool {
 ///
 /// - [`AeroError::Domain`] for a negative or non-finite half-angle, or a Mach number that isn't
 ///   finite and above 1.
-/// - [`AeroError::Unsupported`] for a half-angle past the tables' 30°.
+/// - [`AeroError::Unsupported`] for a half-angle past the tables' 47.5°.
 pub fn cone_normal_force_slope(mach: f64, half_angle_rad: f64) -> Result<f64, AeroError> {
     let degrees = half_angle_rad.to_degrees();
     if !(degrees.is_finite() && degrees >= 0.0) {
@@ -2046,9 +2467,10 @@ pub fn cone_normal_force_slope(mach: f64, half_angle_rad: f64) -> Result<f64, Ae
         });
     }
     let last = CONE_ANGLES_DEG[CONE_ANGLES_DEG.len() - 1];
-    if past_cone_tables(half_angle_rad) {
+    // A millionth of a degree over admits the last angle through the conversion's rounding.
+    if degrees > last + 1e-6 {
         return Err(AeroError::Unsupported(format!(
-            "a tangent cone of {degrees}° is past the cone tables' {last}° (NASA SP-3007 Table 2)"
+            "a tangent cone of {degrees}° is past the cone tables' {last}°"
         )));
     }
     let degrees = degrees.min(last);
@@ -2604,21 +3026,868 @@ mod tests {
         assert!(flare_corner_limit_rad(1.0).is_err());
     }
 
+    /// The flow on the last element of a cone-cylinder, and the station the tests turn it at.
+    fn cylinder_flow(mach: f64) -> (March, ElementFlow, f64) {
+        let march = body(false, 3.0, 4.0, 1).march(mach).unwrap();
+        let last = march.flows[march.flows.len() - 1];
+        (march, last, 5.0)
+    }
+
+    /// A cone of `half_angle_deg`, `fore_m` of tube, a boattail of `boattail_deg` down to `ratio` of
+    /// the radius, and 1 m of tail tube, 54 mm across: what the tail carries at Mach `mach`, or
+    /// `None` where the march stops ahead of its end.
+    fn tail_share(
+        (half_angle_deg, fore_m, boattail_deg, ratio): (f64, f64, f64, f64),
+        mach: f64,
+    ) -> Option<f64> {
+        let (r, aft_r) = (0.027, 0.027 * ratio);
+        let along = |rise_m: f64, deg: f64| rise_m / deg.to_radians().tan();
+        let cone = Profile::nose(NoseShape::Conical {}, along(r, half_angle_deg), r).unwrap();
+        let boattail = Profile::transition(
+            NoseShape::Conical {},
+            along(r - aft_r, boattail_deg),
+            r,
+            aft_r,
+            false,
+        );
+        let tube = |length_m, radius_m| BodySegment::Cylinder { length_m, radius_m };
+        let mut segments = vec![BodySegment::Profile { profile: cone }];
+        segments.extend((fore_m > 0.0).then_some(tube(fore_m, r)));
+        segments.push(BodySegment::Profile {
+            profile: boattail.unwrap(),
+        });
+        segments.push(tube(1.0, aft_r));
+        let shares = ShockExpansionBody::new(&segments, 1)
+            .unwrap()
+            .reached_segment_slopes(mach, PI * r * r)
+            .unwrap();
+        shares.last().unwrap().map(|share| share.slope_per_rad)
+    }
+
+    /// The least rate of a tail tube is the tube ahead's own, however long that tube is. The flow has
+    /// settled along it by 25 calibers, and what the tail behind a boattail carries stays put from
+    /// there. Read from the pressure's gap at the tube's end, by then too small to tell from
+    /// rounding, the rate could come out four times too fast.
+    #[test]
+    fn a_tail_tube_behind_a_long_tube_relaxes_at_that_tubes_rate() {
+        for mach in [1.5, 2.0, 3.0] {
+            let share = |calibers: f64| {
+                let shape = (6.0, 0.054 * calibers, 5.0, 0.7);
+                tail_share(shape, mach).unwrap()
+            };
+            let settled = share(60.0);
+            assert!(settled < -0.1, "Mach {mach}: {settled}");
+            for quarter in 0..=160 {
+                let calibers = 25.0 + 0.25 * f64::from(quarter);
+                let share = share(calibers);
+                assert!(
+                    (share - settled).abs() < 1e-4,
+                    "Mach {mach}, {calibers} calibers: {share}, not {settled}"
+                );
+            }
+        }
+    }
+
+    /// Where the flow can't follow a tube in the boattail's place, the march stops at the tail tube
+    /// too, whose least rate grows without bound as that Mach number is neared. So the tail carries
+    /// next to nothing just short of it; with no rate to hold it to, it read 1 to 3 per radian past
+    /// it.
+    #[test]
+    fn a_tail_tube_is_read_no_further_than_a_tube_in_the_boattails_place() {
+        for (shape, stops_by) in [
+            ((45.0, 0.0, 14.0, 0.9), 4.6),
+            ((44.0, 0.0, 13.0, 0.9), 4.85),
+        ] {
+            for step in 0..=100 {
+                let mach = 4.0 + 0.01 * f64::from(step);
+                let share = tail_share(shape, mach);
+                assert!(
+                    share.is_none_or(|share| share.abs() < 0.2),
+                    "{shape:?} at Mach {mach}: {share:?}"
+                );
+                assert!(
+                    mach < stops_by || share.is_none(),
+                    "{shape:?} at Mach {mach}: {share:?}"
+                );
+            }
+            assert!(tail_share(shape, 4.0).is_some(), "{shape:?}");
+        }
+    }
+
+    /// A tube is held to the rate of one in a boattail's place only until a flare turns the flow
+    /// out again: a tube behind a flare relaxes toward the free stream on its own.
+    #[test]
+    fn a_flare_ends_what_holds_a_tail_tube() {
+        let cone = |fore_r: f64, aft_r: f64| {
+            let length_m = (aft_r - fore_r).abs() / f64::to_radians(8.0).tan();
+            let shape = NoseShape::Conical {};
+            let profile = if fore_r == 0.0 {
+                Profile::nose(shape, length_m, aft_r)
+            } else {
+                Profile::transition(shape, length_m, fore_r, aft_r, false)
+            };
+            BodySegment::Profile {
+                profile: profile.unwrap(),
+            }
+        };
+        let tube = |radius_m| BodySegment::Cylinder {
+            length_m: 0.3,
+            radius_m,
+        };
+        let (r, tail_r) = (0.027, 0.022);
+        let parts = [
+            cone(0.0, r),
+            tube(r),
+            cone(r, tail_r),
+            tube(tail_r),
+            cone(tail_r, r),
+            tube(r),
+        ];
+        let march = ShockExpansionBody::new(&parts, 1).unwrap();
+        let flows = march.march(2.0).unwrap().whole().unwrap().flows;
+        let held: Vec<bool> = flows.iter().map(|flow| flow.least_rate > 0.0).collect();
+        assert_eq!(held, [false, false, false, true, false, false]);
+    }
+
+    /// A step in radius passes the flow on unchanged ([`ShockExpansionBody::new`]) because that is
+    /// what a joint of any angle does as it is drawn to no length at one radius: it turns the
+    /// flow away and back, and eqs. 4 and 5 and the Prandtl–Meyer turn give the pressure, its
+    /// gradient and the loading back.
+    #[test]
+    fn a_step_is_the_limit_of_a_drawn_out_joint() {
+        for mach in [1.6, 2.0, 3.0, 5.0] {
+            let (march, before, x) = cylinder_flow(mach);
+            let (pressure, load) = before.at(x);
+            let gradient = before.gradient_at(pressure);
+            let element = |angle_deg: f64| Element {
+                on_nose: false,
+                corner_x_m: x,
+                corner_radius_m: 0.5,
+                angle_rad: f64::to_radians(angle_deg),
+            };
+            for angle_deg in [-16.0, -5.0, 2.0, 8.0] {
+                let away = turned(mach, march.total, &before, &element(angle_deg)).unwrap();
+                assert!((away.pressure / pressure - 1.0).abs() > 0.01, "it turns");
+                let back = turned(mach, march.total, &away, &element(0.0)).unwrap();
+                for (what, got, want) in [
+                    ("pressure", back.pressure, pressure),
+                    ("gradient", back.gradient, gradient),
+                    ("loading", back.load, load),
+                ] {
+                    assert!(
+                        (got - want).abs() <= 1e-9 * want.abs().max(0.1),
+                        "Mach {mach}, {angle_deg}°: the {what} comes back as {got}, not {want}"
+                    );
+                }
+            }
+        }
+        // So a cylinder behind a step carries the loading of one in line, on its own radius.
+        let bodied = |radius_m: f64| {
+            let nose = BodySegment::Profile {
+                profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+            };
+            let cylinder =
+                |length_m: f64, radius_m: f64| BodySegment::Cylinder { length_m, radius_m };
+            let segments = [nose, cylinder(2.0, 0.5), cylinder(2.0, radius_m)];
+            ShockExpansionBody::new(&segments, 10)
+                .unwrap()
+                .segment_slopes(2.5, 0.25 * PI)
+                .unwrap()
+        };
+        let flush = bodied(0.5);
+        for radius_m in [0.3, 0.499, 0.6] {
+            let stepped = bodied(radius_m);
+            assert_eq!(stepped[0], flush[0]);
+            assert_eq!(stepped[1], flush[1]);
+            let want = flush[2].slope_per_rad * radius_m / 0.5;
+            assert!(
+                (stepped[2].slope_per_rad / want - 1.0).abs() < 1e-9,
+                "{radius_m}"
+            );
+        }
+    }
+
+    /// A wall narrowing faster than 16° ([`SEPARATION_ONSET_RAD`]) turns the flow no further than
+    /// that, and the tube behind it turns the flow back at the radius it has come in to: a 16°
+    /// line from the wall's fore edge. A shallower wall is followed.
+    #[test]
+    fn a_steep_boattail_turns_the_flow_sixteen_degrees() {
+        let elements = |half_angle_deg: f64| {
+            let length_m = 0.2 / f64::to_radians(half_angle_deg).tan();
+            let segments = [
+                BodySegment::Profile {
+                    profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+                },
+                BodySegment::Cylinder {
+                    length_m: 2.0,
+                    radius_m: 0.5,
+                },
+                BodySegment::Profile {
+                    profile: Profile::transition(NoseShape::Conical {}, length_m, 0.5, 0.3, false)
+                        .unwrap(),
+                },
+                BodySegment::Cylinder {
+                    length_m: 1.0,
+                    radius_m: 0.3,
+                },
+            ];
+            let body = ShockExpansionBody::new(&segments, 10).unwrap();
+            (length_m, body.elements)
+        };
+        for deg in [5.0, 15.9, 16.1, 45.0, 89.0] {
+            let (length_m, laid) = elements(deg);
+            assert_eq!(laid.len(), 4, "{deg}°");
+            let read_deg = f64::min(deg, 16.0);
+            assert!(
+                (laid[2].angle_rad.to_degrees() + read_deg).abs() < 1e-9,
+                "{deg}°"
+            );
+            assert!(
+                (laid[3].corner_x_m - (5.0 + length_m)).abs() < 1e-12,
+                "{deg}°"
+            );
+            let radius_m = 0.5 - length_m * read_deg.to_radians().tan();
+            assert!((laid[3].corner_radius_m - radius_m).abs() < 1e-12, "{deg}°");
+        }
+        // A curved wall is followed to where it passes 16°, and its corners stay the wall's.
+        let segments = [
+            BodySegment::Profile {
+                profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+            },
+            BodySegment::Cylinder {
+                length_m: 2.0,
+                radius_m: 0.5,
+            },
+            BodySegment::Profile {
+                profile: Profile::transition(NoseShape::TANGENT_OGIVE, 0.6, 0.5, 0.2, false)
+                    .unwrap(),
+            },
+        ];
+        let body = ShockExpansionBody::new(&segments, 10).unwrap();
+        let angles: Vec<f64> = body
+            .element_flows(2.0)
+            .unwrap()
+            .iter()
+            .map(|flow| flow.angle_rad.to_degrees())
+            .collect();
+        let steepest = segments[2].radius_and_slope(0.6).1.atan().to_degrees();
+        assert!(steepest < -40.0, "{steepest}");
+        assert!(
+            angles.windows(2).skip(1).all(|pair| pair[1] < pair[0]),
+            "{angles:?}"
+        );
+        assert_eq!(
+            angles.last().copied(),
+            Some(-SEPARATION_ONSET_RAD.to_degrees())
+        );
+        assert_eq!(angles.iter().filter(|angle| **angle < -15.99).count(), 1);
+    }
+
+    /// A boattail that closes on a vertical wall (an elliptical or a power-series one) turns the
+    /// flow 16° there like any other, whether or not it closes on the axis, and one a hair off a
+    /// cone reads as the cone does.
+    #[test]
+    fn a_boattail_with_a_vertical_end_is_marched() {
+        let shares = |shape: NoseShape, aft_m: f64| {
+            let segments = [
+                BodySegment::Profile {
+                    profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+                },
+                BodySegment::Cylinder {
+                    length_m: 2.0,
+                    radius_m: 0.5,
+                },
+                BodySegment::Profile {
+                    profile: Profile::transition(shape, 1.5, 0.5, aft_m, false).unwrap(),
+                },
+            ];
+            let body = ShockExpansionBody::new(&segments, 10).unwrap();
+            let last = *body.element_flows(2.0).unwrap().last().unwrap();
+            (last, body.segment_slopes(2.0, 0.25 * PI).unwrap()[2])
+        };
+        for aft_m in [0.0, 0.2] {
+            for shape in [
+                NoseShape::Elliptical {},
+                NoseShape::PowerSeries { exponent: 0.5 },
+                NoseShape::Haack { parameter: 0.0 },
+            ] {
+                let (last, _) = shares(shape, aft_m);
+                assert_eq!(
+                    last.angle_rad, -SEPARATION_ONSET_RAD,
+                    "{shape:?} to {aft_m} m"
+                );
+                assert!(last.corner_radius_m > 0.0, "{shape:?} to {aft_m} m");
+            }
+        }
+        let (_, cone) = shares(NoseShape::Conical {}, 0.2);
+        let (_, bent) = shares(NoseShape::PowerSeries { exponent: 0.9999 }, 0.2);
+        assert!(
+            (bent.slope_per_rad / cone.slope_per_rad - 1.0).abs() < 1e-3,
+            "{bent:?} against {cone:?}"
+        );
+    }
+
+    /// A part steeper than the angle its nose hands over at costs the nose nothing: the march turns
+    /// up onto it from the nose's base, or stops there (a 45° flare on a 40° cone at Mach 1.5), and
+    /// the nose keeps the share it has ahead of a tube.
+    #[test]
+    fn a_steeper_part_behind_a_nose_leaves_its_share() {
+        let nose = BodySegment::Profile {
+            profile: Profile::nose(
+                NoseShape::Conical {},
+                0.25 / f64::to_radians(40.0).tan(),
+                0.25,
+            )
+            .unwrap(),
+        };
+        let flare = |degrees: f64| BodySegment::Profile {
+            profile: Profile::transition(
+                NoseShape::Conical {},
+                0.1 / degrees.to_radians().tan(),
+                0.25,
+                0.35,
+                false,
+            )
+            .unwrap(),
+        };
+        let tube = BodySegment::Cylinder {
+            length_m: 1.0,
+            radius_m: 0.25,
+        };
+        let read = |behind: BodySegment, mach: f64| {
+            ShockExpansionBody::new(&[nose, behind], 10)
+                .unwrap()
+                .reached_segment_slopes(mach, 0.0625 * PI)
+                .unwrap()
+        };
+        for mach in [1.3, 1.5, 2.0, 3.0] {
+            let alone = read(tube, mach)[0].unwrap();
+            for degrees in [10.0, 25.0, 45.0] {
+                let flared = read(flare(degrees), mach);
+                let kept = flared[0].unwrap();
+                assert!(
+                    (kept.slope_per_rad / alone.slope_per_rad - 1.0).abs() < 1e-12
+                        && (kept.moment_slope_m / alone.moment_slope_m - 1.0).abs() < 1e-12,
+                    "{degrees}° at Mach {mach}: {kept:?} against {alone:?}"
+                );
+                assert!(degrees < 30.0 || flared[1].is_none(), "Mach {mach}");
+            }
+        }
+    }
+
+    /// Where a steep boattail's flow has left the wall, a step up past it is the wall it leaves
+    /// next: the line it goes on along starts again there, so it never runs inside the body.
+    #[test]
+    fn a_step_up_past_the_separated_flow_restarts_it() {
+        let steep = |fore_m: f64, aft_m: f64| BodySegment::Profile {
+            profile: Profile::transition(
+                NoseShape::Conical {},
+                (fore_m - aft_m) / f64::to_radians(20.0).tan(),
+                fore_m,
+                aft_m,
+                false,
+            )
+            .unwrap(),
+        };
+        let tan = SEPARATION_ONSET_RAD.tan();
+        for (step_to_m, from_m) in [
+            (0.5, 0.5),
+            (0.21, 0.5 - tan * 0.3 / f64::to_radians(20.0).tan()),
+        ] {
+            let second = steep(step_to_m, 0.1);
+            let segments = [
+                BodySegment::Profile {
+                    profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+                },
+                BodySegment::Cylinder {
+                    length_m: 2.0,
+                    radius_m: 0.5,
+                },
+                steep(0.5, 0.2),
+                second,
+                BodySegment::Cylinder {
+                    length_m: 1.0,
+                    radius_m: 0.1,
+                },
+            ];
+            let body = ShockExpansionBody::new(&segments, 10).unwrap();
+            let last = body.elements[body.elements.len() - 1];
+            assert_eq!(last.angle_rad, 0.0);
+            let want_m = from_m - tan * second.length_m();
+            assert!(
+                (last.corner_radius_m - want_m).abs() < 1e-12 && want_m >= 0.1,
+                "stepped to {step_to_m} m: {} against {want_m}",
+                last.corner_radius_m
+            );
+        }
+    }
+
+    /// Behind a steep boattail or a step down, the flow closes in at 16° until it meets the wall.
+    /// So a corner behind it is turned at the larger of the two radii, whether the wall between is
+    /// a tube or a shallower boattail.
+    #[test]
+    fn the_separated_flow_closes_on_the_wall_behind_it() {
+        let boattail = |degrees: f64, fore_m: f64, aft_m: f64| BodySegment::Profile {
+            profile: Profile::transition(
+                NoseShape::Conical {},
+                (fore_m - aft_m) / f64::to_radians(degrees).tan(),
+                fore_m,
+                aft_m,
+                false,
+            )
+            .unwrap(),
+        };
+        let tube = |length_m: f64, radius_m: f64| BodySegment::Cylinder { length_m, radius_m };
+        let nose = BodySegment::Profile {
+            profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+        };
+        let tan = SEPARATION_ONSET_RAD.tan();
+        let mut met = 0;
+        for (left, left_m) in [(None, 0.0), (Some(boattail(40.0, 0.5, 0.3)), 0.2)] {
+            for (between, aft_m) in [
+                (tube(0.1, 0.3), 0.3),
+                (tube(2.0, 0.3), 0.3),
+                (boattail(10.0, 0.3, 0.25), 0.25),
+                (boattail(2.0, 0.3, 0.25), 0.25),
+                (boattail(15.9, 0.3, 0.25), 0.25),
+                (boattail(16.1, 0.3, 0.25), 0.25),
+            ] {
+                let mut segments = vec![nose, tube(2.0, 0.5)];
+                segments.extend(left);
+                segments.extend([between, boattail(5.0, aft_m, 0.2), tube(1.0, 0.2)]);
+                let body = ShockExpansionBody::new(&segments, 10).unwrap();
+                let line_m =
+                    0.5 - tan * (left_m / f64::to_radians(40.0).tan() + between.length_m());
+                let corner = body.elements[body.elements.len() - 2];
+                assert!((corner.angle_rad + f64::to_radians(5.0)).abs() < 1e-12);
+                assert!(
+                    (corner.corner_radius_m - line_m.max(aft_m)).abs() < 1e-12,
+                    "{between:?} from {left:?}: {} against {line_m}",
+                    corner.corner_radius_m
+                );
+                met += usize::from(line_m < aft_m);
+            }
+        }
+        assert_eq!(met, 4, "the long tubes and the 2° boattails");
+    }
+
+    /// A tip read at the steepest cone the march starts from hands over in the corner at its
+    /// shoulder as one a hair shallower turns it there: at the nose's own radius where the next
+    /// part starts with a step, and no further than 16° where it is a steep boattail.
+    #[test]
+    fn a_held_tip_turns_its_shoulder_as_a_shallower_one_does() {
+        let limit_deg = steepest_tip_rad(2.0).unwrap().to_degrees();
+        let tube = |radius_m: f64| BodySegment::Cylinder {
+            length_m: 5.0,
+            radius_m,
+        };
+        let boattail = BodySegment::Profile {
+            profile: Profile::transition(NoseShape::Conical {}, 0.2, 0.25, 0.1, false).unwrap(),
+        };
+        for behind in [
+            vec![tube(0.25)],
+            vec![tube(0.2375)],
+            vec![tube(0.26)],
+            vec![boattail, tube(0.1)],
+        ] {
+            let read = |degrees: f64| {
+                let nose = BodySegment::Profile {
+                    profile: Profile::nose(
+                        NoseShape::Conical {},
+                        0.25 / degrees.to_radians().tan(),
+                        0.25,
+                    )
+                    .unwrap(),
+                };
+                let mut segments = vec![nose];
+                segments.extend(&behind);
+                let body = ShockExpansionBody::new(&segments, 10).unwrap();
+                for flow in body.march(2.0).unwrap().flows {
+                    assert!(flow.angle_rad >= -SEPARATION_ONSET_RAD, "{behind:?}");
+                }
+                body.reached_segment_slopes(2.0, 0.0625 * PI).unwrap()
+            };
+            let (own, held) = (read(limit_deg - 1e-7), read(limit_deg + 1e-7));
+            for (own, held) in own.iter().zip(&held) {
+                assert_eq!(own.is_some(), held.is_some(), "{behind:?}");
+                let (Some(own), Some(held)) = (own, held) else {
+                    continue;
+                };
+                assert!(
+                    (own.slope_per_rad - held.slope_per_rad).abs() < 1e-6
+                        && (own.moment_slope_m - held.moment_slope_m).abs() < 1e-6,
+                    "{behind:?}: {own:?} against {held:?}"
+                );
+            }
+        }
+    }
+
+    /// [`ShockExpansionBody::reached_segment_slopes`] gives the whole body's shares where the march
+    /// reaches its end, and where a corner stops it, the shares of the segments ahead of that
+    /// corner: the ones the body cut off there has.
+    #[test]
+    fn the_march_gives_what_it_reached() {
+        let flared = |angle_deg: f64| {
+            let rise_m = f64::to_radians(angle_deg).tan();
+            [
+                BodySegment::Profile {
+                    profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
+                },
+                BodySegment::Cylinder {
+                    length_m: 2.0,
+                    radius_m: 0.5,
+                },
+                BodySegment::Profile {
+                    profile: Profile::transition(
+                        NoseShape::Conical {},
+                        1.0,
+                        0.5,
+                        0.5 + rise_m,
+                        false,
+                    )
+                    .unwrap(),
+                },
+            ]
+        };
+        let area = 0.25 * PI;
+        // The corner turns 10° at Mach 2, and not 27° at Mach 1.8.
+        let segments = flared(10.0);
+        let body = ShockExpansionBody::new(&segments, 10).unwrap();
+        let whole = body.segment_slopes(2.0, area).unwrap();
+        let reached = body.reached_segment_slopes(2.0, area).unwrap();
+        assert_eq!(reached, whole.into_iter().map(Some).collect::<Vec<_>>());
+        let segments = flared(27.0);
+        let body = ShockExpansionBody::new(&segments, 10).unwrap();
+        assert!(body.segment_slopes(1.8, area).is_err());
+        let reached = body.reached_segment_slopes(1.8, area).unwrap();
+        let cut = ShockExpansionBody::new(&segments[..2], 10).unwrap();
+        let ahead = cut.segment_slopes(1.8, area).unwrap();
+        assert_eq!(reached[2], None);
+        for (reached, ahead) in reached.iter().zip(&ahead) {
+            let reached = reached.unwrap();
+            assert!((reached.slope_per_rad / ahead.slope_per_rad - 1.0).abs() < 1e-10);
+            assert!((reached.moment_slope_m / ahead.moment_slope_m - 1.0).abs() < 1e-10);
+        }
+        assert!(body.reached_segment_slopes(0.9, area).is_err());
+    }
+
+    /// [`SONIC_CONE_DEG`] is where [`cone_flow`]'s surface turns sonic, at its Mach numbers and,
+    /// interpolated, between them; and NASA SP-3007 (Table 1, printed p. 19) has the same: its
+    /// Mach numbers of sonic surface flow, for its nine cones that reach it past Mach 1.1.
+    #[test]
+    fn the_sonic_angles_are_the_solvers_and_sims_s() {
+        // Whether the surface flow is supersonic on a cone this much off `degrees`.
+        let supersonic = |mach: f64, degrees: f64| {
+            cone_flow(mach, degrees.to_radians()).is_ok_and(|cone| cone.surface_mach > 1.0)
+        };
+        for (mach, degrees) in SONIC_CONE_MACHS.iter().zip(SONIC_CONE_DEG) {
+            assert!(supersonic(*mach, degrees - 1e-4), "Mach {mach}: {degrees}°");
+            assert!(
+                !supersonic(*mach, degrees + 1e-4),
+                "Mach {mach}: {degrees}°"
+            );
+        }
+        for pair in SONIC_CONE_MACHS.windows(2) {
+            let mach = 0.5 * (pair[0] + pair[1]);
+            let degrees = linear(&SONIC_CONE_MACHS, &SONIC_CONE_DEG, mach);
+            assert!(supersonic(mach, degrees - 0.02), "Mach {mach}: {degrees}°");
+            assert!(!supersonic(mach, degrees + 0.12), "Mach {mach}: {degrees}°");
+        }
+        for (degrees, mach) in [
+            (10.0, 1.115_905_1),
+            (12.5, 1.164_319_8),
+            (15.0, 1.218_219_0),
+            (17.5, 1.277_374_5),
+            (20.0, 1.341_909_4),
+            (22.5, 1.412_333_7),
+            (25.0, 1.489_595_2),
+            (27.5, 1.575_139_3),
+            (30.0, 1.671_079_5),
+        ] {
+            assert!(
+                supersonic(mach, degrees - 5e-4),
+                "{degrees}° at Mach {mach}"
+            );
+            assert!(
+                !supersonic(mach, degrees + 5e-4),
+                "{degrees}° at Mach {mach}"
+            );
+        }
+    }
+
+    /// The steepest cone a tip starts from sits [`TIP_MARGIN_DEG`] short of the sonic angle, so the
+    /// tip's flow is supersonic at every Mach number the method is flown at, and stops at the cone
+    /// tables' last angle.
+    #[test]
+    fn the_steepest_tip_is_two_degrees_short_of_sonic() {
+        assert_eq!(steepest_tip_rad(1.05), None);
+        assert_eq!(steepest_tip_rad(f64::NAN), None);
+        for step in 24..=100 {
+            let mach = f64::from(step) / 20.0;
+            let limit = steepest_tip_rad(mach).unwrap();
+            let cone = cone_flow(mach, limit).unwrap();
+            assert!(
+                cone.surface_mach > 1.02,
+                "Mach {mach}: {}",
+                cone.surface_mach
+            );
+            assert!(cone_normal_force_slope(mach, limit).is_ok());
+        }
+        assert!((steepest_tip_rad(2.0).unwrap().to_degrees() - 34.597_71).abs() < 1e-9);
+        assert!((steepest_tip_rad(5.0).unwrap().to_degrees() - 47.5).abs() < 1e-9);
+    }
+
+    /// What the rule for a steep tip ([`steepest_tip_rad`]) is worth on the tip alone, against
+    /// every cone measured in air within 2.5° of its sonic angle or past it with the shock attached, as
+    /// `docs/research/steep-cone-near-sonic.md` lists them with their sources: Owens (TN D-3088),
+    /// Campbell (TN D-3915), Campbell and Howell (TN D-4719), Convair's cones as JPL and Owens
+    /// replot them, and Hamner and Leff's correlation (CR-413). Owens's faired curve through
+    /// Convair's 40° cone is left out: its one symbol there is in. Near the sonic angle the read
+    /// slope is 5% low to 46% high; past it 2% to 113% high, since a cone loses up to half its
+    /// slope there and the rule holds it. On a cone-cylinder the tube behind makes up much of it.
+    /// From 2.6° to 4.9° short of the angle, where the tables are read at the tip's own angle, they
+    /// are within 5.2%.
+    #[test]
+    fn a_steep_tip_reads_high_against_measured_cones() {
+        let ratio = |degrees: f64, mach: f64, measured: f64| {
+            let limit = steepest_tip_rad(mach).unwrap();
+            let read = cone_normal_force_slope(mach, degrees.to_radians().min(limit)).unwrap();
+            read / measured
+        };
+        let ends = |rows: &[(f64, f64, f64)]| {
+            rows.iter()
+                .map(|(degrees, mach, measured)| ratio(*degrees, *mach, *measured))
+                .fold((f64::INFINITY, 0.0_f64), |(low, high), r| {
+                    (low.min(r), high.max(r))
+                })
+        };
+        // (half-angle, degrees; Mach; measured slope per radian on the base area), 2.6° to 4.9°
+        // short of the sonic angle.
+        let short = ends(&[
+            (10.0, 1.2, 1.92),
+            (40.0, 2.77, 1.147),
+            (40.0, 2.77, 1.150),
+            (33.0, 2.0, 1.295),
+            (25.0, 1.58, 1.506),
+        ]);
+        // 2.3° short of it to 0.04° past.
+        let near = ends(&[
+            (10.0, 1.16, 1.920),
+            (50.0, 4.96, 0.872),
+            (50.0, 4.63, 0.814),
+            (50.0, 4.63, 0.848),
+            (50.0, 4.45, 0.911),
+            (50.0, 4.39, 0.682),
+            (40.0, 2.34, 1.079),
+            (40.0, 2.30, 1.04),
+            (50.0, 4.00, 0.736),
+            (50.0, 3.95, 0.636),
+            (50.0, 3.95, 0.659),
+            (50.0, 3.89, 0.627),
+        ]);
+        // 0.45° to 4.7° past it, the shock still attached.
+        let past = ends(&[
+            (10.0, 1.1, 1.82),
+            (20.0, 1.33, 1.568),
+            (20.0, 1.33, 1.583),
+            (25.0, 1.47, 1.385),
+            (13.32, 1.15, 1.672),
+            (20.0, 1.30, 1.524),
+            (30.0, 1.57, 1.222),
+            (30.0, 1.67, 1.222),
+            (50.0, 3.60, 0.571),
+            (50.0, 3.48, 0.540),
+            (50.0, 3.26, 0.456),
+            (40.0, 1.97, 0.725),
+            (40.0, 1.97, 0.733),
+            (30.0, 1.50, 1.106),
+        ]);
+        for (what, got, want) in [
+            ("short", short, (0.948, 1.052)),
+            ("near", near, (0.948, 1.458)),
+            ("past", past, (1.020, 2.131)),
+        ] {
+            assert!(
+                (got.0 - want.0).abs() < 5e-4 && (got.1 - want.1).abs() < 5e-4,
+                "{what} of the sonic angle: {got:?}, not {want:?}"
+            );
+        }
+    }
+
+    /// Stone's first-order theory of a cone at a small angle of attack, solved here on its own: the
+    /// normal-force slope per radian on the base area, `γ = 1.4`.
+    ///
+    /// The Taylor–Maccoll flow between the shock and the cone is perturbed by `α`: `u = u₀ + α u₁
+    /// cos φ`, `v = v₀ + α v₁ cos φ`, `w = α w₁ sin φ`, `p = p₀ + α p₁ cos φ`, and the entropy's
+    /// change is the same all the way from the shock to the surface. The momentum and continuity
+    /// equations in spherical coordinates give three linear equations for `v₁`, `p₁` and `w₁`
+    /// (`u₁′ = v₁`), started from the oblique shock's own derivatives, tilted by `α ε cos φ`; `ε`
+    /// is the tilt that leaves no flow through the surface. The surface's `w₁` is singular, so
+    /// the distance from it is stepped as a square.
+    fn stone_slope(mach: f64, half_angle_deg: f64) -> f64 {
+        const G: f64 = 1.4;
+        const STEPS: usize = 500;
+        let cone_rad = half_angle_deg.to_radians();
+        let shock_rad = cone_flow(mach, cone_rad).unwrap().shock_angle_rad;
+        // The free stream's speed, density and dynamic pressure's double are 1.
+        let head = 1.0 / ((G - 1.0) * mach * mach) + 0.5;
+        let shock = |angle: f64| {
+            let normal = (mach * angle.sin()).powi(2);
+            let density = (G + 1.0) * normal / ((G - 1.0) * normal + 2.0);
+            let pressure = (1.0 + 2.0 * G / (G + 1.0) * (normal - 1.0)) / (G * mach * mach);
+            [-angle.sin() / density, pressure, density]
+        };
+        let sound = |u: f64, v: f64| (G - 1.0) * (head - 0.5 * (u * u + v * v));
+        let turning = |theta: f64, u: f64, v: f64| {
+            let a2 = sound(u, v);
+            (-2.0 * u - v / theta.tan() + u * v * v / a2) / (1.0 - v * v / a2)
+        };
+        let [v2, p2, rho2] = shock(shock_rad);
+        let u2 = shock_rad.cos();
+        let a22 = sound(u2, v2);
+        let by_angle = {
+            let (up, down) = (shock(shock_rad + 1e-6), shock(shock_rad - 1e-6));
+            [0, 1, 2].map(|k| (up[k] - down[k]) / 2e-6)
+        };
+        // Everything is over `ξ`, from 1 at the shock to 0 at the surface.
+        let place = |xi: f64| {
+            let theta = cone_rad + (shock_rad - cone_rad) * xi * xi;
+            (theta, 2.0 * (shock_rad - cone_rad) * xi)
+        };
+        let h = -1.0 / STEPS as f64;
+        // The unperturbed `[u₀, v₀]` first, at every step's ends and middle. `w₁′` divides by
+        // `v₀`, which goes to zero as `ξ²`. Stepped along with the rest, the last step's own guess
+        // at its middle is zero to rounding, and the answer then differs between platforms.
+        let base_slope = |xi: f64, [u0, v0]: [f64; 2]| {
+            let (theta, stretch) = place(xi);
+            [v0 * stretch, turning(theta, u0, v0) * stretch]
+        };
+        let halves = 2 * STEPS;
+        let at = |half: usize| (halves - half) as f64 / halves as f64;
+        let mut base = vec![[u2, v2]];
+        for half in 0..halves {
+            let (y, h) = (base[half], 0.5 * h);
+            let add = |k: [f64; 2], s: f64| [y[0] + s * k[0], y[1] + s * k[1]];
+            let middle = 0.5 * (at(half) + at(half + 1));
+            let k1 = base_slope(at(half), y);
+            let k2 = base_slope(middle, add(k1, 0.5 * h));
+            let k3 = base_slope(middle, add(k2, 0.5 * h));
+            let k4 = base_slope(at(half + 1), add(k3, h));
+            base.push([0, 1].map(|k| y[k] + h / 6.0 * (k1[k] + 2.0 * k2[k] + 2.0 * k3[k] + k4[k])));
+        }
+        // `y = [u₁, v₁, p₁, w₁]` at the half step `half`.
+        let slope = |half: usize, y: [f64; 4], entropy: f64| -> [f64; 4] {
+            let (theta, stretch) = place(at(half));
+            let [u0, v0] = base[half];
+            let [u1, v1, p1, w1] = y;
+            let a2 = sound(u0, v0);
+            let rho0 = rho2 * (a2 / a22).powf(1.0 / (G - 1.0));
+            let p0 = p2 * (rho0 / rho2).powf(G);
+            let v0_by = turning(theta, u0, v0);
+            let p0_by = -rho0 * (v0 * v0_by + u0 * v0);
+            let rho0_by = p0_by / a2;
+            let rho1 = rho0 / G * (p1 / p0 - entropy);
+            let (sin, cot) = (theta.sin(), 1.0 / theta.tan());
+            // The θ momentum, `v₀ v₁′ + p₁′/ρ₀ = a`, and continuity, `ρ₀ v₁′ + v₀ p₁′/a₀² = b`.
+            let a = -v1 * v0_by - u1 * v0 - u0 * v1 + rho1 * p0_by / (rho0 * rho0);
+            let density = rho0_by / G * (p1 / p0 - entropy) - rho0 / G * p1 * p0_by / (p0 * p0);
+            let b = -2.0 * (rho0 * u1 + rho1 * u0)
+                - rho0_by * v1
+                - rho1 * v0_by
+                - (rho0 * v1 + rho1 * v0) * cot
+                - rho0 * w1 / sin
+                - v0 * density;
+            let determinant = v0 * v0 / a2 - 1.0;
+            let v1_by = (a * v0 / a2 - b / rho0) / determinant;
+            let p1_by = (v0 * b - rho0 * a) / determinant;
+            // At the surface itself the stretch is zero, and so is `v₀`, to rounding.
+            let w1_by = if stretch == 0.0 {
+                0.0
+            } else {
+                (p1 / (rho0 * sin) - u0 * w1 - v0 * w1 * cot) / v0
+            };
+            [v1, v1_by, p1_by, w1_by].map(|by| by * stretch)
+        };
+        // The surface's `v₁` and `p₁` for a shock tilted by `tilt`.
+        let surface = |tilt: f64| {
+            let v0_by = turning(shock_rad, u2, v2);
+            let p0_by = -rho2 * (v2 * v0_by + u2 * v2);
+            let turn = 1.0 + tilt;
+            let p1 = turn * by_angle[1] - tilt * p0_by;
+            let rho1 = turn * by_angle[2] - tilt * p0_by / a22;
+            let entropy = p1 / p2 - G * rho1 / rho2;
+            let mut y = [
+                -turn * shock_rad.sin() - tilt * v2,
+                turn * by_angle[0] - tilt * v0_by,
+                p1,
+                turn + tilt * v2 / shock_rad.sin(),
+            ];
+            let add = |y: [f64; 4], k: [f64; 4], s: f64| {
+                let mut sum = y;
+                for (sum, k) in sum.iter_mut().zip(k) {
+                    *sum += s * k;
+                }
+                sum
+            };
+            for step in 0..STEPS {
+                let half = 2 * step;
+                let k1 = slope(half, y, entropy);
+                let k2 = slope(half + 1, add(y, k1, 0.5 * h), entropy);
+                let k3 = slope(half + 1, add(y, k2, 0.5 * h), entropy);
+                let k4 = slope(half + 2, add(y, k3, h), entropy);
+                for k in 0..4 {
+                    y[k] += h / 6.0 * (k1[k] + 2.0 * k2[k] + 2.0 * k3[k] + k4[k]);
+                }
+            }
+            (y[1], y[2])
+        };
+        // Both are linear in the tilt.
+        let (flat, tilted) = (surface(0.0), surface(1.0));
+        let tilt = -flat.0 / (tilted.0 - flat.0);
+        let p1 = flat.1 + tilt * (tilted.1 - flat.1);
+        // `C_N = (p₁/q) α cot θ_c / 2`, with `q = ½`.
+        p1 / cone_rad.tan()
+    }
+
+    /// The cone slopes past 30° are Stone's theory: [`stone_slope`] gives NASA SP-3007's 18 values
+    /// from 25° to 30° back within 2 × 10⁻⁵, and the committed 42 from 32.5° to 47.5° within
+    /// 1 × 10⁻⁵.
+    #[test]
+    fn the_steep_cone_slopes_are_stones_theory() {
+        let mut most = (0.0_f64, 0.0_f64);
+        for (mach, slopes) in CONE_MACHS.iter().zip(&CONE_SLOPES) {
+            for (degrees, slope) in CONE_ANGLES_DEG.iter().zip(slopes) {
+                if *degrees < 25.0 {
+                    continue;
+                }
+                let off = (stone_slope(*mach, *degrees) - slope).abs();
+                let side = if *degrees <= 30.0 {
+                    &mut most.0
+                } else {
+                    &mut most.1
+                };
+                *side = side.max(off);
+            }
+        }
+        assert!(most.0 < 2e-5 && most.1 < 1e-5, "{most:?}");
+    }
+
     #[test]
     fn refuses_what_the_method_does_not_cover() {
         let area = 0.25 * PI;
-        // A blunt tip steeper than the handover's slope all the way to its end: a power-series
-        // nose one radius long (45° at its base).
+        // A blunt tip steeper than the handover's slope all the way to its end, with nothing
+        // behind it for the march to start on, is its cap alone: a power-series nose one radius
+        // long (45° at its base).
         let stubby = BodySegment::Profile {
             profile: Profile::nose(NoseShape::PowerSeries { exponent: 0.5 }, 0.5, 0.5).unwrap(),
         };
         let stubby = ShockExpansionBody::new(&[stubby], 10).unwrap();
         assert!(stubby.has_blunt_tip());
         for mach in [1.5, 3.0, 5.0] {
-            assert!(matches!(
-                stubby.slope(mach, area),
-                Err(AeroError::Unsupported(_))
-            ));
+            assert!(stubby.has_steep_tip());
+            let flows = stubby.element_flows(mach).unwrap();
+            assert_eq!((flows.len(), flows[0].corner_x_m), (1, 0.5));
+            assert!(stubby.slope(mach, area).is_ok(), "Mach {mach}");
         }
         // A spherical cap anywhere but first, or longer than a hemisphere.
         let cap = |length_m| BodySegment::SphericalCap {
@@ -2644,18 +3913,9 @@ mod tests {
             ShockExpansionBody::new(&[cylinder], 10),
             Err(AeroError::Unsupported(_))
         ));
-        // A step in radius.
         let nose = BodySegment::Profile {
             profile: Profile::nose(NoseShape::Conical {}, 3.0, 0.5).unwrap(),
         };
-        let wider = BodySegment::Cylinder {
-            length_m: 1.0,
-            radius_m: 0.6,
-        };
-        assert!(matches!(
-            ShockExpansionBody::new(&[nose, wider], 10),
-            Err(AeroError::Unsupported(_))
-        ));
         // Subsonic, and a detached shock (a 40° cone at Mach 1.5).
         let cone = body(false, 3.0, 2.0, 1);
         assert!(matches!(
@@ -2666,16 +3926,13 @@ mod tests {
             cone_flow(1.5, 40f64.to_radians()),
             Err(AeroError::Unsupported(_))
         ));
-        // A fineness-1 cone is 26.57°, past TN 3527's chart and inside Sims's tables, so it flies
-        // since M1.8e11; a fineness-0.8 cone is 32.0°, past 30°, and does not.
+        // A fineness-1 cone is 26.57°, inside Sims's tables, and a fineness-0.8 one 32.0°, past
+        // them: both fly. The tables end at 47.5°.
         assert!(body(false, 1.0, 2.0, 1).slope(3.0, area).is_ok());
+        assert!(body(false, 0.8, 2.0, 1).slope(3.0, area).is_ok());
+        assert!(cone_normal_force_slope(3.0, 47.5f64.to_radians()).is_ok());
         assert!(matches!(
-            body(false, 0.8, 2.0, 1).slope(3.0, area),
-            Err(AeroError::Unsupported(_))
-        ));
-        assert!(cone_normal_force_slope(3.0, 30f64.to_radians()).is_ok());
-        assert!(matches!(
-            cone_normal_force_slope(3.0, 30.001f64.to_radians()),
+            cone_normal_force_slope(3.0, 47.501f64.to_radians()),
             Err(AeroError::Unsupported(_))
         ));
         for (mach, angle) in [(3.0, -0.1), (3.0, f64::NAN), (0.5, 0.1)] {
@@ -3027,7 +4284,7 @@ mod tests {
         let body = hemisphere_cylinder();
         let area = 0.25 * PI;
         for mach in [1.5, 3.0] {
-            let windows = body.windows(mach, area).unwrap();
+            let windows = body.windows(&body.march(mach).unwrap(), area).unwrap();
             // The first window runs from the pole to the handover.
             let (start, [force, _]) = windows[0];
             assert_eq!(start, 0.0);
@@ -3047,24 +4304,21 @@ mod tests {
         }
     }
 
-    /// [`crate::blunt_tip::CONE_TABLE_CAP_RAD`] is the steepest cone the tables carry, so a cap at
-    /// it reads a slope and a hair over it does not. If [`CONE_ANGLES_DEG`] ever grows or shrinks,
-    /// this is what says the constant has to follow.
+    /// [`crate::blunt_tip::CONE_TABLE_CAP_RAD`] is the steepest cone Sims tabulated, 30°, the
+    /// ceiling a handover and a flare's surface keep: the columns past it are for a pointed tip
+    /// ([`steepest_tip_rad`]).
     #[test]
-    fn the_handovers_ceiling_is_the_cone_tables_last_angle() {
+    fn the_handovers_ceiling_is_sims_s_last_angle() {
         let ceiling = crate::blunt_tip::CONE_TABLE_CAP_RAD;
-        let last = CONE_ANGLES_DEG[CONE_ANGLES_DEG.len() - 1];
+        let last = 30.0;
+        assert!(CONE_ANGLES_DEG.contains(&last));
         // Equal to the last bit the two conversions allow: 30° → rad → 30° lands a bit low.
         assert!(
             (ceiling.to_degrees() - last).abs() <= 4.0 * f64::EPSILON * last,
             "the handover's ceiling is {}°, the tables' last angle {last}°",
             ceiling.to_degrees()
         );
-        assert!(cone_normal_force_slope(3.0, ceiling).is_ok());
-        assert!(matches!(
-            cone_normal_force_slope(3.0, ceiling * (1.0 + 1e-6)),
-            Err(AeroError::Unsupported(_))
-        ));
+        assert!(!past_sims_tables(ceiling) && past_sims_tables(ceiling * (1.0 + 1e-6)));
     }
 
     /// What stops a blunt tip's handover moving to the cone tables' 30° (M1.8e12, ADR-043).
@@ -3620,13 +4874,13 @@ mod tests {
     }
 
     /// A blunt nose can take more than one segment, and the cap hands over wherever its slope
-    /// falls to the handover's, but never past the nose (M1.8e18).
+    /// falls to the handover's, but never past the nose (M1.8e18, ADR-489).
     ///
     /// TN D-4865's model 2 is a 0.257-diameter sphere blended into a 2.75° cone by a 0.429 arc,
     /// and the sphere is still at 38.3° where the arc takes over, steeper than the handover's 24°
     /// cap at any Mach number. The handover is on the arc. A cylinder behind a nose is not the
-    /// nose, so a cap that reaches one is refused instead of handing over at no angle at all,
-    /// with none of the total pressure the tip took out of the flow.
+    /// nose, so a cap that covers the nose whole hands over at the joint, from the handover's own
+    /// angle, whose corner the flow then turns; it is never read on the cylinder at no angle.
     #[test]
     fn a_blunt_nose_hands_over_on_a_later_segment_but_never_past_the_nose() {
         // Model 2's nose, in base diameters, as `xtask/src/aero_flare.rs` builds it.
@@ -3678,9 +4932,9 @@ mod tests {
             // The cap is still the sphere plus part of the arc, so the march starts behind it.
             body.slope(mach, 0.25 * PI).expect("model 2's nose marches");
         }
-        // A curved segment that narrows is a boattail, so a cap may not reach one either: the
-        // handover would land on its fore end at a slope of zero, with none of the total pressure
-        // the tip took out of the flow.
+        // A curved segment that narrows is a boattail, so a cap ends ahead of one: a handover on
+        // its fore end at a slope of zero would have none of the total pressure the tip took out
+        // of the flow.
         let boattail = [
             BodySegment::SphericalCap {
                 radius_m: 0.5,
@@ -3693,11 +4947,18 @@ mod tests {
         ];
         let boattail = ShockExpansionBody::new(&boattail, DEFAULT_ELEMENTS_PER_CURVE).unwrap();
         for mach in [1.5, 2.0, 3.0] {
-            let err = boattail
-                .handover_m(mach)
-                .expect_err("a cap that reaches a boattail")
-                .to_string();
-            assert!(err.contains("all the way to its end"), "Mach {mach}: {err}");
+            // The cap ends at the joint, 0.1 m from the pole, and the corner there turns the
+            // flow through the handover's slope onto the boattail.
+            assert_eq!(boattail.handover_m(mach).unwrap(), Some(0.1), "Mach {mach}");
+            let flows = boattail.element_flows(mach).unwrap();
+            let handover = crate::blunt_tip::handover_angle_capped_rad(
+                mach,
+                crate::blunt_tip::MAX_HANDOVER_RAD,
+            )
+            .unwrap();
+            assert_eq!(flows[0].angle_rad, handover, "Mach {mach}");
+            assert_eq!((flows[0].corner_x_m, flows[1].corner_x_m), (0.1, 0.1));
+            assert!(flows[1].angle_rad <= 0.0, "Mach {mach}");
         }
         // A pointed nose is one segment however many curved shapes follow it, so a curved
         // widening transition behind one is still the afterbody and a reduced element there is
@@ -3724,7 +4985,7 @@ mod tests {
             1,
             "a pointed nose is one segment"
         );
-        // A cylinder behind a nose is not the nose: the cap may not reach it.
+        // A cylinder behind a nose is not the nose: the cap ends at the joint.
         let steep = [
             BodySegment::Profile {
                 profile: Profile::nose(NoseShape::PowerSeries { exponent: 0.6369 }, 4.17, 0.5)
@@ -3736,19 +4997,19 @@ mod tests {
             },
         ];
         let steep = ShockExpansionBody::new(&steep, DEFAULT_ELEMENTS_PER_CURVE).unwrap();
-        let err = steep
-            .handover_m(1.2)
-            .expect_err("a cap that reaches the cylinder")
-            .to_string();
-        assert!(err.contains("all the way to its end"), "{err}");
+        assert_eq!(steep.handover_m(1.2).unwrap(), Some(4.17));
+        assert!(steep.element_flows(1.2).unwrap()[0].angle_rad > 0.0);
+        // Its base is shallower than the handover's 24° ceiling, so it isn't a steep tip.
+        assert!(!steep.has_steep_tip());
     }
 
-    /// Just above the Mach number where a blunt tip's handover first falls on its nose (its
-    /// slope at the nose's end), the method holds, and just below it doesn't, at every offset
-    /// from 1e-15 to 1e-3: the nose's elements, packed into nanometers there, merge rather than
-    /// meet at corners lost in rounding. TN D-4865's sphere-cone and two power-series noses.
+    /// Either side of the Mach number where a blunt tip's handover first falls on its nose (its
+    /// slope at the nose's end; below, the handover is in the corner there), the method holds, at
+    /// every offset from 1e-15 to 1e-3, and the two sides agree: the nose's elements, packed into
+    /// nanometers there, merge rather than meet at corners lost in rounding. TN D-4865's
+    /// sphere-cone, whose cone is as steep behind its sphere, and two power-series noses.
     #[test]
-    fn a_blunt_tip_holds_from_where_its_handover_first_falls_on_the_nose() {
+    fn a_blunt_tip_holds_on_both_sides_of_its_handover_reaching_the_nose() {
         let (radius, half_angle) = (0.175_f64, 11.5_f64.to_radians());
         let tangent_r = radius * half_angle.cos();
         let sphere_cone = [
@@ -3795,13 +5056,20 @@ mod tests {
             for k in 0..=12 {
                 for step in [1.0, 2.0, 5.0] {
                     let d = step * 10f64.powi(-15 + k);
-                    assert!(
-                        body.slope(high + d, 0.25 * PI).is_ok(),
-                        "{segments:?}: fails {d} above Mach {high}"
+                    let above = body.slope(high + d, 0.25 * PI);
+                    let above = above.unwrap_or_else(|e| panic!("{d} above Mach {high}: {e}"));
+                    let below = body.slope(high - d, 0.25 * PI);
+                    let below = below.unwrap_or_else(|e| panic!("{d} below Mach {high}: {e}"));
+                    let (slope, station) = (
+                        above.slope_per_rad - below.slope_per_rad,
+                        above.center_of_pressure_m - below.center_of_pressure_m,
                     );
+                    // The cap of a slender nose runs back up a wall that hardly curves as the
+                    // speed rises, so the reading moves fast there: up to about 25 per unit Mach.
+                    let most = 1e-5 + 30.0 * d;
                     assert!(
-                        body.slope(high - d, 0.25 * PI).is_err(),
-                        "{segments:?}: holds {d} below Mach {high}"
+                        slope.abs() < most && station.abs() < most,
+                        "{segments:?}: {slope} per rad and {station} m across Mach {high} ± {d}"
                     );
                 }
             }

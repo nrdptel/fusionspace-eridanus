@@ -1374,7 +1374,7 @@ fn margin_issues(
         // #1290 from Mach 0.6 and #1198 past 0.8, judged at the step; #172 holds on every margin,
         // so the section's lead-in names it once rather than each flight.
         warnings.extend(
-            issues::stability_issue_warnings(None, at, at)
+            issues::stability_issue_warnings(&[], at, at)
                 .into_iter()
                 .filter(|warning| warning.number() != 172),
         );

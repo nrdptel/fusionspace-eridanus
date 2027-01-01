@@ -526,8 +526,7 @@ The margin's checks, case by case:
   sustainer's fins warn, HPR Sim can't say whether the booster's carryover outweighs theirs: it
   doesn't sum the sets. So the stack's margin may read high or low there; leave room for the
   high side.
-- Faster than sound, past the speed where the body's supersonic method takes over (Mach 1.2 or
-  later), a flight warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) for a conical [flare](glossary.md#flare), such as a
+- Past Mach 1.2, where the body's supersonic method starts to take over, a flight warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) for a conical [flare](glossary.md#flare), such as a
   two-stage rocket's interstage, and of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) for a boattail or a blunt nose tip, such as
   a von Kármán nose's (a [Haack series](glossary.md#haack-series), whose tip is blunt though it
   looks pointed). Each warning gives the measurements behind its part, few for both
@@ -541,37 +540,28 @@ The margin's checks, case by case:
   - [#681, a boattail or blunt tip faster than sound](https://github.com/nrdptel/fusionspace-eridanus/issues/681): a boattail takes Washington and
     Pettis's measured increment, within about 15% for the conical boattails of 4° to 9.5° it was
     measured on. One steeper than 16° takes the 16° reading, worth 0.67 to 1.35 calibers of
-    center of pressure on one finless test body's 30° boattail. A blunt tip's
-    [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
-    sphere-cone, and 37.2% high at Mach 1.5 on the nose of the Arcas Robin, a sounding rocket
+    center of pressure on one finless test body's 30° boattail. No tunnel run found checks a tube
+    behind a boattail. From Mach 1.5 to 3.5 and at no angle of attack, test rockets with 0.3 m
+    (1 ft) of one put the center of pressure from 0.20 calibers forward to 0.25 aft of where
+    first-order supersonic theory does. With 1 m (3.3 ft) it is 1.33 forward to 0.77 aft. Aft
+    reads the margin high. A blunt tip's [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
+    sphere-cone, and 40.2% high at Mach 1.5 on the nose of the Arcas Robin, a sounding rocket
     measured in a NASA wind tunnel.
 
   On seeing either, leave room both ways near a limit that matters past Mach 1.2, and compare the
-  margin there with another program's.
-
-  A flare can also take the whole body off the supersonic method: one that isn't conical, or one
-  with a boattail or a second flare behind it. That warns of its own issue past Mach 1.2. On the
-  flared test rockets the code checks, it puts the center of pressure aft, so the flight margin
-  reads high. With a slight boattail or second flare behind the flare it does so at every fin size
-  tried, and without fins. On a 2° flare with fins 0.4 calibers in span, that move is 1.67 calibers at
-  Mach 4 and zero angle of attack. HPR Sim takes its margins at that angle. Smaller fins move it
-  further. A flare that isn't conical was tried with full-size fins only. A deep boattail behind the
-  flare, and a flare behind a boattail, aren't sized. The static margin, taken at Mach 0, doesn't change ([#2127, a flare the
-  method doesn't take](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
-
-  Any other body shape the method has no rule for takes the body off it too, such as a widening
-  transition in place of a nose cone. It warns past Mach 1.2 too ([#2169, a shape the method has no rule
-  for](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)). On test rockets led by such a
-  transition, the center of pressure moves aft with fins 0.56 and 1.11 calibers in span. The most is
-  0.78 calibers at zero angle of attack, with the larger fins at Mach 4, the fastest tried. Without
-  fins, on a pointed one, it moves forward at Mach 3. This size and the flare's are against the
-  method itself, not a tunnel or a flight.
-
-  Where the #2127 warning prints, don't rely on the flight margin past Mach 1.2: it probably reads too
-  high. `hpr sim` also uses that margin to call a rocket unstable, so a rocket that is unstable at its
-  flight speed may not be called unstable. If the flare sits behind a boattail, or has a deep boattail
-  behind it, the margin can be off either way. Where the #2169 warning prints, it can also be off either way. On a leading transition
-  with fins 0.56 or 1.11 calibers in span, it reads too high.
+  margin there with another program's. A flare that isn't conical or has a part that lifts behind it, a step in radius, or a lip that
+  stands out of its boattail's wake carries a share no measurement checks, and warns of its own issue
+  past Mach 1.2. A step or such a lip may read the margin high. On a 54 mm (2.1 in) test rocket at
+  Mach 3 and no angle of attack that is up to 0.09 calibers for each millimeter of a step, and 0.11
+  for each millimeter that a lip up to 300 mm (12 in) long rises. With fins half the size it
+  is 0.35 and 0.32. A steep nose tip warns too, and may read the margin high ([#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)). The
+  others are [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) for a flare,
+  [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87) for a step and
+  [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) for a lip. A body led by a widening
+  transition in place of a nose cone doesn't fly the supersonic method at all. On test rockets with
+  fins, measured against the method itself and not a tunnel or a flight, that puts the center of
+  pressure aft and reads the margin high. Without fins, on a pointed one, it sat forward at Mach 3
+  ([#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)).
 - A flight on a normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,
   [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020), [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) and [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) among them. It warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) in their place: one real RASAero II export has
