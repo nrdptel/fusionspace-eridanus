@@ -541,11 +541,10 @@ The margin's checks, case by case:
     Pettis's measured increment, within about 15% for the conical boattails of 4° to 9.5° it was
     measured on. One steeper than 16° takes the 16° reading, worth 0.67 to 1.35 calibers of
     center of pressure on one finless test body's 30° boattail. No tunnel run found checks a tube
-    behind a boattail. From Mach 1.5 to 3.5 and at no angle of attack, on test rockets with 1 m
-    (3.3 ft) of one, the center of pressure sits from 1.33 calibers forward to 0.77 aft of where
-    first-order supersonic theory puts it. At the speeds checked it is aft only at Mach 3 and 3.5,
-    and aft reads the margin high. A blunt tip's
-    [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
+    behind a boattail. From Mach 1.5 to 3.5 and at no angle of attack, test rockets with 0.3 m
+    (1 ft) of one put the center of pressure from 0.20 calibers forward to 0.25 aft of where
+    first-order supersonic theory does. With 1 m (3.3 ft) it is 1.33 forward to 0.77 aft. Aft
+    reads the margin high. A blunt tip's [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
     sphere-cone, and 40.2% high at Mach 1.5 on the nose of the Arcas Robin, a sounding rocket
     measured in a NASA wind tunnel.
 

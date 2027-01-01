@@ -907,7 +907,7 @@ passes Mach 1.2 never pays it.
 
 **Behind a corner.** Two of the method's terms ([SD56] eqs. 5 and 9) grow without bound just where a part is lost. HPR Sim limits the first and stops the march at the second. No measurement checks either rule.
 
-- The lift per unit length (eq. 5) grows as the flow behind a corner slows to Mach 1. HPR Sim takes eq. 5's Mach number no closer to 1 than 2° of turn short of it, and keeps the corner's own pressure. [A steep pointed tip](#a-steep-pointed-tip) keeps a 2° margin too, in its cone's angle.
+- The lift per unit length grows as the flow behind a corner slows to Mach 1, because its factor λ (eq. 5) does. HPR Sim takes eq. 5's Mach number no closer to 1 than 2° of turn short of it, and keeps the corner's own pressure. [A steep pointed tip](#a-steep-pointed-tip) keeps a 2° margin too, in its cone's angle.
 - The fade toward the tangent cone's pressure (eq. 9) has no rate where a tube's or a boattail's pressure already equals its tangent cone's but is still changing. The march stops there.
 
 Without them a flare close behind a step could hold a slope of tens of thousands per radian. The test `a_held_share_is_never_a_poles` bounds such shares.
@@ -1878,7 +1878,7 @@ The error grows with the step, and with its distance from the center of pressure
 
 **In short:** the march starts from the flow on the tip's cone, and that flow must be faster than sound. The cone where it falls to Mach 1 is the *sonic angle*. It grows with speed: 25.3° at Mach 1.5, 36.6° at Mach 2 and 46.4° at Mach 3. HPR Sim reads a tip at its own angle up to 2° short of that. It reads a steeper tip as a cone 2° short of it.
 
-> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Fitted over the tunnel's angles, body lift included, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. Fitted that way, the body's push toward unstable reads low on five of the eight, the side that flatters. Nothing checks a steep tip past Mach 2.
+> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Fitted over the tunnel's angles, body lift included, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. Fitted that way, the body's push toward unstable reads low on five of the eight runs, the side that flatters. Nothing checks a steep tip past Mach 2.
 
 **The rule.** The nose ahead of where its wall falls to the limiting angle carries that cone's slope on its own area. The march starts there, with that cone's flow. It is what a flare past its corner's limit already does ([A flare through the method](#a-flare-through-the-method)). The reading is continuous in the tip's angle and in the speed.
 
