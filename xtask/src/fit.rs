@@ -2982,18 +2982,21 @@ mod tests {
         )
         .unwrap();
         assert!(page.contains("Calisto"));
+        let rms_m = made[0].rms_m.unwrap();
         let quoted = format!(
-            "{:.2} m (2.0 ft), in {} simulated flights",
-            made[0].rms_m.unwrap(),
+            "{rms_m:.2} m ({:.1} ft), in {} simulated flights",
+            rms_m / 0.3048,
             made[0].flown
         );
-        assert!(page.contains(&quoted), "the page doesn't say `{quoted}`");
         assert!(
             hpr_forensics::synthetic::designs::DESIGNS[made[0].design]
                 .name
                 .contains("calisto")
         );
         let mut missing = Vec::new();
+        if !page.contains(&quoted) {
+            missing.push(quoted);
+        }
         for (compared, asked) in made[0].compared.iter().zip(ASKED) {
             let shares = fits::shares(asked, made[0].drift);
             let interval = shares

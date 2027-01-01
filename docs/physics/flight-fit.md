@@ -200,24 +200,24 @@ Flight 83 of set A flies the Calisto design (one of the
 −1.255 m (−4.12 ft), with a logger that holds a track. It is the set's first flight of that design whose file
 has a fix from before liftoff. The report keeps only counts, so a test,
 `the_pages_worked_example_is_a_real_flights`, fits this flight again and checks these rows.
-Its heights fit to 0.60 m (2.0 ft), in 217 simulated flights. The table is the least-squares fit's;
-about 21 of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
+Its heights fit to 1.58 m (5.2 ft), in 258 simulated flights. The table is the least-squares fit's;
+some of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
 value; the mass's, times the weighed mass:
 
 | Parameter | Fitted (factor) | 90% interval (factor) | Truth (factor) |
 |---|---:|---:|---:|
-| drag scale | 0.904 | 0.859 to 0.931 | 0.897 |
-| impulse scale | 1.012 | 0.991 to 1.028 | 1.019 |
-| mass on the weighed mass | 1.000 | 0.982 to 1.017 | 1.013 |
+| drag scale | 0.879 | 0.842 to 0.902 | 0.897 |
+| impulse scale | 0.993 | 0.975 to 1.009 | 1.008 |
+| mass on the weighed mass | 1.002 | 0.985 to 1.019 | 1.019 |
 
 | Parameter | Fitted (m/s) | 90% interval (m/s) | Truth (m/s) |
 |---|---:|---:|---:|
-| wind toward the east, m/s | −2.46 | −2.61 to −2.30 | −2.39 |
-| wind toward the north, m/s | 7.98 | 7.72 to 8.27 | 7.93 |
+| wind toward the east, m/s | −2.41 | −2.57 to −2.25 | −2.39 |
+| wind toward the north, m/s | 7.91 | 7.62 to 8.24 | 7.93 |
 
-So this flight says its drag was about 13% under what the simulator took, and that the motor gave
-about its rated impulse. It says the wind blew at about 2.5 m/s (8.2 ft/s) toward the west and 8.0 m/s
-(26.2 ft/s) toward the north. The impulse's truth lies just past its interval, as one truth in ten may. The interval on
+So this flight says its drag was about 12% under what the simulator took, and that the motor gave
+about its rated impulse. It says the wind blew at about 2.4 m/s (7.9 ft/s) toward the west and 7.9 m/s
+(25.9 ft/s) toward the north. The impulse's truth lies near the top of its interval, and the mass's at the very top. The interval on
 the mass is nearly its stated ±2%: this flight doesn't weigh the rocket any better than a scale does.
 
 ## How well it holds
