@@ -3441,26 +3441,26 @@ why = "The US conversion of the fit's rule for a low of the scan too near its fi
 
 [[figure]]
 page = "docs/physics/flight-fit.md"
-figure = "0.481 m/s"
+figure = "0.467 m/s"
 near = "a wind’s median width"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The median width of the least-squares fit's 90% intervals on the east wind on set A, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed set against a measured wind."
 
 [[figure]]
 page = "docs/physics/flight-fit.md"
-figure = "0.51 m/s"
+figure = "0.49 m/s"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The median width of the least-squares fit's 90% intervals on the north wind on set A, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed set against a measured wind."
 
 [[figure]]
 page = "docs/physics/flight-fit.md"
-figure = "0.363 m/s"
+figure = "0.344 m/s"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The median width of the Bayesian option's 90% intervals on the east wind on set A, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed set against a measured wind."
 
 [[figure]]
 page = "docs/physics/flight-fit.md"
-figure = "0.481 m/s"
+figure = "0.467 m/s"
 near = "against least squares"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The least-squares fit's median width on the east wind on set A again, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed."

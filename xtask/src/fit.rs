@@ -40,9 +40,10 @@ pub const USAGE: &str =
                            validation/reports/fit-intervals.{json,md} and the slice,
                            fit-intervals.slice.json. --check writes nothing and fails unless the
                            fits reproduce all three. Either fails if a least-squares interval
-                           fails ADR-257's test or a probe of it passes, but for the one known
-                           gap, set B's drag scale, which must fail on its lower tail alone
-                           (ADR-368); if by either method a
+                           fails ADR-257's test or a probe of it passes, but for the two known
+                           gaps, set B's drag scale (ADR-368) and set A's wind toward the east
+                           (ADR-495), which must fail on their lower tails alone; if by either
+                           method a
                            scale isn't identified on set A or anything is identified on pure
                            noise, or if the calibration set doesn't give the library's shares.
                            The Bayesian option's counts and probes are held as committed but
@@ -53,6 +54,7 @@ pub const USAGE: &str =
                            Fails unless this same build of the program fitted them all, from the
                            design files as they stand, and they are parts 1 to n of one split and
                            fit each flight once.
+  fit --page               Write the report's page again from the committed report, without a fit.
   fit --check --other-platform
                            The same rules, on a platform other than the one that wrote the report:
                            its counts may stand a few flights off, its figures and the shares a
@@ -878,7 +880,7 @@ impl Apart {
     }
 }
 
-/// The known gaps of `sets` ([`fits::KNOWN_GAPS`], ADR-368) that have grown: a count below more than
+/// The known gaps of `sets` ([`fits::KNOWN_GAPS`]) that have grown: a count below more than
 /// `room` flights past the recorded one, by any flight on the platform that writes the report and
 /// by more than the other platforms' room ([`OTHER_PLATFORM_FLIGHTS`]) elsewhere. `room` is 0
 /// where the report is written or read as committed, and the other platforms' room where another
@@ -894,23 +896,37 @@ fn grown_gaps(sets: &[SetReport], room: u64) -> Vec<String> {
             if below > recorded + room {
                 grown.push(format!(
                     "{:?}, least squares, {}: {below} below, past the {recorded} recorded{}: the \
-                     known gap has grown (ADR-368)",
+                     known gap has grown ({})",
                     set.set,
                     check.asked.name(),
                     if room == 0 {
                         String::new()
                     } else {
                         format!(" and the {room} another platform may stand off")
-                    }
+                    },
+                    gap_record(check.asked).0
                 ));
             }
         }
     }
     grown
 }
-/// The record of the [`fits::KNOWN_GAPS`], a file under `docs/decisions`.
-const KNOWN_GAPS_RECORD: &str =
-    "0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md";
+
+/// The record of `asked`'s known gap ([`fits::KNOWN_GAPS`]): its name, and its file under
+/// `docs/decisions`.
+fn gap_record(asked: Asked) -> (&'static str, &'static str) {
+    if asked == Asked::DragScale {
+        (
+            "ADR-368",
+            "0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md",
+        )
+    } else {
+        (
+            "ADR-495",
+            "0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md",
+        )
+    }
+}
 
 /// Whether `test` fails as a known gap does ([`fits::KNOWN_GAPS`]): the band on the share below lies
 /// above 5%, and the bands on the share above and the share inside hold 5% and 90%.
@@ -920,31 +936,36 @@ fn fails_below_alone(test: &Test) -> bool {
 
 /// What doesn't come out as it must in `set`'s `checks` by `method`: a least-squares interval
 /// failing ADR-257's test or a probe of it passing, and on set A a scale not identified by either
-/// method. A least-squares interval among the [`fits::KNOWN_GAPS`] must fail as recorded instead. The
+/// method. A least-squares interval among the [`fits::KNOWN_GAPS`] must fail as recorded instead;
+/// on a platform whose counts may stand `room` flights off the recorded ones (0 on the one that
+/// writes the report), it may also pass with its count below that near the recorded one. The
 /// Bayesian option's counts and probes break nothing yet: they don't pass on either
 /// set, and passing is M7.3c4's (ADR-320 §8). It reads each test's stored bands, worked out from
 /// its counts when the report was made; `fit --slice` reads a committed report's so, and doesn't
 /// work them out again.
-fn check_problems(set: Set, method: Method, checks: &[Check]) -> Vec<String> {
+fn check_problems(set: Set, method: Method, checks: &[Check], room: u64) -> Vec<String> {
     let mut broken = Vec::new();
     let name = method.name();
     let held = method == Method::LeastSquares;
     for check in checks {
         let c = check.test.counts;
-        let known = held && known_gap(set, check.asked).is_some();
-        if known && !fails_below_alone(&check.test) {
+        let recorded = known_gap(set, check.asked).filter(|_| held);
+        let known = recorded.is_some();
+        let near = check.test.passes() && recorded.is_some_and(|below| c.below + room >= below);
+        if known && !fails_below_alone(&check.test) && !near {
             broken.push(format!(
-                "{set:?}, {name}, {}: {} below, {} inside, {} above of {}: {}",
+                "{set:?}, {name}, {}: {} below, {} inside, {} above of {}: {} ({})",
                 check.asked.name(),
                 c.below,
                 c.inside,
                 c.above,
                 c.given,
                 if check.test.passes() {
-                    "passes the test: take it off the known gaps (ADR-368)"
+                    "passes the test: take it off the known gaps"
                 } else {
-                    "fails the test past its lower tail, the known gap (ADR-368)"
-                }
+                    "fails the test past its lower tail, the known gap"
+                },
+                gap_record(check.asked).0
             ));
         }
         if held && !known && !check.test.passes() {
@@ -994,8 +1015,13 @@ fn check_problems(set: Set, method: Method, checks: &[Check]) -> Vec<String> {
 fn report_problems(report: &Report) -> Vec<String> {
     let mut broken = grown_gaps(&report.sets, 0);
     for set in &report.sets {
-        broken.extend(check_problems(set.set, Method::LeastSquares, &set.checks));
-        broken.extend(check_problems(set.set, Method::Bayesian, &set.bayesian));
+        broken.extend(check_problems(
+            set.set,
+            Method::LeastSquares,
+            &set.checks,
+            0,
+        ));
+        broken.extend(check_problems(set.set, Method::Bayesian, &set.bayesian, 0));
         if set.flights < COUNTED_FLIGHTS as u64 {
             broken.push(format!(
                 "{:?}: {} flights counted, under {COUNTED_FLIGHTS}",
@@ -1043,11 +1069,13 @@ fn report_problems(report: &Report) -> Vec<String> {
     broken
 }
 
-/// The set's report, with what doesn't come out as it must ([`check_problems`], by each method).
+/// The set's report, with what doesn't come out as it must ([`check_problems`], by each method,
+/// with its `room`).
 fn set_report(
     set: Set,
     fits_made: &[FlightFit],
     tracked: &[FlightFit],
+    room: u64,
 ) -> (SetReport, Vec<String>) {
     let mut broken = Vec::new();
     let by = |method: Method| -> Vec<Check> {
@@ -1064,8 +1092,8 @@ fn set_report(
             .collect()
     };
     let (checks, bayesian) = (by(Method::LeastSquares), by(Method::Bayesian));
-    broken.extend(check_problems(set, Method::LeastSquares, &checks));
-    broken.extend(check_problems(set, Method::Bayesian, &bayesian));
+    broken.extend(check_problems(set, Method::LeastSquares, &checks, room));
+    broken.extend(check_problems(set, Method::Bayesian, &bayesian, room));
     (
         SetReport {
             set,
@@ -1201,13 +1229,15 @@ fn page(report: &Report) -> String {
         counts_table(&mut out, &set.checks);
         for check in &set.checks {
             if known_gap(set.set, check.asked).is_some() {
+                let (record, file) = gap_record(check.asked);
                 let _ = writeln!(
                     out,
-                    "\nThe {}'s interval fails the test on this set, and is recorded as failing: \
+                    "\nThe interval on the {} fails the test on this set, and is recorded as failing: \
                      more of its truths lie below it than the 5% a 90% interval allows. Its other \
                      two counts hold. Why it stands, and what tracks it: \
-                     [ADR-368](../../docs/decisions/{KNOWN_GAPS_RECORD}).",
-                    check.asked.name()
+                     [{record}](../../docs/decisions/{file}).",
+                    // The wind's name carries its unit, for a table's column.
+                    check.asked.name().trim_end_matches(", m/s")
                 );
             }
         }
@@ -1299,8 +1329,12 @@ fn page(report: &Report) -> String {
 }
 
 /// The report from the fits of its runs, in [`runs`]' order, with what doesn't come out as it must
-/// and each set's room for its failed draws on another platform ([`failed_room`]).
-fn report_of(made_runs: &[Vec<FlightFit>]) -> Result<(Report, Vec<String>, Vec<u64>), String> {
+/// and each set's room for its failed draws on another platform ([`failed_room`]). `room` is how
+/// many flights a count may stand off the recorded one ([`check_problems`]).
+fn report_of(
+    made_runs: &[Vec<FlightFit>],
+    room: u64,
+) -> Result<(Report, Vec<String>, Vec<u64>), String> {
     let wrong = || {
         format!(
             "{} runs of fits, where the report reads {}",
@@ -1330,7 +1364,7 @@ fn report_of(made_runs: &[Vec<FlightFit>]) -> Result<(Report, Vec<String>, Vec<u
             .take(COUNTED_FLIGHTS)
             .cloned()
             .collect();
-        let (mut report, problems) = set_report(set, &counted, &tracked);
+        let (mut report, problems) = set_report(set, &counted, &tracked, room);
         report.drawn = counted.last().map_or(0, |f| f.index + 1);
         report.said_nothing = made
             .iter()
@@ -2005,7 +2039,7 @@ fn other_platform_sides(path: &Path, made: &mut crate::slice::Slice) -> Vec<Stri
 /// `--check --other-platform`: the report `made_runs` make, held to the committed report by
 /// [`Apart`]'s rules, the shares by its rule for a figure, and the slice in its words.
 fn other_platform(root: &Path, made_runs: &[Vec<FlightFit>]) -> Result<(), String> {
-    let (report, mut broken, failed_rooms) = report_of(made_runs)?;
+    let (report, mut broken, failed_rooms) = report_of(made_runs, OTHER_PLATFORM_FLIGHTS)?;
     broken.extend(grown_gaps(&report.sets, OTHER_PLATFORM_FLIGHTS));
     broken.extend(shares_problems(made_runs, false));
     let json_path = root.join(format!("{REPORT}.json"));
@@ -2052,8 +2086,9 @@ fn other_platform(root: &Path, made_runs: &[Vec<FlightFit>]) -> Result<(), Strin
         ));
     }
     println!(
-        "fit: by least squares every parameter passes on sets A and B but set B's drag scale, which \
-         fails on its lower tail as recorded (ADR-368), and every probe fails; the \
+        "fit: by least squares every parameter passes on sets A and B but the two known gaps, set \
+         B's drag scale (ADR-368) and set A's wind toward the east (ADR-495), and every probe \
+         fails; the \
          Bayesian option's counts stand within the other-platform room of the committed ones; the \
          calibration set gives the library's shares, and the slice's {} fits hold \
          {REPORT}.slice.json {}",
@@ -2388,6 +2423,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
         ["--slice", "--other-platform", "--part", part] => {
             check_slice(&root, &files, crate::slice::Held::Words, Part::parse(part)?)
         }
+        ["--page"] => {
+            let json = fs::read_to_string(root.join(format!("{REPORT}.json")))
+                .map_err(|e| format!("{REPORT}.json: {e}"))?;
+            let report: Report = serde_json::from_str(&json).map_err(|e| e.to_string())?;
+            fs::write(root.join(format!("{REPORT}.md")), page(&report))
+                .map_err(|e| e.to_string())?;
+            println!("fit: {REPORT}.md written from the committed report");
+            Ok(())
+        }
         ["--check", "--other-platform"] => other_platform(&root, &fit_runs(&files, Part::WHOLE)?),
         ["--check", "--other-platform", "--parts", dir] => {
             other_platform(&root, &fits_from_parts(Path::new(dir), MadeBy::Any)?)
@@ -2400,7 +2444,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 }
                 _ => fit_runs(&files, Part::WHOLE)?,
             };
-            let (report, mut broken, _) = report_of(&made_runs)?;
+            let (report, mut broken, _) = report_of(&made_runs, 0)?;
             broken.extend(grown_gaps(&report.sets, 0));
             broken.extend(shares_problems(&made_runs, true));
             let (mut slice, _) = slice_of(&made_runs, &drawn_of(&report))?;
@@ -2442,7 +2486,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
             println!(
                 "fit: by least squares every parameter passes on sets A and B but set B's drag \
-                 scale, which fails on its lower tail as recorded (ADR-368), and every probe \
+                 scale (ADR-368) and set A's wind toward the east (ADR-495), which fail on their \
+                 lower tails as recorded, and every probe \
                  fails; the Bayesian option's counts {}; the calibration set gives the library's \
                  shares; the slice's {} fits {}",
                 if check {
@@ -3037,7 +3082,7 @@ mod tests {
     /// [ADR-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
     /// [ADR-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
     #[test]
-    fn the_slice_says_a_second_answer_once_and_it_is_wrong() {
+    fn the_slice_says_a_second_answer_twice_and_both_are_wrong() {
         let path = crate::designs::root()
             .unwrap()
             .join(format!("{REPORT}.slice.json"));
@@ -3091,7 +3136,7 @@ mod tests {
                 })
             })
             .collect();
-        assert_eq!(past, [("b", 4298), ("b", 10599)]);
+        assert_eq!(past, [("b", 5198)]);
         let said: Vec<(&str, u64, Vec<f64>, Vec<f64>)> = slice
             .flights
             .iter()
@@ -3113,10 +3158,10 @@ mod tests {
                 ))
             })
             .collect();
-        assert_eq!((tracks, said.len()), (187, 1), "{said:?}");
+        assert_eq!((tracks, said.len()), (187, 2), "{said:?}");
         assert_eq!(
             said.iter().map(|s| (s.0, s.1)).collect::<Vec<_>>(),
-            [("calibration", 24537)]
+            [("b", 14569), ("b", 29063)]
         );
         for (set, index, fitted, second) in &said {
             let case = format!("{set} flight {index}: {fitted:?}, {second:?}");
@@ -3726,9 +3771,10 @@ mod tests {
             },
             "A, least squares, drag scale: ",
         );
-        // Set B's drag scale is the one known gap (ADR-368): it must fail on its lower tail alone.
-        // Passing breaks the rules, and so does failing on its upper tail too; another parameter
-        // of set B failing as it does breaks them as any failure would.
+        // The two known gaps, set B's drag scale (ADR-368) and set A's wind toward the east
+        // (ADR-495), must fail on their lower tails alone. Passing breaks the rules, and so does
+        // failing on the upper tail too; another parameter failing as one does breaks them as any
+        // failure would.
         fn drag_b(r: &mut Report) -> &mut Check {
             assert_eq!(r.sets[1].set, Set::B);
             let check = &mut r.sets[1].checks[0];
@@ -3736,8 +3782,40 @@ mod tests {
             check
         }
         let known = report.sets[1].checks[0].test;
-        assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 76)]);
-        assert_eq!(known.counts.below, 76);
+        let wind = report.sets[0].checks[2].test;
+        assert_eq!(
+            KNOWN_GAPS.map(|gap| (gap.set, gap.asked, gap.below, gap.given)),
+            [
+                (Set::A, Asked::WindEast, 106, 1_500),
+                (Set::B, Asked::DragScale, 75, 1_000)
+            ]
+        );
+        assert_eq!((known.counts.below, known.counts.given), (75, 1_000));
+        assert_eq!((wind.counts.below, wind.counts.given), (106, 1_500));
+        assert!(!wind.passes() && fails_below_alone(&wind), "{wind:?}");
+        // One fewer below on either passes, so the entry would leave the list on the platform that
+        // writes the report. Another platform may stand 5 flights off the recorded count, passing
+        // or not, and no further.
+        let eased = |set: usize, check: usize, fewer: u64, room: u64| {
+            let mut checks = vec![report.sets[set].checks[check].clone()];
+            let mut c = checks[0].test.counts;
+            c.below -= fewer;
+            c.inside += fewer;
+            checks[0].test = Test::of(c);
+            assert!(checks[0].test.passes(), "{c:?}");
+            check_problems(report.sets[set].set, Method::LeastSquares, &checks, room)
+        };
+        for (set, check, first) in [(0, 2, 2), (1, 0, 1)] {
+            assert_eq!(eased(set, check, first, 0).len(), 1);
+            for fewer in first..=OTHER_PLATFORM_FLIGHTS {
+                assert_eq!(
+                    eased(set, check, fewer, OTHER_PLATFORM_FLIGHTS),
+                    Vec::<String>::new()
+                );
+            }
+            let past = OTHER_PLATFORM_FLIGHTS + 1;
+            assert_eq!(eased(set, check, past, OTHER_PLATFORM_FLIGHTS).len(), 1);
+        }
         // One more below than recorded is a gap that grew, on the platform that writes the
         // report; another platform may stand 5 flights off, and no further.
         let grown = |more: u64, room: u64| {
@@ -3754,7 +3832,7 @@ mod tests {
         assert_eq!(
             grown(6, OTHER_PLATFORM_FLIGHTS),
             [
-                "B, least squares, drag scale: 82 below, past the 76 recorded and the 5 another \
+                "B, least squares, drag scale: 81 below, past the 75 recorded and the 5 another \
               platform may stand off: the known gap has grown (ADR-368)"
             ]
         );
@@ -3765,7 +3843,7 @@ mod tests {
                 c.below += 1;
                 drag_b(r).test = Test::of(c);
             },
-            "B, least squares, drag scale: 77 below, past the 76 recorded: the known gap has grown",
+            "B, least squares, drag scale: 76 below, past the 75 recorded: the known gap has grown",
         );
         assert!(!known.passes() && fails_below_alone(&known), "{known:?}");
         fails(
@@ -3773,7 +3851,7 @@ mod tests {
                 let passing = r.sets[0].checks[0].test;
                 drag_b(r).test = passing;
             },
-            "B, least squares, drag scale: 41 below, 890 inside, 69 above of 1000: passes the test: \
+            "B, least squares, drag scale: 48 below, 881 inside, 71 above of 1000: passes the test: \
              take it off the known gaps",
         );
         fails(
@@ -3783,7 +3861,7 @@ mod tests {
                 c.above += 60;
                 drag_b(r).test = Test::of(c);
             },
-            "B, least squares, drag scale: 76 below, 830 inside, 94 above of 1000: fails the test \
+            "B, least squares, drag scale: 75 below, 822 inside, 103 above of 1000: fails the test \
              past its lower tail",
         );
         fails(
@@ -3791,14 +3869,14 @@ mod tests {
                 let failing = r.sets[1].checks[0].test;
                 r.sets[1].checks[1].test = failing;
             },
-            "B, least squares, impulse scale: 76 below, 890 inside, 34 above of 1000: fails the test",
+            "B, least squares, impulse scale: 75 below, 882 inside, 43 above of 1000: fails the test",
         );
         fails(
             &|r| {
                 let failing = r.sets[1].checks[0].test;
                 r.sets[0].checks[0].test = failing;
             },
-            "A, least squares, drag scale: 76 below, 890 inside, 34 above of 1000: fails the test",
+            "A, least squares, drag scale: 75 below, 882 inside, 43 above of 1000: fails the test",
         );
         // The Bayesian option's counts and probes break nothing until M7.3c4 (ADR-320 §8); its
         // identification does, on set A and on noise.

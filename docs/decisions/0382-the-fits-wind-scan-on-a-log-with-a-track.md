@@ -73,7 +73,7 @@ numbers. No committed test makes those runs again, so this record gives none of 
    left lies within 0.5 m/s of the flight's wind
    (`fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach`). On the report's slice, 2
    of the 195 fits of a track say one, set A's flight 1305 among them, and both are wrong
-   (`the_slice_says_a_second_answer_once_and_it_is_wrong`, its name since [ADR-483](0483-synthetic-loggers-written-like-their-families-files.md) changed the logs and the count). Those two fits each gain a line
+   (`the_slice_says_a_second_answer_twice_and_both_are_wrong`). Those two fits each gain a line
    in the slice; no other line of the report changes. **Rejected:** taking the answer left where
    its `χ²` is far lower (about 15 against 128 and about 13 against 127 on the flights in 12.5
    and 13 m/s; 99.7 against 128 and 221 against 230 on the slice's two), since a cut between them would rest on four flights;

@@ -75,7 +75,7 @@ Fitted by least squares
   So the fit is told a wind of at least 5.16 m/s (16.9 ft/s), the wind its intervals were sized in.
   The structure mass scale mostly repeats what the fit was told: a climb can't weigh a rocket.
   Caveat. The drag scale's 90% interval fails its test. On 1,000 synthetic flights flown with a
-  model unlike the fit's own, 76 truths lay below the interval, where a 90% interval leaves 50. So
+  model unlike the fit's own, 75 truths lay below the interval, where a 90% interval leaves 50. So
   its lower end can read too high: take the fitted drag scale as reading high, and a flight
   predicted with it as reading low. Recorded, not fixed:
   https://github.com/nrdptel/fusionspace-eridanus/issues/1108
@@ -263,10 +263,10 @@ by a little, as the fitted wind reads slow
 ([issue #1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)).
 
 The caveat doesn't say which answer is the flight's. On the fit report's slice of
-[synthetic flights](physics/synthetic-flights.md), 1 of the 187 fits of a track prints it
-(`the_slice_says_a_second_answer_once_and_it_is_wrong`). There the second answer is the
-wrong one: it lies more than 3 m/s (9.8 ft/s) from the report's true wind. The fitted wind agrees
-with that true wind to within 1 m/s (4 ft/s). On the flight above, in a wind of 12.5 m/s (28 mph), the second answer is the right one. So where the caveat prints, check it against the wind on the field that day. If
+[synthetic flights](physics/synthetic-flights.md), 2 of the 187 fits of a track print it
+(`the_slice_says_a_second_answer_twice_and_both_are_wrong`). There the second answer is the
+wrong one each time: it lies more than 3 m/s (9.8 ft/s) from the report's true wind. The fitted wind
+agrees with that true wind to within 1 m/s (4 ft/s). On the flight above, in a wind of 12.5 m/s (28 mph), the second answer is the right one. So where the caveat prints, check it against the wind on the field that day. If
 that was near the second answer, fit again from it. If it was near the fitted wind, the fitted
 wind stands. With no record of the day's wind, take the fitted wind and the scales as unsettled.
 The caveat isn't counted over all the synthetic flights yet
@@ -295,13 +295,17 @@ isn't shown right by it.
 ### The caveat
 
 The drag scale's interval is marked with a `*`, and a caveat under the table says why. On 1,000
-synthetic flights flown with a model unlike the fit's own, 76 true values, the message's "truths", lay below the interval,
+synthetic flights flown with a model unlike the fit's own, 75 true values, the message's "truths", lay below the interval,
 where a 90% interval leaves 50. So the fitted drag can read high, and a flight predicted with it reads low:
 the side that flatters a field's ceiling
 ([which miss flatters](trusting-a-simulation.md#which-miss-flatters)). I've recorded that gap and
 not widened the interval to hide it
-([issue #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). The caveat prints
-with the intervals until the interval passes its test.
+([issue #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On a log with a track, the interval
+on the wind toward the east carries a mark and a caveat of its own. On 1,500 synthetic flights
+flown with the fit's own model, 106 truths lay below it, where a 90% interval leaves 75. So the real
+wind can be further toward the west than the interval says
+([issue #2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). Each caveat prints
+with the intervals until its interval passes its test.
 
 ### The warnings
 
@@ -333,8 +337,8 @@ into meters on a sphere, and taken from the log's first position channels. Four 
 come only where they apply ([the eight warnings](physics/flight-fit.md#its-warnings)). One is for a
 fitted flight that misses the log's heights by 1 m (3.3 ft) RMS or more
 ([#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On synthetic flights fitted
-no closer than that, the drag scale's and the wind's 90% intervals held the true value about 8
-times in 10, not 9. Past a miss of 2.0% of the heights' spread, the intervals are untested. One is for
+no closer than that, the drag scale's 90% interval held the true value about 8
+times in 10, not 9, and the impulse scale's and the wind's about 85 times in 100. Past a miss of 3.0% of the heights' spread, the intervals are untested. One is for
 a fit that stopped before it settled. One is for a fit whose noise came from an answer it didn't
 keep. The last is for a barometric log that climbed past 4,600 m (15,092 ft).
 
@@ -415,7 +419,7 @@ burn_time_scale: 1.039, not_asked
 wind_east_m_s: 0.005, height_alone
 wind_north_m_s: -6.333, height_alone
 mass_scale: 1.003, 0.985 to 1.021
-76 of 1000 truths lay below the drag's
+75 of 1000 truths lay below the drag's
 18 known issues met
 ```
 <!-- python: end -->

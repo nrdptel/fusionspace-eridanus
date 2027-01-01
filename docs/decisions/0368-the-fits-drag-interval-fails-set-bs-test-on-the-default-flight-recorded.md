@@ -1,6 +1,6 @@
 # ADR-368: The fit's drag interval fails set B's test on the default flight: recorded, not fitted away (2026-11-22)
 
-- **Status:** accepted; changes what `cargo xtask fit` holds for one cell of [ADR-257][adr-257] §1's test, the least-squares drag scale on set B, from passing to failing as recorded; changes no share, band, count or flight
+- **Status:** accepted; changes what `cargo xtask fit` holds for one cell of [ADR-257][adr-257] §1's test, the least-squares drag scale on set B, from passing to failing as recorded; changes no share, band, count or flight; amended 2027-01-01 by [ADR-495][adr-495]: a second interval joins the list, and how the list is held on another platform
 - **Summary:** With the tip-off phase the default ([ADR-367][adr-367]), the least-squares fit's 90% interval on the drag scale leaves 80 of set B's 1,000 truths below it, where a tail passes with 29 to 74. It read 71 before. The interval is not widened to pass: its shares come from the calibration set alone. The cell is recorded as failing on its lower tail, the report and the fit's page say so, the check stops if it passes or fails anywhere else, and [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108) holds the fix.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
@@ -8,6 +8,7 @@
 [adr-320]: 0320-m7-3c2-the-bayesian-option-in-two-blocks.md
 [adr-363]: 0363-m1-14b10-in-three-the-tip-off-reference-at-rocketpys-rewritten-phase-first.md
 [adr-367]: 0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md
+[adr-495]: 0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 [issue]: https://github.com/nrdptel/fusionspace-eridanus/issues/1108
 [report]: ../../validation/reports/fit-intervals.md
 [page]: ../physics/flight-fit.md#how-well-it-holds

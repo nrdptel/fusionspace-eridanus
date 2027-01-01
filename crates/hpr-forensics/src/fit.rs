@@ -548,8 +548,8 @@ pub struct Fit {
 /// the answer that stands.
 ///
 /// The fit can't tell which of the two is the flight's. Past the scan's reach lie lows the scan
-/// never saw: on a synthetic flight flown in 6.5 m/s such a search ended at 14.0 m/s, and it was
-/// wrong (set A's flight 1305 in the fit report's slice). On the 54 mm synthetic design flown in
+/// never saw: on a synthetic flight flown in 6.4 m/s such a search ended at 12.2 m/s, and it was
+/// wrong (set B's flight 14569 in the fit report's slice). On the 54 mm synthetic design flown in
 /// 12.5 m/s and fitted from calm air it
 /// ended within 0.5 m/s of the flight's own wind, where the answer that stands lay more than
 /// 7 m/s from it. So the fit keeps the answer within the scan's reach and says what it left.

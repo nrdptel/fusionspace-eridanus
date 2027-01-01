@@ -11,7 +11,7 @@ use hpr_sim::{Channel, Recorder};
 use super::{built, environment, trapezoid};
 use crate::fit::{
     self, Caveat, FitIssue, INTERVAL_ISSUE_URL, LogFit, NoInterval, Parameter, Refused,
-    WindPastScan,
+    WIND_INTERVAL_ISSUE_URL, WindPastScan,
 };
 use crate::rocket::{Fins, MotorTube, Nose, Transition, Tube, material};
 use crate::{
@@ -823,8 +823,8 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
 
 /// The loose fit's warning (#1108) gives the committed report's own counts, both sets together:
 /// how many true values lay inside the 90% intervals of the fits whose heights' residual is 1 m or
-/// more. Each but the impulse scale's falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so the
-/// warning is on the right side of the line.
+/// more. Each falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so
+/// the warning is on the right side of the line.
 #[test]
 fn the_loose_fits_warning_states_the_reports_counts() {
     let report: serde_json::Value = serde_json::from_str(include_str!(
@@ -847,7 +847,27 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         counts
     };
     let message = FitIssue::LooseHeights.message();
-    assert!(message.contains("about 8 in 10"), "{message}");
+    // What the message says to read them as, held to the counts.
+    let (inside, given) = held("drag-scale", "heights fit to 1 m or worse");
+    assert!(
+        (inside as f64 / given as f64 - 0.8).abs() < 0.02,
+        "{inside} of {given}"
+    );
+    assert!(
+        message.contains("the drag scale's as about 8 in 10, and"),
+        "{message}"
+    );
+    for asked in ["impulse-scale", "wind-east", "wind-north"] {
+        let (inside, given) = held(asked, "heights fit to 1 m or worse");
+        assert!(
+            (inside as f64 / given as f64 - 0.85).abs() < 0.02,
+            "{asked}: {inside} of {given}"
+        );
+    }
+    assert!(
+        message.contains("the wind's as about 85 in 100"),
+        "{message}"
+    );
     // The largest miss any counted fit came to, a share of its heights' spread, rounded up.
     let largest = report["sets"]
         .as_array()
@@ -869,10 +889,10 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         drag[1] += of["above"].as_u64().unwrap();
     }
     // Both sides hold more than the 5% each a 90% interval leaves.
-    assert!(drag.iter().all(|&side| side * 20 > 661), "{drag:?}");
+    assert!(drag.iter().all(|&side| side * 20 > 649), "{drag:?}");
     for (asked, said) in [
         ("drag-scale", "the drag scale's "),
-        ("impulse-scale", "The impulse scale's held "),
+        ("impulse-scale", "the impulse scale's "),
         ("wind-east", "the wind's "),
         ("wind-north", "toward the east and "),
     ] {
@@ -884,8 +904,7 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         // Two standard deviations of a count that holds 9 in 10.
         let spread = 2.0 * (0.09 * given as f64).sqrt();
         let short = (inside as f64) < 0.9 * given as f64 - spread;
-        // The message says the impulse scale's is within that of 90 in 100.
-        assert_eq!(short, asked != "impulse-scale", "{asked}");
+        assert!(short, "{asked}");
         let (inside, given) = held(asked, "heights fit within 1 m");
         assert!(inside as f64 > 0.9 * given as f64, "{asked}");
     }
@@ -1068,13 +1087,21 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     }
 }
 
-/// ADR-368's caveat: the interval that fails ADR-257 §1's test carries it, and no other does.
-/// Its numbers are the committed report's, and it says which way the interval errs: the truths
-/// lie below it, so the fitted drag reads high and a flight predicted from it reads low.
+/// ADR-368's and ADR-495's caveats: the intervals that fail ADR-257 §1's test carry them, and no
+/// other does. Their numbers are the committed report's, and each says which way its interval
+/// errs. On a log of height alone that is the drag scale's: the truths lie below it, so the
+/// fitted drag reads high and a flight predicted from it reads low. The wind's shows on a log with
+/// a track.
 #[test]
 fn the_interval_that_fails_its_test_carries_the_caveat() {
-    // The list `cargo xtask fit` holds the report to: one cell, set B's drag scale.
-    assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 76)]);
+    // The list `cargo xtask fit` holds the report to.
+    assert_eq!(
+        KNOWN_GAPS.map(|gap| (gap.set, gap.asked, gap.below, gap.given)),
+        [
+            (Set::A, Asked::WindEast, 106, 1_500),
+            (Set::B, Asked::DragScale, 75, 1_000)
+        ]
+    );
     let rocket = built();
     let environment = environment();
     let launch = Flight::builder(&rocket, &environment, 1.8);
@@ -1083,7 +1110,7 @@ fn the_interval_that_fails_its_test_carries_the_caveat() {
     assert_eq!(
         caveat,
         Caveat {
-            below: 76,
+            below: 75,
             flights: 1_000,
             meant: 50
         }
@@ -1110,37 +1137,50 @@ fn the_interval_that_fails_its_test_carries_the_caveat() {
             .iter()
             .filter(|asked| known_gap_of(**asked).is_some())
             .count(),
-        1
+        2
     );
-    // The committed report's counts for that cell: the caveat's numbers, and its direction.
+    // The committed report's counts for each cell: the caveats' numbers, and their direction.
     let report: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../validation/reports/fit-intervals.json"
     ))
     .unwrap();
-    let set_b = report["sets"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|set| set["set"] == "b")
-        .unwrap();
-    let counts = &set_b["checks"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|check| check["asked"] == "drag-scale")
-        .unwrap()["test"]["counts"];
-    assert_eq!(counts["given"], caveat.flights);
-    assert_eq!(counts["below"], caveat.below);
-    // Below, not above: the side the message names. 5% of the flights is what is meant.
-    assert!(counts["below"].as_u64().unwrap() > counts["above"].as_u64().unwrap());
-    assert_eq!(caveat.meant * 20, caveat.flights);
-    assert!(caveat.below > caveat.meant);
+    let wind = Caveat::of(Asked::WindEast).unwrap();
+    for (set, asked, caveat) in [("b", "drag-scale", caveat), ("a", "wind-east", wind)] {
+        let of_set = report["sets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|of| of["set"] == set)
+            .unwrap();
+        let counts = &of_set["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|check| check["asked"] == asked)
+            .unwrap()["test"]["counts"];
+        assert_eq!(counts["given"], caveat.flights);
+        assert_eq!(counts["below"], caveat.below);
+        // Below, not above: the side the message names. 5% of the flights is what is meant.
+        assert!(counts["below"].as_u64().unwrap() > counts["above"].as_u64().unwrap());
+        assert_eq!(caveat.meant * 20, caveat.flights);
+        assert!(caveat.below > caveat.meant);
+    }
+    assert_eq!(
+        wind.message(Parameter::WindEast),
+        format!(
+            "The 90% interval on the wind toward the east fails its test. On 1,500 synthetic \
+             flights flown with the fit's own model, 106 truths lay below the interval, where a \
+             90% interval leaves 75. So its lower end can read too high: the wind flown in can be \
+             further toward the west than the interval says. Recorded, not fixed: \
+             {WIND_INTERVAL_ISSUE_URL}"
+        )
+    );
     let message = caveat.message(Parameter::DragScale);
     assert_eq!(
         message,
         format!(
             "The drag scale's 90% interval fails its test. On 1,000 synthetic flights flown \
-             with a model unlike the fit's own, 76 truths lay below the interval, where a 90% \
+             with a model unlike the fit's own, 75 truths lay below the interval, where a 90% \
              interval leaves 50. So its lower end can read too high: take the fitted drag scale \
              as reading high, and a flight predicted with it as reading low. Recorded, not \
              fixed: {INTERVAL_ISSUE_URL}"

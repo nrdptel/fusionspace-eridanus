@@ -16387,12 +16387,12 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
     let caveat = &drag["caveat"];
     assert_eq!(
         (&caveat["below"], &caveat["flights"], &caveat["meant"]),
-        (&json!(76), &json!(1000), &json!(50))
+        (&json!(75), &json!(1000), &json!(50))
     );
     let message = caveat["message"].as_str().unwrap();
     assert!(
         message.contains(
-            "76 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
+            "75 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
              can read too high: take the fitted drag scale as reading high, and a flight \
              predicted with it as reading low."
         ),
@@ -16915,14 +16915,32 @@ fn fit_of_a_log_with_a_track_states_the_wind_within_100_columns() {
     for said in [
         "  drift    ",
         " quarter-second bins east and north of the pad\n           measured, from the GNSS fixes\n",
-        " m/s  0.0 ± 3.9 m/s\n                         (",
-        " ft/s)  (0 ± 13 ft/s)\n  wind toward the north  ",
-        " ft/s)   (0 ± 13 ft/s)\n  structure mass scale   ",
+        " m/s *  0.0 ± 3.9 m/s\n                         (",
+        " ft/s)    (0 ± 13 ft/s)\n  wind toward the north  ",
+        " ft/s)     (0 ± 13 ft/s)\n  structure mass scale   ",
     ] {
         assert!(out.contains(said), "{said:?} in\n{out}");
     }
     assert!(!out.contains("can't tell the wind"), "{out}");
     assert!(!out.contains("So the fit is told"), "{out}");
+    // The wind toward the east carries ADR-495's caveat, and the wind toward the north none.
+    let caveat = &fit_parameter(&document, "wind_east_m_s")["caveat"];
+    assert_eq!(
+        (&caveat["below"], &caveat["flights"], &caveat["meant"]),
+        (&json!(106), &json!(1500), &json!(75))
+    );
+    let message = caveat["message"].as_str().unwrap();
+    assert!(
+        message.contains("the wind flown in can be further toward the west than the interval says")
+            && message.ends_with("/issues/2297"),
+        "{message}"
+    );
+    assert_eq!(
+        fit_parameter(&document, "wind_north_m_s")["caveat"],
+        Value::Null
+    );
+    let one_line = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(one_line.contains(&format!("Caveat. {message}")), "{out}");
     for line in out.lines() {
         assert!(line.chars().count() <= 100, "{line:?}");
     }
@@ -17409,7 +17427,7 @@ fn fit_fits_a_public_flight() {
         (drag["value"].as_f64().unwrap() - 0.71).abs() < 0.1,
         "{drag}"
     );
-    assert_eq!(drag["caveat"]["below"], 76);
+    assert_eq!(drag["caveat"]["below"], 75);
     // It lies below the 0.8 the intervals were tested down to, and is marked so. The wind and
     // the mass lie inside their ranges.
     assert_eq!(drag["outside_tested_range"], true, "{drag}");
