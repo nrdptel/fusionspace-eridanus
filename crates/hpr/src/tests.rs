@@ -258,9 +258,9 @@ fn the_builder_makes_the_rocket_own_rocket_builds_by_hand() {
     .run(&mut ())
     .unwrap();
     assert_eq!(flight.result(), &by_hand);
-    // And the example's printed apogee, 1107.5 m at 13.78 s.
-    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1107.5");
-    assert_eq!(format!("{:.2}", flight.apogee_time_s().unwrap()), "13.78");
+    // And the example's printed apogee, 1106.6 m at 13.60 s.
+    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1106.6");
+    assert_eq!(format!("{:.2}", flight.apogee_time_s().unwrap()), "13.60");
     let apogee = by_hand.event(EventKind::Apogee).unwrap().sample;
     assert_eq!(flight.apogee_m(), Some(apogee.height_above_ground_m));
 }
@@ -399,7 +399,7 @@ fn parts_out_of_order_are_refused() {
     // A read design flies as it is, with the recovery devices added to it.
     read.add_parachute(parachute());
     let flight = Flight::builder(&read, &environment(), 1.8).fly().unwrap();
-    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1107.5");
+    assert_eq!(format!("{:.1}", flight.apogee_m().unwrap()), "1106.6");
 }
 
 /// A catalog motor carries its default curve file's warnings, the ones `hpr sim --motor` prints
@@ -2268,7 +2268,7 @@ fn a_flight_warns_of_its_fins_carryover() {
         .unwrap();
     let slower = fly(&slower);
     let top = slower.max_mach().unwrap();
-    assert!((1.1..1.14).contains(&top), "{top}");
+    assert!((1.09..1.14).contains(&top), "{top}");
     assert_eq!(parts(&slower, 1020), None);
     let faster = fly(&flush);
     assert!(faster.max_mach().unwrap() > 1.2, "{:?}", faster.max_mach());

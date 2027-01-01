@@ -416,7 +416,7 @@ pub const FLIGHTS: [RealFlight; 7] = [
         explanation: Explanation::Drag(
             "consistent with hpr's drag. On the example's own drag, a constant 0.44 the notebook \
              gives no source for, the apogee is within the target. hpr's own drag is lower, as the \
-             predicted-mode comparison with RocketPy flying the same constant found (+10.3% in \
+             predicted-mode comparison with RocketPy flying the same constant found (+9.4% in \
              apogee), and the design's fin edges and finish are placeholders, since the example \
              records none.",
         ),
@@ -569,9 +569,9 @@ pub const FLIGHTS: [RealFlight; 7] = [
                channel's continuity is first lost (25.6 s); the coast's peak before it is 2785 m",
         explanation: Explanation::Drag(
             "consistent with hpr's drag. On the example's own curves, labeled RASAero II, the \
-             apogee is within the target. hpr's drag is below them: at Mach 0.3, 8.3% below power \
-             off and 18.3% below power on (the aerodynamics page's comparison; the power-on gap's \
-             cause is open), and the design's fin edges are placeholders, since the example \
+             apogee is within the target. hpr's drag is below them: at Mach 0.3, 4.7% below power \
+             off and 4.6% below power on, a gap that grows to 19% at Mach 0.85 (the aerodynamics \
+             page's comparison; its cause is open), and the design's fin edges are placeholders, since the example \
              records none.",
         ),
     },

@@ -197,61 +197,61 @@ Each configuration flown again with the file's parachutes and streamers, as `hpr
 [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 
 - descents compared: 53; not compared: OpenRocket's flight is aborted or does not land: 1
-- 53 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.01%, from +0.00% to +0.12%; flight time median -1.59%, mean absolute 3.31%, from -5.14% to +64.96%; every deployment within its target in 43; meeting every target 41, and 50 once each deployment that misses is held by what is left of it
+- 53 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.01%, from +0.00% to +0.12%; flight time median -1.64%, mean absolute 3.29%, from -5.14% to +65.04%; every deployment within its target in 43; meeting every target 41, and 50 once each deployment that misses is held by what is left of it
 
 | design | motors | deployments, OR / hpr (s) | left (s) | landing speed OR (m/s) | hpr | Δ | flight time OR (s) | hpr | Δ | targets |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---|
-| 3D printable nose cone and fins | [A8-3] | 3.73 / 3.73 | – | 4.32 | 4.32 | +0.01% | 12.2 | 12.1 | -1.05% | met |
-| 3D printable nose cone and fins | [B6-4] | 4.86 / 4.86 | – | 4.31 | 4.31 | +0.01% | 31.3 | 30.8 | -1.57% | met |
-| 3D printable nose cone and fins | [C6-3] | 4.86 / 4.86 | – | 4.30 | 4.30 | +0.01% | 62.2 | 61.3 | -1.57% | met |
-| 3D printable nose cone and fins | [C6-5] | 6.86 / 6.86 | – | 4.30 | 4.30 | +0.01% | 70.8 | 69.1 | -2.43% | met |
-| 3D printable nose cone and fins | [C6-7] | 8.86 / 8.86 | – | 4.30 | 4.30 | +0.01% | 69.9 | 67.8 | -2.99% | met |
-| A simple model rocket | [A8-3] | 3.73 / 3.73 | – | 4.16 | 4.16 | +0.01% | 16.0 | 15.8 | -0.99% | met |
-| A simple model rocket | [B4-4] | 5.03 / 5.03 | – | 4.16 | 4.16 | +0.01% | 38.3 | 37.4 | -2.32% | met |
-| A simple model rocket | [C6-3] | 4.86 / 4.86 | – | 4.14 | 4.14 | +0.01% | 73.0 | 71.2 | -2.48% | met |
-| A simple model rocket | [C6-5] | 6.86 / 6.86 | – | 4.14 | 4.14 | +0.01% | 84.1 | 81.2 | -3.52% | met |
-| A simple model rocket | [C6-7] | 8.86 / 8.86 | – | 4.14 | 4.14 | +0.01% | 84.8 | 81.0 | -4.55% | met |
-| ARC payload rocket | [None; F50T-9] | 10.43 / 10.43 | – | 4.27 | 4.27 | +0.00% | 110.1 | 106.9 | -2.94% | met |
+| 3D printable nose cone and fins | [A8-3] | 3.73 / 3.70 | -0.00 | 4.32 | 4.32 | +0.01% | 12.2 | 12.1 | -0.86% | met |
+| 3D printable nose cone and fins | [B6-4] | 4.86 / 4.85 | -0.00 | 4.31 | 4.31 | +0.01% | 31.3 | 30.8 | -1.57% | met |
+| 3D printable nose cone and fins | [C6-3] | 4.86 / 4.85 | -0.00 | 4.30 | 4.30 | +0.01% | 62.2 | 61.2 | -1.64% | met |
+| 3D printable nose cone and fins | [C6-5] | 6.86 / 6.85 | -0.00 | 4.30 | 4.30 | +0.01% | 70.8 | 69.1 | -2.44% | met |
+| 3D printable nose cone and fins | [C6-7] | 8.86 / 8.85 | -0.00 | 4.30 | 4.30 | +0.01% | 69.9 | 67.8 | -2.97% | met |
+| A simple model rocket | [A8-3] | 3.73 / 3.70 | -0.00 | 4.16 | 4.16 | +0.01% | 16.0 | 15.8 | -0.95% | met |
+| A simple model rocket | [B4-4] | 5.03 / 5.02 | -0.00 | 4.16 | 4.16 | +0.01% | 38.3 | 37.4 | -2.34% | met |
+| A simple model rocket | [C6-3] | 4.86 / 4.85 | -0.00 | 4.14 | 4.14 | +0.01% | 73.0 | 71.1 | -2.55% | met |
+| A simple model rocket | [C6-5] | 6.86 / 6.85 | -0.00 | 4.14 | 4.14 | +0.01% | 84.1 | 81.2 | -3.54% | met |
+| A simple model rocket | [C6-7] | 8.86 / 8.85 | -0.00 | 4.14 | 4.14 | +0.01% | 84.8 | 81.0 | -4.54% | met |
+| ARC payload rocket | [None; F50T-9] | 10.43 / 10.26 | – | 4.27 | 4.27 | +0.00% | 110.1 | 107.6 | -2.33% | met |
 | Airstart timing | [3× I211W-P, K550W-P] | 15.66 / 15.47; 58.74 / 57.66 | -0.00; +0.09 | 4.95 | 4.95 | +0.01% | 92.5 | 93.6 | +1.19% | met |
 | Airstart timing | Airstart @2s | 16.54 / 16.36; 58.60 / 57.72 | -0.00; +0.13 | 4.95 | 4.95 | +0.01% | 93.9 | 93.7 | -0.26% | met |
 | Airstart timing | Airstart @1s | 16.01 / 15.83; 58.06 / 57.15 | -0.00; +0.13 | 4.95 | 4.95 | +0.01% | 92.7 | 93.1 | +0.42% | met |
 | Airstart timing | airstart @4s | 17.76 / 17.54; 59.89 / 59.03 | -0.00; +0.11 | 4.95 | 4.95 | +0.01% | 96.2 | 95.0 | -1.24% | met |
 | Airstart timing | airstart @6s | 18.91 / 18.69; 60.05 / 59.09 | -0.00; +0.11 | 4.95 | 4.95 | +0.01% | 96.1 | 95.0 | -1.11% | met |
-| Base drag hack (short-wide) | [C11-5] | 5.81 / 5.81 | – | 4.22 | 4.22 | +0.11% | 27.5 | 26.7 | -2.81% | met |
-| Base drag hack (short-wide) | [D12-3] | 4.65 / 4.65 | – | 4.19 | 4.20 | +0.12% | 52.7 | 52.9 | +0.28% | met |
-| Base drag hack (short-wide) | [E12-4] | 6.44 / 6.44 | – | 4.23 | 4.23 | +0.11% | 81.4 | 83.3 | +2.31% | met |
-| Chute release | [G40W-7] | 9.30 / 9.30; 20.51 / 19.72 (misses) | –; +0.07 | 4.75 | 4.75 | +0.02% | 51.8 | 51.2 | -1.13% | met once sized |
-| Chute release | [G80T-10] | 11.81 / 11.81; 34.31 / 32.65 (misses) | –; -0.13 | 4.74 | 4.74 | +0.02% | 66.0 | 64.2 | -2.71% | met once sized |
-| Clustered motors | [4× A8-3] | 3.73 / 3.73 | – | 5.95 | 5.95 | +0.02% | 13.8 | 13.6 | -1.11% | met |
-| Clustered motors | [4× B4-4] | 5.03 / 5.03 | – | 5.94 | 5.94 | +0.02% | 29.7 | 28.9 | -2.61% | met |
-| Clustered motors | [4× C6-3] | 4.86 / 4.86 | – | 5.91 | 5.91 | +0.02% | 53.1 | 51.8 | -2.43% | met |
-| Clustered motors | [4× C6-5] | 6.86 / 6.86 | – | 5.91 | 5.91 | +0.02% | 59.4 | 57.3 | -3.64% | met |
-| Clustered motors | [4× C6-7] | 8.86 / 8.86 | – | 5.91 | 5.91 | +0.02% | 58.9 | 56.1 | -4.76% | met |
-| Deployable payload | [None; A8-3] | 3.73 / 3.73 | – | 3.95 | 3.95 | +0.00% | 10.8 | 10.7 | -0.67% | met |
-| Deployable payload | [None; B4-4] | 5.03 / 5.03 | – | 3.95 | 3.95 | +0.00% | 29.4 | 29.0 | -1.27% | met |
-| Deployable payload | [None; C6-3] | 4.86 / 4.86 | – | 3.95 | 3.95 | +0.00% | 64.4 | 63.4 | -1.56% | met |
-| Deployable payload | [None; C6-5] | 6.86 / 6.86 | – | 3.95 | 3.95 | +0.00% | 74.2 | 72.4 | -2.49% | met |
-| Deployable payload | [None; C6-7] | 8.86 / 8.86 | – | 3.95 | 3.95 | +0.00% | 73.7 | 71.1 | -3.52% | met |
+| Base drag hack (short-wide) | [C11-5] | 5.81 / 5.80 | -0.00 | 4.22 | 4.22 | +0.11% | 27.5 | 26.7 | -2.73% | met |
+| Base drag hack (short-wide) | [D12-3] | 4.65 / 4.64 | -0.00 | 4.19 | 4.20 | +0.12% | 52.7 | 52.8 | +0.17% | met |
+| Base drag hack (short-wide) | [E12-4] | 6.44 / 6.43 | -0.00 | 4.23 | 4.23 | +0.11% | 81.4 | 83.3 | +2.26% | met |
+| Chute release | [G40W-7] | 9.30 / 9.13; 20.51 / 19.76 (misses) | -0.00; +0.11 | 4.75 | 4.75 | +0.02% | 51.8 | 51.3 | -1.05% | met once sized |
+| Chute release | [G80T-10] | 11.81 / 11.71; 34.31 / 32.69 (misses) | -0.00; -0.09 | 4.74 | 4.74 | +0.02% | 66.0 | 64.2 | -2.65% | met once sized |
+| Clustered motors | [4× A8-3] | 3.73 / 3.70 | -0.00 | 5.95 | 5.95 | +0.02% | 13.8 | 13.6 | -1.10% | met |
+| Clustered motors | [4× B4-4] | 5.03 / 5.02 | -0.00 | 5.94 | 5.94 | +0.02% | 29.7 | 28.9 | -2.62% | met |
+| Clustered motors | [4× C6-3] | 4.86 / 4.85 | -0.00 | 5.91 | 5.91 | +0.02% | 53.1 | 51.8 | -2.49% | met |
+| Clustered motors | [4× C6-5] | 6.86 / 6.85 | -0.00 | 5.91 | 5.91 | +0.02% | 59.4 | 57.3 | -3.65% | met |
+| Clustered motors | [4× C6-7] | 8.86 / 8.85 | -0.00 | 5.91 | 5.91 | +0.02% | 58.9 | 56.1 | -4.74% | met |
+| Deployable payload | [None; A8-3] | 3.73 / 3.70 | – | 3.95 | 3.95 | +0.00% | 10.8 | 10.8 | -0.30% | met |
+| Deployable payload | [None; B4-4] | 5.03 / 5.02 | – | 3.95 | 3.95 | +0.00% | 29.4 | 29.0 | -1.26% | met |
+| Deployable payload | [None; C6-3] | 4.86 / 4.85 | – | 3.95 | 3.95 | +0.00% | 64.4 | 63.3 | -1.64% | met |
+| Deployable payload | [None; C6-5] | 6.86 / 6.85 | – | 3.95 | 3.95 | +0.00% | 74.2 | 72.4 | -2.51% | met |
+| Deployable payload | [None; C6-7] | 8.86 / 8.85 | – | 3.95 | 3.95 | +0.00% | 73.7 | 71.1 | -3.50% | met |
 | Dual parachute deployment | [H669N-P] | 10.35 / 10.11 (misses); 30.82 / 29.57 (misses) | -0.00; +0.15 | 4.18 | 4.18 | +0.00% | 64.8 | 65.2 | +0.72% | met once sized |
 | Dual parachute deployment | [H242T-P] | 11.47 / 11.20 (misses); 36.40 / 34.90 (misses) | -0.00; +0.19 | 4.18 | 4.18 | +0.00% | 70.2 | 70.6 | +0.60% | met once sized |
 | Dual parachute deployment | [J570W-P] | 17.40 / 16.85 (misses); 98.79 / 93.94 (misses) | -0.00; +0.36 | 4.43 | 4.43 | +0.00% | 130.1 | 127.6 | -1.94% | met once sized |
 | Dual parachute deployment | [H999N-P] | 12.20 / 11.91 (misses); 44.86 / 43.10 (misses) | -0.00; +0.16 | 4.23 | 4.23 | +0.00% | 79.3 | 78.4 | -1.12% | met once sized |
 | Dual parachute deployment | [I1299N-P] | 13.51 / 13.12 (misses); 56.15 / 53.96 (misses) | -0.00; +0.17 | 4.28 | 4.29 | +0.00% | 89.9 | 88.8 | -1.30% | met once sized |
 | Dual parachute deployment | [G64W-P] | 7.34 / 7.27; 12.52 / 11.99 (misses) | -0.00; +0.26 | 4.09 | 4.09 | +0.00% | 47.1 | 48.5 | +2.90% | missed |
-| Parallel booster staging | [I115W-10; 2× E12-0] | 13.51 / 13.51 | – | 5.17 | 5.17 | +0.00% | 224.9 | 218.0 | -3.05% | met |
-| Parallel booster staging | [I115W-10; None] | 13.51 / 13.51 | – | 5.40 | 5.40 | +0.00% | 163.4 | 158.7 | -2.89% | met |
-| Pods--airframes and winglets | [A8-3] | 3.53 / 3.53 | – | 4.34 | 4.34 | +0.01% | 10.3 | 10.1 | -1.59% | met |
-| Pods--airframes and winglets | [B6-4] | 4.86 / 4.86 | – | 4.42 | 4.42 | +0.01% | 25.0 | 24.5 | -1.96% | met |
-| Pods--airframes and winglets | [C6-5] | 6.86 / 6.86 | – | 4.41 | 4.41 | +0.01% | 51.4 | 50.1 | -2.64% | met |
-| Pods--airframes and winglets | [C12-6] | 6.89 / 6.89 | – | 4.44 | 4.44 | +0.01% | 51.9 | 50.4 | -2.90% | met |
-| Pods--airframes and winglets | [D16-6] | 6.84 / 6.84 | – | 4.44 | 4.44 | +0.01% | 61.0 | 59.2 | -2.91% | met |
-| Pods--powered with recovery deployment | [C6-7; B6-0] | 9.72 / 9.72 | – | 4.53 | 4.54 | +0.00% | 33.4 | 55.1 | +64.96% | missed |
-| Pods--powered with recovery deployment | [C6-5; None] | 6.86 / 6.86 | – | 5.28 | 5.28 | +0.00% | 29.8 | 29.7 | -0.17% | met |
+| Parallel booster staging | [I115W-10; 2× E12-0] | 13.51 / 13.48 | -0.00 | 5.17 | 5.17 | +0.00% | 224.9 | 218.0 | -3.04% | met |
+| Parallel booster staging | [I115W-10; None] | 13.51 / 13.48 | -0.00 | 5.40 | 5.40 | +0.00% | 163.4 | 158.7 | -2.85% | met |
+| Pods--airframes and winglets | [A8-3] | 3.53 / 3.53 | -0.00 | 4.34 | 4.34 | +0.01% | 10.3 | 10.1 | -1.59% | met |
+| Pods--airframes and winglets | [B6-4] | 4.86 / 4.85 | -0.00 | 4.42 | 4.42 | +0.01% | 25.0 | 24.5 | -1.92% | met |
+| Pods--airframes and winglets | [C6-5] | 6.86 / 6.85 | -0.00 | 4.41 | 4.41 | +0.01% | 51.4 | 50.1 | -2.63% | met |
+| Pods--airframes and winglets | [C12-6] | 6.89 / 6.84 | -0.00 | 4.44 | 4.44 | +0.01% | 51.9 | 50.5 | -2.79% | met |
+| Pods--airframes and winglets | [D16-6] | 6.84 / 6.79 | -0.00 | 4.44 | 4.44 | +0.01% | 61.0 | 59.2 | -2.87% | met |
+| Pods--powered with recovery deployment | [C6-7; B6-0] | 9.72 / 9.71 | -0.00 | 4.53 | 4.54 | +0.00% | 33.4 | 55.1 | +65.04% | missed |
+| Pods--powered with recovery deployment | [C6-5; None] | 6.86 / 6.85 | -0.00 | 5.28 | 5.28 | +0.00% | 29.8 | 29.7 | -0.15% | met |
 | Pods--powered with recovery deployment | [None; 2× A10-3, B6-4] | 5.35 / 5.35; 5.35 / 5.35 | –; – | 4.55 | 4.55 | +0.00% | 30.2 | 29.5 | -2.32% | met |
-| Three stage low power rocket | [A8-5; B6-0; B6-0] | 7.45 / 7.44 | – | 4.16 | 4.16 | +0.01% | 74.1 | 71.3 | -3.84% | met |
-| Three stage low power rocket | [C6-5; B6-0; B6-0] | 8.57 / 8.57 | – | 4.13 | 4.13 | +0.01% | 127.9 | 123.0 | -3.81% | met |
-| Three stage low power rocket | [C6-7; C6-0; C6-0] | 12.58 / 12.58 | – | 4.13 | 4.13 | +0.01% | 176.7 | 167.6 | -5.14% | missed |
-| Tube fin rocket | [D12-7] | 8.65 / 8.65 | – | 3.89 | 3.89 | +0.00% | 75.5 | 77.5 | +2.59% | met |
+| Three stage low power rocket | [A8-5; B6-0; B6-0] | 7.45 / 7.42 | -0.00 | 4.16 | 4.16 | +0.01% | 74.1 | 71.3 | -3.85% | met |
+| Three stage low power rocket | [C6-5; B6-0; B6-0] | 8.57 / 8.57 | -0.00 | 4.13 | 4.13 | +0.01% | 127.9 | 123.0 | -3.83% | met |
+| Three stage low power rocket | [C6-7; C6-0; C6-0] | 12.58 / 12.57 | -0.00 | 4.13 | 4.13 | +0.01% | 176.7 | 167.6 | -5.14% | missed |
+| Tube fin rocket | [D12-7] | 8.65 / 8.64 | -0.00 | 3.89 | 3.89 | +0.00% | 75.5 | 77.5 | +2.61% | met |
 | Two stage high power rocket | [H148R-0; H148R-0] | 10.98 / 10.81; 40.25 / 38.30 (misses) | -0.00; +0.11 | 5.94 | 5.94 | +0.00% | 63.9 | 63.3 | -1.02% | met once sized |
 | Two stage high power rocket | [I59WN-P; I357T-14] | 16.26 / 16.00; 79.95 / 77.38 (misses) | -0.00; +0.17 | 6.06 | 6.06 | +0.00% | 103.2 | 101.9 | -1.30% | met once sized |
 
@@ -263,12 +263,12 @@ A configuration whose stack comes apart with nothing ahead of the split left to 
 
 | design | motors | split, OR / hpr (s) | before OR's apogee | apogee OR (m) | hpr | Δ | coasting: OR, nothing deployed (m) | hpr, no drag | Δ |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
-| ARC payload rocket | [None; F50T-9] | 10.43 / 10.43 | no | 452.2 | 444.0 | -1.81% | – | – | – |
-| Deployable payload | [None; A8-3] | 3.73 / 3.73 | no | 32.2 | 32.0 | -0.47% | – | – | – |
-| Deployable payload | [None; B4-4] | 5.03 / 5.03 | no | 96.7 | 95.2 | -1.53% | – | – | – |
-| Deployable payload | [None; C6-3] | 4.86 / 4.86 | yes | 233.2 | 228.9 | -1.86% | 258.5 | 261.4 | +1.13% |
-| Deployable payload | [None; C6-5] | 6.86 / 6.86 | yes | 265.3 | 257.8 | -2.83% | 266.6 | 258.4 | -3.07% |
-| Deployable payload | [None; C6-7] | 8.86 / 8.86 | no | 266.6 | 258.2 | -3.13% | – | – | – |
+| ARC payload rocket | [None; F50T-9] | 10.43 / 10.26 | no | 452.2 | 444.0 | -1.81% | – | – | – |
+| Deployable payload | [None; A8-3] | 3.73 / 3.70 | no | 32.2 | 32.0 | -0.47% | – | – | – |
+| Deployable payload | [None; B4-4] | 5.03 / 5.02 | no | 96.7 | 95.2 | -1.53% | – | – | – |
+| Deployable payload | [None; C6-3] | 4.86 / 4.85 | yes | 233.2 | 228.7 | -1.94% | 258.5 | 261.4 | +1.14% |
+| Deployable payload | [None; C6-5] | 6.86 / 6.85 | yes | 265.3 | 257.7 | -2.84% | 266.6 | 258.4 | -3.07% |
+| Deployable payload | [None; C6-7] | 8.86 / 8.85 | no | 266.6 | 258.2 | -3.13% | – | – | – |
 
 ## Flights OpenRocket aborted
 

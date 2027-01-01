@@ -19,7 +19,7 @@
 //! | [#68][i68] | base drag reads high from Mach 0.9 to 1.2 against a handbook's, low from 1.5 and against one body by 1.28; its warning also names [#1812][i1812], measured bases with no rear sting up to 0.053 under the rule from Mach 0.6 to 0.95, and from 0.02 over it to 0.05 under from Mach 1 to 1.25, and past Mach 0.8 [#635][i635], a measured rocket's whole drag, worked by hand from HPR Sim's formulas, 7% to 23% high from Mach 0.8 to 1.2, and [#709][i709], which would size what that does to the apogee | every rocket, past Mach 0.6 |
 //! | [#70][i70] | a sharp fin section's drag reads high, supersonic, drawn square or rounded, and may read either way drawn as an airfoil; its warning also names [#1826][i1826], a beveled fin drawn square or rounded | a fin set of any section, past Mach 1 |
 //! | [#72][i72] | a steep boattail's drag reads high, from its transonic rise; its warning also names [#1827][i1827], the rise from Mach 0.8 | a boattail steeper than 10°, past Mach 0.8 |
-//! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +34.7% on a measured 16° one and 83% to 92% low on 10° ones | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
+//! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +34.7% on a measured 16° one and 82% to 92% low on 10° ones | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
 //! | [#18][i18] | skin friction taken as fully turbulent reads high on a surface smooth enough for a laminar run; its warning also names [#585][i585], the finish drawn rougher than most hobby finishes, and [#782][i782], a bare print rougher than drawn | every flight ([`friction_issue_warnings`]) |
 //! | [#858][i858] | a fin's edges by Niskanen's rules: square and round leading edges read high, a square trailing edge low; its warning names [#614][i614], which sizes them against real flights | a fin or tube fin set, any flight |
 //! | [#1984][i1984] | the fin-body junction left out reads low on fins thicker than about 7% of their root chord, where Hoerner's term turns unfavorable | a fin set thicker than [`THICK_FIN_JUNCTION_RATIO`] of its root chord, any flight |
@@ -2047,7 +2047,7 @@ impl IssueWarning {
             KnownIssue::SubsonicBoattailDrag => format!(
                 "below Mach {}, a boattail steeper than {:.1}° takes its share of base drag by a \
                  rule. On measured 16° boattails, that rule read from −41.4% to +34.7%, and on 10° \
-                 ones 83% to 92% low. Where its drag reads high, {low}. Where it reads low, \
+                 ones 82% to 92% low. Where its drag reads high, {low}. Where it reads low, \
                  {high}. The base behind reads high (#1572)",
                 hpr_aero::drag::SUBSONIC_MACH_LIMIT,
                 SUBSONIC_BOATTAIL_RULE_RAD.to_degrees()
@@ -2247,8 +2247,8 @@ impl IssueWarning {
                  its diameter over the boattail's fore diameter. The rule rests on one missile's \
                  measured flight, the Hermes A-3A's. There it read 0.022 to 0.028 high as a drag \
                  coefficient on the largest cross-section. On six cones in a tunnel (NASA TN \
-                 D-4821) it read 0.010 to 0.040 high at Mach 0.3 to 0.4. At Mach 0.6 to 0.8 it \
-                 read 0.024 to 0.065 high. No hobby rocket's measures it. If the base drag reads high, \
+                 D-4821) it read 0.021 to 0.043 high at Mach 0.3 to 0.4. At Mach 0.6 to 0.8 it \
+                 read 0.021 to 0.056 high. No hobby rocket's measures it. If the base drag reads high, \
                  {low}. If it reads low, {high}"
             ),
             KnownIssue::PoweredBaseDrag
@@ -6277,8 +6277,8 @@ mod tests {
                 (low.min(*error), high.max(*error))
             });
         assert!(errors.len() > 5, "{errors:?}");
-        assert_eq!((lowest.floor(), highest.ceil()), (-92.0, -83.0));
-        assert!(message.contains("on 10° ones 83% to 92% low"), "{message}");
+        assert_eq!((lowest.floor(), highest.ceil()), (-92.0, -82.0));
+        assert!(message.contains("on 10° ones 82% to 92% low"), "{message}");
     }
 
     /// #1572's message quotes how far the base behind a boattail reads high on NASA TN D-4821's
@@ -6312,13 +6312,13 @@ mod tests {
             // Outward, to a thousandth.
             ((span.0 * 1e3).floor() / 1e3, (span.1 * 1e3).ceil() / 1e3)
         };
-        assert_eq!(span(0..2), (0.010, 0.040));
-        assert_eq!(span(2..4), (0.024, 0.065));
+        assert_eq!(span(0..2), (0.021, 0.043));
+        assert_eq!(span(2..4), (0.021, 0.056));
         let message = message_at(KnownIssue::BoattailBaseDrag, 0.3);
         assert!(
             message.contains(
-                "it read 0.010 to 0.040 high at Mach 0.3 to 0.4. At Mach 0.6 to 0.8 it read \
-                 0.024 to 0.065 high."
+                "it read 0.021 to 0.043 high at Mach 0.3 to 0.4. At Mach 0.6 to 0.8 it read \
+                 0.021 to 0.056 high."
             ),
             "{message}"
         );

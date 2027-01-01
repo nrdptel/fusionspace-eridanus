@@ -885,7 +885,10 @@ pub(super) fn read(
             // taken about it too.
             let at_let_go = shares.interval(let_go_s, own_s).filter(|_| let_go < start);
             if hidden || let_go < start || opens_by > seen {
-                stated.reaching(at_let_go.map_or(let_go_s, |i| i.low.min(let_go_s)), opens_by_s)
+                stated.reaching(
+                    at_let_go.map_or(let_go_s, |i| i.low.min(let_go_s)),
+                    opens_by_s,
+                )
             } else {
                 stated
             }

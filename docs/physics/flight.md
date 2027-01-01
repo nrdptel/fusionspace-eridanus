@@ -638,8 +638,8 @@ default settings. The numbers were measured on September 17, 2026.
 - On a rail at 60°, friction with $\mu = 0.3$ removes exactly $\mu g \cos E$ from the acceleration along the
   rail.
 - Valetudo weathercocks ([Loft lesson L20](../decisions-and-roadmap.md#l20)). In a 5 m/s (16 ft/s)
-  wind from the west, its unit axis has an east component of −0.10 at burnout. Its apogee is 70.5 m (231 ft) upwind,
-  against 0.95 m (3.1 ft, the Earth's turn) in calm air. Both fly [tip-off](../glossary.md#tip-off), measured on December 24, 2026.
+  wind from the west, its unit axis has an east component of −0.10 at burnout. Its apogee is 67 m (220 ft) upwind,
+  against 0.94 m (3.1 ft, the Earth's turn) in calm air. Both fly [tip-off](../glossary.md#tip-off), measured on December 31, 2026.
 - In a calm vertical flight with no Earth rotation, the rocket falls tail first after apogee and
   still lands, in under 20,000 evaluations.
 - RK4 at 2, 1 and 0.5 ms gives the same apogee as Dormand-Prince to 2e-5 m

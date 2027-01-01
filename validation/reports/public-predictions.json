@@ -37,10 +37,10 @@
       "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), within 1 m of this log's highest reading, 3249.46 m. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, which points away from the position fix. No line names the sensor: barometric assumed, as hobby altimeters are",
       "all_inputs_traced": true,
       "untraced": [],
-      "predicted_apogee_m": 3037.0918723809427,
-      "predicted_height_apogee_m": 3155.3345824138596,
-      "predicted_time_to_apogee_s": 24.396923330185196,
-      "hpr_max_mach": 0.9107863618582454,
+      "predicted_apogee_m": 3018.402946472067,
+      "predicted_height_apogee_m": 3135.833021767537,
+      "predicted_time_to_apogee_s": 24.328068887231,
+      "hpr_max_mach": 0.9005772167190131,
       "catalog_curve": null,
       "files": [
         {
@@ -97,17 +97,17 @@
         "the flight carried the team's air brakes, and no record says when or how far they opened: none is flown here, so any opening leaves this prediction high",
         "the thrust file holds more impulse than the Cesaroni M2020 reload it is named for is certified at, so the notebook does not settle which motor the logged flight burned"
       ],
-      "predicted_apogee_m": 3580.5928613847254,
-      "predicted_height_apogee_m": 3729.147845613415,
-      "predicted_time_to_apogee_s": 26.296178833125907,
-      "hpr_max_mach": 1.0186128217193204,
+      "predicted_apogee_m": 3616.3175732801355,
+      "predicted_height_apogee_m": 3766.4977827491434,
+      "predicted_time_to_apogee_s": 26.416379746509477,
+      "hpr_max_mach": 1.0140514124425095,
       "catalog_curve": {
         "motor": "Cesaroni 8429M2020-P",
         "why": "the reload the notebook names, on its certified curve as bundled, whole. Shown beside the counted prediction and never counted: every RocketPy flight here is counted on its example's own thrust file",
         "total_impulse_ns": 8428.6623225,
         "liftoff_mass_kg": 25.323,
-        "predicted_apogee_m": 3049.9503309954316,
-        "predicted_height_apogee_m": 3175.7188531009892
+        "predicted_apogee_m": 3049.471574028382,
+        "predicted_height_apogee_m": 3175.2204185459677
       },
       "files": [
         {
@@ -161,10 +161,10 @@
       "altimeter_evidence": "the notebook calls it a COTS altimeter (erebus_flight_sim.ipynb:390-392), a file named filtered, and records no more: barometric assumed, as hobby altimeters are",
       "all_inputs_traced": true,
       "untraced": [],
-      "predicted_apogee_m": 2759.61843158174,
-      "predicted_height_apogee_m": 2855.9887164882025,
-      "predicted_time_to_apogee_s": 22.692388269116222,
-      "hpr_max_mach": 0.8774522921037142,
+      "predicted_apogee_m": 2737.9500406957413,
+      "predicted_height_apogee_m": 2833.4997734110134,
+      "predicted_time_to_apogee_s": 22.605573393552742,
+      "hpr_max_mach": 0.8695813633863851,
       "catalog_curve": null,
       "files": [
         {
@@ -238,10 +238,10 @@
         "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: AeroTech I284W: its curve file 5f4294d20002e9000000003b gives the case as 297 mm long, and HPR Sim's motor catalog as 298 mm. HPR Sim flies 298 mm, with the case's aft end at the nozzle. If 297 mm is right, the motor's mass sits 0.5 mm farther aft than flown, and the stability margin reads high, the side that flatters. OpenRocket 24.12 places the mass elsewhere, so its margin differs too (issue #2067). Neither length need be the certified one: on 43 motors checked, the catalog's agreed with the certification figure on 27 and ThrustCurve.org's record on 34, and where the certified length is neither, the margin may read high or low (issue #2109)",
         "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: I284W's curve file 5f4294d20002e9000000003b is more than 1% from ThrustCurve.org's figures for it: total impulse -1.28%, average thrust +7.89%"
       ],
-      "predicted_apogee_m": 706.0050369857114,
-      "predicted_height_apogee_m": 706.0836030985326,
-      "predicted_time_to_apogee_s": 12.196481458529036,
-      "hpr_max_mach": 0.35417576466498446,
+      "predicted_apogee_m": 700.2262300148157,
+      "predicted_height_apogee_m": 700.3035163441814,
+      "predicted_time_to_apogee_s": 12.142850005403439,
+      "hpr_max_mach": 0.35320277052578214,
       "openrocket_stored_apogee_m": 704.59,
       "files": [
         {
@@ -301,10 +301,10 @@
         "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: Cesaroni 601I350-16A's curve file 5f4294d20002e90000000575 gives 328.5 g of propellant, -20.56% from ThrustCurve.org's record of 413.5 g, and a burnout mass -21.9% from its 368.5 g. Too heavy a burnout mass reads the apogee low on a heavy rocket and high on a light one; too heavy a propellant mass reads it low on either. Too light does the reverse, and reads the margin high",
         "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: Cesaroni 601I350-16A flies a loaded mass of 616.3 g, -21.2% from ThrustCurve.org's record of 782.0 g: -20.6% in propellant, and a burnout mass, loaded less propellant, of 287.8 g where it gives 368.5 g, -21.9%; the two disagree, so check which describes the motor you fly. Too heavy a burnout mass reads the apogee low on a heavy rocket and high on a light one; too heavy a propellant mass reads it low on either. Too light does the reverse, and reads the margin high"
       ],
-      "predicted_apogee_m": 692.637902059154,
-      "predicted_height_apogee_m": 692.7135232559336,
-      "predicted_time_to_apogee_s": 12.122347102713453,
-      "hpr_max_mach": 0.36163660960980065,
+      "predicted_apogee_m": 687.5722294870943,
+      "predicted_height_apogee_m": 687.646749579366,
+      "predicted_time_to_apogee_s": 12.074654685419357,
+      "hpr_max_mach": 0.3608875859014129,
       "openrocket_stored_apogee_m": 691.648,
       "files": [
         {

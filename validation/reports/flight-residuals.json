@@ -24,7 +24,7 @@
       ],
       "log_rows": 768,
       "height_read_as": "barometric",
-      "clock_bound_s": 3.1368854092697167,
+      "clock_bound_s": 3.1366989512248478,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 0,
@@ -34,9 +34,9 @@
           "start_s": 0.0,
           "end_s": 10.395,
           "samples": 176,
-          "mean": -0.6146975218547314,
-          "rms": 3.5358461094951448,
-          "largest": 9.257672709259111,
+          "mean": 0.7417445337052605,
+          "rms": 2.7854078864232354,
+          "largest": 9.363920238986225,
           "largest_at_s": 1.8599999999999999
         },
         {
@@ -44,9 +44,9 @@
           "start_s": 10.395,
           "end_s": 34.32,
           "samples": 393,
-          "mean": -10.381115255034588,
-          "rms": 11.54951050632447,
-          "largest": -20.40564183440199,
+          "mean": -5.932990557882154,
+          "rms": 7.761600638145099,
+          "largest": -15.89364880750287,
           "largest_at_s": 28.619999999999997
         }
       ],
@@ -56,9 +56,9 @@
           "start_s": 0.0,
           "end_s": 10.395,
           "samples": 176,
-          "mean": -0.5493405400931786,
-          "rms": 1.7199039328155294,
-          "largest": 7.168803358597145,
+          "mean": -0.22756836237651576,
+          "rms": 1.6084968901202532,
+          "largest": 7.282851888404906,
           "largest_at_s": 1.5
         },
         {
@@ -66,9 +66,9 @@
           "start_s": 10.395,
           "end_s": 34.32,
           "samples": 393,
-          "mean": -0.4732123215403219,
-          "rms": 1.954693128507531,
-          "largest": -5.048167629689445,
+          "mean": -0.42105456474378417,
+          "rms": 1.948768478733015,
+          "largest": -5.052199098896697,
           "largest_at_s": 26.4
         }
       ],
@@ -82,8 +82,8 @@
             "value": 458.957,
             "bound": 56.15113847585104,
             "interval": {
-              "low": 416.6124337872925,
-              "high": 501.66394343746197
+              "low": 416.64867150976795,
+              "high": 501.5552302700356
             },
             "is_floor": false,
             "source": "barometer",
@@ -91,14 +91,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 464.0146898273472,
-            "bound": 36.75680168629086,
+            "value": 460.69198265607486,
+            "bound": 36.51500709300692,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -5.05768982734719
+          "logged_minus_simulated": -1.7349826560748625
         },
         {
           "what": "apogee_time",
@@ -113,14 +113,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 10.41000000000001,
-            "bound": 1.7454222131376254,
+            "value": 10.350000000000009,
+            "bound": 1.7451114219100128,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.015000000000011227
+          "logged_minus_simulated": 0.04499999999999105
         },
         {
           "what": "top_speed",
@@ -129,8 +129,8 @@
             "value": 91.54366925064599,
             "bound": 23.213169137857804,
             "interval": {
-              "low": 85.13683456859724,
-              "high": 96.53450061528542
+              "low": 85.25290041428653,
+              "high": 96.604140122699
             },
             "is_floor": false,
             "source": "barometer",
@@ -138,14 +138,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 85.72280453051857,
-            "bound": 17.835519795443965,
+            "value": 85.49318204565319,
+            "bound": 17.762724932490695,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 5.8208647201274175
+          "logged_minus_simulated": 6.050487204992805
         },
         {
           "what": "top_acceleration",
@@ -173,7 +173,7 @@
           "simulated": {
             "status": "read",
             "value": 2.0400000000000027,
-            "bound": 2.232530417507385,
+            "bound": 2.232343959462516,
             "interval": null,
             "is_floor": true,
             "source": null,
@@ -188,8 +188,8 @@
             "value": 34.32,
             "bound": 3.9277367317938494,
             "interval": {
-              "low": 31.896873070474633,
-              "high": 37.371927398435645
+              "low": 31.870139303860206,
+              "high": 37.36496548004647
             },
             "is_floor": false,
             "source": "barometer",
@@ -197,14 +197,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 35.22000000000003,
-            "bound": 1.49518506308215,
+            "value": 34.98000000000003,
+            "bound": 1.4946888430944316,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.900000000000027
+          "logged_minus_simulated": -0.6600000000000321
         },
         {
           "what": "drogue_rate",
@@ -237,8 +237,8 @@
             "value": 19.160919540229884,
             "bound": 1.6486034436026311,
             "interval": {
-              "low": 18.221215577376384,
-              "high": 20.122055347850218
+              "low": 18.21297256015837,
+              "high": 20.120406744406615
             },
             "is_floor": false,
             "source": "barometer",
@@ -246,14 +246,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 18.64675354486317,
-            "bound": 1.6027240497599005,
+            "value": 18.639670035718243,
+            "bound": 1.6039125744089635,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 0.5141659953667137
+          "logged_minus_simulated": 0.5212495045116405
         }
       ]
     },
@@ -291,9 +291,9 @@
           "start_s": 0.0,
           "end_s": 16.799999999999997,
           "samples": 336,
-          "mean": -87.14409280731707,
-          "rms": 95.22185229717698,
-          "largest": -134.57455636276563,
+          "mean": -81.98026719072558,
+          "rms": 89.07163654611094,
+          "largest": -121.65442307603462,
           "largest_at_s": 16.75
         },
         {
@@ -301,10 +301,10 @@
           "start_s": 16.799999999999997,
           "end_s": 84.55000000000001,
           "samples": 1356,
-          "mean": -67.63666705287648,
-          "rms": 81.86858215728391,
-          "largest": -154.37789733777367,
-          "largest_at_s": 19.6
+          "mean": -55.29313027370822,
+          "rms": 71.08680398308262,
+          "largest": -139.28344037658712,
+          "largest_at_s": 18.65
         }
       ],
       "speed_m_s": [
@@ -313,9 +313,9 @@
           "start_s": 0.0,
           "end_s": 16.799999999999997,
           "samples": 336,
-          "mean": -8.086367919183946,
-          "rms": 11.69104334672358,
-          "largest": -41.599787707969256,
+          "mean": -7.315728150306972,
+          "rms": 11.317070392750226,
+          "largest": -40.95234661603351,
           "largest_at_s": 4.3
         },
         {
@@ -323,10 +323,10 @@
           "start_s": 16.799999999999997,
           "end_s": 84.55000000000001,
           "samples": 1356,
-          "mean": 1.3277181373409657,
-          "rms": 5.06281908328588,
-          "largest": -16.308326150728952,
-          "largest_at_s": 67.25
+          "mean": 1.1757572402505125,
+          "rms": 5.3200777018512655,
+          "largest": -18.133145799814418,
+          "largest_at_s": 64.85000000000001
         }
       ],
       "speed_withheld": null,
@@ -339,8 +339,8 @@
             "value": 1320.3570240000001,
             "bound": 99.09542564630132,
             "interval": {
-              "low": 1259.0169555249397,
-              "high": 1382.6880467315236
+              "low": 1259.116050950586,
+              "high": 1382.3907604545848
             },
             "is_floor": false,
             "source": "barometer",
@@ -348,14 +348,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 1457.4622779141048,
-            "bound": 108.497850471002,
+            "value": 1443.8760462430446,
+            "bound": 107.51299700093844,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -137.10525391410465
+          "logged_minus_simulated": -123.51902224304445
         },
         {
           "what": "apogee_time",
@@ -370,14 +370,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 17.475000000000016,
+            "value": 17.375000000000014,
             "bound": 1.7143909073972,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.6750000000000185
+          "logged_minus_simulated": -0.575000000000017
         },
         {
           "what": "top_speed",
@@ -386,8 +386,8 @@
             "value": 168.47847709090908,
             "bound": 61.89630260409016,
             "interval": {
-              "low": 151.3950975721802,
-              "high": 181.78618215078848
+              "low": 151.70457908520063,
+              "high": 181.97187105860073
             },
             "is_floor": false,
             "source": "barometer",
@@ -395,14 +395,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 180.23635519739142,
-            "bound": 36.55753723342323,
+            "value": 179.60558497998966,
+            "bound": 36.303447524073206,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -11.757878106482337
+          "logged_minus_simulated": -11.127107889080577
         },
         {
           "what": "top_acceleration",
@@ -411,8 +411,8 @@
             "value": 105.91182,
             "bound": 62.90713786235943,
             "interval": {
-              "low": 71.06126562425288,
-              "high": 140.25911727284824
+              "low": 70.99835848639052,
+              "high": 138.81225310201398
             },
             "is_floor": false,
             "source": "accelerometer",
@@ -420,14 +420,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 77.41300143218277,
-            "bound": 11.127444221800934,
+            "value": 77.41217349865568,
+            "bound": 11.127165784100612,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 28.49881856781724
+          "logged_minus_simulated": 28.49964650134433
         },
         {
           "what": "burnout",
@@ -458,8 +458,8 @@
             "value": 84.55000000000001,
             "bound": 5.086422956497131,
             "interval": {
-              "low": 84.94745894831452,
-              "high": 86.37949466283726
+              "low": 84.85277890107335,
+              "high": 86.35483840053487
             },
             "is_floor": false,
             "source": "barometer",
@@ -467,14 +467,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 94.35000000000008,
-            "bound": 3.715344200660257,
+            "value": 93.80000000000008,
+            "bound": 3.713009767644703,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -9.800000000000068
+          "logged_minus_simulated": -9.250000000000071
         },
         {
           "what": "drogue_rate",
@@ -483,8 +483,8 @@
             "value": 24.086159203125003,
             "bound": 3.5613521457497788,
             "interval": {
-              "low": 21.297263924800177,
-              "high": 25.24012288526839
+              "low": 21.29537527720256,
+              "high": 25.247677475658858
             },
             "is_floor": false,
             "source": "barometer",
@@ -492,14 +492,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 27.539799578256275,
-            "bound": 2.135181242144659,
+            "value": 27.53962715199526,
+            "bound": 2.1363201342315494,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -3.453640375131272
+          "logged_minus_simulated": -3.453467948870255
         },
         {
           "what": "main_opening",
@@ -514,7 +514,7 @@
           },
           "simulated": {
             "status": "read",
-            "value": 137.61738312617175,
+            "value": 137.8092285596684,
             "bound": null,
             "interval": null,
             "is_floor": false,
@@ -530,8 +530,8 @@
             "value": 3.6145985870422512,
             "bound": 0.901093254967622,
             "interval": {
-              "low": 3.1009754317107068,
-              "high": 4.139935954688375
+              "low": 3.0964699654358685,
+              "high": 4.139034861433407
             },
             "is_floor": false,
             "source": "barometer",
@@ -539,14 +539,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 4.6862893300368205,
-            "bound": 0.5586870006311991,
+            "value": 4.687532048119337,
+            "bound": 0.5584192445423942,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -1.0716907429945692
+          "logged_minus_simulated": -1.0729334610770858
         }
       ]
     },
@@ -574,19 +574,19 @@
       ],
       "log_rows": 5712,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.6205045776022957,
+      "clock_bound_s": 1.6205070750917407,
       "reaches_landing": true,
       "descent_flown": true,
-      "past_simulation": 273,
+      "past_simulation": 312,
       "height_m": [
         {
           "phase": "boost",
           "start_s": 0.0,
           "end_s": 4.669999999999997,
           "samples": 467,
-          "mean": -126.80573532199465,
-          "rms": 165.14071407270768,
-          "largest": -309.2465502469332,
+          "mean": -124.0689382353418,
+          "rms": 160.96695567683022,
+          "largest": -297.5790986174094,
           "largest_at_s": 4.539999999999999
         },
         {
@@ -594,19 +594,19 @@
           "start_s": 4.669999999999997,
           "end_s": 28.69,
           "samples": 2402,
-          "mean": 108.60518540461105,
-          "rms": 214.2188651333373,
-          "largest": 366.1253322364564,
+          "mean": 162.7085757806358,
+          "rms": 259.6896309108291,
+          "largest": 448.1650822375559,
           "largest_at_s": 28.64
         },
         {
           "phase": "descent",
           "start_s": 28.69,
           "end_s": 223.01000000000002,
-          "samples": 2319,
-          "mean": 301.466317617346,
-          "rms": 322.18251147658765,
-          "largest": 418.557293926659,
+          "samples": 2280,
+          "mean": 365.3184573606573,
+          "rms": 390.470492646914,
+          "largest": 504.27703939706817,
           "largest_at_s": 37.870000000000005
         }
       ],
@@ -616,29 +616,29 @@
           "start_s": 0.0,
           "end_s": 4.669999999999997,
           "samples": 467,
-          "mean": -78.87338192060905,
-          "rms": 87.80440696574762,
-          "largest": -118.9614655263754,
-          "largest_at_s": 4.14
+          "mean": -76.11802232681592,
+          "rms": 84.40452253096102,
+          "largest": -111.86210728916743,
+          "largest_at_s": 3.9600000000000004
         },
         {
           "phase": "coast",
           "start_s": 4.669999999999997,
           "end_s": 28.69,
           "samples": 2402,
-          "mean": 30.541924826701717,
-          "rms": 42.82876733571552,
-          "largest": 100.51781537614067,
-          "largest_at_s": 8.35
+          "mean": 33.42454873875336,
+          "rms": 44.73361709044446,
+          "largest": 104.06686050757861,
+          "largest_at_s": 8.33
         },
         {
           "phase": "descent",
           "start_s": 28.69,
           "end_s": 223.01000000000002,
-          "samples": 2319,
-          "mean": -0.7907132273491747,
-          "rms": 6.269929631213426,
-          "largest": -21.5028453831506,
+          "samples": 2280,
+          "mean": -1.1183053409636219,
+          "rms": 6.802339562698258,
+          "largest": -21.509849524278867,
           "largest_at_s": 157.51000000000002
         }
       ],
@@ -652,8 +652,8 @@
             "value": 3892.09,
             "bound": 287.0168234069505,
             "interval": {
-              "low": 3714.247516311098,
-              "high": 4072.7979519229716
+              "low": 3714.534063134505,
+              "high": 4071.938311452751
             },
             "is_floor": false,
             "source": "barometer",
@@ -661,14 +661,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 3536.6023568146175,
-            "bound": 260.29502149327027,
+            "value": 3457.4328647632956,
+            "bound": 254.46651236240356,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 355.4876431853827
+          "logged_minus_simulated": 434.65713523670456
         },
         {
           "what": "apogee_time",
@@ -683,14 +683,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 27.205000000000002,
-            "bound": 1.5943937484506183,
+            "value": 26.965,
+            "bound": 1.5943979109351218,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 1.4849999999999994
+          "logged_minus_simulated": 1.7250000000000014
         },
         {
           "what": "top_speed",
@@ -700,7 +700,7 @@
           },
           "simulated": {
             "status": "withheld",
-            "detail": "the climb's speed reaches 298.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "the climb's speed reaches 289.7 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
           },
           "logged_minus_simulated": null
         },
@@ -711,8 +711,8 @@
             "value": 99.39665000000001,
             "bound": 16.33141086036986,
             "interval": {
-              "low": 90.3490483833551,
-              "high": 108.31360032976195
+              "low": 90.33271697249474,
+              "high": 107.93797787997345
             },
             "is_floor": false,
             "source": "accelerometer",
@@ -720,14 +720,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 92.98710483009944,
-            "bound": 10.02549735942119,
+            "value": 92.20623470910904,
+            "bound": 9.93702045923453,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 6.409545169900568
+          "logged_minus_simulated": 7.190415290890968
         },
         {
           "what": "burnout",
@@ -743,7 +743,7 @@
           "simulated": {
             "status": "read",
             "value": 4.630000000000001,
-            "bound": 0.8721971583303988,
+            "bound": 0.8721996558198437,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -758,8 +758,8 @@
             "value": 223.01000000000002,
             "bound": 3.3612350276063943,
             "interval": {
-              "low": 223.10006963991887,
-              "high": 224.33023132415119
+              "low": 223.04010998865638,
+              "high": 224.3146168316349
             },
             "is_floor": false,
             "source": "barometer",
@@ -767,14 +767,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 202.29999999999998,
-            "bound": 2.708395956587872,
+            "value": 199.38,
+            "bound": 2.7010171252915596,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 20.710000000000036
+          "logged_minus_simulated": 23.630000000000024
         },
         {
           "what": "drogue_rate",
@@ -783,8 +783,8 @@
             "value": 26.504568991775816,
             "bound": 2.0197065661096953,
             "interval": {
-              "low": 25.310922411204984,
-              "high": 27.73860970366884
+              "low": 25.308902704638875,
+              "high": 27.74668852993328
             },
             "is_floor": false,
             "source": "barometer",
@@ -792,14 +792,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 26.70110643603642,
-            "bound": 2.031960721892326,
+            "value": 26.634149999921835,
+            "bound": 2.0268041434851467,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.1965374442606027
+          "logged_minus_simulated": -0.12958100814601892
         },
         {
           "what": "main_opening",
@@ -814,14 +814,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 418.84766381082454,
+            "value": 418.87586202221314,
             "bound": null,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -7.3376638108245515
+          "logged_minus_simulated": -7.36586202221315
         },
         {
           "what": "main_rate",
@@ -830,8 +830,8 @@
             "value": 6.504761904761905,
             "bound": 0.5805971523999286,
             "interval": {
-              "low": 6.173821527893946,
-              "high": 6.843250044611063
+              "low": 6.170918542131946,
+              "high": 6.842669447458663
             },
             "is_floor": false,
             "source": "barometer",
@@ -839,14 +839,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 7.147492380441901,
-            "bound": 0.6318165427402511,
+            "value": 7.1476536587783945,
+            "bound": 0.6318286625415511,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.6427304756799961
+          "logged_minus_simulated": -0.6428917540164898
         }
       ]
     },
@@ -884,9 +884,9 @@
           "start_s": 0.0,
           "end_s": 29.95,
           "samples": 600,
-          "mean": 254.14995208389146,
-          "rms": 467.10220097894086,
-          "largest": 7756.828690790665,
+          "mean": 279.5635364367028,
+          "rms": 481.171266831296,
+          "largest": 7809.076045229071,
           "largest_at_s": 29.9
         }
       ],
@@ -896,9 +896,9 @@
           "start_s": 0.0,
           "end_s": 29.95,
           "samples": 600,
-          "mean": -0.1525552290129796,
-          "rms": 25.250301029085346,
-          "largest": -122.91003158544345,
+          "mean": 1.59014131068309,
+          "rms": 25.098968248197792,
+          "largest": -121.97591634752101,
           "largest_at_s": 3.0999999999999996
         }
       ],
@@ -913,8 +913,8 @@
           },
           "simulated": {
             "status": "read",
-            "value": 2976.657429853211,
-            "bound": 219.22760320930806,
+            "value": 2927.8914288230667,
+            "bound": 215.65404009842612,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -930,7 +930,7 @@
           },
           "simulated": {
             "status": "read",
-            "value": 26.72500000000038,
+            "value": 26.52500000000038,
             "bound": 1.7143909073972035,
             "interval": null,
             "is_floor": false,
@@ -946,8 +946,13 @@
             "detail": "the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told"
           },
           "simulated": {
-            "status": "withheld",
-            "detail": "the climb's speed reaches 227.8 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "status": "read",
+            "value": 225.61737873197228,
+            "bound": 26.33718915042068,
+            "interval": null,
+            "is_floor": false,
+            "source": null,
+            "provenance": null
           },
           "logged_minus_simulated": null
         },
@@ -970,8 +975,13 @@
             "detail": "burnout from the speed's peak needs the top speed, which is withheld (the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told)"
           },
           "simulated": {
-            "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 227.8 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
+            "status": "read",
+            "value": 4.500000000000064,
+            "bound": 2.201911666676529,
+            "interval": null,
+            "is_floor": true,
+            "source": null,
+            "provenance": null
           },
           "logged_minus_simulated": null
         },
@@ -983,8 +993,8 @@
           },
           "simulated": {
             "status": "read",
-            "value": 157.80000000000226,
-            "bound": 1.5042136555926375,
+            "value": 155.70000000000223,
+            "bound": 1.5026619359175633,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1024,8 +1034,8 @@
           },
           "simulated": {
             "status": "read",
-            "value": 22.694895407855245,
-            "bound": 1.7233891488493078,
+            "value": 22.65526902518914,
+            "bound": 1.7204753008496187,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1059,29 +1069,29 @@
       ],
       "log_rows": 17933,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.899359190256892,
+      "clock_bound_s": 1.8993586671262188,
       "reaches_landing": true,
       "descent_flown": true,
-      "past_simulation": 157,
+      "past_simulation": 402,
       "height_m": [
         {
           "phase": "ascent",
           "start_s": 0.0,
           "end_s": 23.69,
           "samples": 2369,
-          "mean": 54.812944847521884,
-          "rms": 97.09058081254281,
-          "largest": 171.82304542729617,
+          "mean": 85.97885314153307,
+          "rms": 129.4488599540553,
+          "largest": 230.0447260774854,
           "largest_at_s": 23.68
         },
         {
           "phase": "descent",
           "start_s": 23.69,
           "end_s": 175.53,
-          "samples": 15028,
-          "mean": 66.07442896106235,
-          "rms": 89.71239802300988,
-          "largest": 209.38695525152843,
+          "samples": 14783,
+          "mean": 112.08303661833939,
+          "rms": 134.71432604249995,
+          "largest": 271.442860072696,
           "largest_at_s": 28.94
         }
       ],
@@ -1091,20 +1101,20 @@
           "start_s": 0.0,
           "end_s": 23.69,
           "samples": 2369,
-          "mean": 6.997647667763704,
-          "rms": 27.68867946229662,
-          "largest": -122.14095114494484,
+          "mean": 9.455700281225337,
+          "rms": 28.472861618215138,
+          "largest": -116.61362638442824,
           "largest_at_s": 3.24
         },
         {
           "phase": "descent",
           "start_s": 23.69,
           "end_s": 175.53,
-          "samples": 15028,
-          "mean": -0.9755222739080874,
-          "rms": 3.756636314060169,
-          "largest": -16.10240433513121,
-          "largest_at_s": 104.42
+          "samples": 14783,
+          "mean": -1.1765908182065956,
+          "rms": 4.404971472175244,
+          "largest": -27.18032042547432,
+          "largest_at_s": 104.43
         }
       ],
       "speed_withheld": null,
@@ -1117,8 +1127,8 @@
             "value": 2915.3383255004883,
             "bound": 217.6887196463641,
             "interval": {
-              "low": 2779.376267901873,
-              "high": 3053.445439845764
+              "low": 2779.5907735765386,
+              "high": 3052.801922821766
             },
             "is_floor": false,
             "source": "barometer",
@@ -1126,14 +1136,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 2745.16036254086,
-            "bound": 202.18719020836465,
+            "value": 2688.461999613046,
+            "bound": 198.04075718716334,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 170.17796295962808
+          "logged_minus_simulated": 226.87632588744236
         },
         {
           "what": "apogee_time",
@@ -1148,14 +1158,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 23.035000000000007,
-            "bound": 1.5943918418574166,
+            "value": 22.815,
+            "bound": 1.5943909699729168,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 0.654999999999994
+          "logged_minus_simulated": 0.875
         },
         {
           "what": "top_speed",
@@ -1165,7 +1175,7 @@
           },
           "simulated": {
             "status": "withheld",
-            "detail": "the climb's speed reaches 276.2 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "the climb's speed reaches 270.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
           },
           "logged_minus_simulated": null
         },
@@ -1189,7 +1199,7 @@
           },
           "simulated": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 276.2 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 270.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "logged_minus_simulated": null
         },
@@ -1200,8 +1210,8 @@
             "value": 175.53,
             "bound": 2.3216630304279184,
             "interval": {
-              "low": 175.03672930773092,
-              "high": 176.7873850545794
+              "low": 175.0042426032217,
+              "high": 176.77892497528012
             },
             "is_floor": false,
             "source": "barometer",
@@ -1209,14 +1219,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 173.72,
-            "bound": 1.8846050948055102,
+            "value": 171.28,
+            "bound": 1.8809950043275567,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 1.8100000000000023
+          "logged_minus_simulated": 4.25
         },
         {
           "what": "drogue_rate",
@@ -1225,8 +1235,8 @@
             "value": 25.680753419217247,
             "bound": 1.968198665463613,
             "interval": {
-              "low": 24.51754800792825,
-              "high": 26.883322803815513
+              "low": 24.51557980926279,
+              "high": 26.891195598477367
             },
             "is_floor": false,
             "source": "barometer",
@@ -1234,14 +1244,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 23.726943740343597,
-            "bound": 1.8227276420202496,
+            "value": 23.678791518466724,
+            "bound": 1.8204485622135156,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 1.9538096788736503
+          "logged_minus_simulated": 2.0019619007505227
         },
         {
           "what": "main_opening",
@@ -1251,7 +1261,7 @@
           },
           "simulated": {
             "status": "read",
-            "value": 797.2969161773527,
+            "value": 797.3553149907008,
             "bound": null,
             "interval": null,
             "is_floor": false,
@@ -1268,8 +1278,8 @@
           },
           "simulated": {
             "status": "read",
-            "value": 11.59520236924528,
-            "bound": 0.9381544462500923,
+            "value": 11.59549808935969,
+            "bound": 0.9381632321624696,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1303,7 +1313,7 @@
       ],
       "log_rows": 44454,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.843630205053942,
+      "clock_bound_s": 1.843630588031046,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 0,
@@ -1313,19 +1323,19 @@
           "start_s": 0.0,
           "end_s": 25.91,
           "samples": 2591,
-          "mean": -3.1405410615682636,
-          "rms": 67.35949344095592,
-          "largest": -134.1829962429838,
-          "largest_at_s": 25.89
+          "mean": 7.281746829316444,
+          "rms": 67.06285985739002,
+          "largest": 136.9242140295878,
+          "largest_at_s": 8.17
         },
         {
           "phase": "descent",
           "start_s": 25.91,
           "end_s": 430.90999999999997,
           "samples": 40501,
-          "mean": -525.1599235523591,
-          "rms": 550.4794610823301,
-          "largest": -902.8883792734368,
+          "mean": -511.64208847957804,
+          "rms": 537.7722545257018,
+          "largest": -888.4758436974394,
           "largest_at_s": 27.63
         }
       ],
@@ -1335,9 +1345,9 @@
           "start_s": 0.0,
           "end_s": 25.91,
           "samples": 2591,
-          "mean": 158.3678802175151,
-          "rms": 785.863251682423,
-          "largest": 5777.374662220834,
+          "mean": 158.9067700131264,
+          "rms": 785.8929574827982,
+          "largest": 5777.163711615384,
           "largest_at_s": 11.32
         },
         {
@@ -1345,9 +1355,9 @@
           "start_s": 25.91,
           "end_s": 430.90999999999997,
           "samples": 40501,
-          "mean": 4.834098930430532,
-          "rms": 118.23442912208029,
-          "largest": 2388.4342601008193,
+          "mean": 4.830645685930883,
+          "rms": 118.23944904542509,
+          "largest": 2388.472028966035,
           "largest_at_s": 28.91
         }
       ],
@@ -1361,8 +1371,8 @@
             "value": 3586.6632766723633,
             "bound": 266.9368586007294,
             "interval": {
-              "low": 3420.242296834627,
-              "high": 3755.7224685511233
+              "low": 3420.506118038729,
+              "high": 3754.9310049388164
             },
             "is_floor": false,
             "source": "barometer",
@@ -1370,14 +1380,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 3728.0061898816534,
-            "bound": 274.39392641867414,
+            "value": 3713.691896472892,
+            "bound": 273.3380679428311,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -141.34291320929015
+          "logged_minus_simulated": -127.02861980052876
         },
         {
           "what": "apogee_time",
@@ -1392,14 +1402,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 27.134999999999994,
-            "bound": 1.5943916330607675,
+            "value": 27.105,
+            "bound": 1.5943922713560092,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -1.2249999999999943
+          "logged_minus_simulated": -1.1950000000000003
         },
         {
           "what": "top_speed",
@@ -1409,7 +1419,7 @@
           },
           "simulated": {
             "status": "withheld",
-            "detail": "the climb's speed reaches 321.1 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "the climb's speed reaches 316.9 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
           },
           "logged_minus_simulated": null
         },
@@ -1433,7 +1443,7 @@
           },
           "simulated": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 321.1 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 316.9 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "logged_minus_simulated": null
         },
@@ -1444,8 +1454,8 @@
             "value": 430.90999999999997,
             "bound": 3.9580786189163417,
             "interval": {
-              "low": 430.2611004367405,
-              "high": 432.94185834683765
+              "low": 430.20230325196485,
+              "high": 432.926546579969
             },
             "is_floor": false,
             "source": "barometer",
@@ -1453,14 +1463,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 551.86,
-            "bound": 3.902883272103876,
+            "value": 550.0,
+            "bound": 3.8976494037040865,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -120.95000000000005
+          "logged_minus_simulated": -119.09000000000003
         },
         {
           "what": "drogue_rate",
@@ -1498,8 +1508,8 @@
             "value": 8.586532309304593,
             "bound": 0.6613569601683227,
             "interval": {
-              "low": 8.209558842008649,
-              "high": 8.972103417082725
+              "low": 8.206252057207807,
+              "high": 8.971442060122557
             },
             "is_floor": false,
             "source": "barometer",
@@ -1507,14 +1517,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 7.100939606807694,
-            "bound": 0.5501000934286804,
+            "value": 7.09845034121925,
+            "bound": 0.5498847797601167,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 1.4855927024968985
+          "logged_minus_simulated": 1.4880819680853428
         }
       ]
     }

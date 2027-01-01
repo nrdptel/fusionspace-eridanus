@@ -19,12 +19,12 @@ Written by `cargo xtask real-flights` ([M7.3d2][m7-3d], decisions [ADR-257][adr-
 
 ## Summary
 
-- Every flight with a prediction, as the library gives it, the method's case and the rest together, 2 (bella-lui, ndrt-2020): the prediction's mean absolute apogee error is 2.35% (-1.18% with its sign); the forward simulation's on the same flights 5.75% (+5.75% with its sign); the fit's model at what was stated, nothing fitted, 3.84% (+3.84% with its sign). The prediction's absolute error less the forward simulation's is -3.40 percentage points on average; its exact sign-flip interval: unbounded, as on 2 flights no pattern of signs is rare enough at 95% (it takes 6 flights).
-- In the case the method is meant for, 2 (bella-lui, ndrt-2020): the prediction's mean absolute apogee error is 2.35% (-1.18% with its sign); the forward simulation's on the same flights 5.75% (+5.75% with its sign); the fit's model at what was stated, nothing fitted, 3.84% (+3.84% with its sign). The prediction's absolute error less the forward simulation's is -3.40 percentage points on average; its exact sign-flip interval: unbounded, as on 2 flights no pattern of signs is rare enough at 95% (it takes 6 flights).
+- Every flight with a prediction, as the library gives it, the method's case and the rest together, 2 (bella-lui, ndrt-2020): the prediction's mean absolute apogee error is 2.17% (-1.27% with its sign); the forward simulation's on the same flights 4.87% (+4.87% with its sign); the fit's model at what was stated, nothing fitted, 3.82% (+3.82% with its sign). The prediction's absolute error less the forward simulation's is -2.71 percentage points on average; its exact sign-flip interval: unbounded, as on 2 flights no pattern of signs is rare enough at 95% (it takes 6 flights).
+- In the case the method is meant for, 2 (bella-lui, ndrt-2020): the prediction's mean absolute apogee error is 2.17% (-1.27% with its sign); the forward simulation's on the same flights 4.87% (+4.87% with its sign); the fit's model at what was stated, nothing fitted, 3.82% (+3.82% with its sign). The prediction's absolute error less the forward simulation's is -2.71 percentage points on average; its exact sign-flip interval: unbounded, as on 2 flights no pattern of signs is rare enough at 95% (it takes 6 flights).
 - Set beside the forward simulation's, the stated model's error shows what the fit's constant wind alone moves; beside the prediction's, what the fit to the boost moves.
 - Cut less than the thrust file's burn after liftoff, 0 of the 2 cut: none. The cut waits for the climb speed's fall to hold 0.75 s, so that a dip in a barometer's reading during the boost isn't read as burnout ([#1307](https://github.com/nrdptel/fusionspace-eridanus/issues/1307)).
 - Climbing at or past 227.7 m/s, the log read whole: prometheus-2022, cavour, genesis, lince. Top speed withheld for another reason, such as a spike at the top, so the log can't be set against that speed: juno-iii.
-- The forward simulation on all 7 flights: mean absolute apogee error 5.97% (+0.07% with its sign).
+- The forward simulation on all 7 flights: mean absolute apogee error 6.39% (-1.09% with its sign).
 
 ## Known issues
 
@@ -40,13 +40,13 @@ The stated apogee is the fit's model, nothing fitted, in its constant wind.
 
 | flight | outcome | log apogee (m) | predicted (m) | error | forward (m) | forward error | stated (m) | stated error |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Bella Lui, EPFL Rocket Team, 2020 (K828FJ) | predicted | 459.0 | 464.4 | +1.17% | 464.1 | +1.11% | 464.0 | +1.10% |
-| NDRT 2020, Notre Dame Rocketry Team (L1395) | predicted | 1320.4 | 1273.8 | -3.53% | 1457.5 | +10.39% | 1407.3 | +6.58% |
-| Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520) | no cut: climbing at 229.9 m/s at 4.73 s, too fast | 3895.8 | none | none | 3536.6 | -9.22% | 3625.4 | -6.94% |
-| Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor) | no cut: climbing at 233.7 m/s at 2.80 s, too fast | 3151.5 | none | none | 2976.7 | -5.55% | 2944.1 | -6.58% |
-| Cavour, Politecnico di Torino, EuRoC 2023 (L995) | no cut: climbing at 307.0 m/s at 3.20 s, too fast | 2785.0 | none | none | 2945.5 | +5.76% | 2930.1 | +5.21% |
-| Genesis, EuRoC 2023 (L995) | no cut: climbing at 229.0 m/s at 3.12 s, too fast | 2916.7 | none | none | 2745.2 | -5.88% | 2744.1 | -5.92% |
-| Lince, EuRoC 2023 (M1101) | no cut: climbing at 227.9 m/s at 3.17 s, too fast | 3587.7 | none | none | 3728.0 | +3.91% | 3735.4 | +4.11% |
+| Bella Lui, EPFL Rocket Team, 2020 (K828FJ) | predicted | 459.0 | 463.1 | +0.90% | 460.7 | +0.39% | 460.7 | +0.38% |
+| NDRT 2020, Notre Dame Rocketry Team (L1395) | predicted | 1320.4 | 1275.0 | -3.43% | 1443.9 | +9.36% | 1416.3 | +7.26% |
+| Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520) | no cut: climbing at 229.9 m/s at 4.73 s, too fast | 3895.8 | none | none | 3457.5 | -11.25% | 3570.4 | -8.35% |
+| Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor) | no cut: climbing at 233.7 m/s at 2.80 s, too fast | 3151.5 | none | none | 2927.9 | -7.09% | 2917.3 | -7.43% |
+| Cavour, Politecnico di Torino, EuRoC 2023 (L995) | no cut: climbing at 307.0 m/s at 3.20 s, too fast | 2785.0 | none | none | 2933.0 | +5.31% | 2907.5 | +4.40% |
+| Genesis, EuRoC 2023 (L995) | no cut: climbing at 229.0 m/s at 3.12 s, too fast | 2916.7 | none | none | 2688.5 | -7.82% | 2687.0 | -7.88% |
+| Lince, EuRoC 2023 (M1101) | no cut: climbing at 227.9 m/s at 3.17 s, too fast | 3587.7 | none | none | 3713.7 | +3.51% | 3720.1 | +3.69% |
 
 ## The cut
 
@@ -54,13 +54,13 @@ Times are on the log's clock; the burn is the thrust file's, as flown.
 
 | flight | liftoff (s) | cut (s) | top speed before the cut (m/s) | burn (s) | cut in the burn | climbs past 227.7 m/s | forward's largest Mach |
 |---|---:|---:|---:|---:|---|---|---:|
-| Bella Lui, EPFL Rocket Team, 2020 (K828FJ) | 0.21 | 3.96 | 91.5 | 2.43 | no | no | 0.265 |
-| NDRT 2020, Notre Dame Rocketry Team (L1395) | 0.45 | 7.39 | 168.5 | 3.43 | no | no | 0.536 |
-| Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520) | 0.23 | none | none | 4.88 | none | yes | 0.959 |
-| Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor) | 0.55 | none | none | 5.69 | none | not read | 0.732 |
-| Cavour, Politecnico di Torino, EuRoC 2023 (L995) | none | none | none | 3.60 | none | yes | 0.933 |
-| Genesis, EuRoC 2023 (L995) | 0.25 | none | none | 3.60 | none | yes | 0.854 |
-| Lince, EuRoC 2023 (M1101) | 0.18 | none | none | 4.67 | none | yes | 0.994 |
+| Bella Lui, EPFL Rocket Team, 2020 (K828FJ) | 0.21 | 3.96 | 91.5 | 2.43 | no | no | 0.254 |
+| NDRT 2020, Notre Dame Rocketry Team (L1395) | 0.45 | 7.39 | 168.5 | 3.43 | no | no | 0.534 |
+| Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520) | 0.23 | none | none | 4.88 | none | yes | 0.931 |
+| Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor) | 0.55 | none | none | 5.69 | none | not read | 0.727 |
+| Cavour, Politecnico di Torino, EuRoC 2023 (L995) | none | none | none | 3.60 | none | yes | 0.922 |
+| Genesis, EuRoC 2023 (L995) | 0.25 | none | none | 3.60 | none | yes | 0.837 |
+| Lince, EuRoC 2023 (M1101) | 0.18 | none | none | 4.67 | none | yes | 0.981 |
 
 ## What is stated before a log
 
@@ -87,68 +87,68 @@ Fitted whole log: residual RMS 2.06 m, misfit share 0.0132, 51 simulations flown
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.020 | 0.103 | 0.871 to 1.137 |
-| impulse scale | 0.995 | 0.021 | 0.964 to 1.028 |
-| burn time scale | 0.985 | 0.046 | none |
-| wind toward the east (m/s) | 0.842 | 3.840 | none |
-| wind toward the north (m/s) | 1.339 | 3.798 | none |
-| structure mass scale | 1.000 | 0.011 | 0.983 to 1.018 |
+| drag scale | 1.013 | 0.103 | 0.875 to 1.129 |
+| impulse scale | 0.998 | 0.022 | 0.966 to 1.032 |
+| burn time scale | 0.987 | 0.046 | none |
+| wind toward the east (m/s) | 0.780 | 3.840 | none |
+| wind toward the north (m/s) | 1.247 | 3.797 | none |
+| structure mass scale | 1.000 | 0.011 | 0.982 to 1.018 |
 
 Fitted up to the cut: residual RMS 3.04 m, misfit share 0.0380, 37 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
 | drag scale | 0.999 | 0.109 | none |
-| impulse scale | 1.000 | 0.021 | none |
+| impulse scale | 1.002 | 0.022 | none |
 | burn time scale | 0.993 | 0.048 | none |
-| wind toward the east (m/s) | 0.660 | 3.855 | none |
-| wind toward the north (m/s) | 1.082 | 3.829 | none |
+| wind toward the east (m/s) | 0.627 | 3.854 | none |
+| wind toward the north (m/s) | 1.031 | 3.827 | none |
 | structure mass scale | 1.000 | 0.011 | none |
 
 ### NDRT 2020, Notre Dame Rocketry Team (L1395)
 
-Stated wind: 10.46 m/s toward the east, 6.25 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
+Stated wind: 10.41 m/s toward the east, 6.27 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 3.16 m, misfit share 0.0069, 86 simulations flown.
-
-| parameter | value | standard error | 90% interval |
-|---|---:|---:|---:|
-| drag scale | 0.704 | 0.070 | 0.602 to 0.784 |
-| impulse scale | 0.951 | 0.024 | 0.914 to 0.990 |
-| burn time scale | 1.061 | 0.035 | none |
-| wind toward the east (m/s) | 14.155 | 3.604 | none |
-| wind toward the north (m/s) | 8.515 | 3.776 | none |
-| structure mass scale | 1.007 | 0.011 | 0.989 to 1.025 |
-
-Fitted up to the cut: residual RMS 3.19 m, misfit share 0.0125, 59 simulations flown.
+Fitted whole log: residual RMS 3.21 m, misfit share 0.0070, 78 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 0.939 | 0.102 | none |
-| impulse scale | 0.952 | 0.026 | none |
-| burn time scale | 1.061 | 0.034 | none |
-| wind toward the east (m/s) | 12.496 | 3.621 | none |
-| wind toward the north (m/s) | 7.514 | 3.781 | none |
-| structure mass scale | 1.005 | 0.011 | none |
+| drag scale | 0.738 | 0.073 | 0.639 to 0.821 |
+| impulse scale | 0.930 | 0.018 | 0.904 to 0.958 |
+| burn time scale | 1.066 | 0.034 | none |
+| wind toward the east (m/s) | 12.779 | 3.831 | none |
+| wind toward the north (m/s) | 7.724 | 3.858 | none |
+| structure mass scale | 1.008 | 0.011 | 0.991 to 1.026 |
+
+Fitted up to the cut: residual RMS 3.18 m, misfit share 0.0124, 51 simulations flown.
+
+| parameter | value | standard error | 90% interval |
+|---|---:|---:|---:|
+| drag scale | 0.954 | 0.100 | none |
+| impulse scale | 0.938 | 0.022 | none |
+| burn time scale | 1.064 | 0.034 | none |
+| wind toward the east (m/s) | 11.653 | 3.805 | none |
+| wind toward the north (m/s) | 7.050 | 3.848 | none |
+| structure mass scale | 1.006 | 0.011 | none |
 
 ### Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520)
 
-Stated wind: 9.76 m/s toward the east, 2.11 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
+Stated wind: 9.70 m/s toward the east, 2.06 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 24.49 m, misfit share 0.0185, 294 simulations flown.
+Fitted whole log: residual RMS 12.60 m, misfit share 0.0095, 441 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 0.836 | 0.073 | 0.692 to 0.926 |
-| impulse scale | 1.016 | 0.026 | 0.971 to 1.056 |
-| burn time scale | 0.925 | 0.054 | none |
-| wind toward the east (m/s) | 11.206 | 3.874 | 4.311 to 18.256 |
-| wind toward the north (m/s) | 0.344 | 3.379 | -5.637 to 6.697 |
-| structure mass scale | 1.010 | 0.011 | 0.992 to 1.028 |
+| drag scale | 0.904 | 0.061 | 0.781 to 0.977 |
+| impulse scale | 1.025 | 0.024 | 0.982 to 1.062 |
+| burn time scale | 1.019 | 0.053 | none |
+| wind toward the east (m/s) | 14.488 | 3.820 | 7.421 to 21.936 |
+| wind toward the north (m/s) | 0.913 | 2.209 | -2.975 to 5.353 |
+| structure mass scale | 0.975 | 0.011 | 0.958 to 0.993 |
 
 ### Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor)
 
-Stated wind: 13.05 m/s toward the east, 7.08 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
+Stated wind: 13.04 m/s toward the east, 7.06 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
 The whole log has nothing to fit: its apogee is withheld: the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told.
 
@@ -156,46 +156,46 @@ Fitted whole log: not fitted.
 
 ### Cavour, Politecnico di Torino, EuRoC 2023 (L995)
 
-Stated wind: 8.89 m/s toward the east, 6.64 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
+Stated wind: 8.86 m/s toward the east, 6.65 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 10.19 m, misfit share 0.0119, 113 simulations flown.
+Fitted whole log: residual RMS 10.23 m, misfit share 0.0119, 105 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.046 | 0.079 | 0.931 to 1.136 |
-| impulse scale | 0.982 | 0.016 | 0.958 to 1.007 |
-| burn time scale | 1.289 | 0.045 | none |
-| wind toward the east (m/s) | 9.243 | 3.872 | none |
-| wind toward the north (m/s) | 10.585 | 3.736 | none |
-| structure mass scale | 1.002 | 0.010 | 0.985 to 1.020 |
+| drag scale | 1.002 | 0.079 | 0.895 to 1.091 |
+| impulse scale | 0.996 | 0.017 | 0.970 to 1.023 |
+| burn time scale | 1.298 | 0.045 | none |
+| wind toward the east (m/s) | 10.059 | 3.858 | none |
+| wind toward the north (m/s) | 12.049 | 3.633 | none |
+| structure mass scale | 1.000 | 0.010 | 0.983 to 1.018 |
 
 ### Genesis, EuRoC 2023 (L995)
 
-Stated wind: 1.22 m/s toward the east, 3.65 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
+Stated wind: 1.23 m/s toward the east, 3.66 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 4.06 m, misfit share 0.0041, 104 simulations flown.
+Fitted whole log: residual RMS 4.26 m, misfit share 0.0043, 162 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.024 | 0.058 | 0.941 to 1.090 |
-| impulse scale | 1.052 | 0.016 | 1.028 to 1.078 |
-| burn time scale | 1.247 | 0.035 | none |
-| wind toward the east (m/s) | 1.937 | 3.866 | none |
-| wind toward the north (m/s) | 1.768 | 3.820 | none |
-| structure mass scale | 0.994 | 0.010 | 0.976 to 1.011 |
+| drag scale | 1.011 | 0.062 | 0.927 to 1.082 |
+| impulse scale | 1.069 | 0.018 | 1.043 to 1.097 |
+| burn time scale | 1.231 | 0.038 | none |
+| wind toward the east (m/s) | 2.221 | 3.871 | none |
+| wind toward the north (m/s) | 1.026 | 3.848 | none |
+| structure mass scale | 0.991 | 0.010 | 0.974 to 1.009 |
 
 ### Lince, EuRoC 2023 (M1101)
 
 Stated wind: 1.71 m/s toward the east, 2.87 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 11.86 m, misfit share 0.0101, 139 simulations flown.
+Fitted whole log: residual RMS 11.98 m, misfit share 0.0104, 100 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.344 | 0.058 | 1.260 to 1.411 |
-| impulse scale | 1.116 | 0.018 | 1.089 to 1.145 |
-| burn time scale | 0.935 | 0.040 | none |
-| wind toward the east (m/s) | 1.597 | 3.851 | none |
-| wind toward the north (m/s) | 3.082 | 3.753 | none |
-| structure mass scale | 0.981 | 0.010 | 0.963 to 0.998 |
+| drag scale | 1.334 | 0.062 | 1.250 to 1.404 |
+| impulse scale | 1.122 | 0.019 | 1.094 to 1.152 |
+| burn time scale | 0.917 | 0.040 | none |
+| wind toward the east (m/s) | 1.872 | 3.858 | none |
+| wind toward the north (m/s) | 2.424 | 3.770 | none |
+| structure mass scale | 0.980 | 0.010 | 0.963 to 0.997 |
 

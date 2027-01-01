@@ -9,8 +9,7 @@
 //!   anywhere, and a test here runs it;
 //! - with `--score <file>`, scores one predictions file, anyone's, and prints it. It writes nothing;
 //! - with `--cases`, makes the cases again from `refs/` (each flight's design, table of air, motor
-//!   and log), HPR Sim's flights with the whole base's drag under power, which the report sets
-//!   beside the scores, and OpenRocket's inputs under `corpus-out/benchmark/`, which
+//!   and log) and OpenRocket's inputs under `corpus-out/benchmark/`, which
 //!   `validation/oracles/openrocket/benchmark.py` flies. With `--check` it writes neither the cases
 //!   nor their files, and fails unless the committed ones reproduce and OpenRocket flew these inputs.
 //!
@@ -25,7 +24,7 @@ use std::path::Path;
 use hpr_core::random::SeededRng;
 use hpr_validate::benchmark::{
     self, Built, CASES, CaseMass, CaseScore, CaseWeather, Cases, DIR, Means, PREDICTIONS_DIR,
-    PREDICTIONS_FORMAT, Predictions, RULE, Score, WHOLE_BASE_FILE,
+    PREDICTIONS_FORMAT, Predictions, RULE, Score,
 };
 use hpr_validate::known_issues::{self, Warning};
 use hpr_validate::real_flight::{Altimeter, ERA5_CREDIT};
@@ -42,9 +41,8 @@ pub const USAGE: &str = "\
                            by one rule, and write validation/reports/benchmark.{md,json} and the
                            tables of docs/benchmark.md; --check writes nothing and fails unless
                            they are current. --score prints one file's score, anyone's. --cases
-                           makes the cases again from refs/, flies HPR Sim with the whole base's
-                           drag under power, and writes OpenRocket's inputs under
-                           corpus-out/benchmark/.";
+                           makes the cases again from refs/, and writes OpenRocket's inputs
+                           under corpus-out/benchmark/.";
 
 /// The docs page, whose score and flight tables this command writes.
 pub(crate) const DOCS_PAGE: &str = "docs/benchmark.md";
@@ -110,11 +108,6 @@ pub(crate) struct Report {
     pub scores: Vec<Score>,
     /// Every two simulators on the flights both flew.
     pub pairs: Vec<Pair>,
-    /// HPR Sim's score with the whole base's drag kept under power, as OpenRocket keeps it
-    /// ([`benchmark::whole_base_predictions`]). No simulator's entry, so it isn't in `scores`.
-    pub whole_base: Score,
-    /// That score against OpenRocket's.
-    pub whole_base_pair: Pair,
 }
 
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -249,29 +242,6 @@ fn own_name(file: &str, name: &str, taken: &[&str]) -> Result<(), String> {
     }
 }
 
-/// HPR Sim's score with the whole base's drag under power, from its committed file: refused once
-/// HPR Sim's own flights have moved from those it was flown beside.
-fn whole_base(root: &Path, cases: &Cases) -> Result<Score, String> {
-    let text = fs::read_to_string(root.join(WHOLE_BASE_FILE))
-        .map_err(|error| format!("reading {WHOLE_BASE_FILE}: {error}"))?;
-    whole_base_of(root, cases, &text)
-}
-
-/// [`whole_base`], from the file's text.
-fn whole_base_of(root: &Path, cases: &Cases, text: &str) -> Result<Score, String> {
-    let file = benchmark::read_predictions(WHOLE_BASE_FILE, text, cases)
-        .map_err(|error| error.to_string())?;
-    let hpr = benchmark::hpr_predictions(root, cases).map_err(|error| error.to_string())?;
-    let beside = json!({ "beside_apogees_m": benchmark::beside_apogees_m(&hpr) });
-    if file.record != Some(beside) {
-        return Err(format!(
-            "{WHOLE_BASE_FILE} was flown beside other flights of HPR Sim's: run `cargo xtask \
-             benchmark --cases`"
-        ));
-    }
-    benchmark::score(root, cases, &file).map_err(|error| error.to_string())
-}
-
 /// The score of the predictions file `file`, whose text is `text`.
 fn scored(root: &Path, cases: &Cases, file: &str, text: &str) -> Result<Score, String> {
     let predictions =
@@ -304,12 +274,6 @@ pub(crate) fn report(root: &Path) -> Result<Report, String> {
             pairs.extend(pair(&cases, first, second));
         }
     }
-    let whole_base = whole_base(root, &cases)?;
-    let whole_base_pair = scores
-        .iter()
-        .find(|score| score.simulator == "OpenRocket")
-        .and_then(|openrocket| pair(&cases, &whole_base, openrocket))
-        .ok_or("OpenRocket flew no flight to set beside HPR Sim's whole base")?;
     let text = fs::read(root.join(CASES)).map_err(|error| format!("reading {CASES}: {error}"))?;
     Ok(Report {
         generated_by: "cargo xtask benchmark".to_owned(),
@@ -319,8 +283,6 @@ pub(crate) fn report(root: &Path) -> Result<Report, String> {
         flights: cases.cases.len(),
         scores,
         pairs,
-        whole_base,
-        whole_base_pair,
     })
 }
 
@@ -559,9 +521,6 @@ fn make_cases(root: &Path, check: bool) -> Result<(), String> {
         .collect();
     let cases = benchmark::cases_of(&built);
     files.push((CASES, pretty(&cases)?));
-    let whole_base =
-        benchmark::whole_base_predictions(root, &cases).map_err(|error| error.to_string())?;
-    files.push((WHOLE_BASE_FILE, pretty(&whole_base)?));
     for (path, text) in &files {
         if check {
             current(root, path, text, how)?;
@@ -665,8 +624,7 @@ fn warnings(cases: &Cases) -> Vec<Warning> {
     };
     let mut warnings = vec![Warning::new(
         known_issues::BASE_UNDER_POWER,
-        "HPR Sim's error on every flight, its means, and its lead over any simulator that keeps the \
-         whole base (sized above)",
+        "HPR Sim's error on every flight, and its means",
     )];
     if !first.is_empty() {
         warnings.push(Warning::new(
@@ -766,7 +724,6 @@ pub(crate) fn page(root: &Path, report: &Report) -> Result<String, String> {
     for pair in &report.pairs {
         page.push_str(&pair_line(pair));
     }
-    page.push_str(&whole_base_section(report)?);
     page.push_str(&flight_table(&cases, report));
     page.push_str(&known_issues::section(&warnings(&cases)));
     let _ = writeln!(page, "## Sources\n\n{ERA5_CREDIT}");
@@ -818,39 +775,6 @@ fn pair_line(pair: &Pair) -> String {
     line
 }
 
-/// The means of HPR Sim's flights with the whole base under power.
-fn whole_base_means(report: &Report) -> Result<&Means, String> {
-    let means = report.whole_base.flown.as_ref();
-    means.ok_or_else(|| format!("{WHOLE_BASE_FILE} flew no flight"))
-}
-
-/// How much of HPR Sim's score rests on its rule for the base under power, on the report's page.
-fn whole_base_section(report: &Report) -> Result<String, String> {
-    let means = whole_base_means(report)?;
-    let pair = &report.whole_base_pair;
-    let (hpr, openrocket) = pair.mean_absolute_error_percent;
-    Ok(format!(
-        "\n## HPR Sim with the whole base under power\n\nWhile a motor burns, HPR Sim takes the \
-         motor case's area off its base drag, and OpenRocket 24.12 keeps the whole base. \
-         Measurements don't support HPR Sim's rule \
-         ([issue #633]({}633)). Flown again with the whole base \
-         kept ([the flights](../benchmark/checks/hpr-sim-whole-base.json)), HPR Sim's mean \
-         absolute error is {:.2}% and its mean error {}%, on {} flights. Against OpenRocket's \
-         {openrocket:.2}% that is a difference of {}, HPR Sim's less OpenRocket's. It is \
-         then closer on {} and OpenRocket on {}.\n",
-        known_issues::ISSUE_URL,
-        hpr,
-        signed(means.mean_error_percent, 2),
-        means.flights,
-        match signed(pair.difference, 2) {
-            size if size == "0.00" => "less than 0.01 points".to_owned(),
-            size => format!("{size} points"),
-        },
-        pair.closer.0,
-        pair.closer.1,
-    ))
-}
-
 /// The flights, each with its log and every simulator's reading and error.
 fn flight_table(cases: &Cases, report: &Report) -> String {
     let mut table = String::from(
@@ -899,8 +823,7 @@ fn docs_page(root: &Path, report: &Report) -> Result<String, String> {
     let cases = benchmark::read_cases(root).map_err(|error| error.to_string())?;
     let page = fs::read_to_string(root.join(DOCS_PAGE))
         .map_err(|error| format!("reading {DOCS_PAGE}: {error}"))?;
-    let scores = format!("{}\n{}", docs_scores(report), docs_whole_base(report)?);
-    let page = with_region(&page, "scores", &scores)?;
+    let page = with_region(&page, "scores", &docs_scores(report))?;
     with_region(&page, "flights", &docs_flights(&cases, report))
 }
 
@@ -958,48 +881,6 @@ fn docs_scores(report: &Report) -> String {
         text.push_str(&docs_pair(pair));
     }
     text
-}
-
-/// The docs page's word on HPR Sim's rule for the base under power.
-fn docs_whole_base(report: &Report) -> Result<String, String> {
-    let means = whole_base_means(report)?;
-    let pair = &report.whole_base_pair;
-    let openrocket = report
-        .scores
-        .iter()
-        .find(|score| score.simulator == "OpenRocket")
-        .and_then(|score| score.flown.as_ref())
-        .ok_or("OpenRocket flew no flight")?;
-    let row = |name: &str, means: &Means, closer: usize| {
-        format!(
-            "| {name} | {:.1} | {} | {closer} |\n",
-            means.mean_absolute_error_percent,
-            signed(means.mean_error_percent, 1),
-        )
-    };
-    let left = match format!("{:.1}", pair.difference.abs()) {
-        size if size == "0.0" => {
-            "The two are then level, so that rule is all of HPR Sim's lead".to_owned()
-        }
-        size if pair.difference > 0.0 => {
-            format!(
-                "OpenRocket is then ahead by {size} points, so that rule is all of HPR Sim's lead"
-            )
-        }
-        size => format!("HPR Sim is then ahead by {size} points"),
-    };
-    Ok(format!(
-        "**One rule in HPR Sim's drag favors it here.** While a motor burns, HPR Sim takes the motor \
-         case's area off the drag of the rocket's base. OpenRocket keeps the whole base, and wind-tunnel \
-         tests don't support HPR Sim's rule. It makes HPR Sim's apogees higher, and most of them here \
-         are too low. Changing the rule is [open work]({}633). With the whole base kept, HPR Sim \
-         would have scored:\n\n\
-         | With the whole base kept | Mean absolute apogee error, % | Mean apogee error, % | \
-         Flights it came closer on |\n|---|---:|---:|---:|\n{}{}\n{left}.\n",
-        known_issues::ISSUE_URL,
-        row("HPR Sim", means, pair.closer.0),
-        row("OpenRocket, as above", openrocket, pair.closer.1),
-    ))
 }
 
 /// `count` of `what`, in the plural but for one.
@@ -1180,30 +1061,6 @@ mod tests {
         let pair = report.pairs.iter().find(two).expect("compared");
         let (low, high) = pair.interval.expect("11 rockets give one");
         assert!(low < 0.0 && high > 0.0, "{low} to {high}");
-        // The rule that favors HPR Sim: it lifts every one of its apogees, seven of which read low,
-        // and without it the lead is gone. The page and the decision record say each.
-        let whole = report.whole_base.flown.as_ref().expect("it flew");
-        let rows = &report.scores.iter().find(|s| s.simulator == "HPR Sim");
-        let rows = &rows.expect("scored").cases;
-        assert_eq!(
-            rows.iter().filter(|r| r.error_percent < Some(0.0)).count(),
-            7
-        );
-        for (with, without) in rows.iter().zip(&report.whole_base.cases) {
-            assert!(with.apogee_m > without.apogee_m, "{}", with.case);
-        }
-        let left = report.whole_base_pair.difference.abs();
-        assert!(left < 0.01, "{left}");
-        let lead = format!(
-            "With the whole base kept, its mean absolute error is {:.2}% and its mean error {}%. The \
-             gap to OpenRocket's falls from {:.2} points to less than 0.01. HPR Sim is then closer on \
-             {} flights and OpenRocket on {}.",
-            whole.mean_absolute_error_percent,
-            signed(whole.mean_error_percent, 2),
-            pair.difference.abs(),
-            report.whole_base_pair.closer.0,
-            report.whole_base_pair.closer.1,
-        );
         // The other pages that say OpenRocket's miss or who is ahead.
         let miss = format!(
             "OpenRocket's apogees miss the same 12 flights by {:.1}% on average.** That's too close \
@@ -1212,10 +1069,6 @@ mod tests {
         );
         for (page, said) in [
             (DOCS_PAGE, ways.as_str()),
-            (
-                "docs/decisions/0471-the-open-benchmark-one-number-a-flight-one-rule.md",
-                lead.as_str(),
-            ),
             ("docs/start-here.md", miss.as_str()),
             (
                 "docs/simulator-compared.md",
@@ -1429,23 +1282,6 @@ mod tests {
         let hpr = root.join(HPR_FILE).display().to_string();
         assert_eq!(named(&root, &hpr), hpr);
         assert_eq!(named(&root, "no-such-file.json"), "no-such-file.json");
-    }
-
-    /// The whole-base flights are refused once HPR Sim's own have moved from under them.
-    #[test]
-    fn the_whole_base_flights_go_stale_with_hpr_sims() {
-        let (root, cases) = (root(), cases());
-        let text = fs::read_to_string(root.join(WHOLE_BASE_FILE)).expect("its file");
-        assert!(whole_base_of(&root, &cases, &text).is_ok());
-        let mut file: Predictions = serde_json::from_str(&text).expect("it reads");
-        let beside = file
-            .record
-            .as_mut()
-            .and_then(|r| r.pointer_mut("/beside_apogees_m/astra"));
-        *beside.expect("recorded") = json!(1.0);
-        let text = pretty(&file).expect("it writes");
-        let error = whole_base_of(&root, &cases, &text).expect_err("refused");
-        assert!(error.contains("other flights of HPR Sim's"), "{error}");
     }
 
     /// The bootstrap draws whole rockets. With one flight each, n rockets of values 0 and 1 in

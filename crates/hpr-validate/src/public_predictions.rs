@@ -184,31 +184,39 @@ pub struct Revision {
 /// [adr-362]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md
 /// [adr-363]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0363-m1-14b10-in-three-the-tip-off-reference-at-rocketpys-rewritten-phase-first.md
 /// [adr-434]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md
-pub const REVISIONS: [Revision; 4] = [
+pub const REVISIONS: [Revision; 5] = [
     Revision {
         id: "astra",
-        apogee_m: 3037.1,
-        height_apogee_m: 3155.3,
+        apogee_m: 3018.4,
+        height_apogee_m: 3135.8,
         catalog_apogee_m: None,
         because: "M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Astra has \
-                  two rail buttons, so between the forward button's leaving the rail and the \
-                  aft one's it turns about the aft button, and it leaves the rail turning \
-                  (ADR-357, ADR-358). Nothing in its design or inputs changed.",
+                  two rail buttons, so between the forward button's leaving the rail and the aft \
+                  one's it turns about the aft button, and it leaves the rail turning (ADR-357, \
+                  ADR-358). Nothing in its design or inputs changed. Then three changes to HPR \
+                  Sim's aerodynamics moved it again, from 3037.1 m to 3018.4 m together: the \
+                  drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to \
+                  measured flat bases and kept whole while the motor burns (ADR-491), and the \
+                  fins' force at large angles (ADR-494).",
     },
     Revision {
         id: "andromeda",
-        apogee_m: 3580.6,
-        height_apogee_m: 3729.1,
-        catalog_apogee_m: Some(3050.0),
+        apogee_m: 3616.3,
+        height_apogee_m: 3766.5,
+        catalog_apogee_m: Some(3049.5),
         because: "M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Andromeda \
-                  has two rail buttons, so between the forward button's leaving the rail and \
-                  the aft one's it turns about the aft button, and it leaves the rail turning \
-                  (ADR-357, ADR-358). Nothing in its design or inputs changed.",
+                  has two rail buttons, so between the forward button's leaving the rail and the \
+                  aft one's it turns about the aft button, and it leaves the rail turning \
+                  (ADR-357, ADR-358). Nothing in its design or inputs changed. Then three \
+                  changes to HPR Sim's aerodynamics moved it again, from 3580.6 m to 3616.3 m \
+                  together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), \
+                  base drag held to measured flat bases and kept whole while the motor burns \
+                  (ADR-491), and the fins' force at large angles (ADR-494).",
     },
     Revision {
         id: "erebus-11",
-        apogee_m: 2759.6,
-        height_apogee_m: 2856.0,
+        apogee_m: 2738.0,
+        height_apogee_m: 2833.5,
         catalog_apogee_m: None,
         because: "Two changes to HPR Sim. M1.14i3 (ADR-362) changed its base drag below Mach \
                   0.8: behind a boattail the base is d_B/d of a flat base's value (NASA TR \
@@ -218,18 +226,35 @@ pub const REVISIONS: [Revision; 4] = [
                   its apogee rose 46.0 m to 2760.1 m. Then M1.14b15 (ADR-363, decision 1) made \
                   the tip-off phase the default: Erebus 11 has two rail buttons and leaves the \
                   rail turning (ADR-357, ADR-358), which took 0.5 m off. Nothing in its design \
-                  or inputs changed.",
+                  or inputs changed. Then three changes to HPR Sim's aerodynamics moved it \
+                  again, from 2759.6 m to 2738.0 m together: the drag of noses, steps and \
+                  airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and \
+                  kept whole while the motor burns (ADR-491), and the fins' force at large \
+                  angles (ADR-494).",
     },
     Revision {
         id: "macie-xl-1",
-        apogee_m: 706.0,
-        height_apogee_m: 706.1,
+        apogee_m: 700.2,
+        height_apogee_m: 700.3,
         catalog_apogee_m: None,
         because: "M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose \
-                  digest names a bundled curve file now flies that file's own masses, 310.016 g of \
-                  propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged \
-                  prediction flew that file's thrust with the masses of the motor's first file, \
-                  313.6 g and 555.52 g.",
+                  digest names a bundled curve file now flies that file's own masses, 310.016 g \
+                  of propellant and 555.072 g loaded, which are the ones OpenRocket flies. The \
+                  merged prediction flew that file's thrust with the masses of the motor's first \
+                  file, 313.6 g and 555.52 g. Then three changes to HPR Sim's aerodynamics moved \
+                  it again, from 706.0 m to 700.2 m together: the drag of noses, steps and \
+                  airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and \
+                  kept whole while the motor burns (ADR-491), and the fins' force at large \
+                  angles (ADR-494).",
+    },
+    Revision {
+        id: "macie-xl-2",
+        apogee_m: 687.6,
+        height_apogee_m: 687.6,
+        catalog_apogee_m: None,
+        because: "Two changes to HPR Sim's aerodynamics: base drag held to measured flat bases \
+                  and kept whole while the motor burns (ADR-491), and the fins' force at large \
+                  angles (ADR-494). Nothing in its design or inputs changed.",
     },
 ];
 

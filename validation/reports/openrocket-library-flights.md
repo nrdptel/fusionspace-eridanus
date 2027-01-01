@@ -29,8 +29,8 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 - mass at rod clearance: 35 compared, median +0.001%, mean absolute 0.034%, from -0.781% to +0.072%
 - center of mass at rod clearance: 35 compared, median -0.0004 cal, mean absolute 0.0121 cal, from -0.1102 cal to +0.0198 cal
 - descents compared: 34; not compared: neither tool deploys a device: 1
-- 31 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.07%, from -1.58% to +0.04%; flight time median -0.87%, mean absolute 1.96%, from -7.12% to +3.13%; every deployment within its target in 21; meeting every target 19, and 29 once each deployment that misses is held by what is left of it
-- 3 with a named cause for the apogee: landing speed median +0.02%, mean absolute 0.02%, from +0.02% to +0.02%; flight time median -7.31%, mean absolute 7.29%, from -7.81% to -6.75%; every deployment within its target in 3; meeting every target 0, and 0 once each deployment that misses is held by what is left of it
+- 31 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.07%, from -1.58% to +0.04%; flight time median -0.87%, mean absolute 1.97%, from -7.12% to +3.13%; every deployment within its target in 21; meeting every target 19, and 29 once each deployment that misses is held by what is left of it
+- 3 with a named cause for the apogee: landing speed median +0.02%, mean absolute 0.02%, from +0.02% to +0.02%; flight time median -7.30%, mean absolute 7.28%, from -7.80% to -6.74%; every deployment within its target in 3; meeting every target 0, and 0 once each deployment that misses is held by what is left of it
 - the nose's column swapped in, on hpr's own thrust and mass: 2 flights in the line, 2 swapped
 
 | flight | Mach | site | apogee Δ | max speed Δ | margin Δ (cal) | at OR's α (cal) | CG Δ (cal) | CP Δ (cal) | launch mass Δ | rod-clearance mass Δ | named cause |

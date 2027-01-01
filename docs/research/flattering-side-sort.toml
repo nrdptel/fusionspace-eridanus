@@ -2384,7 +2384,7 @@ title = "Evidence G41: base drag behind a hobby rocket's boattail below Mach 0.8
 sort = "unknown"
 bears_on = "base drag behind a boattail below Mach 0.8, so apogee"
 side = "sign not measured"
-evidence = "The boattail base rule rests on one missile flight (Hermes A-3A); no hobby rocket's is measured. Against six tunnel cones (TN D-4821) it reads 0.010 to 0.040 high at Mach 0.3 to 0.4, 0.024 to 0.065 at 0.6 to 0.8."
+evidence = "The boattail base rule rests on one missile flight (Hermes A-3A); no hobby rocket's is measured. Against six tunnel cones (TN D-4821) it reads 0.021 to 0.043 high at Mach 0.3 to 0.4, 0.021 to 0.056 at 0.6 to 0.8."
 warned = true
 warned_by = "KnownIssue::BoattailBaseDrag in crates/hpr-sim/src/issues.rs (M10.2b13): a base the boattail rule relieves, on any vehicle the flight flies, at any speed"
 

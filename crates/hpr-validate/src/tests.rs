@@ -3400,9 +3400,9 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
         );
     }
     // Each row's reason is its revision's in the code's list, and the means on the merged
-    // predictions are given exactly when that list holds one. Today it holds three: Astra,
-    // Andromeda and Erebus 11, each revised by the tip-off phase's becoming the default
-    // (M1.14b15, ADR-363), Erebus 11 by M1.14i3's base drag behind a boattail too (ADR-362).
+    // predictions are given exactly when that list holds one. Today it holds all five: each
+    // was revised by the base drag of ADR-491 and the fins' force of ADR-494, the first four by an
+    // earlier change too.
     for row in &report.predicted_first {
         let listed = REVISIONS.iter().find(|revision| revision.id == row.id);
         assert_eq!(
@@ -3422,8 +3422,14 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
     );
     assert_eq!(
         REVISIONS.map(|revision| revision.id),
-        ["astra", "andromeda", "erebus-11", "macie-xl-1"],
-        "this record: three revised when written, and the masses a design's file names since"
+        [
+            "astra",
+            "andromeda",
+            "erebus-11",
+            "macie-xl-1",
+            "macie-xl-2"
+        ],
+        "every merged prediction has been revised since"
     );
 
     // The means, worked here from the rows: over all 12, and over each part.
@@ -3575,15 +3581,11 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
 
     // A prediction moved off its merged number, with no revision, does not hold together
     // either, whichever way it moves: the mechanism the comparison must have (ADR-328 §1b). Nor
-    // does a revised one moved off its revision's number. Astra, the first row, is revised (the
-    // tip-off phase, M1.14b15); the first row with no revision is held to its merged number.
-    let unrevised = report
-        .predicted_first
-        .iter()
-        .position(|row| REVISIONS.iter().all(|revision| revision.id != row.id))
-        .expect("a row that flies as it was merged");
-    assert_eq!(report.predicted_first[0].id, "astra");
-    for (index, says) in [(unrevised, "REVISIONS"), (0, "its revision says")] {
+    // does a revised one moved off its revision's number. Every row is revised now, so each is held
+    // to its revision; `held_to`'s own test holds an unrevised one to its merged number.
+    for (index, row) in report.predicted_first.iter().enumerate() {
+        assert!(REVISIONS.iter().any(|revision| revision.id == row.id));
+        let says = "its revision says";
         for moved_m in [-1.0, 1.0] {
             let mut moved = report.clone();
             let row = &mut moved.predicted_first[index];
@@ -3646,7 +3648,8 @@ fn a_revised_prediction_gives_the_means_on_the_merged_ones_beside_todays() {
         astra.merged_apogee_error_percent,
         astra.apogee_error_percent,
     );
-    assert!((todays_m - merged_m - 100.0).abs() < 0.1);
+    // Astra flies 18.7 m below its merged prediction today (its revision, ADR-491 and ADR-494).
+    assert!((todays_m - merged_m - 81.3).abs() < 0.1);
 
     let summary = summarize(&report.flights, &report.predicted_first);
     let seven = report.flights.iter().map(|row| row.apogee_error_percent);
@@ -4068,32 +4071,24 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
     );
     // A prediction moved from the number first merged, however it got into the file: the writer
     // checks the same thing before it writes, so it refuses a flown one that moved too.
-    // Astra's is revised (the tip-off phase, M1.14b15), so it is held to its revision's number;
-    // the second design-file flight, with no revision, is held to its merged one.
+    // Astra's is revised, so it is held to its revision's number, and so is the second design-file
+    // flight's.
     let moved = altered(&|report| report.flights[0].predicted_apogee_m += 0.5);
     let error = moved.check_consistent(&moved.to_markdown()).unwrap_err();
     assert!(
-        error.contains("astra") && error.contains("its revision says 3037.1 m"),
+        error.contains("astra") && error.contains("its revision says 3018.4 m"),
         "{error}"
     );
     let id = report.design_file_flights[1].id.clone();
-    assert!(
-        crate::public_predictions::REVISIONS
-            .iter()
-            .all(|revision| revision.id != id),
-        "{id} flies as it was merged"
-    );
-    let merged_m = crate::public_predictions::MERGED
+    let revised_m = crate::public_predictions::REVISIONS
         .iter()
-        .find(|merged| merged.id == id)
-        .expect("its merged prediction")
+        .find(|revision| revision.id == id)
+        .expect("its revision")
         .apogee_m;
-    let unrevised = altered(&|report| report.design_file_flights[1].predicted_apogee_m += 0.5);
-    let error = unrevised
-        .check_consistent(&unrevised.to_markdown())
-        .unwrap_err();
+    let second = altered(&|report| report.design_file_flights[1].predicted_apogee_m += 0.5);
+    let error = second.check_consistent(&second.to_markdown()).unwrap_err();
     assert!(
-        error.contains(&id) && error.contains(&format!("merged prediction is {merged_m} m")),
+        error.contains(&id) && error.contains(&format!("its revision says {revised_m} m")),
         "{error}"
     );
     // Erebus 11 is held to its revision's height (ADR-362, then the tip-off default), not the
@@ -4103,7 +4098,7 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
         lower
             .check_consistent(&lower.to_markdown())
             .unwrap_err()
-            .contains("its revision says 2856 m"),
+            .contains("its revision says 2833.5 m"),
         "{}",
         lower.check_consistent(&lower.to_markdown()).unwrap_err()
     );
@@ -4120,7 +4115,7 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
         .check_consistent(&recurved.to_markdown())
         .unwrap_err();
     assert!(
-        error.contains("catalog curve's apogee") && error.contains("its revision says 3050 m"),
+        error.contains("catalog curve's apogee") && error.contains("its revision says 3049.5 m"),
         "{error}"
     );
     let uncurved = altered(&|report| report.flights[1].catalog_curve = None);
@@ -4478,11 +4473,11 @@ fn a_design_file_prediction_that_changes_or_stops_holding_fails() {
     let moved = altered(&|report| report.design_file_flights[0].predicted_apogee_m += 0.5);
     let error = fails(&moved);
     assert!(
-        error.contains("macie-xl-1") && error.contains("its revision says 706 m"),
+        error.contains("macie-xl-1") && error.contains("its revision says 700.2 m"),
         "{error}"
     );
     let lower = altered(&|report| report.design_file_flights[1].predicted_height_apogee_m -= 0.2);
-    assert!(fails(&lower).contains("merged prediction is 692.7 m"));
+    assert!(fails(&lower).contains("its revision says 687.6 m"));
     let nan = altered(&|report| report.design_file_flights[1].predicted_apogee_m = f64::NAN);
     assert!(fails(&nan).contains("predicted apogee"));
     let light = altered(&|report| report.design_file_flights[0].liftoff_mass_kg = 3.0);

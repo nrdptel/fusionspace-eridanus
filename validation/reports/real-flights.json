@@ -36,21 +36,21 @@
       "altimeter": "barometric, assumed",
       "altimeter_evidence": "the team's own avionics, filtered by a method the example doesn't record: barometric assumed, as hobby altimeters are",
       "log_apogee_m": 458.971,
-      "hpr_apogee_m": 464.0606074219696,
-      "hpr_height_apogee_m": 464.76055517671716,
-      "apogee_error_percent": 1.1089169951847977,
+      "hpr_apogee_m": 460.74063057341766,
+      "hpr_height_apogee_m": 461.4355226959776,
+      "apogee_error_percent": 0.3855647902411389,
       "log_time_to_apogee_s": 9.45849567723343,
-      "hpr_time_to_apogee_s": 9.497798664053814,
-      "trace_rms_m": 3.7031318947157663,
-      "trace_rms_percent": 0.8068335242783893,
-      "hpr_max_mach": 0.26462778827747224,
-      "trace_rows": 161,
+      "hpr_time_to_apogee_s": 9.45490494537056,
+      "trace_rms_m": 2.265742972799862,
+      "trace_rms_percent": 0.49365710966485066,
+      "hpr_max_mach": 0.2544788313705621,
+      "trace_rows": 160,
       "total_impulse_ns": 2070.992004545454,
       "negative_thrust_zeroed_ns": 0.0,
       "example_drag_source": "bella_lui_flight_sim.ipynb:94-95, :453-484 (power off and on, times 1)",
-      "example_drag_apogee_m": 460.0832049573206,
-      "example_drag_apogee_error_percent": 0.24232575856004282,
-      "example_drag_trace_rms_m": 2.054085479800437,
+      "example_drag_apogee_m": 460.0561910679261,
+      "example_drag_apogee_error_percent": 0.23644000774037477,
+      "example_drag_trace_rms_m": 2.045119890758443,
       "recorded_thrust": null,
       "pressure_reading_max_m": null,
       "pressure_reading_apogee_m": null,
@@ -93,29 +93,29 @@
       "altimeter": "barometric",
       "altimeter_evidence": "a Featherweight Raven (RocketPy's tests/acceptance/test_ndrt_2020_rocket.py:190), a barometric altimeter, in feet above the pad",
       "log_apogee_m": 1320.3570240000001,
-      "hpr_apogee_m": 1457.5017925239604,
-      "hpr_height_apogee_m": 1432.677469281113,
-      "apogee_error_percent": 10.386945805649018,
+      "hpr_apogee_m": 1443.9127824343084,
+      "hpr_height_apogee_m": 1419.209302910458,
+      "apogee_error_percent": 9.357753712704014,
       "log_time_to_apogee_s": 15.755455024631633,
-      "hpr_time_to_apogee_s": 16.71064579119901,
-      "trace_rms_m": 89.84844075982154,
-      "trace_rms_percent": 6.804859528646817,
-      "hpr_max_mach": 0.5364534365538915,
+      "hpr_time_to_apogee_s": 16.607230889987125,
+      "trace_rms_m": 83.51911380004918,
+      "trace_rms_percent": 6.3254947171053315,
+      "hpr_max_mach": 0.5341869998538049,
       "trace_rows": 316,
       "total_impulse_ns": 4894.9055,
       "negative_thrust_zeroed_ns": 0.0,
       "example_drag_source": "ndrt_2020_flight_sim.ipynb:91 and :316-317 (the drag coefficient, power off and on)",
-      "example_drag_apogee_m": 1322.5152944724612,
-      "example_drag_apogee_error_percent": 0.16346112704596982,
-      "example_drag_trace_rms_m": 31.650610439245785,
+      "example_drag_apogee_m": 1323.6818491813513,
+      "example_drag_apogee_error_percent": 0.25181258711970284,
+      "example_drag_trace_rms_m": 32.084767053153314,
       "recorded_thrust": null,
       "pressure_reading_max_m": null,
       "pressure_reading_apogee_m": null,
       "gnss_apogee_m": null,
-      "inputs_sha256": "69663e89f2f8301952ee44d6d23def1657a9af1f016bc385cdf296628d15bdc2",
+      "inputs_sha256": "a2a20d35ba59dd4c09bc2052865bc87f4e9d962a2b70062dc0d1dfd08c88b5c3",
       "note": "",
       "explanation_kind": "drag",
-      "explanation": "consistent with hpr's drag. On the example's own drag, a constant 0.44 the notebook gives no source for, the apogee is within the target. hpr's own drag is lower, as the predicted-mode comparison with RocketPy flying the same constant found (+10.3% in apogee), and the design's fin edges and finish are placeholders, since the example records none."
+      "explanation": "consistent with hpr's drag. On the example's own drag, a constant 0.44 the notebook gives no source for, the apogee is within the target. hpr's own drag is lower, as the predicted-mode comparison with RocketPy flying the same constant found (+9.4% in apogee), and the design's fin edges and finish are placeholders, since the example records none."
     },
     {
       "id": "prometheus-2022",
@@ -150,21 +150,21 @@
       "altimeter": "barometric",
       "altimeter_evidence": "an Altus Metrum TeleMetrum: its height column is the standard atmosphere's altitude of its pressure column less the first row's (the gap is below)",
       "log_apogee_m": 3895.83,
-      "hpr_apogee_m": 3536.6296399047715,
-      "hpr_height_apogee_m": 3796.407842833434,
-      "apogee_error_percent": -9.220124083833957,
+      "hpr_apogee_m": 3457.461392341086,
+      "hpr_height_apogee_m": 3712.142047924048,
+      "apogee_error_percent": -11.252251963225136,
       "log_time_to_apogee_s": 28.441315789473684,
-      "hpr_time_to_apogee_s": 26.502195716299088,
-      "trace_rms_m": 196.194519584063,
-      "trace_rms_percent": 5.0360133677307015,
-      "hpr_max_mach": 0.9589407427555132,
-      "trace_rows": 2870,
+      "hpr_time_to_apogee_s": 26.255261937391584,
+      "trace_rms_m": 233.0002949203061,
+      "trace_rms_percent": 5.9807613504774615,
+      "hpr_max_mach": 0.9305517303030265,
+      "trace_rows": 2839,
       "total_impulse_ns": 7579.081310500001,
       "negative_thrust_zeroed_ns": 0.0,
       "example_drag_source": "prometheus_2022_flight_sim.ipynb:224-261 (`prometheus_cd_at_ma` from Mach 0.15, where it starts to change, and power on 1.02 times it)",
-      "example_drag_apogee_m": 3899.3415603959647,
-      "example_drag_apogee_error_percent": 0.09013638675108532,
-      "example_drag_trace_rms_m": 95.93126683184644,
+      "example_drag_apogee_m": 3899.3116777599234,
+      "example_drag_apogee_error_percent": 0.08936934516966895,
+      "example_drag_trace_rms_m": 95.93050422625112,
       "recorded_thrust": null,
       "pressure_reading_max_m": 0.19515728329315607,
       "pressure_reading_apogee_m": -0.18555690332686936,
@@ -215,25 +215,25 @@
       "altimeter": "barometric",
       "altimeter_evidence": "a Missile Works RRC3 (juno3/README.txt:21): its height column is the standard atmosphere's altitude of its pressure column less the first row's (the gap is below)",
       "log_apogee_m": 3151.507,
-      "hpr_apogee_m": 2976.686419664891,
-      "hpr_height_apogee_m": 3231.387027803913,
-      "apogee_error_percent": -5.547205839463749,
+      "hpr_apogee_m": 2927.9267816408374,
+      "hpr_height_apogee_m": 3179.3542646099268,
+      "apogee_error_percent": -7.094390663233897,
       "log_time_to_apogee_s": 23.624469738141922,
-      "hpr_time_to_apogee_s": 25.761676395962482,
-      "trace_rms_m": 207.39416062643812,
-      "trace_rms_percent": 6.5807932721215,
-      "hpr_max_mach": 0.7315113106441143,
+      "hpr_time_to_apogee_s": 25.543832173103123,
+      "trace_rms_m": 230.00444559827292,
+      "trace_rms_percent": 7.29823686250016,
+      "hpr_max_mach": 0.72657066890828,
       "trace_rows": 473,
       "total_impulse_ns": 8802.620990250454,
       "negative_thrust_zeroed_ns": 2.6209902504597267,
       "example_drag_source": "juno3_flight_sim.ipynb:244-251, :356-359 (`drag_curve.csv`, scaled to 0.38 at Mach 0.6 \"from CFD analysis\")",
-      "example_drag_apogee_m": 2891.7417090850668,
-      "example_drag_apogee_error_percent": -8.24257381991959,
-      "example_drag_trace_rms_m": 243.1938974261329,
+      "example_drag_apogee_m": 2878.5551795647334,
+      "example_drag_apogee_error_percent": -8.660993627342938,
+      "example_drag_trace_rms_m": 249.53364357843253,
       "recorded_thrust": {
         "impulse_ns": 9251.717584802198,
-        "apogee_m": 3246.6046589355856,
-        "apogee_error_percent": 3.0175296750280265
+        "apogee_m": 3194.872891574768,
+        "apogee_error_percent": 1.376036657217256
       },
       "pressure_reading_max_m": 1.3212411887507187,
       "pressure_reading_apogee_m": -1.3212411887507187,
@@ -284,29 +284,29 @@
       "altimeter": "barometric, assumed",
       "altimeter_evidence": "the CATS Vega EuRoC 2023 required, its radio telemetry: the Kalman filter's height from a barometer and an accelerometer, sent in whole meters cut toward zero (as matched on its sister flights' logs), with no pressure; barometric assumed",
       "log_apogee_m": 2785.0,
-      "hpr_apogee_m": 2945.4765840775126,
-      "hpr_height_apogee_m": 3051.560821251373,
-      "apogee_error_percent": 5.762175370826305,
+      "hpr_apogee_m": 2932.9622745533934,
+      "hpr_height_apogee_m": 3038.7017761146335,
+      "apogee_error_percent": 5.3128285297448254,
       "log_time_to_apogee_s": 22.375,
-      "hpr_time_to_apogee_s": 22.67518090519904,
-      "trace_rms_m": 124.2489456106801,
-      "trace_rms_percent": 4.46136249948582,
-      "hpr_max_mach": 0.9329611873702766,
+      "hpr_time_to_apogee_s": 22.62158225441921,
+      "trace_rms_m": 115.85851199148624,
+      "trace_rms_percent": 4.160090197180834,
+      "hpr_max_mach": 0.9221353554233735,
       "trace_rows": 120,
       "total_impulse_ns": 3617.98,
       "negative_thrust_zeroed_ns": 0.0,
       "example_drag_source": "cavour_flight_sim.ipynb:250-251",
-      "example_drag_apogee_m": 2724.5653698909528,
-      "example_drag_apogee_error_percent": -2.1700046717790755,
-      "example_drag_trace_rms_m": 27.102920842099635,
+      "example_drag_apogee_m": 2723.6311121185067,
+      "example_drag_apogee_error_percent": -2.203550731830997,
+      "example_drag_trace_rms_m": 27.447256854628765,
       "recorded_thrust": null,
       "pressure_reading_max_m": null,
       "pressure_reading_apogee_m": null,
       "gnss_apogee_m": null,
-      "inputs_sha256": "7aa1608acf11b67e0fdfc2ce395ab83bd05bd233f47a70f520fda668f052f486",
+      "inputs_sha256": "4726cd9d70a3cff70feecbb957aa6854116f1b0f572ed1d95c092ed31982ad10",
       "note": "the log is read to 23.6 s, the first row the team's ground-station log tags Drogue: past it, the radio telemetry's filtered height rises 8 m in 0.2 s, to 2789 m, faster than the rocket can climb and about 2 s before the drogue channel's continuity is first lost (25.6 s); the coast's peak before it is 2785 m",
       "explanation_kind": "drag",
-      "explanation": "consistent with hpr's drag. On the example's own curves, labeled RASAero II, the apogee is within the target. hpr's drag is below them: at Mach 0.3, 8.3% below power off and 18.3% below power on (the aerodynamics page's comparison; the power-on gap's cause is open), and the design's fin edges are placeholders, since the example records none."
+      "explanation": "consistent with hpr's drag. On the example's own curves, labeled RASAero II, the apogee is within the target. hpr's drag is below them: at Mach 0.3, 4.7% below power off and 4.6% below power on, a gap that grows to 19% at Mach 0.85 (the aerodynamics page's comparison; its cause is open), and the design's fin edges are placeholders, since the example records none."
     },
     {
       "id": "genesis",
@@ -349,21 +349,21 @@
       "altimeter": "barometric, assumed",
       "altimeter_evidence": "a filtered estimate (`filtered_altitude_AGL`), probably the CATS Vega's barometer and accelerometer Kalman filter: barometric assumed",
       "log_apogee_m": 2916.691650390625,
-      "hpr_apogee_m": 2745.1869991091166,
-      "hpr_height_apogee_m": 2874.4559077825875,
-      "apogee_error_percent": -5.8801091043867855,
+      "hpr_apogee_m": 2688.487632744163,
+      "hpr_height_apogee_m": 2815.379161804755,
+      "apogee_error_percent": -7.824070728076423,
       "log_time_to_apogee_s": 23.329191523370028,
-      "hpr_time_to_apogee_s": 22.44422991714975,
-      "trace_rms_m": 95.5656374192593,
-      "trace_rms_percent": 3.276508074018056,
-      "hpr_max_mach": 0.8539167509907838,
-      "trace_rows": 2244,
+      "hpr_time_to_apogee_s": 22.22566109174937,
+      "trace_rms_m": 126.27637228338779,
+      "trace_rms_percent": 4.329438535831374,
+      "hpr_max_mach": 0.8368651355529962,
+      "trace_rows": 2222,
       "total_impulse_ns": 3617.98,
       "negative_thrust_zeroed_ns": 0.0,
       "example_drag_source": "genesis_flight_sim.ipynb:241-242",
-      "example_drag_apogee_m": 2913.6462411329985,
-      "example_drag_apogee_error_percent": -0.10441313730296532,
-      "example_drag_trace_rms_m": 32.679709290808255,
+      "example_drag_apogee_m": 2912.807899266632,
+      "example_drag_apogee_error_percent": -0.13315604079961413,
+      "example_drag_trace_rms_m": 32.68550617873748,
       "recorded_thrust": null,
       "pressure_reading_max_m": null,
       "pressure_reading_apogee_m": null,
@@ -414,21 +414,21 @@
       "altimeter": "barometric, assumed",
       "altimeter_evidence": "a filtered estimate (`filtered_altitude_AGL`, as Genesis's) from a computer the example doesn't name: barometric assumed",
       "log_apogee_m": 3587.7236328125,
-      "hpr_apogee_m": 3728.0316807470213,
-      "hpr_height_apogee_m": 3893.975847173825,
-      "apogee_error_percent": 3.9107819412648155,
+      "hpr_apogee_m": 3713.717502150326,
+      "hpr_height_apogee_m": 3879.006666129927,
+      "apogee_error_percent": 3.511805318155353,
       "log_time_to_apogee_s": 25.250236133577225,
-      "hpr_time_to_apogee_s": 26.493320068216242,
-      "trace_rms_m": 68.85495822489435,
-      "trace_rms_percent": 1.9191823359849305,
-      "hpr_max_mach": 0.9936064167689963,
+      "hpr_time_to_apogee_s": 26.461407398165008,
+      "trace_rms_m": 68.76005234056989,
+      "trace_rms_percent": 1.9165370406936078,
+      "hpr_max_mach": 0.9805920635523764,
       "trace_rows": 2526,
       "total_impulse_ns": 5199.604636,
       "negative_thrust_zeroed_ns": 0.0,
       "example_drag_source": "lince_flight_sim.ipynb:240-241",
-      "example_drag_apogee_m": 3146.2194265787807,
-      "example_drag_apogee_error_percent": -12.305970342749447,
-      "example_drag_trace_rms_m": 281.9127544299272,
+      "example_drag_apogee_m": 3145.8869028657996,
+      "example_drag_apogee_error_percent": -12.31523871866168,
+      "example_drag_trace_rms_m": 282.10028626480187,
       "recorded_thrust": null,
       "pressure_reading_max_m": null,
       "pressure_reading_apogee_m": null,
@@ -459,13 +459,13 @@
       "merged_apogee_m": 3037.1,
       "merged_height_apogee_m": 3155.4,
       "merged_apogee_error_percent": -6.53523970136577,
-      "hpr_apogee_m": 3037.0918723809427,
-      "hpr_height_apogee_m": 3155.3345824138596,
-      "apogee_error_percent": -6.5354898235109005,
-      "revised_because": "M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Astra has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed.",
+      "hpr_apogee_m": 3018.402946472067,
+      "hpr_height_apogee_m": 3135.833021767537,
+      "apogee_error_percent": -7.110629259259477,
+      "revised_because": "M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Astra has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed. Then three changes to HPR Sim's aerodynamics moved it again, from 3037.1 m to 3018.4 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).",
       "all_inputs_traced": true,
       "untraced": [],
-      "hpr_max_mach": 0.9107863618582454,
+      "hpr_max_mach": 0.9005772167190131,
       "catalog_curve": null,
       "openrocket_stored": null
     },
@@ -488,20 +488,20 @@
       "merged_apogee_m": 3581.0,
       "merged_height_apogee_m": 3729.5,
       "merged_apogee_error_percent": 4.142753239573659,
-      "hpr_apogee_m": 3580.5928613847254,
-      "hpr_height_apogee_m": 3729.147845613415,
-      "apogee_error_percent": 4.13091282171696,
-      "revised_because": "M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Andromeda has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed.",
+      "hpr_apogee_m": 3616.3175732801355,
+      "hpr_height_apogee_m": 3766.4977827491434,
+      "apogee_error_percent": 5.169860002805637,
+      "revised_because": "M1.14b15 (ADR-363, decision 1) made the tip-off phase the default. Andromeda has two rail buttons, so between the forward button's leaving the rail and the aft one's it turns about the aft button, and it leaves the rail turning (ADR-357, ADR-358). Nothing in its design or inputs changed. Then three changes to HPR Sim's aerodynamics moved it again, from 3580.6 m to 3616.3 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).",
       "all_inputs_traced": false,
       "untraced": [
         "the flight carried the team's air brakes, and no record says when or how far they opened: none is flown here, so any opening leaves this prediction high",
         "the thrust file holds more impulse than the Cesaroni M2020 reload it is named for is certified at, so the notebook does not settle which motor the logged flight burned"
       ],
-      "hpr_max_mach": 1.0186128217193204,
+      "hpr_max_mach": 1.0140514124425095,
       "catalog_curve": {
         "what": "on the catalog's curve, Cesaroni 8429M2020-P",
-        "apogee_m": 3049.9503309954316,
-        "apogee_error_percent": -11.301249730853604
+        "apogee_m": 3049.471574028382,
+        "apogee_error_percent": -11.315172955841373
       },
       "openrocket_stored": null
     },
@@ -524,13 +524,13 @@
       "merged_apogee_m": 2714.1,
       "merged_height_apogee_m": 2808.7,
       "merged_apogee_error_percent": -9.58278436492489,
-      "hpr_apogee_m": 2759.61843158174,
-      "hpr_height_apogee_m": 2855.9887164882025,
-      "apogee_error_percent": -8.066388563850278,
-      "revised_because": "Two changes to HPR Sim. M1.14i3 (ADR-362) changed its base drag below Mach 0.8: behind a boattail the base is d_B/d of a flat base's value (NASA TR R-100, 1961, p. 11), set on the Hermes A-3A's measured base drag (NACA RM SL55F15), where the old rule read 0.050 to 0.064 high on its largest cross-section and the new one 0.025 to 0.035. Erebus 11 has a boattail, and its apogee rose 46.0 m to 2760.1 m. Then M1.14b15 (ADR-363, decision 1) made the tip-off phase the default: Erebus 11 has two rail buttons and leaves the rail turning (ADR-357, ADR-358), which took 0.5 m off. Nothing in its design or inputs changed.",
+      "hpr_apogee_m": 2737.9500406957413,
+      "hpr_height_apogee_m": 2833.4997734110134,
+      "apogee_error_percent": -8.788246848808251,
+      "revised_because": "Two changes to HPR Sim. M1.14i3 (ADR-362) changed its base drag below Mach 0.8: behind a boattail the base is d_B/d of a flat base's value (NASA TR R-100, 1961, p. 11), set on the Hermes A-3A's measured base drag (NACA RM SL55F15), where the old rule read 0.050 to 0.064 high on its largest cross-section and the new one 0.025 to 0.035. Erebus 11 has a boattail, and its apogee rose 46.0 m to 2760.1 m. Then M1.14b15 (ADR-363, decision 1) made the tip-off phase the default: Erebus 11 has two rail buttons and leaves the rail turning (ADR-357, ADR-358), which took 0.5 m off. Nothing in its design or inputs changed. Then three changes to HPR Sim's aerodynamics moved it again, from 2759.6 m to 2738.0 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).",
       "all_inputs_traced": true,
       "untraced": [],
-      "hpr_max_mach": 0.8774522921037142,
+      "hpr_max_mach": 0.8695813633863851,
       "catalog_curve": null,
       "openrocket_stored": null
     },
@@ -553,17 +553,17 @@
       "merged_apogee_m": 706.2,
       "merged_height_apogee_m": 706.3,
       "merged_apogee_error_percent": -16.205094616337515,
-      "hpr_apogee_m": 706.0050369857114,
-      "hpr_height_apogee_m": 706.0836030985326,
-      "apogee_error_percent": -16.22822815830244,
-      "revised_because": "M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose digest names a bundled curve file now flies that file's own masses, 310.016 g of propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged prediction flew that file's thrust with the masses of the motor's first file, 313.6 g and 555.52 g.",
+      "hpr_apogee_m": 700.2262300148157,
+      "hpr_height_apogee_m": 700.3035163441814,
+      "apogee_error_percent": -16.91391859069646,
+      "revised_because": "M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose digest names a bundled curve file now flies that file's own masses, 310.016 g of propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged prediction flew that file's thrust with the masses of the motor's first file, 313.6 g and 555.52 g. Then three changes to HPR Sim's aerodynamics moved it again, from 706.0 m to 700.2 m together: the drag of noses, steps and airfoil fins past Mach 1 (ADR-490), base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494).",
       "all_inputs_traced": false,
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
         "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in public-predictions.json); the file the design's digest names is flown"
       ],
-      "hpr_max_mach": 0.35417576466498446,
+      "hpr_max_mach": 0.35320277052578214,
       "catalog_curve": null,
       "openrocket_stored": {
         "what": "OpenRocket 24.12's simulation stored in the design file",
@@ -590,17 +590,17 @@
       "merged_apogee_m": 692.6,
       "merged_height_apogee_m": 692.7,
       "merged_apogee_error_percent": -29.16740301477278,
-      "hpr_apogee_m": 692.637902059154,
-      "hpr_height_apogee_m": 692.7135232559336,
-      "apogee_error_percent": -29.1635267495678,
-      "revised_because": null,
+      "hpr_apogee_m": 687.5722294870943,
+      "hpr_height_apogee_m": 687.646749579366,
+      "apogee_error_percent": -29.68159597243212,
+      "revised_because": "Two changes to HPR Sim's aerodynamics: base drag held to measured flat bases and kept whole while the motor burns (ADR-491), and the fins' force at large angles (ADR-494). Nothing in its design or inputs changed.",
       "all_inputs_traced": false,
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
         "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in public-predictions.json); the file the design's digest names is flown"
       ],
-      "hpr_max_mach": 0.36163660960980065,
+      "hpr_max_mach": 0.3608875859014129,
       "catalog_curve": null,
       "openrocket_stored": {
         "what": "OpenRocket 24.12's simulation stored in the design file",
@@ -612,14 +612,14 @@
   "validation_uncertainty": [
     {
       "id": "bella-lui",
-      "comparison_error_m": 5.0896074219696175,
-      "apogee_m": 464.0606074219696,
-      "apogee_step_halved_m": 464.059454370057,
-      "steps": 331,
-      "steps_step_halved": 635,
-      "numerical_m": 0.0018674464243514065,
+      "comparison_error_m": 1.7696305734176576,
+      "apogee_m": 460.74063057341766,
+      "apogee_step_halved_m": 460.7413816064019,
+      "steps": 344,
+      "steps_step_halved": 672,
+      "numerical_m": 0.0012096115159026613,
       "log_apogee_m": 458.971,
-      "height_apogee_m": 464.76055517671716,
+      "height_apogee_m": 461.4355226959776,
       "log_height_m": 459.6631720041993,
       "data": {
         "altimeter": "the team's own avionics",
@@ -635,73 +635,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 468.44167638252986,
-            "high_m": 459.72811598707386
+            "low_m": 465.0552012249377,
+            "high_m": 456.4759268626439
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 441.4094420418572,
-            "high_m": 487.0641690331386
+            "low_m": 438.3632390320884,
+            "high_m": 483.46527786552036
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 462.2844233781317,
-            "high_m": 460.5572380290058
+            "low_m": 458.88966543542506,
+            "high_m": 456.8488436209386
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 463.209294559521,
-            "high_m": 459.6801299944117
+            "low_m": 459.8823921221971,
+            "high_m": 455.85259920106444
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 464.2763849847511,
-            "high_m": 463.42414059395213
+            "low_m": 460.9783294935754,
+            "high_m": 460.0880956835305
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 464.0150520241972,
-            "high_m": 463.68468962777047
+            "low_m": 460.70165766412345,
+            "high_m": 460.36610323869616
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 465.3970900117972,
-            "high_m": 462.7309534302997
+            "low_m": 462.06035438720176,
+            "high_m": 459.429092551146
           }
         ],
-        "local_m": 23.36483547586726,
+        "local_m": 23.108606037797173,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          22.92254285850587,
-          24.681118401760834
+          22.769253066156807,
+          24.614378646557945
         ],
         "hypercube_means_m": [
-          459.1431924531526,
-          458.670321116595
+          455.3292754402132,
+          454.8141087541211
         ],
-        "mean_m": 458.9067567848738,
-        "input_m": 23.75932902781713
+        "mean_m": 455.07169209716716,
+        "input_m": 23.651533829919558
       },
       "validation_m": null,
       "within": null
     },
     {
       "id": "ndrt-2020",
-      "comparison_error_m": 137.14476852396024,
-      "apogee_m": 1457.5017925239604,
-      "apogee_step_halved_m": 1457.5009436619248,
-      "steps": 286,
-      "steps_step_halved": 558,
-      "numerical_m": 0.0013676799756791507,
+      "comparison_error_m": 123.55575843430825,
+      "apogee_m": 1443.9127824343084,
+      "apogee_step_halved_m": 1443.9128700284941,
+      "steps": 290,
+      "steps_step_halved": 566,
+      "numerical_m": 0.00014111660983723054,
       "log_apogee_m": 1320.3570240000001,
-      "height_apogee_m": 1432.677469281113,
+      "height_apogee_m": 1419.209302910458,
       "log_height_m": 1296.815498586383,
       "data": {
         "altimeter": "Featherweight Raven",
@@ -742,73 +742,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 1465.0758949108056,
-            "high_m": 1449.9484639006553
+            "low_m": 1451.4205603473213,
+            "high_m": 1436.429634386613
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 1405.4051854902348,
-            "high_m": 1509.3374003133554
+            "low_m": 1392.07024902481,
+            "high_m": 1495.5736903143365
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 1463.341041444515,
-            "high_m": 1447.518476634996
+            "low_m": 1448.9274042469508,
+            "high_m": 1436.1215362537985
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 1467.4485843452608,
-            "high_m": 1443.6102224258616
+            "low_m": 1452.450626886723,
+            "high_m": 1433.6425003091567
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 1451.042129977526,
-            "high_m": 1462.772913387507
+            "low_m": 1437.7403593483923,
+            "high_m": 1448.9065461707369
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 1460.6899082166717,
-            "high_m": 1453.0921694468666
+            "low_m": 1446.928590823843,
+            "high_m": 1439.685319282714
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 1460.8354767264746,
-            "high_m": 1454.1818856152988
+            "low_m": 1447.232715152568,
+            "high_m": 1440.609431277775
           }
         ],
-        "local_m": 54.97493222292012,
+        "local_m": 54.028794869971485,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          53.394938306669715,
-          55.50188161434425
+          52.23123707644069,
+          54.17883223912208
         ],
         "hypercube_means_m": [
-          1451.6126908570327,
-          1452.1618356843721
+          1439.8975954275686,
+          1440.3574074402404
         ],
-        "mean_m": 1451.8872632707025,
-        "input_m": 54.322294749022646
+        "mean_m": 1440.1275014339044,
+        "input_m": 53.08057411361899
       },
-      "validation_m": 54.61231233028025,
+      "validation_m": 53.37733880254007,
       "within": false
     },
     {
       "id": "prometheus-2022",
-      "comparison_error_m": -359.20036009522846,
-      "apogee_m": 3536.6296399047715,
-      "apogee_step_halved_m": 3536.6300441379008,
-      "steps": 488,
-      "steps_step_halved": 968,
-      "numerical_m": 0.0006482193970552127,
+      "comparison_error_m": -438.3686076589138,
+      "apogee_m": 3457.461392341086,
+      "apogee_step_halved_m": 3457.458523397984,
+      "steps": 479,
+      "steps_step_halved": 953,
+      "numerical_m": 0.004596791081307287,
       "log_apogee_m": 3895.83,
-      "height_apogee_m": 3796.407842833434,
+      "height_apogee_m": 3712.142047924048,
       "log_height_m": 4178.186164328658,
       "data": {
         "altimeter": "Altus Metrum TeleMetrum (MS5607: the log steps its pressure by 1 Pa)",
@@ -855,73 +855,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 3547.294571157414,
-            "high_m": 3525.9380909138054
+            "low_m": 3467.8051870307972,
+            "high_m": 3447.06438337728
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 3436.838969646963,
-            "high_m": 3634.3764522170964
+            "low_m": 3357.723456557461,
+            "high_m": 3554.3869830032895
           },
           {
             "what": "wind east",
             "sigma": 4.47,
-            "low_m": 3439.930704910492,
-            "high_m": 3604.0233996800425
+            "low_m": 3342.8003455171774,
+            "high_m": 3533.066079224448
           },
           {
             "what": "wind north",
             "sigma": 4.47,
-            "low_m": 3497.426163174224,
-            "high_m": 3544.1150499875066
+            "low_m": 3408.1746473167505,
+            "high_m": 3463.266321348324
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 3505.5083759769077,
-            "high_m": 3564.6897130778207
+            "low_m": 3426.9864286521733,
+            "high_m": 3484.942703289543
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 3534.4772003725675,
-            "high_m": 3535.5295187460642
+            "low_m": 3455.3632535229117,
+            "high_m": 3456.3859055390367
           },
           {
             "what": "air",
             "sigma": 8.660254037844386,
-            "low_m": 3606.0572644057092,
-            "high_m": 3470.2394972215106
+            "low_m": 3524.2622937819324,
+            "high_m": 3393.2775552671455
           }
         ],
-        "local_m": 150.44386396181974,
+        "local_m": 157.20992561845878,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          139.22021251665285,
-          141.57498375994484
+          151.54495682771505,
+          155.31372003915902
         ],
         "hypercube_means_m": [
-          3510.649805703126,
-          3509.9498390186873
+          3415.7448595497754,
+          3412.615875060285
         ],
-        "mean_m": 3510.2998223609065,
-        "input_m": 140.04975989439785
+        "mean_m": 3414.18036730503,
+        "input_m": 153.06293018646534
       },
-      "validation_m": 140.41268121318257,
+      "validation_m": 153.395066468819,
       "within": false
     },
     {
       "id": "juno-iii",
-      "comparison_error_m": -174.82058033510884,
-      "apogee_m": 2976.686419664891,
-      "apogee_step_halved_m": 2976.686418171833,
-      "steps": 659,
-      "steps_step_halved": 1172,
-      "numerical_m": 2.4883231248257982e-6,
+      "comparison_error_m": -223.5802183591627,
+      "apogee_m": 2927.9267816408374,
+      "apogee_step_halved_m": 2927.926700326687,
+      "steps": 673,
+      "steps_step_halved": 1197,
+      "numerical_m": 0.00013551262054573233,
       "log_apogee_m": 3151.507,
-      "height_apogee_m": 3231.387027803913,
+      "height_apogee_m": 3179.3542646099268,
       "log_height_m": 3417.720885762884,
       "data": {
         "altimeter": "Missile Works RRC3 (MS5607)",
@@ -974,73 +974,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 2996.472516372123,
-            "high_m": 2957.0074586717865
+            "low_m": 2947.312815790373,
+            "high_m": 2908.6495602960813
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 2862.074254327503,
-            "high_m": 3091.001165586213
+            "low_m": 2814.781292722105,
+            "high_m": 3040.9460297556902
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 2986.2631707064857,
-            "high_m": 2963.0086267812494
+            "low_m": 2937.265332733119,
+            "high_m": 2920.398702249471
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 2999.159255851172,
-            "high_m": 2949.067100157871
+            "low_m": 2951.2819327842217,
+            "high_m": 2901.890165011543
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 2977.8411831645203,
-            "high_m": 2971.2817110868177
+            "low_m": 2931.309082483201,
+            "high_m": 2920.376288647011
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 2995.8518904592966,
-            "high_m": 2953.553543352845
+            "low_m": 2948.4968310269232,
+            "high_m": 2903.504555962465
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 2984.385063978163,
-            "high_m": 2969.0301428916555
+            "low_m": 2935.4556635489,
+            "high_m": 2920.439400663956
           }
         ],
-        "local_m": 121.53494332533121,
+        "local_m": 120.14437616680202,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          120.6932352016722,
-          123.7370775961872
+          119.45596217177474,
+          120.44354742463749
         ],
         "hypercube_means_m": [
-          2967.8968273343244,
-          2966.6370335793094
+          2923.7238500333265,
+          2922.191470284157
         ],
-        "mean_m": 2967.266930456817,
-        "input_m": 121.91878366311656
+        "mean_m": 2922.9576601587414,
+        "input_m": 119.65147326477297
       },
-      "validation_m": 122.27061899090232,
+      "validation_m": 120.00995589105777,
       "within": true
     },
     {
       "id": "cavour",
-      "comparison_error_m": 160.4765840775126,
-      "apogee_m": 2945.4765840775126,
-      "apogee_step_halved_m": 2945.476628138709,
+      "comparison_error_m": 147.9622745533934,
+      "apogee_m": 2932.9622745533934,
+      "apogee_step_halved_m": 2932.9622923160646,
       "steps": 671,
-      "steps_step_halved": 1322,
-      "numerical_m": 0.00007079004867755089,
+      "steps_step_halved": 1327,
+      "numerical_m": 0.000028507673096844097,
       "log_apogee_m": 2785.0,
-      "height_apogee_m": 3051.560821251373,
+      "height_apogee_m": 3038.7017761146335,
       "log_height_m": 2886.690525612392,
       "data": {
         "altimeter": "CATS Vega (MS5607), its radio telemetry",
@@ -1087,73 +1087,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 2952.7425124591637,
-            "high_m": 2938.1562196205796
+            "low_m": 2940.49690186812,
+            "high_m": 2925.346456602914
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 2873.456651079897,
-            "high_m": 3015.7931374930745
+            "low_m": 2858.024248135792,
+            "high_m": 3005.3457784873253
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 2933.4828119128374,
-            "high_m": 2953.7967131052237
+            "low_m": 2920.0558599230326,
+            "high_m": 2941.4932991610294
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 2962.2962924866424,
-            "high_m": 2925.67065944062
+            "low_m": 2950.441795298172,
+            "high_m": 2911.338838089954
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 2929.4887026255597,
-            "high_m": 2959.482849239265
+            "low_m": 2916.9731113695225,
+            "high_m": 2946.99082362026
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 2948.9994867767737,
-            "high_m": 2939.928484300424
+            "low_m": 2936.4410238801725,
+            "high_m": 2927.476148743056
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 2951.023358672689,
-            "high_m": 2939.9545476687454
+            "low_m": 2938.575280202917,
+            "high_m": 2927.37164209917
           }
         ],
-        "local_m": 76.37240564325079,
+        "local_m": 79.10235126422324,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          72.87800168796255,
-          72.82369480509608
+          75.64462137339761,
+          75.49258862706439
         ],
         "hypercube_means_m": [
-          2938.808352838399,
-          2938.6559320943775
+          2924.9820070242386,
+          2924.7814525065482
         ],
-        "mean_m": 2938.7321424663883,
-        "input_m": 72.66762059340515
+        "mean_m": 2924.881729765393,
+        "input_m": 75.37860017350718
       },
-      "validation_m": 73.02247597322592,
-      "within": false
+      "validation_m": 75.72075196844347,
+      "within": true
     },
     {
       "id": "genesis",
-      "comparison_error_m": -171.50465128150836,
-      "apogee_m": 2745.1869991091166,
-      "apogee_step_halved_m": 2745.1865602041225,
-      "steps": 452,
-      "steps_step_halved": 898,
-      "numerical_m": 0.0007035140865127305,
+      "comparison_error_m": -228.20401764646203,
+      "apogee_m": 2688.487632744163,
+      "apogee_step_halved_m": 2688.487580182431,
+      "steps": 454,
+      "steps_step_halved": 897,
+      "numerical_m": 0.00008437982405340873,
       "log_apogee_m": 2916.691650390625,
-      "height_apogee_m": 2874.4559077825875,
+      "height_apogee_m": 2815.379161804755,
       "log_height_m": 3053.116469266018,
       "data": {
         "altimeter": "CATS Vega (MS5607), the 9-sample median of its barometric height",
@@ -1194,73 +1194,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 2754.0958930736424,
-            "high_m": 2736.251852174043
+            "low_m": 2697.2123552929093,
+            "high_m": 2679.7436918446338
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 2670.96621159795,
-            "high_m": 2818.2659958905033
+            "low_m": 2614.650953067064,
+            "high_m": 2761.5283787931066
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 2734.509355464112,
-            "high_m": 2752.5926529302633
+            "low_m": 2677.546225259698,
+            "high_m": 2695.704044129355
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 2758.973262708955,
-            "high_m": 2729.101211949917
+            "low_m": 2702.6959672689745,
+            "high_m": 2670.7942476355165
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 2730.6523664765423,
-            "high_m": 2757.8176716112175
+            "low_m": 2674.220100900969,
+            "high_m": 2700.901042412741
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 2747.7637114658305,
-            "high_m": 2740.6784583863923
+            "low_m": 2691.1216135865484,
+            "high_m": 2683.9678240842354
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 2750.2804111573014,
-            "high_m": 2740.115836175425
+            "low_m": 2693.4478981479706,
+            "high_m": 2683.5503816957353
           }
         ],
-        "local_m": 77.66346391785694,
+        "local_m": 77.59924076364011,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          74.07150331181576,
-          74.57823533726977
+          74.125506810983,
+          74.58694472274226
         ],
         "hypercube_means_m": [
-          2739.480234360439,
-          2739.3509239469045
+          2682.154212619221,
+          2682.008164763843
         ],
-        "mean_m": 2739.415579153672,
-        "input_m": 74.1383473211781
+        "mean_m": 2682.081188691532,
+        "input_m": 74.1695589577551
       },
-      "validation_m": 74.50074340256786,
+      "validation_m": 74.53180327564684,
       "within": false
     },
     {
       "id": "lince",
-      "comparison_error_m": 140.30804793452126,
-      "apogee_m": 3728.0316807470213,
-      "apogee_step_halved_m": 3728.031361913298,
-      "steps": 580,
-      "steps_step_halved": 1139,
-      "numerical_m": 0.0005127253969283421,
+      "comparison_error_m": 125.9938693378258,
+      "apogee_m": 3713.717502150326,
+      "apogee_step_halved_m": 3713.7171481634,
+      "steps": 589,
+      "steps_step_halved": 1147,
+      "numerical_m": 0.000570661721414841,
       "log_apogee_m": 3587.7236328125,
-      "height_apogee_m": 3893.975847173825,
+      "height_apogee_m": 3879.006666129927,
       "log_height_m": 3747.2644431697872,
       "data": {
         "altimeter": "CATS Vega (MS5607), the 9-sample median of its barometric height",
@@ -1301,73 +1301,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 3736.925238735706,
-            "high_m": 3719.0268415358787
+            "low_m": 3722.556501080049,
+            "high_m": 3704.7489078703975
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 3642.7036968696543,
-            "high_m": 3813.785186827651
+            "low_m": 3627.471251896083,
+            "high_m": 3796.732277949748
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 3704.8647264765486,
-            "high_m": 3745.3025006824187
+            "low_m": 3688.810364413536,
+            "high_m": 3731.222067612871
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 3749.0005870953732,
-            "high_m": 3701.3721346470047
+            "low_m": 3735.02170423993,
+            "high_m": 3685.0176291047214
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 3704.3695755146923,
-            "high_m": 3748.75217112051
+            "low_m": 3690.131132937131,
+            "high_m": 3734.384186999042
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 3728.929289436868,
-            "high_m": 3724.0468443403647
+            "low_m": 3714.6267602380467,
+            "high_m": 3709.739812101088
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 3734.293132417636,
-            "high_m": 3721.7942504471666
+            "low_m": 3719.9157801426372,
+            "high_m": 3707.5391262686726
           }
         ],
-        "local_m": 94.3964869675562,
+        "local_m": 94.07571688814247,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          89.30631411487701,
-          88.70615588387261
+          89.82621118189158,
+          89.07284931536418
         ],
         "hypercube_means_m": [
-          3718.082422740255,
-          3717.8947530771884
+          3701.074871253647,
+          3700.7684346139613
         ],
-        "mean_m": 3717.9885879087215,
-        "input_m": 88.78287399961133
+        "mean_m": 3700.921652933804,
+        "input_m": 89.2254229639312
       },
-      "validation_m": 89.1610924092369,
+      "validation_m": 89.60177334814757,
       "within": true
     },
     {
       "id": "astra",
-      "comparison_error_m": -212.3681276190573,
-      "apogee_m": 3037.0918723809427,
-      "apogee_step_halved_m": 3037.092661683503,
-      "steps": 550,
-      "steps_step_halved": 1087,
-      "numerical_m": 0.0012669978808307319,
+      "comparison_error_m": -231.05705352793302,
+      "apogee_m": 3018.402946472067,
+      "apogee_step_halved_m": 3018.4029231414324,
+      "steps": 554,
+      "steps_step_halved": 1102,
+      "numerical_m": 0.00003738373787655412,
       "log_apogee_m": 3249.46,
-      "height_apogee_m": 3155.3345824138596,
+      "height_apogee_m": 3135.833021767537,
       "log_height_m": 3377.080305876709,
       "data": {
         "altimeter": "not named",
@@ -1383,73 +1383,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 3046.7966392626327,
-            "high_m": 3027.3539337858124
+            "low_m": 3028.3888917002373,
+            "high_m": 3008.315011876833
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 2956.196669852365,
-            "high_m": 3116.228352440607
+            "low_m": 2935.0752703643834,
+            "high_m": 3099.6993689120086
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 3027.4977651133518,
-            "high_m": 3041.7628958198566
+            "low_m": 3008.7405950459033,
+            "high_m": 3023.0249033947875
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 3040.1255576412673,
-            "high_m": 3029.309627667565
+            "low_m": 3021.3908879804826,
+            "high_m": 3010.5381663592266
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 3028.546591027218,
-            "high_m": 3043.507838001167
+            "low_m": 3010.0509041521855,
+            "high_m": 3024.6377769742403
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 3035.4967266745844,
-            "high_m": 3036.5970250034757
+            "low_m": 3016.8325015052037,
+            "high_m": 3017.9001467273497
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 3042.7080523984473,
-            "high_m": 3031.5011653802467
+            "low_m": 3024.076138384121,
+            "high_m": 3012.7412829958816
           }
         ],
-        "local_m": 81.6383494560287,
+        "local_m": 83.91703220606743,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          78.4197590067106,
-          79.68218777342899
+          80.53097528706154,
+          81.84560702809472
         ],
         "hypercube_means_m": [
-          3028.821775660621,
-          3028.5937153039745
+          3009.8340377838003,
+          3009.574305128306
         ],
-        "mean_m": 3028.7077454822975,
-        "input_m": 78.85469927742011
+        "mean_m": 3009.7041714560532,
+        "input_m": 80.98680234719792
       },
       "validation_m": null,
       "within": null
     },
     {
       "id": "andromeda",
-      "comparison_error_m": 142.04347738472552,
-      "apogee_m": 3580.5928613847254,
-      "apogee_step_halved_m": 3580.5905877055734,
-      "steps": 2792,
-      "steps_step_halved": 3505,
-      "numerical_m": 0.00570925374937873,
+      "comparison_error_m": 177.76818928013563,
+      "apogee_m": 3616.3175732801355,
+      "apogee_step_halved_m": 3616.3185751499286,
+      "steps": 2803,
+      "steps_step_halved": 3538,
+      "numerical_m": 0.002479745260638237,
       "log_apogee_m": 3438.549384,
-      "height_apogee_m": 3729.147845613415,
+      "height_apogee_m": 3766.4977827491434,
       "log_height_m": 3580.7746068260285,
       "data": {
         "altimeter": "not named",
@@ -1465,73 +1465,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 3587.846882183841,
-            "high_m": 3573.2165631052085
+            "low_m": 3623.3462780310438,
+            "high_m": 3609.09165476123
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 3501.607228984863,
-            "high_m": 3655.586071901247
+            "low_m": 3536.773195276158,
+            "high_m": 3690.0786383887717
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 3563.5992984421227,
-            "high_m": 3590.8298044236126
+            "low_m": 3599.152937208114,
+            "high_m": 3626.7044600241643
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 3589.9052631226523,
-            "high_m": 3564.5145404586715
+            "low_m": 3625.8644665797565,
+            "high_m": 3599.968715813212
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 3566.9071115841803,
-            "high_m": 3591.6968449639994
+            "low_m": 3602.5530529703856,
+            "high_m": 3627.4907741619095
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 3579.316504589953,
-            "high_m": 3579.2958662265128
+            "low_m": 3615.0781408899097,
+            "high_m": 3614.966027109033
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 3586.2107516260467,
-            "high_m": 3574.9899152030644
+            "low_m": 3621.896707685604,
+            "high_m": 3610.7492753766946
           }
         ],
-        "local_m": 80.70030674141536,
+        "local_m": 80.43879232772778,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          77.14499722296112,
-          77.05658399037416
+          77.02813228253109,
+          76.81777133968181
         ],
         "hypercube_means_m": [
-          3569.0224709602026,
-          3568.7270062165258
+          3603.668879735294,
+          3603.296589702652
         ],
-        "mean_m": 3568.8747385883644,
-        "input_m": 76.90698129198069
+        "mean_m": 3603.482734718973,
+        "input_m": 76.72973330014499
       },
       "validation_m": null,
       "within": null
     },
     {
       "id": "erebus-11",
-      "comparison_error_m": -242.13292841826024,
-      "apogee_m": 2759.61843158174,
-      "apogee_step_halved_m": 2759.619911104665,
-      "steps": 651,
-      "steps_step_halved": 1224,
-      "numerical_m": 0.002412317952585845,
+      "comparison_error_m": -263.80131930425887,
+      "apogee_m": 2737.9500406957413,
+      "apogee_step_halved_m": 2737.950877284745,
+      "steps": 667,
+      "steps_step_halved": 1231,
+      "numerical_m": 0.0013732475974876021,
       "log_apogee_m": 3001.75136,
-      "height_apogee_m": 2855.9887164882025,
+      "height_apogee_m": 2833.4997734110134,
       "log_height_m": 3107.2614979002115,
       "data": {
         "altimeter": "not named",
@@ -1547,73 +1547,73 @@
           {
             "what": "mass",
             "sigma": 0.005,
-            "low_m": 2765.796547617809,
-            "high_m": 2753.375430665456
+            "low_m": 2744.264165402267,
+            "high_m": 2731.5741228294582
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 2695.6820961345993,
-            "high_m": 2821.663687237375
+            "low_m": 2672.8753725408887,
+            "high_m": 2801.275059619425
           },
           {
             "what": "wind east",
             "sigma": 2.0,
-            "low_m": 2754.9449352774827,
-            "high_m": 2761.2552156555867
+            "low_m": 2733.1719137010964,
+            "high_m": 2739.4989864041727
           },
           {
             "what": "wind north",
             "sigma": 2.0,
-            "low_m": 2766.889260974181,
-            "high_m": 2749.1055002279977
+            "low_m": 2745.3540892470423,
+            "high_m": 2727.2162228604543
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 2750.9309681383943,
-            "high_m": 2766.4306206770266
+            "low_m": 2729.442999672605,
+            "high_m": 2744.601139905859
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 2761.8087677633393,
-            "high_m": 2755.576691651206
+            "low_m": 2740.1651106486756,
+            "high_m": 2733.9010758314985
           },
           {
             "what": "air",
             "sigma": 0.9,
-            "low_m": 2764.1745497374995,
-            "high_m": 2755.0798777110767
+            "low_m": 2742.515954893431,
+            "high_m": 2733.4017348251446
           }
         ],
-        "local_m": 64.69837379836677,
+        "local_m": 65.89500592493417,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          62.5523863268844,
-          63.24541093011903
+          63.721743130681276,
+          64.4780620997116
         ],
         "hypercube_means_m": [
-          2753.368054495896,
-          2753.1719239017802
+          2731.571219659254,
+          2731.371037423975
         ],
-        "mean_m": 2753.269989198838,
-        "input_m": 62.74169124404019
+        "mean_m": 2731.4711285416142,
+        "input_m": 63.939836144122054
       },
       "validation_m": null,
       "within": null
     },
     {
       "id": "macie-xl-1",
-      "comparison_error_m": -136.76696301428865,
-      "apogee_m": 706.0050369857114,
-      "apogee_step_halved_m": 706.0053524576009,
-      "steps": 350,
-      "steps_step_halved": 683,
-      "numerical_m": 0.000508256570608994,
+      "comparison_error_m": -142.5457699851844,
+      "apogee_m": 700.2262300148157,
+      "apogee_step_halved_m": 700.2265534866989,
+      "steps": 363,
+      "steps_step_halved": 703,
+      "numerical_m": 0.0005223407450497399,
       "log_apogee_m": 842.772,
-      "height_apogee_m": 706.0836030985326,
+      "height_apogee_m": 700.3035163441814,
       "log_height_m": 842.8839227184749,
       "data": {
         "altimeter": "PerfectFlite StratoLoggerCF",
@@ -1648,73 +1648,73 @@
           {
             "what": "mass",
             "sigma": 0.1075,
-            "low_m": 801.8456957939377,
-            "high_m": 619.7762220073806
+            "low_m": 794.8669652282049,
+            "high_m": 615.1223922089084
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 679.1076187393803,
-            "high_m": 732.9020197772124
+            "low_m": 673.561162767195,
+            "high_m": 726.9012880003258
           },
           {
             "what": "wind east",
             "sigma": 4.47,
-            "low_m": 689.2204783069319,
-            "high_m": 704.8755118935015
+            "low_m": 675.4497051715638,
+            "high_m": 698.8119625765291
           },
           {
             "what": "wind north",
             "sigma": 4.47,
-            "low_m": 696.6982144852822,
-            "high_m": 696.6982013755014
+            "low_m": 687.1336658003197,
+            "high_m": 687.1336497100289
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 704.4880372900315,
-            "high_m": 707.0063804813342
+            "low_m": 698.6001710426315,
+            "high_m": 701.332444965746
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 705.7496602361836,
-            "high_m": 705.7497625802488
+            "low_m": 699.972005690387,
+            "high_m": 699.9721114698558
           },
           {
             "what": "air",
             "sigma": 8.660254037844386,
-            "low_m": 722.4968234990803,
-            "high_m": 690.2759099529197
+            "low_m": 716.5505620479639,
+            "high_m": 684.6591234771138
           }
         ],
-        "local_m": 96.60841095204717,
+        "local_m": 95.81701928122142,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          92.86667025879136,
-          98.20789478969456
+          94.30294053637002,
+          97.8833361474041
         ],
         "hypercube_means_m": [
-          693.7806125398198,
-          693.7770313946456
+          679.8421971919502,
+          679.6539856283973
         ],
-        "mean_m": 693.7788219672327,
-        "input_m": 95.33416225277193
+        "mean_m": 679.7480914101737,
+        "input_m": 95.86807277145448
       },
-      "validation_m": 95.34204068653214,
+      "validation_m": 95.87590733214425,
       "within": true
     },
     {
       "id": "macie-xl-2",
-      "comparison_error_m": -285.16049794084597,
-      "apogee_m": 692.637902059154,
-      "apogee_step_halved_m": 692.6382735240305,
-      "steps": 348,
-      "steps_step_halved": 676,
-      "numerical_m": 0.0005992858920431443,
+      "comparison_error_m": -290.2261705129057,
+      "apogee_m": 687.5722294870943,
+      "apogee_step_halved_m": 687.572138467255,
+      "steps": 356,
+      "steps_step_halved": 703,
+      "numerical_m": 0.00014614032021173626,
       "log_apogee_m": 977.7984,
-      "height_apogee_m": 692.7135232559336,
+      "height_apogee_m": 687.646749579366,
       "log_height_m": 977.9490295638288,
       "data": {
         "altimeter": "PerfectFlite StratoLoggerCF",
@@ -1749,72 +1749,72 @@
           {
             "what": "mass",
             "sigma": 0.1075,
-            "low_m": 786.653063582792,
-            "high_m": 608.1584439713831
+            "low_m": 780.650089146901,
+            "high_m": 604.0144189155408
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 666.087540683825,
-            "high_m": 719.1946267224239
+            "low_m": 661.207751552346,
+            "high_m": 713.9526953385357
           },
           {
             "what": "wind east",
             "sigma": 4.47,
-            "low_m": 673.3789385745512,
-            "high_m": 691.3261080265361
+            "low_m": 657.980028668214,
+            "high_m": 685.8748186776238
           },
           {
             "what": "wind north",
             "sigma": 4.47,
-            "low_m": 681.8785729384078,
-            "high_m": 681.8785592359752
+            "low_m": 671.823009601906,
+            "high_m": 671.8229926118834
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 690.9921825849008,
-            "high_m": 693.764159149764
+            "low_m": 685.7843659263648,
+            "high_m": 688.8339457567681
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 692.3810552071579,
-            "high_m": 692.381165084029
+            "low_m": 687.3155529836921,
+            "high_m": 687.31566971694
           },
           {
             "what": "air",
             "sigma": 8.660254037844386,
-            "low_m": 708.8751340215314,
-            "high_m": 677.1526704794785
+            "low_m": 703.6726918510876,
+            "high_m": 672.219275184022
           }
         ],
-        "local_m": 94.89045164864619,
+        "local_m": 94.5501530405255,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          91.64603530442515,
-          96.53093835519235
+          94.01313626201646,
+          96.93524349467454
         ],
         "hypercube_means_m": [
-          678.1314137848328,
-          678.1244433336512
+          662.9655803035812,
+          662.7821712235663
         ],
-        "mean_m": 678.127928559242,
-        "input_m": 93.88340275498244
+        "mean_m": 662.8738757635738,
+        "input_m": 95.24519779351864
       },
-      "validation_m": 93.89347760210413,
+      "validation_m": 95.25512860602986,
       "within": false
     }
   ],
   "summary": {
     "flights": 12,
-    "mean_absolute_apogee_error_percent": 8.828400438129817,
+    "mean_absolute_apogee_error_percent": 9.366909698281894,
     "target_percent": 5.0,
     "within_target": false,
-    "mean_apogee_error_percent": -4.611778282356168,
-    "mean_absolute_height_apogee_error_percent": 7.999072504764676,
-    "mean_absolute_known_barometric_apogee_error_percent": 8.963891843082324,
+    "mean_apogee_error_percent": -5.410607639340067,
+    "mean_absolute_height_apogee_error_percent": 8.295199779771297,
+    "mean_absolute_known_barometric_apogee_error_percent": 9.51484958743889,
     "outliers": [
       "ndrt-2020",
       "prometheus-2022",
@@ -1822,36 +1822,37 @@
       "cavour",
       "genesis",
       "astra",
+      "andromeda",
       "erebus-11",
       "macie-xl-1",
       "macie-xl-2"
     ],
-    "max_trace_rms_percent": 6.804859528646817,
-    "example_drag_mean_absolute_apogee_error_percent": 3.3312693205868817,
+    "max_trace_rms_percent": 7.29823686250016,
+    "example_drag_mean_absolute_apogee_error_percent": 3.412937294094997,
     "compared_first": {
       "flights": 7,
-      "mean_absolute_apogee_error_percent": 5.973751305801346,
-      "mean_apogee_error_percent": 0.0744830121772064
+      "mean_absolute_apogee_error_percent": 6.3912379579115415,
+      "mean_apogee_error_percent": -1.086108714812875
     },
     "predicted_first": {
       "flights": 5,
-      "mean_absolute_apogee_error_percent": 12.824909223389676,
-      "mean_apogee_error_percent": -11.172544094702891
+      "mean_absolute_apogee_error_percent": 13.53285013480039,
+      "mean_apogee_error_percent": -11.464906133678134
     },
     "traced": {
       "flights": 2,
-      "mean_absolute_apogee_error_percent": 7.300939193680589,
-      "mean_apogee_error_percent": -7.300939193680589
+      "mean_absolute_apogee_error_percent": 7.949438054033864,
+      "mean_apogee_error_percent": -7.949438054033864
     },
     "era5_weather": {
       "flights": 10,
-      "mean_absolute_apogee_error_percent": 6.0549050349687565,
-      "mean_apogee_error_percent": -0.9949584480403775
+      "mean_absolute_apogee_error_percent": 6.580740181625416,
+      "mean_apogee_error_percent": -1.8331777108952216
     },
     "on_merged_predictions": {
       "flights": 12,
-      "mean_absolute_apogee_error_percent": 8.954127839798671,
-      "mean_apogee_error_percent": -4.735532281048904
+      "mean_absolute_apogee_error_percent": 9.197661720196285,
+      "mean_apogee_error_percent": -5.412544121793118
     }
   }
 }

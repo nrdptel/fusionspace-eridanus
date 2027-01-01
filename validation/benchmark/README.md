@@ -9,7 +9,6 @@ to enter, is [The open benchmark](https://hpr.fusionspace.co/benchmark.html).
 | `designs/*.ork` | the airframes of the ten flights from RocketPy's examples: no motor, no parachute | the same |
 | `weather/*.csv` | the air above each site at the day and hour the flight's example gives, but for Prometheus, whose example reads the air of a year later | the same |
 | `predictions/hpr-sim.json` | HPR Sim's apogees, from the committed real-flights report | `cargo xtask benchmark` |
-| `checks/hpr-sim-whole-base.json` | HPR Sim's apogees with the whole base's drag kept while the motor burns, as OpenRocket keeps it. It's no simulator's entry: the report uses it to say how much of HPR Sim's score rests on its own rule ([issue #633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)) | `cargo xtask benchmark --cases` |
 | `predictions/openrocket.json` | OpenRocket 24.12's | `validation/oracles/openrocket/benchmark.py`, after `cargo xtask benchmark --cases` has written its inputs. That needs RocketPy's files and Macie XL's, fetched under `refs/` |
 
 The scores go to [`validation/reports/benchmark.md`](../reports/benchmark.md) and the JSON beside it.

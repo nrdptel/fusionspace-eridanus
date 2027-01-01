@@ -1592,7 +1592,7 @@ square and rounded fins, the simulator uses a blunt leading edge's formula, whic
 A stable rocket turning into the wind it feels. Off the rail in a crosswind, the airflow meets the
 rocket partly from the side. The [normal force](#normal-force), acting behind the center of
 gravity, swings the nose toward it, so the rocket climbs upwind. In HPR Sim's test, a 5 m/s (11 mph)
-wind from the west puts Valetudo's apogee 70.5 m (231 ft) upwind. See
+wind from the west puts Valetudo's apogee 67 m (220 ft) upwind. See
 [Rigid-body flight](physics/flight.md#verification).
 
 ### WGS 84
