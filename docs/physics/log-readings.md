@@ -906,8 +906,8 @@ The accelerometer's burnout isn't given if the bound reaches apogee's earliest t
 stop before apogee while the rocket still has over half the speed it had as the reading fell through zero. The floor from the top speed stands in its place. If the top speed is
 withheld too, as from 227.7 m/s (747 ft/s) up, no burnout is given.
 
-> **What this can't see.** Two kinds of thrust can end after the bound. One, which may be strong, dies away about as slowly as the drag eases, so the trace shows no end.
-> The other goes on until the rocket has lost half its speed, as a weak sustaining thrust can. The search has stopped by then, and on an invented flight the bound was 5 s short.
+**What this can't see.** Two kinds of thrust can end after the bound. One, which may be strong, dies away about as slowly as the drag eases, so the trace shows no end.
+The other goes on until the rocket has lost half its speed, as a weak sustaining thrust can. The search has stopped by then, and on an invented flight the bound was 5 s short.
 
 Each of the 910 thrust curves in HPR Sim's motor catalog that last from 0.1 to 12 s was flown on three invented rockets. Each has a level drag coefficient, and each flight was read at two noise levels.
 Of 5,342 burnouts read off the accelerometer, 145 (2.7%) lay outside the bound. Each was read early, and the true one came up to 2.1 s after the bound. So burnout can still

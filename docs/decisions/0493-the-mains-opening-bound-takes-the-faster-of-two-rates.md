@@ -72,7 +72,7 @@ are at 5 samples a second.
    the last 2 s read a third slow. An invented flight at 3,000 m would have had an interval that ended 8 s
    before its opening. So none is given there, and the bound stands alone.
 5. **The 90% interval** is elsewhere still the shares of the bound. A longer bound makes a miss a smaller
-   share of it, so the opening's two shares, 0.134 and 0.545 of the bound before, are fitted again on the
+   share of it, so the opening's two shares, 0.133 and 0.545 of the bound before, are fitted again on the
    calibration set ([ADR-257][adr-257]). `MAIN_OPENING_SHARES` holds them, and a census that finds other
    shares on that set writes no report.
 6. **A main that opened slowly** ([ADR-478][adr-478] §3) may have begun to open well before the opening found, where the

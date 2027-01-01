@@ -26,7 +26,7 @@ rail. The page runs four example programs and walks through them. It needs the s
 > missing until you weigh the parts. This rocket has never been flown for real, so no flight
 > checks it. Where it lands in a wind is the least certain number of all.
 
-On two of RocketPy's example rockets, HPR Sim's drift and RocketPy's differ by 5 to 16%
+On two of RocketPy's example rockets, HPR Sim's drift and RocketPy's differ by 5 to 17%
 ([Getting started](getting-started.md#accuracy-of-these-numbers) explains why).
 
 ## The first example

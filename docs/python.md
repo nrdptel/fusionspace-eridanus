@@ -25,7 +25,7 @@ with it. `pip install fusionspace-hpr` installs it ([Install it](#install-it)).
 > holds here too. The rocket below has never been flown for real, so no flight checks it. Where it lands in a wind is
 > the least certain number of all.
 
-On two of RocketPy's example rockets, HPR Sim's drift and RocketPy's differ by 5 to 16%
+On two of RocketPy's example rockets, HPR Sim's drift and RocketPy's differ by 5 to 17%
 ([Getting started](getting-started.md#accuracy-of-these-numbers) explains why).
 
 The package is new and covers less than the Rust library ([What is not here yet](#what-is-not-here-yet)). If you
@@ -505,7 +505,7 @@ Because both codes fly the same drag, this says nothing about HPR Sim's own drag
 source of difference. Flying its own drag, HPR Sim puts the suite's six rockets' apogees 11.371%
 below RocketPy's to 9.381% above, as the section before says. The drifts differ most here.
 Juno III and Bella Lui are two of RocketPy's other example rockets. On them, flown in a wind,
-HPR Sim's drift and RocketPy's differ by 5 to 16%
+HPR Sim's drift and RocketPy's differ by 5 to 17%
 ([Getting started](getting-started.md#accuracy-of-these-numbers) explains why).
 
 ## Drag, wind and scatter

@@ -32,7 +32,7 @@ prints neither, so install 0.2.3 if you have it
 > ([Accuracy](accuracy.md#the-census)).
 >
 > On four private designs it reads 0.0350 to 0.1108 calibers above OpenRocket's. Against two
-> wind-tunnel models at Mach 0.6 and 0.8, the flight margin read 0.20 to 1.00 calibers high at three
+> wind-tunnel models at Mach 0.6 and 0.8, the flight margin read 0.19 to 1.01 calibers high at three
 > of four points. At Mach 0.9 it read 0.76 to 1.41 high on both. That's the flattering side, so leave
 > room near any limit. With tube fins, pods or freeform fins, check both programs' margins. Take the
 > smaller: it's more cautious, not a bound.
@@ -589,7 +589,7 @@ The margin's checks, case by case:
   Past Mach 0.8 it can sit further aft. At Mach 0.9 it sat 0.76 to 1.41 calibers aft on both
   models, as the warning for
   [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) says.
-  Between Mach 0.8 and 1.2 it is up to 2.41 calibers behind NASA's wind-tunnel data
+  Between Mach 0.8 and 1.2 it is up to 2.42 calibers behind NASA's wind-tunnel data
   ([Known gaps](accuracy.md#known-gaps)). Between those speeds, wherever it misses by more than
   half a caliber, it sits behind.
 

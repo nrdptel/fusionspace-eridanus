@@ -747,55 +747,64 @@ pub fn markdown(report: &Value) -> Result<String, String> {
     Ok(out)
 }
 
-/// How far a landing place may stand from the committed one on another platform, m: 1e-7 of a 500 m
-/// flight, the lowest the reports fly. A landing adds up the whole flight's drift, and on a place
-/// near the pad, or the difference of two places, 1e-7 of the number itself asks for more than that.
-/// When the fins' force came to follow its curve through the stall, the first gap CI named on each
-/// platform was 1.4e-5 m at most (ADR-494).
-const LANDING_ROOM_M: f64 = 5e-5;
+/// How far an apogee, a landing place or the difference of two may stand from the committed one on
+/// another platform, m: 1e-7 of a 500 m flight, the lowest the reports fly. That is the room a height
+/// of 500 m has already. A place near the pad, or the difference of two flights' heights or places, is
+/// small beside the flights it comes from, and 1e-7 of the number itself asks for more than they
+/// hold. When the fins' force came to follow its curve through the stall, the first gaps CI named on
+/// each platform were 1.4e-5 m at most (ADR-494).
+const PLACE_ROOM_M: f64 = 5e-5;
 
-/// [`LANDING_ROOM_M`] as a share of the apogee, percent, on that 500 m flight.
-const LANDING_ROOM_PERCENT: f64 = 1e-5;
+/// [`PLACE_ROOM_M`] as a share of the apogee, percent, on that 500 m flight.
+const PLACE_ROOM_PERCENT: f64 = 1e-5;
 
-/// The room a number at `path` has whatever its size: 2e-6, or a landing place's own.
+/// The room a number at `path` has whatever its size: 2e-6, or an apogee's or a landing place's own.
 fn room(path: &str) -> f64 {
     let key = path.rsplit('.').next().unwrap_or(path);
-    if !key.starts_with("landing_") || key.contains("_bar_") {
-        2e-6
-    } else if key.ends_with("_m") {
-        LANDING_ROOM_M
-    } else if key.contains("percent") {
-        LANDING_ROOM_PERCENT
+    let place = key.starts_with("landing_") || key.starts_with("apogee_");
+    if place && key.ends_with("_m") {
+        PLACE_ROOM_M
+    } else if place && key.contains("percent") && !key.contains("_bar_") {
+        PLACE_ROOM_PERCENT
     } else {
         2e-6
     }
 }
 
-/// Whether a regenerated report is the committed one: every number within 2e-6 (a landing place's
-/// own room, [`LANDING_ROOM_M`]), or 1e-7 of itself, whichever is larger, and everything else the
-/// same. HPR Sim is bit-identical on one platform, not across three, so but for the landings this is
-/// the rule `cargo xtask validate --check` holds its own report to. Returns where the two first
-/// differ.
+/// Whether a regenerated report is the committed one: every number within 2e-6 (a place's
+/// own room, [`PLACE_ROOM_M`]), or 1e-7 of itself, whichever is larger, and everything else the
+/// same. HPR Sim is bit-identical on one platform, not across three, so but for the places this is
+/// the rule `cargo xtask validate --check` holds its own report to. Returns each place the two differ,
+/// in the report's order, so one run on another platform names them all.
 pub(crate) fn differs(committed: &Value, fresh: &Value, path: &str) -> Option<String> {
+    let mut found = Vec::new();
+    differences(committed, fresh, path, &mut found);
+    (!found.is_empty()).then(|| found.join("; "))
+}
+
+/// Adds each place `committed` and `fresh` differ to `found` ([`differs`]).
+fn differences(committed: &Value, fresh: &Value, path: &str, found: &mut Vec<String>) {
     match (committed, fresh) {
         (Value::Number(a), Value::Number(b)) => match (a.as_f64(), b.as_f64()) {
-            (Some(x), Some(y)) if (x - y).abs() <= room(path).max(1e-7 * y.abs()) => None,
-            _ if a == b => None,
-            _ => Some(format!("{path}: {a} committed, {b} flown")),
+            (Some(x), Some(y)) if (x - y).abs() <= room(path).max(1e-7 * y.abs()) => {}
+            _ if a == b => {}
+            _ => found.push(format!("{path}: {a} committed, {b} flown")),
         },
-        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => a
-            .iter()
-            .zip(b)
-            .enumerate()
-            .find_map(|(index, (a, b))| differs(a, b, &format!("{path}[{index}]"))),
-        (Value::Object(a), Value::Object(b)) if a.len() == b.len() => {
-            a.iter().find_map(|(key, a)| match b.get(key) {
-                Some(b) => differs(a, b, &format!("{path}.{key}")),
-                None => Some(format!("{path}.{key}: committed, not flown")),
-            })
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => {
+            for (index, (a, b)) in a.iter().zip(b).enumerate() {
+                differences(a, b, &format!("{path}[{index}]"), found);
+            }
         }
-        _ if committed == fresh => None,
-        _ => Some(format!("{path}: {committed} committed, {fresh} flown")),
+        (Value::Object(a), Value::Object(b)) if a.len() == b.len() => {
+            for (key, a) in a {
+                match b.get(key) {
+                    Some(b) => differences(a, b, &format!("{path}.{key}"), found),
+                    None => found.push(format!("{path}.{key}: committed, not flown")),
+                }
+            }
+        }
+        _ if committed == fresh => {}
+        _ => found.push(format!("{path}: {committed} committed, {fresh} flown")),
     }
 }
 
@@ -1243,7 +1252,7 @@ mod tests {
         );
         let missing = json!({ "a": [1.0, 2500.0], "b": "still" });
         assert!(differs(&committed, &missing, "").is_some());
-        // A landing place has its own room, and no other number has it. Linux read the first pair.
+        // A place has its own room, and no other number has it. Linux read the first and the third.
         for (key, committed, near, far) in [
             (
                 "landing_move_percent_of_apogee",
@@ -1258,7 +1267,9 @@ mod tests {
                 1.000_001,
                 1.000_003,
             ),
-            ("apogee_m", 2.552_274, 2.552_275, 2.552_277),
+            ("apogee_m", 2.552_274, 2.552_278, 2.552_33),
+            ("pivot_moment_m", 2.863_623, 2.863_624, 2.863_627),
+            ("speed_m_s", 18.645_59, 18.645_591, 18.645_6),
         ] {
             let held = |made: f64| differs(&json!({ key: committed }), &json!({ key: made }), "");
             assert_eq!(held(near), None, "{key}");

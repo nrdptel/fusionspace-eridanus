@@ -179,8 +179,8 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
     interval's test ([ADR-372][adr-372]). Linux read 64 of 749 top speeds below where macOS read 63.
   - It takes one unit of the third figure on a reading's least and most error, as on a health card's figures
     ([ADR-407][adr-407]). Linux printed −1.61 m/s where macOS printed −1.62.
-  - The tip-off and large-angle reports take 0.05 mm on a landing place, 1e-7 of a 500 m (1,640 ft) flight, and the same as a share of
-    the apogee. They asked for 0.002 mm. The gaps seen were up to 0.014 mm.
+  - The tip-off and large-angle reports take 0.05 mm on an apogee, a landing place or the difference of two, 1e-7 of a 500 m (1,640 ft) flight, and the
+    same as a share of the apogee. On a small difference they asked for 0.002 mm. The gaps seen were up to 0.014 mm.
 
   Every other number in them is held as before.
 - On a rod tilted 5° to 20°, HPR Sim's margin reads further above OpenRocket's, the side that reads a rocket more

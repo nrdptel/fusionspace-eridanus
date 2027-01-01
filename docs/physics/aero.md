@@ -4433,7 +4433,7 @@ and Cubbage's long, gentle boattails 0 to 0.008, where they measure 0.011 to 0.0
   (`drag::BUILDUP_MACH_LIMIT`); an override table takes any Mach number.
 - **It reads high against the one wind tunnel it has been measured against**, at every reading.
   With the fins off, it reads 6.7% to 51.8% high, most of it the model's steep boattail. With the fins on, flown as
-  airfoils, it reads 13% to 31% high from Mach 1.5
+  airfoils, it reads 12% to 32% high from Mach 1.5
   ([Verification](#drag-against-the-arcas-robin-wind-tunnel)).
   A rounded fin's leading edge takes [N09]'s formula for a blunt edge; an airfoil fin takes a thinner
   one past Mach 1 ([Airfoil fins faster than sound](#airfoil-fins-faster-than-sound)). Nothing models

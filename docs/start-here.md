@@ -386,7 +386,7 @@ Near and above the speed of sound, the
 ogive's nose, and an airfoil fin, take other published methods, and the noses are held to
 [24 measurements](physics/aero.md#a-noses-drag-against-measured-ones). Against NASA's wind-tunnel tests
 of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. With its fins
-on it's 13% to 31% high from Mach 1.5
+on it's 12% to 32% high from Mach 1.5
 ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So for a rocket
 of that shape that goes past Mach 1, HPR Sim's apogee would read low, and the real one could climb higher. Against other references the
 drag reads low faster than sound, so for your rocket expect neither side
@@ -792,7 +792,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   worked examples where it prints them. Several parts are also tested against RocketPy. Each test
   states its [tolerance](glossary.md#tolerance). The largest known gaps:
   - The drag was checked at Mach 0.3 against other programs' curves (below), and from Mach 0.6 to
-    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, 13% to 31%
+    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, 12% to 32%
     from Mach 1.5 with its fins on. Only 3 of 44 measurements are within the 10% target set before measuring
     ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). The normal force
     and center of pressure were checked at Mach 0 against Barrowman's worked examples. From Mach

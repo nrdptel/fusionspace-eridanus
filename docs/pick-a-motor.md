@@ -313,7 +313,7 @@ Between the two flights above:
   ([Check stability for a certification flight](stability-for-certification.md)).
 - The I377 takes the rocket past the speed of sound, Mach 1. The H125 stays well below it, and
   the H170M, at Mach 0.829, barely enters the range from Mach 0.8 to 1.2. In that range, HPR Sim's
-  center of pressure is up to 2.41 calibers behind NASA's wind-tunnel data
+  center of pressure is up to 2.42 calibers behind NASA's wind-tunnel data
   ([Known gaps](accuracy.md#known-gaps)). So its margin there reads high, and published guidance
   asks for a larger margin
   ([Compare with published guidance](stability-for-certification.md#compare-with-published-guidance)).

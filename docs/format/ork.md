@@ -94,7 +94,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
   last row, 1.81 s, its height is 1.93% below OpenRocket's and its speed 1.97% above
   ([flights OpenRocket aborted](#flights-openrocket-aborted)). The rest is in
   [HPR Sim's flights against OpenRocket's](#the-simulators-flights-against-openrockets).
-- **One private design reads 6% to 7% low, and the supersonic one now agrees.** On the private
+- **One private design reads 6% to 8% low, and the supersonic one now agrees.** On the private
   designs, five apogees are more than 5% from OpenRocket's. They are the five flights of `C03` (an
   [anonymized id](#the-simulators-flights-of-the-private-designs)), from −7.43% to −6.09%. On
   OpenRocket's own drag all five come within 0.04%, so the gap is in the drag coefficient

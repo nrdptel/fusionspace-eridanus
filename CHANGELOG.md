@@ -436,7 +436,7 @@ tables below keep them, since those releases have them:
   power, and its apogee reads high. Coasting, they read the base's drag low below Mach 0.5 and high past it, against
   a full-scale flat base. The guides' Level 1 rocket now peaks at 1,043 m (3,423 ft) where it peaked at 1,065 m
   (3,494 ft). What is left coasting is up to 0.053 high on the base's area from Mach 0.6 to 0.95 (apogee low), and low
-  past Mach 1.5 (apogee high). Under power it is up to 0.07 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
+  past Mach 1.5, and by up to 0.023 near Mach 1.2 on one body (apogee high). Under power it is up to 0.07 either way from Mach 0.6 to 0.9, and from 0.13 low to 0.12
   high faster, against jets near the outside air's pressure. Slower than Mach 0.6, where every burn starts, no
   flat base with a jet has been checked, and no hobby rocket's base has been measured at all.
 - **Drag faster than sound, and at a step in radius, follows measured data and published methods**

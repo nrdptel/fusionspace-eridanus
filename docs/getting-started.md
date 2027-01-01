@@ -317,7 +317,7 @@ Below the table:
   only in still air, where its drifts agree within 3%.
 
   Here it leaves the rail at 16.2 m/s (53 ft/s) in a 5 m/s (11 mph) wind, at a steep angle to the
-  airflow. At such angles, HPR Sim's drifts for two of RocketPy's rockets are 5 to 16% from
+  airflow. At such angles, HPR Sim's drifts for two of RocketPy's rockets are 5 to 17% from
   RocketPy's ([Accuracy](accuracy.md#whole-flights-against-rocketpy)). HPR Sim's [body
   lift](glossary.md#body-lift), its fins' force at a steep angle and its later release from the rail
   put them there. Body lift is a sideways push on the body that RocketPy leaves out. How much body
