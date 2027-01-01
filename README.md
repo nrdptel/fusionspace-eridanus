@@ -97,7 +97,8 @@ European Commission nor ECMWF is responsible for any use made of it.
   still air, not yet in a crosswind, and no real flight checks it
   ([tip-off](docs/physics/flight.md#tip-off)).
 - Accuracy: simulated apogees miss real flights' logged ones by more than the target (above).
-  Drag past Mach 1 is lightly checked, and only small angles of attack are modeled.
+  Drag past Mach 1 is lightly checked. So is the air's force at large angles of attack, on
+  wind-tunnel models only.
   [Start here](docs/start-here.md#what-doesnt-work-yet) lists the gaps you're most likely to meet,
   and [the roadmap](docs/ROADMAP.md) the order of the work.
 

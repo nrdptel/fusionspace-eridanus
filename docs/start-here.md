@@ -411,7 +411,7 @@ The normal force still has gaps near Mach 1 and on some supersonic bodies. The c
 Arcas Robin comparisons, with their measured error ranges, are in
 [Aerodynamics](physics/aero.md) and [Accuracy](accuracy.md).
 
-HPR Sim's models are for small angles of attack: its accuracy work assumes 15° or less
+HPR Sim is checked most at small angles of attack: its accuracy work assumes 15° or less
 ([the operating envelope](VALIDATION.md#operating-envelope)). Below about Mach 1.2, the fins' force follows a
 published curve at every angle. It takes them through their [stall](glossary.md#stall), the loss of lift at a large
 angle of attack.

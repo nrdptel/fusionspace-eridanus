@@ -12,8 +12,8 @@
 //!   or a flight margin, the one at the flight's own Mach number, below zero in the same span
 //!   ([`FlightSummary::min_powered_flight_margin_cal`](crate::FlightSummary::min_powered_flight_margin_cal);
 //!   [ADR-477][adr-477]). The air then turns the rocket away from its path rather than back, so
-//!   the path flown, and its apogee, follow from small disturbances and from aerodynamics that hold
-//!   only at small angles of attack: they are not a prediction.
+//!   the path flown, and its apogee, follow from small disturbances and from forces at large angles of
+//!   attack, checked on a few wind-tunnel models only: they are not a prediction.
 //! - *unstable without a margin*: where HPR Sim can give no static margin while a motor burns (the
 //!   net normal-force slope is not positive, or too small for the quotient to mean anything), a
 //!   pitch-moment slope `C_mα` above zero
@@ -261,9 +261,10 @@ impl EnvelopeFlag {
             Self::HighAngleOfAttack {
                 angle_of_attack_rad,
             } => format!(
-                "flies at {:.1}° angle of attack at {:.1} s, past the {:.0}° its aerodynamics \
-                 assume more than {HIGH_ANGLE_GRACE_S:.0} s after the rail exit. Its numbers from \
-                 then on are rough",
+                "flies at {:.1}° angle of attack at {:.1} s, past {:.0}° more than \
+                 {HIGH_ANGLE_GRACE_S:.0} s after the rail exit. Its forces at such angles are checked \
+                 on a few wind-tunnel models and on no real flight, so its numbers from then on are \
+                 rough",
                 angle_of_attack_rad.value.to_degrees(),
                 angle_of_attack_rad.time_s,
                 HIGH_ANGLE_OF_ATTACK_RAD.to_degrees()
