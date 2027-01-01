@@ -826,14 +826,14 @@ why = "The US conversion of the apogee scripts/release/smoke-cli.sh pins within 
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "1,118.3 m"
+figure = "1,074.3 m"
 near = "each within a meter"
 is = "worked"
 why = "The apogee the Python page prints for its first example, which scripts/release/smoke_python.py requires every wheel to reach within 1 m; a value a test pins, kept as written."
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "3,669 ft"
+figure = "3,525 ft"
 near = "each within a meter"
 is = "worked"
 why = "The US conversion of the apogee scripts/release/smoke_python.py pins within 1 m, kept with the figure it converts."
@@ -854,14 +854,14 @@ why = "The US conversion of the apogee scripts/release/smoke-cli.sh pins within 
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "1,118.3 m"
+figure = "1,074.3 m"
 near = "as that page prints"
 is = "worked"
 why = "The apogee the Python page prints for its first example, which scripts/release/smoke_python.py requires every wheel to reach within 1 m; a value a test pins, kept as written."
 
 [[figure]]
 page = "docs/releasing.md"
-figure = "3,669 ft"
+figure = "3,525 ft"
 near = "as that page prints"
 is = "worked"
 why = "The US conversion of the apogee scripts/release/smoke_python.py pins within 1 m, kept with the figure it converts."
@@ -9177,15 +9177,8 @@ why = "The launch site's elevation chosen for the nozzle-exit probe's flights (A
 
 [[figure]]
 page = "docs/format/ork.md"
-figure = "4.5 s"
-near = "leaning about 35° from vertical by"
-is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
-why = "When HPR Sim's sustainer has leaned that far in the powered-pods flight: a simulated time (ADR-494)."
-
-[[figure]]
-page = "docs/format/ork.md"
 figure = "38.42%"
-near = "it turned over too, at 2.26 s, and read"
+near = "it turned over too, and read"
 is = "a difference between two codes' or two runs' results, not a bound"
 why = "How far below OpenRocket's apogee HPR Sim's read before its fins followed DATCOM's curve (ADR-494): a difference between two codes' results."
 

@@ -13,6 +13,7 @@
 [excrescence]: ../research/excrescence-drag.md
 [sharing]: ../research/fin-body-interference.md
 [noses]: ../../validation/fixtures/aero/measured-noses.json
+[adr-491]: 0491-the-flat-base-held-to-its-measurements.md
 [i67]: https://github.com/nrdptel/fusionspace-eridanus/issues/67
 [i70]: https://github.com/nrdptel/fusionspace-eridanus/issues/70
 [i222]: https://github.com/nrdptel/fusionspace-eridanus/issues/222
@@ -87,14 +88,14 @@ where the buildup stands off measurements:
 | five measured noses, root-mean-square error | 1.4 to 1.5 | 17% | 8% |
 | the Arcas Robin in NASA's tunnels, fins on, forebody drag | 1.5 to 4.63 | +39.4% to +154.0% | +12.6% to +31.2% |
 | its fins alone, 0.153 falling to 0.046 measured | 1.5 to 4.63 | 0.273 to 0.300 | 0.144 to 0.071 |
-| MIL-HDBK-762's worked rocket, rows within 10% | 0.5 to 3.2 | 6 of 12 | 8 of 12 |
+| MIL-HDBK-762's worked rocket, rows within 10% | 0.5 to 3.2 | 6 of 12 | 8 of 12, and 10 of 12 with [ADR-491][adr-491] |
 | the Basic Finner's free flights, whole drag | 1.83 to 3.15 | −16.5% to −21.3% | −18.3% to −22.8% |
 | one round-nosed fin section, NACA 65-009, given its own edge radius | 1.65 and 2.4 | not scored | −4% and −21% |
 | the same, on the rounder edge HPR Sim gives it | 1.65 and 2.4 | not scored | +11% and −2% |
 | Calisto's RASAero II export | 1.2 to 2 | −14.9% to −5.1% | the same |
 
 M1.8's drag bullet stays unmet, re-measured: against Calisto's export 15 of 15 rows are within 10% to Mach
-0.8, 5 of 7 to 1.2 and 8 of 17 to 2. None of these rules touches that rocket: its nose is a von Kármán, its
+0.8, 5 of 7 to 1.2 and 8 of 17 to 2. With [ADR-491][adr-491]'s base it is 6 of 7 to Mach 1.2, −10.1% to +7.4%. None of these rules touches that rocket: its nose is a von Kármán, its
 fins are taken square and it has no step up. Its curve is another code's, on fins and a finish nobody recorded.
 
 **Rejected.**

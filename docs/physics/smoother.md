@@ -147,7 +147,7 @@ opens no later than half a second before the highest sample. A bay that rings lo
 [the ejection dip note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md) does, could still leave its charge outside the
 span.
 
-With that fix the truth lay above the speed's interval at apogee 9 times and below it 3 times in the
+With that fix the truth lay above the speed's interval at apogee 8 times and below it 2 times in the
 1,638. The intervals widened: their median standard error at apogee rose from 1.23 to 1.42 m/s (4.0
 to 4.7 ft/s). Those counts, and the ones before the fix, are on the synthetic logs as they were
 written then. On the logs written now ([where each file

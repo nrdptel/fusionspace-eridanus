@@ -302,7 +302,8 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 
 - **The rocket fell with no parachute open.** The aerodynamics hold only at small angles of attack,
   and a rocket falling on its airframe alone can turn to any angle. So its landing time, speed and
-  place, and any peak it sets in that fall, are not a prediction. The note comes when no parachute
+  place, and any peak it sets in that fall, are not a prediction. Its speed can read far too slow, as
+  can the speed and load at a parachute that opens late. The note comes when no parachute
   opened, or when the first opened more than 1 s after the apogee. When one opened late, it says how
   many seconds the rocket fell. `hpr sim` says the same, and names why nothing opened.
 - **A parachute is set to open at an altitude above the apogee.** It opens at the apogee, and the

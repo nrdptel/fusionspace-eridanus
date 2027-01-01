@@ -94,6 +94,9 @@ def test_a_files_parachute_flies_with_recovery(repo):
     # the slow one flatters (ADR-494), so the flight warns that its landing is not a prediction.
     assert not [event for event in falls.events if event["kind"] == "deployment"]
     assert falls.landing["descent_rate_m_s"] == pytest.approx(10.3, abs=0.05)
+    # It glides, so it hits faster than it comes down, and far from the pad in still air.
+    assert falls.landing["ground_hit_speed_m_s"] == pytest.approx(16.4, abs=0.05)
+    assert falls.landing["distance_m"] == pytest.approx(1242.0, abs=5.0)
     assert any("on its airframe alone" in note for note in falls.notes)
     assert falls["angle_of_attack_rad"][-2] == pytest.approx(math.radians(144.5), abs=0.01)
     (deployment,) = [event for event in descends.events if event["kind"] == "deployment"]
@@ -218,6 +221,11 @@ def test_a_landing_no_parachute_braked_is_noted(repo):
     fell_s = opened - flight.apogee_time_s
     assert fell_s > 5.0
     assert note.startswith(f"the rocket fell {fell_s:.1f} s from apogee before `main` opened. ")
+    # The fall is tail first and slow, so the main opens at a speed that can read far too low, and
+    # the note says so (ADR-494).
+    assert note.endswith("That speed can read far too slow")
+    opening = flight.summary["max_deployment_airspeed_m_s"]
+    assert opening["time_s"] == opened and opening["value"] == pytest.approx(16.5, abs=0.05)
     with pytest.warns(UserWarning, match="not a prediction"):
         bare = hpr.Flight(hpr.Rocket.from_file(repo / LEVEL_1), site, 1.5)
     (note,) = bare.notes

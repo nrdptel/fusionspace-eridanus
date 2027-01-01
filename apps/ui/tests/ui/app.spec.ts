@@ -56,7 +56,7 @@ test('task 1: a design opens, and its apogee and range are there to read', async
   await open(page, LEVEL_1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1 guide rocket');
   // `hpr sim`'s own figures for this file: 1065.1 m, 915.9 to 1281.2 m and 988.3 to 1139.4 m.
-  await expect(apogee(page)).toHaveText(/^1,065\sm AGL$/);
+  await expect(apogee(page)).toHaveText(/^1,043\sm AGL$/);
   await expect(ranged(page)).toContainText(/90% range 915–1,282\sm/);
   await expect(ranged(page)).toContainText(/50% range 988–1,140\sm/);
   // No range without the count of real flights such a range held.

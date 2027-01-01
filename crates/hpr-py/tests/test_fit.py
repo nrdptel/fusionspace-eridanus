@@ -434,7 +434,8 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
     for number in set(past) - {"message"}:
         assert past[number] == theirs[number], number
     assert abs(past["wind_east_m_s"] - wind_m_s) < 0.5 and abs(past["wind_north_m_s"]) < 0.5
-    assert past["speed_m_s"] == math.hypot(past["wind_east_m_s"], past["wind_north_m_s"]) > 12.0
+    speed = math.hypot(past["wind_east_m_s"], past["wind_north_m_s"])
+    assert past["speed_m_s"] == pytest.approx(speed, rel=1e-12) and speed > 12.0
     assert abs(past["from_deg"] - 270.0) < 1.0
     assert past["chi2"] < 0.5 * past["standing_chi2"]
     assert past["message"].startswith("The wind has a second answer, which the fit didn't take.")

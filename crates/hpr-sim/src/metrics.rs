@@ -3898,7 +3898,9 @@ mod tests {
         // Valetudo leaves a rail leaned 10° toward the east into a 10 m/s wind from there, in air
         // of 1.225 kg/m³ and 340.294 m/s all the way up (the 1976 standard's sea level). The air
         // meets it faster than the ground passes it, so a top Mach number or dynamic pressure
-        // read from the speed over the ground would be low, and a flutter margin on it high.
+        // read from the speed over the ground would be low, and a flutter margin on it high. This
+        // flew 15 m/s until the fins' force followed its curve through the stall. With the curve
+        // the rocket turns so far in that wind that its two speeds no longer stand 1% apart.
         let east = 90.0_f64.to_radians();
         let sim = Simulation::new(
             &design("rocketpy-valetudo"),

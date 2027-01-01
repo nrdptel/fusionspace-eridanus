@@ -424,7 +424,7 @@ vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
-note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
+note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction. The speed can read far too slow
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 51 of 60, the 95% bounds of 73.42% to 92.91% widen to 67.2% to 95.4% if the flights count as 30 independent ones
@@ -902,7 +902,10 @@ page gives [the figures and their sources](physics/recovery.md#which-way-one-dra
 **With no device open soon after apogee, the landing is not a prediction.** The rocket then falls
 from apogee on its airframe alone, as the example's does. The simulator's aerodynamics hold only at
 small [angles of attack](glossary.md#angle-of-attack), and a falling airframe turns far past them.
-So where it lands, and how fast, are artifacts of the model. One test design glides tail-first far
+So where it lands, and how fast, are artifacts of the model. The speed can read far too slow: the
+level 1 guide rocket with no parachute hits at 16.4 m/s (54 ft/s), where a nose-first fall on the
+model before this one hit at 70.8 m/s (232 ft/s). A main that opens late is in that fall too, so the
+speed and load at its opening can read far too low. One test design glides tail-first far
 from the pad in calm air (issue [#241](https://github.com/nrdptel/fusionspace-eridanus/issues/241)).
 
 A top speed or Mach number set in the fall is an artifact too. A rocket that falls faster than it
@@ -1155,7 +1158,7 @@ vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 32.99000° N, 106.97000° W, 1400 m (4593 ft) above sea level, from 3 m (9.8 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 5 m/s (11 mph) wind from 270° T, the same at every height
-note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
+note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction. The speed can read far too slow
 note: the wind is flown at one speed at every height, but by day it blows harder aloft than at the field. Measured over open land, a handheld reading near 2 m (6.6 ft) flown so puts a dual-deploy descent's drift 34% to 51% short from noon to 5 p.m. From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it 22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, with 3 m/s (7 mph) or more at 10 m (33 ft). --weather flies a forecast's or a sounding's winds by height, as hpr weather writes them
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
@@ -1671,7 +1674,7 @@ apogee
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 4 m/s (9 mph) wind from 270° T, the same at every height
 scattered, one standard deviation each: --mass-sd 0.02, --drag-sd 0.05, --impulse-sd 0.03, --burn-time-sd 0.02, --wind-sd 0.25, --wind-from-sd 15, --inclination-sd 1, --heading-sd 2
-note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
+note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction. The speed can read far too slow
 note: the wind is flown at one speed at every height, but by day it blows harder aloft than at the field. Measured over open land, a handheld reading near 2 m (6.6 ft) flown so puts a dual-deploy descent's drift 34% to 51% short from noon to 5 p.m. From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it 22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, with 3 m/s (7 mph) or more at 10 m (33 ft). --weather flies a forecast's or a sounding's winds by height, as hpr weather writes them
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
@@ -1786,9 +1789,9 @@ to the table that count the failed flights, `5%, at worst` and `95%, at worst`. 
 placed below every flown flight, and for the `95%` above every one. That makes the `5%` the lowest
 and the `95%` the highest they could be, whatever the failed flights would have done. This run's
 mass scatter is 45%, chosen so that now and then a flight draws a negative mass and fails. The design
-has no parachute, so each flight falls on its airframe. The eight lightest, at under half the
-design's mass, are tail-heavy: they fall broadside and glide, landing 640 m (2,100 ft) or more away.
-They set the landing distance's `95%`, and none of these falls is a prediction:
+has no parachute, so each flight falls on its airframe. A light one can
+turn tail-heavy, fall broadside and glide far from the pad, which stretches the landing distance's
+`95%`. None of these falls is a prediction:
 
 <!-- cli: example `hpr mc validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --runs 100 --mass-sd 0.45` -->
 
@@ -1851,7 +1854,7 @@ apogee
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 scattered, one standard deviation each: --mass-sd 0.45
-note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
+note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction. The speed can read far too slow
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: 2 flights failed, the first flight 9, up to 6.2% of flights at 95%; mass override (kg) is outside its domain: -0.03909 (in 00000000-0000-4000-8000-000000000099)

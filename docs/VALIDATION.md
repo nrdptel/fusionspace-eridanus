@@ -1184,7 +1184,7 @@ The simulators HPR Sim is compared with, and the papers its models come from.
   methods, not a measurement, so it's a code-to-code reference. It's compared in
   `validation/fixtures/aero/drag-vs-mach.json` and checked by
   `hpr_aero::tests::drag_against_mil_hdbk_762_sample` ([drag against RASAero II](decisions-and-roadmap.md#m1-8b2),
-  [the sample calculation](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0029-drag-against-rasaero-ii-through-mach-2-the-gap.md)). Of 12 rows, 8 are within 10%. HPR Sim reads
+  [the sample calculation](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0029-drag-against-rasaero-ii-through-mach-2-the-gap.md)). Of 12 rows, 10 are within 10%. HPR Sim reads
   +21.3% and +23.8% high at Mach 0.95 and 1.0. It reads 5% to 10% low from Mach 1.2, and 9.6% low
   at Mach 0.5 (`docs/physics/aero.md`).
 - D. J. Martin's NACA TN 4197 (1958), NTRS 19930085030, for fin flutter. NTRS serves it with a

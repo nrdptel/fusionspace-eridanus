@@ -46,14 +46,14 @@ Macie XL's `.ork`.
 
 HPR Sim has had these logs' help. A correction fitted to other flights, a 0.94 scale on every
 motor's impulse, was turned down because these flights got worse with it. It would have taken HPR
-Sim's average miss here from 8.8% to 11.9%, behind OpenRocket's
+Sim's average miss here from 9.4% to 12.6%, behind OpenRocket's
 ([how it was fitted and judged](physics/flight-fit.md#apogee-from-the-boost)). So HPR Sim's file
 names all 12 logs as used. OpenRocket's file names none: this project flew it and set nothing by
 them. What its developers used isn't known here.
 
 How the flights are counted matters too. The report also scores the nine flights flown in their own
 day's air, and every log read as a true height. OpenRocket's average miss is the smaller on
-each of those, by no more than 0.2 points, and with both changes at once, by 0.4 points
+each of those, by no more than 0.3 points, and with both changes at once, by 0.4 points
 ([the scores table][report]).
 
 Simulators are listed by flights flown, then by mean absolute error. One that flew fewer flights

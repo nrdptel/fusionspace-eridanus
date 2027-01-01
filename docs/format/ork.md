@@ -30,12 +30,12 @@ can't fly as written, such as a payload that would coast with no drag after its 
 
 > **How far to trust it.** The airframe's key geometry is within the survey's 1-in-$10^9$ tolerance
 > of OpenRocket's for all 1,171 numbers over 71 designs. With the files' own curves and the bundled
-> catalog, 154 of 170 motor configurations fly. OpenRocket's 53 example flights all land within 0.2% of its
-> landing speed, and 46 of their apogees are within 5%. Six of the other 7 have a named
-> cause; the seventh, a three-stage example, reads 5.39% low. On private designs, 30 of 35
-> are within 5%, and the rest, one design's, read 6.09% to 7.43% low. Most read low, the
-> flattering side for a waiver's ceiling. The pod examples' stability margin reads 0.070 to 0.076
-> calibers above OpenRocket's, also flattering.
+> catalog, 154 of 170 motor configurations fly. OpenRocket's 53 example flights land within 0.2% of its
+> landing speed, and 46 of their apogees are within 5%. Five of the other 7 have a named
+> cause. Two have none: a three-stage example reads 5.39% low, and an unstable one with pods 53.83% high. On private designs, 30 of 35
+> are within 5%, the rest 6.09% to 7.43% low. Most read low, flattering
+> a waiver's ceiling. The pod examples' stability margin reads 0.070 to 0.076
+> calibers high, flattering too.
 
 **The details, one claim at a time.**
 
@@ -3125,9 +3125,9 @@ OpenRocket's on ordinary hobby rockets.
   flight at 1.71 s and 51 m (167 ft) up (a scratch run, not committed).
 
   HPR Sim's sustainer doesn't turn over. Its fins' force grows faster than the angle
-  ([fins at large angles](../physics/aero.md#fins-at-large-angles)). So it settles about 7° off its
-  path from 2.6 s and climbs on to 235 m (771 ft), leaning about 35° from vertical by 4.5 s. With
-  the force HPR Sim gave its fins before, it turned over too, at 2.26 s, and read 38.42% low
+  ([fins at large angles](../physics/aero.md#fins-at-large-angles)). So it settles at an angle to its
+  path and climbs on to 235 m (771 ft). With
+  the force HPR Sim gave its fins before, it turned over too, and read 38.42% low
   ([the decision][adr-494]).
 
   No logged flight checks either program here. HPR Sim's answer is the flattering one: a rocket that
@@ -3148,7 +3148,7 @@ lower. HPR Sim also keeps the whole base's drag while a motor burns now, as Open
 motor case's area off, which made these apogees higher. A low apogee is the flattering side for a waiver's ceiling: the real rocket may climb higher.
 
 Each flight was flown once more with OpenRocket's base coefficient in HPR Sim, in a copy of the program that isn't
-kept. Over the 36 flights of its examples with no cause named before the change, the median apogee was 0.18% low
+kept, so no test holds these medians. Over the 36 flights of its examples with no cause named before the change, the median apogee was 0.18% low
 before it. Keeping the whole base while a motor burns takes that to 0.94% low, and HPR Sim's own coefficient to
 2.62%.
 

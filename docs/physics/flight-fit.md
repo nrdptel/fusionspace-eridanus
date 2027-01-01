@@ -580,9 +580,9 @@ rounded to two decimals.
 
 Without the flagged flight, the drag's interval holds 1, so the drag stays as the model has it. The impulse scale
 is 0.94: the boosts, on the files' masses, climb as if every motor gave 94% of its rated impulse. That correction
-takes the held-out half's mean absolute error from 16.3% to 10.9%, and its mean error from +13.5% to +6.0%.
-On the 12 public flights it takes the mean absolute error from 8.8% to 11.9%, and the mean error from −4.6%
-to −11.7%. These are the report's figures on the simulator as it is now: the report flies the correction again
+takes the held-out half's mean absolute error from 14.5% to 9.5%, and its mean error from +11.3% to +3.9%.
+On the 12 public flights it takes the mean absolute error from 9.4% to 12.6%, and the mean error from −5.4%
+to −12.6%. These are the report's figures on the simulator as it is now: the report flies the correction again
 whenever the model changes, and the verdict's decision record keeps those of the day it was judged. The rule said the public flights must get no worse, so the verdict is a fail and nothing ships. The fit
 over every calibration flight fails the same way.
 [ADR-348](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md)

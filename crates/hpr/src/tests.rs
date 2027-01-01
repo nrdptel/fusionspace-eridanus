@@ -979,7 +979,7 @@ fn a_fall_with_no_device_open_is_noted() {
     let bare = note(&[]).unwrap();
     assert!(
         bare.starts_with("no recovery device opened, so the rocket falls from apogee on its")
-            && bare.ends_with("are not a prediction"),
+            && bare.ends_with("are not a prediction. The speed can read far too slow"),
         "{bare}"
     );
 }

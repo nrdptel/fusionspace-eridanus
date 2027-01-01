@@ -102,7 +102,7 @@ pub const HIGH_ANGLE_MIN_FORCE_SHARE: f64 = 0.2;
 /// dynamic pressure `dynamic_pressure_pa`: `q · (π d²/4) · |C_Nα| · α`, the linear model. It is a
 /// gauge for [`HIGH_ANGLE_MIN_FORCE_SHARE`], not the force flown: at 15° that is up to 2.2 times as
 /// much on the wind-tunnel rockets ([the fins at large angles][adr-494] and body lift). So the
-/// flag is raised a little less often than the flown force would raise it.
+/// flag is raised less often than the flown force would raise it.
 ///
 /// [adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 #[must_use]

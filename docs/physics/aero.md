@@ -2680,7 +2680,7 @@ center of pressure can sit too far aft: the side that flatters.
 - **A square edge.** It counts as sharp, which has the most lift of all. If a real one acts like a
   well-rounded edge instead, the model reads up to 11% high at 20° for aspect ratios of 1.4 to 3, and
   up to 18% high for 1, on fins swept 45° or less whose tip is 0.3 to 0.6 of the root. On other shapes
-  it is more: 26% for an aspect ratio of 0.6 with no taper.
+  it is more: 26% for an aspect ratio of 0.6 with no taper. These were worked out once from the charts, and no test keeps them.
 - **The nose's vortices.** At a steep angle the nose sheds vortices, which take some of the lift of
   the fins they pass.
 - **A long fin.** Past the method's limit a real fin stalls sooner than the pair HPR Sim reads.
@@ -2693,7 +2693,7 @@ Three more:
   below 15° within about a quarter. Past the stall they can be half below it with two fins square to
   the crossing air, or 60% above it with all four at 45°. That is for a tip at least 0.3 of the root.
   Pointed fins can be two thirds below it, or 85% above. Unswept fins of aspect ratio 3 to 4 differ
-  most. Where they fall below it, the model's center of pressure is too far aft, the side that
+  most. Those shares were worked out once from the charts, and no test keeps them. Where they fall below it, the model's center of pressure is too far aft, the side that
   flatters. The roll forcing and roll damping keep their small-angle slopes.
 - **How deep the stall is.** For unswept fins that taper to a third of the root or less, at aspect
   ratios of 3 to 4, the curve's force falls by about two
@@ -2966,7 +2966,7 @@ only the sustainer's motor it reads 1.61% below OpenRocket's apogee, and with on
 motors 3.20% below. Its staged flight reads 53.83% high. The sustainer is unstable when the air
 crosses it edge-on to its two-fin strake set. It turns over before apogee in OpenRocket. In HPR Sim
 its fins' force grows faster than the angle ([fins at large angles](#fins-at-large-angles)), so it
-settles about 7° off its path and climbs
+settles at an angle to its path and climbs
 ([HPR Sim's flights against OpenRocket's](../format/ork.md#the-simulators-flights-against-openrockets)).
 No logged flight checks either.
 
@@ -4111,13 +4111,13 @@ Mach 1.2 a flat face flown behind a thin stem kept its whole drag ([S61] p. 126,
 ahead falls from half the step's outer radius to 7/32 of it, that flight's stem, HPR Sim goes back to the flat face's
 drag in a straight line. Faster, the stem's wake shields the face, and the return fades out from Mach
 1.2 to 1.6. Both lines are HPR Sim's choice. A 29 mm (1.1 in) tube running into a 98 mm (3.9 in) airframe 0.3 m (0.98 ft)
-behind the tip drags 0.77 on the step's area at Mach 0.3.
+behind the tip drags 0.77 on the step's area at Mach 0.3, worked out once and not kept in a test.
 
 **Behind a flat tail.** The law was weighed on steps with a long wall behind them. A motor tube that sticks out of a
 flat tail makes the ring around it a step down too, however little of the tube shows. A short stub gives the flow no wall
 to come back to, so that ring is really part of the base, and HPR Sim reads its drag low. One millimeter (0.039 in) of 54 mm
 motor tube behind a 98 mm (3.9 in) body 1.3 m (4.3 ft) long, without fins, takes 0.023 off the drag coefficient at Mach 0.8, 7% of it. It takes 3% at
-Mach 0.3, and nothing from Mach 1.1. Drag that reads low puts the apogee high, the
+Mach 0.3, and nothing from Mach 1.1. Those shares were worked out once, and no test keeps them. Drag that reads low puts the apogee high, the
 side that flatters. How much tube the law needs behind the step is unmeasured.
 
 **Slopes.** A slope up, such as a shoulder or a chamfered band, drags the lesser of its own drag and
@@ -4171,7 +4171,7 @@ rocket. Where it reads low, as on Hopko's laps at Mach 1.25, the apogee comes ou
   instead of a pointed stem brought the face's drag down to 0.3 even at Mach 0.8 ([H65] p. 20-10,
   Fig. 26), so such a step can read far high too. Between a half and 7/32 nothing measured it, and
   drawing one tall step as two shorter ones can take it back to the law: 0.77 becomes 0.46 for the 29 mm (1.1 in)
-  tube above with a 60 mm (2.4 in) stage between.
+  tube above with a 60 mm (2.4 in) stage between (worked out once, not kept in a test).
 - *Hoerner's own law* for a step up inside the layer, $0.30\,(h/\delta)^{1/3}$ on the free stream's pressure
   ([H65] pp. 5-6 and 5-7), gives 0.099 for the worked band. The law used reads 0.86 to 1.6 times it on
   steps 0.2 to 1 mm (0.0079 to 0.039 in) tall from Mach 0.3 to 0.8. The two are the range; HPR Sim takes the one weighed at
@@ -4432,7 +4432,7 @@ and Cubbage's long, gentle boattails 0 to 0.008, where they measure 0.011 to 0.0
 - The buildup covers Mach 0 to 5 and refuses Mach 5 and faster, like the normal force
   (`drag::BUILDUP_MACH_LIMIT`); an override table takes any Mach number.
 - **It reads high against the one wind tunnel it has been measured against**, at every reading.
-  With the fins off, it reads 12% to 54% high, most of it the model's steep boattail. With the fins on, flown as
+  With the fins off, it reads 6.7% to 51.8% high, most of it the model's steep boattail. With the fins on, flown as
   airfoils, it reads 13% to 31% high from Mach 1.5
   ([Verification](#drag-against-the-arcas-robin-wind-tunnel)).
   A rounded fin's leading edge takes [N09]'s formula for a blunt edge; an airfoil fin takes a thinner
@@ -4449,7 +4449,7 @@ and Cubbage's long, gentle boattails 0 to 0.008, where they measure 0.011 to 0.0
   that is the body's lean above; plausible fin inputs bring most rows within 10%.
 - **Through the transonic rise,** from Mach 0.8 to 1.2, the measured shapes follow Stoney's
   curves. Cones and ogives follow Niskanen's closed form to Mach 1 and a cubic to Mach 1.2. Against
-  Stoney's measured 3:1 cone they read 45% to 105% high from Mach 0.8 to 1.0, 22% high at Mach 1.1 and
+  Stoney's measured 3:1 cone they read 49% to 105% high from Mach 0.8 to 1.0, 22% high at Mach 1.1 and
   1% high at Mach 1.2 (the cross-check above).
 - **Shoulders and boattails past Mach 1.** A shoulder takes the nose method, except a lip in a boattail's wake, which loses a share of it. [N09] calls the nose method "somewhat dubious at supersonic velocities" (p. 48). A boattail keeps eq. 3.88 to Mach 0.8, a rule "based primarily on subsonic data"
   (p. 49). The rule over-predicts the Arcas Robin's 15° boattail and gives long boattails nothing
@@ -4613,9 +4613,11 @@ other programs.
 - **Broadside and tail first.** At $\alpha = 90^\circ$ hobby fins take about a sixth to three
   fifths of their slope's force, by [DATCOM]'s 1.2 for a flat plate square to the air. Past 90° they mirror: air from
   30° off the tail pushes them as hard as air from 30° off the nose. No measurement here checks that.
-  It can hold a falling rocket tail first. The level 1 guide rocket, flown with no parachute, lands at
-  10.3 m/s (34 ft/s) instead of the 70.8 m/s (232 ft/s) of a nose-first fall. So never read a fall
-  with nothing open as a slow one: HPR Sim warns that its landing is not a prediction.
+  It can hold a falling rocket tail first. The level 1 guide rocket, flown with no parachute, glides down and hits at
+  16.4 m/s (54 ft/s), 10.3 m/s (34 ft/s) of it downward. Before this curve it fell nose first and hit at 70.8 m/s (232 ft/s).
+  So never read a fall with nothing open as a slow one: the speed can read far too slow, and HPR Sim warns that the
+  landing is not a prediction. A main that opens low with no drogue is in that fall too, so the speed
+  and load at its opening can read far too low.
 - **Speed.** The normal force and the drag buildup cover $0 \le M < 5$; a drag table covers any
   Mach number.
   - The drag buildup's transonic and supersonic terms are [N09]'s semi-empirical ones. [N09]
@@ -5093,8 +5095,9 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
 
 #### A nose's drag against measured ones
 
-**In short: up to Mach 1.5 a sharp ogive's or cone's pressure drag now reads within 15% of every
-measured nose, and within 5% of most. Near Mach 2 to 3 it sits among NACA's measurements, which differ
+**In short: from Mach 1.2 to 1.5 a sharp ogive's or cone's pressure drag now reads within 15% of every
+measured nose, and within 5% of most. Below that it still reads high: 22% on a cone at Mach 1.1, and about twice
+the measured drag near Mach 0.85 ([drag limits](#drag-limits)). Near Mach 2 to 3 it sits among NACA's measurements, which differ
 by as much as 18%, and reads 10% to 26% under one other set.** Before [this increment](../decisions-and-roadmap.md#m1-14d) it read
 as much as 28% high at Mach 1.44 and 37% high on a slender nose.
 

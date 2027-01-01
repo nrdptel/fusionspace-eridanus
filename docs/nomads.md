@@ -288,7 +288,7 @@ The two models agree closely aloft: at the 500 hPa pressure level their heights 
 (6.6 ft) and their temperatures by 0.9 °C. Near the ground they differ more. GFS's ground is higher
 by 47 m (154 ft) and warmer by 2.4 °C. Its wind at the ground is 1.8 m/s (4.0 mph) stronger.
 
-Calisto climbs 14–15 m (46–49 ft) higher in either forecast than in the standard atmosphere with no
+Calisto climbs 13–14 m (42–46 ft) higher in either forecast than in the standard atmosphere with no
 wind. At apogee it's west-southwest of the pad, upwind. The wind at the ground blows from the
 west-southwest. The two soundings put it at 242° and 246°. A rocket just off the rail, still slow,
 turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.

@@ -58,7 +58,8 @@ It misses in five ways:
   130, but widened 34 to 37 of 48 plain supersonic coasts by up to 5 s, at every drag coefficient tried.
 - **Withholding the reading** wherever the bound grows. The wider bound says more, and nothing else in the log says burnout better.
 
-**Consequences.** On invented flights, with the bound of release 0.2.2, of this record's parent and of this one:
+**Consequences.** The counts in this record were measured once, by probes that aren't kept. [The page][page]
+has what the tests and the report hold: over the motor catalog's 910 curves of 0.1 to 12 s, 145 of 5,342 burnouts outside. On invented flights, with the bound of release 0.2.2, of this record's parent and of this one:
 
 | Sweep | Flights | Read off the accelerometer now | Outside, 0.2.2 | Outside, ADR-491 | Outside now |
 |---|---|---|---|---|---|

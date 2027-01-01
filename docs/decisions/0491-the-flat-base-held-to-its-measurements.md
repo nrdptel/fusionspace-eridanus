@@ -173,7 +173,7 @@ whole base at Mach 1.62, 1.94 and 2.41: at 1.62, five points put it 0.044 off an
   rule gives 0.121 to 0.125 and this one 0.150 to 0.151. If those bodies are nearer, OpenRocket's apogees read high on such rockets. If its rule
   is, HPR Sim's read low, the flattering side for a waiver.
 - **Six more apogees are over 5% low.** Each was flown once more on OpenRocket's base rule, in a copy of the program that
-  isn't kept: the difference is what the base coefficient makes.
+  isn't kept, so these figures were measured once and no test holds them: the difference is what the base coefficient makes.
   - **`Three stage low power rocket [C6-7; C6-0; C6-0]`'s breakdown:** 5.39% low, at Mach 0.38 at most. On OpenRocket's base rule
     it reads 3.98% low, so the coefficient makes 1.41 points of it. Keeping the whole base while a motor burns, as OpenRocket
     does, makes 2.50. The other 1.48 were there before.

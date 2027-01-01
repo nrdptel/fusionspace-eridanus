@@ -337,7 +337,7 @@ the booster drops. The sustainer's own motor is just lit and still full, and the
 is a later instant, at Mach 0.2. In OpenRocket's record that configuration turns over before apogee.
 In HPR Sim's flight of the same conditions it doesn't, though its margin is below zero. The margin is
 a slope at zero angle, and the fins' force grows faster than the angle
-([fins at large angles](aero.md#fins-at-large-angles)). So the sustainer settles about 7° off its path
+([fins at large angles](aero.md#fins-at-large-angles)). So the sustainer settles at an angle to its path
 and climbs. No logged flight checks either
 ([the format guide](../format/ork.md#the-simulators-flights-against-openrockets)).
 

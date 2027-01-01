@@ -707,8 +707,8 @@ still settle it alone: without gravity a coasting part reads −1 g or below, dr
 down. So reading 0 within the 0.25 g tolerance takes a net push forward, thrust less drag, of between about
 0.75 and 1.25 g. A motor still burning in the coast's second gives such a push
 ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)). But it stops before the top, and a part
-that takes gravity out then reads −1 g until the top. So a lone coast at 0 counts only where the averaged trace is seen to stay
-above −0.75 g from there to apogee, with no gap in it. A charge that jolts the logger back before the top can break that too, and
+that takes gravity out then reads −1 g until the top. So a lone coast at 0 counts only where the averaged trace stays
+above −0.75 g from there to apogee, with no gap. A charge that jolts the logger back before the top can break that too, and
 the top acceleration is then withheld although gravity was in.
 Otherwise the top acceleration is withheld (`gravity_unstated`), and burnout comes from the top
 speed. The 0.25 g is HPR Sim's choice, set out in [What each bound holds](#what-each-bound-holds).
@@ -899,7 +899,7 @@ Two more times go in the bound:
 - **The first time the fall stops,** when the trace falls by less than $2N$ over the next 0.1 s. Burnout may be there, with the least by a
   drag that rose later.
 
-The bound then reaches past those times by half the averaging window and a sample, or by the whole window and a sample past a gap, read off the clock itself. So a clock that speeds up just after burnout is in
+The bound then reaches past those times by half the averaging window and a sample, read off the clock itself. Past a gap it is the whole window and a sample. So a clock that speeds up just after burnout is in
 it too. The 90% interval runs on to the bound's end on the side that grew.
 
 The accelerometer's burnout isn't given if the bound reaches apogee's earliest time, as with a charge's jolt above. Nor is it if the samples
@@ -909,7 +909,7 @@ withheld too, as from 227.7 m/s (747 ft/s) up, no burnout is given.
 > **What this can't see.** Two kinds of thrust can end after the bound. One, which may be strong, dies away about as slowly as the drag eases, so the trace shows no end.
 > The other goes on until the rocket has lost half its speed, as a weak sustaining thrust can. The search has stopped by then, and on an invented flight the bound was 5 s short.
 
-Each of the 910 thrust curves in HPR Sim's motor catalog that last from 0.1 to 12 s was flown on three invented rockets, each with a level drag coefficient, and read at two noise levels.
+Each of the 910 thrust curves in HPR Sim's motor catalog that last from 0.1 to 12 s was flown on three invented rockets. Each has a level drag coefficient, and each flight was read at two noise levels.
 Of 5,342 burnouts read off the accelerometer, 145 (2.7%) lay outside the bound. Each was read early, and the true one came up to 2.1 s after the bound. So burnout can still
 read early on a motor with a long tail.
 

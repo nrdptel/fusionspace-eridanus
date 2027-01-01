@@ -261,7 +261,7 @@ pub const TRANSONIC_NOSE_DRAG_TOP_MACH: f64 = hpr_aero::nose_drag::CONE_SUPERSON
 /// +0.033 to +0.043 from Mach 0.6 to 0.9, Hart's finless body in free flight +0.007 to +0.027
 /// from Mach 0.7 to 0.95, his finned one +0.046 to +0.053, on the base area
 /// (`validation/fixtures/aero/flat-base-pressure.json`). MIL-HDBK-762's sample, 0.163 at Mach 0.7
-/// as the rule has, puts it high only from [`BASE_DRAG_HIGH_HANDBOOK_MACH`].
+/// as the rule has, puts it high only from Mach 0.9.
 /// `the_base_drag_warnings_range_is_the_measured_bases` recomputes the edge and the most.
 pub const BASE_DRAG_HIGH_MACH: f64 = 0.6;
 
@@ -780,6 +780,14 @@ fn unsigned_zero(text: String) -> String {
     }
 }
 
+/// The issues whose cause a later release fixed: no flight flown now warns of one, but a flight
+/// saved by a release that did reads back with it, and its message says what that flight flew.
+pub const RETIRED_ISSUES: [KnownIssue; 3] = [
+    KnownIssue::SupersonicPressureDrag,
+    KnownIssue::OgiveWaveDrag,
+    KnownIssue::StepDrag,
+];
+
 /// A known error in HPR Sim's drag, its stability margin or its flight's path that a flight can meet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1184,6 +1192,16 @@ pub enum KnownIssue {
     /// soon after apogee the deployment speed low. No measurement sizes it on a hobby fin
     /// ([`issue_warnings`]).
     ThickFinJunctionDrag,
+    /// [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222), fixed in ADR-490: the
+    /// supersonic drag of an ogive nose or an airfoil fin. Kept so that a flight an earlier
+    /// release saved reads back ([`RETIRED_ISSUES`]); no flight flown now meets it.
+    SupersonicPressureDrag,
+    /// [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706), fixed in ADR-490: an
+    /// ogive's drag past Mach 1.2. Kept for a saved flight, as [`Self::SupersonicPressureDrag`].
+    OgiveWaveDrag,
+    /// [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864), fixed in ADR-490: a thin
+    /// step's drag. Kept for a saved flight, as [`Self::SupersonicPressureDrag`].
+    StepDrag,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -1257,6 +1275,9 @@ impl KnownIssue {
             Self::BoattailBaseDrag => 1572,
             Self::PoweredBaseDrag => 667,
             Self::SupersonicWholeDrag => 1513,
+            Self::SupersonicPressureDrag => 222,
+            Self::OgiveWaveDrag => 706,
+            Self::StepDrag => 864,
             Self::TopMachReadsLow => 1019,
             Self::FinSetBehindAnother => 730,
             Self::TubeFinDrag => 228,
@@ -1372,6 +1393,9 @@ impl KnownIssue {
             | Self::BoattailBaseDrag
             | Self::PoweredBaseDrag
             | Self::SupersonicWholeDrag
+            | Self::SupersonicPressureDrag
+            | Self::OgiveWaveDrag
+            | Self::StepDrag
             | Self::TubeFinDrag
             | Self::CanopyDragAtSpeed
             | Self::AirframeDragUnderDevice
@@ -1390,7 +1414,7 @@ impl KnownIssue {
     }
 
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
-    /// every one but #73, #858 and #1572 (any flight is subsonic for a time), #18, #172,
+    /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
     /// #673, which are a separated part's or a pushed piece's,
     /// #741, #756, #1038, #1165, #2133, #1264 and #2073, which are the descent's
@@ -1428,6 +1452,7 @@ impl KnownIssue {
                 | Self::FinEdgeDrag
                 | Self::RailButtonScrewDrag
                 | Self::BoattailBaseDrag
+                | Self::StepDrag
                 | Self::ShoulderOutOfPlace
                 | Self::CanopyDragAtSpeed
                 | Self::AirframeDragUnderDevice
@@ -2274,6 +2299,23 @@ impl IssueWarning {
                  it reads low, {high}. A jet at a higher pressure or from a faster nozzle can \
                  leave less base drag, and two rockets flown with their motors burning measured a \
                  base thrust from Mach 0.8 to 1.8 (#667). Where it reads high, {low}"
+            ),
+            KnownIssue::SupersonicPressureDrag => format!(
+                "an earlier release flew this flight. Faster than sound it gave an ogive nose its \
+                 equivalent cone's pressure drag, and an airfoil fin a blunt edge as thick as the \
+                 fin. Both read high against measurements: {low}. Flown again, the flight takes \
+                 rules held to them"
+            ),
+            KnownIssue::OgiveWaveDrag => format!(
+                "an earlier release flew this flight. Past Mach 1.2 it gave an ogive nose or \
+                 shoulder its equivalent cone's pressure drag. That read high against measured \
+                 ogives to Mach 2: {low}. Flown again, the flight takes an ogive's own"
+            ),
+            KnownIssue::StepDrag => format!(
+                "an earlier release flew this flight. It gave a step in radius, however thin, a \
+                 flat face's drag stepping up and a base's stepping down. That read high against \
+                 measured thin steps: {low}. Flown again, the flight takes a law measured on thin \
+                 steps"
             ),
             // #678 holds past Mach 1 on every rocket, this warning's own condition, and bears on
             // the same supersonic drag, so this warning names it. Its rows read HPR Sim's drag
@@ -9150,6 +9192,48 @@ mod tests {
         assert_eq!(serde_json::from_str::<IssueWarning>(&again).unwrap(), old);
     }
 
+    /// A flight saved before ADR-490 and ADR-491 holds the names of warnings whose rules they
+    /// replaced. It reads back whole, each warning says what that flight flew and which way it
+    /// read, and no flight flown now raises one.
+    #[test]
+    fn a_saved_flight_keeps_the_warnings_a_later_release_retired() {
+        for (issue, name, number) in [
+            (
+                KnownIssue::SupersonicPressureDrag,
+                "supersonic_pressure_drag",
+                222,
+            ),
+            (KnownIssue::OgiveWaveDrag, "ogive_wave_drag", 706),
+            (KnownIssue::StepDrag, "step_drag", 864),
+        ] {
+            assert!(RETIRED_ISSUES.contains(&issue));
+            let mut saved =
+                serde_json::to_value(powered_base_issue_warnings(at(1.5), true).remove(0)).unwrap();
+            saved["issue"] = serde_json::json!(name);
+            let old: IssueWarning = serde_json::from_value(saved.clone()).unwrap();
+            assert_eq!((old.issue, old.number()), (issue, number));
+            let message = old.message();
+            assert!(
+                message.contains(": an earlier release flew this flight. ")
+                    && message.contains(&format!("{LOW}. Flown again,")),
+                "{message}"
+            );
+            assert_eq!(serde_json::to_value(&old).unwrap(), saved);
+        }
+        // An ogive nose and airfoil fins past Mach 1.2 met the first two; a flight now meets neither.
+        let now = numbers(
+            &[
+                nose(NoseShape::Ogive { radius_ratio: 1.0 }),
+                fins(FinCrossSection::Airfoil),
+            ],
+            1.5,
+        );
+        assert!(
+            !now.is_empty() && !now.iter().any(|n| [222, 706, 864].contains(n)),
+            "{now:?}"
+        );
+    }
+
     #[test]
     fn every_rocket_past_mach_1_meets_1513_and_none_at_mach_1() {
         assert!(!numbers(&[], SUPERSONIC_DRAG_MACH).contains(&1513));
@@ -9420,7 +9504,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 66] = [
+    const EVERY_ISSUE: [KnownIssue; 69] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9487,6 +9571,9 @@ mod tests {
         KnownIssue::MarchedCenterOfPressure,
         KnownIssue::ConeTableNearSonic,
         KnownIssue::OtherShapeFallback,
+        KnownIssue::SupersonicPressureDrag,
+        KnownIssue::OgiveWaveDrag,
+        KnownIssue::StepDrag,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9559,6 +9646,9 @@ mod tests {
             KnownIssue::MarchedCenterOfPressure => 63,
             KnownIssue::ConeTableNearSonic => 64,
             KnownIssue::OtherShapeFallback => 65,
+            KnownIssue::SupersonicPressureDrag => 66,
+            KnownIssue::OgiveWaveDrag => 67,
+            KnownIssue::StepDrag => 68,
         }
     }
 

@@ -23,8 +23,10 @@
 //! | 2.2 | 80, −65 | 50, −30 |
 //! | 2.8 | 80, −65 | 35, −12 |
 //!
-//! HPR Sim interpolates `C` and `D` linearly in Mach number and holds the ends. Nothing was measured
-//! between Mach 0.8 and 1.4. Where the line falls below nothing, at an `h⁺` of 2 to 22 by Mach number
+//! HPR Sim interpolates `C` and `D` linearly in Mach number and holds the ends. The report
+//! measured nothing between Mach 0.8 and 1.4. Pallister's later tunnel tests did, and their rise comes
+//! sooner than this straight line's: most of it by Mach 1.2 (`docs/research/transonic-excrescence-drag.md`,
+//! §2). So a thin step reads low from about Mach 1.05 to 1.3. Where the line falls below nothing, at an `h⁺` of 2 to 22 by Mach number
 //! and facing, the step drags nothing beyond the skin friction already counted. That zero is HPR
 //! Sim's choice: the report expects the line to bend there, with no height below which a step is free
 //! (p. 6).
@@ -56,8 +58,7 @@
 //! the face: at Mach 1.8 a stem of three diameters or more brings 1.4 down to 0.4 (Hoerner 1965,
 //! p. 16-40, Fig. 57), where the law gives 0.53 to 0.58. So up to Mach 1.2 the flat face's drag comes
 //! back in a straight line as the radius ahead falls from half the step's outer radius to 7/32 of it,
-//! and that return fades out from Mach 1.2 to 1.6. The two lines are HPR Sim's choice
-//! ([`flat_face_share`]).
+//! and that return fades out from Mach 1.2 to 1.6. The two lines are HPR Sim's choice.
 //!
 //! **A slope up** never drags more than a step as tall: the shoulder's own drag clear of the layer or
 //! the law, whichever is less. Gaudet and Winter's chamfers (Fig. 8) kept 0.3 to 0.6 of the square

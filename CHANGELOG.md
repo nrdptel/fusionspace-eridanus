@@ -451,9 +451,11 @@ tables below keep them, since those releases have them:
   ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538), in part). It is the U.S. Air Force DATCOM's,
   held to seven wind-tunnel models. 0.2.0 to 0.2.3 let the force grow with the sine of the angle, with no stall. On
   thirteen example designs in a 20 mph (8.94 m/s) crosswind the change moves the landing point by up to 8.2% of the
-  apogee, and the apogee by up to 1.2%, lower on ten of them. The margin at small angles is as it was. No real flight
+  apogee, and the apogee by up to 1.2%, lower on ten of them. The margin at zero angle is as it was. No real flight
   has checked the force just off the rail, so #1538 stays open and the flight still warns. A badly unstable rocket can now
   settle into a climb where it turned over before, and its apogee reads too high: it is no prediction, as the warning says.
+  A rocket with no parachute open can now glide down tail first, so its landing speed, or the speed at a main that opens late,
+  can read far too slow: 16.4 m/s (54 ft/s) on the level 1 guide rocket, where 0.2.3 gave 70.8 m/s (232 ft/s). The warnings say so.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high

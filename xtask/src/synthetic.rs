@@ -912,6 +912,34 @@ enum Held {
     /// count's 99.9% Clopper–Pearson band, made by the same code from the count this platform
     /// made, which macOS holds exactly; they move with the count.
     Band,
+    /// An error's least or most ([`EXTREMES`]): within one unit of its third figure, the last it is
+    /// rounded to.
+    Digit,
+}
+
+/// The fields of one cell of the smoother's census that hold counts of flights, and the two that are
+/// made from them: the share covered and the misses' lowest likely share. A cell is an object with
+/// all four and its `flights`. Linux read one flight more below set B's top speed than macOS when the
+/// fins' force came to follow its curve through the stall: 64 of 749 against 63 (ADR-494).
+const CELL_COUNTS: [&str; 2] = ["below", "above"];
+const CELL_SHARES: [&str; 2] = ["coverage", "lowest_miss_share"];
+
+/// The ends of a reading's errors. Each is one flight's error, rounded to three figures, so one that
+/// stands at a figure's edge can round to either side of it: the drogue rate's least error printed
+/// −1.62 m/s on macOS and −1.61 on Linux (ADR-494).
+const EXTREMES: [&str; 2] = ["least_error", "most_error"];
+
+/// Whether an object of the census is a cell of the smoother's ([`CELL_COUNTS`]).
+fn is_cell(object: &serde_json::Map<String, serde_json::Value>) -> bool {
+    let mut fields = CELL_COUNTS.iter().chain(&CELL_SHARES).chain(&["flights"]);
+    fields.all(|key| object.contains_key(*key))
+}
+
+/// Whether two figures rounded to three figures stand one unit of the third apart at most. Across a
+/// power of ten the unit is the finer figure's.
+fn within_a_third_figure(a: f64, b: f64) -> bool {
+    let size = a.abs().min(b.abs());
+    size > 0.0 && (a - b).abs() <= 1.000_001 * 10_f64.powi(size.log10().floor() as i32 - 2)
 }
 
 /// The census made on another platform, `made` (the report's JSON), held to the committed one as
@@ -968,9 +996,15 @@ fn apart(
                         (Some(Value::Object(x)), Some(Value::Object(y))) if x.get(key) != y.get(key)
                     )
             };
+            // In a cell of the smoother's the counts may move by a flight, and the shares with them.
+            let cell = held == Held::Exact && is_cell(a);
+            let cell_moved = cell && CELL_COUNTS.iter().any(|key| a.get(*key) != b.get(*key));
             a.iter()
                 .map(|(key, value)| {
                     let inner = match (held, key.as_str()) {
+                        (_, key) if cell && CELL_COUNTS.contains(&key) => Held::Counts,
+                        (_, key) if cell_moved && CELL_SHARES.contains(&key) => Held::Band,
+                        (Held::Exact, key) if EXTREMES.contains(&key) => Held::Digit,
                         (Held::Exact, "counts") if value.is_object() => Held::Counts,
                         (Held::Exact, _) if moved(key) && is_band(value) => Held::Band,
                         (Held::Counts, _) if !MOVING_COUNTS.contains(&key.as_str()) => Held::Exact,
@@ -996,7 +1030,13 @@ fn apart(
                 .zip(b)
                 .enumerate()
                 .map(|(k, (value, other))| {
-                    apart(&format!("{at}/{k}"), value, other, Held::Exact, broken)
+                    // A moved cell's pair of shares moves with it; no other list does.
+                    let inner = if held == Held::Band {
+                        held
+                    } else {
+                        Held::Exact
+                    };
+                    apart(&format!("{at}/{k}"), value, other, inner, broken)
                 })
                 .sum()
         }
@@ -1008,6 +1048,10 @@ fn apart(
                     (Some(a), Some(b)) if a.abs_diff(b) <= OTHER_PLATFORM_FLIGHTS
                 ),
                 Held::Band => a.is_f64() && b.is_f64(),
+                Held::Digit => matches!(
+                    (a.as_f64(), b.as_f64()),
+                    (Some(a), Some(b)) if within_a_third_figure(a, b)
+                ),
             };
             if !within {
                 broken.push(format!("{at}: {a} committed, {b} made"));
@@ -5201,6 +5245,57 @@ mod tests {
         assert!(!apart(&committed, &dropped).1.is_empty());
         assert!(!apart(&json!([1, 2]), &json!([1])).1.is_empty());
         assert_eq!(apart(&json!([1, 2]), &json!([1, 2])), (0, Vec::new()));
+    }
+
+    /// The smoother's cells and an error's ends off macOS (ADR-494): a cell's counts one flight off
+    /// with its shares, an end one unit of its third figure off, and nothing else. The numbers are
+    /// Linux's of 2027-01-01.
+    #[test]
+    fn another_platforms_cell_stands_one_flight_off_and_an_errors_end_a_digit() {
+        use serde_json::json;
+        let report = |below: u64, above: u64, covered: f64, low: f64, holds: bool, least: f64| {
+            json!({
+                "cells": [{
+                    "moment": "top-speed", "flights": 749, "below": below, "above": above,
+                    "coverage": covered, "lowest_miss_share": [low, 0.005], "holds": holds,
+                    "median_sd": 13.3
+                }],
+                "spread": {"mean_error": 0.03, "least_error": least, "most_error": 1.29}
+            })
+        };
+        let committed = report(63, 12, 0.9, 0.0544, false, -1.62);
+        let broken = |made: &serde_json::Value| {
+            let mut broken = Vec::new();
+            super::apart("", &committed, made, Held::Exact, &mut broken);
+            broken
+        };
+        let linux = report(64, 12, 0.899, 0.0554, false, -1.61);
+        assert!(broken(&linux).is_empty(), "{:?}", broken(&linux));
+        for made in [
+            // Two flights off, the shares moved without a count, the verdict turned.
+            report(65, 12, 0.897, 0.0564, false, -1.62),
+            report(63, 12, 0.899, 0.0544, false, -1.62),
+            report(63, 12, 0.9, 0.0554, false, -1.62),
+            report(64, 12, 0.899, 0.0554, true, -1.62),
+            // An end two units off, and one past a sign.
+            report(63, 12, 0.9, 0.0544, false, -1.60),
+            report(63, 12, 0.9, 0.0544, false, 1.62),
+        ] {
+            assert!(!broken(&made).is_empty(), "{made}");
+        }
+        // The flights, the spread of the sizes and the mean error are held as committed.
+        for (pointer, value) in [
+            ("/cells/0/flights", json!(748)),
+            ("/cells/0/median_sd", json!(13.4)),
+            ("/spread/mean_error", json!(0.04)),
+        ] {
+            let mut made = linux.clone();
+            *made.pointer_mut(pointer).unwrap() = value;
+            assert!(!broken(&made).is_empty(), "{pointer}");
+        }
+        assert!(super::within_a_third_figure(0.999, 1.00));
+        assert!(!super::within_a_third_figure(1.00, 0.998));
+        assert!(!super::within_a_third_figure(0.0, 0.01));
     }
 
     /// The platforms every pull request's per-OS jobs run on (ADR-222).

@@ -1054,7 +1054,8 @@ mod tests {
         let ways = format!(
             "OpenRocket's average miss is the smaller on each of those, by no more than {:.1} \
              points, and with both changes at once, by {both:.1} points",
-            day.max(heights)
+            // A bound, so rounded up.
+            (10.0 * day.max(heights)).ceil() / 10.0
         );
         // The pages call the gap too small for 12 flights to settle: its interval holds zero.
         let two = |pair: &&Pair| pair.simulators == ("OpenRocket".to_owned(), "HPR Sim".to_owned());

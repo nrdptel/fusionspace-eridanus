@@ -1,7 +1,7 @@
 # ADR-494: Fins at large angles: DATCOM's curve through the stall (2026-12-21)
 
-- **Status:** accepted; meets [M1.14e][m1-14e]; ends [ADR-011][adr-011]'s fin force of `C_Nα sin α` at every angle; amends [ADR-318][adr-318]'s one-sided stop for Prometheus 2022 alone, [ADR-168][adr-168]'s point 5, whose one flight no longer turns over in HPR Sim, and [ADR-094][adr-094]'s bound on a tilted rod's margin; scores three drifts [ADR-026][adr-026] and [ADR-027][adr-027] left unscored
-- **Summary:** In a 20 mph crosswind the shape of the fins' force moves a landing point by up to 9% of the apogee, and one apogee of thirteen by more than 1%, the bar for a model. So fins now follow the U.S. Air Force DATCOM's curve for a short wing: more than the small-angle rule at first, then a stall. Six rocket models in three wind-tunnel tests chose it, and it puts the center of pressure nearer the measured one on all six. A seventh model, a winged body scored afterwards, reads a little worse. No static margin changes. The high-angle flag's 1 s off the rail holds: thirteen example designs are back under 15° within 0.3 s.
+- **Status:** accepted; meets [M1.14e][m1-14e]; ends [ADR-011][adr-011]'s fin force of `C_Nα sin α` at every angle; amends [ADR-318][adr-318]'s one-sided stop for Prometheus 2022 alone, [ADR-168][adr-168]'s point 5, whose one flight no longer turns over in HPR Sim, [ADR-094][adr-094]'s bound on a tilted rod's margin, and how [ADR-372][adr-372]'s census and two reports are held on another platform; scores three drifts [ADR-026][adr-026] and [ADR-027][adr-027] left unscored
+- **Summary:** In a 20 mph crosswind the shape of the fins' force moves a landing point by up to 8.2% of the apogee, and one apogee of thirteen by more than 1%, the bar for a model. So fins now follow the U.S. Air Force DATCOM's curve for a short wing: more than the small-angle rule at first, then a stall. Six rocket models in three wind-tunnel tests chose it, and it puts the center of pressure nearer the measured one on all six, over all the angles measured. A seventh model, a winged body scored afterwards, reads a little worse. No static margin changes. The high-angle flag's 1 s off the rail holds: thirteen example designs are back under 15° within 0.3 s.
 
 [m1-14e]: ../decisions-and-roadmap.md#m1-14e
 [m1-14b12]: ../decisions-and-roadmap.md#m1-14b12
@@ -13,6 +13,8 @@
 [adr-168]: 0168-pods-powered-flies.md
 [adr-179]: 0179-the-envelope-flags.md
 [adr-491]: 0491-the-flat-base-held-to-its-measurements.md
+[adr-372]: 0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md
+[adr-407]: 0407-another-platforms-health-card-within-a-digit.md
 [adr-318]: 0318-the-2026-11-02-review-the-cause-free-apogees-tightened.md
 [adr-357]: 0357-tip-off-measured-with-rocketpys-past-the-plans-bar-the-model-in-two-more-increments.md
 [report]: ../../validation/reports/large-angles.md
@@ -137,7 +139,7 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   | long, 1.0 | −8.8% | −6.2% | +2.36 | +2.41 |
 
   The same 13 of 37 rows are outside their bounds as before.
-- A fit of a flight to its log tells less, as the wind now moves the height more. On the level 1
+- A fit of a flight to its log tells less, as the wind now moves the height more. Measured once, on a run that isn't kept: on the level 1
   guide rocket's log of heights, fitted with no wind given, the drag scale's standard error is 0.041.
   On the base drag before [ADR-491][adr-491] it was 0.042, against 0.036 with the small-angle rule, and a flight flown
   with 15% more drag was fitted 13.0% more, not 14.0%. A height-only log of another rocket can leave the search unsettled,
@@ -145,9 +147,9 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
 - A fit of a track can settle on too slow a wind. The 54 mm (2.1 in) design now drifts farthest in about
   9 m/s (20 mph), so a stronger wind and a weaker one give much the same drift. Its flights in 10.5, 11 and
   11.5 m/s (23 to 26 mph), fitted from calm air, read 8.3, 7.6 and 6.8 m/s. With the small-angle rule they read 10.1, 10.6
-  and 11.1. The last two's intervals miss the true wind and nothing is said. Told a wind of 11.5 m/s, the fit
+  and 11.1. Only the last flight is kept in a test; the others were fitted once. The last two's intervals miss the true wind and nothing is said. Told a wind of 11.5 m/s, the fit
   finds it. These winds are past the 8.9 m/s (20 mph) the safety codes stop at and the intervals were
-  tested to. `fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow` pins the gap.
+  tested to. `fit_from_calm_air_reads_a_wind_past_the_farthest_drift_slow` pins the gap at 11.5 m/s.
 - On its own drag, Prometheus 2022's apogee reads −11.4% from RocketPy's, not −10.2%, and its landing
   drift −12.5%, not −8.5%.
 - NDRT 2020's drift at apogee on its own drag reads +12.7%, not +10.7%.
@@ -156,7 +158,8 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   −4.21 calibers at the split (0.86 s), as before. It used to turn over before apogee in both programs
   ([ADR-168][adr-168]): HPR Sim's angle of attack passed 90° at 2.26 s, and OpenRocket's record tumbles at 2.84 s. Its apogee read
   −38.42% and its largest speed −17.02%. Now the fins' force grows faster than the angle. So the sustainer settles
-  about 7° off its path from 2.6 s and climbs, leaning about 35° from vertical by 4.5 s. It reaches 234.9 m (771 ft)
+  about 7° off its path from 2.6 s and climbs, leaning about 35° from vertical by 4.5 s (read once off a flight that isn't kept,
+  as is the 2.26 s). It reaches 234.9 m (771 ft)
   against OpenRocket's 152.7 m (501 ft), +53.83%, with its largest speed −7.45%. That is the flattering side for
   stability: a rocket that turned over now looks as if it climbs. `hpr sim` still warns that it is unstable under
   power and that its apogee is not a prediction. The first configuration, `[C6-7; 2× A3-4, B6-0]`, turned over at
@@ -165,9 +168,21 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
   The test that holds the staged examples within 5% names this flight, for both figures.
 - **A fall with no parachute open.** The level 1 guide rocket, flown with its parachute left out, used to fall
   nose first and land at 70.8 m/s (232 ft/s). Now its stalled fins hold it tail first, 144° off its path, and it
-  glides down at 10.3 m/s (34 ft/s), in still air and in winds to 5 m/s (11 mph). Nothing here measured fins past
-  90°, so which is right is open, and the slow one flatters. The flight still warns that a landing with nothing open is not a
-  prediction. A Python test pins the speed, the angle and the warning.
+  glides: it comes down at 10.3 m/s (34 ft/s) and hits at 16.4 m/s (54 ft/s), about 1.2 km (0.8 mi) from the pad in still air at sea level. Nothing here measured fins past
+  90°, so which is right is open, and the slow one flatters. A main that opens low with no drogue is in the same fall:
+  on that rocket, one set for 100 m (328 ft) opens at 16.5 m/s (54 ft/s), 88 s after apogee. So the speed and load at that opening can read far too
+  low. Both warnings now say so, and that the speed can read far too slow. Tests pin the fall's
+  speeds and angle, the late opening's speed, and both warnings.
+- **Another platform's flights.** The curve bends where a fin stalls, so the last digits that differ between platforms now
+  reach a little further. Three checks that hold a committed report to another platform's run take it:
+  - The synthetic census takes one flight in the smoother's cells, with the shares made from that count, as it took one in an
+    interval's test ([ADR-372][adr-372]). Linux read 64 of 749 top speeds below where macOS read 63.
+  - It takes one unit of the third figure on a reading's least and most error, as on a health card's figures
+    ([ADR-407][adr-407]). Linux printed −1.61 m/s where macOS printed −1.62.
+  - The tip-off and large-angle reports take 0.05 mm on a landing place, 1e-7 of a 500 m (1,640 ft) flight, and the same as a share of
+    the apogee. They asked for 0.002 mm. The gaps seen were up to 0.014 mm.
+
+  Every other number in them is held as before.
 - On a rod tilted 5° to 20°, HPR Sim's margin reads further above OpenRocket's, the side that reads a rocket more
   stable. At the small angle of attack OpenRocket records as the rocket clears the rod, 0.06° to 0.23°, it now reads up to
   0.011 calibers above, where it read up to 0.0048. OpenRocket's fins keep the small-angle slope there. So the test's
@@ -183,7 +198,7 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
 - *Fit a factor to the six tunnel models.* It would match them, and predict nothing about a seventh.
 - *Move the fins' center of pressure aft as they stall.* DATCOM gives no method for a body and wing at
   these angles. Leaving it out reads a rocket less stable past the stall, the cautious side.
-- *Read the fins' roll angle.* Below 8° four fins' sum is within a tenth of the mean, and below 15°
+- *Read the fins' roll angle.* Worked out once from the charts, with no test: below 8° four fins' sum is within a tenth of the mean, and below 15°
   within about a quarter. Past the stall, by the roll, it can be half below it or 60% above where the tip is
   0.3 of the root or more, and two thirds below or 85% above for a pointed fin. A
   rocket rolls, and a design file doesn't say how it stands in the wind, so the mean is taken, and
@@ -194,6 +209,6 @@ by −2.67%. So all three are gated at 3%. Juno III's and Bella Lui's stay out.
 **Not verified.** No real flight checks it. A hobby rocket's fins leave the rail at Reynolds numbers
 of 0.1 to 0.5 million on the chord, where the charts are for 1 to 10 million. Of the seven models only
 Cranfield's three were tested that low, and they stop at 17°, short of a stall. The measured fins are all swept back, by 18° or more. The curve's deepest stall, about two thirds to
-nine tenths of the force at low speed, is for unswept fins that taper to a third or less at aspect ratios
+nine tenths of the force at low speed (read once off the curve, with no test), is for unswept fins that taper to a third or less at aspect ratios
 of 3 to 4. Measured wings of aspect ratio 2 and 3 lose no more than a third ([the note][fins]). So the
 deepest stall is the charts' word alone.

@@ -155,5 +155,5 @@ failed on one end. On days colder than −10 K the truth lay above the corrected
 - **What it costs.** On cold days, and within 2.1 K of that band's edge, the interval reaches farther above its reading. On cold days it holds 171 of the four sets' 172
   truths, 99%, not 90%. Each set passes its own test since its 34 or 51 cold days are too few to show that. That one flight's log is an
   Eggtimer-like one, on a day 13.3 K colder than standard: its corrected top speed is 198.4 m/s (651 ft/s) where the truth was 209.7 m/s (688 ft/s). The next lowest shares are −0.285, −0.0667 and −0.0527,
-  so the last two flights lie far from the rest. The interval narrowed to 0.8 then passes its probe on the four sets, a gap that
+  so the last two flights lie far from the rest. These single flights were read once, off a run that isn't kept. The interval narrowed to 0.8 then passes its probe on the four sets, a gap that
   [ADR-409][adr-409]'s amendment of the same day records. A larger calibration set is the remedy for both.

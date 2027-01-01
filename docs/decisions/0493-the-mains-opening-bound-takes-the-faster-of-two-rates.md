@@ -31,7 +31,7 @@ main to reach it from above in 0.41 s. With the leg's rate, 6.88 m/s, it takes 0
 This is the second time a change of physics has moved the tuning flights onto a hole in this
 reading; [ADR-366][adr-366] was the first. The hole is the reader's, not the force's. On the
 old force the same log's last 2 s read 6.43 m/s, and its opening fell inside. But the scatter is as large on
-either force. A probe run on 2026-12-22, before the drag of [ADR-490][adr-490] and [ADR-491][adr-491], drew 1,400 flights from four sets and read the opening on the 554 with two canopies
+either force. A probe run once, on 2026-12-22, and not kept, before the drag of [ADR-490][adr-490] and [ADR-491][adr-491], drew 1,400 flights from four sets and read the opening on the 554 with two canopies
 and a barometer, each logged ten of those ways, at 1 to 100 samples a second. Of its 5,428 readings on the old force, 26 have a rate near the
 ground more than a fifth slow, the slowest by 31%. On the new force 30 of 5,427 do, the slowest by 33%. All
 are at 5 samples a second.
@@ -98,7 +98,7 @@ are at 5 samples a second.
 - **The real flight of [#903](https://github.com/nrdptel/fusionspace-eridanus/issues/903)** swings under
   its main. Its last 2 s read 2.81 m/s, and its leg from the walk's start 4.09 m/s at the split's height. So the
   bound [ADR-374][adr-374] gives as 19.21 s is now 19.41 s, and the interval it gives as 89.58 s to 108.34 s
-  is about 89.5 s to 108.3 s. The reading is still 90.00 s.
+  is about 89.5 s to 108.3 s. The reading is still 90.00 s. A test holds the 19.41 s; the rates were read once.
 - **Still outside it:** the scatter of the rate as it nears the mark, past the one sample the margin
   holds; and a canopy's filling time
   ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)), as before.

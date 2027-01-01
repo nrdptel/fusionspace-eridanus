@@ -753,8 +753,16 @@ const WARNING_PAGES: [&str; 2] = ["docs/VALIDATION.md", "docs/physics/recovery.m
 /// flight prints.
 const WARNINGS_IN_PROSE: [u32; 1] = [1019];
 
-/// Every `KnownIssue` has a table row on one of [`WARNING_PAGES`] that links its issue, so a
-/// reader who meets the warning finds its size there.
+/// Whether the issue is one a later release fixed, kept so a saved flight reads back
+/// (`hpr_sim::issues::RETIRED_ISSUES`): no flight flown now warns of it.
+fn retired(number: u32) -> bool {
+    hpr_sim::issues::RETIRED_ISSUES
+        .iter()
+        .any(|issue| issue.number() == number)
+}
+
+/// Every `KnownIssue` a flight can still meet has a table row on one of [`WARNING_PAGES`] that
+/// links its issue, so a reader who meets the warning finds its size there.
 #[test]
 fn every_known_issue_has_a_row_on_a_warning_page() {
     let pages = WARNING_PAGES.map(read);
@@ -769,6 +777,7 @@ fn every_known_issue_has_a_row_on_a_warning_page() {
     };
     let missing: Vec<u32> = known_issues()
         .into_keys()
+        .filter(|n| !retired(*n))
         .filter(|&n| !linked(n, !WARNINGS_IN_PROSE.contains(&n)))
         .collect();
     assert!(
@@ -1033,7 +1042,7 @@ fn every_issue_a_warning_names_is_marked_warned_and_every_warned_row_has_one() {
         .map(|r| (r.number, r))
         .collect();
     let mut named = BTreeMap::new();
-    for (number, variant) in &known {
+    for (number, variant) in known.iter().filter(|(number, _)| !retired(**number)) {
         named.insert(*number, format!("KnownIssue::{variant}"));
     }
     for (number, file, needle) in OTHER_WARNINGS {

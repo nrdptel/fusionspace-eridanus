@@ -47,7 +47,7 @@ pub fn unbraked_note(why: &str) -> String {
     format!(
         "{why}, so the rocket falls from apogee on its airframe alone. The aerodynamics hold \
          only at small angles of attack. Its landing time, speed and place, \
-         and any peak it sets in the fall, are not a prediction"
+         and any peak it sets in the fall, are not a prediction. The speed can read far too slow"
     )
 }
 
@@ -57,8 +57,8 @@ pub fn unbraked_note(why: &str) -> String {
 pub fn late_note(first: &str, fell_s: f64) -> String {
     format!(
         "the rocket fell {fell_s:.1} s from apogee before `{first}` opened. The aerodynamics \
-         hold only at small angles of attack. Where it lands, and any peak in that fall, are \
-         not a prediction"
+         hold only at small angles of attack. Where it lands, any peak in that fall, and the \
+         speed and load at that opening are not a prediction. That speed can read far too slow"
     )
 }
 
