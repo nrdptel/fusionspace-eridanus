@@ -834,7 +834,7 @@ mod tests {
             );
         }
         let [(_, _), (most_level, most)] = LOGS_HELD;
-        assert_eq!((LOGS, most_level, most), (60, 0.9, 50));
+        assert_eq!((LOGS, most_level, most), (60, 0.9, 51));
         assert!(
             given.issues[0]
                 .message

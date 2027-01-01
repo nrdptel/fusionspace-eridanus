@@ -1057,7 +1057,7 @@ mod tests {
             day.max(heights)
         );
         // The pages call the gap too small for 12 flights to settle: its interval holds zero.
-        let two = |pair: &&Pair| pair.simulators == ("HPR Sim".to_owned(), "OpenRocket".to_owned());
+        let two = |pair: &&Pair| pair.simulators == ("OpenRocket".to_owned(), "HPR Sim".to_owned());
         let pair = report.pairs.iter().find(two).expect("compared");
         let (low, high) = pair.interval.expect("11 rockets give one");
         assert!(low < 0.0 && high > 0.0, "{low} to {high}");

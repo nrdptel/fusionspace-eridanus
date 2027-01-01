@@ -57,9 +57,9 @@ rocket      6.82 at 0.779 m
 
 From a 1.8 m vertical rail, with no wind:
 Rail exit:  21.7 m/s
-Apogee:     1107.5 m above the pad, at 13.78 s
+Apogee:     1106.6 m above the pad, at 13.60 s
 Top speed:  183 m/s (Mach 0.55)
-Ejection:   at 13.50 s, at 3.0 m/s
+Ejection:   at 13.13 s, at 6.7 m/s
 
 The fin set, as the design file stores it:
 {
@@ -202,14 +202,14 @@ which opens when the motor's ejection charge fires.
 - **Rail exit:** 21.7 m/s (71 ft/s). The design has no rail buttons, so the simulator takes the
   rocket as off the rail when its aft end passes the top
   ([rail exit](glossary.md#rail-exit-and-rail-exit-velocity)).
-- **Apogee:** 1,140 m (3,740 ft) above the pad, 13.67 s after ignition
+- **Apogee:** 1,110 m (3,640 ft) above the pad, 13.60 s after ignition
   ([apogee](glossary.md#apogee)).
 - **Top speed:** 183 m/s (600 ft/s), Mach 0.55: the fastest airspeed at the end of any [time
   step](glossary.md#adaptive-time-step). With no wind, the airspeed is also the speed over the
   ground.
-- **Ejection:** at 13.13 s, at 9.2 m/s (30 ft/s). The charge fires 10 s after the burn's end, where the
+- **Ejection:** at 13.13 s, at 6.7 m/s (22 ft/s). The charge fires 10 s after the burn's end, where the
   thrust has fallen past a threshold, 5% of its peak, and a motor's [delay starts](physics/motor.md#delays): 3.13 s
-  for this motor. The ejection comes 0.54 s before apogee, while the rocket is still climbing.
+  for this motor. The ejection comes 0.47 s before apogee, while the rocket is still climbing.
 
 This motor has three times near the end of its burn, and they measure different things:
 

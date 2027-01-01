@@ -150,7 +150,7 @@ with feet or feet per second in parentheses:
   more guides gets a second line, `with one guide left`: the slower speed some competitions'
   minimums count ([which to use](stability-for-certification.md#rail-exit-speed)).
 - `delay` gives the time from the burn's end, where a motor's delay starts, to apogee, with the charges
-  held. The delay the file sets is beside it. Here the H170M's 10 s charge fires about 0.3 s after
+  held. The delay the file sets is beside it. Here the H170M's 10 s charge fires about 0.4 s after
   apogee. The line ends with how far the delay may fire short or long, by NFPA 1125's tolerance for
   certification firings. It gives the speed at either end where the simulator predicts one. Some flown
   delays leave that band, most of those early.

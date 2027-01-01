@@ -101,7 +101,7 @@ At rail exit (0.37 s): static margin 3.09 cal, flight margin 3.09 cal at Mach 0.
 Least static margin:    3.09 cal at 0.37 s, 4 m up
 Least flight margin:    3.09 cal at 0.37 s, 4 m up
 
-Optimum delay:        10.5 s from the burn's end at 3.19 s, for an apogee of 774.6 m at 13.78 s
+Optimum delay:        10.6 s from the burn's end at 3.19 s, for an apogee of 774.6 m at 13.78 s
 Landing:              32.990000° N, 106.966924° W: 287.5 m east and 0.0 m north of the site, at 11.6 m/s, at 78.45 s
 ```
 
@@ -113,7 +113,7 @@ The prose rounds each apogee to the digits a simulated apogee is known to
 - The rocket still rises 1.4 s more, to an apogee of 712 m (2,336 ft).
 - With the charge held, it would have coasted to 770 m (2,530 ft) at 13.78 s. That is the apogee of the
   [Getting started](../getting-started.md) flight, whose drogue fires at apogee.
-- So the optimum delay is 10.5 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 138.1 m/s², is not counted as the boost's
+- So the optimum delay is 10.6 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 138.1 m/s², is not counted as the boost's
   peak. As loads, the shock is 2.4 times the boost's peak of 57.0 m/s²: its printed acceleration,
   47.2 m/s², with g added back ([Peaks](#peaks)).
 - Don't size a shock cord from the 138.1 m/s²; it is no bound either way. The canopy reaches

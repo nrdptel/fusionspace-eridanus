@@ -219,19 +219,19 @@ why = "The validation plan's 5% apogee target, named as the line the five flight
 
 [[figure]]
 page = "docs/accuracy.md"
-figure = "10.37%"
+figure = "10.60%"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The median of the runs' standard deviations, as a share of each run's apogee: a spread of the Monte Carlo runs, not an apogee error."
 
 [[figure]]
 page = "docs/accuracy.md"
-figure = "8.60%"
+figure = "9.02%"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The smallest run's standard deviation, as a share of its apogee: a spread, not an apogee error."
 
 [[figure]]
 page = "docs/accuracy.md"
-figure = "17.83%"
+figure = "17.69%"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The largest run's standard deviation, as a share of its apogee: a spread, not an apogee error."
 
@@ -263,7 +263,7 @@ why = "The Hermes A-3A's base diameter in inches, a rocket-propelled model flown
 
 [[figure]]
 page = "docs/accuracy.md"
-figure = "0.10"
+figure = "0.12"
 near = "percentage points"
 is = "a difference between two codes' or two runs' results, not a bound"
 why = "The largest change of a flight's apogee error when both apogees are read as heights climbed instead of the standard atmosphere's altitude: two readings of the same flights, set side by side, not one flight's error."
@@ -1086,19 +1086,19 @@ why = "The ratio the sentence works out between a weather report's 1,013 hPa and
 page = "docs/comparing-a-flight.md"
 figure = "3,892.1 m"
 is = "worked"
-why = "The log's apogee in the worked example, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m, and from which the sentence's residual of −63.3 m is taken."
+why = "The log's apogee in the worked example, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m, and from which the sentence's residual of +48.1 m is taken."
 
 [[figure]]
 page = "docs/comparing-a-flight.md"
-figure = "4,052.5 m"
+figure = "3,925.7 m"
 is = "worked"
 why = "The as-designed simulation's apogee in the worked example, as the log's barometer would read it, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m."
 
 [[figure]]
 page = "docs/comparing-a-flight.md"
-figure = "3,955.4 m"
+figure = "3,844.1 m"
 is = "worked"
-why = "The launch-day simulation's apogee in the worked example, as the log's barometer would read it, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m, and against which the residual of −63.3 m is taken."
+why = "The launch-day simulation's apogee in the worked example, as the log's barometer would read it, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m, and against which the residual of +48.1 m is taken."
 
 # --- docs/your-own-logger.md ---
 
@@ -1175,35 +1175,35 @@ why = "The CG's station in meters at liftoff, a term of the margin's subtraction
 
 [[figure]]
 page = "docs/trusting-a-simulation.md"
-figure = "2,945.5 m"
+figure = "2,933.0 m"
 is = "worked"
-why = "A term of the page's worked example of a miss: the real-flights report's simulated apogee for Cavour, kept to the tenth so the page's subtraction gives the report's +5.76% (xtask/src/guides.rs quotes it so)."
+why = "A term of the page's worked example of a miss: the real-flights report's simulated apogee for Cavour, kept to the tenth so the page's subtraction gives the report's +5.31% (xtask/src/guides.rs quotes it so)."
 
 [[figure]]
 page = "docs/trusting-a-simulation.md"
-figure = "9,664 ft"
+figure = "9,623 ft"
 is = "worked"
-why = "The US conversion of the worked example's 2,945.5 m, the real-flights report's simulated apogee for Cavour kept to the tenth for the page's subtraction."
+why = "The US conversion of the worked example's 2,933.0 m, the real-flights report's simulated apogee for Cavour kept to the tenth for the page's subtraction."
 
 [[figure]]
 page = "docs/trusting-a-simulation.md"
-figure = "2,945.5"
+figure = "2,933.0"
 is = "worked"
-why = "A term of the page's worked subtraction of a miss, (2,945.5 − 2,785) / 2,785 = +5.76%, the real-flights report's simulated apogee for Cavour."
+why = "A term of the page's worked subtraction of a miss, (2,933.0 − 2,785) / 2,785 = +5.31%, the real-flights report's simulated apogee for Cavour."
 
 [[figure]]
 page = "docs/trusting-a-simulation.md"
-figure = "2,976.7 m"
+figure = "2,927.9 m"
 near = "would have read"
 is = "worked"
-why = "Juno III's simulated apogee as the report gives it, kept to the tenth, as the guide's template writes it, so that the reader's subtraction from the logged apogee gives the 174.8 m the paragraph states."
+why = "Juno III's simulated apogee as the report gives it, kept to the tenth, as the guide's template writes it, so that the reader's subtraction from the logged apogee gives the 223.6 m the paragraph states."
 
 [[figure]]
 page = "docs/trusting-a-simulation.md"
 figure = "3,151.5 m"
 near = "altimeter read"
 is = "worked"
-why = "Juno III's logged apogee as the report gives it, kept to the tenth, as the guide's template writes it, so that the reader's subtraction of the simulated apogee gives the 174.8 m the paragraph states."
+why = "Juno III's logged apogee as the report gives it, kept to the tenth, as the guide's template writes it, so that the reader's subtraction of the simulated apogee gives the 223.6 m the paragraph states."
 
 # --- docs/stability-in-flight.md ---
 
@@ -6012,20 +6012,6 @@ figure = "10%"
 near = "trust HPR Sim"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's slope may be trusted against the wind tunnel from Mach 1.5 up, read from the table's rows: a difference from a tunnel's figure."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "+9.2%"
-near = "The rows run"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "The largest of the table's slope differences from the wind tunnel from Mach 1.5 up: a difference from a tunnel's figure."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "−3.4%"
-near = "The rows run"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "The smallest of the table's slope differences from the wind tunnel from Mach 1.5 up: a difference from a tunnel's figure."
 
 [[figure]]
 page = "docs/physics/aero.md"

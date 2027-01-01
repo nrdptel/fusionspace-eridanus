@@ -358,8 +358,8 @@ often by far.
 - 24 high-power certification firings ran a mean 1.03 s early
   ([motor delay spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-delay-spread.md)).
 - Near apogee each second changes the climb by about 9.8 m/s (32 ft/s), so an early charge meets a much
-  faster rocket. In the H125 flight above, the band's short end, an 8 s delay, meets a climb of
-  14.6 m/s (48 ft/s). A 7 s delay meets 25.0 m/s (82 ft/s), 2.9 times the
+  faster rocket. In the H125 flight above, the band's short end, an 8 s delay, meets a climb of 13.0
+  m/s (43 ft/s). A 7 s delay meets 23.3 m/s (76 ft/s), 3.2 times the
   [dynamic pressure](glossary.md#dynamic-pressure).
 
 To see what scatter does to your rocket, give [`hpr mc`](cli.md#hpr-mc) a `--delay-sd`; the Rust library does
@@ -386,9 +386,9 @@ the simulator doesn't predict. It also happens after another parachute or stream
 a drogue at apogee. The line says which. Compare the airspeed at the short end, with room past it, and
 at the long end with your parachute's and harness's ratings.
 
-In the H125 flight above, apogee comes 9.47 s after the burn ends, and the 10 s delay fires the
-charge 0.53 s after apogee. A delay 2.0 s short fires it climbing at 14.6 m/s (48 ft/s). One 2.0 s
-long fires it 2.53 s after apogee, in the fall the simulator gives no speed for. The H125 comes in delays of 8,
+In the H125 flight above, apogee comes 9.31 s after the burn ends, and the 10 s delay fires the
+charge 0.69 s after apogee. A delay 2.0 s short fires it climbing at 13.0 m/s (43 ft/s). One 2.0 s
+long fires it 2.69 s after apogee, in the fall the simulator gives no speed for. The H125 comes in delays of 8,
 10, 12, 14 and 18 s, more than its file's header lists, so 10 s is the nearest. The simulator
 flies any delay you give. Give one the maker sells, or one your motor's delay can be adjusted to.
 

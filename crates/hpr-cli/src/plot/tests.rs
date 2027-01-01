@@ -79,7 +79,7 @@ fn band(without_apogee: u64) -> Ranges<'static> {
         logs: 60,
     };
     Ranges {
-        band: Some((range(0.5, 80.0, 130.0, 18), range(0.9, 60.0, 180.0, 50))),
+        band: Some((range(0.5, 80.0, 130.0, 23), range(0.9, 60.0, 180.0, 51))),
         runs: 1000,
         unranked: Unranked {
             without_apogee,

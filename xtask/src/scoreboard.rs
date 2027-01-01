@@ -2325,10 +2325,8 @@ mod tests {
             Some(
                 "`accuracy.public.hpr`, `bias.public.hpr`, `accuracy.collection.hpr`, \
                  `accuracy.held-out.hpr`, `bias.collection.hpr`, `bias.held-out.hpr` and \
-                 `accuracy.from-boost.hpr`, and HPR Sim's place beside OpenRocket wherever both have \
-                 a number. On `accuracy.from-boost.hpr`, fitted to the boost's log, which way the \
-                 rule moves it isn't measured. For the public flights, [the open benchmark's report](benchmark.md) \
-                 scores HPR Sim without this rule too"
+                 `accuracy.from-boost.hpr`. OpenRocket keeps the whole base too, on a coefficient of \
+                 its own"
             )
         );
         let page = render(&committed);

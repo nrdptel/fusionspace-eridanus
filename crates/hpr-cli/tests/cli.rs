@@ -7539,7 +7539,7 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         document["trust"]
             .as_str()
             .unwrap()
-            .contains("such a 90% range held the logged apogee on 50")
+            .contains("such a 90% range held the logged apogee on 51")
     );
     // The text's edges are the document's, each rounded outward: the low edge down, the high
     // edge up, to a tenth of a meter and to a whole foot.
@@ -7656,7 +7656,7 @@ fn sim_plots_the_apogees_ranges_as_a_band() {
     assert!(
         words
             .join(" ")
-            .contains("On those 60 flights such a 90% range held the logged apogee on 50"),
+            .contains("On those 60 flights such a 90% range held the logged apogee on 51"),
         "{figure}"
     );
     let meta: Value = serde_json::from_str(

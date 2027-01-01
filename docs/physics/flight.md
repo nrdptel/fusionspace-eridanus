@@ -1121,7 +1121,7 @@ record][adr-364]); the gate holds it (`--check`).
   the fall over the compared-first flights rests on Juno III's rise, so it is not
   counted for the phase.
 - **A worked example.** Juno III's logged apogee is 3,152 m (10,341 ft). Guided, HPR Sim's apogee reads
-  2,900 m (9,510 ft), 7.99% low. With the phase it reads 2,930 m (9,610 ft), 7.09% low. Each apogee is rounded on its own;
+  2,900 m (9,500 ft), 7.99% low. With the phase it reads 2,930 m (9,610 ft), 7.09% low. Each apogee is rounded on its own;
   unrounded, the phase raises it by 28.2 m (93 ft). In still air the phase lowers it by 16.4 m (54 ft). That is more than the 11.29 m
   (37.0 ft) of [the comparison with RocketPy](#the-tip-off-phase-against-rocketpys), which flies
   Juno III on one drag coefficient, not on the real-flight report's drag and launch-day air; how

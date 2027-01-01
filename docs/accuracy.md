@@ -1149,13 +1149,11 @@ prediction below beside its error
 | [Macie XL, flight 2][real-report] ([Cesaroni 601I350-16A][predictions]) | 601 | 693 | 688 | 977.8 | **−29.68%** | 688 | no |
 
 The error is of the apogee flown today, which is no longer the merged prediction for any of the
-five. Against the merged predictions, Astra flies 18.7 m (61 ft) lower, Andromeda 35.3 m (116 ft)
-higher, Erebus 11 23.9 m (78 ft) higher, and Macie XL's two flights 6.0 m (20 ft) and 5.0 m
-(16 ft) lower. The report gives the merged predictions' own errors: −6.54%, +4.14%, −9.58%,
+five. Astra and Macie XL's two flights now fly lower than the merged predictions, and Andromeda and
+Erebus 11 higher. The merged predictions missed the logged apogees by −6.54%, +4.14%, −9.58%,
 −16.21% and −29.17% ([report][real-report]).
 
-Erebus 11 rose 46.0 m (151 ft) when
-[ADR-362](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md)
+Erebus 11's apogee rose when [ADR-362](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md)
 relieved the base behind a boattail below Mach 0.8.
 [The tip-off phase becoming the
 default](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md)
@@ -1172,8 +1170,8 @@ and Juno III's thrust file as recorded, aren't flown for these five, and their c
 ([the open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1436)). What the report
 does give is each flight's tags, written before the comparison.
 
-Astra and Erebus 11 are the two tagged as having every input traced. Over those two the mean is
-7.9%, and −7.9% with its sign. The seven compared first carry no tag, because they were compared
+Astra and Erebus 11 are the two tagged as having every input traced. Both read low, by −7.11% and
+−8.79%. The seven compared first carry no tag, because they were compared
 before tags existed, so they are counted in neither tagged group. Over
 the 10 flights flown in ERA5 weather the mean is 6.6%, and −1.8% with its sign
 ([report][real-report], [the decision][adr-342]).
@@ -1202,7 +1200,7 @@ read in the air the flight is flown in: the day's for the three EuRoC 2022 fligh
 simulation's standard atmosphere for the two Macie XL flights. Each log is taken to be a
 barometric altimeter's. For the three EuRoC 2022 flights that is assumed: no
 notebook says how its altimeter makes a height ([evidence row G39](evidence.md#g39)). Astra's
-reading is 3,020 m (9,900 ft), against a predicted climb of 3,140 m (10,290 ft)
+reading is 3,020 m (9,910 ft), against a predicted climb of 3,140 m (10,300 ft)
 ([the predictions][predictions]). The reading is the lower of the two because an altimeter turns
 pressure into height with the standard atmosphere, and the air over the site that day was warmer
 than that
@@ -1226,7 +1224,7 @@ fields' values survived bit for bit ([ERA5 weather files](format/era5.md#convert
 It flew air brakes, and nothing public says whether, when or how far they opened. If they did, a
 flight with none, like this one, reads high by an unknown amount. Its thrust file also holds
 9,866.7 N·s, more than the 8,428.7 N·s on the bundled certified curve of the Cesaroni M2020 it is
-named for. On that curve the same design, at the same mass, is predicted at 3,050 m (10,000 ft).
+named for. On that curve the same design, at the same mass, is predicted at 3,050 m (10,010 ft).
 That figure is shown for scale and enters no average of errors. Against the log it reads
 −11.32% ([report][real-report]). The counted prediction is the
 team's file's, as every RocketPy flight here flies its example's own thrust file. It is also the
@@ -2150,8 +2148,8 @@ the bands' ([report][fixture-report]).
 | [OpenRocket's whole drag below Mach 0.8][fixture-report] | 60 | +6.81% | +6.67% | 11.27% | 26 | 34 |
 
 Each of OpenRocket's terms alone raises HPR Sim's mean absolute error from 10.91%: friction
-to 10.99%, pressure to 11.00% and base to 11.10%. The base is the only one of the three that
-lowers the mean error, from +6.22% to +6.05%, yet 37 of the 60 flights go farther from their
+to 10.99%, pressure to 11.00% and base to 11.10%. The base is the only one of the three that lowers
+the mean error, and only slightly, yet 37 of the 60 flights go farther from their
 log with it ([report][fixture-report]). None of this shows which code's term is the truer one:
 both codes climb above the logs on average, so more drag from any cause moves the mean toward
 them.
@@ -2235,7 +2233,7 @@ test
   low an apogee, the side that flatters a flight near a waiver's ceiling
   ([which error flatters](drag-through-mach-1.md#which-error-flatters);
   [fixture report][fixture-report]). The ring around the nozzle exit alone would come within 0.006,
-  inside the stated error and the reading together. OpenRocket 24.12's rule reads high by 0.036 to 0.052.
+  inside the stated error and the reading together. OpenRocket 24.12's rule, with no relief, reads higher still at all four speeds.
 - **Before
   [ADR-491](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md)
   it read low by the whole measured base drag coefficient,** 0.0204 to 0.0270. HPR Sim took the

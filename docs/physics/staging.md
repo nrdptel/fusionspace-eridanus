@@ -22,9 +22,9 @@ part to its own landing.
   within 5% of its largest speed. The one outside is *Three stage low power rocket* on C6-7, C6-0,
   C6-0. Its apogee reads 5.39% low, the flattering side for a waiver's ceiling. Every one of the 15
   now reads low. HPR Sim's base drag is set on measured bases, and is higher than OpenRocket's at
-  low speed. One more
-  staged example misses. The second configuration of *Pods-\-powered with recovery deployment* reads
-  37.93% low in apogee, as its sustainer turns over before apogee in both programs
+  low speed. One more staged example misses. The second configuration of *Pods-\-powered with
+  recovery deployment* reads 53.83% high in apogee. Its unstable sustainer turns over before apogee
+  in OpenRocket and climbs in HPR Sim, and no logged flight says which is right
   ([the flights](../format/ork.md#the-simulators-flights-against-openrockets)). Five
   apogees are compared with OpenRocket's flight with no parachute, since its parachute opened
   before apogee ([Against OpenRocket](#against-openrocket)). A payload dropped with nothing left to

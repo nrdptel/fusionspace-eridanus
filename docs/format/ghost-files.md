@@ -201,7 +201,7 @@ log alone reads low, by about 7%.
 **So beside a barometer's height, a simulated track's top isn't the apogee
 [`hpr sim`](../cli.md#the-apogees-ranges) predicts.** On a warm day it is lower. Take the flight below from a field at 1,400 m (4,593 ft),
 at an air temperature of 35 °C (95 °F) and a pressure of 850 hPa. Its track peaks at 1,100 m (3,610 ft),
-and `hpr sim` gives an apogee of 1,220 m (3,990 ft).
+and `hpr sim` gives an apogee about a tenth higher.
 For a waiver or a ceiling, use `hpr sim`'s.
 
 A log's main altitude, or a column you mapped, is taken as a barometer's, and a note says so. If it is

@@ -1631,7 +1631,12 @@ mod tests {
                 if value == 0.0 {
                     vec![Value::from(1.0), Value::from(-1.0)]
                 } else {
-                    vec![Value::from(value * 1.1), Value::from(-value)]
+                    // Doubled too, so that a pick by rank moves where a tenth more keeps the order.
+                    vec![
+                        Value::from(value * 1.1),
+                        Value::from(-value),
+                        Value::from(value * 2.0),
+                    ]
                 }
             }
             Value::String(text) => {
