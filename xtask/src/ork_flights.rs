@@ -4524,7 +4524,7 @@ mod tests {
     /// The powered pods' sustainer turns over in OpenRocket's flight and not in hpr's. The
     /// three-stage flight's gap was sized once on OpenRocket's base rule.
     const SIZED_IN_WRITING: [(&str, &str, f64); 2] = [
-        (POWERED_PODS, "ADR-494", 53.83),
+        (POWERED_PODS, "ADR-496", 53.82),
         (
             "Three stage low power rocket [C6-7; C6-0; C6-0]",
             "ADR-491",

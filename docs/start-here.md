@@ -237,7 +237,7 @@ positions are checked against OpenRocket alone ([`.ork` design files](format/ork
 OpenRocket 24.12 ([Mass properties](physics/mass.md#checked-against-openrocket)). Pods and fins on a
 nose cone are read, weighed and flown ([Pods](physics/aero.md#pods)). So are parallel stages on a
 rocket of one stage on the axis ([Parallel stages](physics/design.md#parallel-stages)). Three results on OpenRocket's examples with these parts stand apart. A pod
-example's unstable sustainer reads 53.83% above OpenRocket's apogee; it turns over in OpenRocket and
+example's unstable sustainer reads 53.82% above OpenRocket's apogee; it turns over in OpenRocket and
 climbs in HPR Sim, and no logged flight checks either. OpenRocket aborts its own flight of that
 example's first configuration, so that one is compared only up to the abort. And on two pod examples the stability margin reads about 0.07
 calibers high, the flattering side. A part HPR Sim can't shape honestly is left out with a

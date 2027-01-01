@@ -763,7 +763,7 @@ What the example can't do yet, and where to go from here.
   before apogee ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c);
   [results](format/ork.md#staged-clustered-and-air-start-flights)). One of a pod example's staged
   flights isn't. Its unstable sustainer turns over before apogee in OpenRocket and climbs in HPR Sim,
-  where its apogee reads 53.83% high ([Design files](start-here.md#design-files)).
+  where its apogee reads 53.82% high ([Design files](start-here.md#design-files)).
 - Pieces that land on their own are yours to declare. A nose cone on a shock cord comes down with
   its rocket, and that's what the simulator flies unless you say otherwise. To fly a nose cone, a
   section or a payload that leaves and lands on its own, give the flight an `Ejection` for each.

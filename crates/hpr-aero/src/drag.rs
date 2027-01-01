@@ -4313,6 +4313,45 @@ mod tests {
         }
     }
 
+    /// The table under *Behind a flat tail* in docs/physics/aero.md: how much of the ring is base, and
+    /// how much less the same rocket drags than with a flat tail, both in percent, the tube's own
+    /// skin friction left out.
+    #[test]
+    fn the_pages_motor_stubs() {
+        let flat = bare_airframe(Vec::new());
+        for (length, want) in [
+            (0.001, [(99.6, 0.0), (99.7, 0.0)]),
+            (0.025, [(90.5, 0.3), (92.9, 0.5)]),
+            (0.1, [(62.1, 1.3), (71.6, 1.9)]),
+            (0.2, [(24.2, 2.6), (43.2, 3.8)]),
+            (0.36, [(0.0, 3.4), (0.0, 6.6)]),
+        ] {
+            let stub = bare_airframe(vec![component(
+                "motor",
+                body_part(length, 0.027, 0.027),
+                None,
+            )]);
+            let fall = |mach: f64| {
+                let whole = flat
+                    .drag(&Flow::axial(mach), &DragConditions::coasting(mach * 2.33e7))
+                    .unwrap()
+                    .zero_lift_coefficient;
+                let fall = pressure_and_base(&flat, mach) - pressure_and_base(&stub, mach);
+                100.0 * fall / whole
+            };
+            for (mach, (share, less)) in [0.3, 0.8].into_iter().zip(want) {
+                let base = 100.0 * open_share(0.022, length, mach).unwrap();
+                assert!(
+                    (base - share).abs() < 0.051,
+                    "{length} m, Mach {mach}: {base}"
+                );
+                let got = fall(mach);
+                assert!((got - less).abs() < 0.051, "{length} m, Mach {mach}: {got}");
+            }
+            assert!(fall(1.1).abs() < 0.01, "nothing from Mach 1.1");
+        }
+    }
+
     /// The same behind a boattail, where the ring takes the relief the whole base would have had: the
     /// drag meets the bare boattail's as the stub goes to nothing, in one step or two, at once or one
     /// after the other, and whether the drop is a step or a steep slope of no length.

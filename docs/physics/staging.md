@@ -23,7 +23,7 @@ part to its own landing.
   C6-0. Its apogee reads 5.39% low, the flattering side for a waiver's ceiling. Every one of the 15
   now reads low. HPR Sim's base drag is set on measured bases, and is higher than OpenRocket's at
   low speed. One more staged example misses. The second configuration of *Pods-\-powered with
-  recovery deployment* reads 53.83% high in apogee. Its unstable sustainer turns over before apogee
+  recovery deployment* reads 53.82% high in apogee. Its unstable sustainer turns over before apogee
   in OpenRocket and climbs in HPR Sim, and no logged flight says which is right
   ([the flights](../format/ork.md#the-simulators-flights-against-openrockets)). Five
   apogees are compared with OpenRocket's flight with no parachute, since its parachute opened
@@ -695,8 +695,8 @@ The test `a_two_stage_and_a_cluster_design_are_within_5_percent_of_openrocket` i
 under thrust"). So it has no apogee to compare. Instead, `cargo xtask ork-flights` compares HPR Sim's
 height and speed with OpenRocket's just after the separation and at OpenRocket's last row. It
 needs the splits at one time and each value within 5%. Both separate at 0.86 s, where HPR Sim is
-1.27% lower (22.16 m (72.7 ft) against 22.44 m (73.6 ft)) and 0.53% slower. At 1.81 s HPR Sim is 1.93% lower (83.4 m (274 ft)
-against 85.0 m (279 ft)). It is 1.97% faster (78.3 m/s (257 ft/s) against 76.8 m/s (252 ft/s)). So the check is met
+1.30% lower (22.15 m (72.7 ft) against 22.44 m (73.6 ft)) and 0.60% slower. At 1.81 s HPR Sim is 1.96% lower (83.3 m (273 ft)
+against 85.0 m (279 ft)). It is 1.94% faster (78.3 m/s (257 ft/s) against 76.8 m/s (252 ft/s)). So the check is met
 ([the report's section](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#flights-openrocket-aborted);
 [`.ork`: Flights OpenRocket aborted](../format/ork.md#flights-openrocket-aborted)). This is
 weaker evidence than an apogee: two points on the way up, the second where OpenRocket's flight is

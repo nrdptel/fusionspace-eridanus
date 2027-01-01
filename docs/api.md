@@ -101,7 +101,7 @@ Faster than sound, what `hpr_aero` flies depends on the body's shape:
   two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c)).
   Five of the apogees are compared with OpenRocket's flight with no parachute, since its
   parachute opened before apogee. The miss is a three-stage flight, 5.39% low. In a
-  sixth example, one with pods, an unstable sustainer turns over in OpenRocket and climbs in HPR Sim, 53.83% higher, and no
+  sixth example, one with pods, an unstable sustainer turns over in OpenRocket and climbs in HPR Sim, 53.82% higher, and no
   logged flight says which is right ([the
   flights](format/ork.md#the-simulators-flights-against-openrockets)). The flight of a dropped booster or middle stage after its split
   isn't validated at all ([evidence row G13](evidence.md#g13)).

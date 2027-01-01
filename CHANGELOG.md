@@ -450,6 +450,8 @@ tables below keep them, since those releases have them:
   against measured ones faster than sound, charge an airfoil fin's whole thickness as a blunt edge, and give a step
   within the boundary layer the drag of a flat face in clear air. So the apogee reads low. What is left errs both ways:
   past Mach 1.2 noses read from 26% low to 12% high against the measured set.
+  The ring around a motor tube that sticks out of a flat tail keeps the tail's base drag while the tube is short,
+  and comes to the step's as it lengthens, on the side of more drag ([#2298](https://github.com/nrdptel/fusionspace-eridanus/issues/2298)).
 - **A fin's force at a large angle of attack follows a published curve through its stall**
   ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538), in part). It is the U.S. Air Force DATCOM's,
   held to seven wind-tunnel models. 0.2.0 to 0.2.3 let the force grow with the sine of the angle, with no stall. On

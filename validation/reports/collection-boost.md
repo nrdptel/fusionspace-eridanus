@@ -59,25 +59,25 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 | … with another log of the flight on a barometer's track | 5 | 7 |
 | … … the logs' apogees more than 2% apart | 0 | 0 |
 | **every flight predicted** | **12** | **9** |
-| prediction from the boost: mean absolute error | 3.06% | 3.30% |
-| … mean error with its sign | -0.61% | -0.02% |
-| forward simulation, same flights: mean absolute error | 7.67% | 14.98% |
-| … mean error with its sign | +6.77% | +13.69% |
-| forward error made up to the cut, forward less prediction (points) | +7.38 | +13.71 |
+| prediction from the boost: mean absolute error | 3.09% | 3.30% |
+| … mean error with its sign | -0.64% | -0.02% |
+| forward simulation, same flights: mean absolute error | 7.58% | 14.98% |
+| … mean error with its sign | +6.69% | +13.69% |
+| forward error made up to the cut, forward less prediction (points) | +7.33 | +13.71 |
 | … flights where it is the larger share | 9 | 9 |
-| absolute errors' difference, prediction less forward (points) | -4.61 | -11.69 |
-| … paired bootstrap 95% interval | -8.67 to -1.28 | -17.48 to -6.57 |
-| … exact sign-flip 95% interval | -9.14 to -0.59 | -19.12 to -5.06 |
+| absolute errors' difference, prediction less forward (points) | -4.49 | -11.69 |
+| … paired bootstrap 95% interval | -8.62 to -1.13 | -17.48 to -6.57 |
+| … exact sign-flip 95% interval | -9.13 to -0.35 | -19.12 to -5.06 |
 | **without a deployment before apogee** | **8** | **3** |
-| prediction from the boost: mean absolute error | 2.78% | 3.49% |
-| … mean error with its sign | -1.86% | -2.14% |
-| forward simulation, same flights: mean absolute error | 8.29% | 8.58% |
-| … mean error with its sign | +6.95% | +8.58% |
-| forward error made up to the cut, forward less prediction (points) | +8.81 | +10.72 |
+| prediction from the boost: mean absolute error | 2.83% | 3.49% |
+| … mean error with its sign | -1.90% | -2.14% |
+| forward simulation, same flights: mean absolute error | 8.17% | 8.58% |
+| … mean error with its sign | +6.83% | +8.58% |
+| forward error made up to the cut, forward less prediction (points) | +8.73 | +10.72 |
 | … flights where it is the larger share | 6 | 3 |
-| absolute errors' difference, prediction less forward (points) | -5.51 | -5.09 |
-| … paired bootstrap 95% interval | -11.37 to -0.90 | too few flights to resample |
-| … exact sign-flip 95% interval | -12.29 to +0.67 | unbounded |
+| absolute errors' difference, prediction less forward (points) | -5.34 | -5.09 |
+| … paired bootstrap 95% interval | -11.28 to -0.61 | too few flights to resample |
+| … exact sign-flip 95% interval | -12.29 to +0.94 | unbounded |
 
 Both methods fly nothing deployed, and the fit reads the log only up to its cut, so a deployment before apogee lowers the logged apogee beneath both; the rows without those flights leave them out, as the forward report's own set does. Where a flight has other logs on a barometer's track, the rule above takes the one nearest the logged apogee; two rows count how often there was such a choice, and how often the candidates' apogees lay more than 2% apart, where the choice could move an error. Interval ends are rounded outward. The bootstrap resamples each half's flights 10,000 times (seed 329), each flight's two errors kept together, and takes the 2.5% and 97.5% points of the resampled means. On a few flights it can cover less than 95%, so the exact sign-flip interval, which the public flights' report uses, stands beside it: it assumes only that each flight's difference is drawn independently and symmetrically about the center. On 3 flights or fewer the bootstrap's 95% points are only the smallest and largest difference, so the page gives none. On 5 flights or fewer no pattern of signs is rare enough at 95%, so the sign-flip interval is the whole line: "unbounded".
 
@@ -88,7 +88,7 @@ Both methods fly nothing deployed, and the fit reads the log only up to its cut,
 | | mean | standard deviation |
 |---|---:|---:|
 | drag scale | 1.005 | 0.060 |
-| impulse scale | 0.968 | 0.029 |
+| impulse scale | 0.969 | 0.028 |
 | structure mass scale | 1.003 | 0.002 |
 
 **The held-out half's fits,** kept private until the correction below was chosen on the calibration half alone, are published with it: 9 fits, 9 of them converged; their residuals' RMS averages 2.71 m. Their file still matches the SHA-256 committed in [`held-out-fits.sha256`](held-out-fits.sha256) before the correction was fitted.
@@ -103,7 +103,7 @@ Both methods fly nothing deployed, and the fit reads the log only up to its cut,
 
 | | calibration half |
 |---|---:|
-| impulse scale, the log alone: mean | 0.948 |
+| impulse scale, the log alone: mean | 0.949 |
 | … the mean's standard error | 0.013 |
 | … standard deviation | 0.045 |
 | … its standard error in a fit, averaged | 0.039 |
@@ -221,13 +221,13 @@ The test. Each set's last rows give each flight's absolute error corrected less 
 | … exact sign-flip 95% interval | -0.87 to 7.40 | -0.87 to 7.40 |
 | flights whose error grew | 8 | 8 |
 | **calibration flights the forward report compares (fitted on these: not a test)** | **37** | **37** |
-| forward simulation: mean absolute error | 8.69% | held back |
-| corrected: mean absolute error | 8.19% | held back |
-| forward simulation: mean error with its sign | +3.09% | held back |
-| corrected: mean error with its sign | -3.32% | held back |
+| forward simulation: mean absolute error | 8.66% | held back |
+| corrected: mean absolute error | 8.22% | held back |
+| forward simulation: mean error with its sign | +3.07% | held back |
+| corrected: mean error with its sign | -3.35% | held back |
 | corrected flights that failed to fly | 0 | held back |
-| absolute errors' difference, corrected less forward (points) | -0.50 | held back |
-| … paired bootstrap 95% interval | -2.44 to 1.42 | held back |
+| absolute errors' difference, corrected less forward (points) | -0.45 | held back |
+| … paired bootstrap 95% interval | -2.40 to 1.48 | held back |
 | … exact sign-flip 95% interval | not counted past 20 flights | held back |
 | flights whose error grew | 19 | held back |
 

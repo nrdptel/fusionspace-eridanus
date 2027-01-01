@@ -60,31 +60,31 @@ Each simulator's apogee less the logged one, over the logged one, per cent. hpr 
 
 | | mean | median | mean absolute | RMS | within 5% | within 10% | histogram |
 |---|---:|---:|---:|---:|---:|---:|---|
-| hpr | +6.23% | +6.11% | 10.92% | 13.87% | 14 | 31 | 0 0 0 1 6 7 2 12 10 10 4 6 0 2 |
-| hpr held straight on the rail | +6.22% | +6.10% | 10.91% | 13.87% | 14 | 31 | 0 0 0 1 6 7 2 12 10 10 4 6 0 2 |
+| hpr | +6.22% | +6.11% | 10.90% | 13.86% | 14 | 31 | 0 0 0 1 6 7 2 12 10 10 4 6 0 2 |
+| hpr held straight on the rail | +6.21% | +6.10% | 10.90% | 13.87% | 14 | 31 | 0 0 0 1 6 7 2 12 10 10 4 6 0 2 |
 | OpenRocket | +6.72% | +6.08% | 11.26% | 14.25% | 13 | 31 | 0 0 0 1 6 6 3 10 12 8 5 6 1 2 |
-| hpr in OpenRocket's air | +6.36% | +6.29% | 11.01% | 13.96% | 13 | 31 | 0 0 0 1 6 7 2 11 11 10 4 6 0 2 |
-| hpr against OpenRocket | -0.44% | -0.60% | 1.33% | 1.64% | 60 | 60 | 0 0 0 0 0 0 36 24 0 0 0 0 0 0 |
+| hpr in OpenRocket's air | +6.35% | +6.29% | 10.99% | 13.95% | 13 | 31 | 0 0 0 1 6 7 2 11 11 10 4 6 0 2 |
+| hpr against OpenRocket | -0.46% | -0.60% | 1.34% | 1.68% | 60 | 60 | 0 0 0 0 0 0 36 24 0 0 0 0 0 0 |
 
 ### without the early deployments (41 flights)
 
 | | mean | median | mean absolute | RMS | within 5% | within 10% | histogram |
 |---|---:|---:|---:|---:|---:|---:|---|
-| hpr | +2.04% | +3.88% | 8.61% | 9.97% | 9 | 24 | 0 0 0 1 6 6 2 7 9 7 2 1 0 0 |
-| hpr held straight on the rail | +2.03% | +3.88% | 8.61% | 9.98% | 9 | 24 | 0 0 0 1 6 6 2 7 9 7 2 1 0 0 |
+| hpr | +2.01% | +3.88% | 8.59% | 9.97% | 9 | 24 | 0 0 0 1 6 6 2 7 9 7 2 1 0 0 |
+| hpr held straight on the rail | +2.00% | +3.88% | 8.58% | 9.98% | 9 | 24 | 0 0 0 1 6 6 2 7 9 7 2 1 0 0 |
 | OpenRocket | +2.41% | +4.26% | 8.81% | 10.22% | 9 | 25 | 0 0 0 1 6 5 3 6 11 6 1 2 0 0 |
-| hpr in OpenRocket's air | +2.18% | +3.37% | 8.70% | 10.04% | 8 | 24 | 0 0 0 1 6 6 2 6 10 7 2 1 0 0 |
-| hpr against OpenRocket | -0.34% | -0.35% | 1.36% | 1.68% | 41 | 41 | 0 0 0 0 0 0 23 18 0 0 0 0 0 0 |
+| hpr in OpenRocket's air | +2.15% | +3.37% | 8.67% | 10.04% | 8 | 24 | 0 0 0 1 6 6 2 6 10 7 2 1 0 0 |
+| hpr against OpenRocket | -0.37% | -0.35% | 1.39% | 1.74% | 41 | 41 | 0 0 0 0 0 0 23 18 0 0 0 0 0 0 |
 
 ### without the flights the catalog proposes below tier A (49 flights)
 
 | | mean | median | mean absolute | RMS | within 5% | within 10% | histogram |
 |---|---:|---:|---:|---:|---:|---:|---|
-| hpr | +5.55% | +5.70% | 10.55% | 12.67% | 10 | 26 | 0 0 0 0 6 7 1 9 9 7 4 5 0 1 |
-| hpr held straight on the rail | +5.55% | +5.70% | 10.55% | 12.68% | 10 | 26 | 0 0 0 0 6 7 1 9 9 7 4 5 0 1 |
+| hpr | +5.53% | +5.70% | 10.53% | 12.67% | 10 | 26 | 0 0 0 0 6 7 1 9 9 7 4 5 0 1 |
+| hpr held straight on the rail | +5.53% | +5.70% | 10.53% | 12.67% | 10 | 26 | 0 0 0 0 6 7 1 9 9 7 4 5 0 1 |
 | OpenRocket | +6.09% | +5.84% | 10.84% | 13.08% | 10 | 26 | 0 0 0 0 6 6 2 8 10 5 5 5 1 1 |
-| hpr in OpenRocket's air | +5.67% | +6.17% | 10.64% | 12.77% | 9 | 26 | 0 0 0 0 6 7 1 8 10 7 4 5 0 1 |
-| hpr against OpenRocket | -0.48% | -0.68% | 1.45% | 1.75% | 49 | 49 | 0 0 0 0 0 0 28 21 0 0 0 0 0 0 |
+| hpr in OpenRocket's air | +5.65% | +6.17% | 10.62% | 12.76% | 9 | 26 | 0 0 0 0 6 7 1 8 10 7 4 5 0 1 |
+| hpr against OpenRocket | -0.50% | -0.68% | 1.47% | 1.80% | 49 | 49 | 0 0 0 0 0 0 28 21 0 0 0 0 0 0 |
 
 ## The halves
 
@@ -94,11 +94,11 @@ The two halves of the flights compared (M2.7a, ADR-322, ADR-332). A flight is he
 
 | | mean | median | mean absolute | RMS | within 5% | within 10% | histogram |
 |---|---:|---:|---:|---:|---:|---:|---|
-| hpr | +3.09% | +2.64% | 8.69% | 10.76% | 13 | 22 | 0 0 0 1 4 5 2 11 4 6 1 3 0 0 |
-| hpr held straight on the rail | +3.07% | +2.64% | 8.68% | 10.76% | 13 | 22 | 0 0 0 1 4 5 2 11 4 6 1 3 0 0 |
+| hpr | +3.07% | +2.64% | 8.66% | 10.76% | 13 | 22 | 0 0 0 1 4 5 2 11 4 6 1 3 0 0 |
+| hpr held straight on the rail | +3.04% | +2.64% | 8.65% | 10.75% | 13 | 22 | 0 0 0 1 4 5 2 11 4 6 1 3 0 0 |
 | OpenRocket | +3.64% | +3.41% | 8.95% | 11.02% | 11 | 23 | 0 0 0 1 4 4 3 8 8 4 2 2 1 0 |
-| hpr in OpenRocket's air | +3.20% | +2.79% | 8.79% | 10.88% | 12 | 22 | 0 0 0 1 4 5 2 10 5 6 1 3 0 0 |
-| hpr against OpenRocket | -0.53% | -0.44% | 1.55% | 1.91% | 37 | 37 | 0 0 0 0 0 0 21 16 0 0 0 0 0 0 |
+| hpr in OpenRocket's air | +3.18% | +2.79% | 8.76% | 10.88% | 12 | 22 | 0 0 0 1 4 5 2 10 5 6 1 3 0 0 |
+| hpr against OpenRocket | -0.55% | -0.44% | 1.58% | 1.96% | 37 | 37 | 0 0 0 0 0 0 21 16 0 0 0 0 0 0 |
 
 ### the held-out half (23 flights)
 
@@ -133,13 +133,13 @@ Of the 68 flights both simulators fly, 68 are split. These include the flights l
 |---|---:|---:|---:|---:|---:|
 | thrust | +0.00% | +0.00% | 0.00% | 0 | 0 |
 | mass | +0.10% | +0.00% | 0.11% | 1 | 1 |
-| drag | -0.59% | -0.64% | 1.36% | 62 | 36 |
+| drag | -0.60% | -0.64% | 1.37% | 62 | 36 |
 | other | -0.10% | -0.04% | 0.31% | 5 | 5 |
 | other: the air | -0.15% | -0.17% | 0.25% | n/a | n/a |
 | other: the rest | +0.05% | +0.12% | 0.31% | n/a | 3 |
-| the whole, on the flights split | -0.59% | -0.70% | 1.41% | n/a | n/a |
-| the whole, on every flight both fly | -0.59% | -0.70% | 1.41% | n/a | n/a |
-| drag, swapped first | -0.59% | -0.64% | 1.36% | n/a | n/a |
+| the whole, on the flights split | -0.60% | -0.70% | 1.42% | n/a | n/a |
+| the whole, on every flight both fly | -0.60% | -0.70% | 1.42% | n/a | n/a |
+| drag, swapped first | -0.61% | -0.64% | 1.37% | n/a | n/a |
 
 The parts depend on the order. The last row is the drag part with the drag swapped first, on HPR Sim's own thrust and mass, beside the drag row's, which comes after thrust and mass. The drag swap is a table in Mach number, power on and power off, read from OpenRocket's own flight, so it leaves out how OpenRocket's drag depends on the Reynolds number and the angle of attack away from that flight's path. The mass swap leaves HPR Sim's inertia and its center of pressure in place, and no swap replaces its normal force, its center of pressure or its damping of pitching and yawing motion: those are in the rest. So where the two simulators put the center of mass apart, HPR Sim flies OpenRocket's center of mass against its own center of pressure from the mass swap on, which moves its stability margin. What that does to the apogee is in the mass row, and no later swap undoes it: the flight on all four swaps keeps it, and the rest is measured from that flight to OpenRocket's own. So the rest can take back what the mass row holds. Of the 1 flight where the mass part is over 1%, 1 has a rest over 1% of the opposite sign, which fits that reading and doesn't prove it. The count goes by sign and the 1% floor alone, not by how much of the mass part the rest takes back. The air's line is taken with the drag table already in place, so it holds the air's density and speed of sound and not what the air does to friction. Each flight split also passed [M2.3c11](https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-3c11)'s test: flown on its own thrust and mass sampled at OpenRocket's times, it came back to its own apogee within 0.05%; the largest miss was 0.018%.
 
@@ -183,10 +183,10 @@ Of the 68 flights split, 68 are split by band; on 0 HPR Sim failed a flight with
 
 | band | flights with a part in it | mean | median | mean absolute | mean absolute over those flights | flights it dominates | flights where it is over 1% |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| below Mach 0.8 | 68 | -0.60% | -0.63% | 1.06% | 1.06% | 50 | 30 |
+| below Mach 0.8 | 68 | -0.61% | -0.63% | 1.07% | 1.07% | 50 | 30 |
 | Mach 0.8 to 1.2 | 28 | -0.01% | +0.00% | 0.33% | 0.81% | 17 | 6 |
 | above Mach 1.2 | 7 | +0.02% | +0.00% | 0.02% | 0.19% | 1 | 0 |
-| the drag part | 68 | -0.59% | -0.64% | 1.36% |  |  |  |
+| the drag part | 68 | -0.60% | -0.64% | 1.37% |  |  |  |
 
 Each percentage is a share of OpenRocket's apogee, over the 68 flights split by band, but for the column over the flights with a part in the band. A band dominates a flight when its part's absolute value is the largest of the three, the slower band if two tie. The last column counts the flights where that absolute value is over 1%.
 
@@ -194,19 +194,19 @@ A band's part depends on the speed the slower bands' swaps leave the flight with
 
 | band, swapped alone | flights it changes | mean | median | mean absolute |
 |---|---:|---:|---:|---:|
-| below Mach 0.8 | 68 | -0.60% | -0.63% | 1.06% |
+| below Mach 0.8 | 68 | -0.61% | -0.63% | 1.07% |
 | Mach 0.8 to 1.2 | 28 | -0.01% | +0.00% | 0.33% |
 | above Mach 1.2 | 7 | +0.02% | +0.00% | 0.02% |
-| every band: the drag part, swapped first |  | -0.59% | -0.64% | 1.36% |
+| every band: the drag part, swapped first |  | -0.61% | -0.64% | 1.37% |
 
 The flights with a band swapped alone are also set beside the logs. Of the flights compared with a log above, 60 are split by band. Each row is the apogee less the logged one, over the logged one, on those flights: HPR Sim's own flight; HPR Sim on OpenRocket's drag in one band alone; HPR Sim on OpenRocket's whole drag; and OpenRocket's own flight. A row moves a flight when its apogee is not that of HPR Sim's own flight, and the last two columns count the moved flights that come nearer their log than HPR Sim's own flight, and the ones that go farther.
 
 | HPR Sim's drag | flights moved | mean | median | mean absolute | flights nearer their log | flights farther from it |
 |---|---:|---:|---:|---:|---:|---:|
-| its own |  | +6.22% | +6.10% | 10.91% |  |  |
+| its own |  | +6.21% | +6.10% | 10.90% |  |  |
 | OpenRocket's below Mach 0.8, its own above | 60 | +6.81% | +6.67% | 11.27% | 26 | 34 |
-| OpenRocket's from Mach 0.8 to 1.2, its own elsewhere | 25 | +6.16% | +6.38% | 10.86% | 14 | 11 |
-| OpenRocket's above Mach 1.2, its own below | 7 | +6.21% | +6.10% | 10.92% | 5 | 2 |
+| OpenRocket's from Mach 0.8 to 1.2, its own elsewhere | 25 | +6.15% | +6.38% | 10.84% | 14 | 11 |
+| OpenRocket's above Mach 1.2, its own below | 7 | +6.19% | +6.10% | 10.91% | 5 | 2 |
 | OpenRocket's at every Mach number | 60 | +6.73% | +6.31% | 11.22% | 24 | 36 |
 | OpenRocket's own flight, for comparison | 60 | +6.72% | +6.08% | 11.26% | 26 | 34 |
 
@@ -221,10 +221,10 @@ Of the 68 flights split, 68 are split by term.
 | term | flights with a part in it | mean | median | mean absolute | flights it dominates | flights where it is over 1% |
 |---|---:|---:|---:|---:|---:|---:|
 | friction | 68 | -0.17% | -0.16% | 0.17% | 4 | 0 |
-| pressure, launch lugs and rail buttons among it | 68 | -0.61% | -0.10% | 0.64% | 22 | 12 |
+| pressure, launch lugs and rail buttons among it | 68 | -0.62% | -0.10% | 0.65% | 22 | 12 |
 | base | 68 | +0.18% | +0.21% | 0.69% | 42 | 18 |
 | the rest: stated drag coefficients | 0 | +0.00% | +0.00% | 0.00% | 0 | 0 |
-| the part below Mach 0.8 | 68 | -0.60% | -0.63% | 1.06% |  |  |
+| the part below Mach 0.8 | 68 | -0.61% | -0.63% | 1.07% |  |  |
 
 Each percentage is a share of OpenRocket's apogee, over the 68 flights split by term. A term dominates a flight when its part's absolute value is the largest of the four, the earlier term if two tie. A positive part means HPR Sim climbs higher on its own term than on OpenRocket's: its term is the lower of the two.
 
@@ -235,21 +235,21 @@ Each term is also swapped alone, first: on HPR Sim's own thrust and mass, with i
 | term, swapped alone | flights it changes | mean | median | mean absolute |
 |---|---:|---:|---:|---:|
 | friction | 68 | -0.17% | -0.16% | 0.17% |
-| pressure, launch lugs and rail buttons among it | 68 | -0.61% | -0.10% | 0.63% |
+| pressure, launch lugs and rail buttons among it | 68 | -0.62% | -0.10% | 0.65% |
 | base | 68 | +0.16% | +0.20% | 0.67% |
 | the rest: stated drag coefficients | 0 | +0.00% | +0.00% | 0.00% |
 | base, only while a motor burns | 68 | +0.08% | +0.06% | 0.19% |
-| every term: the band below Mach 0.8, swapped alone |  | -0.60% | -0.63% | 1.06% |
+| every term: the band below Mach 0.8, swapped alone |  | -0.61% | -0.63% | 1.07% |
 
 The flights with a term swapped alone are also set beside the logs: of the flights compared with a log, 60 are split by term. Each row is the apogee less the logged one, over the logged one, and counts the flights it moves nearer their log than HPR Sim's own flight and farther from it, as the bands' rows do.
 
 | HPR Sim's drag | flights moved | mean | median | mean absolute | flights nearer their log | flights farther from it |
 |---|---:|---:|---:|---:|---:|---:|
-| its own |  | +6.22% | +6.10% | 10.91% |  |  |
-| OpenRocket's friction below Mach 0.8 | 60 | +6.40% | +6.22% | 10.99% | 15 | 45 |
+| its own |  | +6.21% | +6.10% | 10.90% |  |  |
+| OpenRocket's friction below Mach 0.8 | 60 | +6.38% | +6.22% | 10.97% | 15 | 45 |
 | OpenRocket's pressure below Mach 0.8 | 60 | +6.81% | +6.40% | 11.00% | 27 | 33 |
-| OpenRocket's base below Mach 0.8 | 60 | +6.05% | +5.59% | 11.10% | 23 | 37 |
-| OpenRocket's rest below Mach 0.8 | 0 | +6.22% | +6.10% | 10.91% | 0 | 0 |
+| OpenRocket's base below Mach 0.8 | 60 | +6.04% | +5.59% | 11.08% | 23 | 37 |
+| OpenRocket's rest below Mach 0.8 | 0 | +6.21% | +6.10% | 10.90% | 0 | 0 |
 | OpenRocket's below Mach 0.8, its own above | 60 | +6.81% | +6.67% | 11.27% | 26 | 34 |
 
 As with the bands, a row nearer the logs doesn't show that OpenRocket's term is the truer one: both simulators climb above the logs on average, so more drag from any cause moves the mean toward them. The terms say where to look for a measurement; a measured reference says which code is nearer it.
@@ -292,7 +292,7 @@ The phase's apogee moves in still air, for the flights with two guides, in bins 
 
 Of the 23 flights with two guides: in the wind, how many it raised, left within 1 cm and lowered is held back; in still air, the phase raised 0, left 14 within 1 cm and lowered 9. A group of counts is held back where any count in it would be one to four. It moved 13 away from the log and 10 toward it. The change in the mean absolute error is the flights moved away's part (+0.0149 points) plus the flights moved toward's (-0.0105 points), each rounded on its own.
 
-Over every flight compared, guided, the mean absolute apogee error is 10.914% and the mean +6.223%; with the phase, 10.918% and +6.233%: a change of +0.0043 points in the mean absolute error.
+Over every flight compared, guided, the mean absolute apogee error is 10.898% and the mean +6.206%; with the phase, 10.902% and +6.216%: a change of +0.0043 points in the mean absolute error.
 
 ## What the bias is sensitive to (issue #479)
 
@@ -300,10 +300,10 @@ HPR Sim's apogees run high on these flights. Two causes that could be that large
 
 | run | mean | mean absolute | the apogee's mean move | per 1% more of the input | to take the mean to zero |
 |---|---:|---:|---:|---:|---:|
-| as the report flies it | +6.23% | 10.92% |  |  |  |
-| dry mass +5% | +3.45% | 9.67% | -2.59% | -0.519% | +11.2% |
-| drag coefficient ×1.1 | +1.76% | 9.27% | -4.22% | -0.422% | +13.9% |
-| total impulse −3% | +2.87% | 9.43% | -3.15% | +1.051% | -5.6% |
+| as the report flies it | +6.22% | 10.90% |  |  |  |
+| dry mass +5% | +3.44% | 9.67% | -2.59% | -0.519% | +11.2% |
+| drag coefficient ×1.1 | +1.74% | 9.28% | -4.22% | -0.422% | +13.9% |
+| total impulse −3% | +2.85% | 9.45% | -3.15% | +1.051% | -5.5% |
 
 ### One smooth finish on every part (issue #585)
 
@@ -311,16 +311,16 @@ Of the 288 outside parts of the distinct designs these flights fly, 178 carry Op
 
 | run | mean | mean absolute | the apogee's mean move |
 |---|---:|---:|---:|
-| as the report flies it | +6.23% | 10.92% |  |
-| every part at 5 µm, an optimum paint-sprayed surface | +11.60% | 12.88% | +5.39% |
-| every part at 0.5 µm, a polished surface | +11.65% | 12.92% | +5.43% |
+| as the report flies it | +6.22% | 10.90% |  |
+| every part at 5 µm, an optimum paint-sprayed surface | +11.58% | 12.86% | +5.39% |
+| every part at 0.5 µm, a polished surface | +11.63% | 12.90% | +5.43% |
 
 Each run's errors split by the design's widest mass override, as the next subsection splits the report's own:
 
 | the design's widest mass override | flights | as the report flies it, mean | every part at 5 µm, an optimum paint-sprayed surface, mean | every part at 0.5 µm, a polished surface, mean |
 |---|---:|---:|---:|---:|
 | a stage's override, covering its parts | 34 | +10.56% | +13.83% | +13.88% |
-| no stage's override covering its parts | 26 | +0.58% | +8.69% | +8.72% |
+| no stage's override covering its parts | 26 | +0.54% | +8.64% | +8.68% |
 
 ### The bias by the design's mass override
 
@@ -329,15 +329,15 @@ Each flight's design file is sorted by its widest mass override, as `scripts/col
 | the design's widest mass override | flights | mean | mean absolute |
 |---|---:|---:|---:|
 | a stage's override, covering its parts | 34 | +10.56% | 13.82% |
-| no stage's override covering its parts | 26 | +0.58% | 7.12% |
+| no stage's override covering its parts | 26 | +0.54% | 7.09% |
 
-The flights with a stage's override read +10.56% on average and those without +0.58%. Were the overrides weighed masses, the bias holding where a stage's mass is overridden, and no smaller there, would rule out under-counted mass as its main cause. But 0 of the 34 files say so, so the split can't settle it alone. And 23 of the 34 flights with a stage's override come from the two sources pooled below, whose high errors [the research note on early deployments](../../docs/research/early-deployment-bias.md) traces to their rockets rather than their charges, so the split can't tell the override from the source either.
+The flights with a stage's override read +10.56% on average and those without +0.54%. Were the overrides weighed masses, the bias holding where a stage's mass is overridden, and no smaller there, would rule out under-counted mass as its main cause. But 0 of the 34 files say so, so the split can't settle it alone. And 23 of the 34 flights with a stage's override come from the two sources pooled below, whose high errors [the research note on early deployments](../../docs/research/early-deployment-bias.md) traces to their rockets rather than their charges, so the split can't tell the override from the source either.
 
 The flights with no stage's override covering its parts, by their widest:
 
 | the design's widest mass override | flights | mean | mean absolute |
 |---|---:|---:|---:|
-| an assembly's override, covering its parts | 6 | -0.90% | 6.64% |
+| an assembly's override, covering its parts | 6 | -1.06% | 6.48% |
 | parts' overrides only (or a stage's not covering its parts), or none | 20 | +1.02% | 7.27% |
 
 ### The bias by the input it is most sensitive to

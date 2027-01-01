@@ -11,9 +11,9 @@ Written by `cargo xtask ork-flights` ([M2.2d2][m2-2d2], hpr's flights against Op
 
 - configurations flown: 54 (3 the record holds are not flown by hpr); apogee more than 5% from OpenRocket's: 7
 - fastest: Dual parachute deployment [J570W-P], OpenRocket's largest Mach number 1.147
-- apogee, no named cause: 38 scored, median -2.51%, mean absolute 3.94%, from -5.39% to +53.83%
+- apogee, no named cause: 38 scored, median -2.51%, mean absolute 3.96%, from -5.39% to +53.82%
 - apogee, reference parachute open before apogee: 15 scored, median -2.63%, mean absolute 4.94%, from -4.23% to +10.73%
-- largest speed, no named cause: 53 scored, median -0.74%, mean absolute 1.07%, from -7.45% to +2.87%
+- largest speed, no named cause: 53 scored, median -0.80%, mean absolute 1.08%, from -7.45% to +2.87%
 - margin at rod clearance, no named cause: 53 scored, median -0.0003 cal, mean absolute 0.0370 cal, from -1.0768 cal to +0.0764 cal
 - apogee against OpenRocket's own flights with the named causes removed, over the flights with a named cause, each counting its largest difference from them: 15 scored, median -3.13%, mean absolute 3.06%, from -4.82% to +2.65%
 - apogees more than 5% off: 7, 5 with their named causes sized; within 5% of every flight of OpenRocket's without the causes: 5 of 7
@@ -70,10 +70,10 @@ hpr's mass and center of mass less OpenRocket's ([M2.2e1][m2-2e1], decision [ADR
 | Pods--airframes and winglets | [C6-5] | 199.7 | 194.6 | -2.57% | 72.08 | 71.17 | -1.27% | 0.212 | 2.281 | 2.357 | +0.0758 |
 | Pods--airframes and winglets | [C12-6] | 207.5 | 201.7 | -2.82% | 102.77 | 102.15 | -0.60% | 0.302 | 2.267 | 2.342 | +0.0752 |
 | Pods--airframes and winglets | [D16-6] | 245.7 | 238.8 | -2.83% | 127.04 | 126.32 | -0.57% | 0.373 | 2.180 | 2.251 | +0.0706 |
-| Pods--powered with recovery deployment | [C6-7; 2× A3-4, B6-0] | n/a | 246.9 | withheld | n/a | 83.67 | withheld | 0.228 | n/a | 2.930 | n/a |
-| Pods--powered with recovery deployment | [C6-7; B6-0] | 152.7 | 234.9 | +53.83% (no curve to fly on OpenRocket's drag) | 84.71 | 78.40 | -7.45% (no curve to fly on OpenRocket's drag) | 0.249 | 3.672 | 3.742 | +0.0702 |
-| Pods--powered with recovery deployment | [C6-5; None] | 131.0 | 128.9 | -1.61% | 50.57 | 50.19 | -0.75% | 0.149 | 4.777 | 4.846 | +0.0695 |
-| Pods--powered with recovery deployment | [None; 2× A10-3, B6-4] | 115.6 | 111.9 | -3.20% | 52.67 | 52.29 | -0.71% | 0.155 | 3.857 | 3.927 | +0.0697 |
+| Pods--powered with recovery deployment | [C6-7; 2× A3-4, B6-0] | n/a | 246.9 | withheld | n/a | 83.66 | withheld | 0.228 | n/a | 2.930 | n/a |
+| Pods--powered with recovery deployment | [C6-7; B6-0] | 152.7 | 234.9 | +53.82% (no curve to fly on OpenRocket's drag) | 84.71 | 78.39 | -7.45% (no curve to fly on OpenRocket's drag) | 0.249 | 3.672 | 3.742 | +0.0702 |
+| Pods--powered with recovery deployment | [C6-5; None] | 131.0 | 128.4 | -1.97% | 50.57 | 50.10 | -0.93% | 0.149 | 4.777 | 4.846 | +0.0695 |
+| Pods--powered with recovery deployment | [None; 2× A10-3, B6-4] | 115.6 | 111.5 | -3.57% | 52.67 | 52.23 | -0.83% | 0.155 | 3.857 | 3.927 | +0.0697 |
 | Three stage low power rocket | [A8-5; B6-0; B6-0] | 276.7 | 265.0 | -4.23% (chute 0.45 s early) | 78.37 | 76.92 | -1.85% | 0.230 | 2.873 | 2.815 | -0.0580 |
 | Three stage low power rocket | [C6-5; B6-0; B6-0] | 495.7 | 481.1 | -2.96% (chute 1.57 s early) | 119.69 | 116.87 | -2.36% | 0.353 | 2.860 | 2.804 | -0.0561 |
 | Three stage low power rocket | [C6-7; C6-0; C6-0] | 689.5 | 652.4 | -5.39% (no curve to fly on OpenRocket's drag) | 129.85 | 125.94 | -3.01% (no curve to fly on OpenRocket's drag) | 0.383 | 2.339 | 2.301 | -0.0387 |
@@ -197,7 +197,7 @@ Each configuration flown again with the file's parachutes and streamers, as `hpr
 [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 
 - descents compared: 53; not compared: OpenRocket's flight is aborted or does not land: 1
-- 53 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.01%, from +0.00% to +0.12%; flight time median -1.64%, mean absolute 3.29%, from -5.14% to +65.04%; every deployment within its target in 43; meeting every target 41, and 50 once each deployment that misses is held by what is left of it
+- 53 with no named cause for the apogee but an early parachute: landing speed median +0.01%, mean absolute 0.01%, from +0.00% to +0.12%; flight time median -1.64%, mean absolute 3.30%, from -5.14% to +65.02%; every deployment within its target in 43; meeting every target 41, and 50 once each deployment that misses is held by what is left of it
 
 | design | motors | deployments, OR / hpr (s) | left (s) | landing speed OR (m/s) | hpr | Δ | flight time OR (s) | hpr | Δ | targets |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---|
@@ -245,9 +245,9 @@ Each configuration flown again with the file's parachutes and streamers, as `hpr
 | Pods--airframes and winglets | [C6-5] | 6.86 / 6.85 | -0.00 | 4.41 | 4.41 | +0.01% | 51.4 | 50.1 | -2.63% | met |
 | Pods--airframes and winglets | [C12-6] | 6.89 / 6.84 | -0.00 | 4.44 | 4.44 | +0.01% | 51.9 | 50.5 | -2.79% | met |
 | Pods--airframes and winglets | [D16-6] | 6.84 / 6.79 | -0.00 | 4.44 | 4.44 | +0.01% | 61.0 | 59.2 | -2.87% | met |
-| Pods--powered with recovery deployment | [C6-7; B6-0] | 9.72 / 9.71 | -0.00 | 4.53 | 4.54 | +0.00% | 33.4 | 55.1 | +65.04% | missed |
-| Pods--powered with recovery deployment | [C6-5; None] | 6.86 / 6.85 | -0.00 | 5.28 | 5.28 | +0.00% | 29.8 | 29.7 | -0.15% | met |
-| Pods--powered with recovery deployment | [None; 2× A10-3, B6-4] | 5.35 / 5.35; 5.35 / 5.35 | –; – | 4.55 | 4.55 | +0.00% | 30.2 | 29.5 | -2.32% | met |
+| Pods--powered with recovery deployment | [C6-7; B6-0] | 9.72 / 9.71 | -0.00 | 4.53 | 4.54 | +0.00% | 33.4 | 55.1 | +65.02% | missed |
+| Pods--powered with recovery deployment | [C6-5; None] | 6.86 / 6.85 | -0.00 | 5.28 | 5.28 | +0.00% | 29.8 | 29.6 | -0.51% | met |
+| Pods--powered with recovery deployment | [None; 2× A10-3, B6-4] | 5.35 / 5.35; 5.35 / 5.35 | –; – | 4.55 | 4.55 | +0.00% | 30.2 | 29.4 | -2.68% | met |
 | Three stage low power rocket | [A8-5; B6-0; B6-0] | 7.45 / 7.42 | -0.00 | 4.16 | 4.16 | +0.01% | 74.1 | 71.3 | -3.85% | met |
 | Three stage low power rocket | [C6-5; B6-0; B6-0] | 8.57 / 8.57 | -0.00 | 4.13 | 4.13 | +0.01% | 127.9 | 123.0 | -3.83% | met |
 | Three stage low power rocket | [C6-7; C6-0; C6-0] | 12.58 / 12.57 | -0.00 | 4.13 | 4.13 | +0.01% | 176.7 | 167.6 | -5.14% | missed |
@@ -278,7 +278,7 @@ OpenRocket stops a flight it can't carry on, such as a stage that tumbles while 
 
 | design | motors | OR's cause | split, OR / hpr (s) | height at split, OR / hpr (m) | Δ | speed at split, OR / hpr (m/s) | Δ | last row (s) | height, OR / hpr (m) | Δ | speed, OR / hpr (m/s) | Δ | hpr turns over (s) | met |
 |---|---|---|---|---|---:|---|---:|---:|---|---:|---|---:|---:|---|
-| Pods--powered with recovery deployment | [C6-7; 2× A3-4, B6-0] | Stage began to tumble under thrust. | 0.86 / 0.86 | 22.44 / 22.16 | -1.27% | 46.08 / 45.84 | -0.53% | 1.81 | 85.0 / 83.4 | -1.93% | 76.8 / 78.3 | +1.97% | n/a | met |
+| Pods--powered with recovery deployment | [C6-7; 2× A3-4, B6-0] | Stage began to tumble under thrust. | 0.86 / 0.86 | 22.44 / 22.15 | -1.30% | 46.08 / 45.80 | -0.60% | 1.81 | 85.0 / 83.3 | -1.96% | 76.8 / 78.3 | +1.94% | n/a | met |
 
 ## Parts dropped still burning
 

@@ -1337,9 +1337,9 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
   faster than OpenRocket, and their flight times are −2.73% to +2.26% off. All three meet every
   target.
 - The last flight is `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment*. Its unstable
-  sustainer turns over before apogee in OpenRocket and climbs in HPR Sim, 53.83% higher
+  sustainer turns over before apogee in OpenRocket and climbs in HPR Sim, 53.82% higher
   ([why](../format/ork.md#flights-openrocket-aborted)). It lands at OpenRocket's speed (+0.00%), but
-  its flight time is +64.96% off.
+  its flight time is +65.02% off.
 - The private designs. On 34 descents, published only as differences
   ([report][library-report]), the landing speed is −1.58% to +0.04% off OpenRocket's and the
   flight time −7.80% to +3.13%. 19 of 34 meet every target as written, and 29 do once each
