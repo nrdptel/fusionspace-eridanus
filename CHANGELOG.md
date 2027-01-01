@@ -459,10 +459,10 @@ tables below keep them, since those releases have them:
   settle into a climb where it turned over before, and its apogee can read too high: it is no prediction, as the warning says.
   A rocket with no parachute open can now glide down tail first, so its landing speed, or the speed at a main that opens late,
   can read far too slow: 16.4 m/s (54 ft/s) on the level 1 guide rocket, where the small-angle rule gave 70.8 m/s (232 ft/s). The warnings say so.
-- **A fitted wind toward the east prints a caveat, as the fitted drag does.** Its 90% interval now fails a test on
-  synthetic flights, so the real wind can be further toward the west than it says
-  ([#2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). In the library, `KNOWN_GAPS` holds
-  `KnownGap` values, two of them, and `known_gap_of` returns one.
+- **New, and not a fix: a fitted wind toward the east prints a caveat, as the fitted drag does.** Its 90% interval now
+  fails a test on synthetic flights, so the real wind can be further toward the west than it says
+  ([#2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). In the library, `KNOWN_GAPS`
+  lists two gaps, and it and `known_gap_of` give `KnownGap` values where they gave tuples.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high

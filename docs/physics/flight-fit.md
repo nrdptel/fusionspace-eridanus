@@ -28,7 +28,7 @@ impulse, wind and mass, and where the fit fails its tests.
   [issue #2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). Every other interval
   passes on both sets. Set A flies the
   simulator's own model; set B flies a deliberately different one. On set B a truth is the fit to
-  the same flight with no noise, for all but the mass. The wind passes only on logs with a track, the log's latitude and longitude. Choices in the model were made after seeing those two sets; the intervals' sizes come
+  the same flight with no noise, for all but the mass. The wind's intervals are tested only on logs with a track, the log's latitude and longitude. Choices in the model were made after seeing those two sets; the intervals' sizes come
   from a third. An interval holds 90% over a set, not on each design or flight
   ([How well it holds](#how-well-it-holds)). No real flight has checked its intervals
   ([evidence row G38](../evidence.md#g38)). On a real flight, the model's own errors go into the

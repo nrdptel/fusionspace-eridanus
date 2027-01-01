@@ -1507,7 +1507,7 @@ found = "no new log: RocketPy's `data/` has no commits since November 2, 2026."
 [[row]]
 id = "G38"
 surface = "The least-squares fit"
-claim = "Each of the drag scale, impulse scale, wind on logs with a track, and mass has a 90% interval tested on two sets of synthetic flights, seen while its model was chosen. All pass but two, which fail on their lower tails: the drag scale's on set B, where the fitted drag reads high, and the east wind's on set A"
+claim = "Each of the drag scale, impulse scale, wind on logs with a track, and mass has a 90% interval tested on two sets of synthetic flights, seen while its model was chosen. All pass but two, which fail on their lower tails: the drag scale's on set B, where the fitted drag reads high, and the one on the wind toward the east on set A"
 pages = ["physics/flight-fit.md#in-short", "fitting-a-flight.md#what-it-leaves-out", "accuracy.md#where-each-model-stands"]
 kind = "calibration"
 wanted = "real"

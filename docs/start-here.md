@@ -87,8 +87,8 @@ one holds and how likely each goal is:
 - Release 0.2, the flight analyzer, out as 0.2.0: it reads the common altimeters' logs on their own, with no design
   file. Then it compares a log with its simulation and draws the two together, and fits the
   simulation to the log from the command line and Python. Those work today
-  ([Fitting a simulation to a flight](fitting-a-flight.md)). Two of the fit's intervals, the drag's
-  and the east wind's, each fail a synthetic test ([how well it holds](physics/flight-fit.md#how-well-it-holds)). Three written
+  ([Fitting a simulation to a flight](fitting-a-flight.md)). Two of the fit's intervals each fail a
+  synthetic test, the drag's and the one on the wind toward the east ([how well it holds](physics/flight-fit.md#how-well-it-holds)). Three written
   flyers did the analyzer guide's tasks from the release's files alone
   ([the flyers' pass](analyzer-flyers-pass.md)).
 - Release 0.3, accuracy, diagnosis and the competition kit: the simulator measured against logged

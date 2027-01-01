@@ -233,8 +233,9 @@ A residual can't say whether the log, the simulation or the clocks got it wrong.
 [Fitting a simulation to a flight](fitting-a-flight.md) finds which inputs would explain the
 flight. It moves the drag, impulse, wind and mass until the simulation passes through the log.
 Its drag interval fails one of its synthetic tests: the fitted drag can read high, so a flight
-predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)). The east wind's
-interval fails one too.
+predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)). The interval
+on the wind toward the east, given on a log with a track, fails one too. The real wind can be
+further toward the west than it says.
 [Comparing a flight with its simulation](comparing-a-flight.md) covers the weather and the plot.
 
 ## From Python
@@ -286,7 +287,7 @@ the reason's code for the withheld top speed, as the JSON output gives it. The f
 parameters. Each `_scale` multiplies the design's or the motor file's own value, so one is no change, and most come
 with an interval. `not_asked` marks the burn time's scale, whose interval was never tested.
 
-The east wind is no finding. Heights alone can't tell wind from a low flight. So on a log with no
+The wind toward the east is no finding. Heights alone can't tell wind from a low flight. So on a log with no
 latitude and longitude, the fit is told a floor of wind, toward the east when none is given.
 `height_alone` marks that wind, which has no interval
 ([the wind on a log of height alone](fitting-a-flight.md#the-wind-on-a-log-of-height-alone)).
