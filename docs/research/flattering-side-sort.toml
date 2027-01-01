@@ -74,8 +74,8 @@ closed = [
   { number = 616, by = "M1.14d (ADR-490): the aerodynamics page and a test score the nose's pressure drag against measured tangent ogives of fineness 2 to 7 from Mach 1.24 to 3.06", fixed = true, first_sort = "mixed", audit = "mixed", listed_as = "mixed" },
   { number = 706, by = "M1.14d (ADR-490): a tangent ogive takes DATCOM's chart from Mach 1.2, 3.7% high at Mach 1.44 and 4.0% high at Mach 1.98 where the cone formula read 28% and 37% high", fixed = true, listed_as = "flattering" },
   { number = 864, by = "M1.14d (ADR-490): a step in radius takes Gaudet and Winter's measured law at every height, never more than the flat face's or the base's rule, and past the boundary layer stays within 24% of the pressures Stoney gives for a step several layers tall", fixed = true, listed_as = "flattering" },
-  { number = 913, by = "pull request #PRNUM (ADR-491): the flat base's coefficient is fitted to NASA TP-2638's four points to Mach 0.82, within 0.003, joins 0.25/M at Mach 1.05, and a test holds it to those and to two other measured bases, printing each signed error", fixed = true, first_sort = "mixed", audit = "mixed", listed_as = "mixed" },
-  { number = 633, by = "pull request #PRNUM (ADR-491): the whole base keeps its coasting drag while a motor burns; tests hold it to Cubbage's cold jets at Mach 0.9 on a tight and a wide airframe", fixed = true, listed_as = "mixed" },
+  { number = 913, by = "pull request #2296 (ADR-491): the flat base's coefficient is fitted to NASA TP-2638's four points to Mach 0.82, within 0.003, joins 0.25/M at Mach 1.05, and a test holds it to those and to two other measured bases, printing each signed error", fixed = true, first_sort = "mixed", audit = "mixed", listed_as = "mixed" },
+  { number = 633, by = "pull request #2296 (ADR-491): the whole base keeps its coasting drag while a motor burns; tests hold it to Cubbage's cold jets at Mach 0.9 on a tight and a wide airframe", fixed = true, listed_as = "mixed" },
 ]
 
 [audit]
