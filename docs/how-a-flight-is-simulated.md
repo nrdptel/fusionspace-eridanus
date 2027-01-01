@@ -179,20 +179,21 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
 - Staging, clusters and air starts are checked against OpenRocket on six of its examples. Each
   motor lights at its own time, and a sustainer flies on after a powered separation
   ([Staging](physics/staging.md)). The two-stage, three-stage, cluster, air-start and
-  parallel-booster examples' 17 flights are each within 5% of OpenRocket's apogee and largest speed.
-  Five of those apogees are compared with OpenRocket's flight with no parachute, since its parachute
-  opened before apogee ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)). On the
-  sixth example one flight misses. Its unstable sustainer turns over before apogee in both programs,
-  and HPR Sim's apogee reads 37.93% low
+  parallel-booster examples' 17 flights are each within 5% of OpenRocket's largest speed, and 16
+  are within 5% of its apogee. The other, a three-stage flight, reads 5.39% low
+  ([why](physics/staging.md#past-the-tolerance)). Five of those apogees are compared with
+  OpenRocket's flight with no parachute, since its parachute opened before apogee
+  ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)). On the sixth example one
+  flight misses. Its unstable sustainer turns over before apogee in OpenRocket but climbs in HPR Sim,
+  whose apogee reads 53.83% high. No logged flight checks either
   ([against OpenRocket](format/ork.md#the-simulators-flights-against-openrockets)).
 
   A motor that fails to light in a cluster is checked by tests only
-  ([Clusters](physics/design.md#clusters)). OpenRocket's three-stage example separates twice.
-  Two of its three flights are within 5% too, and the third's apogee is 5.39% low
-  ([why](physics/staging.md#past-the-tolerance)). A payload dropped at a stage's split is compared too. On the
-  six such flights, flown again as they come apart, its apogee is within 2% of OpenRocket's
-  ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)). A nose cone or a payload ejected from within a stage, to land on
-  its own, isn't compared yet. Those pieces are checked against exact answers only
+  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too.
+  On the six such flights, flown again as they come apart, its apogee is 0.47% to 3.13% below
+  OpenRocket's ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)).
+  A nose cone or a payload ejected from within a stage, to land on its own, isn't compared yet.
+  Those pieces are checked against exact answers only
   ([Recovery: ejected pieces](physics/recovery.md#ejected-pieces)).
 - Moving and released mass are checked against exact answers only. That's ballast or a payload
   that slides along the airframe in flight, or leaves it. The exact answers are hand calculations

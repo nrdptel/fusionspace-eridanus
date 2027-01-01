@@ -810,9 +810,8 @@ fn the_committed_report_splits_the_band_by_term() {
     assert!(terms.published());
     assert_eq!(terms.termed, report.bands.banded);
     // The base is the largest of friction, pressure and base: the reference is of it
-    // (`crate::aero_base_power`). Most of its part is under power: four fifths since M1.14i3
-    // (ADR-362), where HPR Sim relieves a coasting base behind a boattail and OpenRocket 24.12
-    // doesn't; before, more than 0.95 of it.
+    // (`crate::aero_base_power`). Most of its part is now the coasting base's: both codes keep the
+    // whole base's drag while a motor burns (ADR-491). Before, four fifths of it was under power.
     assert_eq!(terms.largest_measurable(), Some(2));
     let base = &terms.terms[2];
     let dominates = |i: usize| terms.terms[i].dominates.unwrap();
@@ -820,7 +819,7 @@ fn the_committed_report_splits_the_band_by_term() {
     let alone = base.alone.unwrap().mean_absolute_percent;
     let powered = terms.base_powered_alone.unwrap().mean_absolute_percent;
     let share = powered / alone;
-    assert!((0.75..0.85).contains(&share), "{powered} {alone}");
+    assert!((0.2..0.4).contains(&share), "{powered} {alone}");
     assert_eq!(terms.check_consistent(report.counts.compared), Ok(()));
     assert_eq!(terms.check_against_bands(&report.bands), Ok(()));
     // The base's measured reference is in the report, row by row below Mach 0.8, as the

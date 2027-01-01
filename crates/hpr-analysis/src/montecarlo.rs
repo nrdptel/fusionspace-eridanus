@@ -600,8 +600,8 @@ impl Dispersion {
     ///
     /// **Validated against:** 60 logged flights of fliers' own designs, each flown as a run of
     /// 1,000 flights on these spreads with nothing deployed, in its day's air. The run's 90%
-    /// apogee range held the logged apogee on 50 and its 50% range on 18, which is too few for a
-    /// 50% range (`validation/reports/apogee-ranges.md`; [the decision record][adr-386] has the
+    /// apogee range held the logged apogee on 51 and its 50% range on 23, under the 30 that are
+    /// half (`validation/reports/apogee-ranges.md`; [the decision record][adr-386] has the
     /// sources and the wider figures not taken). No count covers another set of spreads.
     ///
     /// [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md

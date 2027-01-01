@@ -1306,7 +1306,7 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
 
 - 49 flights: all 53 less the *Base drag hack*'s three and one of *Pods-\-powered with recovery
   deployment* (both below). The landing speed is +0.00% to +0.02% off
-  OpenRocket's, and the flight time −5.14% to +2.90% (2.15% on average, either way). Most are
+  OpenRocket's, and the flight time −5.14% to +2.90% (2.12% on average, either way). Most are
   shorter than OpenRocket's, since HPR Sim's rocket climbs less high. Among them
   are two of *Pods-\-powered with recovery deployment*. On its booster's flight, the two pods'
   parachutes open at launch + 5.35 s in both programs, and the flight time is −2.32% off.
@@ -1329,7 +1329,7 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
   ([where the delay starts](motor.md#delays)). With that taken out, the two agree to 0.001 s.
 - The *Base drag hack*'s three flights
   ([a part set to no drag](../format/ork.md#a-part-set-to-no-drag)) land 0.11% to 0.12%
-  faster than OpenRocket, and their flight times are −2.81% to +2.31% off. All three meet every
+  faster than OpenRocket, and their flight times are −2.73% to +2.26% off. All three meet every
   target.
 - The last flight is `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment*. Its unstable
   sustainer turns over before apogee in OpenRocket and climbs in HPR Sim, 53.83% higher
@@ -1337,10 +1337,11 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
   its flight time is +64.96% off.
 - The private designs. On 34 descents, published only as differences
   ([report][library-report]), the landing speed is −1.58% to +0.04% off OpenRocket's and the
-  flight time −7.81% to +3.13%. 19 of 34 meet every target as written, and 29 do once each
+  flight time −7.80% to +3.13%. 19 of 34 meet every target as written, and 29 do once each
   deployment that misses is held by what is left of it. That sizing rests on numbers the private
   report does not publish. The other 5 are the five flights of one design, `C03`. Their apogees are 6.09%
-  to 7.43% below OpenRocket's, and their flight times 5.69% to 7.81% shorter. The −1.58% landing speed is not explained.
+  to 7.43% below OpenRocket's, and their flight times 5.70% to 7.80% shorter. The −1.58% landing
+  speed is not explained.
 
 <a id="separation-in-a-ork-file"></a>**A stage that drops away under power.** Each device rides
 the part its stage is in ([`hpr::ork::separated_recovery`](../api/hpr/ork/fn.separated_recovery.html)),

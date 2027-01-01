@@ -23,8 +23,8 @@ to choose the numbers. Its examples need some Rust and follow on from [The build
 > - [`montecarlo.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/src/montecarlo.rs)'s
 >   tests pin the sampling (below).
 > - The [landing ellipses](#landing-ellipses) are tested against normal spreads with known answers.
-> - On 60 logged flights flown with a design file's spreads, the 90% apogee range held the log
->   on 50 and the 50% range on 18
+> - On 60 logged flights flown with a design file's spreads, the 90% apogee range held the log on 51
+>   and the 50% range on 23
 >   ([the count](#a-set-that-has-been-counted-against-real-flights)).
 > - No landing spread or ellipse has been compared with a real flight.
 > - A run leaves out correlations between inputs, distributions other than the
@@ -625,10 +625,10 @@ newer ones. The table's figures are for a motor bought
 later than the one its file was measured on: the same motor types tested a second time, years
 apart where the dates are known.
 
-With these, on 60 logged flights, a run's 90% apogee range held the log on 50 and its 50% range
-on 18. By that count the 50% range is wrong: it holds too few. The 90% range's share can't be told
-from 90%, nor from 71%. But it sits too high: 9 flights ended below it and 1 above, where a right
-range has 3 each. Flights of one design miss alike, so that is less sure than 60 separate flights
+With these, on 60 logged flights, a run's 90% apogee range held the log on 51 and its 50% range on
+23. The 50% range held under half, but 60 flights can't tell its share from 50%, nor from 27%. The
+90% range's share can't be told from 90%, nor from 74%. But both sit too high. A right 90% range has
+3 flights below it and 3 above, and this one had 8 below and 1 above. Flights of one design miss alike, so that is less sure than 60 separate flights
 would make it ([#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814)). On those 60 flights HPR Sim's apogees from a design file run above the logs on average,
 and a run scatters its inputs about the file's values
 ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).

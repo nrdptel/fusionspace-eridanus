@@ -10,7 +10,7 @@ landing east (m)         616.4    581.4    191.7    256.6    589.7    880.6
 
 Landing ellipses, centered 581 m east and 21 m south of the pad:
                        semi-major  semi-minor  heading  landings inside  at least
-50%                         234 m       221 m     143°            48.5%     42.4%
+50%                         234 m       221 m     143°            48.5%     41.4%
 95%                         486 m       459 m     143°            94.5%     89.8%
 95%, the next flight        493 m       465 m     143°            95.0%     91.0%
 

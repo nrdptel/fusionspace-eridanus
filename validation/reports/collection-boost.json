@@ -38,38 +38,38 @@
         "other_logs_apart": 0,
         "every": {
           "flights": 12,
-          "prediction_mean_absolute_percent": 3.2178892209052683,
-          "prediction_mean_percent": 0.20983870224947246,
-          "forward_mean_absolute_percent": 9.37229801349114,
-          "forward_mean_percent": 8.920914440467394,
-          "up_to_cut_mean_points": 8.71107573821792,
+          "prediction_mean_absolute_percent": 3.0568495998448717,
+          "prediction_mean_percent": -0.6079451167575995,
+          "forward_mean_absolute_percent": 7.6658293893373495,
+          "forward_mean_percent": 6.772649293750692,
+          "up_to_cut_mean_points": 7.380594410508292,
           "mostly_up_to_cut": 9,
-          "difference_points": -6.15440879258587,
+          "difference_points": -4.608979789492477,
           "bootstrap_interval": [
-            -10.079710355460827,
-            -2.7491329629288646
+            -8.66351961939784,
+            -1.2845093468281643
           ],
           "sign_flip_interval": [
-            -10.628272615160295,
-            -2.068670001529091
+            -9.13755377275378,
+            -0.5909212264978364
           ]
         },
         "without_early": {
           "flights": 8,
-          "prediction_mean_absolute_percent": 3.0977002337361075,
-          "prediction_mean_percent": -0.8127565845976391,
-          "forward_mean_absolute_percent": 10.11108382601876,
-          "forward_mean_percent": 9.434008466483142,
-          "up_to_cut_mean_points": 10.24676505108078,
+          "prediction_mean_absolute_percent": 2.778771293675671,
+          "prediction_mean_percent": -1.8565525515897423,
+          "forward_mean_absolute_percent": 8.290934345527297,
+          "forward_mean_percent": 6.951164202147313,
+          "up_to_cut_mean_points": 8.807716753737058,
           "mostly_up_to_cut": 6,
-          "difference_points": -7.0133835922826515,
+          "difference_points": -5.512163051851628,
           "bootstrap_interval": [
-            -12.64106608794962,
-            -2.2681345266406656
+            -11.368293811284508,
+            -0.9093057186672663
           ],
           "sign_flip_interval": [
-            -13.754615596082672,
-            -0.7953447250298588
+            -12.282042423797932,
+            0.6612912916631253
           ]
         }
       },
@@ -88,31 +88,31 @@
         "other_logs_apart": 0,
         "every": {
           "flights": 9,
-          "prediction_mean_absolute_percent": 3.5319532385027133,
-          "prediction_mean_percent": 1.4036045596569924,
-          "forward_mean_absolute_percent": 16.758933335136916,
-          "forward_mean_percent": 15.731726227489386,
-          "up_to_cut_mean_points": 14.328121667832391,
+          "prediction_mean_absolute_percent": 3.2964871654499146,
+          "prediction_mean_percent": -0.02453491765395878,
+          "forward_mean_absolute_percent": 14.983512260949944,
+          "forward_mean_percent": 13.687164061245662,
+          "up_to_cut_mean_points": 13.71169897889962,
           "mostly_up_to_cut": 9,
-          "difference_points": -13.2269800966342,
+          "difference_points": -11.687025095500026,
           "bootstrap_interval": [
-            -18.862220612639913,
-            -7.980581462429664
+            -17.473683074570214,
+            -6.57364769837582
           ],
           "sign_flip_interval": [
-            -20.364695955778775,
-            -6.5198976789897465
+            -19.115830910930047,
+            -5.060101160885985
           ]
         },
         "without_early": {
           "flights": 3,
-          "prediction_mean_absolute_percent": 3.0494469307494523,
-          "prediction_mean_percent": -1.5086564984427209,
-          "forward_mean_absolute_percent": 10.406127485267161,
-          "forward_mean_percent": 10.406127485267161,
-          "up_to_cut_mean_points": 11.914783983709881,
+          "prediction_mean_absolute_percent": 3.48777632543054,
+          "prediction_mean_percent": -2.136723372528233,
+          "forward_mean_absolute_percent": 8.578412191600721,
+          "forward_mean_percent": 8.578412191600721,
+          "up_to_cut_mean_points": 10.715135564128957,
           "mostly_up_to_cut": 3,
-          "difference_points": -7.356680554517706,
+          "difference_points": -5.0906358661701825,
           "bootstrap_interval": null,
           "sign_flip_interval": [
             null,
@@ -128,21 +128,21 @@
       "parameters": [
         {
           "name": "drag scale",
-          "mean": 1.0156654695533545,
-          "sd": 0.0491416274786304
+          "mean": 1.00502313554729,
+          "sd": 0.05950952098872541
         },
         {
           "name": "impulse scale",
-          "mean": 0.9578157007611919,
-          "sd": 0.03395717007886509
+          "mean": 0.9684432645931934,
+          "sd": 0.028611286597743323
         },
         {
           "name": "structure mass scale",
-          "mean": 1.0035003143819228,
-          "sd": 0.0022509212111178336
+          "mean": 1.0026799093667014,
+          "sd": 0.001890505549834014
         }
       ],
-      "rms_mean_m": 2.6330218910461545
+      "rms_mean_m": 2.5591165398872664
     },
     "calibration_log_implied": {
       "half": "calibration",
@@ -154,14 +154,14 @@
       "converged": 12,
       "impulse_scale": {
         "name": "impulse scale, the log alone",
-        "mean": 0.9372900672171794,
-        "sd": 0.04982653106620039
+        "mean": 0.9484630710222911,
+        "sd": 0.045463047051208315
       },
-      "impulse_scale_mean_standard_error": 0.014383680561928024,
-      "standard_error_mean": 0.03546074855905997,
-      "drag_standard_error_mean": 0.1085498134091377,
+      "impulse_scale_mean_standard_error": 0.013124051226597872,
+      "standard_error_mean": 0.03882427401800998,
+      "drag_standard_error_mean": 0.10844678401295003,
       "below_rated": 11,
-      "flagged": 1
+      "flagged": 0
     },
     "held_out_fits": {
       "half": "held out",
@@ -170,27 +170,27 @@
       "parameters": [
         {
           "name": "drag scale",
-          "mean": 1.0449342685543428,
-          "sd": 0.046818110624456497
+          "mean": 1.0437565501410366,
+          "sd": 0.05402027926727208
         },
         {
           "name": "impulse scale",
-          "mean": 0.9341060211651406,
-          "sd": 0.04489593638424773
+          "mean": 0.9448846739529861,
+          "sd": 0.04007003967342972
         },
         {
           "name": "structure mass scale",
-          "mean": 1.0051330458782748,
-          "sd": 0.0031873330260882853
+          "mean": 1.0043133005805,
+          "sd": 0.002877610316763493
         }
       ],
-      "rms_mean_m": 2.911092898450588
+      "rms_mean_m": 2.7118226958076126
     },
     "correction": {
       "resamples": 10000,
       "seed": 346,
       "tau": 0.032829668923235536,
-      "flagged_calibration": 1,
+      "flagged_calibration": 0,
       "flagged_held_out": 1,
       "flagged_held_out_ballistic": 0,
       "flagged_public": 0,
@@ -201,10 +201,10 @@
       "fits": [
         {
           "name": "without the flagged flights",
-          "calibration_flights": 11,
+          "calibration_flights": 12,
           "drag": {
-            "flights": 7,
-            "with_value": 7,
+            "flights": 8,
+            "with_value": 8,
             "mean": null,
             "low": null,
             "high": null,
@@ -215,8 +215,8 @@
             "unrounded_held_back": true
           },
           "impulse": {
-            "flights": 11,
-            "with_value": 11,
+            "flights": 12,
+            "with_value": 12,
             "mean": null,
             "low": null,
             "high": null,
@@ -232,17 +232,17 @@
               "flights": 23,
               "less_flagged": false,
               "failed_to_fly": 0,
-              "forward_mean_absolute_percent": 16.33308305572365,
-              "forward_mean_percent": 13.541723958684907,
-              "corrected_mean_absolute_percent": 10.87780880587661,
-              "corrected_mean_percent": 6.020588266658346,
+              "forward_mean_absolute_percent": 14.501205306362047,
+              "forward_mean_percent": 11.28281695185874,
+              "corrected_mean_absolute_percent": 9.463631207319068,
+              "corrected_mean_percent": 3.901158972002017,
               "mean_absolute_holds": true,
               "bias_holds": true,
               "passes": true,
-              "difference_points": -5.455274249847039,
+              "difference_points": -5.0375740990429785,
               "bootstrap_interval": [
-                -7.4864376865794835,
-                -3.06091240400444
+                -7.082096230241922,
+                -2.671320981311223
               ],
               "sign_flip_interval": null,
               "grew": 4,
@@ -253,21 +253,21 @@
               "flights": 13,
               "less_flagged": false,
               "failed_to_fly": 0,
-              "forward_mean_absolute_percent": 11.407575563091914,
-              "forward_mean_percent": 7.1801605428562745,
-              "corrected_mean_absolute_percent": 6.7646069064615135,
-              "corrected_mean_percent": 0.24780709064233578,
+              "forward_mean_absolute_percent": 10.0207751488102,
+              "forward_mean_percent": 5.224175275253469,
+              "corrected_mean_absolute_percent": 5.848236519188604,
+              "corrected_mean_percent": -1.5582760530984567,
               "mean_absolute_holds": true,
               "bias_holds": true,
               "passes": true,
-              "difference_points": -4.642968656630401,
+              "difference_points": -4.172538629621597,
               "bootstrap_interval": [
-                -7.246775254792254,
-                -1.6742138126008386
+                -6.741764318839846,
+                -1.29689810632732
               ],
               "sign_flip_interval": [
-                -7.821297617848148,
-                -1.265850776298314
+                -7.379563565241632,
+                -0.9114597300093118
               ],
               "grew": 3,
               "held_back": false
@@ -277,21 +277,21 @@
               "flights": 12,
               "less_flagged": false,
               "failed_to_fly": 0,
-              "forward_mean_absolute_percent": 8.828400438129817,
-              "forward_mean_percent": -4.611778282356168,
-              "corrected_mean_absolute_percent": 11.888569708002217,
-              "corrected_mean_percent": -11.740748361712727,
+              "forward_mean_absolute_percent": 9.366909698281894,
+              "forward_mean_percent": -5.410607639340067,
+              "corrected_mean_absolute_percent": 12.565504718308551,
+              "corrected_mean_percent": -12.565504718308551,
               "mean_absolute_holds": false,
               "bias_holds": false,
               "passes": false,
-              "difference_points": 3.0601692698724015,
+              "difference_points": 3.198595020026655,
               "bootstrap_interval": [
-                -0.38715828474993713,
-                6.2290113704059955
+                -0.2971193860936898,
+                6.385371085138945
               ],
               "sign_flip_interval": [
-                -0.9222245970555498,
-                7.144904379147418
+                -0.8634850266760469,
+                7.3993166746521535
               ],
               "grew": 8,
               "held_back": false
@@ -337,21 +337,21 @@
               "flights": 12,
               "less_flagged": true,
               "failed_to_fly": 0,
-              "forward_mean_absolute_percent": 8.828400438129817,
-              "forward_mean_percent": -4.611778282356168,
-              "corrected_mean_absolute_percent": 11.888569708002217,
-              "corrected_mean_percent": -11.740748361712727,
+              "forward_mean_absolute_percent": 9.366909698281894,
+              "forward_mean_percent": -5.410607639340067,
+              "corrected_mean_absolute_percent": 12.565504718308551,
+              "corrected_mean_percent": -12.565504718308551,
               "mean_absolute_holds": false,
               "bias_holds": false,
               "passes": false,
-              "difference_points": 3.0601692698724015,
+              "difference_points": 3.198595020026655,
               "bootstrap_interval": [
-                -0.38715828474993713,
-                6.2290113704059955
+                -0.2971193860936898,
+                6.385371085138945
               ],
               "sign_flip_interval": [
-                -0.9222245970555498,
-                7.144904379147418
+                -0.8634850266760469,
+                7.3993166746521535
               ],
               "grew": 8,
               "held_back": false
@@ -362,20 +362,20 @@
             "flights": 37,
             "less_flagged": false,
             "failed_to_fly": 0,
-            "forward_mean_absolute_percent": 9.46497433945506,
-            "forward_mean_percent": 4.579033468937095,
-            "corrected_mean_absolute_percent": 8.080109538844203,
-            "corrected_mean_percent": -1.8726729959629416,
+            "forward_mean_absolute_percent": 8.691302900482631,
+            "forward_mean_percent": 3.0939201108422227,
+            "corrected_mean_absolute_percent": 8.192336181899776,
+            "corrected_mean_percent": -3.323357909739173,
             "mean_absolute_holds": true,
-            "bias_holds": true,
-            "passes": true,
-            "difference_points": -1.384864800610857,
+            "bias_holds": false,
+            "passes": false,
+            "difference_points": -0.4989667185828588,
             "bootstrap_interval": [
-              -3.2167382399454025,
-              0.4504747437107736
+              -2.4357836246520446,
+              1.4164420900275505
             ],
             "sign_flip_interval": null,
-            "grew": 16,
+            "grew": 19,
             "held_back": false
           },
           "passes": false
@@ -449,21 +449,21 @@
               "flights": 12,
               "less_flagged": false,
               "failed_to_fly": 0,
-              "forward_mean_absolute_percent": 8.828400438129817,
-              "forward_mean_percent": -4.611778282356168,
-              "corrected_mean_absolute_percent": 12.946141004125996,
-              "corrected_mean_percent": -12.946141004125996,
+              "forward_mean_absolute_percent": 9.366909698281894,
+              "forward_mean_percent": -5.410607639340067,
+              "corrected_mean_absolute_percent": 12.565504718308551,
+              "corrected_mean_percent": -12.565504718308551,
               "mean_absolute_holds": false,
               "bias_holds": false,
               "passes": false,
-              "difference_points": 4.117740565996178,
+              "difference_points": 3.198595020026655,
               "bootstrap_interval": [
-                0.4426557928240598,
-                7.453825002206554
+                -0.2971193860936898,
+                6.385371085138945
               ],
               "sign_flip_interval": [
-                -0.12848147326493126,
-                8.384551085280048
+                -0.8634850266760469,
+                7.3993166746521535
               ],
               "grew": 8,
               "held_back": false
@@ -509,21 +509,21 @@
               "flights": 12,
               "less_flagged": true,
               "failed_to_fly": 0,
-              "forward_mean_absolute_percent": 8.828400438129817,
-              "forward_mean_percent": -4.611778282356168,
-              "corrected_mean_absolute_percent": 12.946141004125996,
-              "corrected_mean_percent": -12.946141004125996,
+              "forward_mean_absolute_percent": 9.366909698281894,
+              "forward_mean_percent": -5.410607639340067,
+              "corrected_mean_absolute_percent": 12.565504718308551,
+              "corrected_mean_percent": -12.565504718308551,
               "mean_absolute_holds": false,
               "bias_holds": false,
               "passes": false,
-              "difference_points": 4.117740565996178,
+              "difference_points": 3.198595020026655,
               "bootstrap_interval": [
-                0.4426557928240598,
-                7.453825002206554
+                -0.2971193860936898,
+                6.385371085138945
               ],
               "sign_flip_interval": [
-                -0.12848147326493126,
-                8.384551085280048
+                -0.8634850266760469,
+                7.3993166746521535
               ],
               "grew": 8,
               "held_back": false
@@ -540,7 +540,7 @@
             "corrected_mean_percent": null,
             "mean_absolute_holds": null,
             "bias_holds": null,
-            "passes": true,
+            "passes": false,
             "difference_points": null,
             "bootstrap_interval": null,
             "sign_flip_interval": null,

@@ -59,57 +59,57 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 | … with another log of the flight on a barometer's track | 5 | 7 |
 | … … the logs' apogees more than 2% apart | 0 | 0 |
 | **every flight predicted** | **12** | **9** |
-| prediction from the boost: mean absolute error | 3.22% | 3.53% |
-| … mean error with its sign | +0.21% | +1.40% |
-| forward simulation, same flights: mean absolute error | 9.37% | 16.76% |
-| … mean error with its sign | +8.92% | +15.73% |
-| forward error made up to the cut, forward less prediction (points) | +8.71 | +14.33 |
+| prediction from the boost: mean absolute error | 3.06% | 3.30% |
+| … mean error with its sign | -0.61% | -0.02% |
+| forward simulation, same flights: mean absolute error | 7.67% | 14.98% |
+| … mean error with its sign | +6.77% | +13.69% |
+| forward error made up to the cut, forward less prediction (points) | +7.38 | +13.71 |
 | … flights where it is the larger share | 9 | 9 |
-| absolute errors' difference, prediction less forward (points) | -6.15 | -13.23 |
-| … paired bootstrap 95% interval | -10.08 to -2.74 | -18.87 to -7.98 |
-| … exact sign-flip 95% interval | -10.63 to -2.06 | -20.37 to -6.51 |
+| absolute errors' difference, prediction less forward (points) | -4.61 | -11.69 |
+| … paired bootstrap 95% interval | -8.67 to -1.28 | -17.48 to -6.57 |
+| … exact sign-flip 95% interval | -9.14 to -0.59 | -19.12 to -5.06 |
 | **without a deployment before apogee** | **8** | **3** |
-| prediction from the boost: mean absolute error | 3.10% | 3.05% |
-| … mean error with its sign | -0.81% | -1.51% |
-| forward simulation, same flights: mean absolute error | 10.11% | 10.41% |
-| … mean error with its sign | +9.43% | +10.41% |
-| forward error made up to the cut, forward less prediction (points) | +10.25 | +11.91 |
+| prediction from the boost: mean absolute error | 2.78% | 3.49% |
+| … mean error with its sign | -1.86% | -2.14% |
+| forward simulation, same flights: mean absolute error | 8.29% | 8.58% |
+| … mean error with its sign | +6.95% | +8.58% |
+| forward error made up to the cut, forward less prediction (points) | +8.81 | +10.72 |
 | … flights where it is the larger share | 6 | 3 |
-| absolute errors' difference, prediction less forward (points) | -7.01 | -7.36 |
-| … paired bootstrap 95% interval | -12.65 to -2.26 | too few flights to resample |
-| … exact sign-flip 95% interval | -13.76 to -0.79 | unbounded |
+| absolute errors' difference, prediction less forward (points) | -5.51 | -5.09 |
+| … paired bootstrap 95% interval | -11.37 to -0.90 | too few flights to resample |
+| … exact sign-flip 95% interval | -12.29 to +0.67 | unbounded |
 
 Both methods fly nothing deployed, and the fit reads the log only up to its cut, so a deployment before apogee lowers the logged apogee beneath both; the rows without those flights leave them out, as the forward report's own set does. Where a flight has other logs on a barometer's track, the rule above takes the one nearest the logged apogee; two rows count how often there was such a choice, and how often the candidates' apogees lay more than 2% apart, where the choice could move an error. Interval ends are rounded outward. The bootstrap resamples each half's flights 10,000 times (seed 329), each flight's two errors kept together, and takes the 2.5% and 97.5% points of the resampled means. On a few flights it can cover less than 95%, so the exact sign-flip interval, which the public flights' report uses, stands beside it: it assumes only that each flight's difference is drawn independently and symmetrically about the center. On 3 flights or fewer the bootstrap's 95% points are only the smallest and largest difference, so the page gives none. On 5 flights or fewer no pattern of signs is rare enough at 95%, so the sign-flip interval is the whole line: "unbounded".
 
 **Up to the cut and after it.** The cut is where the fitted part of a log ends, after burnout. One row of each set gives the share of the forward error made up to the cut, in percentage points of the logged apogee; above zero, the forward simulation had climbed too high by then. The row under it counts the flights whose share up to the cut is the larger of the two in size. The prediction follows the log up to the cut and the model from there, so its error, in the rows above, is the share made after the cut, in the coast. The forward error less the prediction's is the share made up to the cut, where the motor's thrust, the rocket's mass and the boost's own drag set the climb: taking the boost from the log removes it. A flight's two shares add up to its forward error. The fit also moves the drag, the mass and the wind within what it was told of them, and those carry into the coast, so the split is of these two simulations' errors, not a measurement of the motor or the drag alone.
 
-**The calibration half's fits.** 12 fits of the logs up to the cut, 12 of them converged; their residuals' RMS averages 2.63 m. Over those fits:
+**The calibration half's fits.** 12 fits of the logs up to the cut, 12 of them converged; their residuals' RMS averages 2.56 m. Over those fits:
 
 | | mean | standard deviation |
 |---|---:|---:|
-| drag scale | 1.016 | 0.049 |
-| impulse scale | 0.958 | 0.034 |
-| structure mass scale | 1.004 | 0.002 |
+| drag scale | 1.005 | 0.060 |
+| impulse scale | 0.968 | 0.029 |
+| structure mass scale | 1.003 | 0.002 |
 
-**The held-out half's fits,** kept private until the correction below was chosen on the calibration half alone, are published with it: 9 fits, 9 of them converged; their residuals' RMS averages 2.91 m. Their file still matches the SHA-256 committed in [`held-out-fits.sha256`](held-out-fits.sha256) before the correction was fitted.
+**The held-out half's fits,** kept private until the correction below was chosen on the calibration half alone, are published with it: 9 fits, 9 of them converged; their residuals' RMS averages 2.71 m. Their file still matches the SHA-256 committed in [`held-out-fits.sha256`](held-out-fits.sha256) before the correction was fitted.
 
 | | mean | standard deviation |
 |---|---:|---:|
-| drag scale | 1.045 | 0.047 |
-| impulse scale | 0.934 | 0.045 |
-| structure mass scale | 1.005 | 0.003 |
+| drag scale | 1.044 | 0.054 |
+| impulse scale | 0.945 | 0.040 |
+| structure mass scale | 1.004 | 0.003 |
 
 **The calibration half's logs alone.** Each fit above was told that the motor delivers its rated impulse to a standard deviation of 0.033 (a 90% range of 1 give or take 0.054), and that pulls its impulse scale toward 1. For what a log alone says, each of the calibration half's 12 predicted flights is fitted once more with that range made 100 times wider and nothing else changed: 12 fits, 12 of them converged. Such a fit's impulse scale is the impulse the climb to the cut shows over the motor's rated impulse, at the mass in the files and the model's drag. A barometer's boost can't tell less impulse from more mass ([why](../../docs/research/drag-impulse-identifiability.md)), so a scale below 1 can be a motor that delivered less, a rocket built heavier than its files, or something the model gets wrong in the boost. The fit can't say which. The table is over the converged fits: a few flights of one half of one collection, so the mean says what these logs show, not what motors deliver.
 
 | | calibration half |
 |---|---:|
-| impulse scale, the log alone: mean | 0.937 |
-| … the mean's standard error | 0.014 |
-| … standard deviation | 0.050 |
-| … its standard error in a fit, averaged | 0.035 |
-| the drag scale's standard error in those fits, averaged | 0.109 |
+| impulse scale, the log alone: mean | 0.948 |
+| … the mean's standard error | 0.013 |
+| … standard deviation | 0.045 |
+| … its standard error in a fit, averaged | 0.039 |
+| the drag scale's standard error in those fits, averaged | 0.108 |
 | fits with the scale below 1 | 11 |
-| flights flagged: the log and the files disagree | 1 |
+| flights flagged: the log and the files disagree | 0 |
 
 The fits were told the drag scale to a standard deviation of 0.109, and they come back knowing it little better. In a boost the drag and the impulse trade against each other, so the climb to the cut says almost nothing of the drag by itself: a drag scale has to come from the coast.
 
@@ -130,20 +130,20 @@ Each fit's correction is flown on every flight the forward report compares, and 
 - every calibration flight, public flights the public report compares, less their flagged flights: the mean absolute error is not at most the forward simulation's.
 - every calibration flight, public flights the public report compares, less their flagged flights: the absolute bias is not at most the forward simulation's.
 
-Flagged flights: 1 of the calibration half's predicted flights, 1 of the held-out set's (0 of those without a deployment before apogee), from 9 held-out logs fitted alone for the flag and for nothing else, and 0 of the public flights, from the 2 whose boost the [public boost report](from-boost.md) fits. Fewer than 3 calibration flights are flagged, so, as ADR-346 §7 says, the fit without them is given by its scales as flown, its counts and whether each interval excludes 1, and the fit over every calibration flight by its pass or fail on each set, with the public flights' numbers in full. A collection set less fewer than 3 flagged flights is given by its count and its pass or fail. What is held back is in a private file whose SHA-256 is committed in [`correction-held-back.sha256`](correction-held-back.sha256).
+Flagged flights: 0 of the calibration half's predicted flights, 1 of the held-out set's (0 of those without a deployment before apogee), from 9 held-out logs fitted alone for the flag and for nothing else, and 0 of the public flights, from the 2 whose boost the [public boost report](from-boost.md) fits. Fewer than 3 calibration flights are flagged, so, as ADR-346 §7 says, the fit without them is given by its scales as flown, its counts and whether each interval excludes 1, and the fit over every calibration flight by its pass or fail on each set, with the public flights' numbers in full. A collection set less fewer than 3 flagged flights is given by its count and its pass or fail. What is held back is in a private file whose SHA-256 is committed in [`correction-held-back.sha256`](correction-held-back.sha256).
 
 | | without the flagged flights | every calibration flight |
 |---|---:|---:|
-| calibration flights predicted | 11 | 12 |
+| calibration flights predicted | 12 | 12 |
 | **drag scale** |  |  |
-| … coasts solved, of those without a deployment before apogee | 7 of 7 | held back |
+| … coasts solved, of those without a deployment before apogee | 8 of 8 | held back |
 | … the values' mean | held back | held back |
 | … 95% interval | held back | held back |
 | … the interval excludes 1 | no | held back |
 | … as flown | 1.00 | held back |
 | … entered, or why not | its interval holds 1 | held back |
 | **impulse scale** |  |  |
-| … fits converged, of the flights predicted | 11 of 11 | held back |
+| … fits converged, of the flights predicted | 12 of 12 | held back |
 | … the values' mean | held back | held back |
 | … 95% interval | held back | held back |
 | … the interval excludes 1 | yes | held back |
@@ -155,14 +155,14 @@ The test. Each set's last rows give each flight's absolute error corrected less 
 | | without the flagged flights | every calibration flight |
 |---|---:|---:|
 | **held-out flights the forward report compares** | **23** | **23** |
-| forward simulation: mean absolute error | 16.33% | held back |
-| corrected: mean absolute error | 10.88% | held back |
-| forward simulation: mean error with its sign | +13.54% | held back |
-| corrected: mean error with its sign | +6.02% | held back |
+| forward simulation: mean absolute error | 14.50% | held back |
+| corrected: mean absolute error | 9.46% | held back |
+| forward simulation: mean error with its sign | +11.28% | held back |
+| corrected: mean error with its sign | +3.90% | held back |
 | corrected flights that failed to fly | 0 | held back |
 | passes | yes | yes |
-| absolute errors' difference, corrected less forward (points) | -5.46 | held back |
-| … paired bootstrap 95% interval | -7.49 to -3.06 | held back |
+| absolute errors' difference, corrected less forward (points) | -5.04 | held back |
+| … paired bootstrap 95% interval | -7.09 to -2.67 | held back |
 | … exact sign-flip 95% interval | not counted past 20 flights | held back |
 | flights whose error grew | 4 | held back |
 | **held-out flights the forward report compares, less their flagged flights** | **22** | **22** |
@@ -177,15 +177,15 @@ The test. Each set's last rows give each flight's absolute error corrected less 
 | … exact sign-flip 95% interval | held back | held back |
 | flights whose error grew | held back | held back |
 | **… without a deployment before apogee** | **13** | **13** |
-| forward simulation: mean absolute error | 11.41% | held back |
-| corrected: mean absolute error | 6.76% | held back |
-| forward simulation: mean error with its sign | +7.18% | held back |
-| corrected: mean error with its sign | +0.25% | held back |
+| forward simulation: mean absolute error | 10.02% | held back |
+| corrected: mean absolute error | 5.85% | held back |
+| forward simulation: mean error with its sign | +5.22% | held back |
+| corrected: mean error with its sign | -1.56% | held back |
 | corrected flights that failed to fly | 0 | held back |
 | passes | yes | yes |
-| absolute errors' difference, corrected less forward (points) | -4.64 | held back |
-| … paired bootstrap 95% interval | -7.25 to -1.67 | held back |
-| … exact sign-flip 95% interval | -7.83 to -1.26 | held back |
+| absolute errors' difference, corrected less forward (points) | -4.17 | held back |
+| … paired bootstrap 95% interval | -6.75 to -1.29 | held back |
+| … exact sign-flip 95% interval | -7.38 to -0.91 | held back |
 | flights whose error grew | 3 | held back |
 | **… without a deployment before apogee, less their flagged flights** | **13** | **13** |
 | forward simulation: mean absolute error | held back | held back |
@@ -199,37 +199,37 @@ The test. Each set's last rows give each flight's absolute error corrected less 
 | … exact sign-flip 95% interval | held back | held back |
 | flights whose error grew | held back | held back |
 | **public flights the public report compares** | **12** | **12** |
-| forward simulation: mean absolute error | 8.83% | 8.83% |
-| corrected: mean absolute error | 11.89% | 12.95% |
-| forward simulation: mean error with its sign | -4.61% | -4.61% |
-| corrected: mean error with its sign | -11.74% | -12.95% |
+| forward simulation: mean absolute error | 9.37% | 9.37% |
+| corrected: mean absolute error | 12.57% | 12.57% |
+| forward simulation: mean error with its sign | -5.41% | -5.41% |
+| corrected: mean error with its sign | -12.57% | -12.57% |
 | corrected flights that failed to fly | 0 | 0 |
 | passes | no | no |
-| absolute errors' difference, corrected less forward (points) | +3.06 | +4.12 |
-| … paired bootstrap 95% interval | -0.39 to 6.23 | 0.44 to 7.46 |
-| … exact sign-flip 95% interval | -0.93 to 7.15 | -0.13 to 8.39 |
+| absolute errors' difference, corrected less forward (points) | +3.20 | +3.20 |
+| … paired bootstrap 95% interval | -0.30 to 6.39 | -0.30 to 6.39 |
+| … exact sign-flip 95% interval | -0.87 to 7.40 | -0.87 to 7.40 |
 | flights whose error grew | 8 | 8 |
 | **public flights the public report compares, less their flagged flights** | **12** | **12** |
-| forward simulation: mean absolute error | 8.83% | 8.83% |
-| corrected: mean absolute error | 11.89% | 12.95% |
-| forward simulation: mean error with its sign | -4.61% | -4.61% |
-| corrected: mean error with its sign | -11.74% | -12.95% |
+| forward simulation: mean absolute error | 9.37% | 9.37% |
+| corrected: mean absolute error | 12.57% | 12.57% |
+| forward simulation: mean error with its sign | -5.41% | -5.41% |
+| corrected: mean error with its sign | -12.57% | -12.57% |
 | corrected flights that failed to fly | 0 | 0 |
 | passes | no | no |
-| absolute errors' difference, corrected less forward (points) | +3.06 | +4.12 |
-| … paired bootstrap 95% interval | -0.39 to 6.23 | 0.44 to 7.46 |
-| … exact sign-flip 95% interval | -0.93 to 7.15 | -0.13 to 8.39 |
+| absolute errors' difference, corrected less forward (points) | +3.20 | +3.20 |
+| … paired bootstrap 95% interval | -0.30 to 6.39 | -0.30 to 6.39 |
+| … exact sign-flip 95% interval | -0.87 to 7.40 | -0.87 to 7.40 |
 | flights whose error grew | 8 | 8 |
 | **calibration flights the forward report compares (fitted on these: not a test)** | **37** | **37** |
-| forward simulation: mean absolute error | 9.46% | held back |
-| corrected: mean absolute error | 8.08% | held back |
-| forward simulation: mean error with its sign | +4.58% | held back |
-| corrected: mean error with its sign | -1.87% | held back |
+| forward simulation: mean absolute error | 8.69% | held back |
+| corrected: mean absolute error | 8.19% | held back |
+| forward simulation: mean error with its sign | +3.09% | held back |
+| corrected: mean error with its sign | -3.32% | held back |
 | corrected flights that failed to fly | 0 | held back |
-| absolute errors' difference, corrected less forward (points) | -1.38 | held back |
-| … paired bootstrap 95% interval | -3.22 to 0.46 | held back |
+| absolute errors' difference, corrected less forward (points) | -0.50 | held back |
+| … paired bootstrap 95% interval | -2.44 to 1.42 | held back |
 | … exact sign-flip 95% interval | not counted past 20 flights | held back |
-| flights whose error grew | 16 | held back |
+| flights whose error grew | 19 | held back |
 
 "Held back" marks a number ADR-346 §7 keeps off this page, where a set or a fit differs from a published one by fewer than 3 flights. The calibration flights are the ones the correction was fitted on, so their errors say how well it fits, not how well it predicts. The impulse scale stands for the boost's whole shortfall: a motor that delivered less, a rocket built heavier than its files, or the model of the boost; the drag scale carries what the as-built mass does to the coast too.
 

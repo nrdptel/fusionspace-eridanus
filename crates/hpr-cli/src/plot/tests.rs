@@ -1203,8 +1203,8 @@ fn the_band_is_worded_with_each_ranges_count() {
         "Band: the apogee over 1,000 more flights with the mass without motors, the drag, the \
          motors' impulse and burn time and the rail's angles scattered. The whole band, 60.0 to \
          180.0\u{a0}m (196 to 591\u{a0}ft), is their 90% range; such a range held the logged \
-         apogee on 50 of 60 flights. Its darker part, 80.0 to 130.0\u{a0}m (262 to \
-         427\u{a0}ft), is their 50% range, which held it on 18 of 60."
+         apogee on 51 of 60 flights. Its darker part, 80.0 to 130.0\u{a0}m (262 to \
+         427\u{a0}ft), is their 50% range, which held it on 23 of 60."
     );
     for sentence in words.split(". ") {
         if sentence.contains('%') {
@@ -1220,7 +1220,7 @@ fn the_band_is_worded_with_each_ranges_count() {
     assert!(desc.text().unwrap().ends_with(&words), "{svg}");
     assert!(texts(&document).join(" ").contains(&words), "{svg}");
     assert!(band(7).words().ends_with(
-        "on 18 of 60. 7 of the 1,000 scattered flights failed or reached no apogee; each is counted \
+        "on 23 of 60. 7 of the 1,000 scattered flights failed or reached no apogee; each is counted \
          beyond both ends of a range, so each end is as far out as those flights could have put \
          it."
     ));

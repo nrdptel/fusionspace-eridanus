@@ -102,51 +102,51 @@
       "flights": 60,
       "hpr": {
         "n": 60,
-        "mean_percent": 8.01,
-        "median_percent": 7.6,
-        "mean_absolute_percent": 12.1,
-        "rms_percent": 15.42,
-        "within_5_percent": 12,
+        "mean_percent": 6.23,
+        "median_percent": 6.11,
+        "mean_absolute_percent": 10.92,
+        "rms_percent": 13.87,
+        "within_5_percent": 14,
         "within_10_percent": 31,
         "histogram": [
           0,
           0,
           0,
           1,
+          6,
+          7,
+          2,
+          12,
+          10,
+          10,
           4,
           6,
-          4,
-          8,
-          13,
-          11,
-          2,
-          5,
-          4,
+          0,
           2
         ]
       },
       "hpr_guided": {
         "n": 60,
-        "mean_percent": 8.01,
-        "median_percent": 7.6,
-        "mean_absolute_percent": 12.09,
-        "rms_percent": 15.42,
-        "within_5_percent": 12,
+        "mean_percent": 6.22,
+        "median_percent": 6.1,
+        "mean_absolute_percent": 10.91,
+        "rms_percent": 13.87,
+        "within_5_percent": 14,
         "within_10_percent": 31,
         "histogram": [
           0,
           0,
           0,
           1,
+          6,
+          7,
+          2,
+          12,
+          10,
+          10,
           4,
           6,
-          4,
-          8,
-          13,
-          11,
-          2,
-          5,
-          4,
+          0,
           2
         ]
       },
@@ -177,36 +177,36 @@
       },
       "hpr_in_openrocket_air": {
         "n": 60,
-        "mean_percent": 8.15,
-        "median_percent": 7.6,
-        "mean_absolute_percent": 12.19,
-        "rms_percent": 15.52,
-        "within_5_percent": 12,
-        "within_10_percent": 30,
+        "mean_percent": 6.36,
+        "median_percent": 6.29,
+        "mean_absolute_percent": 11.01,
+        "rms_percent": 13.96,
+        "within_5_percent": 13,
+        "within_10_percent": 31,
         "histogram": [
           0,
           0,
           0,
           1,
-          4,
           6,
-          4,
-          8,
-          12,
+          7,
+          2,
+          11,
+          11,
           10,
           4,
           6,
-          3,
+          0,
           2
         ]
       },
       "hpr_over_openrocket": {
         "n": 60,
-        "mean_percent": 1.18,
-        "median_percent": 0.95,
-        "mean_absolute_percent": 1.73,
-        "rms_percent": 2.35,
-        "within_5_percent": 59,
+        "mean_percent": -0.44,
+        "median_percent": -0.6,
+        "mean_absolute_percent": 1.33,
+        "rms_percent": 1.64,
+        "within_5_percent": 60,
         "within_10_percent": 60,
         "histogram": [
           0,
@@ -215,9 +215,9 @@
           0,
           0,
           0,
-          13,
-          46,
-          1,
+          36,
+          24,
+          0,
           0,
           0,
           0,
@@ -231,51 +231,51 @@
       "flights": 41,
       "hpr": {
         "n": 41,
-        "mean_percent": 3.71,
-        "median_percent": 5.69,
-        "mean_absolute_percent": 9.46,
-        "rms_percent": 11.06,
-        "within_5_percent": 8,
-        "within_10_percent": 25,
+        "mean_percent": 2.04,
+        "median_percent": 3.88,
+        "mean_absolute_percent": 8.61,
+        "rms_percent": 9.97,
+        "within_5_percent": 9,
+        "within_10_percent": 24,
         "histogram": [
           0,
           0,
           0,
           1,
-          4,
           6,
-          3,
-          5,
-          11,
-          8,
-          0,
-          1,
+          6,
           2,
+          7,
+          9,
+          7,
+          2,
+          1,
+          0,
           0
         ]
       },
       "hpr_guided": {
         "n": 41,
-        "mean_percent": 3.7,
-        "median_percent": 5.69,
-        "mean_absolute_percent": 9.46,
-        "rms_percent": 11.07,
-        "within_5_percent": 8,
-        "within_10_percent": 25,
+        "mean_percent": 2.03,
+        "median_percent": 3.88,
+        "mean_absolute_percent": 8.61,
+        "rms_percent": 9.98,
+        "within_5_percent": 9,
+        "within_10_percent": 24,
         "histogram": [
           0,
           0,
           0,
           1,
-          4,
           6,
-          3,
-          5,
-          11,
-          8,
-          0,
-          1,
+          6,
           2,
+          7,
+          9,
+          7,
+          2,
+          1,
+          0,
           0
         ]
       },
@@ -306,10 +306,10 @@
       },
       "hpr_in_openrocket_air": {
         "n": 41,
-        "mean_percent": 3.85,
-        "median_percent": 6.07,
-        "mean_absolute_percent": 9.54,
-        "rms_percent": 11.14,
+        "mean_percent": 2.18,
+        "median_percent": 3.37,
+        "mean_absolute_percent": 8.7,
+        "rms_percent": 10.04,
         "within_5_percent": 8,
         "within_10_percent": 24,
         "histogram": [
@@ -317,25 +317,25 @@
           0,
           0,
           1,
-          4,
           6,
-          3,
-          5,
+          6,
+          2,
+          6,
           10,
-          9,
-          0,
+          7,
           2,
           1,
+          0,
           0
         ]
       },
       "hpr_over_openrocket": {
         "n": 41,
-        "mean_percent": 1.25,
-        "median_percent": 1.1,
-        "mean_absolute_percent": 1.79,
-        "rms_percent": 2.41,
-        "within_5_percent": 40,
+        "mean_percent": -0.34,
+        "median_percent": -0.35,
+        "mean_absolute_percent": 1.36,
+        "rms_percent": 1.68,
+        "within_5_percent": 41,
         "within_10_percent": 41,
         "histogram": [
           0,
@@ -344,9 +344,9 @@
           0,
           0,
           0,
-          9,
-          31,
-          1,
+          23,
+          18,
+          0,
           0,
           0,
           0,
@@ -360,51 +360,51 @@
       "flights": 49,
       "hpr": {
         "n": 49,
-        "mean_percent": 7.3,
-        "median_percent": 7.1,
-        "mean_absolute_percent": 11.59,
-        "rms_percent": 14.12,
-        "within_5_percent": 9,
+        "mean_percent": 5.55,
+        "median_percent": 5.7,
+        "mean_absolute_percent": 10.55,
+        "rms_percent": 12.67,
+        "within_5_percent": 10,
         "within_10_percent": 26,
         "histogram": [
           0,
           0,
           0,
           0,
-          4,
           6,
+          7,
+          1,
+          9,
+          9,
+          7,
           4,
           5,
-          11,
-          8,
-          2,
-          4,
-          4,
+          0,
           1
         ]
       },
       "hpr_guided": {
         "n": 49,
-        "mean_percent": 7.3,
-        "median_percent": 7.1,
-        "mean_absolute_percent": 11.6,
-        "rms_percent": 14.12,
-        "within_5_percent": 9,
+        "mean_percent": 5.55,
+        "median_percent": 5.7,
+        "mean_absolute_percent": 10.55,
+        "rms_percent": 12.68,
+        "within_5_percent": 10,
         "within_10_percent": 26,
         "histogram": [
           0,
           0,
           0,
           0,
-          4,
           6,
+          7,
+          1,
+          9,
+          9,
+          7,
           4,
           5,
-          11,
-          8,
-          2,
-          4,
-          4,
+          0,
           1
         ]
       },
@@ -435,10 +435,10 @@
       },
       "hpr_in_openrocket_air": {
         "n": 49,
-        "mean_percent": 7.43,
-        "median_percent": 7.08,
-        "mean_absolute_percent": 11.69,
-        "rms_percent": 14.22,
+        "mean_percent": 5.67,
+        "median_percent": 6.17,
+        "mean_absolute_percent": 10.64,
+        "rms_percent": 12.77,
         "within_5_percent": 9,
         "within_10_percent": 26,
         "histogram": [
@@ -446,25 +446,25 @@
           0,
           0,
           0,
-          4,
           6,
+          7,
+          1,
+          8,
+          10,
+          7,
           4,
           5,
-          11,
-          6,
-          4,
-          5,
-          3,
+          0,
           1
         ]
       },
       "hpr_over_openrocket": {
         "n": 49,
-        "mean_percent": 1.13,
-        "median_percent": 0.94,
-        "mean_absolute_percent": 1.74,
-        "rms_percent": 2.4,
-        "within_5_percent": 48,
+        "mean_percent": -0.48,
+        "median_percent": -0.68,
+        "mean_absolute_percent": 1.45,
+        "rms_percent": 1.75,
+        "within_5_percent": 49,
         "within_10_percent": 49,
         "histogram": [
           0,
@@ -473,9 +473,9 @@
           0,
           0,
           0,
-          12,
-          36,
-          1,
+          28,
+          21,
+          0,
           0,
           0,
           0,
@@ -489,51 +489,51 @@
       "flights": 37,
       "hpr": {
         "n": 37,
-        "mean_percent": 4.58,
-        "median_percent": 4.21,
-        "mean_absolute_percent": 9.46,
-        "rms_percent": 11.6,
-        "within_5_percent": 10,
+        "mean_percent": 3.09,
+        "median_percent": 2.64,
+        "mean_absolute_percent": 8.69,
+        "rms_percent": 10.76,
+        "within_5_percent": 13,
         "within_10_percent": 22,
         "histogram": [
           0,
           0,
           0,
           1,
+          4,
+          5,
           2,
+          11,
+          4,
           6,
-          2,
-          8,
-          6,
-          8,
           1,
-          1,
-          2,
+          3,
+          0,
           0
         ]
       },
       "hpr_guided": {
         "n": 37,
-        "mean_percent": 4.56,
-        "median_percent": 4.21,
-        "mean_absolute_percent": 9.45,
-        "rms_percent": 11.59,
-        "within_5_percent": 10,
+        "mean_percent": 3.07,
+        "median_percent": 2.64,
+        "mean_absolute_percent": 8.68,
+        "rms_percent": 10.76,
+        "within_5_percent": 13,
         "within_10_percent": 22,
         "histogram": [
           0,
           0,
           0,
           1,
+          4,
+          5,
           2,
+          11,
+          4,
           6,
-          2,
-          8,
-          6,
-          8,
           1,
-          1,
-          2,
+          3,
+          0,
           0
         ]
       },
@@ -564,35 +564,35 @@
       },
       "hpr_in_openrocket_air": {
         "n": 37,
-        "mean_percent": 4.7,
-        "median_percent": 3.8,
-        "mean_absolute_percent": 9.56,
-        "rms_percent": 11.73,
-        "within_5_percent": 10,
+        "mean_percent": 3.2,
+        "median_percent": 2.79,
+        "mean_absolute_percent": 8.79,
+        "rms_percent": 10.88,
+        "within_5_percent": 12,
         "within_10_percent": 22,
         "histogram": [
           0,
           0,
           0,
           1,
+          4,
+          5,
           2,
+          10,
+          5,
           6,
-          2,
-          8,
-          6,
-          7,
-          2,
           1,
-          2,
+          3,
+          0,
           0
         ]
       },
       "hpr_over_openrocket": {
         "n": 37,
-        "mean_percent": 0.89,
-        "median_percent": 0.94,
-        "mean_absolute_percent": 1.71,
-        "rms_percent": 2.2,
+        "mean_percent": -0.53,
+        "median_percent": -0.44,
+        "mean_absolute_percent": 1.55,
+        "rms_percent": 1.91,
         "within_5_percent": 37,
         "within_10_percent": 37,
         "histogram": [
@@ -602,8 +602,8 @@
           0,
           0,
           0,
-          10,
-          27,
+          21,
+          16,
           0,
           0,
           0,
@@ -618,11 +618,11 @@
       "flights": 23,
       "hpr": {
         "n": 23,
-        "mean_percent": 13.54,
-        "median_percent": 12.69,
-        "mean_absolute_percent": 16.33,
-        "rms_percent": 20.09,
-        "within_5_percent": 2,
+        "mean_percent": 11.28,
+        "median_percent": 10.75,
+        "mean_absolute_percent": 14.5,
+        "rms_percent": 17.76,
+        "within_5_percent": 1,
         "within_10_percent": 9,
         "histogram": [
           0,
@@ -630,24 +630,24 @@
           0,
           0,
           2,
-          0,
           2,
           0,
-          7,
-          3,
           1,
+          6,
           4,
-          2,
+          3,
+          3,
+          0,
           2
         ]
       },
       "hpr_guided": {
         "n": 23,
-        "mean_percent": 13.56,
-        "median_percent": 12.69,
-        "mean_absolute_percent": 16.34,
-        "rms_percent": 20.1,
-        "within_5_percent": 2,
+        "mean_percent": 11.29,
+        "median_percent": 10.75,
+        "mean_absolute_percent": 14.51,
+        "rms_percent": 17.77,
+        "within_5_percent": 1,
         "within_10_percent": 9,
         "histogram": [
           0,
@@ -655,14 +655,14 @@
           0,
           0,
           2,
-          0,
           2,
           0,
-          7,
-          3,
           1,
+          6,
           4,
-          2,
+          3,
+          3,
+          0,
           2
         ]
       },
@@ -693,36 +693,36 @@
       },
       "hpr_in_openrocket_air": {
         "n": 23,
-        "mean_percent": 13.71,
-        "median_percent": 13.03,
-        "mean_absolute_percent": 16.43,
-        "rms_percent": 20.16,
-        "within_5_percent": 2,
-        "within_10_percent": 8,
+        "mean_percent": 11.45,
+        "median_percent": 11.09,
+        "mean_absolute_percent": 14.59,
+        "rms_percent": 17.82,
+        "within_5_percent": 1,
+        "within_10_percent": 9,
         "histogram": [
           0,
           0,
           0,
           0,
           2,
-          0,
           2,
           0,
-          6,
-          3,
-          2,
-          5,
           1,
+          6,
+          4,
+          3,
+          3,
+          0,
           2
         ]
       },
       "hpr_over_openrocket": {
         "n": 23,
-        "mean_percent": 1.65,
-        "median_percent": 1.09,
-        "mean_absolute_percent": 1.76,
-        "rms_percent": 2.56,
-        "within_5_percent": 22,
+        "mean_percent": -0.3,
+        "median_percent": -0.71,
+        "mean_absolute_percent": 0.97,
+        "rms_percent": 1.08,
+        "within_5_percent": 23,
         "within_10_percent": 23,
         "histogram": [
           0,
@@ -731,9 +731,9 @@
           0,
           0,
           0,
-          3,
-          19,
-          1,
+          15,
+          8,
+          0,
           0,
           0,
           0,
@@ -792,14 +792,14 @@
       }
     ],
     "whole_on_split": {
-      "mean_percent": 0.98,
-      "median_percent": 0.85,
-      "mean_absolute_percent": 1.68
+      "mean_percent": -0.59,
+      "median_percent": -0.7,
+      "mean_absolute_percent": 1.41
     },
     "whole_on_both": {
-      "mean_percent": 0.98,
-      "median_percent": 0.85,
-      "mean_absolute_percent": 1.68
+      "mean_percent": -0.59,
+      "median_percent": -0.7,
+      "mean_absolute_percent": 1.41
     },
     "parts": [
       {
@@ -814,25 +814,25 @@
         "name": "mass",
         "mean_percent": 0.1,
         "median_percent": 0.0,
-        "mean_absolute_percent": 0.1,
+        "mean_absolute_percent": 0.11,
         "dominates": 1,
         "large": 1
       },
       {
         "name": "drag",
-        "mean_percent": 0.85,
-        "median_percent": 0.76,
-        "mean_absolute_percent": 1.64,
-        "dominates": 61,
-        "large": 39
+        "mean_percent": -0.59,
+        "median_percent": -0.64,
+        "mean_absolute_percent": 1.36,
+        "dominates": 62,
+        "large": 36
       },
       {
         "name": "other",
-        "mean_percent": 0.03,
-        "median_percent": 0.01,
-        "mean_absolute_percent": 0.26,
-        "dominates": 6,
-        "large": 3
+        "mean_percent": -0.1,
+        "median_percent": -0.04,
+        "mean_absolute_percent": 0.31,
+        "dominates": 5,
+        "large": 5
       }
     ],
     "air": {
@@ -841,22 +841,22 @@
       "mean_absolute_percent": 0.25
     },
     "left": {
-      "mean_percent": 0.18,
-      "median_percent": 0.19,
-      "mean_absolute_percent": 0.33
+      "mean_percent": 0.05,
+      "median_percent": 0.12,
+      "mean_absolute_percent": 0.31
     },
-    "left_large": 2,
+    "left_large": 3,
     "drag_first": {
-      "mean_percent": 0.85,
-      "median_percent": 0.76,
-      "mean_absolute_percent": 1.64
+      "mean_percent": -0.59,
+      "median_percent": -0.64,
+      "mean_absolute_percent": 1.36
     },
     "largest_own_history_percent": 0.018,
     "mass_opposed_by_rest": 1
   },
   "nose": {
-    "flights": 5,
-    "swapped": 5,
+    "flights": 3,
+    "swapped": 3,
     "skipped": [
       {
         "reason": "several_noses",
@@ -880,21 +880,21 @@
       }
     ],
     "nose": {
-      "mean_percent": -1.28,
-      "median_percent": -1.33,
-      "mean_absolute_percent": 1.28
+      "mean_percent": -1.32,
+      "median_percent": -0.91,
+      "mean_absolute_percent": 1.32
     },
     "rest": {
-      "mean_percent": -0.43,
-      "median_percent": 0.9,
-      "mean_absolute_percent": 2.02
+      "mean_percent": -2.3,
+      "median_percent": -2.1,
+      "mean_absolute_percent": 2.86
     },
     "drag": {
-      "mean_percent": -1.71,
-      "median_percent": 0.51,
-      "mean_absolute_percent": 2.4
+      "mean_percent": -3.62,
+      "median_percent": -4.49,
+      "mean_absolute_percent": 3.74
     },
-    "hpr_mean_top_mach": 1.06,
+    "hpr_mean_top_mach": 1.08,
     "hpr_top_mach_over_1_3": 0
   },
   "bands": {
@@ -906,78 +906,78 @@
         "name": "subsonic",
         "flights": 68,
         "part": {
-          "mean_percent": 0.39,
-          "median_percent": 0.29,
-          "mean_absolute_percent": 0.94
+          "mean_percent": -0.6,
+          "median_percent": -0.63,
+          "mean_absolute_percent": 1.06
         },
         "part_on_its_flights": {
-          "mean_percent": 0.39,
-          "median_percent": 0.29,
-          "mean_absolute_percent": 0.94
+          "mean_percent": -0.6,
+          "median_percent": -0.63,
+          "mean_absolute_percent": 1.06
         },
         "alone_flights": 68,
         "alone": {
-          "mean_percent": 0.38,
-          "median_percent": 0.29,
-          "mean_absolute_percent": 0.94
+          "mean_percent": -0.6,
+          "median_percent": -0.63,
+          "mean_absolute_percent": 1.06
         },
         "dominates": 50,
-        "large": 24
+        "large": 30
       },
       {
         "name": "transonic",
         "flights": 28,
         "part": {
-          "mean_percent": 0.24,
+          "mean_percent": -0.01,
           "median_percent": 0.0,
-          "mean_absolute_percent": 0.48
+          "mean_absolute_percent": 0.33
         },
         "part_on_its_flights": {
-          "mean_percent": 0.58,
-          "median_percent": 0.45,
-          "mean_absolute_percent": 1.16
+          "mean_percent": -0.02,
+          "median_percent": 0.23,
+          "mean_absolute_percent": 0.81
         },
         "alone_flights": 28,
         "alone": {
-          "mean_percent": 0.23,
+          "mean_percent": -0.01,
           "median_percent": 0.0,
-          "mean_absolute_percent": 0.48
+          "mean_absolute_percent": 0.33
         },
-        "dominates": 11,
-        "large": 9
+        "dominates": 17,
+        "large": 6
       },
       {
         "name": "supersonic",
         "flights": 7,
         "part": {
-          "mean_percent": 0.23,
+          "mean_percent": 0.02,
           "median_percent": 0.0,
-          "mean_absolute_percent": 0.23
+          "mean_absolute_percent": 0.02
         },
         "part_on_its_flights": {
-          "mean_percent": 2.21,
-          "median_percent": 1.86,
-          "mean_absolute_percent": 2.21
+          "mean_percent": 0.15,
+          "median_percent": 0.08,
+          "mean_absolute_percent": 0.19
         },
         "alone_flights": 7,
         "alone": {
-          "mean_percent": 0.24,
+          "mean_percent": 0.02,
           "median_percent": 0.0,
-          "mean_absolute_percent": 0.24
+          "mean_absolute_percent": 0.02
         },
-        "dominates": 7,
-        "large": 7
+        "dominates": 1,
+        "large": 0
       }
     ],
     "drag": {
-      "mean_percent": 0.85,
-      "median_percent": 0.76,
-      "mean_absolute_percent": 1.64
+      "mean_percent": -0.59,
+      "median_percent": -0.64,
+      "mean_absolute_percent": 1.36
     },
     "drag_first": {
-      "mean_percent": 0.85,
-      "median_percent": 0.76,
-      "mean_absolute_percent": 1.64
+      "mean_percent": -0.59,
+      "median_percent": -0.64,
+      "mean_absolute_percent": 1.36
     },
     "logs": {
       "flights": 60,
@@ -989,60 +989,60 @@
           "nearer": 0,
           "farther": 0,
           "error": {
-            "mean_percent": 8.01,
-            "median_percent": 7.6,
-            "mean_absolute_percent": 12.09
+            "mean_percent": 6.22,
+            "median_percent": 6.1,
+            "mean_absolute_percent": 10.91
           }
         },
         {
           "name": "subsonic",
           "moved": 60,
-          "nearer": 38,
-          "farther": 22,
+          "nearer": 26,
+          "farther": 34,
           "error": {
-            "mean_percent": 7.45,
-            "median_percent": 6.77,
-            "mean_absolute_percent": 11.68
+            "mean_percent": 6.81,
+            "median_percent": 6.67,
+            "mean_absolute_percent": 11.27
           }
         },
         {
           "name": "transonic",
           "moved": 25,
-          "nearer": 16,
-          "farther": 9,
+          "nearer": 14,
+          "farther": 11,
           "error": {
-            "mean_percent": 7.68,
-            "median_percent": 7.46,
-            "mean_absolute_percent": 11.81
+            "mean_percent": 6.16,
+            "median_percent": 6.38,
+            "mean_absolute_percent": 10.86
           }
         },
         {
           "name": "supersonic",
           "moved": 7,
-          "nearer": 6,
-          "farther": 1,
+          "nearer": 5,
+          "farther": 2,
           "error": {
-            "mean_percent": 7.72,
-            "median_percent": 6.66,
-            "mean_absolute_percent": 11.91
+            "mean_percent": 6.21,
+            "median_percent": 6.1,
+            "mean_absolute_percent": 10.92
           }
         },
         {
           "name": "every",
           "moved": 60,
-          "nearer": 38,
-          "farther": 22,
+          "nearer": 24,
+          "farther": 36,
           "error": {
-            "mean_percent": 6.85,
-            "median_percent": 6.33,
-            "mean_absolute_percent": 11.27
+            "mean_percent": 6.73,
+            "median_percent": 6.31,
+            "mean_absolute_percent": 11.22
           }
         },
         {
           "name": "openrocket",
           "moved": 60,
-          "nearer": 40,
-          "farther": 20,
+          "nearer": 26,
+          "farther": 34,
           "error": {
             "mean_percent": 6.72,
             "median_percent": 6.08,
@@ -1084,42 +1084,42 @@
           "median_percent": -0.16,
           "mean_absolute_percent": 0.17
         },
-        "dominates": 0,
+        "dominates": 4,
         "large": 0
       },
       {
         "name": "pressure",
         "flights": 68,
         "part": {
-          "mean_percent": -0.64,
-          "median_percent": -0.11,
-          "mean_absolute_percent": 0.66
+          "mean_percent": -0.61,
+          "median_percent": -0.1,
+          "mean_absolute_percent": 0.64
         },
         "alone_flights": 68,
         "alone": {
-          "mean_percent": -0.64,
-          "median_percent": -0.11,
-          "mean_absolute_percent": 0.66
+          "mean_percent": -0.61,
+          "median_percent": -0.1,
+          "mean_absolute_percent": 0.63
         },
-        "dominates": 17,
+        "dominates": 22,
         "large": 12
       },
       {
         "name": "base",
         "flights": 68,
         "part": {
-          "mean_percent": 1.2,
-          "median_percent": 0.91,
-          "mean_absolute_percent": 1.2
+          "mean_percent": 0.18,
+          "median_percent": 0.21,
+          "mean_absolute_percent": 0.69
         },
         "alone_flights": 68,
         "alone": {
-          "mean_percent": 1.17,
-          "median_percent": 0.9,
-          "mean_absolute_percent": 1.17
+          "mean_percent": 0.16,
+          "median_percent": 0.2,
+          "mean_absolute_percent": 0.67
         },
-        "dominates": 51,
-        "large": 33
+        "dominates": 42,
+        "large": 18
       },
       {
         "name": "rest",
@@ -1140,20 +1140,20 @@
       }
     ],
     "band": {
-      "mean_percent": 0.39,
-      "median_percent": 0.29,
-      "mean_absolute_percent": 0.94
+      "mean_percent": -0.6,
+      "median_percent": -0.63,
+      "mean_absolute_percent": 1.06
     },
     "band_alone": {
-      "mean_percent": 0.38,
-      "median_percent": 0.29,
-      "mean_absolute_percent": 0.94
+      "mean_percent": -0.6,
+      "median_percent": -0.63,
+      "mean_absolute_percent": 1.06
     },
     "base_powered_flights": 68,
     "base_powered_alone": {
-      "mean_percent": 0.94,
-      "median_percent": 0.6,
-      "mean_absolute_percent": 0.94
+      "mean_percent": 0.08,
+      "median_percent": 0.06,
+      "mean_absolute_percent": 0.19
     },
     "logs": {
       "flights": 60,
@@ -1165,9 +1165,9 @@
           "nearer": 0,
           "farther": 0,
           "error": {
-            "mean_percent": 8.01,
-            "median_percent": 7.6,
-            "mean_absolute_percent": 12.09
+            "mean_percent": 6.22,
+            "median_percent": 6.1,
+            "mean_absolute_percent": 10.91
           }
         },
         {
@@ -1176,31 +1176,31 @@
           "nearer": 15,
           "farther": 45,
           "error": {
-            "mean_percent": 8.19,
-            "median_percent": 7.74,
-            "mean_absolute_percent": 12.18
+            "mean_percent": 6.4,
+            "median_percent": 6.22,
+            "mean_absolute_percent": 10.99
           }
         },
         {
           "name": "pressure",
           "moved": 60,
-          "nearer": 23,
-          "farther": 37,
+          "nearer": 27,
+          "farther": 33,
           "error": {
-            "mean_percent": 8.63,
-            "median_percent": 8.23,
-            "mean_absolute_percent": 12.21
+            "mean_percent": 6.81,
+            "median_percent": 6.4,
+            "mean_absolute_percent": 11.0
           }
         },
         {
           "name": "base",
           "moved": 60,
-          "nearer": 45,
-          "farther": 15,
+          "nearer": 23,
+          "farther": 37,
           "error": {
-            "mean_percent": 6.67,
-            "median_percent": 6.63,
-            "mean_absolute_percent": 11.49
+            "mean_percent": 6.05,
+            "median_percent": 5.59,
+            "mean_absolute_percent": 11.1
           }
         },
         {
@@ -1209,20 +1209,20 @@
           "nearer": 0,
           "farther": 0,
           "error": {
-            "mean_percent": 8.01,
-            "median_percent": 7.6,
-            "mean_absolute_percent": 12.09
+            "mean_percent": 6.22,
+            "median_percent": 6.1,
+            "mean_absolute_percent": 10.91
           }
         },
         {
           "name": "subsonic",
           "moved": 60,
-          "nearer": 38,
-          "farther": 22,
+          "nearer": 26,
+          "farther": 34,
           "error": {
-            "mean_percent": 7.45,
-            "median_percent": 6.77,
-            "mean_absolute_percent": 11.68
+            "mean_percent": 6.81,
+            "median_percent": 6.67,
+            "mean_absolute_percent": 11.27
           }
         }
       ]
@@ -1235,38 +1235,34 @@
         {
           "mach": 0.65,
           "measured_power_off": 0.0127,
-          "hpr_power_off": 0.03778379999999998,
+          "hpr_power_off": 0.03470172083019838,
           "measured_power_on": 0.027,
-          "hpr_power_on": 0.023024503124999984,
-          "hpr_power_on_case": 0.0,
-          "whole_base_under_power": 0.03778379999999998
+          "hpr_power_on": 0.03470172083019838,
+          "exit_annulus_under_power": 0.02114636113090214
         },
         {
           "mach": 0.7,
           "measured_power_off": 0.0105,
-          "hpr_power_off": 0.03967919999999998,
+          "hpr_power_off": 0.03524509927580329,
           "measured_power_on": 0.0244,
-          "hpr_power_on": 0.024179512499999983,
-          "hpr_power_on_case": 0.0,
-          "whole_base_under_power": 0.03967919999999998
+          "hpr_power_on": 0.03524509927580329,
+          "exit_annulus_under_power": 0.02147748237119263
         },
         {
           "mach": 0.75,
           "measured_power_off": 0.0096,
-          "hpr_power_off": 0.04171499999999998,
+          "hpr_power_off": 0.03592714882765173,
           "measured_power_on": 0.0221,
-          "hpr_power_on": 0.02542007812499998,
-          "hpr_power_on_case": 0.0,
-          "whole_base_under_power": 0.04171499999999998
+          "hpr_power_on": 0.03592714882765173,
+          "exit_annulus_under_power": 0.021893106316850274
         },
         {
           "mach": 0.79,
           "measured_power_off": 0.0086,
-          "hpr_power_off": 0.04344472799999998,
+          "hpr_power_off": 0.03661516280298206,
           "measured_power_on": 0.0204,
-          "hpr_power_on": 0.026474131124999984,
-          "hpr_power_on_case": 0.0,
-          "whole_base_under_power": 0.04344472799999998
+          "hpr_power_on": 0.03661516280298206,
+          "exit_annulus_under_power": 0.022312364833067193
         }
       ]
     }
@@ -1279,42 +1275,47 @@
     "designs_with_two_guides": 20,
     "moves": [
       {
-        "from_percent": -0.4,
-        "to_percent": 0.4,
-        "flights": 23
+        "from_percent": -0.30000000000000004,
+        "to_percent": 0.0,
+        "flights": 5
+      },
+      {
+        "from_percent": 0.0,
+        "to_percent": 0.5,
+        "flights": 18
       }
     ],
     "still_air_moves": [
       {
         "from_percent": -0.4,
         "to_percent": 0.0,
-        "flights": 16
+        "flights": 17
       },
       {
         "from_percent": 0.0,
         "to_percent": 0.1,
-        "flights": 7
+        "flights": 6
       }
     ],
     "split": {
       "in_the_wind": null,
       "in_still_air": {
         "raised": 0,
-        "not_moved": 15,
-        "lowered": 8
+        "not_moved": 14,
+        "lowered": 9
       },
-      "away": 14,
-      "toward": 9,
-      "away_points": 0.0142,
-      "toward_points": -0.011
+      "away": 13,
+      "toward": 10,
+      "away_points": 0.0149,
+      "toward_points": -0.0105
     },
     "guided": {
-      "mean_absolute_percent": 12.0945,
-      "mean_percent": 8.0073
+      "mean_absolute_percent": 10.9141,
+      "mean_percent": 6.2226
     },
     "tip_off": {
-      "mean_absolute_percent": 12.0977,
-      "mean_percent": 8.0147
+      "mean_absolute_percent": 10.9184,
+      "mean_percent": 6.233
     }
   },
   "sensitivity": {
@@ -1324,8 +1325,8 @@
         "name": "as the report flies it",
         "scale": 1.0,
         "errors": {
-          "mean_absolute_percent": 12.0977,
-          "mean_percent": 8.0147
+          "mean_absolute_percent": 10.9184,
+          "mean_percent": 6.233
         },
         "mean_move_percent": null,
         "to_zero_percent": null
@@ -1334,31 +1335,31 @@
         "name": "dry mass +5%",
         "scale": 1.05,
         "errors": {
-          "mean_absolute_percent": 10.5834,
-          "mean_percent": 5.1603
+          "mean_absolute_percent": 9.6736,
+          "mean_percent": 3.4527
         },
-        "mean_move_percent": -2.6203,
-        "to_zero_percent": 14.0392
+        "mean_move_percent": -2.5941,
+        "to_zero_percent": 11.2093
       },
       {
         "name": "drag coefficient ×1.1",
         "scale": 1.1,
         "errors": {
-          "mean_absolute_percent": 9.9418,
-          "mean_percent": 3.5977
+          "mean_absolute_percent": 9.2653,
+          "mean_percent": 1.7611
         },
-        "mean_move_percent": -4.0951,
-        "to_zero_percent": 18.1449
+        "mean_move_percent": -4.2158,
+        "to_zero_percent": 13.938
       },
       {
         "name": "total impulse −3%",
         "scale": 0.97,
         "errors": {
-          "mean_absolute_percent": 10.2665,
-          "mean_percent": 4.6113
+          "mean_absolute_percent": 9.4306,
+          "mean_percent": 2.8668
         },
-        "mean_move_percent": -3.1353,
-        "to_zero_percent": -7.0647
+        "mean_move_percent": -3.1537,
+        "to_zero_percent": -5.5549
       }
     ],
     "finish_runs": [
@@ -1366,25 +1367,25 @@
         "name": "every part at 5 µm, an optimum paint-sprayed surface",
         "roughness_um": 5.0,
         "errors": {
-          "mean_absolute_percent": 14.457,
-          "mean_percent": 13.4517
+          "mean_absolute_percent": 12.878,
+          "mean_percent": 11.6004
         },
-        "mean_move_percent": 5.3775,
+        "mean_move_percent": 5.3902,
         "by_stage_override": [
           {
             "name": "a stage's override, covering its parts",
             "flights": 34,
             "errors": {
-              "mean_absolute_percent": 16.8664,
-              "mean_percent": 15.7833
+              "mean_absolute_percent": 14.9806,
+              "mean_percent": 13.8286
             }
           },
           {
             "name": "no stage's override covering its parts",
             "flights": 26,
             "errors": {
-              "mean_absolute_percent": 11.3063,
-              "mean_percent": 10.4027
+              "mean_absolute_percent": 10.1286,
+              "mean_percent": 8.6865
             }
           }
         ]
@@ -1393,25 +1394,25 @@
         "name": "every part at 0.5 µm, a polished surface",
         "roughness_um": 0.5,
         "errors": {
-          "mean_absolute_percent": 14.4917,
-          "mean_percent": 13.4969
+          "mean_absolute_percent": 12.9152,
+          "mean_percent": 11.6469
         },
-        "mean_move_percent": 5.4199,
+        "mean_move_percent": 5.4343,
         "by_stage_override": [
           {
             "name": "a stage's override, covering its parts",
             "flights": 34,
             "errors": {
-              "mean_absolute_percent": 16.9169,
-              "mean_percent": 15.8332
+              "mean_absolute_percent": 15.0341,
+              "mean_percent": 13.8814
             }
           },
           {
             "name": "no stage's override covering its parts",
             "flights": 26,
             "errors": {
-              "mean_absolute_percent": 11.3204,
-              "mean_percent": 10.4417
+              "mean_absolute_percent": 10.1443,
+              "mean_percent": 8.7248
             }
           }
         ]
@@ -1424,16 +1425,16 @@
         "name": "a stage's override, covering its parts",
         "flights": 34,
         "errors": {
-          "mean_absolute_percent": 15.3521,
-          "mean_percent": 12.4969
+          "mean_absolute_percent": 13.8199,
+          "mean_percent": 10.5585
         }
       },
       {
         "name": "no stage's override covering its parts",
         "flights": 26,
         "errors": {
-          "mean_absolute_percent": 7.8421,
-          "mean_percent": 2.1535
+          "mean_absolute_percent": 7.1243,
+          "mean_percent": 0.5765
         }
       }
     ],
@@ -1442,16 +1443,16 @@
         "name": "an assembly's override, covering its parts",
         "flights": 6,
         "errors": {
-          "mean_absolute_percent": 7.2936,
-          "mean_percent": 0.6751
+          "mean_absolute_percent": 6.6447,
+          "mean_percent": -0.8978
         }
       },
       {
         "name": "parts' overrides only (or a stage's not covering its parts), or none",
         "flights": 20,
         "errors": {
-          "mean_absolute_percent": 8.0066,
-          "mean_percent": 2.597
+          "mean_absolute_percent": 7.2681,
+          "mean_percent": 1.0188
         }
       }
     ],

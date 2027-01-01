@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="2016" viewBox="0 0 960 2016" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">Loft Demo 54mm — dual deploy: altitude, speed and acceleration against time</title>
-<desc id="desc">Apogee 320.8 m (1,052 ft) above the launch site at 9.07 s; top speed 65.6 m/s (216 ft/s) at 2.72 s. Band: the apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles scattered. The whole band, 237.1 to 436.4 m (778 to 1,432 ft), is their 90% range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 282.8 to 365.4 m (928 to 1,199 ft), is their 50% range, which held it on 18 of 60.</desc>
+<desc id="desc">Apogee 320.8 m (1,052 ft) above the launch site at 9.07 s; top speed 65.6 m/s (216 ft/s) at 2.72 s. Band: the apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles scattered. The whole band, 237.1 to 436.4 m (778 to 1,432 ft), is their 90% range; such a range held the logged apogee on 51 of 60 flights. Its darker part, 282.8 to 365.4 m (928 to 1,199 ft), is their 50% range, which held it on 23 of 60.</desc>
 <metadata>FusionSpace HPR 0.2.3 · FS-ACHERNAR · SW · TOOL 001</metadata>
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="3" y1="0" x2="3" y2="6" stroke="#98A1B8" stroke-width="1"/></pattern></defs>
 <rect width="960" height="2016" fill="#F3F4F7"/>
@@ -9,8 +9,8 @@
 <text x="76" y="80.0" fill="#566079">Apogee 320.8 m (1,052 ft) above the launch site at 9.07 s; top speed 65.6 m/s (216 ft/s) at 2.72 s. Band: the apogee</text>
 <text x="76" y="96.0" fill="#566079">over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s</text>
 <text x="76" y="112.0" fill="#566079">angles scattered. The whole band, 237.1 to 436.4 m (778 to 1,432 ft), is their 90% range; such a range held the</text>
-<text x="76" y="128.0" fill="#566079">logged apogee on 50 of 60 flights. Its darker part, 282.8 to 365.4 m (928 to 1,199 ft), is their 50% range, which</text>
-<text x="76" y="144.0" fill="#566079">held it on 18 of 60.</text>
+<text x="76" y="128.0" fill="#566079">logged apogee on 51 of 60 flights. Its darker part, 282.8 to 365.4 m (928 to 1,199 ft), is their 50% range, which</text>
+<text x="76" y="144.0" fill="#566079">held it on 23 of 60.</text>
 <text x="76" y="160.0" fill="#566079">Dashed: simulated by FusionSpace HPR; thick, the size, and thin, the vertical part, up positive. Chain line: the</text>
 <text x="76" y="176.0" fill="#566079">ground. Dotted: an event, numbered as in the table. Each panel&apos;s left scale is SI, its right scale US units.</text>
 <text x="76" y="192.0" fill="#566079">Altitude is the center of gravity&apos;s height above the launch site. Speed is over the ground. Acceleration is the</text>
@@ -140,14 +140,14 @@
 </g>
 <text x="76" y="1704.0" fill="#566079">HOW FAR TO TRUST IT</text>
 <text x="76" y="1720.0" fill="#566079">Simulated from the design file, not measured. Against 60 logged flights of fliers&apos; own designs, the simulated apogee</text>
-<text x="76" y="1736.0" fill="#566079">averaged 8.0% above the logged one. HPR Sim flew each in its day&apos;s air from ERA5, a weather reanalysis, and each</text>
-<text x="76" y="1752.0" fill="#566079">logged apogee is the height climbed in it. The simulated apogee was within 10% on 31 and read low on 15, by at most</text>
-<text x="76" y="1768.0" fill="#566079">20%. On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.2%. The apogee&apos;s ranges are from</text>
+<text x="76" y="1736.0" fill="#566079">averaged 6.2% above the logged one. HPR Sim flew each in its day&apos;s air from ERA5, a weather reanalysis, and each</text>
+<text x="76" y="1752.0" fill="#566079">logged apogee is the height climbed in it. The simulated apogee was within 10% on 31 and read low on 16, by at most</text>
+<text x="76" y="1768.0" fill="#566079">20%. On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.7%. The apogee&apos;s ranges are from</text>
 <text x="76" y="1784.0" fill="#566079">this flight flown many times more with the mass without motors, the drag, the motors&apos; impulse and burn time and the</text>
 <text x="76" y="1800.0" fill="#566079">rail&apos;s angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90% range held the</text>
-<text x="76" y="1816.0" fill="#566079">logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most misses the logged apogee fell below</text>
-<text x="76" y="1832.0" fill="#566079">its range. This flight was flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb</text>
-<text x="76" y="1848.0" fill="#566079">higher than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this</text>
+<text x="76" y="1816.0" fill="#566079">logged apogee on 51 and such a 50% range on 23, under the 30 that are half; in most misses the logged apogee fell</text>
+<text x="76" y="1832.0" fill="#566079">below its range. This flight was flown in the standard atmosphere. On a day warmer than it at the site, the rocket can</text>
+<text x="76" y="1848.0" fill="#566079">climb higher than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this</text>
 <text x="76" y="1864.0" fill="#566079">apogee; the altimeter&apos;s reading is the one to log, and the range safety officer decides. More:</text>
 <text x="76" y="1880.0" fill="#566079">https://hpr.fusionspace.co/accuracy.html</text>
 <g id="title-block">

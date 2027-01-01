@@ -499,17 +499,17 @@ So far six are reported and three are refused; none is open.
 | NASA's six-degree-of-freedom check cases | cases 1 to 3 and 6 to 10 reported | A free body flies cases 1 to 3 and 6 to 10 against each code's published history. Cases 1 to 3 and 6 to 8 differ from the codes by more than the codes differ from each other; a named difference between the models brings each inside that spread at each code's largest difference. Cases 9 and 10 are inside it ([Rigid-body flight](physics/flight.md#a-free-body-against-nasas-check-cases)). Cases 4, 5 and 11 to 17 are refused: 4 and 5 need gravitation on a round Earth, 11 to 16 fly an aircraft, and 17 is past Mach 9. None of the cases is a reference for Mach 1.5 to 2.5: they check frames, gravity and rigid-body motion ([research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/nesc-check-cases.md)). |
 | Tip-off, against RocketPy's | reported | RocketPy's tip-off phase, flown on thirteen example designs in still air and in a 20 mph (8.9 m/s) crosswind, moves the landing point by up to 4% of the apogee and the apogee by up to 0.5%, from a rocket guided to its last button ([Rigid-body flight](physics/flight.md#what-leaving-tip-off-out-costs)). That is past the plan's bar of 1% of the apogee, so HPR Sim gained [a tip-off phase](decisions-and-roadmap.md#m1-14b11), flown [by default](decisions-and-roadmap.md#m1-14b15). On RocketPy's normal force it is within the bars of RocketPy's on all 26 flights. On HPR Sim's own it is inside them on all 13 still-air flights and on two of the 13 crosswind flights ([the comparison](physics/flight.md#the-tip-off-phase-against-rocketpys); [the open increment](decisions-and-roadmap.md#m1-14b12)). One code against another; no flight checks it. |
 | Wind reconstructed from the GPS descent | reported | The GPS ground velocity, corrected for the parachute's lag, recovers a synthetic wind within 0.3 m/s (0.7 mph) RMS in descents at 5 m/s (16 ft/s) and 25 m/s (82 ft/s). Of 19 public flights, three of them team logs found on GitHub, six are compared with ERA5: over 2,591 fixes the speed is 0.83 m/s (1.9 mph) below ERA5's on average and 3.5 m/s (7.8 mph) from it RMS, one flight giving three fixes in four. Two are reconstructed without a readable ERA5 file of their day, three fell too fast for a canopy and eight logged no position. A canopy's glide is unbounded, and nothing here tells it from ERA5's miss ([Wind](physics/wind.md#wind-from-a-gps-tracked-descent); [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/descent-wind.md)). |
-| A validation uncertainty for each real flight (ASME V&V 20) | reported | [Its increment](decisions-and-roadmap.md#m1-14b7). The real-flights report gives each of the 12 public flights the integrator's part ([M1.14b16](decisions-and-roadmap.md#m1-14b16)) and the inputs' part, from 200 flights with five inputs drawn on cited figures ([M1.14b18](decisions-and-roadmap.md#m1-14b18)). The log's part is given for the 8 whose altimeter, or its pressure sensor, has a published accuracy, the other 4 listed by name ([M1.14b17](decisions-and-roadmap.md#m1-14b17)). Those 8 have a validation uncertainty and a band of twice it: 3 lie within theirs and 5 outside. The count moves with the inputs' figures, which describe a kind of input, not these rockets. At two higher impulse figures 6 or 7 lie within. With a rocket's growth as built taken out, 2 do at the figures used. |
+| A validation uncertainty for each real flight (ASME V&V 20) | reported | [Its increment](decisions-and-roadmap.md#m1-14b7). The real-flights report gives each of the 12 public flights the integrator's part ([M1.14b16](decisions-and-roadmap.md#m1-14b16)) and the inputs' part, from 200 flights with five inputs drawn on cited figures ([M1.14b18](decisions-and-roadmap.md#m1-14b18)). The log's part is given for the 8 whose altimeter, or its pressure sensor, has a published accuracy, the other 4 listed by name ([M1.14b17](decisions-and-roadmap.md#m1-14b17)). Those 8 have a validation uncertainty and a band of twice it: 4 lie within theirs and 4 outside. The count moves with the inputs' figures, which describe a kind of input, not these rockets. At two higher impulse figures 5 or 7 lie within. With a rocket's growth as built taken out, 3 do at the figures used. |
 | MAPLEAF, as another simulator to compare with | reported | [Its increment](decisions-and-roadmap.md#m1-14b8). MAPLEAF 0.8.16 (MIT) flies three public designs straight up in calm air, from inputs HPR Sim writes. Each difference is HPR Sim's value less MAPLEAF's. With one drag table in both codes the apogees differ by +0.13% to +0.35% and the rail-exit speeds by +0.007% to +0.034%. With MAPLEAF's gravity also matched to HPR Sim's at the pad, the apogees are within 0.03 m (0.1 ft). With each code's own aerodynamics the apogees differ by −0.97%, +0.23% and +6.73% ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/mapleaf-flights.md), [the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0378-mapleaf-as-a-second-open-oracle-flown-on-three-public-designs.md)). |
 
 Beside the tip-off reference, the phase was also flown on every real flight HPR Sim compares,
 with it and without it. That compares HPR Sim with itself, not with a measurement. The phase
 moves each apogee by under 1%. On the seven public flights [the real
 flights](accuracy.md#real-flights) compared as soon as they were flown, the mean absolute apogee
-error falls by 0.091 percentage points. The phase raises Juno III's apogee by 26.5 m (87 ft),
+error falls by 0.096 percentage points. The phase raises Juno III's apogee by 28.2 m (93 ft),
 toward its log, and that one flight alone turns the change into a fall, so the fall is not
 counted for the phase. On the five whose predictions were published before their comparison,
-and on the private collection's 60 flights, it rises by 0.0014 and 0.0032 points. No landing
+and on the private collection's 60 flights, it rises by 0.0010 and 0.0043 points. No landing
 point is compared yet ([on the real flights](physics/flight.md#the-tip-off-phase-on-the-real-flights)).
 
 ## The validation harness
@@ -998,12 +998,12 @@ the rows, each percentage to its meters, and the words and each flight's inputs 
 holds the committed files read to their digests, the page to the data, and each explanation to its
 numbers. Where the checkout is, `--check` flies it again.
 
-Today the mean absolute error is 8.8% over 12 flights, outside the target, and 6.0% over the
+Today the mean absolute error is 9.4% over 12 flights, outside the target, and 6.4% over the
 seven compared first. Five of the seven are outside 5%: NDRT 2020,
 Prometheus, Cavour and Genesis consistent with HPR Sim's drag, and Juno III with its motor's
-impulse. Four of the five predicted first are outside 5% too, with no explanation claimed. Seven
+impulse. All five predicted first are outside 5% too, with no explanation claimed. Seven
 of the 12 altimeters' kinds are assumed barometric (evidence rows [G21](evidence.md#g21) and
-[G39](evidence.md#g39)). With those seven read as heights instead, the mean is 9.0%.
+[G39](evidence.md#g39)). With those seven read as heights instead, the mean is 9.5%.
 
 ### The open benchmark
 

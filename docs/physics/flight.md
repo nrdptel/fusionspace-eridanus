@@ -705,7 +705,7 @@ default settings. The numbers were measured on September 17, 2026.
   for this test. `pods-none` is a 251-sample flight to Mach 0.76, and
   `mach-probe` a 567-sample flight to Mach 1.73. Flown again on the samples, each apogee stays
   inside the test's bound of 0.05%, about a
-  thirty-fifth of the 1.73% mean absolute gap between the two programs' apogees on 60 real flights
+  twenty-seventh of the 1.33% mean absolute gap between the two programs' apogees on 60 real flights
   ([accuracy](../accuracy.md#real-flights-of-the-private-collection)). On the same
   flights, 5% more thrust raises the apogee by 2.8% and 3.0%, and 20% more mass delays the rail
   exit by 7.9% and 7.2%: both histories are flown.
@@ -1088,8 +1088,8 @@ phase. It moves each real flight's apogee by under 1%, and each set's mean error
 logs by a tenth of a percentage point or less. The *compared first* flights are the seven public
 flights compared as soon as they were flown; the *predicted first* are the five whose
 predictions were published before their comparison. On the seven compared first the phase brings
-the mean absolute apogee error down by 0.0909 percentage points, from 6.1% to 6.0%. On the five predicted first, and on
-the private collection's 60 logged flights, it raises it by 0.0014 and 0.0032 percentage points.
+the mean absolute apogee error down by 0.0964 percentage points, from 6.5% to 6.4%. On the five predicted first, and on
+the private collection's 60 logged flights, it raises it by 0.0010 and 0.0043 percentage points.
 No real flight's landing point is compared yet, so this measures apogees only. On this
 measurement the phase became [the default](../decisions-and-roadmap.md#m1-14b15), so the
 real-flight reports now fly it; *guided* below is the flight with the phase turned off.
@@ -1106,29 +1106,28 @@ record][adr-364]); the gate holds it (`--check`).
   taken out, so that what the phase moves there is gravity's turn about the last guide alone.
 - **Gravity lowers; the wind's part is open.** In still air the phase lowers 9 of the 10 public
   flights with two guides by more than 1 cm (0.4 in). The tenth, NDRT 2020, flies from a vertical
-  rail, where gravity has no moment about the last guide; it moves 1 mm (0.04 in). On a tilted rail
+  rail, where gravity has no moment about the last guide; it moves under 1 mm (0.04 in). On a tilted rail
   gravity turns the rocket nose-down about its last guide, so it leaves pointing lower. In the day's
-  wind the phase raises 2 of the 10 public apogees. That wind's part is the part of the phase [not
+  wind the phase raises 3 of the 10 public apogees and lowers 6; the tenth moves under 1 cm (0.4 in). That wind's part is the part of the phase [not
   yet held to RocketPy's](#the-tip-off-phase-against-rocketpys) on HPR Sim's own normal force; on
   Juno III in that comparison's crosswind, HPR Sim's phase raises the apogee and RocketPy's lowers
   it.
 - **Why two errors rise.** Of the predicted flights, the phase lowers Erebus 11, which HPR Sim
-  already flies 8.05% low. On the collection, a set HPR Sim flies 8.0% high on average, it raises the mean
-  signed error by under a hundredth of a point, and moves 14 of the 23 flights with two
-  guides away from their logs and 9 toward them. How many it raises is held back, so that no figure
+  already flies 8.77% low. On the collection, a set HPR Sim flies 6.2% high on average, it raises the mean
+  signed error by about a hundredth of a point, and moves 13 of the 23 flights with two
+  guides away from their logs and 10 toward them. How many it raises is held back, so that no figure
   gives a few flights' own moves. Both rises are smaller than the hundredth of a point the reports
   print. The decision record traces each to its flights and let the phase become the default;
   the fall over the compared-first flights rests on Juno III's rise, so it is not
   counted for the phase.
 - **A worked example.** Juno III's logged apogee is 3,152 m (10,341 ft). Guided, HPR Sim's apogee reads
-  2,950 m (9,680 ft), 6.39% low. With the phase it reads 2,980 m (9,780 ft), 5.55% low. Each apogee is rounded on its own;
-  unrounded, the phase raises it by 26.5 m (87 ft). In still air the phase lowers it by 16.7 m (55 ft). That is more than the 11.29 m
+  2,900 m (9,510 ft), 7.99% low. With the phase it reads 2,930 m (9,610 ft), 7.09% low. Each apogee is rounded on its own;
+  unrounded, the phase raises it by 28.2 m (93 ft). In still air the phase lowers it by 16.4 m (54 ft). That is more than the 11.29 m
   (37.0 ft) of [the comparison with RocketPy](#the-tip-off-phase-against-rocketpys), which flies
   Juno III on one drag coefficient, not on the real-flight report's drag and launch-day air; how
   much of the gap that explains is not measured. Taking out the wind changes the guided flight too,
   so the still-air and wind moves are not two parts of one sum.
-- **What it leaves out.** The phase moves apogees by under 1%, against mean absolute errors of 6% to
-  13%, so no flight checks it. Landing points, where [RocketPy's
+- **What it leaves out.** The phase moves apogees by under 1%, against mean absolute errors of 6% to 14%, so no flight checks it. Landing points, where [RocketPy's
   flights](#what-leaving-tip-off-out-costs) show the larger cost, wait for [landing points against
   the tracked landings](../decisions-and-roadmap.md#m2-13). Two tests on the Valetudo pin which way
   a landing point errs without the phase; the direction depends on the rail and the wind. On a 5.3°

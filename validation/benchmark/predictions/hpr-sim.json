@@ -22,51 +22,51 @@
   "predictions": [
     {
       "case": "bella-lui",
-      "apogee_m": 464.761
+      "apogee_m": 461.436
     },
     {
       "case": "ndrt-2020",
-      "apogee_m": 1432.677
+      "apogee_m": 1419.209
     },
     {
       "case": "prometheus-2022",
-      "apogee_m": 3796.408
+      "apogee_m": 3712.142
     },
     {
       "case": "juno-iii",
-      "apogee_m": 3231.387
+      "apogee_m": 3179.354
     },
     {
       "case": "cavour",
-      "apogee_m": 3051.561
+      "apogee_m": 3038.702
     },
     {
       "case": "genesis",
-      "apogee_m": 2874.456
+      "apogee_m": 2815.379
     },
     {
       "case": "lince",
-      "apogee_m": 3893.976
+      "apogee_m": 3879.007
     },
     {
       "case": "astra",
-      "apogee_m": 3155.335
+      "apogee_m": 3135.833
     },
     {
       "case": "andromeda",
-      "apogee_m": 3729.148
+      "apogee_m": 3766.498
     },
     {
       "case": "erebus-11",
-      "apogee_m": 2855.989
+      "apogee_m": 2833.5
     },
     {
       "case": "macie-xl-1",
-      "apogee_m": 706.084
+      "apogee_m": 700.304
     },
     {
       "case": "macie-xl-2",
-      "apogee_m": 692.714
+      "apogee_m": 687.647
     }
   ]
 }

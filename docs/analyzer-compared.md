@@ -158,7 +158,7 @@ tool's documentation, not a measured win.
 
 What has been compared is the analyzer's readings with HPR Sim's flights, and its bounds with
 synthetic logs. It has read 6 public teams' logs, each beside HPR Sim's flight of the
-team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.1%
+team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.4%
 on average without signs. That's the simulator's error against the logs, not the analyzer's
 ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
 A seventh log starts at launch, too late for its

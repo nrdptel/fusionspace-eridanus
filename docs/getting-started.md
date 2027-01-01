@@ -11,8 +11,8 @@ variations. It needs some Rust, but no knowledge of this project.
 > **How far to trust it.** A simulation, not validated
 > ([the evidence register's row on real flights](evidence.md#g24)): this rocket left no flight
 > log to check it against. On 12 public logged flights of other rockets, HPR Sim's apogees missed
-> by 8.8% on average, outside the 5% target ([real flights](accuracy.md#real-flights)). On 60 more
-> from a private collection, they averaged +8.0% above the logs, and OpenRocket's +6.7%
+> by 9.4% on average, outside the 5% target ([real flights](accuracy.md#real-flights)). On 60 more
+> from a private collection, they averaged +6.2% above the logs, and OpenRocket's +6.7%
 > ([private collection](accuracy.md#real-flights-of-the-private-collection)).
 >
 > Given the same drag, its heights, speeds and times match RocketPy's. On its own drag it flies this

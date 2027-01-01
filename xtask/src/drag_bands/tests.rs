@@ -1007,8 +1007,9 @@ fn an_inconsistent_section_is_caught() {
 
 /// The committed report's section: every flight split is split by band, and each number the
 /// documentation's decision rests on is the one the report holds. The slowest band has the
-/// largest mean absolute part, dominates the most flights and, swapped alone, takes the most off
-/// HPR Sim's mean absolute error against the logs.
+/// largest mean absolute part and dominates the most flights. Flown on OpenRocket's drag in that
+/// band alone, or at every Mach number, HPR Sim lies farther from the logs on average, where it
+/// lay nearer them until ADR-491.
 #[test]
 fn the_committed_report_puts_the_most_below_mach_0_8() {
     let root = crate::designs::root().unwrap();
@@ -1025,8 +1026,8 @@ fn the_committed_report_puts_the_most_below_mach_0_8() {
     assert!(dominates(0) > dominates(1) + dominates(2));
     let error = |row: usize| bands.logs.rows[row].error.unwrap().mean_absolute_percent;
     let taken_off = |row: usize| error(0) - error(row);
-    assert!(taken_off(1) > taken_off(2) && taken_off(2) > taken_off(3));
-    assert!(taken_off(3) > 0.0);
+    assert!(taken_off(1) < 0.0 && taken_off(4) < 0.0);
+    assert!(taken_off(1).abs() > taken_off(2).abs() && taken_off(2).abs() > taken_off(3).abs());
     // On OpenRocket's whole drag HPR Sim's mean absolute error is within 0.05 of OpenRocket's.
     assert!(
         (error(4) - error(5)).abs() < 0.05,

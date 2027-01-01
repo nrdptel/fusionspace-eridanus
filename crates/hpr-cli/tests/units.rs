@@ -118,10 +118,10 @@ fn sim_gives_us_units_in_brackets() {
             "rail exit             0.12 s      1.9 m      (6 ft)    26.2 m/s    (86 ft/s)",
             "burnout               2.14 s    392.4 m   (1287 ft)   234.1 m/s   (768 ft/s)",
             "apogee               11.30 s   1007.7 m   (3306 ft)     8.5 m/s    (28 ft/s)",
-            "ground hit          233.14 s      0.0 m      (0 ft)     7.5 m/s    (25 ft/s)",
+            "ground hit          233.34 s      0.0 m      (0 ft)     7.5 m/s    (25 ft/s)",
             // Rounded up, as a top speed that reads low flatters a flutter margin (#2041).
             "top speed             280.2 m/s (920 ft/s) at 1.73 s",
-            "landing               1079.9 m (3543 ft) from the pad at 233.14 s, at 7.5 m/s (25 ft/s)",
+            "landing               1084.0 m (3556 ft) from the pad at 233.34 s, at 7.5 m/s (25 ft/s)",
         ],
     );
 }
@@ -204,13 +204,13 @@ fn mc_gives_feet_beside_meters() {
         &[
             "                apogee  landing distance  opening shock  opening airspeed",
             "            m AGL (ft)            m (ft)       m/s² (g)        m/s (ft/s)",
-            "nominal  1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
-            "mean     1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
+            "nominal  1034.5 (3394)     1276.0 (4187)     26.9 (2.8)          7.8 (26)",
+            "mean     1034.5 (3394)     1276.0 (4187)     26.9 (2.8)          7.8 (26)",
             "std dev     0.0    (0)        0.0    (0)      0.0 (0.0)          0.0  (0)",
-            "5%       1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
-            "median   1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
-            "95%      1034.5 (3394)     1274.2 (4181)     33.6 (3.4)          8.7 (28)",
-            "20 of 20 flights landed, centered 0.7 m (2 ft) west and 1274.2 m (4181 ft) south of \
+            "5%       1034.5 (3394)     1276.0 (4187)     26.9 (2.8)          7.8 (26)",
+            "median   1034.5 (3394)     1276.0 (4187)     26.9 (2.8)          7.8 (26)",
+            "95%      1034.5 (3394)     1276.0 (4187)     26.9 (2.8)          7.8 (26)",
+            "20 of 20 flights landed, centered 0.7 m (2 ft) west and 1276.0 m (4187 ft) south of \
              the pad",
             "landing ellipse                   semi-major            semi-minor  heading    flights inside",
             "50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T  100.0% (≥ 86.0%)",
@@ -369,12 +369,12 @@ fn mc_landing_meters_carry_a_tenth() {
     holds_lines(
         &text,
         &[
-            "30 of 30 flights landed, centered 0.7 m (2 ft) west and 1300.3 m (4266 ft) south of \
+            "30 of 30 flights landed, centered 0.7 m (2 ft) west and 1302.3 m (4273 ft) south of \
              the pad",
             "landing ellipse                   semi-major            semi-minor  heading    flights inside",
-            "50%                        481.8 m (1581 ft)          0.1 m (0 ft)   000° T   66.7% (≥ 33.8%)",
-            "95%                       1001.6 m (3286 ft)          0.2 m (1 ft)   000° T   90.0% (≥ 76.1%)",
-            "95%, the next flight      1094.2 m (3590 ft)          0.2 m (1 ft)   000° T   93.3% (≥ 76.1%)",
+            "50%                        482.9 m (1584 ft)          0.1 m (0 ft)   000° T   60.0% (≥ 33.8%)",
+            "95%                       1003.8 m (3293 ft)          0.2 m (0 ft)   000° T   90.0% (≥ 76.1%)",
+            "95%, the next flight      1096.6 m (3598 ft)          0.2 m (1 ft)   000° T   93.3% (≥ 76.1%)",
         ],
     );
 }

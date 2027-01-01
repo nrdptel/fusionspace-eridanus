@@ -839,7 +839,7 @@ found = "no license for the motor records: swagger.json still names ISC for the 
 [[row]]
 id = "G24"
 surface = "Accuracy against real flights"
-claim = "The simulation's apogees miss 12 public real flights by 8.8% on average and 60 private ones by 12.1%, both outside the 5% target"
+claim = "The simulation's apogees miss 12 public real flights by 9.4% on average and 60 private ones by 10.9%, both outside the 5% target"
 pages = [
   "start-here.md#accuracy-so-far",
   "getting-started.md#getting-started",
@@ -1576,7 +1576,7 @@ found = "the competition's rule: EuRoC 2022's guide requires single-stage rocket
 [[row]]
 id = "G40"
 surface = "Aerodynamics"
-claim = "A tangent-ogive nose's pressure drag is the USAF DATCOM's chart from Mach 1.2, joined to the cone's value at Mach 1 by a cubic, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1"
+claim = "A tangent-ogive nose's pressure drag is the USAF DATCOM's chart from Mach 1.2, joined to the cone's value at Mach 1 by a cubic, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 3 logged flights just past Mach 1"
 pages = [
   "accuracy.md#the-tangent-ogive-noses-line",
   "physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412",

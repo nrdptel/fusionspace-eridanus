@@ -216,3 +216,9 @@ whole base at Mach 1.62, 1.94 and 2.41: at 1.62, five points put it 0.044 off an
   nozzle exit area for the base's drag.
 - From Mach 1.05 the coasting rule is unchanged, 5% under Love's correlation at Mach 1.5 and 17%
   at Mach 2 ([#68][i-68]).
+- **Against real flights it cuts both ways.** With this record, [ADR-490](0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md)
+  and [ADR-494](0494-fins-at-large-angles.md) flown together, the 60 private flights read 6.23% high where they read 8.01%, and their
+  mean miss falls from 12.10% to 10.92%. The 12 public flights already read low, so they go further off: the mean from 4.61% low to
+  5.41%, and the mean miss from 8.83% to 9.37%. OpenRocket's on the same 12 are 6.02% low and 9.26%. Nothing was tuned to either set.
+- **Scoreboard:** `accuracy.public.hpr` worse in release 0.3: the measured base drag lowers 12 public flights that already read low, 8.83% to 9.37%.
+- **Scoreboard:** `bias.public.hpr` worse in release 0.3: the same flights and the same cause, 4.61% low to 5.41%.

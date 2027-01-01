@@ -7429,11 +7429,11 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     assert!(half.starts_with("apogee, 50% range     "), "{out}");
     assert!(most.starts_with("apogee, 90% range     "), "{out}");
     assert!(
-        half.ends_with(" ft); such a range held the logged apogee on 18 of 60 flights"),
+        half.ends_with(" ft); such a range held the logged apogee on 23 of 60 flights"),
         "{out}"
     );
     assert!(
-        most.ends_with(" ft); such a range held the logged apogee on 50 of 60 flights"),
+        most.ends_with(" ft); such a range held the logged apogee on 51 of 60 flights"),
         "{out}"
     );
     assert!(lines[apogee + 3].starts_with("rail exit speed"), "{out}");
@@ -7462,20 +7462,20 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         if sentence.contains("% range") {
             assert!(
                 sentence.contains("of 60 flights")
-                    || (sentence.contains("on 50") && sentence.contains("on 18")),
+                    || (sentence.contains("on 51") && sentence.contains("on 23")),
                 "{sentence}"
             );
         }
     }
-    // The note says what the ranges are and that the 50% range held too few.
+    // The note says what the ranges are and that the 50% range held under half.
     let note = out[out.find("How far to trust it.").unwrap()..].replace('\n', " ");
     assert!(
         note.contains(
             "The apogee's ranges are from this flight flown many times more with the mass \
              without motors, the drag, the motors' impulse and burn time and the rail's angles \
              scattered, as for a rocket known only by its design file. On those 60 flights such \
-             a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a \
-             50% range; in most misses the logged apogee fell below its range."
+             a 90% range held the logged apogee on 51 and such a 50% range on 23, under the \
+             30 that are half; in most misses the logged apogee fell below its range."
         ),
         "{note}"
     );
@@ -7630,12 +7630,12 @@ fn sim_plots_the_apogees_ranges_as_a_band() {
     );
     assert!(
         desc.contains(
-            "is their 90% range; such a range held the logged apogee on 50 of 60 flights."
+            "is their 90% range; such a range held the logged apogee on 51 of 60 flights."
         ),
         "{desc}"
     );
     assert!(
-        desc.contains("is their 50% range, which held it on 18 of 60."),
+        desc.contains("is their 50% range, which held it on 23 of 60."),
         "{desc}"
     );
     // The band's heights are the document's ranges, printed outward to a tenth of a meter.
@@ -10341,11 +10341,11 @@ fn analyze_flies_a_ghost_in_the_days_air() {
         "1400",
     ];
     let (beside, _) = beside_level_1(&log, &day);
-    assert_eq!(format!("{:.0}", top(&beside)), "1118");
+    assert_eq!(format!("{:.0}", top(&beside)), "1099");
     // Its options are the design's own, after --design.
     let flown = hpr(&[&["sim"], &LEVEL_1_LAUNCH[1..], &day].concat());
     let said = text(&flown.stdout);
-    assert!(said.contains("1238.0 m (4062 ft) above the site"), "{said}");
+    assert!(said.contains("1217.4 m (3994 ft) above the site"), "{said}");
 }
 
 /// A simulated track warns of each known issue its flight meets, as `hpr sim` of the same launch
@@ -15527,10 +15527,10 @@ fn compare_plots_a_public_flight_on_its_logs_own_site_and_day() {
         near(apogee["logged"]["value"].as_f64().unwrap(), 3892.1),
         "{apogee}"
     );
-    assert!(near(line_peak(&data, "as designed"), 4052.5), "{data:.200}");
-    assert!(near(line_peak(&data, "launch day"), 3955.4), "{data:.200}");
+    assert!(near(line_peak(&data, "as designed"), 3925.7), "{data:.200}");
+    assert!(near(line_peak(&data, "launch day"), 3844.1), "{data:.200}");
     assert!(
-        near(apogee["logged_minus_simulated"].as_f64().unwrap(), -63.3),
+        near(apogee["logged_minus_simulated"].as_f64().unwrap(), 48.05),
         "{apogee}"
     );
     let (panels, texts) = compare_figure(&plot);
@@ -15770,8 +15770,8 @@ fn both_static_margins_print_rounded_down() {
 
 /// Issue #2041: the delay line rounds its band to the cautious side. A half-width that reads narrow
 /// flatters the delay, and a speed that reads low flatters the harness and the canopy, so each
-/// rounds up. An 8.12 s delay's band is 1.624 s either way, 1.6 to nearest: its short end climbs at
-/// 28.22 m/s, 28.2 to nearest, and its long end falls at 4.72 m/s, 4.7 to nearest.
+/// rounds up. An 8.1 s delay's band is 1.62 s either way, 1.6 to nearest: its short end climbs at
+/// 28.92 m/s, 28.9 to nearest, and its long end falls at 4.02 m/s, 4.0 to nearest.
 #[test]
 fn the_delay_line_rounds_its_band_up() {
     let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
@@ -15781,7 +15781,7 @@ fn the_delay_line_rounds_its_band_up() {
         "--motor",
         "H125-CT",
         "--delay",
-        "8.12",
+        "8.1",
     ];
     let number = |value: &Value| value.as_f64().expect("a number");
     let band = json(&args, 0, "sim.schema.json")["held"]["delay_band"].clone();
@@ -15792,7 +15792,7 @@ fn the_delay_line_rounds_its_band_up() {
         number(&band["shortest_vertical_speed_m_s"]),
         -number(&band["longest_vertical_speed_m_s"]),
     );
-    assert!((tolerance_s - 1.624).abs() < 1e-9, "{band}");
+    assert!((tolerance_s - 1.62).abs() < 1e-9, "{band}");
     assert!(climbing > 0.0 && below(climbing), "{band}");
     assert!(falling > 0.0 && below(falling), "{band}");
     let up = |speed: f64| {

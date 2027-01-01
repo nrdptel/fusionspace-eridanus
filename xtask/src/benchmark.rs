@@ -1048,12 +1048,12 @@ mod tests {
             ]
         });
         let closer = [0, 1, 2, 3].map(|way| hpr[way] < openrocket[way]);
-        assert_eq!(closer, [true, true, true, false], "{hpr:?} {openrocket:?}");
+        assert_eq!(closer, [false; 4], "{hpr:?} {openrocket:?}");
         // And by how much, in points of a per cent, to the decimal the pages give a mean error in.
         let [_, day, heights, both] = [0, 1, 2, 3].map(|way| (hpr[way] - openrocket[way]).abs());
         let ways = format!(
-            "HPR Sim's average miss is the smaller on each of those, by no more than {:.1} points. \
-             With both changes at once, OpenRocket's is, by {both:.1} points",
+            "OpenRocket's average miss is the smaller on each of those, by no more than {:.1} \
+             points, and with both changes at once, by {both:.1} points",
             day.max(heights)
         );
         // The pages call the gap too small for 12 flights to settle: its interval holds zero.
@@ -1072,7 +1072,7 @@ mod tests {
             ("docs/start-here.md", miss.as_str()),
             (
                 "docs/simulator-compared.md",
-                "HPR Sim came out closer on average, but the flights are too few to settle it",
+                "OpenRocket came out closer on average, but the flights are too few to settle it",
             ),
         ] {
             let text = fs::read_to_string(root().join(page)).expect("the page");

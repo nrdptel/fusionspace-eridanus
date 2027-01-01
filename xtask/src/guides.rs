@@ -574,7 +574,9 @@ fn trust_quotes() -> Vec<Quote> {
                     r.title(&flight)?.to_owned(),
                     meters(simulated, 1),
                     meters(logged, 1),
-                    signed_percent(miss, 2),
+                    // To the tenth: from the readings as written a reader gets −7.10%, where the
+                    // report's is −7.09%.
+                    signed_percent(miss, 1),
                 ])
             },
         },
@@ -1939,8 +1941,11 @@ mod tests {
     #[test]
     fn the_worked_misses_add_up() {
         let (_, reports) = reports();
-        // Each flight's simulated and logged apogees, to the decimals its sentence writes them.
-        for (id, simulated_decimals, logged_decimals) in [("cavour", 1, 0), ("juno-iii", 1, 1)] {
+        // Each flight's simulated and logged apogees and its miss, to the decimals its sentence
+        // writes them.
+        for (id, simulated_decimals, logged_decimals, miss_decimals) in
+            [("cavour", 1, 0, 2), ("juno-iii", 1, 1, 1)]
+        {
             let flight = reports.flight(id).unwrap();
             let logged = reports
                 .number(REAL, &format!("{flight}/log_apogee_m"))
@@ -1954,7 +1959,11 @@ mod tests {
             let worked = 100.0
                 * (written(simulated, simulated_decimals) - written(logged, logged_decimals))
                 / written(logged, logged_decimals);
-            assert_eq!(signed_percent(worked, 2), signed_percent(miss, 2), "{id}");
+            assert_eq!(
+                signed_percent(worked, miss_decimals),
+                signed_percent(miss, miss_decimals),
+                "{id}"
+            );
         }
     }
 

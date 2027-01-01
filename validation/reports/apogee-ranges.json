@@ -55,47 +55,47 @@
         "levels": [
           {
             "level": 0.5,
-            "held": 18,
-            "log_below": 31,
-            "log_above": 11,
+            "held": 23,
+            "log_below": 25,
+            "log_above": 12,
             "no_range": 0,
-            "held_percent": 30.0,
-            "lower_percent": 18.84,
-            "upper_percent": 43.21,
-            "level_inside": false
+            "held_percent": 38.33,
+            "lower_percent": 26.07,
+            "upper_percent": 51.79,
+            "level_inside": true
           },
           {
             "level": 0.9,
-            "held": 50,
-            "log_below": 9,
+            "held": 51,
+            "log_below": 8,
             "log_above": 1,
             "no_range": 0,
-            "held_percent": 83.33,
-            "lower_percent": 71.47,
-            "upper_percent": 91.71,
+            "held_percent": 85.0,
+            "lower_percent": 73.42,
+            "upper_percent": 92.91,
             "level_inside": true
           }
         ],
         "ranks": [
-          14,
           13,
+          6,
+          12,
           7,
           5,
-          6,
-          1,
           2,
-          5,
-          3,
+          2,
+          2,
+          7,
           4
         ],
-        "median_offset_percent": -6.76,
+        "median_offset_percent": -5.23,
         "median_width_percent": [
-          13.42,
-          33.49
+          13.59,
+          34.25
         ],
-        "median_spread_percent": 10.37,
-        "least_spread_percent": 8.6,
-        "most_spread_percent": 17.83
+        "median_spread_percent": 10.6,
+        "least_spread_percent": 9.02,
+        "most_spread_percent": 17.69
       }
     },
     {
@@ -110,14 +110,14 @@
         "levels": [
           {
             "level": 0.5,
-            "held": 13,
-            "log_below": 17,
-            "log_above": 11,
+            "held": 17,
+            "log_below": 12,
+            "log_above": 12,
             "no_range": 0,
-            "held_percent": 31.71,
-            "lower_percent": 18.08,
-            "upper_percent": 48.09,
-            "level_inside": false
+            "held_percent": 41.46,
+            "lower_percent": 26.31,
+            "upper_percent": 57.9,
+            "level_inside": true
           },
           {
             "level": 0.9,
@@ -133,24 +133,24 @@
         ],
         "ranks": [
           3,
-          11,
-          5,
-          5,
           3,
+          12,
+          4,
+          4,
           1,
           1,
-          5,
-          3,
+          2,
+          7,
           4
         ],
-        "median_offset_percent": -4.9,
+        "median_offset_percent": -3.64,
         "median_width_percent": [
-          13.37,
-          33.41
+          13.58,
+          33.83
         ],
-        "median_spread_percent": 10.33,
-        "least_spread_percent": 8.6,
-        "most_spread_percent": 15.17
+        "median_spread_percent": 10.45,
+        "least_spread_percent": 9.02,
+        "most_spread_percent": 14.93
       }
     },
     {
@@ -165,47 +165,47 @@
         "levels": [
           {
             "level": 0.5,
-            "held": 14,
-            "log_below": 25,
-            "log_above": 10,
+            "held": 19,
+            "log_below": 19,
+            "log_above": 11,
             "no_range": 0,
-            "held_percent": 28.57,
-            "lower_percent": 16.58,
-            "upper_percent": 43.27,
-            "level_inside": false
+            "held_percent": 38.78,
+            "lower_percent": 25.19,
+            "upper_percent": 53.77,
+            "level_inside": true
           },
           {
             "level": 0.9,
-            "held": 42,
-            "log_below": 7,
+            "held": 43,
+            "log_below": 6,
             "log_above": 0,
             "no_range": 0,
-            "held_percent": 85.71,
-            "lower_percent": 72.75,
-            "upper_percent": 94.06,
+            "held_percent": 87.76,
+            "lower_percent": 75.23,
+            "upper_percent": 95.38,
             "level_inside": true
           }
         ],
         "ranks": [
-          12,
-          9,
-          7,
-          2,
+          11,
           5,
+          9,
+          5,
+          4,
           1,
           2,
-          5,
-          3,
+          2,
+          7,
           3
         ],
-        "median_offset_percent": -6.6,
+        "median_offset_percent": -4.95,
         "median_width_percent": [
-          13.37,
-          33.41
+          13.58,
+          33.91
         ],
-        "median_spread_percent": 10.33,
-        "least_spread_percent": 8.6,
-        "most_spread_percent": 17.83
+        "median_spread_percent": 10.53,
+        "least_spread_percent": 9.09,
+        "most_spread_percent": 17.69
       }
     },
     {
@@ -220,13 +220,13 @@
         "levels": [
           {
             "level": 0.5,
-            "held": 13,
-            "log_below": 15,
+            "held": 16,
+            "log_below": 12,
             "log_above": 9,
             "no_range": 0,
-            "held_percent": 35.14,
-            "lower_percent": 20.2,
-            "upper_percent": 52.54,
+            "held_percent": 43.24,
+            "lower_percent": 27.09,
+            "upper_percent": 60.52,
             "level_inside": true
           },
           {
@@ -242,25 +242,25 @@
           }
         ],
         "ranks": [
+          4,
           5,
-          8,
-          3,
-          4,
-          6,
-          1,
-          1,
-          4,
+          5,
+          5,
+          5,
           2,
+          1,
+          2,
+          5,
           3
         ],
-        "median_offset_percent": -3.91,
+        "median_offset_percent": -2.2,
         "median_width_percent": [
-          13.47,
-          33.41
+          13.53,
+          34.59
         ],
-        "median_spread_percent": 10.33,
-        "least_spread_percent": 8.72,
-        "most_spread_percent": 16.07
+        "median_spread_percent": 10.67,
+        "least_spread_percent": 9.02,
+        "most_spread_percent": 15.96
       }
     },
     {
@@ -275,47 +275,47 @@
         "levels": [
           {
             "level": 0.5,
-            "held": 5,
-            "log_below": 16,
-            "log_above": 2,
+            "held": 7,
+            "log_below": 13,
+            "log_above": 3,
             "no_range": 0,
-            "held_percent": 21.74,
-            "lower_percent": 7.46,
-            "upper_percent": 43.71,
-            "level_inside": false
+            "held_percent": 30.43,
+            "lower_percent": 13.21,
+            "upper_percent": 52.92,
+            "level_inside": true
           },
           {
             "level": 0.9,
-            "held": 18,
-            "log_below": 5,
+            "held": 19,
+            "log_below": 4,
             "log_above": 0,
             "no_range": 0,
-            "held_percent": 78.26,
-            "lower_percent": 56.29,
-            "upper_percent": 92.54,
+            "held_percent": 82.61,
+            "lower_percent": 61.21,
+            "upper_percent": 95.05,
             "level_inside": true
           }
         ],
         "ranks": [
           9,
-          5,
-          4,
           1,
+          7,
+          2,
           0,
           0,
           1,
-          1,
-          1,
+          0,
+          2,
           1
         ],
-        "median_offset_percent": -10.99,
+        "median_offset_percent": -9.42,
         "median_width_percent": [
-          13.37,
-          33.63
+          13.71,
+          33.91
         ],
-        "median_spread_percent": 10.8,
-        "least_spread_percent": 8.6,
-        "most_spread_percent": 17.83
+        "median_spread_percent": 10.45,
+        "least_spread_percent": 9.09,
+        "most_spread_percent": 17.69
       }
     }
   ],

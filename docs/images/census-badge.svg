@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="430" height="20" role="img" aria-label="vs RocketPy, same inputs: 172 of 172 gated metrics pass">
-<title>vs RocketPy, same inputs: 172 of 172 gated metrics pass</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="20" role="img" aria-label="vs RocketPy, same inputs: 175 of 175 gated metrics pass">
+<title>vs RocketPy, same inputs: 175 of 175 gated metrics pass</title>
 <rect width="196" height="20" fill="#FFFFFF"/>
 <rect x="196" width="234" height="20" fill="#0A6355"/>
 <g fill="none" stroke="#566079" stroke-width="1">
@@ -8,6 +8,6 @@
 </g>
 <g font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12">
 <text x="8" y="14" fill="#0B0F1C">vs RocketPy, same inputs</text>
-<text x="204" y="14" fill="#FFFFFF">172 of 172 gated metrics pass</text>
+<text x="204" y="14" fill="#FFFFFF">175 of 175 gated metrics pass</text>
 </g>
 </svg>

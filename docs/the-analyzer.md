@@ -19,7 +19,7 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 
 The analyzer has read 6 public teams' logs, each beside HPR Sim's flight of the team's design in
 its day's reanalyzed weather ([report][residuals]). It read the apogee from 5 of them and
-withheld the other's. HPR Sim's apogees missed those 5 by −9.1% to +10.4% one by one, 6.1% on
+withheld the other's. HPR Sim's apogees missed those 5 by −11.2% to +9.4% one by one, 6.4% on
 average without signs. A seventh log starts at launch, too late for its
 liftoff to be read, so nothing lines its clock up with a flight.
 

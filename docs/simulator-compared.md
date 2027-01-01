@@ -174,9 +174,9 @@ and RocketPy 8. I chose the rows, so the count leans toward what HPR Sim was bui
 rows, not the count.
 
 On 60 logged flights of fliers' own designs, flown from the same files, HPR Sim's apogee missed by
-12.1% on average without signs. OpenRocket's missed by 11.3% on average without signs. With
-their signs, HPR Sim's averaged +8.0% above the logged apogees and OpenRocket's +6.7% above.
-OpenRocket is ahead on both: this is HPR Sim's largest measured gap ([report][fixture-report]).
+10.9% on average without signs. OpenRocket's missed by 11.3% on average without signs. With
+their signs, HPR Sim's averaged +6.2% above the logged apogees and OpenRocket's +6.7% above.
+HPR Sim is slightly closer on both ([report][fixture-report]).
 
 The flights are a private collection whose license allows only aggregates, so they can't be rerun
 from this repository. HPR Sim flew 68 of its 83 flights whose design is an OpenRocket file. The
@@ -184,15 +184,15 @@ comparison holds the flights both tools flew, less those the report leaves out w
 So a design HPR Sim can't fly yet is in neither number. RocketPy hasn't flown them, since it can't
 open their `.ork` files.
 
-On the 12 public flights HPR Sim's apogee missed by 8.8% on average without signs, outside the
+On the 12 public flights HPR Sim's apogee missed by 9.4% on average without signs, outside the
 project's own 5% target ([report][real-report]). They're university rockets that RocketPy's
 documentation flies against their teams' logs, and one other rocket's two flights, from its public
 design file and logs.
 
 On the open benchmark OpenRocket's apogee missed on the same flights by 9.3% on average without
-signs. With their signs, HPR Sim's mean apogee error is −4.6% and OpenRocket's is −6.0%, where
-minus is too low. HPR Sim came out closer on average, but the flights are too few to settle it.
-HPR Sim was also developed with these flights in view, and one rule in its drag favors it on them.
+signs. With their signs, HPR Sim's mean apogee error is −5.4% and OpenRocket's is −6.0%, where
+minus is too low. OpenRocket came out closer on average, but the flights are too few to settle it.
+HPR Sim was also developed with these flights in view, which favors it.
 Every simulator is scored there by one rule, and you can score another
 ([The open benchmark](benchmark.md)). RocketPy hasn't been scored yet
 ([the other tools' cells](decisions-and-roadmap.md#m2-9)).

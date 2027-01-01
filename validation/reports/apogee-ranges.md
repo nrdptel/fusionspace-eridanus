@@ -28,21 +28,21 @@ Left at the values flown, each of which would widen a range: the wind and the ai
 
 | flights | count | held | share | 95% bounds | 50% inside the bounds | log below the range | log above the range | no range |
 |---|---:|---:|---:|---|---|---:|---:|---:|
-| every flight compared | 60 | 18 | 30.00% | 18.84% to 43.21% | no | 31 | 11 | 0 |
-| without the early deployments | 41 | 13 | 31.71% | 18.08% to 48.09% | no | 17 | 11 | 0 |
-| without the flights the catalog proposes below tier A | 49 | 14 | 28.57% | 16.58% to 43.27% | no | 25 | 10 | 0 |
-| the calibration half | 37 | 13 | 35.14% | 20.20% to 52.54% | yes | 15 | 9 | 0 |
-| the held-out half | 23 | 5 | 21.74% | 7.46% to 43.71% | no | 16 | 2 | 0 |
+| every flight compared | 60 | 23 | 38.33% | 26.07% to 51.79% | yes | 25 | 12 | 0 |
+| without the early deployments | 41 | 17 | 41.46% | 26.31% to 57.90% | yes | 12 | 12 | 0 |
+| without the flights the catalog proposes below tier A | 49 | 19 | 38.78% | 25.19% to 53.77% | yes | 19 | 11 | 0 |
+| the calibration half | 37 | 16 | 43.24% | 27.09% to 60.52% | yes | 12 | 9 | 0 |
+| the held-out half | 23 | 7 | 30.43% | 13.21% to 52.92% | yes | 13 | 3 | 0 |
 
 ## The 90% range
 
 | flights | count | held | share | 95% bounds | 90% inside the bounds | log below the range | log above the range | no range |
 |---|---:|---:|---:|---|---|---:|---:|---:|
-| every flight compared | 60 | 50 | 83.33% | 71.47% to 91.71% | yes | 9 | 1 | 0 |
+| every flight compared | 60 | 51 | 85.00% | 73.42% to 92.91% | yes | 8 | 1 | 0 |
 | without the early deployments | 41 | 38 | 92.68% | 80.07% to 98.47% | yes | 2 | 1 | 0 |
-| without the flights the catalog proposes below tier A | 49 | 42 | 85.71% | 72.75% to 94.06% | yes | 7 | 0 | 0 |
+| without the flights the catalog proposes below tier A | 49 | 43 | 87.76% | 75.23% to 95.38% | yes | 6 | 0 | 0 |
 | the calibration half | 37 | 32 | 86.49% | 71.22% to 95.47% | yes | 4 | 1 | 0 |
-| the held-out half | 23 | 18 | 78.26% | 56.29% to 92.54% | yes | 5 | 0 | 0 |
+| the held-out half | 23 | 19 | 82.61% | 61.21% to 95.05% | yes | 4 | 0 | 0 |
 
 A log below its range is a flight the run flew higher than; a log above it, one the run kept lower than.
 
@@ -52,25 +52,25 @@ A right 50% range has a quarter of its logs past each edge, and a right 90% rang
 
 | flights | edge | logs past it | share | 95% bounds | due | due inside the bounds |
 |---|---|---:|---:|---|---:|---|
-| every flight compared | 50% range, low | 31 | 51.67% | 38.39% to 64.77% | 25% | no |
-| every flight compared | 50% range, high | 11 | 18.33% | 9.52% to 30.44% | 25% | yes |
-| without the early deployments | 50% range, low | 17 | 41.46% | 26.31% to 57.90% | 25% | no |
-| without the early deployments | 50% range, high | 11 | 26.83% | 14.22% to 42.95% | 25% | yes |
-| without the flights the catalog proposes below tier A | 50% range, low | 25 | 51.02% | 36.33% to 65.58% | 25% | no |
-| without the flights the catalog proposes below tier A | 50% range, high | 10 | 20.41% | 10.24% to 34.35% | 25% | yes |
-| the calibration half | 50% range, low | 15 | 40.54% | 24.75% to 57.91% | 25% | yes |
+| every flight compared | 50% range, low | 25 | 41.67% | 29.06% to 55.12% | 25% | no |
+| every flight compared | 50% range, high | 12 | 20.00% | 10.78% to 32.34% | 25% | yes |
+| without the early deployments | 50% range, low | 12 | 29.27% | 16.12% to 45.54% | 25% | yes |
+| without the early deployments | 50% range, high | 12 | 29.27% | 16.12% to 45.54% | 25% | yes |
+| without the flights the catalog proposes below tier A | 50% range, low | 19 | 38.78% | 25.19% to 53.77% | 25% | no |
+| without the flights the catalog proposes below tier A | 50% range, high | 11 | 22.45% | 11.77% to 36.63% | 25% | yes |
+| the calibration half | 50% range, low | 12 | 32.43% | 18.01% to 49.79% | 25% | yes |
 | the calibration half | 50% range, high | 9 | 24.32% | 11.77% to 41.20% | 25% | yes |
-| the held-out half | 50% range, low | 16 | 69.57% | 47.08% to 86.79% | 25% | no |
-| the held-out half | 50% range, high | 2 | 8.70% | 1.07% to 28.04% | 25% | yes |
-| every flight compared | 90% range, low | 9 | 15.00% | 7.09% to 26.58% | 5% | no |
+| the held-out half | 50% range, low | 13 | 56.52% | 34.49% to 76.81% | 25% | no |
+| the held-out half | 50% range, high | 3 | 13.04% | 2.77% to 33.59% | 25% | yes |
+| every flight compared | 90% range, low | 8 | 13.33% | 5.93% to 24.60% | 5% | no |
 | every flight compared | 90% range, high | 1 | 1.67% | 0.04% to 8.94% | 5% | yes |
 | without the early deployments | 90% range, low | 2 | 4.88% | 0.59% to 16.54% | 5% | yes |
 | without the early deployments | 90% range, high | 1 | 2.44% | 0.06% to 12.86% | 5% | yes |
-| without the flights the catalog proposes below tier A | 90% range, low | 7 | 14.29% | 5.94% to 27.25% | 5% | no |
+| without the flights the catalog proposes below tier A | 90% range, low | 6 | 12.24% | 4.62% to 24.77% | 5% | yes |
 | without the flights the catalog proposes below tier A | 90% range, high | 0 | 0.00% | 0.00% to 7.26% | 5% | yes |
 | the calibration half | 90% range, low | 4 | 10.81% | 3.02% to 25.42% | 5% | yes |
 | the calibration half | 90% range, high | 1 | 2.70% | 0.06% to 14.17% | 5% | yes |
-| the held-out half | 90% range, low | 5 | 21.74% | 7.46% to 43.71% | 5% | no |
+| the held-out half | 90% range, low | 4 | 17.39% | 4.95% to 38.79% | 5% | yes |
 | the held-out half | 90% range, high | 0 | 0.00% | 0.00% to 14.82% | 5% | yes |
 
 ## Where the logs fall in their runs
@@ -79,11 +79,11 @@ Each flight is counted in the tenth of its run its logged apogee falls in: the f
 
 | flights | median offset | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| every flight compared | -6.76% | 14 | 13 | 7 | 5 | 6 | 1 | 2 | 5 | 3 | 4 |
-| without the early deployments | -4.90% | 3 | 11 | 5 | 5 | 3 | 1 | 1 | 5 | 3 | 4 |
-| without the flights the catalog proposes below tier A | -6.60% | 12 | 9 | 7 | 2 | 5 | 1 | 2 | 5 | 3 | 3 |
-| the calibration half | -3.91% | 5 | 8 | 3 | 4 | 6 | 1 | 1 | 4 | 2 | 3 |
-| the held-out half | -10.99% | 9 | 5 | 4 | 1 | 0 | 0 | 1 | 1 | 1 | 1 |
+| every flight compared | -5.23% | 13 | 6 | 12 | 7 | 5 | 2 | 2 | 2 | 7 | 4 |
+| without the early deployments | -3.64% | 3 | 3 | 12 | 4 | 4 | 1 | 1 | 2 | 7 | 4 |
+| without the flights the catalog proposes below tier A | -4.95% | 11 | 5 | 9 | 5 | 4 | 1 | 2 | 2 | 7 | 3 |
+| the calibration half | -2.20% | 4 | 5 | 5 | 5 | 5 | 2 | 1 | 2 | 5 | 3 |
+| the held-out half | -9.42% | 9 | 1 | 7 | 2 | 0 | 0 | 1 | 0 | 2 | 1 |
 
 ## How wide the runs are
 
@@ -91,11 +91,11 @@ Each width and standard deviation is a share of its run's median apogee; the med
 
 | flights | median width of the 50% range | median width of the 90% range | median standard deviation | least | most |
 |---|---:|---:|---:|---:|---:|
-| every flight compared | 13.42% | 33.49% | 10.37% | 8.60% | 17.83% |
-| without the early deployments | 13.37% | 33.41% | 10.33% | 8.60% | 15.17% |
-| without the flights the catalog proposes below tier A | 13.37% | 33.41% | 10.33% | 8.60% | 17.83% |
-| the calibration half | 13.47% | 33.41% | 10.33% | 8.72% | 16.07% |
-| the held-out half | 13.37% | 33.63% | 10.80% | 8.60% | 17.83% |
+| every flight compared | 13.59% | 34.25% | 10.60% | 9.02% | 17.69% |
+| without the early deployments | 13.58% | 33.83% | 10.45% | 9.02% | 14.93% |
+| without the flights the catalog proposes below tier A | 13.58% | 33.91% | 10.53% | 9.09% | 17.69% |
+| the calibration half | 13.53% | 34.59% | 10.67% | 9.02% | 15.96% |
+| the held-out half | 13.71% | 33.91% | 10.45% | 9.09% | 17.69% |
 
 ## Samples that failed
 

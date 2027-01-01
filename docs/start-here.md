@@ -13,9 +13,9 @@ rocketeer who knows some physics and some code, but not this project.
 
 > **How far to trust it.** Every number HPR Sim produces is an estimate from a model, not a
 > measurement, and never a go/no-go verdict. Against 60 logged flights of fliers' own designs, its
-> apogee missed the logged one by 12.1% on average, either way. That's the mean absolute miss,
+> apogee missed the logged one by 10.9% on average, either way. That's the mean absolute miss,
 > outside the 5% target ([the register's row on these misses](evidence.md#g24)). With signs kept, it
-> averaged 8.0% above the logged one. It was within 10% on 31 and read low on 15, by at
+> averaged 6.2% above the logged one. It was within 10% on 31 and read low on 16, by at
 > most 20%
 > ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md)),
 > and [Accuracy so far](#accuracy-so-far) gives the rest. Your motor's printed data, your
@@ -304,7 +304,7 @@ Open-Meteo's archive at the log's own site and time, or from values you enter
 Their [least-squares fit](physics/flight-fit.md) fits the drag, the impulse, a constant wind and the mass to a log. Each has a 90% interval tested on the synthetic
 flights (the wind's on logs with a track), on sets seen while its model was chosen. All pass but one. On the set flown with a model unlike the simulator's own, the true drag falls below its interval too often. There the fitted drag reads high, and a flight predicted with it would come out low ([how well it holds](physics/flight-fit.md#how-well-it-holds)). The command prints that caveat with the interval. No real flight has checked its intervals.
 A [Bayesian option](physics/flight-fit.md#the-bayesian-option) gives a second kind of interval from the same fit; it doesn't pass its test yet, so use the least-squares ones.
-The library also [predicts apogee from a log cut after burnout](physics/flight-fit.md#apogee-from-the-boost), on a barometer's log whose climb stays under 227.7 m/s (747 ft/s). It is run on 7 of the 12 public flights, those compared along their climb. It predicts 2 of the 7, too few to say whether it beats the forward simulation: Bella Lui at +1.2% (forward +1.1%) and NDRT 2020 at −3.5% (forward +10.4%), both cut after the burn. The other 5 reach that speed before a cut ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)). In the private collection it predicts the 21 flights it can cut and fit, the slower ones: 38 others reach that speed before a cut. It reads each log up to the cut, which the forward simulation doesn't. Its mean absolute apogee error is 3.2% against the forward simulation's 9.4% on the 12 flights of the calibration half. On the 9 held out from later model choices (but not blind), its mean is 3.5% against 16.8%. Without the flights that deployed something before apogee, its mean is 3.0% against 10.1% on the calibration half's 8 and 3.0% against 10.4% on the held-out half's 3, too few for an interval ([the errors](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)). The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists it as `accuracy.from-boost`.
+The library also [predicts apogee from a log cut after burnout](physics/flight-fit.md#apogee-from-the-boost), on a barometer's log whose climb stays under 227.7 m/s (747 ft/s). It is run on 7 of the 12 public flights, those compared along their climb. It predicts 2 of the 7, too few to say whether it beats the forward simulation: Bella Lui at +0.9% (forward +0.4%) and NDRT 2020 at −3.4% (forward +9.4%), both cut after the burn. The other 5 reach that speed before a cut ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)). In the private collection it predicts the 21 flights it can cut and fit, the slower ones: 38 others reach that speed before a cut. It reads each log up to the cut, which the forward simulation doesn't. Its mean absolute apogee error is 3.1% against the forward simulation's 7.7% on the 12 flights of the calibration half. On the 9 held out from later model choices (but not blind), its mean is 3.3% against 15.0%. Without the flights that deployed something before apogee, its mean is 2.8% against 8.3% on the calibration half's 8 and 3.5% against 8.6% on the held-out half's 3, too few for an interval ([the errors](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)). The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists it as `accuracy.from-boost`.
 
 Open issues bear on these numbers. The [public flights' report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) and the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list each with the flights it covers. Bad readings that run past ignition, and a barometer that stalls in the coast, can move the cut early or late. On logs built to test it, the moved cut shifts the predicted apogee by 3% at most. The fit reads the bad readings too, though the cut's rules pass over them ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)): the runs shift it from 12.0% low to 13.1% high and the stalls from 27.5% low to 6.5% high, and some of the logs get no prediction ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774), [what a moved cut does](physics/flight-fit.md#what-a-moved-cut-does)). No flight is held out from every choice of model, and which way that moves the errors isn't measured ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)). Bella Lui's altimeter is taken as barometric without evidence of how it made its height ([#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674)).
 
@@ -571,8 +571,7 @@ These are left out of a flight, or approximated:
   drag, motor, wind and rail scattered. It's seeded and reproducible
   ([Monte Carlo dispersion](monte-carlo.md)), and it draws the ellipse its landings fall in
   ([Landing ellipses](monte-carlo.md#landing-ellipses)). On 60 logged flights, with wide spreads
-  from published figures, a run's 90% apogee range held the log on 50. Its 50% range held it on
-  18. Most misses were flights that ended below the range
+  from published figures, a run's 90% apogee range held the log on 51. Its 50% range held it on 23. Most misses were flights that ended below the range
   ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
   `hpr sim` prints both ranges under its apogee, each with that count, and draws them as a band
   on its plot ([the apogee's ranges](cli.md#the-apogees-ranges)).
@@ -722,9 +721,9 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   drag is well below the example's for two rockets. It's above it at high speed for Prometheus
   2022, which flies through Mach 1
   ([Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)).
-- **Against 12 public real flights, HPR Sim's apogees miss by 8.8% on average,** outside the 5%
+- **Against 12 public real flights, HPR Sim's apogees miss by 9.4% on average,** outside the 5%
   target ([the register's row on these misses](evidence.md#g24)). One by one they miss by
-  −29.16% to +10.39%. HPR Sim's
+  −29.68% to +9.36%. HPR Sim's
   height is read the way each log's barometric altimeter reads the air. Seven of the 12
   altimeters are assumed to be barometric. Four are from the seven flights compared first
   ([the register's row on those altimeters](evidence.md#g21)), and three from EuRoC 2022
@@ -734,26 +733,28 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   [real flights](accuracy.md#real-flights),
   [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
 - **OpenRocket's apogees miss the same 12 flights by 9.3% on average.** That's too close to HPR
-  Sim's for 12 flights to say which is better. HPR Sim was also developed with these flights in
-  view, which favors it. Their designs and weather are published, with links to their logs. Any
-  simulator can be scored on them by the same rule ([The open benchmark](benchmark.md)).
+  Sim's for 12 flights to say which is better. OpenRocket's average is the smaller, by 0.1 points.
+  HPR Sim was also developed with these flights in view, which favors it. Their designs and
+  weather are published, with links to their logs. Any simulator can be scored on them by the same
+  rule ([The open benchmark](benchmark.md)).
 - **Against 60 more real flights, from a private collection, HPR Sim and OpenRocket both
-  over-predict the logged apogee.** HPR Sim reads 8.0% above the logs on average and OpenRocket 6.7%, and
-  they agree with each other within 5% on 59 of them. Neither meets the 5% target. Each flight was
+  over-predict the logged apogee.** HPR Sim reads 6.2% above the logs on average and OpenRocket 6.7%,
+  and they agree with each other within 5% on all 60. HPR Sim's average miss is the smaller, 10.9%
+  against 11.3%. Neither meets the 5% target. Each flight was
   rechecked against the collection's own catalog of its sources
   ([the collection rechecked](decisions-and-roadmap.md#m2-3c5)). On the 68 flights both fly, the
-  gap between the two codes is split by cause, and drag is the largest part on 61
+  gap between the two codes is split by cause, and drag is the largest part on 62
   ([the split](accuracy.md#the-gap-between-the-two-codes-by-cause)). By Mach number, the
   largest share of that drag difference, in mean absolute value, is below Mach 0.8
   ([the bands](accuracy.md#the-drag-part-by-mach-band)). The largest term in that share is the
-  base drag, four fifths of it while the motor burns ([by term](accuracy.md#the-slowest-band-by-term)).
+  base drag ([by term](accuracy.md#the-slowest-band-by-term)).
   On a NACA missile model's measured flight below Mach 0.8, HPR Sim's base drag reads high behind its
   long boattail. It is 1.3 to 1.8 times the measured under power, and 2.7 to 4.3 times coasting. Too much
   drag, so an apogee that reads low. Behind a boattail it keeps $d_B/d_1$ of the flat-base value, on
   Stoney's rule. Here $d_B$ is the base's diameter and $d_1$ the boattail's fore diameter
   ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)).
-  On the 5 that only just pass Mach 1 (1.06 on average) with a tangent-ogive nose, flying OpenRocket's nose pressure
-  drag in HPR Sim lifts its apogee by 1.28% of OpenRocket's on average. That sizes a
+  On the 3 that only just pass Mach 1 (1.08 on average) with a tangent-ogive nose, flying OpenRocket's
+  nose pressure drag in HPR Sim lifts its apogee by 1.32% of OpenRocket's on average. That sizes a
   difference between the codes, not which is right
   ([the nose's line](accuracy.md#the-tangent-ogive-noses-line)). The flights' owners allow only
   aggregate numbers
