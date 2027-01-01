@@ -778,12 +778,12 @@ fn room(path: &str) -> f64 {
 /// in the report's order, so one run on another platform names them all.
 pub(crate) fn differs(committed: &Value, fresh: &Value, path: &str) -> Option<String> {
     let mut found = Vec::new();
-    differences(committed, fresh, path, &mut found);
+    add_differences(committed, fresh, path, &mut found);
     (!found.is_empty()).then(|| found.join("; "))
 }
 
 /// Adds each place `committed` and `fresh` differ to `found` ([`differs`]).
-fn differences(committed: &Value, fresh: &Value, path: &str, found: &mut Vec<String>) {
+fn add_differences(committed: &Value, fresh: &Value, path: &str, found: &mut Vec<String>) {
     match (committed, fresh) {
         (Value::Number(a), Value::Number(b)) => match (a.as_f64(), b.as_f64()) {
             (Some(x), Some(y)) if (x - y).abs() <= room(path).max(1e-7 * y.abs()) => {}
@@ -792,13 +792,13 @@ fn differences(committed: &Value, fresh: &Value, path: &str, found: &mut Vec<Str
         },
         (Value::Array(a), Value::Array(b)) if a.len() == b.len() => {
             for (index, (a, b)) in a.iter().zip(b).enumerate() {
-                differences(a, b, &format!("{path}[{index}]"), found);
+                add_differences(a, b, &format!("{path}[{index}]"), found);
             }
         }
         (Value::Object(a), Value::Object(b)) if a.len() == b.len() => {
             for (key, a) in a {
                 match b.get(key) {
-                    Some(b) => differences(a, b, &format!("{path}.{key}"), found),
+                    Some(b) => add_differences(a, b, &format!("{path}.{key}"), found),
                     None => found.push(format!("{path}.{key}: committed, not flown")),
                 }
             }
