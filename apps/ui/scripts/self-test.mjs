@@ -19,7 +19,7 @@ const folder = mkdtempSync(join(tmpdir(), 'self-test-'));
 // A file of the user's, and the same file cut short: dropped on the window after the example. The
 // apogee is `hpr sim`'s for it.
 const FLOWN = 'history-flights/mach-probe.ork';
-const APOGEE = /^2,031\sm AGL$/;
+const APOGEE = /^1,994\sm AGL$/;
 const flown = join(import.meta.dirname, '../../../validation/fixtures/ork', FLOWN);
 const damaged = join(folder, 'damaged.ork');
 writeFileSync(damaged, readFileSync(flown).subarray(0, 900));

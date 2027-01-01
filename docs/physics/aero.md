@@ -3736,16 +3736,14 @@ high. The measured bases are wind tunnel and flight models. None is a hobby rock
 motor firing, in a tunnel model 38 mm (1.5 in) across. Code:
 [`hpr_aero::drag`](../api/hpr_aero/drag/index.html). Decision: [ADR-491][adr-491].
 
-On the base's own area, at Mach number $M$:
+On the base's own area, at Mach number $M$, the coefficient $(C_{D\bullet})_{\mathrm{base}}$ is:
 
-$$
-(C_{D\bullet})_{\mathrm{base}} = \begin{cases}
-0.15\,(1 - M^2)^{-1/8} & M \le 0.82 \\
-0.1725 & 0.82 < M \le 0.9 \\
-0.1725 + 0.0656\,(M - 0.9)/0.15 & 0.9 < M < 1.05 \\
-0.25/M & M \ge 1.05
-\end{cases}
-$$
+| Mach number | Coefficient (no unit) |
+|---|---|
+| to 0.82 | $0.15\,(1 - M^2)^{-1/8}$ |
+| 0.82 to 0.9 | 0.1725 |
+| 0.9 to 1.05 | a straight line from 0.1725 to 0.238 |
+| from 1.05 | $0.25/M$ |
 
 **Worked example.** At Mach 0.6, $1 - M^2 = 0.64$ and $0.64^{-1/8} = 1.057$, so the coefficient is
 $0.15 \times 1.057 = 0.159$. On a plain 66 mm (2.6 in) airframe the base is the whole reference
@@ -4079,7 +4077,10 @@ never meets the open air as a flat-nosed rocket's front does.
 $c_f$, follows the logarithm of its height:
 
 $$
-\frac{C_D}{c_f} = C \log_{10} h^+ + D, \qquad h^+ = \frac{h\,u_\tau}{\nu}
+\begin{aligned}
+\frac{C_D}{c_f} &= C \log_{10} h^+ + D, \\
+h^+ &= \frac{h\,u_\tau}{\nu}
+\end{aligned}
 $$
 
 $h^+$ is the step's height $h$ in *wall units*: $u_\tau$ is the speed that sets the friction,
@@ -4203,8 +4204,10 @@ From Mach 1.2 HPR Sim takes the USAF DATCOM's rule for a round-nosed airfoil ([D
 and -o, p. 4.1.5.1-16), in two parts. $C$ is the fins' pressure-drag coefficient on their frontal area $N t s$:
 
 $$
-C = 2.204\,\frac{t}{c}\,(C_{D\bullet})_{LE}\cos^2\Gamma_L
-  + \frac{16}{3}\,\frac{t/c}{\max(\sqrt{M^2 - 1},\ \tan\Gamma_L)}
+\begin{aligned}
+C ={}& 2.204\,\frac{t}{c}\,(C_{D\bullet})_{LE}\cos^2\Gamma_L \\
+&+ \frac{16}{3}\,\frac{t/c}{\max(\sqrt{M^2 - 1},\ \tan\Gamma_L)}
+\end{aligned}
 $$
 
 - **The round edge.** $(C_{D\bullet})_{LE}$ is the leading-edge row of [the table above](#drag), a
@@ -4227,9 +4230,10 @@ $\sqrt{M^2 - 1}$ is 1.118:
 
 $$
 \begin{aligned}
-C &= 2.204 \times 0.05 \times 1.0125 + \frac{16}{3} \times \frac{0.05}{1.118} \\
-&= 0.112 + 0.239 \\
-&= 0.350
+C ={}& 2.204 \times 0.05 \times 1.0125 \\
+&+ \frac{16}{3} \times \frac{0.05}{1.118} \\
+={}& 0.112 + 0.239 \\
+={}& 0.350
 \end{aligned}
 $$
 
