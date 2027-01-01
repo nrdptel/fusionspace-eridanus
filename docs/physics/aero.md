@@ -905,6 +905,13 @@ passes Mach 1.2 never pays it.
 
 **Where the march stops.** At some speeds a corner turns the flow further than it can go and stay faster than sound. The march stops there. The parts ahead of that corner keep their shares. Each part behind it holds the share it had at the last Mach number the march reached it. HPR Sim narrows that Mach number down between two rows of the table by halving the gap, until no smaller step exists in the computer's numbers. So the share held moves smoothly with the shape (test `a_part_the_march_does_not_reach_holds_its_share_and_costs_no_other_its_own`).
 
+**Near Mach 1 behind a corner.** Two of the method's terms grow without bound just where a part is lost. HPR Sim holds both, and no measurement checks either rule.
+
+- Eq. 5's loading grows as the flow behind a corner slows to Mach 1. The lift counts a corner's loading no larger than the one 2° of turn short of Mach 1. That is the margin [a steep pointed tip](#a-steep-pointed-tip) keeps.
+- Eq. 9's fade has no rate where a tube's or a boattail's pressure already equals its tangent cone's but is still changing. The march stops there.
+
+Without them a flare close behind a step could hold tens of thousands per radian (test `a_held_share_is_never_a_poles`).
+
 **The join.** Write SB for slender-body theory and SE for the shock-expansion method. From Mach 1.2 to Mach 1.5, each part's slope, moment and station move linearly from SB's to SE's, with the weight $w$ held to 0 to 1:
 
 $$
@@ -993,7 +1000,7 @@ size (`a_lip_out_of_its_wake_reads_too_far_aft_if_it_carries_nothing`: lips 20 m
 - Seiff's own limits. His embedded Newtonian flare method holds for "thin shock layers when the flow is not extensively separated" ([S62] p. 13). He notes that "a 90° ramp will invariably separate the flow" (p. 4). The Arcas lip's face stands about 57° to the axis, behind a 15° expansion.
 - The size, at most. Taken anyway as an upper bound (eq. 9, p. 12), Seiff's method gives 0.044 per radian at Mach 1.5, falling to 0.014 at 4.63. Slender-body theory gives 0.178 at every speed. For a conical flare at one dynamic pressure, eq. 9 is $2(q_1/q_\infty)\cos^2\theta\,\Delta A/A_{\mathrm{ref}}$. Here $q_1$ is the flow that has expanded through the boattail's turn. Seiff measures $\theta$ from the local stream. Here it is taken to the axis, 56.8°, the looser of the two.
 
-**What the moment says, and what it can't.** Take away the tube's share HPR Sim flies on the lip. For each fins-off row, there is then a whole share for the lip that would put HPR Sim's center of pressure on the measured one. It runs from −0.291 ± 0.068 per radian (short model, Mach 1.5) to +0.229 ± 0.084 (long, Mach 3.96). It changes sign with Mach number and with the model's length. Fitting one share:
+**What the moment says, and what it can't.** For each fins-off row, a test solves for the lip's whole share, in place of the tube's share HPR Sim flies there, that would put HPR Sim's center of pressure on the measured one. It runs from −0.291 ± 0.068 per radian (short model, Mach 1.5) to +0.229 ± 0.084 (long, Mach 3.96). It changes sign with Mach number and with the model's length. Fitting one share:
 
 | rows | share, per radian | $\chi^2$ per degree of freedom | from zero | from slender-body theory's 0.178 |
 |---|--:|--:|--:|--:|
@@ -1871,7 +1878,7 @@ The error grows with the step, and with its distance from the center of pressure
 
 **In short:** the march starts from the flow on the tip's cone, and that flow must be faster than sound. The cone where it falls to Mach 1 is the *sonic angle*. It grows with speed: 25.3° at Mach 1.5, 36.6° at Mach 2 and 46.4° at Mach 3. HPR Sim reads a tip at its own angle up to 2° short of that. It reads a steeper tip as a cone 2° short of it.
 
-> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Like for like, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. On five of those eight runs the body's push toward unstable reads low, the side that flatters. Nothing checks a steep tip past Mach 2.
+> **How far to trust it.** Four wind-tunnel bodies with tips of 33° and 40° check it, each at Mach 1.46 and 1.96. Fitted over the tunnel's angles, body lift included, the slope reads 20% low to 25% high and the center of pressure 0.41 calibers forward to 0.56 aft of the tunnel's. On five of those eight runs the body's push toward unstable reads low, the side that flatters. Nothing checks a steep tip past Mach 2.
 
 **The rule.** The nose ahead of where its wall falls to the limiting angle carries that cone's slope on its own area. The march starts there, with that cone's flow. It is what a flare past its corner's limit already does ([A flare through the method](#a-flare-through-the-method)). The reading is continuous in the tip's angle and in the speed.
 

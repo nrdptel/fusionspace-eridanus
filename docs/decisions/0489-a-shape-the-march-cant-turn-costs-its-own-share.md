@@ -123,8 +123,8 @@ to 2.00, twenty runs in all ([the steep-tip note][steep-tip];
   sixteen like for like: eight of the twelve with 5 calibers of tube, all eight with 2.5.
 - **The miss that is left** is low, the side that flatters, on five of the eight and eight of the
   twenty like for like (six and twelve at no angle). With 5 calibers of tube the center of pressure
-  sits 0.23 to 0.67 calibers aft on all twelve runs, which flatters too. A 33° tip at Mach 1.96 is
-  read at its own angle and still misses by 17%, so that miss is the march's own behind a cone
+  sits 0.23 to 0.67 calibers aft on all twelve runs, which flatters too. A 33° tip on 2.5
+  calibers of tube at Mach 1.96 is read at its own angle and still misses by 17%, so that miss is the march's own behind a cone
   (#2139), not this rule's.
 
 Nothing measures a bare step's normal force faster than sound, nor a lip's out of its wake. So the
