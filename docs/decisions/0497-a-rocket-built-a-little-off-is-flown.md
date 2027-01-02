@@ -108,8 +108,8 @@ high, the safe side for a waiver. Off a tilted rail one error can move either on
   from RocketPy's, which is the only reference.
 
 **Consequences.** A landing area drawn from a run with these scatters is wider, as it should be.
-`cargo xtask asymmetries --check` flies the comparison again in the gate and in CI. Other platforms
-land a flight up to 3.6e-5 m from the Mac's. The check gives each coordinate of a place the 5e-5 m
+`cargo xtask asymmetries --check` flies the comparison again in the gate and in CI. On other
+platforms one coordinate of a landing's move comes out up to 3.6e-5 m from the Mac's. The check gives each coordinate of a place the 5e-5 m
 that [ADR-494][adr-494] gives a place, as it read only places written as one number. `hpr sim` and
 Python's `Flight` don't take the errors yet; Rust does. The gap that is left is a measurement: no
 hobby flight with a known build error was found

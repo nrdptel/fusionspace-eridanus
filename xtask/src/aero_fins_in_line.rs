@@ -390,8 +390,7 @@ fn grigsby(reference: &Value) -> Result<(Vec<Value>, Vec<Value>), String> {
 /// rounds it alike ([`crate::aero_blunt::sweep_number`]). A margin is a small difference of two
 /// stations several calibers down the body, so it holds fewer digits than they do. One low end
 /// read 0.05833145081438744 on the Mac and 0.05833145081456228 on Windows for ARM: 1.7e-13 apart,
-/// where the fixture check allows 1e-13. The guide quotes two decimals. Every difference in the
-/// fixture is taken from the rounded margins.
+/// where the fixture check allows 1e-13. The guide quotes two decimals.
 fn calibers(model: &str, margin_cal: f64) -> Result<f64, String> {
     crate::aero_blunt::sweep_number(&format!("{model}, a margin in calibers"), margin_cal)
 }
