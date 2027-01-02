@@ -600,20 +600,7 @@ The spread a run gives is the spread you put in. Some places to start:
   ready to fly needs a smaller mass dispersion than one weighed on paper. Drag is usually the least
   certain of the three: [Accuracy](accuracy.md) shows how far HPR Sim's drag sits from other
   programs' and from wind-tunnel data.
-- **Build errors.** No hobby maker we searched publishes one, so these are estimates from tolerances
-  and a few reported motor tests ([thrust line](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-thrust-misalignment.md),
-  [center of gravity](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md)).
-  A hobby motor plausibly sits 0.1° to 1.5° off its axis, so `--thrust-tilt-sd 0.1` is a careful
-  builder's rocket. Beyond what a design draws, such as its rail buttons, a typical build's center of gravity
-  sits 0.47 mm (0.019 in) off at 54 mm (2.1 in) across and 0.66 mm (0.026 in) at 98 mm (3.9 in). Those
-  are root mean square sizes, √2 times one axis's spread. So use about `--cg-lateral-sd 0.0003` to
-  `0.0005`. A tilt and an offset of one motor are two parts of one error: give either, or split it. Fins come from logs:
-  [42 rockets' roll](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/roll-rate-as-flown.md)
-  fits a cant of 0.38° (root mean square) averaged over the fins. If each fin erred alone, one fin's
-  spread would be near 0.7°. If a jig set them all, most of it is a shared cant and one fin's own
-  error is far less. So 0.7° is the high end. A spin spreads a crooked motor's push round, so
-  scattered fins can *shrink* the landings' spread. For a landing area, also run without them and
-  take the larger.
+- **Build errors** have [a table of their own](#build-errors), below.
 - **Wind** depends on the forecast, its age and the hour. A [sounding](glossary.md#sounding) of the
   day, or a forecast's spread between models, is a better guide than a guess.
 
@@ -695,6 +682,29 @@ spreads yet.
 - A stretched thrust curve keeps its shape.
 - The atmosphere's temperature and pressure, a motor's ignition time, a separation's trigger or
   time, and events of your own.
+
+### Build errors
+
+No hobby maker we searched publishes one, so every size here is an assumption, not a measurement.
+
+| option | assumed spread to start with | high end of the setting | estimated from |
+|---|---|---|---|
+| `--thrust-tilt-sd` | a tilt of 0.1° | a tilt of 0.5° | tolerances and a few reported motor tests ([the thrust line's note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-thrust-misalignment.md)) |
+| `--thrust-offset-sd` | leave it out | leave it out | the tilt above already stands for the whole thrust-line error |
+| `--cg-lateral-sd` | 0.0003 m (0.001 ft) | 0.0005 m (0.0016 ft) | tolerances ([the center of gravity's note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md)) |
+| `--fin-angle-sd` | leave it out | an assumed 0.7° | the roll of 42 logged rockets ([the roll note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/roll-rate-as-flown.md)) |
+
+- **Thrust line.** A hobby motor's thrust is plausibly tilted 0.1° to 1.5° off its axis, so `--thrust-tilt-sd 0.1` is
+  a careful builder's rocket.
+- **Center of gravity.** Beyond what a design draws, such as its rail buttons, a typical build sits
+  0.47 mm (0.019 in) off at 54 mm (2.1 in) across and 0.66 mm (0.026 in) at 98 mm (3.9 in). Those are root
+  mean square sizes, √2 times one axis's spread, which is what the option takes.
+- **Fins.** Those rockets' logged roll fits a cant of 0.38° (root mean square) averaged over the fins. If
+  each fin erred alone, the assumed spread of one fin's angle would be near 0.7°, the high end. If a jig
+  set them all, most of it is a shared cant and one fin's own error is far less.
+
+A spin spreads a crooked motor's push round, so scattered fins can *shrink* the landings' spread. For a
+landing area, run once without them and once at the high end, and take the larger.
 
 ## What comes next
 

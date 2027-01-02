@@ -219,7 +219,7 @@ touches_physics() {
   # What MAPLEAF's flights are flown from and with (M1.14b8, ADR-378): CI has no MAPLEAF to fly.
   grep -qE "^(validation/oracles/mapleaf/|validation/fixtures/flight/mapleaf-|crates/hpr-validate/src/mapleaf\.rs$)" <<<"$changed" && return 0
   # RocketPy's flights of rockets a little off (M1.14f1, ADR-497): CI has no RocketPy to fly them.
-  grep -qE "^validation/(oracles/rocketpy/asymmetry\.py|fixtures/flight/rocketpy-asymmetries\.json)$" <<<"$changed" && return 0
+  grep -qE "^validation/(oracles/rocketpy/(asymmetry|tip_off|flight|recovery|corrections)\.py|fixtures/(flight/rocketpy-asymmetries|design/rocketpy-rocket-mass)\.json)$" <<<"$changed" && return 0
   grep -qE "^validation/reports/(descent-wind\.(md|json)|tip-off-flights\.(md|json)|fixture-flights\.(md|json)|apogee-ranges\.(md|json)|collection-boost\.(md|json)|predictions\.sha256|m2\.7a-flights\.sha256|held-out(-fits)?\.sha256)$" <<<"$changed" && return 0
   return 1
 }

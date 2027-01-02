@@ -19,7 +19,7 @@
 //! | Kind of pair | Measured `η` | Used | Source |
 //! |---|--:|--:|---|
 //! | In line, or any pair not named below | 0.039 to 0.59 | 0.03 | Hagerty, Mach 0.03 to 0.09; Grigsby, Mach 1.62 |
-//! | Turned 45°, four and four | 0.61 to 0.86 | 0.30 | Grigsby |
+//! | Turned 45°, four and four | 0.61 to 0.87 | 0.30 | Grigsby |
 //!
 //! Grigsby's are worked out from the slopes of Table III of [NACA RM L51J15][g51] (1952), at both
 //! rolls the table gives; Hagerty's 0.8 per radian of the rear set's 20.6 is [the project's
@@ -30,7 +30,7 @@
 //! says. So a turned pair, and a **rear set that spans wider** than the one ahead, keep what Jones's
 //! slender-wing rule leaves them ([`TURNED_FLAT_SHEET_SHARE`], [`flat_sheet_share`]; [NACA Report
 //! 835][j46]) less [`FLAT_SHEET_SHORTFALL`], the most a measured share fell under that rule. No
-//! share was measured in line on a rear set over 1.16 times as wide as the set ahead.
+//! share was measured in line on a rear set over 1.17 times as wide as the set ahead.
 //!
 //! See [A fin set behind another][guide] in the guide.
 //!
@@ -177,9 +177,17 @@ pub fn flat_sheet_share(front: &FinSetShape, rear: &FinSetShape) -> f64 {
 /// ([`EQUAL_SPANS_TOLERANCE`]). A wider rear set takes [`flat_sheet_share`] less
 /// [`FLAT_SHEET_SHORTFALL`] where that is more. That needs flat fins in each set and no fewer behind than
 /// ahead ([`flat_sheet_share`] says why). Every other pair takes [`IN_LINE_SHARE`].
+///
+/// This knows of one set ahead. With more, [`least_shares`] counts all their fins.
 #[must_use]
 pub fn least_share(front: &FinSetShape, rear: &FinSetShape) -> f64 {
-    let (Some(ahead), Some(behind)) = (front.fins, rear.fins) else {
+    share_behind(front, rear, front.fins)
+}
+
+/// [`least_share`], with `fins_ahead` the fins of every set ahead of `rear` counted together
+/// ([`angles_ahead`]), `None` with tube fins among them.
+fn share_behind(front: &FinSetShape, rear: &FinSetShape, fins_ahead: Option<u32>) -> f64 {
+    let (Some(ahead), Some(behind), Some(fins_ahead)) = (front.fins, rear.fins, fins_ahead) else {
         return IN_LINE_SHARE;
     };
     let as_wide = rear.semispan_m >= (1.0 - EQUAL_SPANS_TOLERANCE) * front.semispan_m;
@@ -192,11 +200,34 @@ pub fn least_share(front: &FinSetShape, rear: &FinSetShape) -> f64 {
     } else {
         IN_LINE_SHARE
     };
-    if behind >= ahead {
+    if behind >= fins_ahead {
         kind.max(flat_sheet_share(front, rear) - FLAT_SHEET_SHORTFALL)
     } else {
         kind
     }
+}
+
+/// At how many angles round the body the fins of `ahead` stand, or `None` with tube fins among
+/// them. Fins of two sets within [`TURNED_TOLERANCE_RAD`] of each other stand at one angle. So six
+/// fins count as six whether they are drawn as one set or as two sets of three, and three sets of
+/// three in line count as three. A NaN angle counts as its own, the cautious side.
+fn angles_ahead(ahead: &[FinSetShape]) -> Option<u32> {
+    let turn = std::f64::consts::TAU;
+    let mut angles: Vec<f64> = Vec::new();
+    for set in ahead {
+        let fins = set.fins?;
+        for fin in 0..fins {
+            let angle = set.base_angle_rad + turn * f64::from(fin) / f64::from(fins);
+            let met = angles.iter().any(|other| {
+                let apart = (angle - other).rem_euclid(turn);
+                apart.min(turn - apart) <= TURNED_TOLERANCE_RAD
+            });
+            if !met {
+                angles.push(angle);
+            }
+        }
+    }
+    u32::try_from(angles.len()).ok()
 }
 
 /// A fin set or tube fin set behind another on its body, with the share of its own lift it is taken to
@@ -261,19 +292,27 @@ pub fn pairs_in_line(layout: &Layout) -> Vec<(usize, usize)> {
 
 /// Each fin or tube fin set of `layout` behind another ([`pairs_in_line`]), in the layout's order,
 /// as `(rear, front, share)`: their indices into [`Layout::components`] and the least of the
-/// [`least_share`]s its pairs give, `front` being the set that gives it.
+/// [`least_share`]s its pairs give, `front` being the set that gives it. A wider rear set takes the
+/// flat-sheet share only with no fewer fins than stand ahead of it in all the sets together, each
+/// angle counted once.
 #[must_use]
 pub fn least_shares(layout: &Layout) -> Vec<(usize, usize, f64)> {
     let pairs = pairs_in_line(layout);
     let mut shares = Vec::new();
     for (index, rear) in layout.components.iter().enumerate() {
+        let ahead: Vec<FinSetShape> = pairs
+            .iter()
+            .filter(|(behind, _)| *behind == index)
+            .filter_map(|(_, front)| layout.components.get(*front).and_then(FinSetShape::of))
+            .collect();
+        let fins_ahead = angles_ahead(&ahead);
         let least = pairs
             .iter()
             .filter(|(behind, _)| *behind == index)
             .map(|(_, front)| {
                 let ahead = layout.components.get(*front).and_then(FinSetShape::of);
                 let share = match (ahead, FinSetShape::of(rear)) {
-                    (Some(front), Some(rear)) => least_share(&front, &rear),
+                    (Some(front), Some(rear)) => share_behind(&front, &rear, fins_ahead),
                     // No body radius to measure the spans by.
                     _ => IN_LINE_SHARE,
                 };
@@ -585,6 +624,50 @@ mod tests {
                 ("middle".to_owned(), "front".to_owned(), TURNED_SHARE),
             ]
         );
+    }
+
+    /// Six fins ahead count as six however they are drawn: one set of six, two sets of three at one
+    /// station, or two one behind the other. So three fins twice as wide behind them keep the least
+    /// share. Behind two sets of three in line they keep the flat sheet's, as behind one.
+    #[test]
+    fn the_fins_ahead_are_counted_together() {
+        let share = |sets: &[(u32, f64, f64)]| {
+            let mut rocket = tandem(3, 0.15);
+            let tail = rocket.stages[0].components.last_mut().unwrap();
+            let drawn = tail.children.pop().unwrap();
+            if let Part::FinSet(set) = &mut tail.children[0].part
+                && let FinPlanform::Trapezoidal { span_m, .. } = &mut set.planform
+            {
+                *span_m *= 3.0;
+            }
+            for (index, (count, turned_deg, forward_m)) in sets.iter().enumerate() {
+                let mut front = drawn.clone();
+                front.id = format!("front-{index}");
+                front.position = Some(Position::Bottom {
+                    aft_offset_m: -forward_m,
+                });
+                if let Part::FinSet(set) = &mut front.part {
+                    set.count = *count;
+                    set.base_angle_rad += turned_deg.to_radians();
+                }
+                tail.children.push(front);
+            }
+            least_shares(&rocket.layout().unwrap())
+                .into_iter()
+                .find(|(rear, _, _)| rocket.layout().unwrap().components[*rear].id == "fins")
+                .unwrap()
+                .2
+        };
+        let alone = share(&[(3, 0.0, 0.14)]);
+        assert!(alone > 0.1, "{alone}");
+        // Six fins: one set, two at a station, and two one behind the other.
+        assert_eq!(share(&[(6, 0.0, 0.14)]), IN_LINE_SHARE);
+        assert_eq!(share(&[(3, 0.0, 0.14), (3, 60.0, 0.14)]), IN_LINE_SHARE);
+        assert_eq!(share(&[(3, 0.0, 0.14), (3, 60.0, 0.17)]), IN_LINE_SHARE);
+        // Three in line with three stand at three angles, a whole turn or a rounding apart too.
+        for turned_deg in [0.0, 120.0, 360.0, -0.5] {
+            assert_eq!(share(&[(3, 0.0, 0.14), (3, turned_deg, 0.14)]), alone);
+        }
     }
 
     /// The model names the same component the layout does: the one whose center of pressure lies at

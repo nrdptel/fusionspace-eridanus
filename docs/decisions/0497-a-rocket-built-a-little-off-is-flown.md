@@ -50,13 +50,13 @@ high, the safe side for a waiver. Off a tilted rail one error can move either on
 5. **Each is a scatter in a Monte Carlo run,** as `--thrust-tilt-sd`, `--thrust-offset-sd`,
    `--cg-lateral-sd` and `--fin-angle-sd`, and in Python. Each cross axis takes its own normal draw,
    which points the error evenly all round. Each motor of a cluster takes its own thrust line, as each
-   sits in its own tube. A run that scatters none draws none, and its flights and exports are as they
-   were.
+   sits in its own tube. A run that scatters none draws none: its flights are as they were, and its
+   export has no column for them.
 6. **None has a default.** No measured spread of a hobby rocket's thrust line or center of gravity was found to
    set one by, and logged roll gives only the fins' average. The guide gives starting values, and says
    they are estimates.
 7. **RocketPy is the reference, and the bars came first.** Its thirteen example rockets fly in still
-   air as drawn, then with one error at a time: a thrust line 1 mm (0.04 in) or 0.1° off, a center of
+   air, on a drag coefficient of 0.5 in both codes, as drawn, then with one error at a time: a thrust line 1 mm (0.04 in) or 0.1° off, a center of
    gravity 1 mm off, every fin up to 0.25° off with no net spin, and one fin 0.25° off. What is
    compared is what the error moves. On RocketPy's own normal force, HPR Sim's move of the apogee's
    height, the apogee's place and the landing must each be within 5% of RocketPy's, or 0.1% of the
@@ -75,13 +75,15 @@ high, the safe side for a waiver. Off a tilted rail one error can move either on
   Juno III's and Prometheus's, by up to 1.7 times the bar. RocketPy's normal force is the drawn
   rocket's, so a turned fin still pushed with HPR Sim's own slope.
 - **A single turned fin spins the rocket faster in RocketPy.** Five of those flights miss, by up to 2.1
-  times the bar. RocketPy's separate fins damp a spin 27% to 32% less than Barrowman's sum along the
+  times the bar. RocketPy's separate fins damp a spin 26% to 32% less than Barrowman's sum along the
   span, which HPR Sim takes: at one point each, and with the body's factor for a cant in place of
   the larger one for a spin. Neither is settled for a hobby rocket: below
   Mach 1.5, measurements put Barrowman's damping high ([the roll model](../physics/aero.md#roll-forcing-and-damping)).
-- **Those two differences are all of it.** The 26 flights with a turned fin were flown again without
-  them, and all 26 are inside every bar. The apogee's place and the landing move within 0.9% of what
-  they move in RocketPy.
+- **Without those two differences every flight is inside its bars.** The 26 flights with a turned fin were
+  flown again: HPR Sim on RocketPy's slope for the fin and, with one fin turned, RocketPy with
+  Barrowman's damping. The apogee's place and the landing move within 0.9% of what they move in
+  RocketPy. The apogee's height closes less well: HPR Sim's comes out lower on all 26, by 0.02 m to
+  1.84 m, at most 0.05% of the apogee. Why isn't known.
 - **The bar on the apogee's height says little.** 0.1% of the apogee sets it on every flight, and on 13
   of the 65 RocketPy's own change is smaller. The apogee's place and the landing are the test, and
   every one of RocketPy's moves there is more than five times that floor. With one fin off, though,

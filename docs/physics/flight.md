@@ -42,10 +42,10 @@ as its motor burns.
 - **What it leaves out:** staging and delayed ignition (both on [Staging](staging.md)) and
   turbulence. A motor or fins a little out of line are flown only when you give them. A center of
   gravity off the axis is flown only as the design draws it ([A rocket built a little off](asymmetries.md)). A typical build's center of
-  gravity is assumed to sit 0.5 mm (0.020 in) to 0.75 mm (0.030 in) off
-  ([evidence row G15](../evidence.md#g15)). Left out, the drift at apogee
-  reads 14 m (46 ft) to 76 m (249 ft) short, and the height 0.07% to 0.13% high. That is worked out on two
-  invented rockets ([the note][lateral-cg]). Tip-off (the pivot as the rocket leaves the rail) is
+  gravity is assumed to sit 0.5 mm (0.020 in) to 0.75 mm (0.030 in) off, what the design draws
+  included ([a note's estimate][lateral-cg], not a measurement; [evidence row G15](../evidence.md#g15)). Left out, the drift at apogee reads
+  14 m (46 ft) to 76 m (249 ft) short, and the height 0.07% to 0.13% high. That is worked out on two
+  invented rockets that don't roll, off a vertical rail in calm air. Tip-off (the pivot as the rocket leaves the rail) is
   flown by default for a design with two or more rail guides at different stations
   ([Tip-off](#tip-off)). That phase is held
   to RocketPy's on RocketPy's normal force, and on HPR Sim's own in still air only. RocketPy's

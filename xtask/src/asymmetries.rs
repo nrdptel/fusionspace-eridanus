@@ -305,8 +305,14 @@ fn reading_of(flights: &[&Value]) -> Result<Value, String> {
         .collect();
     if !again.is_empty() {
         let mut inside = 0;
+        // HPR Sim's change in the apogee's height less RocketPy's, m, with its sign: what the two
+        // known differences leave.
+        let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
         for flight in &again {
             inside += usize::from(list(&flight["traced"]["differences"], "past")?.is_empty());
+            let height = |of: &Value| number(of, "apogee_height_m");
+            let left = height(&flight["traced"]["moved"])? - height(&flight["traced"]["rocketpy"])?;
+            (least, most) = (least.min(left), most.max(left));
         }
         out.insert(
             "traced".to_owned(),
@@ -314,6 +320,7 @@ fn reading_of(flights: &[&Value]) -> Result<Value, String> {
                 "flights": again.len(),
                 "inside_every_bar": inside,
                 "largest_share_of_the_bar": largest_shares(&again, "traced")?,
+                "apogee_height_left_m": [least, most],
             }),
         );
     }
@@ -768,7 +775,8 @@ fn misses(reading: &Value) -> Result<String, String> {
          not the larger one Barrowman gives a spin. So the rocket spins faster than Barrowman's damping \
          lets it, and the push is spread round sooner.\n\n\
          Each is flown again with both differences taken away: HPR Sim on RocketPy's slope for the \
-         fin, against RocketPy with Barrowman's damping. A miss is traced when that pair is inside \
+         fin, against RocketPy with Barrowman's damping where one fin is turned. Fins turned all to \
+         one side don't spin the rocket, so there RocketPy's flight is the same one. A miss is traced when that pair is inside \
          every bar. {again}\n\n\
          | rocket | error | move past its bar | traced |\n|---|---|---|---|\n{rows}"
     ))
@@ -777,6 +785,7 @@ fn misses(reading: &Value) -> Result<String, String> {
 /// How every pair with the known differences taken away fares, a miss's or not.
 fn replays(reading: &Value) -> Result<String, String> {
     let (mut pairs, mut inside, mut largest) = (0.0, 0.0, 0.0_f64);
+    let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
     for error in BuildError::ALL {
         let part = &reading[error.key()]["traced"];
         if part.is_null() {
@@ -787,11 +796,21 @@ fn replays(reading: &Value) -> Result<String, String> {
         for (name, _) in MOVES {
             largest = largest.max(number(&part["largest_share_of_the_bar"], name)?);
         }
+        let [low, high] = parts(part, "apogee_height_left")?;
+        (least, most) = (least.min(low), most.max(high));
     }
+    let side = if most < 0.0 {
+        ", always lower in HPR Sim, and why isn't known"
+    } else {
+        ""
+    };
     Ok(format!(
         "Of all {pairs} such pairs, a miss's or not, {inside} are inside every bar, and the largest \
-         difference is {} of its bar.",
-        fixed(largest, 2)
+         difference is {} of its bar. What is left isn't nothing. HPR Sim's change in the apogee's \
+         height less RocketPy's is {} to {} m{side}.",
+        fixed(largest, 2),
+        fixed(least, 2),
+        fixed(most, 2)
     ))
 }
 
@@ -1054,10 +1073,15 @@ mod tests {
             (held(&flights), traced(&flights)),
             (json!(false), json!(false))
         );
-        let against = |theirs: &Value| differences(&missed, theirs, 1000.0).unwrap();
+        let against = |theirs: &Value| {
+            json!({
+                "moved": missed, "rocketpy": theirs,
+                "differences": differences(&missed, theirs, 1000.0).unwrap(),
+            })
+        };
         for (like_for_like, is_traced) in [(against(&missed), true), (against(&theirs), false)] {
             let mut again = flights.clone();
-            again.last_mut().unwrap()["traced"] = json!({ "differences": like_for_like });
+            again.last_mut().unwrap()["traced"] = like_for_like;
             assert_eq!(held(&again), false);
             assert_eq!(traced(&again), is_traced);
             let page = misses(&reading(&again).unwrap()).unwrap();
@@ -1066,9 +1090,9 @@ mod tests {
         // Every flight flown again counts, not the misses' alone: here the miss is traced, and a
         // flight inside its bars is past them once the known differences are taken away.
         let mut again = flights.clone();
-        again.last_mut().unwrap()["traced"] = json!({ "differences": against(&missed) });
+        again.last_mut().unwrap()["traced"] = against(&missed);
         let fin = again.iter_mut().find(|flight| flight["error"] == "one_fin");
-        fin.unwrap()["traced"] = json!({ "differences": against(&theirs) });
+        fin.unwrap()["traced"] = against(&theirs);
         assert_eq!(traced(&again), true);
         let read = reading(&again).unwrap();
         let pairs = &read["one_fin"]["traced"];
@@ -1078,8 +1102,19 @@ mod tests {
         let share = &pairs["largest_share_of_the_bar"]["landing_point"];
         assert!((share.as_f64().unwrap() - 20.0).abs() < 1e-9, "{share}");
         let said = "Of all 2 such pairs, a miss's or not, 1 are inside every bar, and the largest \
-                    difference is 20.00 of its bar.";
+                    difference is 20.00 of its bar. What is left isn't nothing. HPR Sim's change in \
+                    the apogee's height less RocketPy's is 0.00 to 0.00 m.";
         assert_eq!(replays(&read).unwrap(), said);
+        // Lower on both, it says so, and by how much.
+        for (flight, height) in again.iter_mut().rev().take(2).zip([-0.75, -1.5]) {
+            flight["traced"] = against(&theirs);
+            flight["traced"]["moved"]["apogee_height_m"] = json!(height);
+        }
+        let said = replays(&reading(&again).unwrap()).unwrap();
+        assert!(
+            said.ends_with("is -1.00 to -0.25 m, always lower in HPR Sim, and why isn't known."),
+            "{said}"
+        );
         assert!(reading(&flights).unwrap()["one_fin"]["traced"].is_null());
         let read = reading(&flights).unwrap();
         // RocketPy's moves are 0.5 m, 50 m and 100 m, against 1 m of the 1000 m apogee.

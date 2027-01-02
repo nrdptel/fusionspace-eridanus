@@ -868,7 +868,8 @@ pub enum KnownIssue {
     /// flight, and not in OpenRocket's; no measurement sizes it.
     OffAxisCenterOfGravity,
     /// [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134): a built rocket's center
-    /// of gravity off its axis, which no design file holds, is left out. A research note infers
+    /// of gravity off its axis, by an amount no design file holds, is left out unless a flight or a run is
+    /// given one. A research note infers
     /// 0.5 mm to 0.75 mm for a typical build, 1.8 mm to 3.1 mm with every tolerance at its limit;
     /// no hobby offset is published. In boost it turns the path like a thrust offset, 2.0° to 4.4°
     /// per mm by burnout, so leaving it out reads the drift too near nominal, the side
@@ -2128,7 +2129,7 @@ impl IssueWarning {
                 };
                 format!(
                     "the center of gravity sits {offset} off the rocket's axis, as an off-axis lug, \
-                     rail button, pod or mass puts it. HPR Sim flies the moment the thrust makes \
+                     rail button, pod or mass, or a scatter you asked for, puts it. HPR Sim flies the moment the thrust makes \
                      about it, OpenRocket's flights don't, and no reference measures which is right: \
                      no logged calm, vertical flight of such a rocket was found (#668). \
                      The moment turns with the offset's side, so against a wind or a tilted rail the \
@@ -2480,7 +2481,7 @@ impl IssueWarning {
                 };
                 format!(
                     "the rocket meets the air at {angle}{time}, within {HIGH_ANGLE_GRACE_S:.0} s \
-                     of leaving the rail, as a crosswind turns it. From {}° to {}° HPR Sim's normal \
+                     of leaving the rail, as a crosswind or an off-axis push turns it. From {}° to {}° HPR Sim's normal \
                      force is checked on seven finned models in wind tunnels, not on a real flight. \
                      It averages {:.0}% low to {:.0}% high there, with its center of pressure {} \
                      calibers too far forward to {} too far aft. On RocketPy's thirteen example \
@@ -2501,11 +2502,12 @@ impl IssueWarning {
             // The sizes: `docs/research/lateral-cg-offset.md`, its summary and its table of what
             // leaving the offset out does.
             KnownIssue::BuiltCenterOfGravityOffAxis => "a built rocket's center of gravity sits \
-                 a little off its axis, which no design file holds, and HPR Sim flies it on the \
-                 axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm \
+                 a little off its axis, by an amount no design file holds. HPR Sim flies it where \
+                 the design puts it, moved only by a scatter you ask for. A research note infers \
+                 0.5 mm to 0.75 mm for a typical build, and 1.8 mm \
                  to 3.1 mm with every tolerance at its limit. No hobby offset is published, so \
                  these are assumed figures. In boost the offset turns the path as a thrust offset \
-                 does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near \
+                 does, 2.0° to 4.4° per mm by burnout. Unscattered, the drift at apogee reads too near \
                  nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on \
                  two invented rockets off a vertical rail in calm air. That flatters a range or a \
                  safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and \
@@ -7557,7 +7559,8 @@ mod tests {
         };
         let message = warning.message();
         assert!(
-            message.starts_with("issue #219: the center of gravity sits 0.250 mm off"),
+            message.starts_with("issue #219: the center of gravity sits 0.250 mm off")
+                && message.contains("or a scatter you asked for, puts it"),
             "{message}"
         );
         assert!(
@@ -10061,7 +10064,8 @@ mod tests {
             "issue #2134: a built rocket's center of gravity sits a little off its axis",
             "0.5 mm to 0.75 mm for a typical build",
             "2.0° to 4.4° per mm by burnout",
-            "the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and \
+            "HPR Sim flies it where the design puts it, moved only by a scatter you ask for",
+            "Unscattered, the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and \
              56 m to 262 m at the limit",
             "That flatters a range or a safety area",
             "0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit",

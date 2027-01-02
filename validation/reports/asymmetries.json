@@ -837,22 +837,22 @@
           "apogee_height_bar_m": 0.540132411001862,
           "apogee_height_m": 0.003490667977530393,
           "apogee_point_bar_m": 1.1409379222111231,
-          "apogee_point_m": 0.20940058514625648,
+          "apogee_point_m": 0.20940058514625298,
           "landing_point_bar_m": 1.4804702146661413,
-          "landing_point_m": 0.3699598557721849,
+          "landing_point_m": 0.3699598557722848,
           "past": []
         },
         "moved": {
           "apogee_height_m": 0.020959621715292087,
           "apogee_point_m": [
-            -22.609359483577187,
-            0.00990236588267912
+            -22.60935948357719,
+            0.009902365882672015
           ],
           "burnout_roll_rate_rad_s": -2.3553408199777955e-21,
           "burnout_turn_deg": 1.4519068292127124,
           "landing_point_m": [
-            -29.23942130705554,
-            0.040347059541652186
+            -29.23942130705544,
+            0.04034705954177298
           ]
         }
       },
@@ -861,22 +861,22 @@
           "apogee_height_bar_m": 0.540132411001862,
           "apogee_height_m": 0.005166682886510898,
           "apogee_point_bar_m": 1.1409379222111231,
-          "apogee_point_m": 0.074055431592814,
+          "apogee_point_m": 0.0740554315928185,
           "landing_point_bar_m": 1.4804702146661413,
-          "landing_point_m": 0.16756854097314958,
+          "landing_point_m": 0.16756854097310814,
           "past": []
         },
         "moved": {
           "apogee_height_m": 0.019283606806311582,
           "apogee_point_m": [
-            -22.744746523228574,
-            0.008642291177300976
+            -22.74474652322857,
+            0.00864229117727433
           ],
           "burnout_roll_rate_rad_s": -3.41108917362799e-21,
           "burnout_turn_deg": 1.4603641559415512,
           "landing_point_m": [
-            -29.441828800713616,
-            0.03647589530313766
+            -29.441828800713658,
+            0.0364758953030595
           ]
         }
       },
@@ -904,22 +904,22 @@
           "apogee_height_bar_m": 0.540132411001862,
           "apogee_height_m": 0.005116251278536765,
           "apogee_point_bar_m": 2.0255806927942586,
-          "apogee_point_m": 0.7138837197351782,
+          "apogee_point_m": 0.7138837197351712,
           "landing_point_bar_m": 2.6241040805513864,
-          "landing_point_m": 1.1014058667405588,
+          "landing_point_m": 1.1014058667406574,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.40169763557912574,
           "apogee_point_m": [
-            -39.797739031658615,
-            0.005965601058312231
+            -39.79773903165862,
+            0.0059656010583051255
           ],
           "burnout_roll_rate_rad_s": 2.882354551570691e-21,
           "burnout_turn_deg": 2.5557838335779928,
           "landing_point_m": [
-            -51.380692508796294,
-            -0.023482621922227054
+            -51.380692508796194,
+            -0.02348262192210626
           ]
         }
       },
@@ -928,22 +928,22 @@
           "apogee_height_bar_m": 0.540132411001862,
           "apogee_height_m": 0.01408374076572727,
           "apogee_point_bar_m": 2.0255806927942586,
-          "apogee_point_m": 0.25065844398332376,
+          "apogee_point_m": 0.25065844398214304,
           "landing_point_bar_m": 2.6241040805513864,
-          "landing_point_m": 0.4529005773955116,
+          "landing_point_m": 0.4529005773952981,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.4208976276233898,
           "apogee_point_m": [
-            -40.261019507871126,
-            0.004037584100974101
+            -40.26101950787229,
+            0.004037584101665104
           ],
           "burnout_roll_rate_rad_s": -3.1911081075335177e-21,
           "burnout_turn_deg": 2.585133681322574,
           "landing_point_m": [
-            -52.02925732207794,
-            -0.02538935167357792
+            -52.02925732207815,
+            -0.025389351673560157
           ]
         }
       },
@@ -971,22 +971,22 @@
           "apogee_height_bar_m": 0.540132411001862,
           "apogee_height_m": 0.006445668523042514,
           "apogee_point_bar_m": 1.124754889697188,
-          "apogee_point_m": 0.21513118816486962,
+          "apogee_point_m": 0.21513118816487675,
           "landing_point_bar_m": 1.446470254985154,
-          "landing_point_m": 0.39119319418975407,
+          "landing_point_m": 0.3911931941896521,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.6351580226262286,
           "apogee_point_m": [
-            22.27995950630727,
-            -0.026400842304541428
+            22.279959506307264,
+            -0.026400842304548533
           ],
           "burnout_roll_rate_rad_s": 0.00005567893078894727,
           "burnout_turn_deg": 1.4385353030535482,
           "landing_point_m": [
-            28.53798765358777,
-            -0.142569763568833
+            28.53798765358787,
+            -0.1425697635687122
           ]
         }
       },
@@ -995,22 +995,22 @@
           "apogee_height_bar_m": 0.540132411001862,
           "apogee_height_m": 0.002602507321171288,
           "apogee_point_bar_m": 1.124754889697188,
-          "apogee_point_m": 0.08500992933778835,
+          "apogee_point_m": 0.08500992933776766,
           "landing_point_bar_m": 1.446470254985154,
-          "landing_point_m": 0.18861290787770996,
+          "landing_point_m": 0.18861290787782722,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.6442061984704424,
           "apogee_point_m": [
-            22.410124908498005,
-            -0.027663093069525857
+            22.410124908498027,
+            -0.02766309306954362
           ],
           "burnout_roll_rate_rad_s": 0.000055646852609348834,
           "burnout_turn_deg": 1.4466770364048827,
           "landing_point_m": [
-            28.740608966127933,
-            -0.14125863675878136
+            28.74060896612782,
+            -0.14125863675888084
           ]
         }
       },
@@ -1038,22 +1038,22 @@
           "apogee_height_bar_m": 0.5401325127232205,
           "apogee_height_m": 0.0478139902387511,
           "apogee_point_bar_m": 0.79044831104692,
-          "apogee_point_m": 0.04540740115439719,
+          "apogee_point_m": 0.0454074011559147,
           "landing_point_bar_m": 1.0475189988938127,
-          "landing_point_m": 0.021307318254160258,
+          "landing_point_m": 0.021307318253721248,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.5094880862766331,
           "apogee_point_m": [
-            -0.006666674804550965,
-            15.854360910409943
+            -0.0066666748038617385,
+            15.854360910411446
           ],
           "burnout_roll_rate_rad_s": 1.2384934500625838e-16,
           "burnout_turn_deg": 0.80566380951856,
           "landing_point_m": [
-            -0.08381231327442507,
-            20.92954581977408
+            -0.08381231327417638,
+            20.92954581977447
           ]
         }
       },
@@ -1062,22 +1062,22 @@
           "apogee_height_bar_m": 0.5401325127232205,
           "apogee_height_m": 0.047136671016346554,
           "apogee_point_bar_m": 0.79044831104692,
-          "apogee_point_m": 0.016694559852593695,
+          "apogee_point_m": 0.016694559852616545,
           "landing_point_bar_m": 1.0475189988938127,
-          "landing_point_m": 0.08320402146986422,
+          "landing_point_m": 0.0832040214701147,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.5088107670542286,
           "apogee_point_m": [
-            -0.00620109118904999,
-            15.792333633068123
+            -0.006201091189051766,
+            15.7923336330681
           ],
           "burnout_roll_rate_rad_s": 1.2385442775579944e-16,
           "burnout_turn_deg": 0.8063242051903152,
           "landing_point_m": [
-            -0.07968912528058425,
-            20.867033929197827
+            -0.07968912528073702,
+            20.86703392919758
           ]
         }
       },
@@ -1100,22 +1100,22 @@
           "apogee_height_bar_m": 0.5401325127232205,
           "apogee_height_m": 0.04734791658688664,
           "apogee_point_bar_m": 0.79044831104692,
-          "apogee_point_m": 0.012302832351039317,
+          "apogee_point_m": 0.012302832351061197,
           "landing_point_bar_m": 1.0475189988938127,
-          "landing_point_m": 0.07739962639332572,
+          "landing_point_m": 0.07739962639321933,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.5090220126247686,
           "apogee_point_m": [
-            -0.006204833475859317,
-            15.796747839098872
+            -0.006204833475868199,
+            15.796747839098849
           ],
           "burnout_roll_rate_rad_s": 1.238633979069002e-16,
           "burnout_turn_deg": 0.8065430948532204,
           "landing_point_m": [
-            -0.07971722273157766,
-            20.872839122361025
+            -0.07971722273159187,
+            20.872839122361132
           ]
         },
         "rocketpy": {
@@ -1142,9 +1142,9 @@
           "apogee_height_bar_m": 0.5401325127232205,
           "apogee_height_m": 0.05709069222427843,
           "apogee_point_bar_m": 0.5401325127232205,
-          "apogee_point_m": 0.8374186909227802,
+          "apogee_point_m": 0.8374186909227719,
           "landing_point_bar_m": 0.5401325127232205,
-          "landing_point_m": 1.1401167971882356,
+          "landing_point_m": 1.1401167971883865,
           "past": [
             "apogee_point",
             "landing_point"
@@ -1153,14 +1153,14 @@
         "moved": {
           "apogee_height_m": -0.2561265846652532,
           "apogee_point_m": [
-            2.994267378625368,
-            8.188209134574832
+            2.994267378625363,
+            8.188209134574825
           ],
           "burnout_roll_rate_rad_s": -0.6230945836522197,
           "burnout_turn_deg": 0.5316045046853167,
           "landing_point_m": [
-            4.065777296121688,
-            10.420893351567678
+            4.065777296121787,
+            10.420893351567798
           ]
         }
       },
@@ -1169,9 +1169,9 @@
           "apogee_height_bar_m": 0.5401325127232205,
           "apogee_height_m": 0.0581225608417526,
           "apogee_point_bar_m": 0.5401325127232205,
-          "apogee_point_m": 0.8371450283129753,
+          "apogee_point_m": 0.8371450283129324,
           "landing_point_bar_m": 0.5401325127232205,
-          "landing_point_m": 1.1545875360305644,
+          "landing_point_m": 1.154587536030445,
           "past": [
             "apogee_point",
             "landing_point"
@@ -1180,14 +1180,14 @@
         "moved": {
           "apogee_height_m": -0.25715845328272735,
           "apogee_point_m": [
-            2.9655092248410035,
-            8.196311580121767
+            2.965509224840977,
+            8.19631158012173
           ],
           "burnout_roll_rate_rad_s": -0.6230944770106887,
           "burnout_turn_deg": 0.5319175545956282,
           "landing_point_m": [
-            4.034379099465859,
-            10.450025300524356
+            4.034379099465813,
+            10.450025300524246
           ]
         }
       },
@@ -1210,22 +1210,22 @@
           "apogee_height_bar_m": 0.5401325127232205,
           "apogee_height_m": 0.020892941311672075,
           "apogee_point_bar_m": 0.5401325127232205,
-          "apogee_point_m": 0.007348028322236635,
+          "apogee_point_m": 0.007348028322265683,
           "landing_point_bar_m": 0.5622645526188589,
-          "landing_point_m": 0.04044322699766327,
+          "landing_point_m": 0.04044322699780585,
           "past": []
         },
         "moved": {
           "apogee_height_m": -0.2572542211161135,
           "apogee_point_m": [
-            2.966504811167514,
-            8.19851903488833
+            2.9665048111675336,
+            8.1985190348883
           ],
           "burnout_roll_rate_rad_s": -0.6230957682389606,
           "burnout_turn_deg": 0.5320614258924524,
           "landing_point_m": [
-            4.035720254339829,
-            10.45283087445111
+            4.035720254339747,
+            10.452830874450989
           ]
         },
         "rocketpy": {
@@ -1661,22 +1661,22 @@
           "apogee_height_bar_m": 0.7754226484869164,
           "apogee_height_m": 0.0900052174438315,
           "apogee_point_bar_m": 2.364057557080222,
-          "apogee_point_m": 0.9646804488147297,
+          "apogee_point_m": 0.9646804488147347,
           "landing_point_bar_m": 2.9203233549481227,
-          "landing_point_m": 0.9188823443317715,
+          "landing_point_m": 0.9188823443319672,
           "past": []
         },
         "moved": {
           "apogee_height_m": 1.7958768973865062,
           "apogee_point_m": [
-            -44.34034699190846,
-            19.01511708352777
+            -44.34034699190849,
+            19.015117083527713
           ],
           "burnout_roll_rate_rad_s": 1.7122158148698534e-19,
           "burnout_turn_deg": 2.2159796000763916,
           "landing_point_m": [
-            -54.496512483079854,
-            23.166432794825795
+            -54.49651248308005,
+            23.166432794825823
           ]
         }
       },
@@ -1752,22 +1752,22 @@
           "apogee_height_bar_m": 0.7754226484869164,
           "apogee_height_m": 0.21099501736830462,
           "apogee_point_bar_m": 3.682157642747199,
-          "apogee_point_m": 0.11235011107340324,
+          "apogee_point_m": 0.11235011107338132,
           "landing_point_bar_m": 4.552439307696292,
-          "landing_point_m": 0.28663559646451836,
+          "landing_point_m": 0.2866355964642944,
           "past": []
         },
         "moved": {
           "apogee_height_m": 1.6581299408237555,
           "apogee_point_m": [
-            -67.68822542760252,
+            -67.68822542760256,
             28.779086206781926
           ],
           "burnout_roll_rate_rad_s": -6.0489221159826485e-18,
           "burnout_turn_deg": 3.3816006199471143,
           "landing_point_m": [
-            -83.39306293435739,
-            35.83057095949306
+            -83.39306293435736,
+            35.83057095949354
           ]
         }
       },
@@ -1990,22 +1990,22 @@
           "apogee_height_bar_m": 0.7754229199962451,
           "apogee_height_m": 0.041064836661689696,
           "apogee_point_bar_m": 0.7754229199962451,
-          "apogee_point_m": 0.19850800365274013,
+          "apogee_point_m": 0.1985080036579006,
           "landing_point_bar_m": 0.7754229199962451,
-          "landing_point_m": 0.23577863645449243,
+          "landing_point_m": 0.23577863645748887,
           "past": []
         },
         "moved": {
           "apogee_height_m": -1.1729785108291253,
           "apogee_point_m": [
-            5.719682349861074,
-            5.58540620014783
+            5.719682349867043,
+            5.585406200152363
           ],
           "burnout_roll_rate_rad_s": -1.4716920936684585,
           "burnout_turn_deg": 0.4152019378002849,
           "landing_point_m": [
-            6.980980489572261,
-            6.786957822595127
+            6.980980489575899,
+            6.786957822598367
           ]
         }
       },
@@ -2028,22 +2028,22 @@
           "apogee_height_bar_m": 0.7754229199962451,
           "apogee_height_m": 0.04472257980205541,
           "apogee_point_bar_m": 0.7754229199962451,
-          "apogee_point_m": 0.02091138166752601,
+          "apogee_point_m": 0.020911381667573083,
           "landing_point_bar_m": 0.7754229199962451,
-          "landing_point_m": 0.03624480921457566,
+          "landing_point_m": 0.03624480921475756,
           "past": []
         },
         "moved": {
           "apogee_height_m": -1.17362085700006,
           "apogee_point_m": [
-            5.722953871349318,
-            5.587630944575793
+            5.722953871349262,
+            5.587630944575778
           ],
           "burnout_roll_rate_rad_s": -1.4718515925781654,
           "burnout_turn_deg": 0.4154003322555876,
           "landing_point_m": [
-            6.984963318707258,
-            6.789660056943205
+            6.984963318707145,
+            6.789660056943063
           ]
         },
         "rocketpy": {
@@ -5648,11 +5648,11 @@
       "recorded_normal_force": {
         "flights": 13,
         "inside_every_bar": 13,
-        "largest_landing_difference_percent_of_the_move": 0.6519764482804585,
+        "largest_landing_difference_percent_of_the_move": 0.6519764482808638,
         "largest_share_of_the_bar": {
           "apogee_height": 0.10721905252491742,
           "apogee_point": 0.09134494278060316,
-          "landing_point": 0.13039528965609168
+          "landing_point": 0.13039528965617275
         },
         "past": []
       },
@@ -5681,7 +5681,7 @@
           "most": 2.356644397985822
         },
         "landing_m": {
-          "least": 20.929713632199537,
+          "least": 20.929713632199924,
           "median": 164.729599979736,
           "most": 366.4651141816016
         },
@@ -5745,6 +5745,10 @@
         "landing_point": 0
       },
       "traced": {
+        "apogee_height_left_m": [
+          -1.838744136337482,
+          -0.04734791658688664
+        ],
         "flights": 13,
         "inside_every_bar": 13,
         "largest_share_of_the_bar": {
@@ -5780,7 +5784,7 @@
         "landing_percent_of_apogee": {
           "least": 0.6224636963405633,
           "median": 1.2759962013476398,
-          "most": 2.0702414984911335
+          "most": 2.070241498491161
         }
       },
       "own_normal_force": {
@@ -5789,7 +5793,7 @@
         "largest_landing_difference_percent_of_the_move": 20.738136037666102,
         "largest_share_of_the_bar": {
           "apogee_height": 0.3460668212576144,
-          "apogee_point": 1.5503948960611778,
+          "apogee_point": 1.5503948960611624,
           "landing_point": 2.809356366777464
         },
         "past": [
@@ -5849,8 +5853,8 @@
         "largest_landing_difference_percent_of_the_move": 15.4606813697093,
         "largest_share_of_the_bar": {
           "apogee_height": 0.439248149159114,
-          "apogee_point": 1.5498882377812955,
-          "landing_point": 2.1376005125286883
+          "apogee_point": 1.5498882377812158,
+          "landing_point": 2.137600512528467
         },
         "past": [
           {
@@ -5901,6 +5905,10 @@
         "landing_point": 0
       },
       "traced": {
+        "apogee_height_left_m": [
+          -0.7244520963167815,
+          -0.020892941311672075
+        ],
         "flights": 13,
         "inside_every_bar": 13,
         "largest_share_of_the_bar": {
@@ -5961,11 +5969,11 @@
       "recorded_normal_force": {
         "flights": 13,
         "inside_every_bar": 13,
-        "largest_landing_difference_percent_of_the_move": 0.5659301325793228,
+        "largest_landing_difference_percent_of_the_move": 0.5659301325791829,
         "largest_share_of_the_bar": {
           "apogee_height": 0.0970546916020044,
-          "apogee_point": 0.06490750298604811,
-          "landing_point": 0.11318602651586457
+          "apogee_point": 0.06490750298605205,
+          "landing_point": 0.11318602651583658
         },
         "past": []
       },
@@ -6026,11 +6034,11 @@
       "recorded_normal_force": {
         "flights": 13,
         "inside_every_bar": 13,
-        "largest_landing_difference_percent_of_the_move": 0.8629622977842146,
+        "largest_landing_difference_percent_of_the_move": 0.8629622977838077,
         "largest_share_of_the_bar": {
           "apogee_height": 0.27210324302497424,
-          "apogee_point": 0.12374646187881272,
-          "landing_point": 0.1725924595568429
+          "apogee_point": 0.12374646187822981,
+          "landing_point": 0.17259245955676153
         },
         "past": []
       },

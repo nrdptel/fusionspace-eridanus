@@ -485,8 +485,9 @@ These are left out of a flight, or approximated:
 - small build errors, unless you give them. A motor can push slightly off the rocket's axis. A center
   of gravity can sit to one side, and a fin can be glued on a little crooked. `hpr sim` flies the rocket
   as drawn, so it shows none of the spread these cause. A typical build's center of gravity is assumed
-  to sit 0.5 mm (0.020 in) to 0.75 mm (0.030 in) off the axis ([evidence row G15](evidence.md#g15)).
-  On two invented rockets that moves the apogee 14 m (46 ft) to 76 m (249 ft) to the side. `hpr mc`
+  to sit 0.5 mm (0.020 in) to 0.75 mm (0.030 in) off the axis, what the design draws included
+  ([a note's estimate](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md),
+  not a measurement; [evidence row G15](evidence.md#g15)). On two invented rockets off a vertical rail in calm air, that moves the apogee 14 m (46 ft) to 76 m (249 ft) to the side. `hpr mc`
   can scatter all of them ([A rocket built a little off](physics/asymmetries.md));
 - turbulence: the model exists, but a flight doesn't use it
   ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39);

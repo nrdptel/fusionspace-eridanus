@@ -2872,13 +2872,16 @@ $$
 {C_{L\alpha}^{\,\mathrm{rear}} - C_{L\alpha}^{\,\mathrm{body}}}
 $$
 
-At 1 it lifts as if alone, as the sum takes it. Grigsby measured each of those four slopes. Hagerty ran no model with the
-rear set alone, so his shares are over the 20.6 per radian Barrowman's method gives it. Near 0° they come to:
+At 1 it lifts as if alone, as the sum takes it. Two reports give it. C. E. Grigsby (NACA RM L51J15, 1952) measured each of
+those four slopes on 28 models at Mach 1.62. Hagerty's 1975 student paper
+([our reading](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md)) tested a two-stage
+model rocket at low speed. He ran no model with the rear set alone, so his shares are over the 20.6 per radian Barrowman's
+method gives it. Near 0° they come to:
 
 | Kind of pair | Least share | Greatest share | Used share | Tested by |
 |---|--:|--:|--:|---|
 | In line, and any pair not named below | 0.039 | 0.59 | 0.03 | Hagerty, Mach 0.03 to 0.09; Grigsby, Mach 1.62 |
-| Turned 45°, four fins and four | 0.61 | 0.86 | 0.30 | Grigsby, Mach 1.62 |
+| Turned 45°, four fins and four | 0.61 | 0.87 | 0.30 | Grigsby, Mach 1.62 |
 
 *In line,* the share used is the least of all, rounded down. It is Hagerty's, a fit to a graph read by eye: 0.04 ± 0.08, one
 standard error. So the booster's fins may have added nothing, which would take 0.14 calibers more off that model's margin.
@@ -2893,12 +2896,13 @@ $$
 \eta_J = 1 - \left(\frac{e_{\mathrm{front}}}{e_{\mathrm{rear}}}\right)^2
 $$
 
-On Hagerty's model that is 0.289, and the least share is 0.039. The rule read 0.25 over the measured share there, the most
-it missed by on any model. The low end takes that off, rounded up to 0.26, wherever it uses the rule:
+On Hagerty's model that is 0.289, and the least share is 0.039. The share measured there is 0.25 under the rule's, the
+most any fell under it. The low end takes that off, rounded up to 0.26, wherever it uses the rule:
 
 - **A rear set that spans wider** keeps $\eta_J - 0.26$ where that is more than 0.03. For fins in line that starts where the
   rear set's $e$ is 1.19 times the front one's. With $e$ twice the front set's, the rule's share is 0.75 and the
-  set keeps 0.49. It takes flat fins in both sets and no fewer behind than ahead. Behind more fins than its own, a set can keep less than the rule says.
+  set keeps 0.49. It takes flat fins in both sets and no fewer behind than ahead. With more sets ahead, all their fins count
+  together, those at one angle once. Behind more fins than its own, a set can keep less than the rule says.
 - **Four fins turned 45° behind four** keep 0.30. By this project's own working from the same rule, a set of the same span keeps
   0.56, and 0.56 less 0.26 is 0.30. That is half the least share Grigsby measured, on purpose. His tests were at Mach 1.62, and at
   7° to 9° two of the models fell to about 0.52, by our reading of his second report (NACA RM L52H05, Figs. 5 and 12). The turn
@@ -2919,7 +2923,7 @@ margin down, so cutting it would raise the margin, and it is left whole. The
 | Nose and its shoulder | 1.72 | 1.2 |
 | Upper fins | 14.27 | 20.87 |
 | Booster fins, as if alone | 20.59 | 25.49 |
-| Summed | 36.58 | 22.54 |
+| Summed | 36.59 | 22.54 |
 | Booster fins at a share of 0.03 | 0.62 | 25.49 |
 | Summed at the low end | 16.61 | 18.99 |
 
@@ -2941,7 +2945,7 @@ near 0°, with each range rounded outward:
 
 The shares were set from these same models, so the table shows only that the rule holds on them. Hagerty's lowest fit clears the
 low end by less than its own error: one standard error lower, the measured margin would be 0.35 calibers under. His model's drawing is lost, and
-the report's sketch puts the two sets 4 in apart, not 5. That makes the sum read 1.1 to 1.7 calibers high.
+the report's sketch puts the two sets 4 in apart, where the kit's stations put them 5. A closer pair makes the sum read less high.
 
 **What it leaves out.**
 
@@ -2950,13 +2954,16 @@ the report's sketch puts the two sets 4 in apart, not 5. That makes the sum read
 - **The speeds between.** From Mach 0.09 to 1.62 no test of two like fin sets was found that gives a share near zero angle of attack. Tests of two other
   layouts, at Mach 0.6 to 1.2, are in [the survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tandem-fin-downwash.md).
   A pair keeps one share at every Mach number.
-- **Wider rear sets.** No share was measured in line with the rear set over 1.16 times as wide as the front one. The rule for them
+- **Wider rear sets.** No share was measured in line with the rear set over 1.17 times as wide as the front one. The rule for them
   is theory with one model's error taken off.
+- **A body that narrows between the sets.** The rule takes each set's reach at its own body radius. Over a narrowing body the front
+  set's wake spreads, so a wider rear set keeps a little less than the rule says.
 - **Angle.** The shares are for small angles. In line, a rear set keeps more at larger ones: a third at 23° on
   Hagerty's model, and about 0.85 at 12° on one of Grigsby's. Turned 45° it keeps less at 7° to 9°, as above.
 - **Ring tails.** Eight more of Grigsby's models have a ring for a tail. HPR Sim has no ring fin, so they are left out. Their shares, 0.37 or more
   in line and 0.48 or more turned, are above the ones used.
-- **The flight.** It flies the sum, not the low end ([the decision][adr-498] sizes what the low end would do). A
+- **The flight.** It flies the sum, not the low end. Flown on its low end, a rocket that stands can turn over under power ([the
+  decision][adr-498] flies one). A
   flight on [an imported normal-force table](#the-normal-force-from-rasaero-ii) has no low end, as the table
   speaks for the whole rocket.
 - **Sets side by side.** Two flat fin sets at one station on one stage aren't one behind the other

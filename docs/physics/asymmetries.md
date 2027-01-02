@@ -1,7 +1,8 @@
 # A rocket built a little off
 
-This page covers four small build errors a flight can carry: a thrust line that leans or sits to one
-side, a center of gravity off the axis, and fins glued at slightly wrong angles. It says what each
+This page covers four small build errors a flight can carry. They are a thrust line that leans or sits
+to one side (thrust misalignment), a center of gravity off the axis, and fins glued at slightly wrong
+angles (fin misalignment). It says what each
 does, how to fly it, and how far to trust the answer.
 
 ## In short
@@ -9,14 +10,14 @@ does, how to fly it, and how far to trust the answer.
 - **What it models:** a motor's thrust leaning or moved off the rocket's axis, a stage's center of
   gravity off the axis, and each fin's angle error. The thrust and fin errors are zero unless you
   give them. A center of gravity off the axis is also flown when the design draws one: a launch lug
-  or a rail button moves it a little, and `hpr sim` [warns](../VALIDATION.md). `hpr mc` scatters all
-  four.
+  or a rail button moves it a little, and `hpr sim` warns of it as issue
+  [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219). `hpr mc` scatters all four.
 - **Sources:** Barrowman (1967) for a fin's force at its own angle, checked against NACA Report 1307
   (1957). The forces and moments of a shifted thrust line are plain mechanics. The problem's classic
   text is Rosser, Newton and Gross (1947).
 - **How well it is validated:** against RocketPy, another simulator, on thirteen of its example rockets
   in still air, up to about Mach 1. On HPR Sim's own normal force, the one you fly, the landing's
-  move is within 10% of RocketPy's with a crooked or offset thrust line or an off-center center of
+  move is within 6% of RocketPy's with a crooked or offset thrust line or an off-center center of
   gravity, and within 30% with one turned fin. With both codes on RocketPy's normal force, those are
   within 0.9% and 20% ([why](#how-it-was-checked)). No flight checks any of it: no hobby
   flight with a known build error was found.
@@ -42,7 +43,7 @@ rocket is turned. A crooked motor can even stand a tilted rocket up, so that it 
 nearer. An apogee that reads high is the safe side for a waiver, and the wrong side for a height goal.
 
 How much does each error move? The table is over thirteen rockets built from RocketPy's examples, each
-on its own rail in still air. Most of the rails lean. Each figure is the middle rocket's, then the
+on its own rail in still air, with no friction on the rail and a drag coefficient held at 0.5. Most of the rails lean. Each figure is the middle rocket's, then the
 least and the most.
 
 | error | turn of the path at burnout | landing point's move, share of the apogee | apogee's change |
@@ -87,8 +88,9 @@ $6{,}125 \times 0.00514 \times 6.4 \times 0.24 = 48.4$ N·m per radian. The rock
 $0.4 / 48.4 = 0.0083$ rad, or 0.5°.
 
 At 30 m/s (98 ft/s), just off the rail, the same sum gives 5°. The rocket has no time to reach it,
-but it starts to turn. So much of the turn comes early. In one worked example half of it was in
-place 1 s after the rail. A faster rail exit
+but it starts to turn. So much of the turn comes early. In [one worked
+example](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-thrust-misalignment.md)
+half of it was in place 1 s after the rail. A faster rail exit
 helps, just as it does in wind.
 
 ### The center of gravity
@@ -141,8 +143,8 @@ larger.
 Each cross axis gets its own draw. So the size of a drawn tilt or offset averages 1.25 times the
 number you give, and its direction is even all round.
 For a carefully built rocket, start with `--thrust-tilt-sd 0.1 --cg-lateral-sd 0.0003`.
-[Choosing the numbers](../monte-carlo.md#choosing-the-numbers) says where those come from, and what to
-give the fins.
+[Build errors](../monte-carlo.md#build-errors) has a table of starting values for all four, and says
+where they come from.
 
 ### In one flight
 
@@ -246,10 +248,12 @@ cant.
 
 **How fast does it spin?** One fin off also spins the rocket, and the fins damp the spin. A spinning
 fin's tip meets the air faster than its root. HPR Sim adds that up along the span, as Barrowman does,
-and takes his factor for the body beside a spinning fin. RocketPy, given its fins one by one, takes
-the air at one point of each fin. That damps 6% to 10% less on the thirteen rockets here. It also
-takes the body's factor for a turned fin, which is smaller: 18% to 27% less. Together that is 27% to
-32% less. So RocketPy's rocket spins faster, and its push is spread round sooner.
+and takes his factor for the body beside a spinning fin.
+
+RocketPy, given its fins one by one, takes the air at one point of each fin, and the body's smaller
+factor for a turned fin. On the thirteen rockets here that damps 26% to 32% less. So RocketPy's rocket
+spins faster, and its push is spread round sooner.
+
 Neither is settled for a hobby rocket: below Mach 1.5, measurements put Barrowman's damping
 [too high](aero.md#roll-forcing-and-damping). Too high is the cautious side for a landing area on 12
 of the 13 rockets here: a slower spin leaves the push on one side for longer. On the other, NDRT
@@ -277,6 +281,7 @@ gravity off to one side turns the rocket as a thrust line off to the other. With
 a flight is the same as one given none, bit for bit.
 
 **Against RocketPy.** Its thirteen example rockets fly in still air as drawn, then with one error at a time.
+Both codes hold the drag coefficient at 0.5, so the drag can't differ between them.
 What is compared is how far the error moves the apogee's height, the apogee's place and the landing.
 The bar on each move was set before HPR Sim flew any of them: 5% of RocketPy's move, or 0.1% of the
 apogee where that is larger. It is held with both codes on RocketPy's normal force, so that their
@@ -291,7 +296,7 @@ stability is the same:
 | one fin turned 0.25° | 8 of 13 | 15.5% | 20.7% |
 
 58 of the 65 flights are inside every bar. With the thrust line or the center of gravity off, the
-landing moves within 0.9% of what it moves in RocketPy, and with a turned fin within 20%. The other 7 flights are past 13 bars, all with
+landing moves within 0.9% of what it moves in RocketPy, and with a turned fin within 20%. On HPR Sim's own normal force those are 6% and 30%. The other 7 flights are past 13 bars, all with
 a turned fin. The codes treat a turned fin differently in two known ways:
 
 - **Its push.** Even on RocketPy's normal force, HPR Sim turns a fin with its own force
@@ -299,14 +304,18 @@ a turned fin. The codes treat a turned fin differently in two known ways:
   airfoil's lift. Near Mach 1 they part.
 - **The spin's damping,** as [above](#fins).
 
-Those two account for the misses. All 26 flights with a turned fin were flown again without them: HPR
-Sim with RocketPy's slope for the fin, and RocketPy with Barrowman's damping. All 26 are inside every
-bar. The apogee's place and the landing then move within 0.9% of what they move in RocketPy.
+Take those two away and every miss goes. All 26 flights with a turned fin were flown again without them:
+HPR Sim with RocketPy's slope for the fin and, where one fin is turned and the rocket spins, RocketPy with
+Barrowman's damping. All 26 are inside every bar. The apogee's place and the landing then move within
+0.9% of what they move in RocketPy.
+
+The apogee's height closes less well. It comes out lower in HPR Sim on all 26, by 0.02 m (0.07 ft) to
+1.84 m (6.0 ft). That is at most half of the bar and 0.05% of the apogee, and why isn't known.
 
 The apogee's height is held loosely. RocketPy's own change in it is always under 2% of the apogee, so
 the bar there is always the 0.1%. On 13 of the 65 flights that is larger than the change itself. The
 places of the apogee and the landing are the real test. One fin's is the weakest, since its moves are
-the smallest. The 0.1% sets every bar there too, and is as much as 15% of a landing's move.
+the smallest. The 0.1% sets every bar there too, and is as much as 16% of a landing's move.
 
 [The report][report] has every flight, and `cargo xtask asymmetries --check` flies them again in CI.
 

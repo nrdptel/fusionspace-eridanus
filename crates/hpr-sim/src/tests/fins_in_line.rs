@@ -188,7 +188,7 @@ fn margin_keeping(model: &AeroModel, flow: &Flow, cg_m: f64, kept: &[f64]) -> Op
 }
 
 proptest! {
-    // A model a case, half a second each in a debug build; 256 cases passed when it was written.
+    // A model a case, half a second each in a debug build.
     #![proptest_config(ProptestConfig::with_cases(32))]
 
     /// The low end is the least margin the rear sets' shares can give: never above the margin

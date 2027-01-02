@@ -3305,7 +3305,7 @@ fn the_flights_path_warnings_reach_the_flight() {
     assert!(
         warning(&blown, 1538)
             .message()
-            .contains("as a crosswind turns it")
+            .contains("as a crosswind or an off-axis push turns it")
     );
     assert!(!numbers(&unlit).contains(&1538), "{:?}", numbers(&unlit));
 }

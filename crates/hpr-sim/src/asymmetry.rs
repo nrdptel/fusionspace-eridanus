@@ -382,7 +382,7 @@ mod tests {
     }
 
     /// The 54 mm design without its rail buttons, the only parts off its axis: with them its center
-    /// of gravity sits up to 0.08 mm off, and thrust and drag as drawn turn it.
+    /// of gravity sits a little off, and thrust and drag as drawn turn it.
     fn on_axis() -> Rocket {
         let mut rocket = design(SMALL);
         let airframe = &mut rocket.stages[0].components[1].children;

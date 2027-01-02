@@ -480,6 +480,8 @@ tables below keep them, since those releases have them:
     margin's low end beside it.
   - `hpr mc --export` and Python's `run[...]` gain the columns `min_static_margin_low_end_cal`,
     `min_flight_margin_low_end_cal` and `margin_low_end`, so a script that reads the export by column number shifts.
+  - In the library, `FlightSummary`'s least margins are `LeastMargin` values where they were `Peak`, and
+    `FIN_SETS_TOUCH_M` moves from `hpr_sim::issues` to `hpr_aero::fins_in_line`.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high

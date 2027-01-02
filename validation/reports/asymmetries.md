@@ -11,7 +11,7 @@ The bar on each move is 5% of RocketPy's move, or 0.1% of the apogee where that 
 - **Its push.** RocketPy's normal force is the drawn rocket's. A turned fin still pushes with HPR Sim's own slope, which is not RocketPy's on a fin with an airfoil or near the speed of sound ([one fin's force](#one-fins-force)).
 - **Its spin.** RocketPy flies a rocket's fins one by one to turn one of them. Such a fin damps a spin at one point, not along its span, and takes the body's factor for a cant's push, not the larger one Barrowman gives a spin. So the rocket spins faster than Barrowman's damping lets it, and the push is spread round sooner.
 
-Each is flown again with both differences taken away: HPR Sim on RocketPy's slope for the fin, against RocketPy with Barrowman's damping. A miss is traced when that pair is inside every bar. Of all 26 such pairs, a miss's or not, 26 are inside every bar, and the largest difference is 0.48 of its bar.
+Each is flown again with both differences taken away: HPR Sim on RocketPy's slope for the fin, against RocketPy with Barrowman's damping where one fin is turned. Fins turned all to one side don't spin the rocket, so there RocketPy's flight is the same one. A miss is traced when that pair is inside every bar. Of all 26 such pairs, a miss's or not, 26 are inside every bar, and the largest difference is 0.48 of its bar. What is left isn't nothing. HPR Sim's change in the apogee's height less RocketPy's is -1.84 to -0.02 m, always lower in HPR Sim, and why isn't known.
 
 | rocket | error | move past its bar | traced |
 |---|---|---|---|

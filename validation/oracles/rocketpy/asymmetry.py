@@ -68,16 +68,15 @@ its chord and `r` the distance from the axis, a spin `p` at the speed `V` is dam
 does the same. RocketPy's separate fins don't, for a reason its code gives: the air a spin moves past
 each fin is already in the air its force is taken from (`Fin.compute_forces_and_moments`), so a damping
 term beside it would count it twice. That differs in two ways. The air is taken at the fin's one center
-of pressure, which amounts to the center's `r^2` over the whole fin: 6% to 10% less on the rockets here.
-And the roll takes the body's factor for a cant's push, not the larger one for a spin: 18% to 27% less.
+of pressure, which amounts to the center's `r^2` over the whole fin: less.
+And the roll takes the body's factor for a cant's push, not the larger one for a spin: less again.
 The two together are recorded for each rocket (`roll_damping_over_barrowmans`). So a rocket with one fin
 off spins faster in `one_fin` than Barrowman's damping lets it, and its push to one side is spread
 round sooner. `SpanDampedFin` flies the same fins with Barrowman's integral and factor.
 
 RocketPy's symmetric fin set does take the integral (`Fins.evaluate_roll_parameters`), but it divides
 it by the rocket's reference area where `a` needs the fin's own, since its fin slope is already on the
-reference area. That is off by the fin's area over the reference area, 0.57 to 2.68 on the rockets here,
-so it is not what `SpanDampedFin` uses.
+reference area. That is off by the fin's area over the reference area, so it is not what `SpanDampedFin` uses.
 
 **Fin angles.** HPR Sim puts fin k at `theta_0 + 2 pi k / N` from +x toward +y. RocketPy's
 `angular_position` is 90 deg less, since its zero is +y. `fin_record` doesn't assume that: it works
@@ -93,7 +92,7 @@ attack from an `arctan2` (`Fin.compute_forces_and_moments`), which jumps from +1
 the air behind the rocket crosses the fin's plane, and its force jumps with it. Two rockets fall
 tail-first for the whole of their apogee parachute's 1 s lag, and RocketPy's integration stalls
 there: NDRT 2020, whose whole fin set stalls too, so `tip_off.py` already flies it with no lag, and
-Bella Lui, where one separate fin flips at every step (`NO_LAG_FOR_FINS`). Both open that parachute
+Bella Lui (`NO_LAG_FOR_FINS`). Both open that parachute
 at apogee with no lag, in all of their flights, and the output says so (`declared`). It moves no
 apogee, only the landing point. The other rockets' flights end. Where one swings past 90 deg after
 apogee its separate fins and its fin set do not push alike, and `individual_fins` shows how little

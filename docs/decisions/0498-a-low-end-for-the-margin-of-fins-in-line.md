@@ -32,7 +32,8 @@ way. Since [ADR-425][adr-425] a flight has warned of it, but the margin printed 
 2. **The margin gets a low end.** It is the same sum with each rear set at a low share of its lift, set from the two tunnel
    tests ([the table and the rule][guide]): 0.03 in line, the least measured rounded down, and 0.30 for four fins turned
    45° behind four. A pair nothing was measured on, as tube fins, takes 0.03. A rear set that spans wider keeps
-   what Jones's rule leaves it, less 0.26, the most a measured share fell under that rule, where that is more.
+   what Jones's rule leaves it, less 0.26, the most a measured share fell under that rule, where that is more. That needs no fewer fins
+   than stand ahead of it in all the sets together, those at one angle counted once.
 3. **The turned share is under every measured one, on purpose.** Grigsby's turned pairs kept 0.61 or more near 0°, at Mach 1.62
    alone. Two of them fell to about 0.52 at 7° to 9°. Nothing was measured on one at low speed, where Hagerty's fins in line lost
    0.25 more than Jones's rule says. So it takes that rule's 0.56 less the same 0.26.
