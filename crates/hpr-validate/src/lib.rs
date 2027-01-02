@@ -36,6 +36,7 @@
     reason = "the validation harness reads case and reference files; it is not part of the pure core"
 )]
 
+pub mod asymmetry;
 pub mod case;
 pub mod census;
 pub mod committed;

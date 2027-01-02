@@ -49,7 +49,7 @@
       "minimum": 0
     },
     "idle_options": {
-      "description": "The options given above zero that this run knows change no flight, each also warned of in\n`warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed\nejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every\nheight, and `--deployment-lag-sd` when no recovery device deploys. An option that changes\nnothing in another case isn't listed. `dispersion` still gives them as given; the text's\n`scattered` line leaves them out.",
+      "description": "The options given above zero that this run knows change no flight, each also warned of in\n`warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed\nejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every\nheight, `--deployment-lag-sd` when no recovery device deploys, and `--fin-angle-sd` when the\nairframe has no flat fins. An option that changes nothing in another case isn't listed.\n`dispersion` still gives them as given; the text's `scattered` line leaves them out.",
       "type": "array",
       "items": {
         "type": "string"
@@ -86,12 +86,34 @@
       "$ref": "#/$defs/Launch"
     },
     "min_flight_margin_cal": {
-      "description": "The spread of each flight's least flight margin over the same span, calibers: the margin\nat the flight's own Mach number, where `min_margin_cal`'s is at Mach 0. The text gives it\nwhere it prints lower.",
+      "description": "The spread of each flight's least flight margin over the same span, calibers: the margin\nat the flight's own Mach number, where `min_margin_cal`'s is at Mach 0. The text gives it\nwhere it, or its low end, prints lower.",
       "$ref": "#/$defs/McSpread"
+    },
+    "min_flight_margin_low_end_cal": {
+      "description": "The spread of the low end of each flight's least flight margin, calibers, as\n`pad_margin_low_end_cal`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McSpread"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "min_margin_cal": {
       "description": "The spread of each flight's least static margin from the rail exit to apogee or the first\ndeployment, calibers.",
       "$ref": "#/$defs/McSpread"
+    },
+    "min_margin_low_end_cal": {
+      "description": "The spread of the low end of each flight's least static margin, calibers, as\n`pad_margin_low_end_cal`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McSpread"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "motors": {
       "description": "The motors flown.",
@@ -123,9 +145,31 @@
       "description": "The spread of the static margin on the pad, every motor loaded, calibers (#1249): the\nscattered center of gravity and mass move it. A flight that failed, or whose margin is\nundefined there, has no value.",
       "$ref": "#/$defs/McSpread"
     },
+    "pad_margin_low_end_cal": {
+      "description": "The spread of the low end of the static margin on the pad, calibers: read it before\n`pad_margin_cal`, which reads high on a rocket with one fin set behind another (#730).\n`null` for any other rocket.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McSpread"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "rail_exit_margin_cal": {
       "description": "The spread of the static margin as each flight left the rail, calibers.",
       "$ref": "#/$defs/McSpread"
+    },
+    "rail_exit_margin_low_end_cal": {
+      "description": "The spread of the low end of the static margin as each flight left the rail, calibers, as\n`pad_margin_low_end_cal`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McSpread"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "runs": {
       "description": "The flights tried.",
@@ -173,6 +217,17 @@
       "items": {
         "$ref": "#/$defs/McFlag"
       }
+    },
+    "unstable_at_low_end": {
+      "description": "How many flights are unstable under power with the margin read at its low end, on a rocket with\none fin set behind another (#730): `flags` reads the margin itself, which reads high there. A\nlow end that can't be given counts, as does a flight `flags` counts as unstable. `null` for\nany other rocket.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McFlag"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "warnings": {
       "description": "Problems with the inputs that the flights went ahead despite.",
@@ -683,6 +738,11 @@
           "type": "number",
           "format": "double"
         },
+        "cg_lateral_sd_m": {
+          "description": "Each stage's center of mass off the axis, along each of two directions across it, m.",
+          "type": "number",
+          "format": "double"
+        },
         "cg_sd_m": {
           "description": "Each stage's center of mass along the axis, m.",
           "type": "number",
@@ -703,6 +763,11 @@
           "type": "number",
           "format": "double"
         },
+        "fin_angle_sd_deg": {
+          "description": "Each fin's angle to the airframe about its set's cant, degrees.",
+          "type": "number",
+          "format": "double"
+        },
         "heading_sd_deg": {
           "description": "The rail's heading, degrees.",
           "type": "number",
@@ -720,6 +785,16 @@
         },
         "mass_sd_fraction": {
           "description": "Each stage's mass without motors, as a fraction of it (0.02 is 2%).",
+          "type": "number",
+          "format": "double"
+        },
+        "thrust_offset_sd_m": {
+          "description": "Each motor's thrust line at the nozzle, along each of two directions across the axis, m.",
+          "type": "number",
+          "format": "double"
+        },
+        "thrust_tilt_sd_deg": {
+          "description": "Each motor's thrust off the axis, in each of two directions across it, degrees.",
           "type": "number",
           "format": "double"
         },
@@ -745,7 +820,11 @@
         "wind_from_sd_deg",
         "inclination_sd_deg",
         "heading_sd_deg",
-        "deployment_lag_sd_s"
+        "deployment_lag_sd_s",
+        "cg_lateral_sd_m",
+        "thrust_tilt_sd_deg",
+        "thrust_offset_sd_m",
+        "fin_angle_sd_deg"
       ]
     },
     "McEllipse": {
@@ -1121,8 +1200,24 @@
           ],
           "format": "double"
         },
+        "min_flight_margin_low_end_cal": {
+          "description": "The low end of its least flight margin, calibers, as `pad_margin_low_end_cal`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
         "min_margin_cal": {
           "description": "Its least static margin from the rail exit to apogee or the first deployment, calibers.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "min_margin_low_end_cal": {
+          "description": "The low end of its least static margin, calibers, as `pad_margin_low_end_cal`.",
           "type": [
             "number",
             "null"
@@ -1145,8 +1240,24 @@
           ],
           "format": "double"
         },
+        "pad_margin_low_end_cal": {
+          "description": "The low end of its static margin on the pad, calibers, for a rocket with one fin set behind\nanother (#730).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
         "rail_exit_margin_cal": {
           "description": "Its static margin as it left the rail, calibers.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "rail_exit_margin_low_end_cal": {
+          "description": "The low end of its static margin as it left the rail, calibers, as\n`pad_margin_low_end_cal`.",
           "type": [
             "number",
             "null"

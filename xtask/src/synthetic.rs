@@ -5475,6 +5475,7 @@ mod tests {
             "validate --check",
             "tip-off-model --check",
             "large-angles --check",
+            "asymmetries --check",
         ] {
             let line = format!(
                 "\n      - if: env.RUN == 'true'\n        run: cargo run --locked --quiet --package \

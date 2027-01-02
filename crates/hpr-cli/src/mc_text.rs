@@ -125,6 +125,7 @@ pub(crate) fn print(
         )?;
     }
     unraised(run, out)?;
+    at_the_low_end(run, out)?;
     let kinds: Vec<FlagKind> = run.flags.iter().map(|flag| flag.flag).collect();
     flag_help(&kinds, diagnostics)?;
     for count in &run.issue_counts {
@@ -266,16 +267,28 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
     figures
 }
 
+/// The name of the column for the least margin at each flight's own Mach number.
+const FLIGHT_MARGIN: &str = "flight margin";
+
 /// Whether the least flight margin, at each flight's own Mach number, prints lower than the least
-/// static margin anywhere the margins' table or the line under it gives both ([`reads_lower`]).
+/// static margin anywhere the margins' table or the line under it gives both ([`reads_lower`]), or
+/// its low end does in theirs, or can be given for fewer flights (#730). Then both tables have it.
 fn flight_margin_shown(run: &McRun) -> bool {
+    let nominal = &run.nominal;
+    let low_ends = run
+        .min_margin_low_end_cal
+        .as_ref()
+        .zip(run.min_flight_margin_low_end_cal.as_ref());
     reads_lower(
-        (run.nominal.min_margin_cal, &run.min_margin_cal),
-        (
-            run.nominal.min_flight_margin_cal,
-            &run.min_flight_margin_cal,
-        ),
-    )
+        (nominal.min_margin_cal, &run.min_margin_cal),
+        (nominal.min_flight_margin_cal, &run.min_flight_margin_cal),
+    ) || low_ends.is_some_and(|(at_rest, at_speed)| {
+        at_speed.count < at_rest.count
+            || reads_lower(
+                (nominal.min_margin_low_end_cal, at_rest),
+                (nominal.min_flight_margin_low_end_cal, at_speed),
+            )
+    })
 }
 
 /// Whether the second of two margins, each the nominal flight's and its spread, prints lower than
@@ -312,49 +325,101 @@ fn reads_lower(at_rest: (Option<f64>, &McSpread), at_speed: (Option<f64>, &McSpr
 fn margin_figures(run: &McRun) -> Vec<Figure<'_>> {
     let nominal = &run.nominal;
     let at_speed = flight_margin_shown(run).then_some((
-        "flight margin",
+        FLIGHT_MARGIN,
         nominal.min_flight_margin_cal,
-        &run.min_flight_margin_cal,
+        Some(&run.min_flight_margin_cal),
         "a flight margin",
     ));
-    [
+    let at_rest = [
         (
             "on the pad",
             nominal.pad_margin_cal,
-            &run.pad_margin_cal,
+            Some(&run.pad_margin_cal),
             "a margin on the pad",
         ),
         (
             "off the rail",
             nominal.rail_exit_margin_cal,
-            &run.rail_exit_margin_cal,
+            Some(&run.rail_exit_margin_cal),
             "a margin off the rail",
         ),
         (
             "least in flight",
             nominal.min_margin_cal,
-            &run.min_margin_cal,
+            Some(&run.min_margin_cal),
             "a margin in flight",
         ),
-    ]
-    .into_iter()
-    .chain(at_speed)
-    .filter(|(_, nominal, spread, _)| nominal.is_some() || spread.count > 0)
-    .map(|(name, nominal, spread, has)| Figure {
-        name,
-        units: (("calibers", 1.0, 2), None),
-        nominal,
-        spread,
-        has,
-        rounding: Rounding::Down,
+    ];
+    calibers_figures(at_rest.into_iter().chain(at_speed))
+        .filter(|figure| figure.nominal.is_some() || figure.spread.count > 0)
+        .collect()
+}
+
+/// Each of `margins`, the figures of [`margin_figures`], at its low end, for a rocket with one fin set
+/// behind another (#730); empty for any other. One that no flight can give a low end for stays, its
+/// cells empty and its count 0, so the margin never stands without a word of it.
+fn low_end_figures<'a>(run: &'a McRun, margins: &[Figure<'_>]) -> Vec<Figure<'a>> {
+    let nominal = &run.nominal;
+    let at_speed = flight_margin_shown(run).then_some((
+        FLIGHT_MARGIN,
+        nominal.min_flight_margin_low_end_cal,
+        run.min_flight_margin_low_end_cal.as_ref(),
+        "a low end of the flight margin",
+    ));
+    let at_rest = [
+        (
+            "on the pad",
+            nominal.pad_margin_low_end_cal,
+            run.pad_margin_low_end_cal.as_ref(),
+            "a low end on the pad",
+        ),
+        (
+            "off the rail",
+            nominal.rail_exit_margin_low_end_cal,
+            run.rail_exit_margin_low_end_cal.as_ref(),
+            "a low end off the rail",
+        ),
+        (
+            "least in flight",
+            nominal.min_margin_low_end_cal,
+            run.min_margin_low_end_cal.as_ref(),
+            "a low end in flight",
+        ),
+    ];
+    calibers_figures(at_rest.into_iter().chain(at_speed))
+        .filter(|low_end| margins.iter().any(|margin| margin.name == low_end.name))
+        .collect()
+}
+
+/// A margin's name, the nominal flight's value, its spread and what a flight with a value has.
+type Margin<'a> = (
+    &'static str,
+    Option<f64>,
+    Option<&'a McSpread>,
+    &'static str,
+);
+
+/// Each of `margins` with a spread, as a figure in calibers.
+fn calibers_figures<'a>(
+    margins: impl Iterator<Item = Margin<'a>>,
+) -> impl Iterator<Item = Figure<'a>> {
+    margins.filter_map(|(name, nominal, spread, has)| {
+        Some(Figure {
+            name,
+            units: (("calibers", 1.0, 2), None),
+            nominal,
+            spread: spread?,
+            has,
+            rounding: Rounding::Down,
+        })
     })
-    .collect()
 }
 
 /// The static margin's table, under its own heading, then what its rows count where a flight
 /// gave no margin (#1249): the margin on the pad, off the rail and the least in flight, each
 /// rounded down and its spread up (#1223), and the least flight margin where it reads lower, with
-/// what it is. Nothing when no flight has a margin.
+/// what it is. Nothing when no flight has a margin. For a rocket with one fin set behind another a
+/// table of the low ends comes first, so the margins that read high never stand alone (#730).
 fn margins(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     let figures = margin_figures(run);
     if figures.is_empty() {
@@ -364,25 +429,51 @@ fn margins(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     // What a caliber is, where it isn't the widest body's diameter, and whose center of gravity
     // the margins come from (#1354), as `hpr sim` says.
     let cg = cg_source(&run.design.center_of_gravity);
-    match caliber(&run.design.reference) {
-        Some(caliber) => writeln!(out, "static margin; {caliber}; {cg}")?,
-        None => writeln!(out, "static margin; {cg}")?,
+    let caliber =
+        caliber(&run.design.reference).map_or_else(String::new, |caliber| format!("; {caliber}"));
+    let in_line = run.pad_margin_low_end_cal.is_some();
+    if in_line {
+        writeln!(
+            out,
+            "static margin at its low end, where a fin set behind another keeps only a low share \
+             of its lift; read it first, as the margin below reads high (#730){caliber}; {cg}"
+        )?;
+        let low_ends = low_end_figures(run, &figures);
+        let given = |figure: &Figure<'_>| figure.nominal.is_some() || figure.spread.count > 0;
+        if !low_ends.iter().any(given) {
+            writeln!(out, "no low end can be given")?;
+        } else {
+            margins_table(run, &low_ends, out)?;
+        }
+        writeln!(out)?;
+        writeln!(
+            out,
+            "static margin with each fin set counted as if alone, which reads high"
+        )?;
+    } else {
+        writeln!(out, "static margin{caliber}; {cg}")?;
     }
-    let (heads, rows) = spreads_table(&figures);
+    margins_table(run, &figures, out)
+}
+
+/// A table of `figures`, what its flight margin is where it has one, its lower bounds, and what its
+/// rows count.
+fn margins_table(run: &McRun, figures: &[Figure<'_>], out: &mut Text<'_>) -> io::Result<()> {
+    let (heads, rows) = spreads_table(figures);
     for head in &heads {
         out.heading(head)?;
     }
     for row in &rows {
         writeln!(out, "{row}")?;
     }
-    if flight_margin_shown(run) {
+    if figures.iter().any(|figure| figure.name == FLIGHT_MARGIN) {
         writeln!(
             out,
             "flight margin: the least at each flight's own Mach number; the others are at Mach 0"
         )?;
     }
-    lower_95_95(&figures, out)?;
-    counting_missing(run, &figures, out)
+    lower_95_95(figures, out)?;
+    counting_missing(run, figures, out)
 }
 
 /// The margins' 95/95 lower bounds (Wilks), beside the 5% row, which is a sample percentile: the
@@ -774,6 +865,32 @@ fn never_left_the_rail(run: &McRun) -> Option<String> {
     ))
 }
 
+/// How many flights are unstable under power at the margin's low end, on a rocket with one fin set
+/// behind another: the flags above read the margin itself, which reads high there (#730).
+fn at_the_low_end(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
+    let Some(low) = run.unstable_at_low_end else {
+        return Ok(());
+    };
+    let failed = match low.failed {
+        0 => String::new(),
+        failed => format!(
+            ", or {} counting the {failed} that failed",
+            low.flights + failed
+        ),
+    };
+    let said = format!(
+        "the flags read the high margin; at its low end {} of {} flights have a margin below zero \
+         under power, or none to give{failed}; up to {} at 95% (#730)",
+        low.flights,
+        run.runs,
+        percent_up(low.up_to)
+    );
+    for line in crate::trust::wrap(&said, 96) {
+        writeln!(out, "{line}")?;
+    }
+    Ok(())
+}
+
 /// The apogee's and the landing distance's 95/95 upper bounds (Wilks), beside the 95% row,
 /// which is a sample percentile: the figures for a waiver's ceiling or a field's edge (#1260).
 fn upper_95_95(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
@@ -889,6 +1006,176 @@ fn flag_words(flag: FlagKind) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::console::Paint;
+    use crate::output::{
+        CgSource, DesignFormat, Launch, McFailed, McLanding, McNeverLeftTheRail, McNominal,
+        ReferenceKind, SimDesign, SimReference,
+    };
+
+    /// A hundred flights, all but one with a value, and that value `value` for each.
+    fn alike(value: f64) -> McSpread {
+        let counted = Some(McCountedQuantile::Value(value));
+        McSpread {
+            attempted: 100,
+            count: 99,
+            missing_up_to: 0.05,
+            mean: Some(value),
+            standard_deviation: Some(0.0),
+            min: Some(value),
+            p05: Some(value),
+            p50: Some(value),
+            p95: Some(value),
+            max: Some(value),
+            p05_counting_missing: counted,
+            p95_counting_missing: counted,
+            upper_95_95: counted,
+            lower_95_95: counted,
+        }
+    }
+
+    /// A run of a hundred flights of a rocket with one fin set behind another: on the pad, off the
+    /// rail and least in flight a static margin of 1.00 calibers, 0.50 at its low end, and the least
+    /// flight margin `flight_cal`, `flight_low_cal` at its low end.
+    fn run_in_line(flight_cal: f64, flight_low_cal: f64) -> McRun {
+        McRun {
+            design: SimDesign {
+                file: "stack.json".to_owned(),
+                format: DesignFormat::HprJson,
+                name: "Stack".to_owned(),
+                configuration: "a".to_owned(),
+                configuration_name: String::new(),
+                configuration_label: "a".to_owned(),
+                configurations: Vec::new(),
+                reference: SimReference {
+                    kind: ReferenceKind::WidestBody,
+                    diameter_m: 0.075,
+                    widest_body_diameter_m: 0.075,
+                },
+                center_of_gravity: CgSource {
+                    stated: Vec::new(),
+                    drawn: vec!["Sustainer".to_owned(), "Booster".to_owned()],
+                    parts_stated: 0,
+                },
+            },
+            kind: crate::trust::Kind::Simulated,
+            trust: String::new(),
+            motors: Vec::new(),
+            launch: Launch {
+                latitude_deg: 33.0,
+                longitude_deg: -107.0,
+                elevation_m: 1400.0,
+                rail_length_m: 3.0,
+                inclination_deg: 90.0,
+                heading_deg: 0.0,
+                wind_speed_m_s: None,
+                wind_from_deg: None,
+                atmosphere: String::new(),
+                pad_temperature_k: None,
+                pad_pressure_pa: None,
+                tip_off: true,
+            },
+            dispersion: McDispersion::default(),
+            idle_options: Vec::new(),
+            seed: 1,
+            runs: 100,
+            flown: 99,
+            failed: McFailed {
+                count: 1,
+                up_to: 0.05,
+                reasons: Vec::new(),
+            },
+            never_left_the_rail: McNeverLeftTheRail {
+                flights: 0,
+                failed: 1,
+                up_to: 0.05,
+                nominal: false,
+            },
+            nominal: McNominal {
+                apogee_m: Some(1000.0),
+                landing_distance_m: None,
+                landing_east_m: None,
+                landing_north_m: None,
+                opening_shock_m_s2: None,
+                deployment_airspeed_m_s: None,
+                pad_margin_low_end_cal: Some(0.5),
+                pad_margin_cal: Some(1.0),
+                rail_exit_margin_low_end_cal: Some(0.5),
+                rail_exit_margin_cal: Some(1.0),
+                min_margin_low_end_cal: Some(0.5),
+                min_margin_cal: Some(1.0),
+                min_flight_margin_low_end_cal: Some(flight_low_cal),
+                min_flight_margin_cal: Some(flight_cal),
+            },
+            apogee_m: alike(1000.0),
+            landing_distance_m: alike(100.0),
+            opening_shock_m_s2: alike(100.0),
+            deployment_airspeed_m_s: alike(20.0),
+            pad_margin_low_end_cal: Some(alike(0.5)),
+            pad_margin_cal: alike(1.0),
+            rail_exit_margin_low_end_cal: Some(alike(0.5)),
+            rail_exit_margin_cal: alike(1.0),
+            min_margin_low_end_cal: Some(alike(0.5)),
+            min_margin_cal: alike(1.0),
+            min_flight_margin_low_end_cal: Some(alike(flight_low_cal)),
+            min_flight_margin_cal: alike(flight_cal),
+            landing: McLanding {
+                separates: false,
+                count: 0,
+                unbraked: 0,
+                not_landed_up_to: 1.0,
+                center_east_m: None,
+                center_north_m: None,
+                ellipses: Vec::new(),
+            },
+            flags: Vec::new(),
+            unraised_flags: Vec::new(),
+            unstable_at_low_end: None,
+            issues: Vec::new(),
+            issue_counts: Vec::new(),
+            export: None,
+            notes: Vec::new(),
+            warnings: Vec::new(),
+        }
+    }
+
+    /// Issue #730: where only the low end of the flight margin reads lower than the static margin's,
+    /// and the flight margin itself higher, both tables still get its column, so the lower figure is
+    /// never left out. Where neither reads lower, neither table does.
+    #[test]
+    fn the_flight_margin_is_shown_where_only_its_low_end_reads_lower() {
+        let tables = |run: &McRun| {
+            let mut bytes = Vec::new();
+            margins(run, &mut Text::new(&mut bytes, Paint { on: false })).unwrap();
+            let text = String::from_utf8(bytes).unwrap();
+            let (low_ends, high) = text
+                .split_once("static margin with each fin set counted as if alone")
+                .unwrap();
+            // The line under a table with the column, and the nominal flight's row.
+            let column = |table: &str| {
+                let nominal = table.lines().find(|line| line.starts_with("nominal"));
+                let last = nominal.and_then(|row| row.split_whitespace().last());
+                (
+                    table.contains("flight margin: the least at each flight's own Mach number"),
+                    last.unwrap().to_owned(),
+                )
+            };
+            (column(low_ends), column(high))
+        };
+        let shown = |low: &str, high: &str| ((true, low.to_owned()), (true, high.to_owned()));
+        let left_out = ((false, "0.50".to_owned()), (false, "1.00".to_owned()));
+
+        assert_eq!(tables(&run_in_line(1.2, 0.2)), shown("0.20", "1.20"));
+        assert_eq!(tables(&run_in_line(1.2, 0.6)), left_out);
+        assert_eq!(tables(&run_in_line(1.0, 0.5)), left_out);
+
+        // One more flight without a low end at its own Mach number than at Mach 0 is lower too.
+        let mut fewer = run_in_line(1.2, 0.6);
+        fewer.min_flight_margin_low_end_cal = Some(McSpread {
+            count: 98,
+            ..alike(0.6)
+        });
+        assert_eq!(tables(&fewer), shown("0.60", "1.20"));
+    }
 
     /// A plain or next-flight ellipse with `level` and the share of the next flight it holds.
     fn ellipse(kind: EllipseKind, level: f64, next_flight_share: Option<f64>) -> McEllipse {
@@ -911,22 +1198,7 @@ mod tests {
     /// scatter lands past Mach 2 are lower. A row where one spread has no value adds nothing.
     #[test]
     fn the_flight_margin_is_shown_where_any_row_reads_lower() {
-        let even = McSpread {
-            attempted: 100,
-            count: 99,
-            missing_up_to: 0.05,
-            mean: Some(1.0),
-            standard_deviation: Some(0.1),
-            min: Some(1.0),
-            p05: Some(1.0),
-            p50: Some(1.0),
-            p95: Some(1.0),
-            max: Some(1.0),
-            p05_counting_missing: Some(McCountedQuantile::Value(1.0)),
-            p95_counting_missing: Some(McCountedQuantile::Value(1.0)),
-            upper_95_95: Some(McCountedQuantile::Value(1.0)),
-            lower_95_95: Some(McCountedQuantile::Value(1.0)),
-        };
+        let even = alike(1.0);
         let shown = |nominal: f64, spread: McSpread| {
             reads_lower((Some(1.0), &even), (Some(nominal), &spread))
         };

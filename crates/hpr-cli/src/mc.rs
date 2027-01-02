@@ -84,6 +84,22 @@ pub struct McArgs {
     /// One standard deviation of each recovery device's lag after its trigger, s
     #[arg(long, allow_hyphen_values = true, value_name = "S", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
     pub deployment_lag_sd: f64,
+    /// One standard deviation of each stage's center of mass off the axis, m, along each of two
+    /// directions across it
+    #[arg(long, allow_hyphen_values = true, value_name = "M", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub cg_lateral_sd: f64,
+    /// One standard deviation of each motor's thrust off the axis, degrees, in each of two
+    /// directions across it
+    #[arg(long, allow_hyphen_values = true, value_name = "DEG", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub thrust_tilt_sd: f64,
+    /// One standard deviation of each motor's thrust line at the nozzle, m, along each of two
+    /// directions across the axis
+    #[arg(long, allow_hyphen_values = true, value_name = "M", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub thrust_offset_sd: f64,
+    /// One standard deviation of each flat fin's angle to the airframe, degrees, about its set's
+    /// cant; a pod's fins and tube fins take none
+    #[arg(long, allow_hyphen_values = true, value_name = "DEG", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub fin_angle_sd: f64,
     /// Write each flight's drawn inputs and outcome to this .csv file, one row a flight, and a
     /// .meta.json sidecar beside it
     #[arg(long, value_name = "FILE")]
@@ -105,6 +121,10 @@ impl McArgs {
             inclination_sd_deg: self.inclination_sd,
             heading_sd_deg: self.heading_sd,
             deployment_lag_sd_s: self.deployment_lag_sd,
+            cg_lateral_sd_m: self.cg_lateral_sd,
+            thrust_tilt_sd_deg: self.thrust_tilt_sd,
+            thrust_offset_sd_m: self.thrust_offset_sd,
+            fin_angle_sd_deg: self.fin_angle_sd,
         };
         for (option, value) in given.options() {
             if !(value.is_finite() && value >= 0.0) {
@@ -134,6 +154,10 @@ pub fn dispersion(given: &McDispersion) -> Dispersion {
         rail_elevation_sd_rad: given.inclination_sd_deg.to_radians(),
         rail_azimuth_sd_rad: given.heading_sd_deg.to_radians(),
         deployment_lag_sd_s: given.deployment_lag_sd_s,
+        cg_lateral_sd_m: given.cg_lateral_sd_m,
+        thrust_tilt_sd_rad: given.thrust_tilt_sd_deg.to_radians(),
+        thrust_offset_sd_m: given.thrust_offset_sd_m,
+        fin_incidence_sd_rad: given.fin_angle_sd_deg.to_radians(),
     }
 }
 
@@ -204,6 +228,26 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let static_margin = |stability: Option<&hpr::hpr_sim::metrics::Stability>| {
         stability.and_then(|stability| stability.static_margin.margin_cal)
     };
+    // Their low ends, on a rocket with one fin set behind another (#730).
+    let static_low_end = |stability: Option<&hpr::hpr_sim::metrics::Stability>| {
+        stability.and_then(|stability| stability.static_margin.low_end?.margin_cal)
+    };
+    let fins_in_line = nominal
+        .summary()
+        .pad_stability
+        .is_some_and(|stability| stability.static_margin.low_end.is_some());
+    let pad_low_end = run
+        .distribution(|flight| static_low_end(flight.pad_stability.as_ref()))
+        .map_err(analysis)?;
+    let rail_low_end = run
+        .distribution(|flight| static_low_end(flight.rail_exit_stability.as_ref()))
+        .map_err(analysis)?;
+    let least_low_end = run
+        .distribution(|flight| flight.min_static_margin_cal?.low_end?.value)
+        .map_err(analysis)?;
+    let least_flight_low_end = run
+        .distribution(|flight| flight.min_flight_margin_cal?.low_end?.value)
+        .map_err(analysis)?;
     let pad_margin = run
         .distribution(|flight| static_margin(flight.pad_stability.as_ref()))
         .map_err(analysis)?;
@@ -361,22 +405,35 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             landing_north_m: summary.nose_landing().map(|l| l.north_m),
             opening_shock_m_s2: summary.max_descent_acceleration_m_s2.map(|peak| peak.value),
             deployment_airspeed_m_s: summary.max_deployment_airspeed_m_s.map(|peak| peak.value),
+            pad_margin_low_end_cal: static_low_end(summary.pad_stability.as_ref()),
             pad_margin_cal: static_margin(summary.pad_stability.as_ref()),
+            rail_exit_margin_low_end_cal: static_low_end(summary.rail_exit_stability.as_ref()),
             rail_exit_margin_cal: static_margin(summary.rail_exit_stability.as_ref()),
+            min_margin_low_end_cal: summary
+                .min_static_margin_cal
+                .and_then(|least| least.low_end?.value),
             min_margin_cal: summary.min_static_margin_cal.map(|peak| peak.value),
+            min_flight_margin_low_end_cal: summary
+                .min_flight_margin_cal
+                .and_then(|least| least.low_end?.value),
             min_flight_margin_cal: summary.min_flight_margin_cal.map(|peak| peak.value),
         },
         apogee_m: spread(&apogee),
         landing_distance_m: spread(&distance),
         opening_shock_m_s2: spread(&shock),
         deployment_airspeed_m_s: spread(&opening),
+        pad_margin_low_end_cal: fins_in_line.then(|| spread(&pad_low_end)),
         pad_margin_cal: spread(&pad_margin),
+        rail_exit_margin_low_end_cal: fins_in_line.then(|| spread(&rail_low_end)),
         rail_exit_margin_cal: spread(&rail_margin),
+        min_margin_low_end_cal: fins_in_line.then(|| spread(&least_low_end)),
         min_margin_cal: spread(&least_margin),
+        min_flight_margin_low_end_cal: fins_in_line.then(|| spread(&least_flight_low_end)),
         min_flight_margin_cal: spread(&least_flight_margin),
         landing,
         flags: flags(&run, true),
         unraised_flags: flags(&run, false),
+        unstable_at_low_end: fins_in_line.then(|| unstable_at_low_end(&run)),
         issues,
         issue_counts: issue_counts(tally, &nominal, &run),
         export: written,
@@ -413,6 +470,12 @@ fn idle_options(
                 "--deployment-lag-sd",
                 given.deployment_lag_sd_s,
                 "it changes no flight: no recovery device deploys, so no lag is drawn",
+            ),
+            IdleScatter::FinIncidence => (
+                "--fin-angle-sd",
+                given.fin_angle_sd_deg,
+                "it changes no flight: the airframe has no flat fins, and a pod's fins and tube \
+                 fins take no angle",
             ),
         })
         .collect()
@@ -818,12 +881,136 @@ fn issue_counts(tally: IssueTally, nominal: &hpr::Flight, run: &Run) -> Vec<McIs
         .collect()
 }
 
+/// The flown samples unstable under power with the margin read at its low end: a motor burns while the
+/// low end of the static margin, or of the margin at the flight's own Mach number, is below zero or
+/// can't be given, or the margin itself raises a flag. Counted as [`flags`] counts a flag (#730).
+fn unstable_at_low_end(run: &Run) -> McFlag {
+    let flights = run
+        .samples
+        .iter()
+        .filter_map(|sample| sample.summary())
+        .filter(|summary| {
+            let flagged = summary
+                .envelope_flags()
+                .iter()
+                .any(|flag| crate::sim_text::is_unstable(sim::flag_kind(flag)));
+            [
+                summary.min_powered_static_margin_cal,
+                summary.min_powered_flight_margin_cal,
+            ]
+            .into_iter()
+            .any(|margin| {
+                let low_end = margin.and_then(|least| least.low_end);
+                may_be_unstable(flagged, low_end.map(|low| low.value))
+            })
+        })
+        .count();
+    let (failed, tried) = (run.failed().count(), run.samples.len());
+    McFlag {
+        flag: FlagKind::UnstableUnderPower,
+        flights,
+        failed,
+        up_to: Share::of(flights, failed, tried).map_or(1.0, |share| share.high_bound),
+    }
+}
+
+/// Whether a flight is unstable under power with its margin read at the low end: the margin itself
+/// raises a flag, or the low end is below zero or can't be given. `low_end` is `None` with no fin set
+/// behind another.
+fn may_be_unstable(flagged: bool, low_end: Option<Option<f64>>) -> bool {
+    // Written so a NaN counts.
+    flagged || low_end.is_some_and(|low| !low.is_some_and(|low| low >= 0.0))
+}
+
 #[cfg(test)]
 mod tests {
     use hpr::hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
     use hpr::hpr_core::geodesy::Geodetic;
 
     use super::*;
+
+    /// Issue #730: a flight counts at the low end when a flag already says it is unstable, when its low
+    /// end is below zero, and when none can be given; never for a low end of zero or more.
+    #[test]
+    fn a_flight_counts_at_the_low_end_on_the_cautious_side() {
+        for (flagged, low_end, counts) in [
+            (false, None, false),
+            (false, Some(Some(0.0)), false),
+            (false, Some(Some(-0.001)), true),
+            (false, Some(None), true),
+            (false, Some(Some(f64::NAN)), true),
+            (true, None, true),
+            (true, Some(Some(0.5)), true),
+        ] {
+            assert_eq!(
+                may_be_unstable(flagged, low_end),
+                counts,
+                "{flagged} {low_end:?}"
+            );
+        }
+    }
+
+    /// Issue #730: a run counts a flight unstable at the low end by the margin at its own Mach number
+    /// as well as by the static one, and either alone is enough. No flight here raises a flag.
+    #[test]
+    fn a_run_counts_a_flight_by_the_low_end_of_either_margin() {
+        use hpr::hpr_analysis::montecarlo::{FlightInputs, Outcome};
+        use hpr::hpr_sim::metrics::LeastLowEnd;
+
+        let rocket = serde_json::from_str(include_str!(
+            "../../../validation/designs/synthetic-two-stage-75mm-54mm.json"
+        ))
+        .unwrap();
+        let site = Geodetic::from_degrees(32.99, -106.97, 1400.0).unwrap();
+        let inputs = FlightInputs::new(
+            rocket,
+            "j760-i175",
+            hpr::hpr_sim::Environment::standard(site).unwrap(),
+            hpr::hpr_sim::Rail::vertical(3.0),
+        );
+        let mut run = MonteCarlo::new(inputs, Dispersion::default())
+            .unwrap()
+            .run(1, 1);
+        let flight = run.samples.remove(0);
+        for (static_cal, flight_cal, counts) in [
+            (Some(0.5), Some(0.2), 0),
+            (Some(0.5), Some(-0.01), 1),
+            (Some(0.5), None, 1),
+            (Some(-0.01), Some(0.2), 1),
+            (None, Some(0.2), 1),
+            (Some(-0.01), Some(-0.01), 1),
+        ] {
+            let mut sample = flight.clone();
+            let Outcome::Flown { summary } = &mut sample.outcome else {
+                panic!("it flew: {:?}", flight.outcome)
+            };
+            summary.max_powered_moment_slope_per_rad = None;
+            for (least, low_cal) in [
+                (&mut summary.min_powered_static_margin_cal, static_cal),
+                (&mut summary.min_powered_flight_margin_cal, flight_cal),
+            ] {
+                let least = least.as_mut().unwrap();
+                least.value = 1.0;
+                least.low_end = Some(LeastLowEnd {
+                    value: low_cal,
+                    time_s: least.time_s,
+                    height_above_ground_m: least.height_above_ground_m,
+                });
+            }
+            run.samples = vec![sample];
+            assert!(
+                flags(&run, true)
+                    .iter()
+                    .all(|raised| !crate::sim_text::is_unstable(raised.flag)),
+                "the margins themselves raise no flag"
+            );
+            assert_eq!(
+                unstable_at_low_end(&run).flights,
+                counts,
+                "{static_cal:?} {flight_cal:?}"
+            );
+        }
+    }
 
     /// A run's warning past the top (#1222) gives the highest of its flights, says whether the
     /// nominal one rose past, counts the scattered ones that did, and names those it couldn't

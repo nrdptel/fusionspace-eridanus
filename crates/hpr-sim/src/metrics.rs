@@ -8,6 +8,8 @@
 //! - [`stability`] gives the static margin and the margin at the flight's Mach number at one
 //!   instant, and [`margin`] the margin of any flow. A margin that would be a ratio of nearly cancelling
 //!   slopes is `None`, with the pitch-moment slope beside it ([L33][l33]).
+//! - On a rocket with one fin set behind another, each margin carries its low end inside it
+//!   ([`Margin::low_end`], [`LeastMargin::low_end`]), as the margin itself reads high there.
 //! - [`optimum_delays`] flies the rocket with its charges held and gives, for each motor, the delay
 //!   from its burn's end to that apogee, so it doesn't depend on the delay flown ([L94][l94]).
 //! - Anything that did not happen is `None`, never a zero, and every height names its datum
@@ -97,6 +99,74 @@ pub struct BodyPeak {
     pub height_above_ground_m: f64,
 }
 
+/// The least of a margin over part of a flight, with where and when it came, and the least of its
+/// low end beside it.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct LeastMargin {
+    /// The least of the margin's low end ([`Margin::low_end`]) over the same span, found the same
+    /// way: read it first. Where no fin set flies behind another, as on a sustainer once its booster
+    /// has dropped, the margin is its own low end. `None` when none does anywhere in the span, and in
+    /// a summary written before this field was.
+    #[serde(default)]
+    pub low_end: Option<LeastLowEnd>,
+    /// The least margin, calibers, each fin set counted as if it flew alone.
+    pub value: f64,
+    /// When it came, s after launch.
+    pub time_s: f64,
+    /// The center of mass's height above the launch site then, m.
+    pub height_above_ground_m: f64,
+}
+
+impl LeastMargin {
+    /// The least margin as a [`Peak`], without its low end: only for a check on the figure itself.
+    pub(crate) fn peak(&self) -> Peak {
+        Peak {
+            value: self.value,
+            time_s: self.time_s,
+            height_above_ground_m: self.height_above_ground_m,
+        }
+    }
+}
+
+/// The least of a margin's low end over part of a flight ([`LeastMargin::low_end`]).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct LeastLowEnd {
+    /// The least low end, calibers; never above the least margin it stands beside. `None` when at
+    /// some instant no margin could be given at the low end ([`LowEnd::margin_cal`]): the first
+    /// such instant is then the one named.
+    pub value: Option<f64>,
+    /// When it came, s after launch.
+    pub time_s: f64,
+    /// The center of mass's height above the launch site then, m.
+    pub height_above_ground_m: f64,
+}
+
+/// The low end of a margin: the same flow, with each fin set that flies behind another at a
+/// low share of its own lift, set from two tunnel tests and theory ([`hpr_aero::fins_in_line`]), where that
+/// lowers the margin.
+///
+/// A set behind another flies in its downwash, so it lifts less than it does alone. The margin
+/// itself counts it as if alone, and so reads high
+/// ([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). On every tandem model the
+/// shares come from, the measured margin lies between the two. Those are few, so this is a low end
+/// and not a bound.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct LowEnd {
+    /// The direction the air crosses the rocket, rad ([`Margin::roll_rad`]): for
+    /// [`weakest_margin`], the low end's own weakest plane's.
+    pub roll_rad: f64,
+    /// The rocket's normal-force slope `C_Nα` with the rear sets' lift cut so, per radian.
+    pub normal_force_slope_per_rad: f64,
+    /// The pitch-moment slope about the center of mass then, per radian
+    /// ([`Margin::pitch_moment_slope_per_rad`]). Negative restores.
+    pub pitch_moment_slope_per_rad: f64,
+    /// The center of pressure then, m aft of the nose tip; `None` when the margin is.
+    pub cp_station_m: Option<f64>,
+    /// The margin's low end, calibers, never above the margin. `None` where no margin can be given
+    /// with the rear sets' lift cut so, as [`Margin::margin_cal`] is.
+    pub margin_cal: Option<f64>,
+}
+
 /// The stability margin of one flow.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Margin {
@@ -108,6 +178,12 @@ pub struct Margin {
     /// ([`hpr_aero::Flow::roll_rad`]): for [`weakest_margin`], its weakest plane's.
     #[serde(default)]
     pub roll_rad: f64,
+    /// The margin's low end, for a rocket with one fin set behind another: read it first, as the
+    /// margin below counts each set as if it flew alone and so reads high
+    /// ([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). `None` for any other
+    /// rocket, with a normal-force table, and in a record written before this field was.
+    #[serde(default)]
+    pub low_end: Option<LowEnd>,
     /// The rocket's normal-force slope `C_Nα` on the reference area, per radian (at an angle of
     /// attack, the secant `C_N/α`, [`hpr_aero::NormalForce::slope_per_rad`]).
     pub normal_force_slope_per_rad: f64,
@@ -155,42 +231,151 @@ pub struct Stability {
 }
 
 /// The margin of `aero` in `flow` with the center of mass at `cg_station_m` (m aft of the nose
-/// tip). See [`Margin`] and [`MARGIN_CONDITION_LIMIT`] for when it is `None`.
+/// tip), and its low end in the same flow. See [`Margin`] and [`MARGIN_CONDITION_LIMIT`] for when
+/// it is `None`.
 ///
 /// # Errors
 ///
 /// The aerodynamic model's, for a flow outside its range.
 pub fn margin(aero: &AeroModel, flow: &Flow, cg_station_m: f64) -> Result<Margin, SimError> {
-    let normal = aero.normal_force(flow)?;
-    let d = aero.reference_diameter_m();
-    let slope = normal.slope_per_rad;
-    let scale = if aero.normal_force_table().is_some() {
-        // The table gives one force at one station.
-        slope.abs()
-    } else {
-        aero.components(flow)?
+    with_low_end(aero, flow.mach, |shares| {
+        margin_at_shares(aero, flow, cg_station_m, shares)
+    })
+}
+
+/// The sums a margin is made of, in one flow.
+struct Sums {
+    /// `Σ C_Nα,i`, per radian.
+    slope: f64,
+    /// `Σ C_Nα,i x_i`, m per radian.
+    moment_m: f64,
+    /// `Σ |C_Nα,i|`, per radian.
+    scale: f64,
+    /// The center of pressure, m aft of the nose tip, where the model gives one.
+    cp_station_m: Option<f64>,
+}
+
+/// The sums of `aero` in `flow`, each component named in `shares` at that share of its force. With
+/// none named they are the model's own, bit for bit.
+fn sums(aero: &AeroModel, flow: &Flow, shares: &[(usize, f64)]) -> Result<Sums, SimError> {
+    if shares.is_empty() {
+        let normal = aero.normal_force(flow)?;
+        let scale = if aero.normal_force_table().is_some() {
+            // The table gives one force at one station.
+            normal.slope_per_rad.abs()
+        } else {
+            aero.components(flow)?
+                .iter()
+                .map(|c| c.normal_force.slope_per_rad.abs())
+                .sum()
+        };
+        return Ok(Sums {
+            slope: normal.slope_per_rad,
+            moment_m: normal.moment_slope_m,
+            scale,
+            cp_station_m: normal.cp_station_m,
+        });
+    }
+    let (mut slope, mut moment_m, mut scale) = (0.0, 0.0, 0.0);
+    for (index, component) in aero.components(flow)?.iter().enumerate() {
+        let share = shares
             .iter()
-            .map(|c| c.normal_force.slope_per_rad.abs())
-            .sum()
-    };
-    let conditioned = slope > 0.0 && slope * MARGIN_CONDITION_LIMIT >= scale;
-    let cp_station_m = normal.cp_station_m.filter(|_| conditioned);
+            .find(|(cut, _)| *cut == index)
+            .map_or(1.0, |(_, share)| *share);
+        slope += share * component.normal_force.slope_per_rad;
+        moment_m += share * component.normal_force.moment_slope_m;
+        scale += share * component.normal_force.slope_per_rad.abs();
+    }
+    Ok(Sums {
+        slope,
+        moment_m,
+        scale,
+        cp_station_m: (slope != 0.0).then_some(moment_m / slope),
+    })
+}
+
+/// [`margin`] with each component named in `shares` at that share of its force, without a low end.
+fn margin_at_shares(
+    aero: &AeroModel,
+    flow: &Flow,
+    cg_station_m: f64,
+    shares: &[(usize, f64)],
+) -> Result<Margin, SimError> {
+    let sums = sums(aero, flow, shares)?;
+    let (d, slope) = (aero.reference_diameter_m(), sums.slope);
+    let conditioned = slope > 0.0 && slope * MARGIN_CONDITION_LIMIT >= sums.scale;
+    let cp_station_m = sums.cp_station_m.filter(|_| conditioned);
     Ok(Margin {
         mach: flow.mach,
         angle_of_attack_rad: flow.alpha_rad,
         roll_rad: flow.roll_rad,
+        low_end: None,
         normal_force_slope_per_rad: slope,
-        slope_magnitude_sum_per_rad: scale,
-        pitch_moment_slope_per_rad: -(normal.moment_slope_m - slope * cg_station_m) / d,
+        slope_magnitude_sum_per_rad: sums.scale,
+        pitch_moment_slope_per_rad: -(sums.moment_m - slope * cg_station_m) / d,
         cp_station_m,
         margin_cal: cp_station_m.map(|cp| (cp - cg_station_m) / d),
     })
 }
 
+/// The margin `at` gives with every fin set at its whole force, its [`Margin::low_end`] filled in
+/// when `aero` has a fin set behind another ([`AeroModel::rear_fin_sets`]).
+///
+/// Each rear set's share is taken to lie somewhere from its least one up to 1. The center of
+/// pressure `Σ s_i C_i x_i / Σ s_i C_i` moves one way as any one share `s_i` does, forward as the
+/// share falls when the set lies aft of it and aft when the set lies ahead. So it is foremost with
+/// each share at one end of its range: the sets aft of some station cut, those ahead of it whole.
+/// Cutting the aftmost set, then the next as well, and so on, meets every such case, and the least
+/// margin among them and the uncut one is the low end. One where no margin can be given wins, as
+/// it does among [`weakest_margin`]'s planes.
+fn with_low_end(
+    aero: &AeroModel,
+    mach: f64,
+    at: impl Fn(&[(usize, f64)]) -> Result<Margin, SimError>,
+) -> Result<Margin, SimError> {
+    let whole = at(&[])?;
+    let rear_sets = aero.rear_fin_sets();
+    if rear_sets.is_empty() {
+        return Ok(whole);
+    }
+    let mut aft_first = Vec::with_capacity(rear_sets.len());
+    for set in rear_sets {
+        let station_m = aero.component_station_m(set.component, mach)?;
+        aft_first.push((station_m, (set.component, set.least_share)));
+    }
+    aft_first.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let shares: Vec<(usize, f64)> = aft_first.into_iter().map(|(_, share)| share).collect();
+    let mut least = whole;
+    for cut in 1..=shares.len() {
+        least = lesser(least, at(&shares[..cut])?);
+    }
+    Ok(Margin {
+        low_end: Some(LowEnd {
+            roll_rad: least.roll_rad,
+            normal_force_slope_per_rad: least.normal_force_slope_per_rad,
+            pitch_moment_slope_per_rad: least.pitch_moment_slope_per_rad,
+            cp_station_m: least.cp_station_m,
+            margin_cal: least.margin_cal,
+        }),
+        ..whole
+    })
+}
+
+/// The lesser of two margins: one that can't be given first, then the smaller, `least` on a tie.
+fn lesser(least: Margin, candidate: Margin) -> Margin {
+    match (least.margin_cal, candidate.margin_cal) {
+        (None, _) => least,
+        (Some(_), None) => candidate,
+        (Some(a), Some(b)) if b < a => candidate,
+        _ => least,
+    }
+}
+
 /// The least margin of `aero` at Mach `mach`, the air along the axis, over the direction it
 /// crosses the rocket, with the center of mass at `cg_station_m`: [`margin`] in the weakest plane,
 /// whose direction it gives ([`Margin::roll_rad`]); or a plane where no margin can be given, if
-/// there is one (#329).
+/// there is one (#329). Its low end ([`Margin::low_end`]) is found in the low end's own weakest
+/// plane.
 ///
 /// A fin set of one or two fins carries `Σ sin²(φ − θ_k)` of its force in the plane at `φ`
 /// (Niskanen 2009 eq. 3.51, [`hpr_aero::roll_sum`]), so a rocket with one ([`AeroModel::rolls`])
@@ -210,7 +395,20 @@ pub fn margin(aero: &AeroModel, flow: &Flow, cg_station_m: f64) -> Result<Margin
 ///
 /// As [`margin`].
 pub fn weakest_margin(aero: &AeroModel, mach: f64, cg_station_m: f64) -> Result<Margin, SimError> {
-    let axial = margin(aero, &Flow::axial(mach), cg_station_m)?;
+    with_low_end(aero, mach, |shares| {
+        weakest_at_shares(aero, mach, cg_station_m, shares)
+    })
+}
+
+/// [`weakest_margin`] with each component named in `shares` at that share of its force, without a
+/// low end.
+fn weakest_at_shares(
+    aero: &AeroModel,
+    mach: f64,
+    cg_station_m: f64,
+    shares: &[(usize, f64)],
+) -> Result<Margin, SimError> {
+    let axial = margin_at_shares(aero, &Flow::axial(mach), cg_station_m, shares)?;
     if !aero.rolls() {
         return Ok(axial);
     }
@@ -218,15 +416,10 @@ pub fn weakest_margin(aero: &AeroModel, mach: f64, cg_station_m: f64) -> Result<
     let mut samples = [[0.0; 3]; 3];
     for (k, column) in [0.0, 1.0, 2.0].into_iter().enumerate() {
         let flow = Flow::new(mach, 0.0, column * std::f64::consts::FRAC_PI_3);
-        let normal = aero.normal_force(&flow)?;
-        let scale: f64 = aero
-            .components(&flow)?
-            .iter()
-            .map(|c| c.normal_force.slope_per_rad.abs())
-            .sum();
-        samples[0][k] = normal.slope_per_rad;
-        samples[1][k] = normal.moment_slope_m;
-        samples[2][k] = scale;
+        let sums = sums(aero, &flow, shares)?;
+        samples[0][k] = sums.slope;
+        samples[1][k] = sums.moment_m;
+        samples[2][k] = sums.scale;
     }
     let fit = |[f0, f1, f2]: [f64; 3]| {
         [
@@ -239,13 +432,8 @@ pub fn weakest_margin(aero: &AeroModel, mach: f64, cg_station_m: f64) -> Result<
     let mut least = axial;
     for numerator_denominator in [(moment, slope), (slope, scale)] {
         for u in stationary_angles(numerator_denominator) {
-            let candidate = margin(aero, &Flow::new(mach, 0.0, 0.5 * u), cg_station_m)?;
-            least = match (least.margin_cal, candidate.margin_cal) {
-                (None, _) => least,
-                (Some(_), None) => candidate,
-                (Some(a), Some(b)) if b < a => candidate,
-                _ => least,
-            };
+            let flow = Flow::new(mach, 0.0, 0.5 * u);
+            least = lesser(least, margin_at_shares(aero, &flow, cg_station_m, shares)?);
         }
     }
     Ok(least)
@@ -463,11 +651,12 @@ pub struct FlightSummary {
     pub max_deployment_airspeed_m_s: Option<Peak>,
     /// The smallest static margin from the rail exit to apogee or the first deployment,
     /// calibers, where it is defined, found inside steps as a peak is. After a powered separation
-    /// the sustainer's margins count its own diameter.
-    pub min_static_margin_cal: Option<Peak>,
+    /// the sustainer's margins count its own diameter. On a rocket with one fin set behind another
+    /// it carries its low end ([`LeastMargin::low_end`]), as do the five least margins below.
+    pub min_static_margin_cal: Option<LeastMargin>,
     /// The smallest flight margin over the same span, calibers, found the same way. RocketPy's
     /// `min_stability_margin` takes its least over the whole flight, so it can differ.
-    pub min_flight_margin_cal: Option<Peak>,
+    pub min_flight_margin_cal: Option<LeastMargin>,
     /// The smallest static margin over the same span while a motor burns, calibers, found the
     /// same way: below zero, the rocket is unstable under power
     /// ([`EnvelopeFlag::UnstableUnderPower`]; [#335][i335]). A step counts when the thrust at its
@@ -480,7 +669,7 @@ pub struct FlightSummary {
     ///
     /// [i335]: https://github.com/nrdptel/fusionspace-eridanus/issues/335
     #[serde(default)]
-    pub min_powered_static_margin_cal: Option<Peak>,
+    pub min_powered_static_margin_cal: Option<LeastMargin>,
     /// The smallest flight margin over the same span while a motor burns, calibers, found and
     /// counted as [`min_powered_static_margin_cal`](Self::min_powered_static_margin_cal) is.
     /// Well past Mach 1 the center of pressure can sit forward of where the static margin has it
@@ -489,7 +678,7 @@ pub struct FlightSummary {
     /// zero it raises the same flag
     /// ([`EnvelopeFlag::UnstableUnderPower`]). `None` as the static one is.
     #[serde(default)]
-    pub min_powered_flight_margin_cal: Option<Peak>,
+    pub min_powered_flight_margin_cal: Option<LeastMargin>,
     /// The largest static pitch-moment slope `C_mα` per radian
     /// ([`Margin::pitch_moment_slope_per_rad`], `C_mα = −(Σ C_Nα,i x_i − C_Nα x_cg) / d`) over the
     /// same span while a motor burns, taken only at instants where the static margin is
@@ -545,14 +734,14 @@ pub struct FlightSummary {
     /// then, and in a summary written before this field was. A NaN among a step's start, middle
     /// and end is kept, and then nothing replaces it.
     #[serde(default)]
-    pub min_sustainer_static_margin_cal: Option<Peak>,
+    pub min_sustainer_static_margin_cal: Option<LeastMargin>,
     /// The least flight margin over the same span, calibers: the sustainer's at the flight's own
     /// Mach number, found and kept as
     /// [`Self::min_sustainer_static_margin_cal`] is. Below zero, the sustainer is unstable at
     /// that speed ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` as
     /// the static one is.
     #[serde(default)]
-    pub min_sustainer_flight_margin_cal: Option<Peak>,
+    pub min_sustainer_flight_margin_cal: Option<LeastMargin>,
     /// The largest static pitch-moment slope `C_mα` per radian over the same span, taken only at
     /// instants where the sustainer's static margin is undefined, as
     /// [`Self::max_powered_moment_slope_per_rad`] is under power: above zero, the air turns the
@@ -585,13 +774,30 @@ impl FlightSummary {
     /// The operating envelope's flags this flight raises, in [`EnvelopeFlag`]'s order.
     #[must_use]
     pub fn envelope_flags(&self) -> Vec<EnvelopeFlag> {
-        crate::envelope::flags(
+        let mut flags = crate::envelope::flags(
             self.max_mach,
             self.max_angle_of_attack_rad,
-            self.min_powered_static_margin_cal,
-            self.min_powered_flight_margin_cal,
+            self.min_powered_static_margin_cal.map(|least| least.peak()),
+            self.min_powered_flight_margin_cal.map(|least| least.peak()),
             self.max_powered_moment_slope_per_rad,
-        )
+        );
+        // The low end of the margin that raised the flag, never the other margin's (#730).
+        for flag in &mut flags {
+            if let EnvelopeFlag::UnstableUnderPower {
+                low_end,
+                at_flight_mach,
+                ..
+            } = flag
+            {
+                let raised_by = if *at_flight_mach {
+                    self.min_powered_flight_margin_cal
+                } else {
+                    self.min_powered_static_margin_cal
+                };
+                *low_end = raised_by.and_then(|least| least.low_end);
+            }
+        }
+        flags
     }
 
     /// The flight's own ground-hit speed, m/s, if it landed.
@@ -662,12 +868,12 @@ pub struct FlightMetrics {
     tip_off_speed: Option<Peak>,
     rail_exit: Option<Stability>,
     stability: Vec<Stability>,
-    min_static_margin: Option<Peak>,
-    min_flight_margin: Option<Peak>,
+    min_static_margin: Least,
+    min_flight_margin: Least,
     /// The least static margin over the steps where a motor burns.
-    min_powered_static_margin: Option<Peak>,
+    min_powered_static_margin: Least,
     /// The least flight margin over the same steps.
-    min_powered_flight_margin: Option<Peak>,
+    min_powered_flight_margin: Least,
     /// The largest static pitch-moment slope over the steps where a motor burns, at instants
     /// without a static margin.
     max_powered_moment_slope: Option<Peak>,
@@ -687,9 +893,9 @@ pub struct FlightMetrics {
     /// Whether a separation has come: from then on the sustainer flies.
     after_separation: bool,
     /// The least static margin since the first separation.
-    min_sustainer_static_margin: Option<Peak>,
+    min_sustainer_static_margin: Least,
     /// The least flight margin since the first separation.
-    min_sustainer_flight_margin: Option<Peak>,
+    min_sustainer_flight_margin: Least,
     /// The largest moment slope where the sustainer's margin is undefined.
     max_sustainer_moment_slope: Option<Peak>,
     /// When the apogee event came, s.
@@ -698,6 +904,34 @@ pub struct FlightMetrics {
     late_ignitions: Vec<LateIgnition>,
     /// The highest the center of mass reached from the first late ignition on.
     max_height_after_late_ignition: Option<Peak>,
+}
+
+/// The least of a margin and of its low end so far.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+struct Least {
+    margin: Option<Peak>,
+    low_end: Option<LeastLowEnd>,
+    /// Whether a fin set flew behind another at some instant: only then is the low end given.
+    in_line: bool,
+}
+
+impl Least {
+    /// Keeps a step's low end ([`least_low_end`]), and whether a fin set flew behind another on it.
+    fn keep_low_end(&mut self, (low, in_line): (Option<LeastLowEnd>, bool)) {
+        keep_low_end(&mut self.low_end, low);
+        self.in_line |= in_line;
+    }
+
+    /// The summary's figure: the least margin with its low end inside, so the margin that reads high
+    /// is never given alone.
+    fn summary(self) -> Option<LeastMargin> {
+        self.margin.map(|least| LeastMargin {
+            low_end: self.low_end.filter(|_| self.in_line),
+            value: least.value,
+            time_s: least.time_s,
+            height_above_ground_m: least.height_above_ground_m,
+        })
+    }
 }
 
 /// What a peak is of.
@@ -772,8 +1006,8 @@ impl FlightMetrics {
         !crate::envelope::flags(
             None,
             None,
-            self.min_powered_static_margin,
-            self.min_powered_flight_margin,
+            self.min_powered_static_margin.margin,
+            self.min_powered_flight_margin.margin,
             self.max_powered_moment_slope,
         )
         .is_empty()
@@ -969,17 +1203,17 @@ impl FlightMetrics {
             max_descent_acceleration_m_s2: max_descent_acceleration,
             body_max_descent_acceleration_m_s2,
             max_deployment_airspeed_m_s: max_deployment_airspeed,
-            min_static_margin_cal: self.min_static_margin,
-            min_flight_margin_cal: self.min_flight_margin,
-            min_powered_static_margin_cal: self.min_powered_static_margin,
-            min_powered_flight_margin_cal: self.min_powered_flight_margin,
+            min_static_margin_cal: self.min_static_margin.summary(),
+            min_flight_margin_cal: self.min_flight_margin.summary(),
+            min_powered_static_margin_cal: self.min_powered_static_margin.summary(),
+            min_powered_flight_margin_cal: self.min_powered_flight_margin.summary(),
             max_powered_moment_slope_per_rad: self.max_powered_moment_slope,
             pad_stability: self.pad,
             rail_exit_stability: self.rail_exit,
             max_angle_of_attack_rad: self.max_angle_of_attack,
             max_angle_of_attack_off_rail_rad: self.max_angle_of_attack_off_rail,
-            min_sustainer_static_margin_cal: self.min_sustainer_static_margin,
-            min_sustainer_flight_margin_cal: self.min_sustainer_flight_margin,
+            min_sustainer_static_margin_cal: self.min_sustainer_static_margin.summary(),
+            min_sustainer_flight_margin_cal: self.min_sustainer_flight_margin.summary(),
             max_sustainer_moment_slope_per_rad: self.max_sustainer_moment_slope,
             late_ignitions: self.late_ignitions.clone(),
             max_height_after_late_ignition_m: self.max_height_after_late_ignition,
@@ -1121,52 +1355,44 @@ impl Observer for FlightMetrics {
             }
             let least_static = least_margin(step, a, b, &entries, static_of)?;
             let least_flight = least_margin(step, a, b, &entries, flight_of)?;
+            // The low ends, on a rocket with one fin set behind another (#730).
+            let low_static = least_low_end(step, a, b, &entries, static_low_of, least_static)?;
+            let low_flight = least_low_end(step, a, b, &entries, flight_low_of, least_flight)?;
             // After a separation the step is the sustainer's, its first entry its own at the
             // split (#670). Kept as under power: a NaN first, and the moment slope where the
             // margin is undefined.
             if self.after_separation {
-                keep_least(
-                    &mut self.min_sustainer_static_margin,
-                    &entries,
-                    least_static,
-                    static_of,
-                );
-                keep_least(
-                    &mut self.min_sustainer_flight_margin,
-                    &entries,
-                    least_flight,
-                    flight_of,
-                );
+                let slot = &mut self.min_sustainer_static_margin;
+                keep_least(&mut slot.margin, &entries, least_static, static_of);
+                slot.keep_low_end(low_static);
+                let slot = &mut self.min_sustainer_flight_margin;
+                keep_least(&mut slot.margin, &entries, least_flight, flight_of);
+                slot.keep_low_end(low_flight);
                 keep_moment_without_margin(&mut self.max_sustainer_moment_slope, &entries);
             }
-            for (least, slot) in [
-                (least_static, &mut self.min_static_margin),
-                (least_flight, &mut self.min_flight_margin),
+            for (least, low, slot) in [
+                (least_static, low_static, &mut self.min_static_margin),
+                (least_flight, low_flight, &mut self.min_flight_margin),
             ] {
                 if let Some(least) = least
-                    && slot.is_none_or(|peak| replaces(least.value, peak.value))
+                    && (slot.margin).is_none_or(|peak| replaces(least.value, peak.value))
                 {
-                    *slot = Some(least);
+                    slot.margin = Some(least);
                 }
+                slot.keep_low_end(low);
             }
             // Every ignition, thrust-curve knot and burnout ends a step, so the thrust at the
             // middle says whether a motor burns through the step. A NaN counts as burning.
             let thrust_n = samples[1].thrust_n;
             if thrust_n > 0.0 || thrust_n.is_nan() {
-                keep_least(
-                    &mut self.min_powered_static_margin,
-                    &entries,
-                    least_static,
-                    static_of,
-                );
+                let slot = &mut self.min_powered_static_margin;
+                keep_least(&mut slot.margin, &entries, least_static, static_of);
+                slot.keep_low_end(low_static);
                 // Well past Mach 1 the center of pressure can sit forward of Mach 0's, so a rocket
                 // can be unstable at its own speed with its static margin above zero.
-                keep_least(
-                    &mut self.min_powered_flight_margin,
-                    &entries,
-                    least_flight,
-                    flight_of,
-                );
+                let slot = &mut self.min_powered_flight_margin;
+                keep_least(&mut slot.margin, &entries, least_flight, flight_of);
+                slot.keep_low_end(low_flight);
                 keep_moment_without_margin(&mut self.max_powered_moment_slope, &entries);
             }
             self.stability.push(end);
@@ -1364,12 +1590,20 @@ fn step_peak_of(
     Ok(best)
 }
 
-fn static_of(s: &Stability) -> &Margin {
-    &s.static_margin
+fn static_of(s: &Stability) -> Option<f64> {
+    s.static_margin.margin_cal
 }
 
-fn flight_of(s: &Stability) -> &Margin {
-    &s.flight_margin
+fn flight_of(s: &Stability) -> Option<f64> {
+    s.flight_margin.margin_cal
+}
+
+fn static_low_of(s: &Stability) -> Option<LowEnd> {
+    s.static_margin.low_end
+}
+
+fn flight_low_of(s: &Stability) -> Option<LowEnd> {
+    s.flight_margin.low_end
 }
 
 /// How far below a least margin another must be to replace it: this fraction of the least, or of
@@ -1415,20 +1649,17 @@ fn keep_least(
     slot: &mut Option<Peak>,
     entries: &[Stability; 3],
     least: Option<Peak>,
-    pick: fn(&Stability) -> &Margin,
+    pick: fn(&Stability) -> Option<f64>,
 ) {
     if slot.is_some_and(|peak| peak.value.is_nan()) {
         return;
     }
     let broken = entries.iter().find_map(|s| {
-        pick(s)
-            .margin_cal
-            .filter(|margin| margin.is_nan())
-            .map(|value| Peak {
-                value,
-                time_s: s.time_s,
-                height_above_ground_m: s.height_above_ground_m,
-            })
+        pick(s).filter(|margin| margin.is_nan()).map(|value| Peak {
+            value,
+            time_s: s.time_s,
+            height_above_ground_m: s.height_above_ground_m,
+        })
     });
     if let Some(broken) = broken {
         *slot = Some(broken);
@@ -1466,10 +1697,10 @@ fn least_margin(
     a: f64,
     b: f64,
     entries: &[Stability; 3],
-    pick: fn(&Stability) -> &Margin,
+    pick: impl Fn(&Stability) -> Option<f64>,
 ) -> Result<Option<Peak>, SimError> {
     let at = |s: &Stability| {
-        pick(s).margin_cal.map(|value| Peak {
+        pick(s).map(|value| Peak {
             value,
             time_s: s.time_s,
             height_above_ground_m: s.height_above_ground_m,
@@ -1505,6 +1736,63 @@ fn least_margin(
         }
     }
     Ok(best)
+}
+
+/// The least of a margin's low end on the step `[a, b]`, found as `least`, the least margin itself,
+/// was, and taken at that one's instant too, so it is never above it. The first of its `entries`
+/// where no low end can be given, or it is NaN, stands instead. With it, whether a fin set flies
+/// behind another on the step: where none does the margin is its own low end, so that a span over
+/// a separation never keeps the stack's low end above the sustainer's margin.
+fn least_low_end(
+    step: &dyn FlightStep,
+    a: f64,
+    b: f64,
+    entries: &[Stability; 3],
+    pick: fn(&Stability) -> Option<LowEnd>,
+    least: Option<Peak>,
+) -> Result<(Option<LeastLowEnd>, bool), SimError> {
+    let of_peak = |peak: Peak| LeastLowEnd {
+        value: Some(peak.value),
+        time_s: peak.time_s,
+        height_above_ground_m: peak.height_above_ground_m,
+    };
+    if entries.iter().all(|s| pick(s).is_none()) {
+        return Ok((least.map(of_peak), false));
+    }
+    let mut kept = None;
+    let taken = |s: &Stability| {
+        pick(s).map(|low| LeastLowEnd {
+            value: low.margin_cal,
+            time_s: s.time_s,
+            height_above_ground_m: s.height_above_ground_m,
+        })
+    };
+    for entry in entries {
+        keep_low_end(&mut kept, taken(entry));
+    }
+    if let Some(least) = least
+        && entries.iter().all(|s| s.time_s != least.time_s)
+    {
+        keep_low_end(&mut kept, taken(&step.stability(least.time_s)?));
+    }
+    let searched = least_margin(step, a, b, entries, |s| pick(s)?.margin_cal)?;
+    keep_low_end(&mut kept, searched.map(of_peak));
+    Ok((kept, true))
+}
+
+/// Keeps the lesser low end in `slot`: one that can't be given, or a NaN, first, which then stays,
+/// so it can't be hidden by a number; else a lower one.
+fn keep_low_end(slot: &mut Option<LeastLowEnd>, low: Option<LeastLowEnd>) {
+    let given = |low: &LeastLowEnd| low.value.filter(|value| !value.is_nan());
+    let Some(low) = low else { return };
+    let replaces = match (slot.as_ref().map(given), given(&low)) {
+        (None, _) | (Some(Some(_)), None) => true,
+        (Some(None), _) => false,
+        (Some(Some(kept)), Some(value)) => replaces(value, kept),
+    };
+    if replaces {
+        *slot = Some(low);
+    }
 }
 
 /// The ejection delay that would fire a motor's charge at apogee.
@@ -2689,6 +2977,7 @@ mod tests {
                 pitch_moment_slope_per_rad: -margin_cal.unwrap_or(0.0),
                 cp_station_m: margin_cal,
                 margin_cal,
+                low_end: None,
             };
             Ok(Stability {
                 time_s: t_s,
@@ -3443,7 +3732,10 @@ mod tests {
     /// out at 1 s, a step's end.
     fn least_powered(margin_cal: fn(f64) -> Option<f64>) -> (Option<Peak>, Option<Peak>) {
         let metrics = watch_powered(margin_cal, None);
-        (metrics.min_powered_static_margin, metrics.min_static_margin)
+        (
+            metrics.min_powered_static_margin.margin,
+            metrics.min_static_margin.margin,
+        )
     }
 
     /// The watcher after [`least_powered`]'s steps, with margins `margin_cal(t)` and, when given,
@@ -3513,12 +3805,15 @@ mod tests {
             },
             false,
         );
-        let powered = metrics.min_powered_flight_margin.unwrap();
+        let powered = metrics.min_powered_flight_margin.margin.unwrap();
         assert!((powered.value + 0.01).abs() < 1e-15, "{powered:?}");
         assert!((powered.time_s - 0.37).abs() < 1e-7, "{powered:?}");
-        assert_eq!(metrics.min_powered_static_margin.unwrap().value, 0.21);
-        assert_eq!(metrics.min_flight_margin.unwrap().value, -0.6);
-        assert_eq!(metrics.min_sustainer_flight_margin, None);
+        assert_eq!(
+            metrics.min_powered_static_margin.margin.unwrap().value,
+            0.21
+        );
+        assert_eq!(metrics.min_flight_margin.margin.unwrap().value, -0.6);
+        assert_eq!(metrics.min_sustainer_flight_margin.margin, None);
         // Unstable at its own speed alone is unstable: a scattered flight like it has no apogee to rank.
         assert!(metrics.unstable_under_power());
         // Only the coast below zero: nothing under power.
@@ -3527,7 +3822,7 @@ mod tests {
             |t| Some(if t <= 1.0 { 0.3 } else { -0.6 }),
             false,
         );
-        assert_eq!(metrics.min_powered_flight_margin.unwrap().value, 0.3);
+        assert_eq!(metrics.min_powered_flight_margin.margin.unwrap().value, 0.3);
         assert!(!metrics.unstable_under_power());
         // A NaN under power is kept, and nothing replaces it.
         let metrics = watch_at_speed(
@@ -3535,34 +3830,224 @@ mod tests {
             |t| Some(if t == 0.25 { f64::NAN } else { -t }),
             false,
         );
-        let powered = metrics.min_powered_flight_margin.unwrap();
+        let powered = metrics.min_powered_flight_margin.margin.unwrap();
         assert!(
             powered.value.is_nan() && powered.time_s == 0.25,
             "{powered:?}"
         );
-        assert_eq!(metrics.min_powered_static_margin.unwrap().value, 0.21);
+        assert_eq!(
+            metrics.min_powered_static_margin.margin.unwrap().value,
+            0.21
+        );
         // After a separation the coast counts too, as the sustainer's static margin does.
         let metrics = watch_at_speed(
             |_| Some(0.21),
             |t| Some(if t <= 1.0 { 0.3 } else { -0.6 }),
             true,
         );
-        let sustainer = metrics.min_sustainer_flight_margin.unwrap();
+        let sustainer = metrics.min_sustainer_flight_margin.margin.unwrap();
         assert_eq!(sustainer.value, -0.6);
-        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.21);
+        assert_eq!(
+            metrics.min_sustainer_static_margin.margin.unwrap().value,
+            0.21
+        );
         // A NaN in the coast is kept for the sustainer as one under power is.
         let metrics = watch_at_speed(
             |_| Some(0.21),
             |t| Some(if t == 1.5 { f64::NAN } else { 0.3 }),
             true,
         );
-        let sustainer = metrics.min_sustainer_flight_margin.unwrap();
+        let sustainer = metrics.min_sustainer_flight_margin.margin.unwrap();
         assert!(
             sustainer.value.is_nan() && sustainer.time_s == 1.5,
             "{sustainer:?}"
         );
-        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.21);
-        assert_eq!(metrics.min_powered_flight_margin.unwrap().value, 0.3);
+        assert_eq!(
+            metrics.min_sustainer_static_margin.margin.unwrap().value,
+            0.21
+        );
+        assert_eq!(metrics.min_powered_flight_margin.margin.unwrap().value, 0.3);
+    }
+
+    /// A margin, or its low end, at each instant: `None` where none can be given there.
+    type CaliberAt = fn(f64) -> Option<f64>;
+
+    /// A [`PoweredStep`] whose static margin has the low end `low_cal(t)` and whose flight margin has
+    /// `flight_low_cal(t)`, or, with none, no fin set behind another.
+    struct InLineStep {
+        step: PoweredStep,
+        low_cal: Option<CaliberAt>,
+        flight_low_cal: Option<CaliberAt>,
+    }
+
+    impl FlightStep for InLineStep {
+        fn phase(&self) -> Phase {
+            Phase::Free
+        }
+        fn start_s(&self) -> f64 {
+            self.step.start_s()
+        }
+        fn end_s(&self) -> f64 {
+            self.step.end_s()
+        }
+        fn state_at(&self, t_s: f64) -> crate::state::State {
+            self.step.state_at(t_s)
+        }
+        fn sample(&self, t_s: f64) -> Result<Sample, SimError> {
+            self.step.sample(t_s)
+        }
+        fn stability(&self, t_s: f64) -> Result<Stability, SimError> {
+            let mut stability = self.step.stability(t_s)?;
+            let low_end = |low_cal: CaliberAt| LowEnd {
+                roll_rad: 0.0,
+                normal_force_slope_per_rad: 0.5,
+                pitch_moment_slope_per_rad: 0.0,
+                cp_station_m: low_cal(t_s),
+                margin_cal: low_cal(t_s),
+            };
+            stability.static_margin.low_end = self.low_cal.map(low_end);
+            stability.flight_margin.low_end = self.flight_low_cal.map(low_end);
+            Ok(stability)
+        }
+    }
+
+    /// The watcher after powered steps from 0 to 1 s and from 1 to 2 s, each with its own margin and
+    /// low end. A booster has dropped before both, as on a three-stage rocket, so the sustainer's least
+    /// margins are kept over the same span.
+    fn watch_in_line(steps: [(CaliberAt, Option<CaliberAt>); 2]) -> FlightMetrics {
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let template = fly(&sim).0.final_sample;
+        let mut metrics = FlightMetrics::new();
+        metrics.after_separation = true;
+        for ((margin_cal, low_cal), span) in steps.into_iter().zip([(0.0, 1.0), (1.0, 2.0)]) {
+            // A separation between the steps: the second starts on its own rocket's margin.
+            metrics.separated = span.0 > 0.0;
+            let step = PoweredStep {
+                template,
+                span,
+                thrust_n: |_| 50.0,
+                margin_cal,
+                flight_margin_cal: None,
+                moment_slope_per_rad: None,
+            };
+            let step = InLineStep {
+                step,
+                low_cal,
+                flight_low_cal: low_cal,
+            };
+            metrics.step(&step).unwrap();
+        }
+        metrics
+    }
+
+    /// The six least margins a powered flight's summary gives: over the climb, while a motor burns and
+    /// after a separation, each the static one and then the one at the flight's own Mach number.
+    fn leasts(metrics: &FlightMetrics) -> [LeastMargin; 6] {
+        [
+            metrics.min_static_margin,
+            metrics.min_flight_margin,
+            metrics.min_powered_static_margin,
+            metrics.min_powered_flight_margin,
+            metrics.min_sustainer_static_margin,
+            metrics.min_sustainer_flight_margin,
+        ]
+        .map(|least| least.summary().unwrap())
+    }
+
+    /// The margin at the flight's own Mach number keeps its own low end and the static margin its own,
+    /// over the climb, under power and after a separation: neither takes the other's.
+    #[test]
+    fn each_margin_keeps_its_own_low_end() {
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let template = fly(&sim).0.final_sample;
+        let mut metrics = FlightMetrics::new();
+        metrics.after_separation = true;
+        let step = InLineStep {
+            step: PoweredStep {
+                template,
+                span: (0.0, 1.0),
+                thrust_n: |_| 50.0,
+                margin_cal: |_| Some(0.9),
+                flight_margin_cal: Some(|_| Some(-0.3)),
+                moment_slope_per_rad: None,
+            },
+            low_cal: Some(|_| Some(-1.5)),
+            flight_low_cal: Some(|_| Some(-2.5)),
+        };
+        metrics.step(&step).unwrap();
+        for pair in leasts(&metrics).chunks(2) {
+            let ends: Vec<_> = pair
+                .iter()
+                .map(|least| (least.low_end.unwrap().value, least.value))
+                .collect();
+            assert_eq!(ends, [(Some(-1.5), 0.9), (Some(-2.5), -0.3)]);
+        }
+    }
+
+    /// The least low end is never above the least margin it stands beside, though the booster and
+    /// its low end leave before the margin is least: the sustainer's margin is then its own low end.
+    #[test]
+    fn a_low_end_over_a_separation_is_never_above_the_margin() {
+        // A stack from +2 to +4 calibers, then a sustainer at −1 with nothing behind another.
+        let metrics = watch_in_line([(|_| Some(4.0), Some(|_| Some(2.0))), (|_| Some(-1.0), None)]);
+        for least in leasts(&metrics) {
+            let low = least.low_end.unwrap();
+            assert_eq!((low.value, least.value), (Some(-1.0), -1.0));
+            assert_eq!(low.time_s, least.time_s);
+        }
+        // A sustainer more stable than the stack's low end leaves that one standing.
+        let metrics = watch_in_line([(|_| Some(4.0), Some(|_| Some(2.0))), (|_| Some(3.0), None)]);
+        for least in leasts(&metrics) {
+            let low = least.low_end.unwrap();
+            assert_eq!((low.value, least.value), (Some(2.0), 3.0));
+            assert!(low.time_s < least.time_s);
+        }
+        // With nothing behind another in the whole span there is no low end to give.
+        let metrics = watch_in_line([(|_| Some(4.0), None), (|_| Some(3.0), None)]);
+        assert!(leasts(&metrics).iter().all(|least| least.low_end.is_none()));
+    }
+
+    #[test]
+    fn the_least_low_end_is_searched_between_step_ends() {
+        // The low end is least, 1, at 0.37 s, where neither the start, the middle nor the end falls.
+        let low: CaliberAt = |t| Some(1.0 + (t - 0.37).powi(2));
+        let metrics = watch_in_line([(|_| Some(4.0), Some(low)), (|_| Some(4.0), Some(low))]);
+        for least in leasts(&metrics) {
+            let low = least.low_end.unwrap();
+            assert!((low.value.unwrap() - 1.0).abs() < 1e-6, "{low:?}");
+            assert!((low.time_s - 0.37).abs() < 1e-3, "{low:?}");
+        }
+        // The margin is least at 0.37 s and the low end stands just under it there and nowhere else:
+        // it is taken at the margin's own instant too.
+        let dip: CaliberAt = |t| Some(2.0 + (t - 0.37).powi(2));
+        let under: CaliberAt = |t| {
+            let least = (t - 0.37).abs() < 1e-3;
+            Some(if least { 1.9 } else { 2.005 + 0.01 * t })
+        };
+        let metrics = watch_in_line([(dip, Some(under)), (|_| Some(4.0), None)]);
+        for least in leasts(&metrics) {
+            assert!(
+                least.low_end.unwrap().value.unwrap() <= least.value,
+                "{least:?}"
+            );
+        }
+    }
+
+    /// An instant where no low end can be given stands, or one that is not a number: no later low
+    /// end hides it.
+    #[test]
+    fn a_low_end_that_cannot_be_given_stands() {
+        for broken in [(|_| None) as CaliberAt, |_| Some(f64::NAN)] {
+            let numbers: CaliberAt = |_| Some(-5.0);
+            for lows in [[broken, numbers], [numbers, broken]] {
+                let [first, second] = lows.map(Some);
+                let metrics = watch_in_line([(|_| Some(4.0), first), (|_| Some(4.0), second)]);
+                for least in leasts(&metrics) {
+                    let low = least.low_end.unwrap();
+                    assert!(low.value.is_none_or(f64::is_nan), "{low:?}");
+                }
+            }
+        }
     }
 
     #[test]
@@ -3640,7 +4125,7 @@ mod tests {
                 };
                 metrics.step(&step).unwrap();
             }
-            let powered = metrics.min_powered_static_margin;
+            let powered = metrics.min_powered_static_margin.margin;
             assert_eq!(powered.unwrap().value, least);
             let flags = envelope::flags(None, None, powered, None, None);
             assert_eq!(
@@ -3680,15 +4165,18 @@ mod tests {
         // #670: a NaN at a later step's middle, after a stable start, is kept, and nothing
         // replaces it; a stable margin throughout is the least.
         let metrics = watch_sustainer(|t| Some(if t == 0.75 { f64::NAN } else { 0.8 }), None);
-        let least = metrics.min_sustainer_static_margin.unwrap();
+        let least = metrics.min_sustainer_static_margin.margin.unwrap();
         assert!(least.value.is_nan() && least.time_s == 0.75, "{least:?}");
         let metrics = watch_sustainer(|_| Some(0.8), Some(|_| 3.0));
-        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.8);
+        assert_eq!(
+            metrics.min_sustainer_static_margin.margin.unwrap().value,
+            0.8
+        );
         assert_eq!(metrics.max_sustainer_moment_slope, None);
         // No margin anywhere: the largest moment slope, and a NaN kept the same way.
         const TINY: f64 = 1.0 / 1_073_741_824.0;
         let metrics = watch_sustainer(|_| None, Some(|t| if t == 0.75 { TINY } else { -1.0 }));
-        assert_eq!(metrics.min_sustainer_static_margin, None);
+        assert_eq!(metrics.min_sustainer_static_margin.margin, None);
         let peak = metrics.max_sustainer_moment_slope.unwrap();
         assert_eq!((peak.value, peak.time_s), (TINY, 0.75));
         let metrics = watch_sustainer(
@@ -3699,7 +4187,7 @@ mod tests {
         assert!(peak.value.is_nan() && peak.time_s == 0.75, "{peak:?}");
         // Before any separation, neither is kept.
         let metrics = watch_powered(|_| None, Some(|_| 3.0));
-        assert_eq!(metrics.min_sustainer_static_margin, None);
+        assert_eq!(metrics.min_sustainer_static_margin.margin, None);
         assert_eq!(metrics.max_sustainer_moment_slope, None);
     }
 
@@ -3732,8 +4220,8 @@ mod tests {
             envelope::flags(
                 None,
                 None,
-                metrics.min_powered_static_margin,
-                metrics.min_powered_flight_margin,
+                metrics.min_powered_static_margin.margin,
+                metrics.min_powered_flight_margin.margin,
                 metrics.max_powered_moment_slope,
             )
             .iter()
@@ -3814,7 +4302,8 @@ mod tests {
         assert_eq!(
             flags[0],
             EnvelopeFlag::UnstableUnderPower {
-                margin_cal: powered,
+                low_end: None,
+                margin_cal: powered.peak(),
                 at_flight_mach: false,
             }
         );
@@ -4032,6 +4521,9 @@ mod tests {
         let mut metrics = FlightMetrics::new();
         metrics.step(&step).unwrap();
         // The flag reads this: below zero, it rises.
-        assert_eq!(metrics.min_powered_static_margin.unwrap().value, -0.5);
+        assert_eq!(
+            metrics.min_powered_static_margin.margin.unwrap().value,
+            -0.5
+        );
     }
 }

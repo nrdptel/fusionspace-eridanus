@@ -9318,14 +9318,14 @@ why = "KNOWN_AIR_EDGE_REACH_K, 2.1 K in crates/hpr-flightdata/src/readings/inter
 
 [[figure]]
 page = "docs/physics/metrics.md"
-figure = "603 m/s"
+figure = "593 m/s"
 near = "Take an invented two-stage rocket"
 is = "chosen"
 why = "The speed the invented example rocket is set up to light its sustainer at (ADR-477; unstable_at_speed in crates/hpr-cli/tests/cli.rs)."
 
 [[figure]]
 page = "docs/physics/metrics.md"
-figure = "1,977 ft/s"
+figure = "1,946 ft/s"
 near = "Take an invented two-stage rocket"
 is = "chosen"
 why = "The speed the invented example rocket is set up to light its sustainer at (ADR-477; unstable_at_speed in crates/hpr-cli/tests/cli.rs)."

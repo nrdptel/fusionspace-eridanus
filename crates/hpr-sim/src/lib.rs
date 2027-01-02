@@ -41,6 +41,7 @@
 //! A cluster flies one motor in each of its tubes, and a tube or a motor can be set never to light.
 //! A `.ork` file's staging settings and clusters fly too.
 
+pub mod asymmetry;
 pub mod dynamics;
 pub mod envelope;
 pub mod environment;
@@ -63,6 +64,7 @@ pub mod shifts;
 mod staging;
 pub mod state;
 
+pub use asymmetry::{Asymmetries, FinMisalignment, MAX_THRUST_TILT_RAD, ThrustMisalignment};
 pub use dynamics::Phase;
 pub use envelope::EnvelopeFlag;
 pub use environment::{BeyondTable, Environment, ProfileTable, beyond_table_messages};

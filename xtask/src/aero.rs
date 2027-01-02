@@ -9,7 +9,9 @@
 //! damping with the Arcas Robin's and the Basic Finner's ([`crate::aero_roll`]), written to
 //! `validation/fixtures/aero/roll-vs-mach.json`; and compares the Basic Finner's normal force and
 //! center of pressure with DREV-TM-9703's range fits ([`crate::aero_finner`]), written to
-//! `validation/fixtures/aero/basic-finner-normal-force.json`.
+//! `validation/fixtures/aero/basic-finner-normal-force.json`; and compares its margin with one fin
+//! set behind another, and the margin's low end, with two tunnel tests
+//! ([`crate::aero_fins_in_line`]), written to `validation/fixtures/aero/fins-in-line.json`.
 //!
 //! RocketPy's data files carry their own terms (`THIRD-PARTY-NOTICES.md`), so the curves are read
 //! from the `refs/rocketpy` checkout (`cargo xtask refs fetch`) and never committed. The fixture
@@ -53,7 +55,10 @@ pub const USAGE: &str = "\
                            validation/fixtures/aero/basic-finner-normal-force.json;
                            compare its base drag, power off and under power, with the
                            Hermes A-3A model's flights below Mach 0.8 and write
-                           validation/fixtures/aero/base-drag-under-power.json.
+                           validation/fixtures/aero/base-drag-under-power.json;
+                           compare its margin with one fin set behind another, and the
+                           margin's low end, with two tunnel tests and write
+                           validation/fixtures/aero/fins-in-line.json.
                            --check fails if a committed fixture differs instead of writing.";
 
 const FIXTURE: &str = "validation/fixtures/aero/rocketpy-drag-curves.json";
@@ -229,6 +234,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         (
             crate::aero_finner_drag::FIXTURE,
             crate::aero_finner_drag::generate(&root)?,
+        ),
+        (
+            crate::aero_fins_in_line::FIXTURE,
+            crate::aero_fins_in_line::generate(&root)?,
         ),
         (
             crate::aero_base_power::FIXTURE,

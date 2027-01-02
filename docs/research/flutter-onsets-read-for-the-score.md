@@ -1,7 +1,7 @@
 # Flutter onsets read for the scored set
 
 **In short: five more published tests, read on 2026-12-24 when the validation report's scored fins were put together
-([ADR-497](../decisions/0497-the-flutter-speed-held-to-measured-onsets.md)).** HPR Sim's speed reads 0.66 to 0.94 times
+([ADR-499](../decisions/0499-the-flutter-speed-held-to-measured-onsets.md)).** HPR Sim's speed reads 0.66 to 0.94 times
 the onset on the RAE's sharply tapered deltas and 1.26 times on a glass/polyester wing. The rest of the sources are in
 [measured flutter onsets](flutter-measured-onsets.md), whose
 [method](flutter-measured-onsets.md#6-how-the-ratios-were-computed) the ratios here follow: above 1 is the flattering

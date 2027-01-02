@@ -323,6 +323,7 @@ fn ci_runs_every_step_the_gate_leaves_out() {
             &[
                 "-- validate --check\n",
                 "-- tip-off-model --check\n",
+                "-- asymmetries --check\n",
                 "-- scoreboard --check --against HEAD^1\n",
             ],
         ),

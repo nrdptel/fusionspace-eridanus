@@ -79,7 +79,7 @@ file, G23's test skips and passes, as it does in CI.
 
 <!-- evidence: report; written by `cargo xtask evidence` from validation/evidence.toml; do not edit -->
 
-The register holds 44 rows, as of December 15, 2026.
+The register holds 44 rows, as of December 24, 2026.
 
 **By kind.** Each surface's rows, counted by the kind of evidence behind them now:
 
@@ -87,7 +87,7 @@ The register holds 44 rows, as of December 15, 2026.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Flight-log readers | 0 | 0 | 3 | 2 | 0 | 3 | 3 | 11 |
 | The flight analyzer | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 |
-| Flight models | 0 | 0 | 0 | 1 | 0 | 3 | 1 | 5 |
+| Flight models | 0 | 0 | 1 | 1 | 0 | 2 | 1 | 5 |
 | Aerodynamics | 0 | 2 | 3 | 2 | 0 | 1 | 0 | 8 |
 | `.ork` import | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 2 |
 | Accuracy against real flights | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 2 |
@@ -105,7 +105,7 @@ The register holds 44 rows, as of December 15, 2026.
 | Flight-log readings corrected for a given day's air | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | The desktop app's launch, and its use by hand | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | A simulated flight in a ghost file | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| All | 2 | 4 | 7 | 7 | 9 | 11 | 4 | 44 |
+| All | 2 | 4 | 8 | 7 | 9 | 10 | 4 | 44 |
 
 **Short of what's wanted.** 42 of the 44 rows don't yet have the kind of evidence they want. Each has an open issue labeled `needs-sample`, linked in its row below.
 
@@ -127,7 +127,7 @@ The register holds 44 rows, as of December 15, 2026.
 | <a id="g12"></a>G12 | Flight models | Dryden gusts are generated as MIL-F-8785C gives them for aircraft, and no flight uses them. **Not checked:** any rocket flight, for which the model is unvalidated. | spec | real | [#665](https://github.com/nrdptel/fusionspace-eridanus/issues/665) | 2026-12-14 |
 | <a id="g13"></a>G13 | Flight models | A dropped booster or middle stage is flown after the split as a point, a mass with only its recovery device's drag. **Not checked:** the whole flight of the dropped part, which is not validated at all. | none | real | [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666) | 2026-12-14 |
 | <a id="g14"></a>G14 | Aerodynamics | Base drag with the motor burning is the whole base's coasting drag. **Not checked:** base drag under power on a hobby rocket; the bases measured around a jet are wind tunnel cylinders' with cold air jets, a 1.5 in body's with solid motors firing at Mach 0.9 and 1.2, and one missile model's in flight; two RM-10 models measured a base thrust from Mach 0.8 to 1.8, which the rule doesn't give. | sibling | real | [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667) | 2026-12-14 |
-| <a id="g15"></a>G15 | Flight models | Thrust about a center of gravity off the axis turns the rocket in HPR Sim, and not in OpenRocket. **Not checked:** which of the two is right, which nothing measures. | reasoning | real | [#668](https://github.com/nrdptel/fusionspace-eridanus/issues/668) | 2026-11-22 |
+| <a id="g15"></a>G15 | Flight models | Thrust about a center of gravity off the axis turns the rocket in HPR Sim, and not in OpenRocket. So do a thrust line or a fin a little off, given to a flight; what each moves is held to RocketPy's. **Not checked:** a flight with a known offset or a known crooked fin, which no hobby flight measures; and how far off hobby rockets are built. | code to code | real | [#668](https://github.com/nrdptel/fusionspace-eridanus/issues/668) | 2026-12-24 |
 | <a id="g16"></a>G16 | `.ork` import | A part's roll angle in an `.ork` file turns the way HPR Sim assumes. **Not checked:** which direction OpenRocket turns it. | reasoning | real | [#669](https://github.com/nrdptel/fusionspace-eridanus/issues/669) | 2026-11-22 |
 | <a id="g17"></a>G17 | Flight models | The apogee printed for an unstable sustainer rests on how its fins' force grows with the angle, and one such sustainer climbs in HPR Sim and turns over in OpenRocket. **Not checked:** whether an unstable sustainer turns over in a real flight. | reasoning | real | [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | 2026-11-22 |
 | <a id="g18"></a>G18 | `.ork` import | An inner tube's automatic outer radius is held to OpenRocket only on fourteen probe designs, and a ring's automatic bore rests on its unit tests. **Not checked:** OpenRocket's values for a real design's automatic radii, which the library's files never cache, and for a ring's automatic bore. | spec | real | [#671](https://github.com/nrdptel/fusionspace-eridanus/issues/671) | 2026-11-22 |
@@ -158,8 +158,26 @@ The register holds 44 rows, as of December 15, 2026.
 | <a id="g43"></a>G43 | The desktop app's launch, and its use by hand | The app shows an apogee within ten seconds of its first launch and within two of a later one. On rented machines it does on Linux, and not on most Macs and some new Windows machines. On two Macs a blank window took most of a later launch. On new Windows machines nearly all of a slow first launch came before the app's page began, which may still be the app's own. **Not checked:** the launch times on an ordinary Mac, Windows computer and Linux desktop, and a design opened and read there by a person. | sibling | real | [#2237](https://github.com/nrdptel/fusionspace-eridanus/issues/2237) | none |
 | <a id="g44"></a>G44 | A simulated flight in a ghost file | On invented flights, the simulated track matches a log made from the same flight within the noise that log was given, once the clocks' known error is taken out, and that error is inside the bound the file states. On seven public flights' logs the files are read back as laid out. **Not checked:** whether the clocks and the pad are lined up right on a real log, with the liftoff and the pad's place known apart from it; and a flyer using a file in a viewer. | calibration | real | [#2272](https://github.com/nrdptel/fusionspace-eridanus/issues/2272) | none |
 
-**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 15, 2026:
+**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 24, 2026:
 
+- [G2](#g2)
+- [G3](#g3)
+- [G8](#g8)
+- [G9](#g9)
+- [G11](#g11)
+- [G16](#g16)
+- [G17](#g17)
+- [G18](#g18)
+- [G19](#g19)
+- [G20](#g20)
+- [G21](#g21)
+- [G25](#g25)
+- [G27](#g27)
+- [G28](#g28)
+- [G32](#g32)
+- [G33](#g33)
+- [G34](#g34)
+- [G39](#g39)
 - [G43](#g43)
 - [G44](#g44)
 
@@ -408,6 +426,10 @@ The register holds 44 rows, as of December 15, 2026.
   - Indonesia's BRIN repository, for center-of-gravity offset studies
 
   It found nothing new: the hits are 1960s sounding-rocket roll studies and a calculation-only paper, with no logged calm flight.
+- [G15](#g15), December 24, 2026, looked at:
+  - web searches for rockets flown with a measured fin misalignment, and for as-built fin angles beside logged roll
+
+  It found nothing a hobby flight can be held to. Rosser, Newton and Gross measured thrust-line offsets on non-spinning wartime rounds, which explained about two-thirds of their spread (the thrust misalignment note). A NASA memorandum on four Aerobee 150 flights (NTRS 19660029199) gives each one's measured thrust-line offset, a few millimeters at most, and its average fin cant beside its roll rate. Those are spun, liquid-fueled sounding rockets that flew past Mach 3, and it gives no drift or fin-by-fin angle.
 - [G16](#g16), October 17, 2026, looked at:
   - OpenRocket's user guide (basic rocket design page) and wiki
   - openrocket/openrocket issues found by searching for angle, rotation, rail button and mirror (#940, #1548, #1640)

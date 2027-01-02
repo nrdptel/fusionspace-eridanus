@@ -4,7 +4,7 @@
 //!
 //! The scoreboard is `validation/reports/scoreboard.json`, with its page `scoreboard.md`. Each row
 //! is one measure on one of ADR-209 §3's axes (accuracy, bias, honest uncertainty, speed, round
-//! trips, features, steps to a first answer) or on fin flutter (ADR-497); each cell is one tool's
+//! trips, features, steps to a first answer) or on fin flutter (ADR-499); each cell is one tool's
 //! value, read from a committed report and kept at the precision the page prints, or "not measured"
 //! with the open milestone that measures it.
 //!
@@ -127,7 +127,7 @@ pub(crate) enum Axis {
     Accuracy,
     Bias,
     Uncertainty,
-    /// Added to ADR-209's by ADR-497: a safety number, held by its flattering side.
+    /// Added to ADR-209's by ADR-499: a safety number, held by its flattering side.
     Flutter,
     Speed,
     Interop,

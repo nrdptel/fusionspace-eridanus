@@ -18,7 +18,7 @@
 # `as_of` is the date the report counts a row's last search from: a row with no search, or whose
 # last is over 30 days before it, is due one.
 
-as_of = "2026-12-15"
+as_of = "2026-12-24"
 
 [[row]]
 id = "G1"
@@ -537,11 +537,16 @@ found = "two reports new to the notes, partial: NACA RM L55L21 (Falanga, 1956, h
 [[row]]
 id = "G15"
 surface = "Flight models"
-claim = "Thrust about a center of gravity off the axis turns the rocket in HPR Sim, and not in OpenRocket"
-pages = ["VALIDATION.md#operating-envelope"]
-kind = "reasoning"
+claim = "Thrust about a center of gravity off the axis turns the rocket in HPR Sim, and not in OpenRocket. So do a thrust line or a fin a little off, given to a flight; what each moves is held to RocketPy's"
+pages = [
+  "VALIDATION.md#operating-envelope",
+  "physics/asymmetries.md#how-it-was-checked",
+  "physics/flight.md#in-short",
+  "start-here.md#effects-left-out",
+]
+kind = "code-to-code"
 wanted = "real"
-not_checked = "which of the two is right, which nothing measures"
+not_checked = "a flight with a known offset or a known crooked fin, which no hobby flight measures; and how far off hobby rockets are built"
 issue = 668
 
 [[row.searched]]
@@ -559,6 +564,13 @@ looked = [
   "Indonesia's BRIN repository, for center-of-gravity offset studies",
 ]
 found = "nothing new: the hits are 1960s sounding-rocket roll studies and a calculation-only paper, with no logged calm flight"
+
+[[row.searched]]
+on = "2026-12-24"
+looked = [
+  "web searches for rockets flown with a measured fin misalignment, and for as-built fin angles beside logged roll",
+]
+found = "nothing a hobby flight can be held to. Rosser, Newton and Gross measured thrust-line offsets on non-spinning wartime rounds, which explained about two-thirds of their spread (the thrust misalignment note). A NASA memorandum on four Aerobee 150 flights (NTRS 19660029199) gives each one's measured thrust-line offset, a few millimeters at most, and its average fin cant beside its roll rate. Those are spun, liquid-fueled sounding rockets that flew past Mach 3, and it gives no drift or fin-by-fin angle"
 
 [[row]]
 id = "G16"

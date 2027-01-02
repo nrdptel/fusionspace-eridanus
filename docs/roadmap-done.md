@@ -301,6 +301,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M1.14d3 Drag ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.14d4 The Basic Finner ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.14e Large angle of attack ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
+- M1.14f1 Asymmetries ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.10 Evidence register ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.7 Held-out flights, predictions first ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.7a The halves and the fits' guard ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
@@ -1625,6 +1626,12 @@ One line per milestone or increment, in the order it was archived within its pha
       Mach 0.8 (ADR-490).
     - [x] **M1.14d4 The Basic Finner** (#619, #1502). *Done when:* re-measured.
   - [x] **M1.14e Large angle of attack.** *Done when:* its cost measured; past 1%, a model built.
+  - **M1.14f** is open; its entry: [roadmap](ROADMAP.md#phase-1-physics-core-the-heart-with-validation-interleaved).
+    - [x] **M1.14f1 Asymmetries** (ADR-497): a thrust line's tilt and offset, a center of gravity off
+      the axis, each fin's own angle. *Done when:* each is a flight's input and a Monte Carlo scatter, cited
+      and pinned to a closed form; a test pins which way leaving it out errs; and what each moves on
+      RocketPy's thirteen example rockets is held to RocketPy's on its normal force, by bars set
+      before HPR Sim flew any, each miss traced.
 - [x] **M2.10 Evidence register** (ADR-278). Each claim the site makes about what backs a reader,
   model or check is a row of `validation/evidence.toml` with the kind of evidence (real, sibling,
   code-to-code, spec, calibration, reasoning, none) and the kind wanted. *Done when:* the register

@@ -245,7 +245,15 @@ ADR-470): lines `N. M<id> title`, ids open in this file (`cargo test -p xtask` c
     re-measured.
     - [ ] **M1.14d2 The body alone** (#2139, #2084, M1.8e's misses). *Done when:* a cited rule moves
       cone-cylinders toward the tunnel, or an ADR shows none does.
-  - [ ] **M1.14f Audit's physics gaps.** *Done when:* each cited and tested, or measured negligible.
+  - [ ] **M1.14f Audit's physics gaps** (ADR-497). *Done when:* each cited and tested, or measured
+    negligible.
+    - [ ] **M1.14f2 Recovery:** drag beside a canopy (#756), opening loads (#1038), swing, charge push. *Done
+      when:* as M1.14f; a test pins which way the descent rate and opening load err.
+    - [ ] **M1.14f3 Gusts in flight** (#39), off by default, and in Monte Carlo. *Done when:* every component
+      across the path meets them, a seed repeats them, the spectrum is MIL-F-8785C's, what they move is
+      reported.
+    - [ ] **M1.14f4 Small terms:** laminar friction (#18), interference and fillet drag (#69), nozzle exits,
+      grain shift, Magnus. *Done when:* as M1.14f.
   - [ ] **M1.14g Figures.** *Done when:* accuracy and aero pages show CI-checked plots with errors.
   - [ ] **M1.14h Extended band, Mach 2.5–3.5,** after the core-band increments (ADR-143 §6h).
     *Done when:* each fixed or re-measured in an ADR: the four switches' errors at Mach 3 (CP aft,

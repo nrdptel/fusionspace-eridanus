@@ -1,4 +1,4 @@
-# ADR-497: The flutter speed held to measured onsets (2026-12-24)
+# ADR-499: The flutter speed held to measured onsets (2026-12-24)
 
 - **Status:** accepted; carries out [M2.11][m2-11] ([ADR-279][adr-279] §1)
 - **Summary:** The validation report scores HPR Sim's flutter speed on 92 fins and wings, of 85 published designs from six groups, at the lowest dynamic pressure each was measured to begin fluttering at. Every test read whose report tabulates an onset in air at a small angle and settles one shear modulus is in, whatever its answer, but for those that may be among Martin's own, outlines that aren't trapezoids, and roots cut away or freed as the thing under test. The speed is 76% below to 81% above the onset. Martin's line puts none of them on its safe side, though few are stiff enough to test it. It puts there three of nine more wings seen shaking in flight, each with a doubt attached. No model changes: the errors are reported and pinned, with no tolerance and no correction factor.

@@ -247,7 +247,7 @@
         "min_flight_margin_cal": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -258,7 +258,7 @@
         "min_powered_flight_margin_cal": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -270,7 +270,7 @@
         "min_powered_static_margin_cal": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -282,18 +282,18 @@
         "min_static_margin_cal": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
             }
           ],
-          "description": "The smallest static margin from the rail exit to apogee or the first deployment,\ncalibers, where it is defined, found inside steps as a peak is. After a powered separation\nthe sustainer's margins count its own diameter."
+          "description": "The smallest static margin from the rail exit to apogee or the first deployment,\ncalibers, where it is defined, found inside steps as a peak is. After a powered separation\nthe sustainer's margins count its own diameter. On a rocket with one fin set behind another\nit carries its low end ([`LeastMargin::low_end`]), as do the five least margins below."
         },
         "min_sustainer_flight_margin_cal": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -305,7 +305,7 @@
         "min_sustainer_static_margin_cal": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -490,6 +490,118 @@
       ],
       "type": "object"
     },
+    "LeastLowEnd": {
+      "description": "The least of a margin's low end over part of a flight ([`LeastMargin::low_end`]).",
+      "properties": {
+        "height_above_ground_m": {
+          "description": "The center of mass's height above the launch site then, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "time_s": {
+          "description": "When it came, s after launch.",
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "description": "The least low end, calibers; never above the least margin it stands beside. `None` when at\nsome instant no margin could be given at the low end ([`LowEnd::margin_cal`]): the first\nsuch instant is then the one named.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "time_s",
+        "height_above_ground_m"
+      ],
+      "type": "object"
+    },
+    "LeastMargin": {
+      "description": "The least of a margin over part of a flight, with where and when it came, and the least of its\nlow end beside it.",
+      "properties": {
+        "height_above_ground_m": {
+          "description": "The center of mass's height above the launch site then, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "low_end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LeastLowEnd"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The least of the margin's low end ([`Margin::low_end`]) over the same span, found the same\nway: read it first. Where no fin set flies behind another, as on a sustainer once its booster\nhas dropped, the margin is its own low end. `None` when none does anywhere in the span, and in\na summary written before this field was."
+        },
+        "time_s": {
+          "description": "When it came, s after launch.",
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "description": "The least margin, calibers, each fin set counted as if it flew alone.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "low_end",
+        "value",
+        "time_s",
+        "height_above_ground_m"
+      ],
+      "type": "object"
+    },
+    "LowEnd": {
+      "description": "The low end of a margin: the same flow, with each fin set that flies behind another at a\nlow share of its own lift, set from two tunnel tests and theory ([`hpr_aero::fins_in_line`]), where that\nlowers the margin.\n\nA set behind another flies in its downwash, so it lifts less than it does alone. The margin\nitself counts it as if alone, and so reads high\n([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). On every tandem model the\nshares come from, the measured margin lies between the two. Those are few, so this is a low end\nand not a bound.",
+      "properties": {
+        "cp_station_m": {
+          "description": "The center of pressure then, m aft of the nose tip; `None` when the margin is.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "margin_cal": {
+          "description": "The margin's low end, calibers, never above the margin. `None` where no margin can be given\nwith the rear sets' lift cut so, as [`Margin::margin_cal`] is.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "normal_force_slope_per_rad": {
+          "description": "The rocket's normal-force slope `C_Nα` with the rear sets' lift cut so, per radian.",
+          "format": "double",
+          "type": "number"
+        },
+        "pitch_moment_slope_per_rad": {
+          "description": "The pitch-moment slope about the center of mass then, per radian\n([`Margin::pitch_moment_slope_per_rad`]). Negative restores.",
+          "format": "double",
+          "type": "number"
+        },
+        "roll_rad": {
+          "description": "The direction the air crosses the rocket, rad ([`Margin::roll_rad`]): for\n[`weakest_margin`], the low end's own weakest plane's.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "roll_rad",
+        "normal_force_slope_per_rad",
+        "pitch_moment_slope_per_rad",
+        "cp_station_m",
+        "margin_cal"
+      ],
+      "type": "object"
+    },
     "Margin": {
       "description": "The stability margin of one flow.",
       "properties": {
@@ -505,6 +617,18 @@
             "number",
             "null"
           ]
+        },
+        "low_end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LowEnd"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The margin's low end, for a rocket with one fin set behind another: read it first, as the\nmargin below counts each set as if it flew alone and so reads high\n([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). `None` for any other\nrocket, with a normal-force table, and in a record written before this field was."
         },
         "mach": {
           "description": "The Mach number.",
@@ -545,6 +669,7 @@
         "mach",
         "angle_of_attack_rad",
         "roll_rad",
+        "low_end",
         "normal_force_slope_per_rad",
         "slope_magnitude_sum_per_rad",
         "pitch_moment_slope_per_rad",

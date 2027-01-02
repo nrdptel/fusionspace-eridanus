@@ -21,7 +21,7 @@ use std::error::Error;
 use hpr_atmos::ConstantWind;
 use hpr_core::geodesy::Geodetic;
 use hpr_design::Rocket;
-use hpr_sim::metrics::{Peak, optimum_delays};
+use hpr_sim::metrics::{LeastMargin, Margin, Peak, optimum_delays};
 use hpr_sim::{
     CanopyType, Device, DeviceDrag, Environment, EventKind, FlightMetrics, FlightSettings, Rail,
     Simulation, Trigger,
@@ -115,25 +115,32 @@ fn main() -> Result<(), Box<dyn Error>> {
         exit_sample.angle_of_attack_rad.to_degrees()
     );
     let cal = |margin: Option<f64>| margin.map_or("none".to_owned(), |m| format!("{m:.2} cal"));
+    // A rocket with one fin set behind another has a low end to each margin. It comes first, as
+    // the margin itself reads high there.
+    let given = |margin: &Margin| match margin.low_end {
+        Some(low) => format!("{} to {}", cal(low.margin_cal), cal(margin.margin_cal)),
+        None => cal(margin.margin_cal),
+    };
     println!(
         "At rail exit ({:.2} s): static margin {}, flight margin {} at Mach {:.3}",
         exit.time_s,
-        cal(exit.static_margin.margin_cal),
-        cal(exit.flight_margin.margin_cal),
+        given(&exit.static_margin),
+        given(&exit.flight_margin),
         exit.flight_margin.mach
     );
-    peak(
-        "Least static margin:",
-        summary.min_static_margin_cal,
-        " cal",
-        2,
-    );
-    peak(
-        "Least flight margin:",
-        summary.min_flight_margin_cal,
-        " cal",
-        2,
-    );
+    let least = |name: &str, margin: Option<LeastMargin>| {
+        if let Some(low) = margin.and_then(|margin| margin.low_end) {
+            println!("{name:<21}from {} at the low end", cal(low.value));
+        }
+        let margin = margin.map(|margin| Peak {
+            value: margin.value,
+            time_s: margin.time_s,
+            height_above_ground_m: margin.height_above_ground_m,
+        });
+        peak(name, margin, " cal", 2);
+    };
+    least("Least static margin:", summary.min_static_margin_cal);
+    least("Least flight margin:", summary.min_flight_margin_cal);
     println!();
 
     // The delay that would fire the charge at apogee, from a flight with the charge held.

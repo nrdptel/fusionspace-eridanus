@@ -74,6 +74,10 @@ pub(crate) fn dispersion() -> McDispersion {
         inclination_sd_deg: degrees(spreads.rail_elevation_sd_rad),
         heading_sd_deg: degrees(spreads.rail_azimuth_sd_rad),
         deployment_lag_sd_s: spreads.deployment_lag_sd_s,
+        cg_lateral_sd_m: spreads.cg_lateral_sd_m,
+        thrust_tilt_sd_deg: degrees(spreads.thrust_tilt_sd_rad),
+        thrust_offset_sd_m: spreads.thrust_offset_sd_m,
+        fin_angle_sd_deg: degrees(spreads.fin_incidence_sd_rad),
     }
 }
 

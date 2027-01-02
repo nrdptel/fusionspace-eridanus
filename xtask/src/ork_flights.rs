@@ -1385,13 +1385,15 @@ fn warning_what(message: &str, number: u32, url: &str) -> String {
         .to_owned()
 }
 
-/// An issue a margin meets: its number, its text, and each design meeting it with the motors of
-/// its flights that do.
+/// An issue a margin meets: its number, its text on a design, and each design meeting it with that
+/// text, with the motors of its flights that do.
 type MetIssue = (u64, String, Vec<(String, Vec<String>)>);
 
 /// The *Known issues* section on the margins: one line an issue the flights' designs meet at
 /// their rod-clearance step ([`MARGIN_ISSUES`]), naming the flights it covers, in the style of
-/// the reports' own sections (ADR-420). Empty when no flight meets one.
+/// the reports' own sections (ADR-420). An issue whose text gives a figure of the design's own, as
+/// #730's share of a rear fin set's lift, has a line for each figure, so no flight is given
+/// another's. Empty when no flight meets one.
 fn margin_issues_section(report: &Value) -> String {
     let empty = Vec::new();
     // Each issue with its text and the flights it covers, by design: each design once, with
@@ -1413,7 +1415,7 @@ fn margin_issues_section(report: &Value) -> String {
                 continue;
             };
             let what = issue["what"].as_str().unwrap_or_default();
-            let at = match met.iter().position(|(n, _, _)| *n == number) {
+            let at = match met.iter().position(|(n, w, _)| *n == number && w == what) {
                 Some(at) => at,
                 None => {
                     met.push((number, what.to_owned(), Vec::new()));
@@ -4316,6 +4318,35 @@ mod tests {
         let none = json!({ "flights": [flight("Plain", "[A8-3]", Vec::new())] });
         assert_eq!(margin_issues_section(&none), "");
         assert!(!page(&none).contains("## Known issues"));
+    }
+
+    /// #730's text gives the design's own share of a rear fin set's lift, so the section gives each
+    /// flight its own: one line a text, never the first flight's for all.
+    #[test]
+    fn an_issue_s_text_covers_only_the_flights_it_is_of() {
+        let flight = |design: &str, motors: &str, what: &str| {
+            json!({
+                "design": design,
+                "motors": motors,
+                MARGIN_ISSUES: [{ "number": 730, "what": what }],
+            })
+        };
+        let report = json!({ "flights": [
+            flight("Pods", "[A8-3]", "keeps only 50%"),
+            flight("Stack", "[B6-0]", "keeps only 3%"),
+            flight("Pods", "[B6-4]", "keeps only 50%"),
+        ]});
+        let section = margin_issues_section(&report);
+        let lines: Vec<&str> = section.lines().filter(|l| l.starts_with("- ")).collect();
+        assert_eq!(
+            lines,
+            [
+                "- [issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730): \
+                 keeps only 50%. **Covers:** Pods [A8-3], [B6-4].",
+                "- [issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730): \
+                 keeps only 3%. **Covers:** Stack [B6-0].",
+            ]
+        );
     }
 
     /// A warning's line in the section is its text alone: no `issue #<n>: ` opening, no link,

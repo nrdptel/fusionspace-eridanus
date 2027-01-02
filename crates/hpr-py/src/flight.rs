@@ -4,7 +4,7 @@ use hpr::hpr_aero::DragTable as RustDragTable;
 use hpr::hpr_atmos::Ussa76;
 use hpr::hpr_core::earth::GravityModel;
 use hpr::hpr_core::interp::{Extrapolation, Interpolation, Table1D};
-use hpr::hpr_sim::{Channel, Recorder};
+use hpr::hpr_sim::{Channel, EnvelopeFlag, Recorder};
 use numpy::{PyArray1, PyArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
@@ -672,6 +672,8 @@ impl Flight {
     /// - `flag`: `"unstable_under_power"`, `"unstable_without_margin"`,
     ///   `"beyond_validated_range"`, `"high_angle_of_attack"`, `"outside_core_band"` or
     ///   `"beyond_envelope"`.
+    /// - `low_end`, the low end of the margin in `value`. It's for `"unstable_under_power"` on a rocket
+    ///   with one fin set behind another, where `value` reads high: read it first. `None` for the rest.
     /// - `value`, the peak that raised it. It's a stability margin in calibers, a pitch-moment slope
     ///   per radian, a Mach number or an angle of attack in radians.
     /// - `time_s` and `height_above_ground_m`, the peak's.
@@ -861,14 +863,19 @@ const ABOVE_APOGEE: &str = "An Altus Metrum altimeter fires its main 2 s after i
 /// `time_s`, `height_above_ground_m` and `message`.
 pub(crate) fn envelope_flag_dicts<'py>(
     py: Python<'py>,
-    flags: &[hpr::EnvelopeFlag],
+    flags: &[EnvelopeFlag],
 ) -> PyResult<Vec<Bound<'py, PyDict>>> {
     flags
         .iter()
         .map(|flag| {
             let peak = flag.peak();
             let dict = PyDict::new(py);
+            let low_end = match flag {
+                EnvelopeFlag::UnstableUnderPower { low_end, .. } => *low_end,
+                _ => None,
+            };
             dict.set_item("flag", flag.name())?;
+            dict.set_item("low_end", to_python(py, &low_end)?)?;
             dict.set_item("value", peak.value)?;
             dict.set_item("time_s", peak.time_s)?;
             dict.set_item("height_above_ground_m", peak.height_above_ground_m)?;

@@ -12,14 +12,23 @@
 //!   from 1 at the nose, `stage_n_dry_mass_scale` and `stage_n_cg_shift_m`; for each motor of the
 //!   flown configuration, `motor_n_impulse_scale`, `motor_n_burn_time_scale` and
 //!   `motor_n_ejection_delay_offset_s`; for each recovery device, `device_n_deployment_lag_offset_s`.
+//! - The asymmetries it drew, each only in a run that scatters it: for each stage
+//!   `stage_n_cg_x_shift_m` and `stage_n_cg_y_shift_m`; for each motor placed, a cluster's counted
+//!   one by one, `placed_motor_n_thrust_tilt_x_offset_rad` and `…_y_offset_rad`, and
+//!   `placed_motor_n_thrust_offset_x_shift_m` and `…_y_shift_m`; for fin `k` of the airframe's
+//!   `n`th set of flat fins, `fin_set_n_fin_k_incidence_offset_rad`.
 //! - What a flown sample's flight came to ([`FlightSummary`]), empty for a failed sample or a
 //!   number its flight doesn't have: `termination`; `apogee_m` (height above the ground) and
 //!   `apogee_time_s`; the peaks' values `rail_exit_speed_m_s`, `tip_off_speed_m_s` (the slower speed
 //!   with one guide left on the rail, empty with fewer than two), `max_speed_m_s`, `max_mach`,
 //!   `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2` (the
-//!   opening shock), `max_deployment_airspeed_m_s`, `min_static_margin_cal`,
-//!   `min_flight_margin_cal` and `max_angle_of_attack_rad`; the landing of the part that keeps
-//!   the nose ([`FlightSummary::nose_landing`]), `landing_time_s`,
+//!   opening shock), `max_deployment_airspeed_m_s`, `min_static_margin_low_end_cal`,
+//!   `min_static_margin_cal`, `min_flight_margin_low_end_cal`, `min_flight_margin_cal` and
+//!   `max_angle_of_attack_rad`; `margin_low_end`, whether the two margins have a low end
+//!   ([`hpr_sim::metrics::LeastMargin::low_end`]): `given`, `not_given` where one can't be given at
+//!   some instant (its cell is then empty, and the rocket may be unstable), or empty on a rocket
+//!   with no fin set behind another and for a flight with no margin; the landing of the part that keeps the nose
+//!   ([`FlightSummary::nose_landing`]), `landing_time_s`,
 //!   `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`,
 //!   `landing_longitude_deg` and `ground_hit_speed_m_s`; for each part `n` that a separation
 //!   dropped, `part_n_landing_time_s`, `part_n_landing_east_m`, `part_n_landing_north_m` and
@@ -28,7 +37,7 @@
 //!   the operating envelope's, and one for a rocket unstable under power), by name, separated by
 //!   `;`.
 
-use hpr_sim::metrics::Landing;
+use hpr_sim::metrics::{Landing, LeastMargin};
 use hpr_sim::{EnvelopeFlag, FlightSummary};
 use serde::{Deserialize, Serialize};
 
@@ -37,6 +46,9 @@ use crate::montecarlo::{Draw, FailedAt, Outcome, Run, Sample};
 
 /// One of a draw's lists, by stage, motor or device.
 type DrawList = fn(&Draw) -> &Vec<f64>;
+
+/// One of a draw's lists of pairs, along the body's two cross axes, by stage or motor placed.
+type PairList = fn(&Draw) -> &Vec<[f64; 2]>;
 
 /// One number of a landing.
 type LandingField = fn(&Landing) -> f64;
@@ -151,6 +163,44 @@ impl RunTable {
                 }
             }
         }
+        // The asymmetries, in a run that drew them.
+        let first = samples.first().map(|sample| &sample.draw);
+        let pairs: [(&str, [&str; 2], PairList); 3] = [
+            ("stage", ["cg_x_shift_m", "cg_y_shift_m"], |d| {
+                &d.cg_lateral_shift_m
+            }),
+            (
+                "placed_motor",
+                ["thrust_tilt_x_offset_rad", "thrust_tilt_y_offset_rad"],
+                |d| &d.thrust_tilt_offset_rad,
+            ),
+            (
+                "placed_motor",
+                ["thrust_offset_x_shift_m", "thrust_offset_y_shift_m"],
+                |d| &d.thrust_offset_shift_m,
+            ),
+        ];
+        for (kind, names, list) in &pairs {
+            for copy in 0..first.map_or(0, |draw| list(draw).len()) {
+                for (axis, name) in names.iter().enumerate() {
+                    add(format!("{kind}_{}_{name}", copy + 1), &|sample| {
+                        list(&sample.draw).get(copy).map(|pair| pair[axis])
+                    });
+                }
+            }
+        }
+        for (set, fins) in first
+            .iter()
+            .flat_map(|draw| draw.fin_incidence_offset_rad.iter().enumerate())
+        {
+            for fin in 0..fins.len() {
+                let name = format!("fin_set_{}_fin_{}_incidence_offset_rad", set + 1, fin + 1);
+                add(name, &|sample| {
+                    let sets = &sample.draw.fin_incidence_offset_rad;
+                    sets.get(set).and_then(|fins| fins.get(fin)).copied()
+                });
+            }
+        }
 
         columns.push(Column {
             name: "termination".to_owned(),
@@ -202,8 +252,14 @@ impl RunTable {
         flown("max_deployment_airspeed_m_s", |s| {
             s.max_deployment_airspeed_m_s.as_ref().map(|p| p.value)
         });
+        flown("min_static_margin_low_end_cal", |s| {
+            finite_low_end(s.min_static_margin_cal)
+        });
         flown("min_static_margin_cal", |s| {
             s.min_static_margin_cal.as_ref().map(|p| p.value)
+        });
+        flown("min_flight_margin_low_end_cal", |s| {
+            finite_low_end(s.min_flight_margin_cal)
         });
         flown("min_flight_margin_cal", |s| {
             s.min_flight_margin_cal.as_ref().map(|p| p.value)
@@ -211,6 +267,26 @@ impl RunTable {
         flown("max_angle_of_attack_rad", |s| {
             s.max_angle_of_attack_rad.as_ref().map(|p| p.value)
         });
+        columns.push(Column {
+            name: "margin_low_end".to_owned(),
+            values: Values::Text(
+                samples
+                    .iter()
+                    .map(|sample| sample.summary().map_or("", margin_low_end).to_owned())
+                    .collect(),
+            ),
+        });
+        let mut flown = |name: &str, value: fn(&FlightSummary) -> Option<f64>| {
+            columns.push(Column {
+                name: name.to_owned(),
+                values: Values::Numbers(
+                    samples
+                        .iter()
+                        .map(|sample| sample.summary().and_then(value))
+                        .collect(),
+                ),
+            });
+        };
         flown("landing_time_s", |s| s.nose_landing().map(|l| l.time_s));
         flown("landing_east_m", |s| s.nose_landing().map(|l| l.east_m));
         flown("landing_north_m", |s| s.nose_landing().map(|l| l.north_m));
@@ -374,6 +450,28 @@ fn snake_name(debug: &str) -> String {
     out
 }
 
+/// A least margin's low end, calibers, where it has one and one can be given.
+fn finite_low_end(margin: Option<LeastMargin>) -> Option<f64> {
+    margin?.low_end?.value.filter(|value| value.is_finite())
+}
+
+/// Whether a flight's least margins have a low end: `given`, `not_given` where one can't be given at
+/// some instant, or nothing where no fin set flew behind another.
+fn margin_low_end(summary: &FlightSummary) -> &'static str {
+    let mut low_ends = [summary.min_static_margin_cal, summary.min_flight_margin_cal]
+        .into_iter()
+        .flatten()
+        .filter_map(|least| least.low_end)
+        .peekable();
+    if low_ends.peek().is_none() {
+        ""
+    } else if low_ends.all(|low| low.value.is_some_and(f64::is_finite)) {
+        "given"
+    } else {
+        "not_given"
+    }
+}
+
 /// A flag's name, as it is serialized.
 fn flag_name(flag: &EnvelopeFlag) -> String {
     flag.name().to_owned()
@@ -451,12 +549,19 @@ mod tests {
             "index,outcome,failed at,reason,drag scale,wind speed scale,wind turn [rad],\
              rail elevation offset [rad],rail azimuth offset [rad],stage 1 dry mass scale,\
              stage 1 cg shift [m],motor 1 impulse scale,motor 1 burn time scale,\
-             motor 1 ejection delay offset [s],device 1 deployment lag offset [s],termination,\
+             motor 1 ejection delay offset [s],device 1 deployment lag offset [s],\
+             stage 1 cg x shift [m],stage 1 cg y shift [m],\
+             placed motor 1 thrust tilt x offset [rad],placed motor 1 thrust tilt y offset [rad],\
+             placed motor 1 thrust offset x shift [m],placed motor 1 thrust offset y shift [m],\
+             fin set 1 fin 1 incidence offset [rad],fin set 1 fin 2 incidence offset [rad],\
+             fin set 1 fin 3 incidence offset [rad],termination,\
              apogee [m],apogee time [s],rail exit speed [m/s],tip off speed [m/s],max speed [m/s],\
              max mach,\
              max dynamic pressure [Pa],max acceleration [m/s^2],\
-             max descent acceleration [m/s^2],max deployment airspeed [m/s],min static margin [cal],\
-             min flight margin [cal],max angle of attack [rad],landing time [s],landing east [m],\
+             max descent acceleration [m/s^2],max deployment airspeed [m/s],\
+             min static margin low end [cal],min static margin [cal],\
+             min flight margin low end [cal],min flight margin [cal],max angle of attack [rad],\
+             margin low end,landing time [s],landing east [m],\
              landing north [m],landing distance [m],landing latitude [deg],\
              landing longitude [deg],ground hit speed [m/s],flags"
         );
@@ -540,7 +645,17 @@ mod tests {
             }
         }
         // One stage, one motor, one device, and no part dropped.
-        assert_eq!(names.iter().filter(|n| n.starts_with("stage_")).count(), 2);
+        let stage = |name: &&str| name.starts_with("stage_");
+        let stages: Vec<&str> = names.iter().copied().filter(stage).collect();
+        assert_eq!(
+            stages,
+            [
+                "stage_1_dry_mass_scale",
+                "stage_1_cg_shift_m",
+                "stage_1_cg_x_shift_m",
+                "stage_1_cg_y_shift_m"
+            ]
+        );
         assert!(!names.iter().any(|n| n.starts_with("part_")));
     }
 
@@ -618,6 +733,31 @@ mod tests {
                 number(Some(*lag)),
             ));
         }
+        for (i, [x, y]) in draw.cg_lateral_shift_m.iter().enumerate() {
+            row.push((format!("stage_{}_cg_x_shift_m", i + 1), number(Some(*x))));
+            row.push((format!("stage_{}_cg_y_shift_m", i + 1), number(Some(*y))));
+        }
+        for (name, unit, list) in [
+            ("thrust_tilt", "offset_rad", &draw.thrust_tilt_offset_rad),
+            ("thrust_offset", "shift_m", &draw.thrust_offset_shift_m),
+        ] {
+            for (i, [x, y]) in list.iter().enumerate() {
+                for (axis, value) in [("x", x), ("y", y)] {
+                    row.push((
+                        format!("placed_motor_{}_{name}_{axis}_{unit}", i + 1),
+                        number(Some(*value)),
+                    ));
+                }
+            }
+        }
+        for (i, fins) in draw.fin_incidence_offset_rad.iter().enumerate() {
+            for (k, fin) in fins.iter().enumerate() {
+                row.push((
+                    format!("fin_set_{}_fin_{}_incidence_offset_rad", i + 1, k + 1),
+                    number(Some(*fin)),
+                ));
+            }
+        }
         let termination = summary.map_or("", |s| match s.termination {
             Termination::GroundHit => "ground_hit",
             Termination::Separated => "separated",
@@ -666,8 +806,16 @@ mod tests {
             peak(|s| s.max_deployment_airspeed_m_s.as_ref().map(|p| p.value)),
         ));
         row.push((
+            "min_static_margin_low_end_cal".to_owned(),
+            peak(|s| s.min_static_margin_cal?.low_end?.value),
+        ));
+        row.push((
             "min_static_margin_cal".to_owned(),
             peak(|s| s.min_static_margin_cal.as_ref().map(|p| p.value)),
+        ));
+        row.push((
+            "min_flight_margin_low_end_cal".to_owned(),
+            peak(|s| s.min_flight_margin_cal?.low_end?.value),
         ));
         row.push((
             "min_flight_margin_cal".to_owned(),
@@ -677,6 +825,8 @@ mod tests {
             "max_angle_of_attack_rad".to_owned(),
             peak(|s| s.max_angle_of_attack_rad.as_ref().map(|p| p.value)),
         ));
+        // Valetudo has one fin set.
+        row.push(("margin_low_end".to_owned(), word("")));
         // A split with nothing left to burn leaves the flight's landing empty: part 0's is the
         // nose's.
         let landing_of = |body: usize| {
@@ -772,6 +922,10 @@ mod tests {
             draw.burn_time_scale.push(1.04);
             draw.ejection_delay_offset_s.push(0.3);
             draw.deployment_lag_offset_s.push(0.21);
+            draw.cg_lateral_shift_m.push([0.0011, -0.0012]);
+            draw.thrust_tilt_offset_rad.push([0.0021, -0.0022]);
+            draw.thrust_offset_shift_m.push([0.0031, -0.0032]);
+            draw.fin_incidence_offset_rad.push(vec![0.0041, -0.0042]);
             let Outcome::Flown { summary } = &mut sample.outcome else {
                 continue;
             };
@@ -819,6 +973,54 @@ mod tests {
                 .any(|f| f == "beyond_validated_range;outside_core_band")
         );
         assert!(flags.iter().any(|f| f == "high_angle_of_attack"));
+    }
+
+    /// Issue #730: a flight whose margin's low end can't be given has an empty cell and the word
+    /// `not_given`, and the rest of the run's export is written with it.
+    #[test]
+    fn a_low_end_that_cannot_be_given_leaves_its_cell_empty() {
+        use hpr_sim::metrics::LeastLowEnd;
+        let mut run = run();
+        let flown: Vec<usize> = (0..run.samples.len())
+            .filter(|row| run.samples[*row].summary().is_some())
+            .collect();
+        let low_ends = [
+            Some(Some(-0.5)),
+            Some(None),
+            Some(Some(f64::NAN)),
+            // No fin set flew behind another.
+            None,
+        ];
+        for (row, value) in flown.iter().zip(low_ends) {
+            let Outcome::Flown { summary } = &mut run.samples[*row].outcome else {
+                panic!("sample {row} flew");
+            };
+            let low_end = value.map(|value| LeastLowEnd {
+                value,
+                time_s: 1.0,
+                height_above_ground_m: 10.0,
+            });
+            // The static margin's alone: one that can't be given is enough for the word.
+            summary.min_static_margin_cal.as_mut().unwrap().low_end = low_end;
+        }
+        let table = RunTable::new(&run);
+        let lines = cells(&table.csv().unwrap());
+        let at = |name: &str| lines[0].iter().position(|header| header == name).unwrap();
+        let (low, word) = (at("min static margin low end [cal]"), at("margin low end"));
+        let read: Vec<(&str, &str)> = flown
+            .iter()
+            .take(low_ends.len())
+            .map(|row| (lines[row + 1][low].as_str(), lines[row + 1][word].as_str()))
+            .collect();
+        assert_eq!(
+            read,
+            [
+                ("-0.5", "given"),
+                ("", "not_given"),
+                ("", "not_given"),
+                ("", "")
+            ]
+        );
     }
 
     /// A cell with a comma, a quote or a line break is quoted, its quotes doubled; a number that

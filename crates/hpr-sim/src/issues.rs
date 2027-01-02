@@ -75,7 +75,7 @@
 //!
 //! | issue | the error | the condition |
 //! |---|---|---|
-//! | [#219][i219] | HPR Sim flies the moment the thrust makes about a center of gravity off the axis; OpenRocket doesn't, and no reference sizes it | the center of gravity more than [`OFF_AXIS_CG_LIMIT_M`] off the axis at launch, at a motor's ignition or burnout, at a separation, or fully burnt, on the stack or a sustainer ([`center_of_gravity_issue_warnings`]) |
+//! | [#219][i219] | HPR Sim flies the moment the thrust makes about a center of gravity off the axis; OpenRocket doesn't, and no measurement sizes it | the center of gravity more than [`OFF_AXIS_CG_LIMIT_M`] off the axis at launch, at a motor's ignition or burnout, at a separation, or fully burnt, on the stack or a sustainer ([`center_of_gravity_issue_warnings`]) |
 //! | [#213][i213] | a single pod's drag and normal force act on the axis, so their trim and roll are left out | a pod set of one pod off the axis that holds a part ([`pod_issue_warnings`]) |
 //! | [#106][i106] | a body part's pitch and yaw damping is sampled away from its own center of pressure | the shock-expansion join, past its start on the stack or on a sustainer, each by its own join and its own top speed ([`body_station_issue_warnings`]) |
 //! | [#8][i8] | a near-calm wind level's direction still swings the interpolated direction | a tabulated level at or below [`NEAR_CALM_WIND_M_S`] turning against its neighbor, inside the flight's heights ([`wind_issue_warnings`]) |
@@ -118,7 +118,7 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137) | the pitch damping reads low against finned test bodies; past Mach 1 its warning names [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136), where the measured sets disagree | past [`PITCH_DAMPING_LOW_MACH`] ([`pitch_damping_issue_warnings`]) |
-//! | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | a built rocket's center of gravity off its axis is left out, so the drift reads too near nominal | a flight that leaves the rail ([`launch_issue_warnings`]) |
+//! | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | a built rocket's center of gravity off its axis is left out unless the design or a scatter gives it, so the drift reads too near nominal | a flight that leaves the rail ([`launch_issue_warnings`]) |
 //! | [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135) | guide play and launcher motion are left out, so a tilted rail's turn reads low | a flight that leaves a tilted rail ([`launch_issue_warnings`]) |
 //! | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a drogue beside an open main adds its whole drag, so the descent rate reads low | a device still attached when a later one on its body opens ([`recovery_issue_warnings`]) |
 //! | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | a motor lit falling with no apogee before it isn't counted as late, and the starting height is in no top | a flight begun in the air on its way down ([`late_ignition_issue_warnings`]) |
@@ -231,7 +231,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::FlightResult;
 use crate::envelope::HIGH_ANGLE_GRACE_S;
-use crate::metrics::{FlightSummary, Peak};
+use crate::metrics::{FlightSummary, LeastLowEnd, LeastMargin, Peak};
 use crate::rail::Guides;
 use crate::recovery::{Device, DeviceDrag, StreamerModel, StreamerQuantity};
 
@@ -449,13 +449,6 @@ pub const SUBSONIC_BOATTAIL_RULE_RAD: f64 = 0.165_148_677_414_626_83;
 /// with more than this between them are counted apart by HPR Sim and together by OpenRocket
 /// ([issue #325](https://github.com/nrdptel/fusionspace-eridanus/issues/325)).
 pub const FINS_WITHOUT_INTERFERENCE: u32 = 4;
-
-/// How far two fin sets' roots may overlap along the axis and still count as touching end to end,
-/// one behind the other ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)),
-/// not side by side: 1 nm. Sets placed from different ends compute their stations by different
-/// sums, so a touch can come out overlapping by a rounding error (about 1e-16 m at a station
-/// near 1 m), seven orders of magnitude below this tolerance.
-pub const FIN_SETS_TOUCH_M: f64 = 1e-9;
 
 /// How much of the margin gap on OpenRocket's *Pods--airframes and winglets* example counting
 /// fin sets apart explains, calibers: about 0.029 of 0.071 to 0.076
@@ -872,10 +865,11 @@ pub enum KnownIssue {
     DragFreeSeparatedPart,
     /// [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219): a center of gravity off the axis
     /// (an off-axis lug, rail button, pod or mass) makes the thrust turn the rocket in HPR Sim's
-    /// flight, and not in OpenRocket's; no reference sizes it.
+    /// flight, and not in OpenRocket's; no measurement sizes it.
     OffAxisCenterOfGravity,
     /// [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134): a built rocket's center
-    /// of gravity off its axis, which no design file holds, is left out. A research note infers
+    /// of gravity off its axis, by an amount no design file holds, is left out unless a flight or a run is
+    /// given one. A research note infers
     /// 0.5 mm to 0.75 mm for a typical build, 1.8 mm to 3.1 mm with every tolerance at its limit;
     /// no hobby offset is published. In boost it turns the path like a thrust offset, 2.0° to 4.4°
     /// per mm by burnout, so leaving it out reads the drift too near nominal, the side
@@ -949,8 +943,9 @@ pub enum KnownIssue {
     TopMachReadsLow,
     /// [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730): a fin set behind
     /// another takes its normal force as if it flew alone, though it flies in the other's
-    /// downwash, so the summed slope reads high and the center of pressure aft: the margin may
-    /// read high.
+    /// downwash, so the summed slope reads high and the center of pressure aft: the margin reads
+    /// high. Each margin then carries its low end
+    /// ([`crate::metrics::Margin::low_end`]).
     FinSetBehindAnother,
     /// [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228): tube fins' drag. Five
     /// flights without drag inserts of a near twin of OpenRocket's *Tube fin rocket* (Staab,
@@ -1515,7 +1510,7 @@ pub struct IssueWarning {
     /// holds the ids of the stages whose overrides meet the condition.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106, #219,
-    /// #670, #1236, #1264, #1538, #2073); `None` for the rest, and in a
+    /// #670, #730, #1236, #1264, #1538, #2073); `None` for the rest, and in a
     /// record saved before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
@@ -1584,6 +1579,10 @@ pub enum IssueDetail {
     /// the one at the flight's own Mach number
     /// ([`crate::FlightSummary::min_sustainer_flight_margin_cal`], [`sustainer_issue_warnings`]).
     SustainerMargin {
+        /// The least of that same margin's low end after the split, for a sustainer that still has
+        /// one fin set behind another ([`crate::metrics::LeastMargin::low_end`]): read it first.
+        #[serde(default)]
+        low_end: Option<LeastLowEnd>,
         /// The margin, calibers.
         margin_cal: f64,
         /// When, s after launch.
@@ -1592,6 +1591,12 @@ pub enum IssueDetail {
         /// in a warning written before this field was.
         #[serde(default)]
         at_flight_mach: bool,
+    },
+    /// #730: the least share of its own lift that a fin set behind another keeps at the margin's
+    /// low end ([`hpr_aero::fins_in_line::least_shares`]).
+    RearFinShare {
+        /// The share, in `[0, 1)`.
+        least_share: f64,
     },
     /// #1538: the largest angle of attack in the tip-off and the first second off the rail
     /// ([`crate::FlightSummary::max_angle_of_attack_off_rail_rad`], [`off_rail_issue_warnings`]).
@@ -2124,7 +2129,7 @@ impl IssueWarning {
                 };
                 format!(
                     "the center of gravity sits {offset} off the rocket's axis, as an off-axis lug, \
-                     rail button, pod or mass puts it. HPR Sim flies the moment the thrust makes \
+                     rail button, pod or mass, or a scatter you asked for, puts it. HPR Sim flies the moment the thrust makes \
                      about it, OpenRocket's flights don't, and no reference measures which is right: \
                      no logged calm, vertical flight of such a rocket was found (#668). \
                      The moment turns with the offset's side, so against a wind or a tilted rail the \
@@ -2421,6 +2426,7 @@ impl IssueWarning {
             KnownIssue::UnstableSustainer => {
                 let falls = match &self.detail {
                     Some(IssueDetail::SustainerMargin {
+                        low_end,
                         margin_cal,
                         time_s,
                         at_flight_mach,
@@ -2434,9 +2440,8 @@ impl IssueWarning {
                             format!("{margin} is not a number")
                         } else {
                             format!(
-                                "{margin} falls to {:.2} calibers at {:.2} s",
-                                crate::envelope::hundredths_down(*margin_cal),
-                                time_s
+                                "{margin} falls to {}",
+                                crate::envelope::calibers_from(*low_end, *margin_cal, *time_s)
                             )
                         }
                     }
@@ -2476,7 +2481,7 @@ impl IssueWarning {
                 };
                 format!(
                     "the rocket meets the air at {angle}{time}, within {HIGH_ANGLE_GRACE_S:.0} s \
-                     of leaving the rail, as a crosswind turns it. From {}° to {}° HPR Sim's normal \
+                     of leaving the rail, as a crosswind or an off-axis push turns it. From {}° to {}° HPR Sim's normal \
                      force is checked on seven finned models in wind tunnels, not on a real flight. \
                      It averages {:.0}% low to {:.0}% high there, with its center of pressure {} \
                      calibers too far forward to {} too far aft. On RocketPy's thirteen example \
@@ -2497,11 +2502,12 @@ impl IssueWarning {
             // The sizes: `docs/research/lateral-cg-offset.md`, its summary and its table of what
             // leaving the offset out does.
             KnownIssue::BuiltCenterOfGravityOffAxis => "a built rocket's center of gravity sits \
-                 a little off its axis, which no design file holds, and HPR Sim flies it on the \
-                 axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm \
+                 a little off its axis, by an amount no design file holds. HPR Sim flies it where \
+                 the design puts it, moved only by a scatter you ask for. A research note infers \
+                 0.5 mm to 0.75 mm for a typical build, and 1.8 mm \
                  to 3.1 mm with every tolerance at its limit. No hobby offset is published, so \
                  these are assumed figures. In boost the offset turns the path as a thrust offset \
-                 does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near \
+                 does, 2.0° to 4.4° per mm by burnout. Unscattered, the drift at apogee reads too near \
                  nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on \
                  two invented rockets off a vertical rail in calm air. That flatters a range or a \
                  safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and \
@@ -2636,14 +2642,25 @@ impl IssueWarning {
                  is measured on a flying rocket. How far the rocket turns into a wind or off a \
                  tilted rail goes with that inertia. So the apogee and the drift may read low or high. Nothing measures by how much"
                 .to_owned(),
-            KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
-                 a sustainer's, takes its normal force as if alone, though it flies in the \
-                 other's downwash. On a two-stage tunnel model at low speed, summing so gave the \
-                 rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On \
-                 the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers \
-                 forward of the summed one. So the margin may read high by as \
-                 much or more"
-                .to_owned(),
+            KnownIssue::FinSetBehindAnother => {
+                let share = match &self.detail {
+                    Some(IssueDetail::RearFinShare { least_share }) => {
+                        format!("{:.0}%", 100.0 * least_share)
+                    }
+                    _ => "a share".to_owned(),
+                };
+                format!(
+                    "a fin set behind another, as a booster's behind a sustainer's, takes its \
+                     normal force as if alone, though it flies in the other's downwash. So the \
+                     margin reads high. Read its low end, given first: there the set behind keeps \
+                     only {share} of its lift, a low share set from two wind-tunnel tests and \
+                     theory. They cover few models, so the low end is no bound. On a two-stage tunnel model \
+                     at low speed, summing as HPR Sim does gave a normal-force slope of 36.6 per \
+                     radian against 14.8 to 19.2 measured. On the model's fin stations, that puts \
+                     the center of pressure 1.0 to 2.0 calibers forward of the summed one. The \
+                     apogee and the rest of the flight still count each set as if alone"
+                )
+            }
             // #767 holds wherever a tube fin set flies, at any speed, and bears on the same drag.
             KnownIssue::TubeFinDrag => format!(
                 "on a near twin of OpenRocket's Tube fin rocket, flown five times on C6-5 motors \
@@ -3803,7 +3820,7 @@ pub fn sustainer_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
         return Vec::new();
     };
     // Written out so a NaN warns.
-    let below_zero = |least: &Peak| least.value.is_nan() || least.value < 0.0;
+    let below_zero = |least: &LeastMargin| least.value.is_nan() || least.value < 0.0;
     let at_rest = summary.min_sustainer_static_margin_cal.filter(below_zero);
     let turned_away = summary
         .max_sustainer_moment_slope_per_rad
@@ -3821,6 +3838,7 @@ pub fn sustainer_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
         max_mach,
         parts: Vec::new(),
         detail: least.map(|least| IssueDetail::SustainerMargin {
+            low_end: least.low_end,
             margin_cal: least.value,
             time_s: least.time_s,
             at_flight_mach: at_speed.is_some(),
@@ -3869,8 +3887,9 @@ pub fn off_rail_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
 /// and burnout and fully burnt, and each sustainer from its separation to its end. Its distance is
 /// `√(x² + y²)` of [`MassProperties::cg_m`], the largest over them. HPR Sim's equations of motion are
 /// written about the nose tip with the center of gravity where it is, so the thrust along the
-/// axis turns the rocket about an offset one; no reference sizes how much that does, so the
-/// warning holds whatever the drag and at any speed. None for a flight with no top Mach number.
+/// axis turns the rocket about an offset one. RocketPy turns it alike
+/// (`validation/reports/asymmetries.md`), but no measurement sizes it, so the warning holds
+/// whatever the drag and at any speed. None for a flight with no top Mach number.
 ///
 /// [i219]: https://github.com/nrdptel/fusionspace-eridanus/issues/219
 /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
@@ -4598,40 +4617,23 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
 }
 
 /// The fin and tube fin sets of `layout` that fly one behind another on the same airframe or pod
-/// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)).
-/// One rule: every pair of sets on one airframe or pod set counts, except two fin sets on one stage
-/// whose roots overlap along the axis by more than a touch ([`FIN_SETS_TOUCH_M`]). Those sit side
-/// by side, at one station, where [`fin_sets_at_one_station`] warns past four fins. So sets
-/// touching end to end count, as do a booster's fins beside or behind a sustainer's and a tube fin
-/// set beside any other, which #325 doesn't count. On one body, only fin sets side by side on one
-/// stage with four fins or fewer between them meet neither, where #325 finds no interference to
-/// miss. Each set of such a pair is listed: the one behind loses lift in the other's downwash, and
-/// the one in front sheds it. A NaN station counts, the cautious side. Sets on different pod sets,
-/// or a pod's beside the airframe's, are not counted: the measurement is of sets in line on one
-/// body.
+/// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)):
+/// both sets of every pair the margin's low end counts ([`hpr_aero::fins_in_line::pairs_in_line`],
+/// which holds the rule). On one body, only fin sets side by side on one stage with four fins or
+/// fewer between them meet neither this nor [`fin_sets_at_one_station`], where #325 finds no
+/// interference to miss. The set behind loses lift in the other's downwash, and the one in front
+/// sheds it.
 fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
-    let fin_sets: Vec<(usize, &PlacedComponent)> = layout
+    let pairs = hpr_aero::fins_in_line::pairs_in_line(layout);
+    layout
         .components
         .iter()
         .enumerate()
-        .filter(|(_, component)| matches!(component.part, Part::FinSet(_) | Part::TubeFinSet(_)))
-        .collect();
-    let in_line = |(i, a): &(usize, &PlacedComponent), (j, b): &(usize, &PlacedComponent)| {
-        let (a_fore, a_aft) = (a.fore_station_m, a.fore_station_m + a.length_m);
-        let (b_fore, b_aft) = (b.fore_station_m, b.fore_station_m + b.length_m);
-        // Two fin sets on one stage whose roots overlap by more than a touch, FIN_SETS_TOUCH_M,
-        // so a touch that rounds to a sliver of overlap still counts; a NaN station makes this
-        // false, so the pair counts.
-        let side_by_side = a.stage == b.stage
-            && matches!(a.part, Part::FinSet(_))
-            && matches!(b.part, Part::FinSet(_))
-            && a_aft - b_fore > FIN_SETS_TOUCH_M
-            && b_aft - a_fore > FIN_SETS_TOUCH_M;
-        i != j && layout.pod_set_of(*i) == layout.pod_set_of(*j) && !side_by_side
-    };
-    fin_sets
-        .iter()
-        .filter(|set| fin_sets.iter().any(|other| in_line(set, other)))
+        .filter(|(index, _)| {
+            pairs
+                .iter()
+                .any(|(rear, front)| rear == index || front == index)
+        })
         .map(|(_, component)| component.id.clone())
         .collect()
 }
@@ -4809,11 +4811,15 @@ pub fn layout_stability_issue_warnings(
     }
     let parts = fin_sets_one_behind_another(layout);
     if !parts.is_empty() {
+        let least_share = hpr_aero::fins_in_line::least_shares(layout)
+            .iter()
+            .map(|(_, _, share)| *share)
+            .min_by(f64::total_cmp);
         warnings.push(IssueWarning {
             issue: KnownIssue::FinSetBehindAnother,
             max_mach,
             parts,
-            detail: None,
+            detail: least_share.map(|least_share| IssueDetail::RearFinShare { least_share }),
         });
     }
     let freeform: Vec<String> = layout
@@ -6645,6 +6651,7 @@ mod tests {
     /// Its message gives the measured slopes and the center of pressure's move, and no top speed.
     #[test]
     fn a_fin_set_behind_another_meets_730_a_hair_apart() {
+        use hpr_aero::fins_in_line::FIN_SETS_TOUCH_M;
         let both = vec![(730, vec!["fins0".to_owned(), "fins1".to_owned()])];
         // Overlapping by more than a touch, on one stage: side by side, never, at any count.
         assert!(station_numbers(&finned(&[(2, 0.0), (2, 0.149)])).is_empty());
@@ -6782,12 +6789,14 @@ mod tests {
         assert_eq!(
             message,
             "issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its \
-             normal force as if alone, though it flies in the other's downwash. On a two-stage \
-             tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 \
-             per radian against 14.8 to 19.2 measured. On the model's fin \
-             stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the \
-             summed one. So the margin may read high by as much or more \
-             (https://github.com/nrdptel/fusionspace-eridanus/issues/730)"
+             normal force as if alone, though it flies in the other's downwash. So the margin \
+             reads high. Read its low end, given first: there the set behind keeps only 3% \
+             of its lift, a low share set from two wind-tunnel tests and theory. They \
+             cover few models, so the low end is no bound. On a two-stage tunnel model at low speed, \
+             summing as HPR Sim does gave a normal-force slope of 36.6 per radian against 14.8 \
+             to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 \
+             to 2.0 calibers forward of the summed one. The apogee and the rest of the flight still \
+             count each set as if alone (https://github.com/nrdptel/fusionspace-eridanus/issues/730)"
         );
         // A record names it so.
         assert_eq!(
@@ -7550,7 +7559,8 @@ mod tests {
         };
         let message = warning.message();
         assert!(
-            message.starts_with("issue #219: the center of gravity sits 0.250 mm off"),
+            message.starts_with("issue #219: the center of gravity sits 0.250 mm off")
+                && message.contains("or a scatter you asked for, puts it"),
             "{message}"
         );
         assert!(
@@ -9679,6 +9689,16 @@ mod tests {
         })
     }
 
+    /// The same as a least margin, on a rocket with no fin set behind another.
+    fn least(value: f64) -> Option<LeastMargin> {
+        peak(value).map(|peak| LeastMargin {
+            low_end: None,
+            value: peak.value,
+            time_s: peak.time_s,
+            height_above_ground_m: peak.height_above_ground_m,
+        })
+    }
+
     #[test]
     fn an_unstable_sustainer_warns_below_zero() {
         // #670, on each side of zero: a margin just below warns, zero doesn't, a NaN warns; no
@@ -9687,11 +9707,11 @@ mod tests {
         assert!(summary.min_sustainer_static_margin_cal.is_none());
         assert!(sustainer_issue_warnings(&summary).is_empty());
         for (margin, warns) in [(-0.001, true), (0.0, false), (0.5, false), (f64::NAN, true)] {
-            summary.min_sustainer_static_margin_cal = peak(margin);
+            summary.min_sustainer_static_margin_cal = least(margin);
             let warned = sustainer_issue_warnings(&summary);
             assert_eq!(warned.len(), usize::from(warns), "{margin}");
         }
-        summary.min_sustainer_static_margin_cal = peak(-0.256);
+        summary.min_sustainer_static_margin_cal = least(-0.256);
         let warned = sustainer_issue_warnings(&summary);
         assert_eq!(warned[0].issue.kind(), IssueKind::Flight);
         assert!(!warned[0].issue.has_mach_condition());
@@ -9704,7 +9724,7 @@ mod tests {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
         // A NaN margin says so, rather than printing one.
-        summary.min_sustainer_static_margin_cal = peak(f64::NAN);
+        summary.min_sustainer_static_margin_cal = least(f64::NAN);
         let message = sustainer_issue_warnings(&summary)[0].message();
         assert!(
             message.contains("issue #670: the sustainer's static margin is not a number, after"),
@@ -9732,16 +9752,16 @@ mod tests {
         // The margin at the flight's own Mach number warns by itself, on each side of zero, and
         // leaves the words above to a sustainer unstable at Mach 0. Before, a sustainer stable at
         // Mach 0 and unstable at its own speed didn't meet this issue.
-        summary.min_sustainer_flight_margin_cal = peak(-1.105);
+        summary.min_sustainer_flight_margin_cal = least(-1.105);
         assert_eq!(sustainer_issue_warnings(&summary), warned);
         summary.max_sustainer_moment_slope_per_rad = None;
         for (margin, warns) in [(-0.001, true), (0.0, false), (0.5, false), (f64::NAN, true)] {
-            summary.min_sustainer_static_margin_cal = peak(0.21);
-            summary.min_sustainer_flight_margin_cal = peak(margin);
+            summary.min_sustainer_static_margin_cal = least(0.21);
+            summary.min_sustainer_flight_margin_cal = least(margin);
             let warned = sustainer_issue_warnings(&summary);
             assert_eq!(warned.len(), usize::from(warns), "{margin}");
         }
-        summary.min_sustainer_flight_margin_cal = peak(-1.105);
+        summary.min_sustainer_flight_margin_cal = least(-1.105);
         let message = sustainer_issue_warnings(&summary)[0].message();
         assert!(
             message.contains(
@@ -9750,7 +9770,7 @@ mod tests {
             ),
             "{message}"
         );
-        summary.min_sustainer_static_margin_cal = peak(-0.256);
+        summary.min_sustainer_static_margin_cal = least(-0.256);
         let message = sustainer_issue_warnings(&summary)[0].message();
         assert!(
             message.contains("the sustainer's static margin falls to -0.26 calibers"),
@@ -10044,7 +10064,8 @@ mod tests {
             "issue #2134: a built rocket's center of gravity sits a little off its axis",
             "0.5 mm to 0.75 mm for a typical build",
             "2.0° to 4.4° per mm by burnout",
-            "the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and \
+            "HPR Sim flies it where the design puts it, moved only by a scatter you ask for",
+            "Unscattered, the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and \
              56 m to 262 m at the limit",
             "That flatters a range or a safety area",
             "0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit",
@@ -10306,6 +10327,11 @@ mod tests {
                 highest_m: 23_456.7,
             }),
             KnownIssue::UnstableSustainer => Some(IssueDetail::SustainerMargin {
+                low_end: Some(LeastLowEnd {
+                    value: Some(-23.456),
+                    time_s: 98.765,
+                    height_above_ground_m: 12_345.6,
+                }),
                 margin_cal: -12.345,
                 time_s: 123.456,
                 at_flight_mach: true,
