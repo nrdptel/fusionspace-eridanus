@@ -872,6 +872,118 @@
         "tip_off"
       ]
     },
+    "LeastLowEnd": {
+      "description": "The least of a margin's low end over part of the flight.",
+      "type": "object",
+      "properties": {
+        "height_above_ground_m": {
+          "description": "The height above the launch site then, m.",
+          "type": "number",
+          "format": "double"
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "type": "number",
+          "format": "double"
+        },
+        "value": {
+          "description": "The least low end, calibers, never above the least margin beside it; `null` when at some\ninstant no margin can be given at the low end.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "required": [
+        "time_s",
+        "height_above_ground_m"
+      ]
+    },
+    "LeastMargin": {
+      "description": "The least of a stability margin over part of the flight, and when it came.",
+      "type": "object",
+      "properties": {
+        "after_apogee": {
+          "description": "Whether it came after apogee, in the fall: never, as the span ends there.",
+          "type": "boolean"
+        },
+        "height_above_ground_m": {
+          "description": "The height above the launch site then, m.",
+          "type": "number",
+          "format": "double"
+        },
+        "low_end": {
+          "description": "The least of the margin's low end over the same span: read it first, as `value` counts each\nfin set as if it flew alone and so reads high (#730). `null` for a rocket with no fin set\nbehind another.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LeastLowEnd"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "type": "number",
+          "format": "double"
+        },
+        "value": {
+          "description": "The least margin, calibers.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "value",
+        "time_s",
+        "height_above_ground_m",
+        "after_apogee"
+      ]
+    },
+    "LowEnd": {
+      "description": "The low end of a stability margin: each fin set that flies behind another keeps only a low\nshare of its lift, set from two tunnel tests and theory, where that lowers the margin. They cover few models,\nso it is no bound.",
+      "type": "object",
+      "properties": {
+        "cp_station_m": {
+          "description": "The center of pressure then, m aft of the nose tip; `null` when the margin is.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "margin_cal": {
+          "description": "The margin's low end, calibers, never above the margin; `null` when the net slope is then\ntoo small for the quotient to mean anything.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "normal_force_slope_per_rad": {
+          "description": "The normal-force slope `C_Nα` then, per radian.",
+          "type": "number",
+          "format": "double"
+        },
+        "pitch_moment_slope_per_rad": {
+          "description": "The pitch-moment slope about the center of mass then, per radian; negative restores.",
+          "type": "number",
+          "format": "double"
+        },
+        "roll_rad": {
+          "description": "The direction the air crosses the rocket in, rad: the low end's own weakest plane's.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "roll_rad",
+        "normal_force_slope_per_rad",
+        "pitch_moment_slope_per_rad"
+      ]
+    },
     "Margin": {
       "description": "A stability margin and what it rests on.",
       "type": "object",
@@ -888,6 +1000,17 @@
             "null"
           ],
           "format": "double"
+        },
+        "low_end": {
+          "description": "The margin's low end: read it first, as the figures below count each fin set as if it flew\nalone, so the margin reads high (#730). `null` for a rocket with no fin set behind another.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LowEnd"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "mach": {
           "description": "The Mach number.",
@@ -1617,6 +1740,17 @@
           "description": "Which flag.",
           "$ref": "#/$defs/FlagKind"
         },
+        "low_end": {
+          "description": "For `unstable_under_power` on a rocket with one fin set behind another, the low end of the\nmargin in `peak`, which reads high there (#730): read it first. `null` for any other flag or\nrocket.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LeastLowEnd"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "message": {
           "description": "What the flag means for this flight, in a sentence.",
           "type": "string"
@@ -2128,10 +2262,10 @@
           ]
         },
         "min_flight_margin_cal": {
-          "description": "The least flight margin, calibers, over the same span: the margin at the flight's Mach\nnumber, along the axis. The text gives it where it prints lower than\n`min_static_margin_cal`.",
+          "description": "The least flight margin, calibers, over the same span: the margin at the flight's Mach\nnumber, along the axis. The text gives it where it, or its `low_end`, prints lower than\n`min_static_margin_cal`'s.",
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -2142,7 +2276,7 @@
           "description": "The least flight margin, calibers, over the same span while a motor burns. Below zero the\nrocket is unstable under power at its own speed, though its static margin, at Mach 0, may\nstay above zero; `flags` then has `unstable_under_power` too.",
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -2153,7 +2287,7 @@
           "description": "The least static margin, calibers, over the same span while a motor burns: below zero, the\nrocket is unstable under power and `flags` has `unstable_under_power`.",
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -2161,10 +2295,10 @@
           ]
         },
         "min_static_margin_cal": {
-          "description": "The least static stability margin, calibers, from the rail exit to apogee or the first\ndeployment.",
+          "description": "The least static stability margin, calibers, from the rail exit to apogee or the first\ndeployment. On a rocket with one fin set behind another, read its `low_end` first (#730).",
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -2175,7 +2309,7 @@
           "description": "The least flight margin, calibers, over the same span: the sustainer's at the flight's own\nMach number. Below zero, `issues` has #670 too.",
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"
@@ -2186,7 +2320,7 @@
           "description": "The least static margin, calibers, from the first separation to apogee or the first\ndeployment: the sustainer's, on its own diameter. Below zero, `issues` has #670.\nNull when no sustainer flew on before apogee.",
           "anyOf": [
             {
-              "$ref": "#/$defs/Peak"
+              "$ref": "#/$defs/LeastMargin"
             },
             {
               "type": "null"

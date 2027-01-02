@@ -2400,10 +2400,9 @@ $$
   - Interference between fin sets at the same station.
   - A fin set in another's downwash, one behind the other, as a two-stage stack's booster fins
     behind its sustainer's. Each set's normal force is taken as if it flew alone, so the summed
-    slope and the margin may read high. On a two-stage tunnel model at low speed the rocket's
-    slope, its sets summed so, came to 36.6 per radian against 14.8 to 19.2 measured
-    ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line)). Such a
-    design warns of [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730).
+    slope and the margin read high. The margin is then given from a low end
+    ([A fin set behind another](#a-fin-set-behind-another)), and the design warns of
+    [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730).
   - Damping coefficients for pitch and yaw. They would replace the local-flow damping below, not
     add to it, or it would be counted twice; HPR Sim keeps the local flow:
     - In a flight, pitch and yaw damping come only from evaluating each component in its own
@@ -2851,6 +2850,117 @@ What it leaves out:
 - The angle of attack: the measured roll effectiveness changes by up to 13% between 0° and ±4°
   (TN D-4014 Fig. 14). HPR Sim's is the same at every angle. A single fin's roll from its normal
   force, the body's own roll, and fins' airfoil sections are not modeled.
+
+### A fin set behind another
+
+On a rocket with one fin set behind another, HPR Sim's margin reads high. On the one model tested at low speed it
+read about 1.3 to 2.0 calibers high near 0°. So HPR Sim gives such a margin from a **low end**, which comes first, such
+as `0.41 to 1.92 calibers`. No published method is ready to size the loss below Mach 1. The low end rests on two
+wind-tunnel tests and a theory for slender fins. It isn't a bound: a rocket unlike the tested ones may have less.
+
+A lifting fin turns the air behind it downward ([downwash](../glossary.md#downwash)). A booster's fins fly in the
+air the sustainer's have turned, so they meet it at a smaller angle and lift less than they would
+alone. Barrowman's method adds the sets up as if each flew alone. The set at the tail then counts for
+too much, which puts the [center of pressure](../glossary.md#center-of-pressure-cp) too far aft and the
+[margin](../glossary.md#stability-margin) too high: the side that flatters.
+
+**The share a rear set keeps.** The share $\eta$ is what the rear set adds to the lift behind the front
+one, over what it adds to the bare body:
+
+$$
+\eta = \frac{C_{L\alpha}^{\,\mathrm{both}} - C_{L\alpha}^{\,\mathrm{front}}}
+{C_{L\alpha}^{\,\mathrm{rear}} - C_{L\alpha}^{\,\mathrm{body}}}
+$$
+
+At 1 it lifts as if alone, as the sum takes it. Grigsby measured each of those four slopes. Hagerty ran no model with the
+rear set alone, so his shares are over the 20.6 per radian Barrowman's method gives it. Near 0° they come to:
+
+| Kind of pair | Least share | Greatest share | Used share | Tested by |
+|---|--:|--:|--:|---|
+| In line, and any pair not named below | 0.039 | 0.59 | 0.03 | Hagerty, Mach 0.03 to 0.09; Grigsby, Mach 1.62 |
+| Turned 45°, four fins and four | 0.61 | 0.86 | 0.30 | Grigsby, Mach 1.62 |
+
+*In line,* the share used is the least of all, rounded down. It is Hagerty's, a fit to a graph read by eye: 0.04 ± 0.08, one
+standard error. So the booster's fins may have added nothing, which would take 0.14 calibers more off that model's margin.
+Grigsby's pointed fins kept 0.41 or more in line. They were tested at Mach 1.62 alone, so they take 0.03 too.
+
+**What theory adds.** For slender fins Jones's rule (NACA Report 835) lets the front set's wake trail straight back as a flat
+sheet. The sheet cancels everything inside the front set's own span, so a rear set keeps only the lift of what reaches past it.
+Call that reach $e$: the semispan $s$ from the axis, less a term for the body's radius $r$ there, $e = s - r^2/s$. The rule
+then leaves the rear set
+
+$$
+\eta_J = 1 - \left(\frac{e_{\mathrm{front}}}{e_{\mathrm{rear}}}\right)^2
+$$
+
+On Hagerty's model that is 0.289, and the least share is 0.039. The rule read 0.25 over the measured share there, the most
+it missed by on any model. The low end takes that off, rounded up to 0.26, wherever it uses the rule:
+
+- **A rear set that spans wider** keeps $\eta_J - 0.26$ where that is more than 0.03. For fins in line that starts where the
+  rear set's $e$ is 1.19 times the front one's. With $e$ twice the front set's, the rule's share is 0.75 and the
+  set keeps 0.49. It takes flat fins in both sets and no fewer behind than ahead. Behind more fins than its own, a set can keep less than the rule says.
+- **Four fins turned 45° behind four** keep 0.30. By this project's own working from the same rule, a set of the same span keeps
+  0.56, and 0.56 less 0.26 is 0.30. That is half the least share Grigsby measured, on purpose. His tests were at Mach 1.62, and at
+  7° to 9° two of the models fell to about 0.52, by our reading of his second report (NACA RM L52H05, Figs. 5 and 12). The turn
+  must be within 1° of 45°, and the rear set at least as wide as the front one, within 1%.
+
+Any other pair takes the share in line, 0.03: tube fins, three fins behind four, or three behind three turned 60°.
+
+**The low end of the margin.** Each rear set's normal force is multiplied by its share, and the margin worked
+out again. With two or more rear sets, the set at the tail is cut first, then the next one forward as
+well, and so on. The least margin of these is the low end. A set far enough forward holds the
+margin down, so cutting it would raise the margin, and it is left whole. The
+[least plane](metrics.md#stability-margins) is found again for the low end.
+
+*Worked example.* Hagerty's two-stage model, its lengths taken from the kit:
+
+| Part | Normal-force slope (per rad) | Center of pressure from the nose (in) |
+|---|--:|--:|
+| Nose and its shoulder | 1.72 | 1.2 |
+| Upper fins | 14.27 | 20.87 |
+| Booster fins, as if alone | 20.59 | 25.49 |
+| Summed | 36.58 | 22.54 |
+| Booster fins at a share of 0.03 | 0.62 | 25.49 |
+| Summed at the low end | 16.61 | 18.99 |
+
+The body is 1.75 in across. Between the two summed centers of pressure lie 2.03 calibers, so a margin the sum puts at 2 calibers
+is none at the low end.
+
+**How well it does.** All 56 of Grigsby's measured margins lie between the two: above the low end and below the sum. So do six fits of
+Hagerty's one lift test. Those six are weaker evidence. His report measured no moment, so each center of pressure is worked out
+from the lift, on the kit's stations. From [the committed comparison](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/fins-in-line.json),
+near 0°, with each range rounded outward:
+
+| Model | Readings or fits | Rear set's share | Low end reads low by (calibers) | Sum reads high by (calibers) |
+|---|--:|--:|--:|--:|
+| Hagerty, two-stage, in line, Mach 0.03 | 6 | 0.03 to 0.19 | 0.06 to 0.72 | 1.31 to 1.97 |
+| Grigsby, rectangular fins in line, Mach 1.62 | 12 | 0.05 to 0.33 | 0.20 to 1.23 | 1.28 to 2.59 |
+| Grigsby, pointed fins in line, Mach 1.62 | 12 | 0.41 to 0.59 | 1.14 to 1.89 | 0.60 to 1.41 |
+| Grigsby, rectangular fins turned 45°, Mach 1.62 | 20 | 0.61 to 0.84 | 0.82 to 1.37 | 0.32 to 0.79 |
+| Grigsby, pointed fins turned 45°, Mach 1.62 | 12 | 0.74 to 0.87 | 1.03 to 1.60 | 0.13 to 0.55 |
+
+The shares were set from these same models, so the table shows only that the rule holds on them. Hagerty's lowest fit clears the
+low end by less than its own error: one standard error lower, the measured margin would be 0.35 calibers under. His model's drawing is lost, and
+the report's sketch puts the two sets 4 in apart, not 5. That makes the sum read 1.1 to 1.7 calibers high.
+
+**What it leaves out.**
+
+- **Three fins.** Every tested model had four fins in each set. Nothing was measured on three behind three, the usual hobby stack. In line its
+  share is 0.03, or more if its rear set spans wider, as four fins' is.
+- **The speeds between.** From Mach 0.09 to 1.62 no test of two like fin sets was found that gives a share near zero angle of attack. Tests of two other
+  layouts, at Mach 0.6 to 1.2, are in [the survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tandem-fin-downwash.md).
+  A pair keeps one share at every Mach number.
+- **Wider rear sets.** No share was measured in line with the rear set over 1.16 times as wide as the front one. The rule for them
+  is theory with one model's error taken off.
+- **Angle.** The shares are for small angles. In line, a rear set keeps more at larger ones: a third at 23° on
+  Hagerty's model, and about 0.85 at 12° on one of Grigsby's. Turned 45° it keeps less at 7° to 9°, as above.
+- **Ring tails.** Eight more of Grigsby's models have a ring for a tail. HPR Sim has no ring fin, so they are left out. Their shares, 0.37 or more
+  in line and 0.48 or more turned, are above the ones used.
+- **The flight.** It flies the sum, not the low end ([the decision][adr-498] sizes what the low end would do). A
+  flight on [an imported normal-force table](#the-normal-force-from-rasaero-ii) has no low end, as the table
+  speaks for the whole rocket.
+- **Sets side by side.** Two flat fin sets at one station on one stage aren't one behind the other
+  ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325)).
 
 ### Pods
 
@@ -6089,6 +6199,7 @@ ellipse's integrals ([N09] eq. 3.70–3.71). Supersonic forcing and damping with
 [adr-489]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md
 [adr-496]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0496-the-ring-around-a-motor-stub-counts-as-base-until-the-flow-comes-back.md
 [adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
+[adr-498]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0498-a-low-end-for-the-margin-of-fins-in-line.md
 [adr-426]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md
 [adr-166]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0166-a-fin-root-that-follows-the-body.md
 [adr-167]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0167-a-part-s-drag-override-as-openrocket-flies-it.md

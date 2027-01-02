@@ -2106,9 +2106,20 @@ mod tests {
         );
         let series = scanned.metrics.stability();
         assert!(series.iter().all(|s| s.time_s != least_flight.time_s));
-        // Both leasts come after the split, so they are the sustainer's own.
-        assert_eq!(summary.min_sustainer_static_margin_cal, Some(least_static));
-        assert_eq!(summary.min_sustainer_flight_margin_cal, Some(least_flight));
+        // Both leasts come after the split, so they are the sustainer's own. It has no fin set behind
+        // another, so no low end; the stack had, and its low ends stay the least of the climb.
+        for (sustainer, least) in [
+            (summary.min_sustainer_static_margin_cal, least_static),
+            (summary.min_sustainer_flight_margin_cal, least_flight),
+        ] {
+            let sustainer = sustainer.unwrap();
+            assert_eq!((sustainer.peak(), sustainer.low_end), (least.peak(), None));
+            let low_end = least.low_end.unwrap();
+            assert!(
+                low_end.value.unwrap() < least.value && low_end.time_s < split_s,
+                "{least:?}"
+            );
+        }
 
         let best = crate::metrics::optimum_delays(&sim).unwrap().unwrap();
         let sustainer = motor_index(&sim, SUSTAINER_MOUNT);

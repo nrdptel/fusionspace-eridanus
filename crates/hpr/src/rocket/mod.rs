@@ -867,11 +867,21 @@ impl Rocket {
     /// where [`hpr_sim::metrics::margin`] leaves it undefined: a normal force that doesn't restore,
     /// or a center of pressure too ill-conditioned to place. [`Rocket::margin`] gives the rest.
     ///
+    /// On a rocket with one fin set behind another, as a two-stage stack has, this one number is
+    /// the margin's **low end** ([`Margin::low_end`](hpr_sim::metrics::Margin::low_end)): the
+    /// margin that counts each set as if it flew alone reads high
+    /// ([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)), so it is never given
+    /// without it. [`Rocket::margin`] gives both.
+    ///
     /// # Errors
     ///
     /// As [`Rocket::margin`].
     pub fn static_margin_cal(&self, time_s: f64, mach: f64) -> Result<Option<f64>, Error> {
-        Ok(self.margin(time_s, mach)?.margin_cal)
+        let margin = self.margin(time_s, mach)?;
+        Ok(match margin.low_end {
+            Some(low_end) => low_end.margin_cal,
+            None => margin.margin_cal,
+        })
     }
 
     /// The center of pressure and the static margin `time_s` seconds after launch, at Mach `mach`

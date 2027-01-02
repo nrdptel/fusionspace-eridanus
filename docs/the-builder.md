@@ -163,7 +163,9 @@ page](physics/recovery.md) explains the devices and what opens them.
 #### Weighing it
 
 `mass_properties(t)` gives the mass, CG and inertia `t` seconds after launch.
-`margin(t, mach)` gives the CP and the margin, and `static_margin_cal(t, mach)` the margin alone.
+`margin(t, mach)` gives the CP and the margin, and `static_margin_cal(t, mach)` the margin alone. With one
+fin set behind another the margin reads high. `static_margin_cal` then gives its low end, and `margin`
+holds both ([A fin set behind another](physics/aero.md#a-fin-set-behind-another)).
 Weighing runs the same checks on the design as a flight does, so a motor wider than its tube is
 refused by both.
 

@@ -294,7 +294,7 @@ is still slow. HPR Sim's margin in this comparison has the air along the rocket'
 plane), as OpenRocket's does. It isn't the margin in HPR Sim's weakest plane (below). On
 `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment*, HPR Sim's margin at rod clearance in
 the report is +3.74 calibers along the axis. But `hpr sim` prints a least margin of −4.21 in the
-weakest plane. At rod clearance in the 0° plane, HPR Sim's margin differs from OpenRocket's on:
+weakest plane, and a low end of −6.46 (below). At rod clearance in the 0° plane, HPR Sim's margin differs from OpenRocket's on:
 
 - the *Tube fin rocket*: 1.08 calibers below, [tube fins](aero.md#tube-fins);
 - the three-stage example's three flights: 0.039 to 0.058 below, cause not yet sized,
@@ -325,6 +325,16 @@ Until [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), the si
 direction's alone, which can be the strongest. A rocket whose fin sets each have three or more fins,
 or that flies a normal-force table, keeps its one margin, bit for bit.
 
+**With one fin set behind another, each margin has a low end.** The rear set flies in the front
+one's [downwash](../glossary.md#downwash), and the sum above counts it as if alone, so the margin reads high. Each
+margin then holds a `low_end`, ahead of the figure that reads high. It is the same margin with the rear set keeping
+only a low share of its lift, set from two wind-tunnel tests and theory
+([A fin set behind another](aero.md#a-fin-set-behind-another)). The least margins in a flight's summary
+hold the least of the low ends over the same span, with its own time. The static margin and the flight
+margin each have their own. The low end is never above the margin beside it. Once a booster has dropped, a sustainer with nothing behind another has one margin,
+which counts as its low end too. `null` in its `margin_cal` means that no margin can be given there. Every other
+rocket's `low_end` is `null`.
+
 A worked case: the sustainer of OpenRocket's *Pods-\-powered with recovery deployment* example has
 a single fin at 0° and a two-fin strake set at 90°. At Mach 0.2, after the booster drops, its
 margin is +1.86 calibers with the air crossing at 0°. There the single fin lies edge-on and the
@@ -334,7 +344,8 @@ committed). It puts its center of pressure at 0.2954 m (0.969 ft) with $C_{N\alp
 3.47. For one of its staged configurations, `[C6-7; B6-0]`, `hpr sim`'s least margin was +1.56
 calibers and is now −4.21, at 0.86 s. That is the sustainer's margin at the split itself, the moment
 the booster drops. The sustainer's own motor is just lit and still full, and the air is at Mach 0.07. The −3.44
-is a later instant, at Mach 0.2. In OpenRocket's record that configuration turns over before apogee.
+is a later instant, at Mach 0.2. The least low end is −6.46, at 0.30 s: the stack leaves the rail
+with the booster's fins behind the sustainer's. In OpenRocket's record that configuration turns over before apogee.
 In HPR Sim's flight of the same conditions it doesn't, though its margin is below zero. The margin is
 a slope at zero angle, and the fins' force grows faster than the angle
 ([fins at large angles](aero.md#fins-at-large-angles)). So the sustainer settles at an angle to its path
@@ -552,7 +563,8 @@ whose rocket meets calm air off the rail and keeps the first second under 1°.
 A sustainer has its own least margin, `min_sustainer_static_margin_cal`: the least static margin
 from the first separation to apogee or the first deployment, on the sustainer's own diameter,
 found as `min_static_margin_cal` is, powered or coasting. `min_sustainer_flight_margin_cal` is the
-least at the flight's own Mach number over the same span. With either below zero, the flight warns of
+least at the flight's own Mach number over the same span. Each holds a low end where the sustainer still has one
+fin set behind another. With either margin below zero, the flight warns of
 [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): no logged flight checks an
 unstable sustainer, and one climbs in HPR Sim and turns over in OpenRocket
 ([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee. Where
@@ -570,7 +582,8 @@ at most one of the two flags.
 
 - `unstable_under_power`: the static margin, or the flight margin, falls below zero while a motor
   burns. The center of pressure is then ahead of the center of mass, at Mach 0 or at the flight's
-  own Mach number. The message says which.
+  own Mach number. The message says which, and with one fin set behind another it gives that
+  margin's low end first. The low end itself raises no flag.
 - `unstable_without_margin`: no static margin can be given while a motor burns
   ([When there is no margin](#when-there-is-no-margin)), and the pitching moment's slope $C_{m\alpha}$ is
   above zero.
@@ -596,17 +609,20 @@ Mach 2.5 it sits 1.22 calibers ahead of it
 single-stage rocket reaches such speeds near the end of its burn, when its center of mass has moved
 forward too. A sustainer lit at speed reaches them with most of its propellant aboard.
 
-Take an invented two-stage rocket, 66 mm (2.6 in) across, its sustainer lit at 603 m/s
-(1,977 ft/s). `hpr sim` prints both margins, and marks the apogee:
+Take an invented two-stage rocket, 66 mm (2.6 in) across, its sustainer lit at 593 m/s
+(1,946 ft/s). `hpr sim` prints both margins, each from its low end, and marks the apogee:
 
 ```text
-static margin         1.28 calibers on the pad, 1.37 calibers off the rail; least in flight 0.21 calibers, at 2.00 s, before apogee
-flight margin         least in flight -1.12 calibers, at 2.44 s: at the flight's own Mach number, not Mach 0
-apogee                1095.6 m (3595 ft) above the site at 2.94 s, not a prediction: unstable under power
-warning: unstable: the margin at the flight's own Mach number falls to -1.12 calibers at 2.44 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
+static margin         -4.95 to 1.28 calibers on the pad, -4.86 to 1.37 calibers off the rail; least in flight -4.86 calibers, at 0.11 s, to 0.21, at 2.00 s, before apogee; read the low end, given first: the second figure counts each fin set as if alone, and reads high (#730)
+flight margin         least in flight -4.86 calibers, at 0.11 s, to -1.07, at 2.47 s: at the flight's own Mach number, not Mach 0
+apogee                1101.8 m (3615 ft) above the site at 2.94 s, not a prediction: unstable under power
+warning: unstable: the margin at the flight's own Mach number falls to -4.86 calibers at its low end, at 0.11 s, and to -1.07 at most, at 2.47 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
 ```
 
-It has turned end over end 0.04 s later, with 0.77 s of its burn left. With longer fins, 84 mm
+The low ends come as the whole stack leaves the rail, the booster's fins behind the sustainer's
+([A fin set behind another](aero.md#a-fin-set-behind-another)). The second figures come after the
+stages part, when the sustainer flies alone with one fin set. It has turned end over end 0.13 s
+after its flight margin is least, with 0.65 s of its burn left. With longer fins, 84 mm
 (3.3 in) in span against 70 mm (2.8 in), the static margin's least reads 1.04 calibers, and the
 rocket still turns over. Until
 [the decision to judge a rocket at its own speed too](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md),
@@ -645,10 +661,12 @@ there.
 
 For example, OpenRocket's example *Pods-\-powered with recovery deployment*, flown on `[C6-7; B6-0]`
 or `[C6-7; B6-0; A3-4; A3-4]`, separates at 0.86 s. The sustainer left has a static margin of −4.21
-calibers with its C6 still burning. On `[C6-7; B6-0]`, `hpr sim` warns:
+calibers with its C6 still burning. On `[C6-7; B6-0]` the low end is lower still: −6.46 at 0.30 s in
+flight, as the stack leaves the rail with the booster's fins behind the sustainer's
+([A fin set behind another](aero.md#a-fin-set-behind-another)). There `hpr sim` warns:
 
 ```text
-warning: unstable: the static margin falls to -4.21 calibers at 0.86 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
+warning: unstable: the static margin falls to -6.46 calibers at its low end, at 0.30 s, and to -4.21 at most, at 0.86 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
 ```
 
 For the second flag, take RocketPy's Valetudo with its fins taken off. Give it a conical tail that

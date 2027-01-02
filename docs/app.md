@@ -83,7 +83,9 @@ is for reading a screen in full sun.
   For most 54 to 98 mm (2.1 to 3.9 in) motors, a model finds that this adds 0.01 to 0.30 calibers of
   margin that isn't there. No smaller motor has been sized
   ([which way that errs](physics/motor.md#which-way-the-mid-length-center-errs)). The app says so
-  under the number, and also where a motor is drawn further forward than a real case would sit. A
+  under the number, and also where a motor is drawn further forward than a real case would sit. With
+  one fin set behind another, as on most two-stage rockets, every margin shown reads high. Then the app
+  gives how low each can go ([a fin set behind another](physics/aero.md#a-fin-set-behind-another)). A
   file can count its margins in less than the widest body's diameter, which makes each one read
   larger. The app then gives both diameters beside the margin.
 - **Speed off the rail** is rounded down too, so rounding never lifts it over a limit. It can still

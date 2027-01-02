@@ -173,7 +173,9 @@ landing distance's spreads, and when a device opens the opening shock's and open
 nose counts too; [`hpr mc`](cli.md#hpr-mc) gives the rule), the landing ellipses below and the failed flights.
 Under them, a table spreads the [static margin](glossary.md#stability-margin) on the pad, off the rail
 and the least in flight, each rounded down and its standard deviation up, so a margin just short of
-a round number never prints as meeting it. `--cg-sd` and `--mass-sd` move it.
+a round number never prints as meeting it. `--cg-sd` and `--mass-sd` move it. On a rocket with one fin
+set behind another the margin reads high, so a table of its low ends comes first
+([A fin set behind another](physics/aero.md#a-fin-set-behind-another)).
 `--export runs.csv` writes every flight's draw and outcome, one row a flight. The command's runs
 are the library's for the same seed, bit for bit: a test compares them
 (`mc_flies_a_public_ork_as_the_library_does`).

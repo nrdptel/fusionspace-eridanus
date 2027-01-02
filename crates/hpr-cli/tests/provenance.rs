@@ -303,6 +303,7 @@ fn a_csv_header_gives_each_unit_in_brackets() {
                 "failed at",
                 "reason",
                 "termination",
+                "margin low end",
                 "flags",
             ]
             .contains(&cell)

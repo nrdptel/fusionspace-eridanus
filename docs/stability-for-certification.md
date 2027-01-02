@@ -37,6 +37,9 @@ prints neither, so install 0.2.3 if you have it
 > room near any limit. With tube fins, pods or freeform fins, check both programs' margins. Take the
 > smaller: it's more cautious, not a bound.
 
+A two-stage stack's margin prints as a range: read its low end
+([why](#the-warning-on-a-two-stage-design)).
+
 The steps:
 
 1. [Know what the rules ask](#what-the-rules-ask).
@@ -303,7 +306,7 @@ the sources' guidance, not the simulator's judgment.**
   less than 2.0 calibers for transonic and supersonic flights".
 - NASA's [Student Launch handbook](https://www.nasa.gov/wp-content/uploads/2026/08/g-739882-2027-sli-handbook-508-aug5.pdf)
   for 2027 asks for "a minimum static stability margin of 2.0 while sitting on the pad". That is
-  the first margin `hpr sim` prints, on the pad. On the guide rocket above it is 0.07 calibers
+  the margin `hpr sim` prints first, on the pad. Where that is a range, compare its low end. On the guide rocket above it is 0.07 calibers
   below the margin off the rail, 0.06 between the printed figures.
 - The International Rocket Engineering Competition's (IREC's) [design guide](https://www.esrarocket.org/s/2027-IREC-DTEG-REV-P1.pdf)
   (2027 REV P1, effective October 15, 2026) states its limits as a share of the rocket's length
@@ -473,16 +476,22 @@ The margin's checks, case by case:
   side by side on one stage are the exception. With more than four fins between them they warn of
   [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) instead, and with four or
   fewer of neither. HPR Sim takes each set's normal force as if it flew alone, though the one
-  behind flies in the other's [downwash](glossary.md#downwash).
+  behind flies in the other's [downwash](glossary.md#downwash). So the margin reads high.
+
+  Such a rocket's margin prints as a range, `0.41 to 1.92 calibers`. Read its low end, given
+  first. There the set behind keeps only a low share of its lift, set from two wind-tunnel tests and theory:
+  3% for fins in line ([the shares and how well they
+  do](physics/aero.md#a-fin-set-behind-another)). It's a low end and not a bound, as few models were
+  measured.
 
   Hagerty measured a two-stage tunnel model at low speed in 1975. Its
   [normal-force slope](glossary.md#normal-force-slope), its sets summed as HPR Sim sums them, came
   to 36.6 per radian against 14.8 to 19.2 measured. The stock Estes kit's trailing edges are 5 in
   (127 mm) apart. On those stations the center of pressure sits 1.0 to 2.0
   [calibers](glossary.md#caliber) forward of the summed one, the range the warning prints. Near 0°,
-  where the static margin is taken, it is 1.4 to 2.0. That the model was built to those stations
+  where the static margin is taken, it is 1.3 to 2.0. That the model was built to those stations
   is only of medium confidence. The report's sketch draws the trailing edges 4 in (102 mm) apart.
-  That gives 0.9 to 1.7 calibers, and 1.2 to 1.7 near 0°
+  That gives 0.9 to 1.7 calibers, and 1.1 to 1.7 near 0°
   ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
   [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
   In that arithmetic each 25.4 mm (1 in) between the sets adds 0.13 to 0.28 calibers.
@@ -495,8 +504,8 @@ The margin's checks, case by case:
   measures a tube fin set in another's downwash: tube fins count by analogy. No other subsonic
   measurement of two equal fin sets in line that gives a whole model's normal force was found. This
   page uses none between Mach 0.09 and 1.62. So on such a
-  design the margin may read high by a caliber or more, perhaps several. A margin of 1 to 2
-  calibers may be none. The range safety officer and the safety code decide whether it flies.
+  design the high end of the range may be a caliber or more too high, perhaps several. A high end of
+  1 to 2 calibers may be no margin at all. The range safety officer and the safety code decide whether it flies.
 
 - HPR Sim takes the fins' lift with none carried over onto the body. On 39 of 42 configurations
   of OpenRocket's examples, adding that carryover would raise the margin, so leaving it out is the
@@ -605,8 +614,9 @@ others. Its booster is a 0.40 m (15.7 in) tube of the same diameter, on an AeroT
 of the sustainer's fins sits at its aft end. The sustainer's Cesaroni 141G78-15A lights as the
 booster burns out, and the two part there. The fin sets' trailing edges are 0.40 m (15.7 in)
 apart, about 6 calibers, twice the tunnel model's 3. The design is invented for this page, to show
-the warning, not to fly. By the arithmetic above, its margin of 1.86 calibers off the rail may be
-none.
+the warning, not to fly. Its margin on the pad prints as −1.97 to 1.77 calibers. Hold the first figure, −1.97, against the
+[guidance above](#compare-with-published-guidance). It is below zero, so the line says that the
+rocket may be unstable. The 1.77 counts the booster's fins as if they flew alone, and reads high.
 
 <!-- cli: example `hpr sim validation/fixtures/ork/guides/two-stage.hpr`; written by `cargo xtask cli`; do not edit -->
 
@@ -616,8 +626,8 @@ Two-stage guide rocket (two-stage.hpr)
 configuration 1 of 1: [141G78-15A; H170M]
 a simulated flight, not a measurement
 
-static margin         1.77 calibers on the pad, 1.86 calibers off the rail; least in flight 1.86 calibers, at 0.15 s, before apogee
-CG and CP             1.061 m (41.8 in) and 1.184 m (46.6 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
+static margin         -1.97 to 1.77 calibers on the pad, -1.89 to 1.86 calibers off the rail; least in flight -1.89 to 1.86 calibers, at 0.15 s, before apogee; read the low end, given first: the second figure counts each fin set as if alone, and reads high (#730). The low end is below zero: the rocket may be unstable, and its apogee is then not a prediction
+CG and CP             1.061 m (41.8 in) and 0.937 m (36.9 in) to 1.184 m (46.6 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                1287.3 m (4224 ft) above the site at 13.14 s
 apogee, 50% range     1202.3 to 1375.0 m (3944 to 4512 ft); such a range held the logged apogee on 23 of 60 flights
 apogee, 90% range     1113.5 to 1546.9 m (3653 to 5075 ft); such a range held the logged apogee on 51 of 60 flights
@@ -649,7 +659,7 @@ warning: drag, issue #741: a parachute flies one drag coefficient at every speed
 warning: drag, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
 warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
 warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee and top speed then read low, the side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed reads high, the side that flatters. The apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height, and either way if not
-warning: stability, issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more
+warning: stability, issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. So the margin reads high. Read its low end, given first: there the set behind keeps only 3% of its lift, a low share set from two wind-tunnel tests and theory. They cover few models, so the low end is no bound. On a two-stage tunnel model at low speed, summing as HPR Sim does gave a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. The apogee and the rest of the flight still count each set as if alone
 warning: stability, issue #1020: HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. OpenRocket's Base drag hack example has a tail that widens behind its fins. There, acting at the fins' center of pressure, it lowers the margin 0.015 calibers; acting a quarter of the way back along their root chord, 0.054. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high. This flight reaches Mach 0.67 at 3.6 s
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: stability, issue #1290: on two wind-tunnel models at Mach 0.6 and 0.8, the center of pressure sat 0.19 to 1.01 calibers aft of the tunnel's at three of four points, as the report's curves read. Fitted over −3° to 4°, one of them sat about 0.25 aft at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.67 at 3.6 s

@@ -59,6 +59,7 @@ use crate::fins::{
     FinAero, FinLoading, FinRollTerms, fin_count_factor, interference_factor,
     roll_damping_interference, roll_forcing_interference, roll_sum, side_sum,
 };
+use crate::fins_in_line::RearFinSet;
 use crate::shock_expansion::{
     BodySegment, DEFAULT_ELEMENTS_PER_CURVE, SegmentSlope, ShockExpansionBody,
     flare_corner_limit_rad,
@@ -1355,6 +1356,9 @@ pub struct AeroModel {
     supersonic: SupersonicTable,
     fin_sets: Vec<FinSetAero>,
     tube_fin_sets: Vec<TubeFinSetAero>,
+    /// The fin sets behind another ([`Self::rear_fin_sets`]); left out when there are none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    rear_fin_sets: Vec<RearFinSet>,
     drag_terms: Vec<ComponentDragTerms>,
     drag_table: Option<DragTable>,
     /// A program's own drag model ([`crate::custom`]), in place of the buildup and any table:
@@ -2049,6 +2053,13 @@ impl AeroModel {
             flare,
             own: supersonic_own,
         });
+        let first_fin_set =
+            bodies.len() + pod_sets.iter().map(|pod| pod.bodies.len()).sum::<usize>();
+        let rear_fin_sets = crate::fins_in_line::rear_fin_sets(
+            layout,
+            first_fin_set,
+            first_fin_set + fin_sets.len(),
+        );
         Ok(Self {
             reference_area_m2,
             reference_diameter_m: layout.reference_diameter_m,
@@ -2065,6 +2076,7 @@ impl AeroModel {
             supersonic: SupersonicTable::default(),
             fin_sets,
             tube_fin_sets,
+            rear_fin_sets,
             drag_terms,
             drag_table: None,
             drag_model: None,
@@ -2666,6 +2678,21 @@ impl AeroModel {
     /// The tube fin sets' terms.
     pub fn tube_fin_sets(&self) -> &[TubeFinSetAero] {
         &self.tube_fin_sets
+    }
+
+    /// The fin and tube fin sets that fly behind another on their body, in the layout's order,
+    /// each with the share of its own lift it is taken to keep at the margin's low end
+    /// ([`crate::fins_in_line`]). [`Self::normal_force`] counts none of that: it adds each set's
+    /// force as if it flew alone, so with one here the summed slope and the margin read high.
+    ///
+    /// Empty for a rocket with no set behind another, and with a normal-force table, which gives
+    /// the whole rocket's force and none of the sets'.
+    pub fn rear_fin_sets(&self) -> &[RearFinSet] {
+        if self.normal_force_table.is_some() {
+            &[]
+        } else {
+            &self.rear_fin_sets
+        }
     }
 
     /// Checks `mach` against the tube-fin model's range when the rocket has tube fins.

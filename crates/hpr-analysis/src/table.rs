@@ -22,9 +22,13 @@
 //!   `apogee_time_s`; the peaks' values `rail_exit_speed_m_s`, `tip_off_speed_m_s` (the slower speed
 //!   with one guide left on the rail, empty with fewer than two), `max_speed_m_s`, `max_mach`,
 //!   `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2` (the
-//!   opening shock), `max_deployment_airspeed_m_s`, `min_static_margin_cal`,
-//!   `min_flight_margin_cal` and `max_angle_of_attack_rad`; the landing of the part that keeps
-//!   the nose ([`FlightSummary::nose_landing`]), `landing_time_s`,
+//!   opening shock), `max_deployment_airspeed_m_s`, `min_static_margin_low_end_cal`,
+//!   `min_static_margin_cal`, `min_flight_margin_low_end_cal`, `min_flight_margin_cal` and
+//!   `max_angle_of_attack_rad`; `margin_low_end`, whether the two margins have a low end
+//!   ([`hpr_sim::metrics::LeastMargin::low_end`]): `given`, `not_given` where one can't be given at
+//!   some instant (its cell is then empty, and the rocket may be unstable), or empty on a rocket
+//!   with no fin set behind another and for a flight with no margin; the landing of the part that keeps the nose
+//!   ([`FlightSummary::nose_landing`]), `landing_time_s`,
 //!   `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`,
 //!   `landing_longitude_deg` and `ground_hit_speed_m_s`; for each part `n` that a separation
 //!   dropped, `part_n_landing_time_s`, `part_n_landing_east_m`, `part_n_landing_north_m` and
@@ -33,7 +37,7 @@
 //!   the operating envelope's, and one for a rocket unstable under power), by name, separated by
 //!   `;`.
 
-use hpr_sim::metrics::Landing;
+use hpr_sim::metrics::{Landing, LeastMargin};
 use hpr_sim::{EnvelopeFlag, FlightSummary};
 use serde::{Deserialize, Serialize};
 
@@ -248,8 +252,14 @@ impl RunTable {
         flown("max_deployment_airspeed_m_s", |s| {
             s.max_deployment_airspeed_m_s.as_ref().map(|p| p.value)
         });
+        flown("min_static_margin_low_end_cal", |s| {
+            finite_low_end(s.min_static_margin_cal)
+        });
         flown("min_static_margin_cal", |s| {
             s.min_static_margin_cal.as_ref().map(|p| p.value)
+        });
+        flown("min_flight_margin_low_end_cal", |s| {
+            finite_low_end(s.min_flight_margin_cal)
         });
         flown("min_flight_margin_cal", |s| {
             s.min_flight_margin_cal.as_ref().map(|p| p.value)
@@ -257,6 +267,26 @@ impl RunTable {
         flown("max_angle_of_attack_rad", |s| {
             s.max_angle_of_attack_rad.as_ref().map(|p| p.value)
         });
+        columns.push(Column {
+            name: "margin_low_end".to_owned(),
+            values: Values::Text(
+                samples
+                    .iter()
+                    .map(|sample| sample.summary().map_or("", margin_low_end).to_owned())
+                    .collect(),
+            ),
+        });
+        let mut flown = |name: &str, value: fn(&FlightSummary) -> Option<f64>| {
+            columns.push(Column {
+                name: name.to_owned(),
+                values: Values::Numbers(
+                    samples
+                        .iter()
+                        .map(|sample| sample.summary().and_then(value))
+                        .collect(),
+                ),
+            });
+        };
         flown("landing_time_s", |s| s.nose_landing().map(|l| l.time_s));
         flown("landing_east_m", |s| s.nose_landing().map(|l| l.east_m));
         flown("landing_north_m", |s| s.nose_landing().map(|l| l.north_m));
@@ -420,6 +450,28 @@ fn snake_name(debug: &str) -> String {
     out
 }
 
+/// A least margin's low end, calibers, where it has one and one can be given.
+fn finite_low_end(margin: Option<LeastMargin>) -> Option<f64> {
+    margin?.low_end?.value.filter(|value| value.is_finite())
+}
+
+/// Whether a flight's least margins have a low end: `given`, `not_given` where one can't be given at
+/// some instant, or nothing where no fin set flew behind another.
+fn margin_low_end(summary: &FlightSummary) -> &'static str {
+    let mut low_ends = [summary.min_static_margin_cal, summary.min_flight_margin_cal]
+        .into_iter()
+        .flatten()
+        .filter_map(|least| least.low_end)
+        .peekable();
+    if low_ends.peek().is_none() {
+        ""
+    } else if low_ends.all(|low| low.value.is_some_and(f64::is_finite)) {
+        "given"
+    } else {
+        "not_given"
+    }
+}
+
 /// A flag's name, as it is serialized.
 fn flag_name(flag: &EnvelopeFlag) -> String {
     flag.name().to_owned()
@@ -506,8 +558,10 @@ mod tests {
              apogee [m],apogee time [s],rail exit speed [m/s],tip off speed [m/s],max speed [m/s],\
              max mach,\
              max dynamic pressure [Pa],max acceleration [m/s^2],\
-             max descent acceleration [m/s^2],max deployment airspeed [m/s],min static margin [cal],\
-             min flight margin [cal],max angle of attack [rad],landing time [s],landing east [m],\
+             max descent acceleration [m/s^2],max deployment airspeed [m/s],\
+             min static margin low end [cal],min static margin [cal],\
+             min flight margin low end [cal],min flight margin [cal],max angle of attack [rad],\
+             margin low end,landing time [s],landing east [m],\
              landing north [m],landing distance [m],landing latitude [deg],\
              landing longitude [deg],ground hit speed [m/s],flags"
         );
@@ -752,8 +806,16 @@ mod tests {
             peak(|s| s.max_deployment_airspeed_m_s.as_ref().map(|p| p.value)),
         ));
         row.push((
+            "min_static_margin_low_end_cal".to_owned(),
+            peak(|s| s.min_static_margin_cal?.low_end?.value),
+        ));
+        row.push((
             "min_static_margin_cal".to_owned(),
             peak(|s| s.min_static_margin_cal.as_ref().map(|p| p.value)),
+        ));
+        row.push((
+            "min_flight_margin_low_end_cal".to_owned(),
+            peak(|s| s.min_flight_margin_cal?.low_end?.value),
         ));
         row.push((
             "min_flight_margin_cal".to_owned(),
@@ -763,6 +825,8 @@ mod tests {
             "max_angle_of_attack_rad".to_owned(),
             peak(|s| s.max_angle_of_attack_rad.as_ref().map(|p| p.value)),
         ));
+        // Valetudo has one fin set.
+        row.push(("margin_low_end".to_owned(), word("")));
         // A split with nothing left to burn leaves the flight's landing empty: part 0's is the
         // nose's.
         let landing_of = |body: usize| {
@@ -909,6 +973,54 @@ mod tests {
                 .any(|f| f == "beyond_validated_range;outside_core_band")
         );
         assert!(flags.iter().any(|f| f == "high_angle_of_attack"));
+    }
+
+    /// Issue #730: a flight whose margin's low end can't be given has an empty cell and the word
+    /// `not_given`, and the rest of the run's export is written with it.
+    #[test]
+    fn a_low_end_that_cannot_be_given_leaves_its_cell_empty() {
+        use hpr_sim::metrics::LeastLowEnd;
+        let mut run = run();
+        let flown: Vec<usize> = (0..run.samples.len())
+            .filter(|row| run.samples[*row].summary().is_some())
+            .collect();
+        let low_ends = [
+            Some(Some(-0.5)),
+            Some(None),
+            Some(Some(f64::NAN)),
+            // No fin set flew behind another.
+            None,
+        ];
+        for (row, value) in flown.iter().zip(low_ends) {
+            let Outcome::Flown { summary } = &mut run.samples[*row].outcome else {
+                panic!("sample {row} flew");
+            };
+            let low_end = value.map(|value| LeastLowEnd {
+                value,
+                time_s: 1.0,
+                height_above_ground_m: 10.0,
+            });
+            // The static margin's alone: one that can't be given is enough for the word.
+            summary.min_static_margin_cal.as_mut().unwrap().low_end = low_end;
+        }
+        let table = RunTable::new(&run);
+        let lines = cells(&table.csv().unwrap());
+        let at = |name: &str| lines[0].iter().position(|header| header == name).unwrap();
+        let (low, word) = (at("min static margin low end [cal]"), at("margin low end"));
+        let read: Vec<(&str, &str)> = flown
+            .iter()
+            .take(low_ends.len())
+            .map(|row| (lines[row + 1][low].as_str(), lines[row + 1][word].as_str()))
+            .collect();
+        assert_eq!(
+            read,
+            [
+                ("-0.5", "given"),
+                ("", "not_given"),
+                ("", "not_given"),
+                ("", "")
+            ]
+        );
     }
 
     /// A cell with a comma, a quote or a line break is quoted, its quotes doubled; a number that

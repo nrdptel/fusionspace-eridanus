@@ -168,8 +168,8 @@ fn fly(
 /// `hpr mc --export`'s table, one value per flight in index order. `columns` lists them: what each
 /// flight drew and what it came to. A number is a `float64` array, NaN where a flight has none (a
 /// failed flight, or a peak its flight didn't reach). `index` is a `uint64` array. `outcome`,
-/// `failed_at`, `reason`, `termination` and `flags` are arrays of strings, empty where a flight
-/// has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
+/// `failed_at`, `reason`, `termination`, `margin_low_end` and `flags` are arrays of strings, empty
+/// where a flight has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
 /// Leave out the flights whose `outcome` is `failed` before taking a share of `flags`, or count
 /// each as raising it for the most the share could be.
 ///

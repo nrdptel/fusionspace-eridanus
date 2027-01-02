@@ -18,14 +18,14 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, Peak,
-    ReadingIssue, ReferenceKind, SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight,
-    SimIssue, SimMotor, SimMotorSource, SimReference, Termination,
+    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch,
+    LeastMargin, ReadingIssue, ReferenceKind, SimAirframeDrag, SimDesign, SimDevice, SimEvent,
+    SimFlight, SimIssue, SimMotor, SimMotorSource, SimReference, Summary, Termination,
 };
 use crate::sim::{braked, first_opened, in_fall};
 use crate::units::{
-    FOOT_M, calibers_down, feet, fixed, inches, meters, miles_per_hour, rounded_down, rounded_up,
-    speed_down, speed_up, typed_bearing,
+    FOOT_M, calibers_down, calibers_from, feet, fixed, inches, meters, miles_per_hour,
+    rounded_down, rounded_up, speed_down, speed_up, typed_bearing,
 };
 
 /// The width of a figure's name in the summary's columns.
@@ -445,53 +445,69 @@ pub(crate) fn lower_at_speed(least_static: Option<f64>, least_flight: Option<f64
     })
 }
 
+/// Whether a flight's least margin at its own Mach number prints lower than its least static margin
+/// ([`lower_at_speed`]), or its low end does than that one's (#730): the two figures a line gives. A
+/// low end that can't be given at speed counts as lower than one that can at rest.
+fn least_lower_at_speed(at_rest: Option<&LeastMargin>, at_speed: &LeastMargin) -> bool {
+    let low = |margin: &LeastMargin| {
+        let low_end = margin.low_end?;
+        Some(low_end.value.filter(|low| !low.is_nan()))
+    };
+    lower_at_speed(at_rest.map(|least| least.value), Some(at_speed.value))
+        || low(at_speed).is_some_and(|at_speed| {
+            let at_rest = at_rest.and_then(low).flatten();
+            lower_at_speed(at_rest, at_speed) || (at_speed.is_none() && at_rest.is_some())
+        })
+}
+
 /// The figures a flyer checks first: margin, apogee, rail exit speed, delay and descent. The
 /// margins and the rail exit speed are rounded down and each descent rate up, so a figure just
-/// short of a rule's round number never prints as meeting it (#1223).
+/// short of a rule's round number never prints as meeting it (#1223). On a rocket with one fin set
+/// behind another each margin prints from its low end up, never alone (#730).
 fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
     let summary = &flight.summary;
     let static_margin = |stability: &Option<crate::output::Stability>| {
-        stability
-            .as_ref()
-            .and_then(|stability| stability.static_margin.margin_cal)
+        let margin = stability.as_ref()?.static_margin;
+        let low_end = margin.low_end.map(|low| low.margin_cal);
+        Some(calibers_from(low_end, margin.margin_cal?, " calibers"))
     };
     // On the pad first, every motor loaded, then off the rail (#1249).
     let mut at = Vec::new();
     if let Some(pad) = static_margin(&summary.pad_stability) {
-        at.push(format!("{} calibers on the pad", calibers_down(pad)));
+        at.push(format!("{pad} on the pad"));
     }
     if let Some(rail) = static_margin(&summary.rail_exit_stability) {
-        at.push(format!("{} calibers off the rail", calibers_down(rail)));
+        at.push(format!("{rail} off the rail"));
     }
     let mut parts = Vec::new();
     if !at.is_empty() {
         parts.push(at.join(", "));
     }
     if let Some(margin) = &summary.min_static_margin_cal {
-        parts.push(format!(
-            "least in flight {} calibers, at {:.2} s, before apogee",
-            calibers_down(margin.value),
-            margin.time_s
-        ));
+        parts.push(format!("{}, before apogee", least_in_flight(margin)));
     }
+    let flagged = flight.flags.iter().any(|flag| is_unstable(flag.flag));
+    let mut low_ends = Vec::new();
     if !parts.is_empty() {
+        low_ends = margins_with_low_ends(summary);
+        parts.extend(low_end_words(&low_ends, flagged));
         if let Some(caliber) = caliber(&flight.design.reference) {
             parts.push(caliber);
         }
         figure(out, "static margin", &parts.join("; "))?;
     }
-    let value = |peak: &Option<Peak>| peak.as_ref().map(|peak| peak.value);
     if let Some(margin) = &summary.min_flight_margin_cal
-        && lower_at_speed(value(&summary.min_static_margin_cal), Some(margin.value))
+        && least_lower_at_speed(summary.min_static_margin_cal.as_ref(), margin)
     {
+        // What its low end adds to the line above (#730).
+        let words = at_speed_words(&low_ends, margin, flagged)
+            .map_or_else(String::new, |words| format!("; {words}"));
         figure(
             out,
             "flight margin",
             &format!(
-                "least in flight {} calibers, at {:.2} s: at the flight's own Mach number, not \
-                 Mach 0",
-                calibers_down(margin.value),
-                margin.time_s
+                "{}: at the flight's own Mach number, not Mach 0{words}",
+                least_in_flight(margin)
             ),
         )?;
     }
@@ -508,7 +524,14 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
             &format!(
                 "{} and {} aft of the nose tip, off the rail; {}",
                 station(stability.cg_station_m),
-                station(cp_m),
+                // From the low end's, ahead of it, as the margin's (#730).
+                match stability.static_margin.low_end {
+                    None => station(cp_m),
+                    Some(low) => match low.cp_station_m {
+                        Some(low_m) => format!("{} to {}", station(low_m), station(cp_m)),
+                        None => format!("{} at most", station(cp_m)),
+                    },
+                },
                 cg_source(&flight.design.center_of_gravity)
             ),
         )?;
@@ -545,6 +568,102 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
         summary.apogee.as_ref().map(|apogee| apogee.time_s),
     );
     figure(out, "vertical descent", &descent(flight, braked))
+}
+
+/// A least margin in flight and when it came. With a low end, that comes first, with its own time
+/// where the two differ to the hundredth of a second printed.
+fn least_in_flight(margin: &LeastMargin) -> String {
+    let at = |time_s: f64| format!("{time_s:.2} s");
+    let when = at(margin.time_s);
+    let high = calibers_down(margin.value);
+    let low = margin
+        .low_end
+        .and_then(|low| Some((low.value?, at(low.time_s))));
+    match low {
+        Some((low, then)) if !low.is_nan() && then != when && calibers_down(low) != high => {
+            format!(
+                "least in flight {} calibers, at {then}, to {high}, at {when}",
+                calibers_down(low)
+            )
+        }
+        _ => format!(
+            "least in flight {}, at {when}",
+            calibers_from(
+                margin.low_end.map(|low| low.value),
+                margin.value,
+                " calibers"
+            )
+        ),
+    }
+}
+
+/// Each margin the line prints on a rocket with one fin set behind another: its low end, where one can
+/// be given, and the margin itself. Empty on any other rocket.
+fn margins_with_low_ends(summary: &Summary) -> Vec<(Option<f64>, Option<f64>)> {
+    let least = summary
+        .min_static_margin_cal
+        .as_ref()
+        .and_then(|least| Some((least.low_end?.value, Some(least.value))));
+    [&summary.pad_stability, &summary.rail_exit_stability]
+        .into_iter()
+        .flatten()
+        .map(|stability| &stability.static_margin)
+        .filter_map(|margin| Some((margin.low_end?.margin_cal, margin.margin_cal)))
+        .chain(least)
+        .map(|(low, high)| (low.filter(|low| !low.is_nan()), high))
+        .collect()
+}
+
+/// What the flight margin's line says of its low end, beside what the static margin's line says of
+/// `at_rest`, the margins it prints ([`low_end_words`]): nothing where that line says it already.
+fn at_speed_words(
+    at_rest: &[(Option<f64>, Option<f64>)],
+    at_speed: &LeastMargin,
+    flagged: bool,
+) -> Option<String> {
+    let low = at_speed.low_end?.value.filter(|low| !low.is_nan());
+    let own = (low, Some(at_speed.value));
+    let both: Vec<_> = at_rest.iter().copied().chain([own]).collect();
+    if low_end_words(&both, flagged) == low_end_words(at_rest, flagged) {
+        return None;
+    }
+    low_end_words(&[own], flagged)
+}
+
+/// Which of the margins' two figures to read, for a rocket with one fin set behind another (#730), and
+/// that it may be unstable where the low end is below zero, or can't be given, and no flag says so
+/// already (`flagged`).
+fn low_end_words(margins: &[(Option<f64>, Option<f64>)], flagged: bool) -> Option<String> {
+    if margins.is_empty() {
+        return None;
+    }
+    let below = margins
+        .iter()
+        .any(|(low, _)| low.is_some_and(|low| low < 0.0));
+    let missing = margins.iter().any(|(low, _)| low.is_none());
+    let unstable = "may be unstable, and its apogee is then not a prediction";
+    // Alike as printed, as where the second stage's own margin is the least, the two are one figure.
+    let two_figures = margins.iter().any(|(low, high)| {
+        low.zip(*high)
+            .is_some_and(|(low, high)| calibers_down(low) != calibers_down(high))
+    });
+    let mut words = if two_figures {
+        "read the low end, given first: the second figure counts each fin set as if alone, and \
+         reads high (#730)"
+    } else {
+        "a margin counts each fin set as if alone, and reads high (#730)"
+    }
+    .to_owned();
+    if below && !flagged {
+        words.push_str(&format!(
+            ". The low end is below zero: the rocket {unstable}"
+        ));
+    } else if missing && !flagged {
+        words.push_str(&format!(
+            ". No low end can be given at some point: the rocket {unstable}"
+        ));
+    }
+    Some(words)
 }
 
 /// The apogee's ranges, under the apogee (decision record ADR-387): each range's edges with, on
@@ -1222,6 +1341,133 @@ mod tests {
                 shown,
                 "{at_rest:?} {at_speed:?}"
             );
+        }
+    }
+
+    /// A least margin of `value` calibers at 2.44 s whose low end is `low_end` at 0.11 s.
+    fn least(low_end: Option<Option<f64>>, value: f64) -> LeastMargin {
+        LeastMargin {
+            low_end: low_end.map(|value| crate::output::LeastLowEnd {
+                value,
+                time_s: 0.11,
+                height_above_ground_m: 2.0,
+            }),
+            value,
+            time_s: 2.44,
+            height_above_ground_m: 900.0,
+            after_apogee: false,
+        }
+    }
+
+    /// Issue #730: the flight margin's line comes where either of its two figures prints lower than
+    /// the static margin's, or where no low end can be given for it alone. Without a low end it is the
+    /// margins' own rule.
+    #[test]
+    fn the_flight_margins_line_comes_where_its_low_end_prints_lower() {
+        let low = |value: f64| Some(Some(value));
+        let at_rest = least(low(0.1), 0.9);
+        for (at_speed, shown) in [
+            (least(low(0.1), 0.9), false),
+            (least(low(0.2), 1.2), false),
+            (least(low(0.2), 0.8), true),
+            (least(low(0.0999), 1.2), true),
+            (least(low(-2.0), 1.2), true),
+            (least(Some(None), 1.2), true),
+            (least(low(f64::NAN), 1.2), true),
+        ] {
+            assert_eq!(
+                least_lower_at_speed(Some(&at_rest), &at_speed),
+                shown,
+                "{at_speed:?}"
+            );
+        }
+        let (at_rest, none) = (least(None, 0.9), least(Some(None), 0.9));
+        assert!(!least_lower_at_speed(Some(&at_rest), &least(None, 0.9)));
+        assert!(least_lower_at_speed(Some(&at_rest), &least(None, 0.8)));
+        assert!(!least_lower_at_speed(Some(&none), &least(Some(None), 0.9)));
+        assert!(least_lower_at_speed(None, &least(None, 5.0)));
+    }
+
+    /// Issue #730: the flight margin prints from its low end up, and its line says what the static
+    /// margin's line has not: that a low end is below zero, or can't be given.
+    #[test]
+    fn the_flight_margins_line_never_gives_the_high_figure_alone() {
+        let low = |value: f64| Some(Some(value));
+        for (margin, expected) in [
+            (
+                least(low(-4.851), 0.21),
+                "least in flight -4.86 calibers, at 0.11 s, to 0.21, at 2.44 s",
+            ),
+            (
+                least(Some(None), 0.21),
+                "least in flight 0.21 calibers at most (no low end can be given), at 2.44 s",
+            ),
+            (
+                least(None, 0.21),
+                "least in flight 0.21 calibers, at 2.44 s",
+            ),
+        ] {
+            assert_eq!(least_in_flight(&margin), expected);
+        }
+        let positive = [(Some(0.1), Some(0.9))];
+        let below = [(Some(-0.1), Some(0.9))];
+        let at_speed = least(low(-0.5), 0.7);
+        // Said once: not again where the static margin's low end is below zero too.
+        assert_eq!(at_speed_words(&below, &at_speed, false), None);
+        assert_eq!(at_speed_words(&positive, &at_speed, true), None);
+        let words = at_speed_words(&positive, &at_speed, false).unwrap();
+        assert!(
+            words.starts_with("read the low end, given first")
+                && words.ends_with(
+                    "The low end is below zero: the rocket may be unstable, and its apogee is then \
+                     not a prediction"
+                ),
+            "{words}"
+        );
+        let words = at_speed_words(&positive, &least(Some(None), 0.7), false).unwrap();
+        assert!(words.contains("No low end can be given"), "{words}");
+        // With no static margin to print, it says which figure to read itself.
+        assert!(at_speed_words(&[], &least(low(0.5), 0.7), false).is_some());
+        assert_eq!(at_speed_words(&[], &least(None, 0.7), false), None);
+    }
+
+    /// Issue #730: the margins' line names the low end wherever two figures print, and says that the
+    /// rocket may be unstable where a low end is below zero or can't be given, unless a flag already
+    /// says so.
+    #[test]
+    fn the_margins_line_says_which_figure_to_read() {
+        let read = "read the low end, given first: the second figure counts each fin set as if \
+                    alone, and reads high (#730)";
+        let one = "a margin counts each fin set as if alone, and reads high (#730)";
+        let unstable = "the rocket may be unstable, and its apogee is then not a prediction";
+        let below = format!(". The low end is below zero: {unstable}");
+        let missing = format!(". No low end can be given at some point: {unstable}");
+        let high = Some(1.92);
+        for (margins, flagged, expected) in [
+            (vec![], false, None),
+            (vec![(Some(0.41), high)], false, Some(read.to_owned())),
+            (vec![(Some(1.921), high)], false, Some(one.to_owned())),
+            (
+                vec![(Some(0.41), high), (Some(-0.01), high)],
+                false,
+                Some(format!("{read}{below}")),
+            ),
+            (
+                vec![(Some(0.41), high), (None, high)],
+                false,
+                Some(format!("{read}{missing}")),
+            ),
+            (vec![(None, high)], false, Some(format!("{one}{missing}"))),
+            // Neither figure can be given on the pad, as where the rocket's net slope is too small.
+            (
+                vec![(None, None), (Some(-1.0), high)],
+                false,
+                Some(format!("{read}{below}")),
+            ),
+            (vec![(Some(-1.0), high)], true, Some(read.to_owned())),
+            (vec![(None, high)], true, Some(one.to_owned())),
+        ] {
+            assert_eq!(low_end_words(&margins, flagged), expected, "{margins:?}");
         }
     }
 

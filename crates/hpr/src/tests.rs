@@ -863,15 +863,18 @@ fn weighing_refuses_what_flying_refuses() {
 /// the stages kept together and the sustainer lit 0.5 s after the booster burns out.
 #[test]
 fn a_two_stage_rocket_is_weighed_as_it_flies() {
-    /// The time, the mass and the static margin at each step's end, off the rail and climbing.
-    struct Watch(Vec<(f64, f64, f64)>);
+    /// The time, the mass, the static margin and its low end at each step's end, off the rail and
+    /// climbing.
+    struct Watch(Vec<(f64, f64, f64, f64)>);
     impl hpr_sim::Observer for Watch {
         fn step(&mut self, step: &dyn hpr_sim::FlightStep) -> Result<(), hpr_sim::SimError> {
             if step.phase() == hpr_sim::Phase::Free {
                 let end_s = step.end_s();
-                if let Some(margin) = step.stability(end_s)?.static_margin.margin_cal {
+                let margin = step.stability(end_s)?.static_margin;
+                let low_end = margin.low_end.and_then(|low| low.margin_cal);
+                if let Some((margin, low_end)) = margin.margin_cal.zip(low_end) {
                     let mass_kg = step.sample(end_s)?.mass_kg;
-                    self.0.push((end_s, mass_kg, margin));
+                    self.0.push((end_s, mass_kg, margin, low_end));
                 }
             }
             Ok(())
@@ -903,11 +906,17 @@ fn a_two_stage_rocket_is_weighed_as_it_flies() {
     };
     assert!(within(0.0, lit_s) > 5, "{lit_s} s: {:?}", watch.0);
     assert!(within(lit_s, out_s) > 5, "{out_s} s: {:?}", watch.0);
-    for &(time_s, mass_kg, margin_cal) in &watch.0 {
+    for &(time_s, mass_kg, margin_cal, low_end_cal) in &watch.0 {
         let weighed = rocket.mass_properties(time_s).unwrap();
         assert!((weighed.mass_kg - mass_kg).abs() < 1e-9, "{time_s} s");
-        let margin = rocket.static_margin_cal(time_s, 0.0).unwrap().unwrap();
+        let margin = rocket.margin(time_s, 0.0).unwrap().margin_cal.unwrap();
         assert!((margin - margin_cal).abs() < 1e-9, "{time_s} s: {margin}");
+        // The booster's fins are behind the sustainer's, so the one number is the low end (#730).
+        let low_end = rocket.static_margin_cal(time_s, 0.0).unwrap().unwrap();
+        assert!(
+            (low_end - low_end_cal).abs() < 1e-9 && low_end < margin,
+            "{time_s} s: {low_end}"
+        );
     }
 
     // As the booster burns out, the sustainer is still full, so the rocket weighs more than one whose

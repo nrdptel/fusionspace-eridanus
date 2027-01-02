@@ -1,0 +1,912 @@
+{
+  "generator": "cargo xtask aero",
+  "grigsby": {
+    "misses": [],
+    "rows": [
+      {
+        "id": "W1F-T1-0",
+        "least_share": 0.03,
+        "low_end_cal": -1.4000761186477477,
+        "low_end_normal_force_slope_per_rad": 12.925366341731944,
+        "margin_cal": 1.6261393351928173,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.2267136981159323,
+            "margin_less_measured_cal": 1.7995017557246324,
+            "measured_margin_cal": -0.17336242053181528,
+            "measured_normal_force_slope_per_rad": 19.168832562238673,
+            "measured_share": 0.27954545454545454,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -1.3613415183580688,
+            "tunnel_parts_sum_cal": 1.687826238248091
+          },
+          {
+            "low_end_less_measured_cal": -1.1161204298456364,
+            "margin_less_measured_cal": 1.9100950239949284,
+            "measured_margin_cal": -0.2839556888021112,
+            "measured_normal_force_slope_per_rad": 19.168832562238673,
+            "measured_share": 0.32304038004750596,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -1.4829690181457025,
+            "tunnel_parts_sum_cal": 1.6503296235837168
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W1R-T1-0",
+        "least_share": 0.03,
+        "low_end_cal": 0.25665393856983015,
+        "low_end_normal_force_slope_per_rad": 12.925366341731944,
+        "margin_cal": 2.5728711828173743,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.034746033871836,
+            "margin_less_measured_cal": 1.2814712103757082,
+            "measured_margin_cal": 1.291399972441666,
+            "measured_normal_force_slope_per_rad": 19.077888892969053,
+            "measured_share": 0.26136363636363635,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 0.34186073528502986,
+            "tunnel_parts_sum_cal": 2.629586231008985
+          },
+          {
+            "low_end_less_measured_cal": -0.8431370616710343,
+            "margin_less_measured_cal": 1.4730801825765099,
+            "measured_margin_cal": 1.0997910002408644,
+            "measured_normal_force_slope_per_rad": 18.963297333942887,
+            "measured_share": 0.26365795724465557,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.3398461185755927,
+            "tunnel_parts_sum_cal": 2.6356865135183276
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W1F-T1-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": -0.18057872801651342,
+        "low_end_normal_force_slope_per_rad": 15.623510549512806,
+        "margin_cal": 1.6261393351928173,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.2184725493947113,
+            "margin_less_measured_cal": 0.5882455138146194,
+            "measured_margin_cal": 1.0378938213781979,
+            "measured_normal_force_slope_per_rad": 24.23450904914646,
+            "measured_share": 0.6818181818181817,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.11652779209492548,
+            "tunnel_parts_sum_cal": 1.687826238248091
+          },
+          {
+            "low_end_less_measured_cal": -1.2468432233276008,
+            "margin_less_measured_cal": 0.5598748398817299,
+            "measured_margin_cal": 1.0662644953110874,
+            "measured_normal_force_slope_per_rad": 24.23450904914646,
+            "measured_share": 0.7434679334916864,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.20987522924470436,
+            "tunnel_parts_sum_cal": 1.6503296235837168
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W1R-T1-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": 1.190037872588879,
+        "low_end_normal_force_slope_per_rad": 15.623510549512806,
+        "margin_cal": 2.5728711828173743,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.0529891687162245,
+            "margin_less_measured_cal": 0.3298441415122708,
+            "measured_margin_cal": 2.2430270413051034,
+            "measured_normal_force_slope_per_rad": 24.57328372622495,
+            "measured_share": 0.6977272727272726,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.2738334376623777,
+            "tunnel_parts_sum_cal": 2.629586231008985
+          },
+          {
+            "low_end_less_measured_cal": -0.9667188978967973,
+            "margin_less_measured_cal": 0.416114412331698,
+            "measured_margin_cal": 2.1567567704856763,
+            "measured_normal_force_slope_per_rad": 24.57328372622495,
+            "measured_share": 0.7292161520190023,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 1.2650357371401872,
+            "tunnel_parts_sum_cal": 2.6356865135183276
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W2F-T2-0",
+        "least_share": 0.03,
+        "low_end_cal": -1.4000761186477477,
+        "low_end_normal_force_slope_per_rad": 12.925366341731944,
+        "margin_cal": 1.6261393351928173,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.214245030338439,
+            "margin_less_measured_cal": 1.8119704235021261,
+            "measured_margin_cal": -0.18583108830930875,
+            "measured_normal_force_slope_per_rad": 18.1909874285686,
+            "measured_share": 0.25806451612903225,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -1.4591024596812316,
+            "tunnel_parts_sum_cal": 1.6010801347729768
+          },
+          {
+            "low_end_less_measured_cal": -0.8365313295161255,
+            "margin_less_measured_cal": 2.1896841243244394,
+            "measured_margin_cal": -0.5635447891316222,
+            "measured_normal_force_slope_per_rad": 18.1989874285686,
+            "measured_share": 0.25806451612903225,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -1.4257464634986232,
+            "tunnel_parts_sum_cal": 1.6203444679453793
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W2R-T2-0",
+        "least_share": 0.03,
+        "low_end_cal": 0.25665393856983015,
+        "low_end_normal_force_slope_per_rad": 12.925366341731944,
+        "margin_cal": 2.5728711828173743,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -0.8145792166634638,
+            "margin_less_measured_cal": 1.5016380275840804,
+            "measured_margin_cal": 1.0712331552332939,
+            "measured_normal_force_slope_per_rad": 18.13169164905552,
+            "measured_share": 0.21836228287841183,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 0.37681994762947363,
+            "tunnel_parts_sum_cal": 2.62766857254182
+          },
+          {
+            "low_end_less_measured_cal": -0.7385893914373662,
+            "margin_less_measured_cal": 1.5776278528101777,
+            "measured_margin_cal": 0.9952433300071964,
+            "measured_normal_force_slope_per_rad": 17.558733853924696,
+            "measured_share": 0.16873449131513638,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.32287672583755483,
+            "tunnel_parts_sum_cal": 2.5971824558648486
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W2F-T2-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": -0.18057872801651342,
+        "low_end_normal_force_slope_per_rad": 15.623510549512806,
+        "margin_cal": 1.6261393351928173,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.1178985683916869,
+            "margin_less_measured_cal": 0.6888194948176438,
+            "measured_margin_cal": 0.9373198403751735,
+            "measured_normal_force_slope_per_rad": 23.350607584746015,
+            "measured_share": 0.7047146401985113,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.23371532608119738,
+            "tunnel_parts_sum_cal": 1.6010801347729768
+          },
+          {
+            "low_end_less_measured_cal": -1.1178985683916869,
+            "margin_less_measured_cal": 0.6888194948176438,
+            "measured_margin_cal": 0.9373198403751735,
+            "measured_normal_force_slope_per_rad": 23.350607584746015,
+            "measured_share": 0.7047146401985113,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.20600204630872326,
+            "tunnel_parts_sum_cal": 1.6203444679453793
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W2R-T2-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": 1.190037872588879,
+        "low_end_normal_force_slope_per_rad": 15.623510549512806,
+        "margin_cal": 2.5728711828173743,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -0.9891979645919193,
+            "margin_less_measured_cal": 0.393635345636576,
+            "measured_margin_cal": 2.1792358371807983,
+            "measured_normal_force_slope_per_rad": 23.793973820850667,
+            "measured_share": 0.7096774193548385,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.2723280782224677,
+            "tunnel_parts_sum_cal": 2.62766857254182
+          },
+          {
+            "low_end_less_measured_cal": -0.9891979645919193,
+            "margin_less_measured_cal": 0.393635345636576,
+            "measured_margin_cal": 2.1792358371807983,
+            "measured_normal_force_slope_per_rad": 23.793973820850667,
+            "measured_share": 0.7096774193548385,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 1.2278890389029868,
+            "tunnel_parts_sum_cal": 2.5971824558648486
+          }
+        ],
+        "normal_force_slope_per_rad": 22.618699236352075
+      },
+      {
+        "id": "W3F-T2-0",
+        "least_share": 0.03,
+        "low_end_cal": -1.5256901442306288,
+        "low_end_normal_force_slope_per_rad": 14.682667622112888,
+        "margin_cal": 1.3323125741893043,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -0.2716475116322128,
+            "margin_less_measured_cal": 2.5863552067877205,
+            "measured_margin_cal": -1.254042632598416,
+            "measured_normal_force_slope_per_rad": 18.047100090029353,
+            "measured_share": 0.06203473945409435,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -1.5502860142371098,
+            "tunnel_parts_sum_cal": 1.3208828952824765
+          },
+          {
+            "low_end_less_measured_cal": -0.2716475116322128,
+            "margin_less_measured_cal": 2.5863552067877205,
+            "measured_margin_cal": -1.254042632598416,
+            "measured_normal_force_slope_per_rad": 18.047100090029353,
+            "measured_share": 0.0570719602977668,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -1.5462143096230048,
+            "tunnel_parts_sum_cal": 1.318769514495274
+          }
+        ],
+        "normal_force_slope_per_rad": 24.37600051673302
+      },
+      {
+        "id": "W3R-T2-0",
+        "least_share": 0.03,
+        "low_end_cal": 0.1892222387065404,
+        "low_end_normal_force_slope_per_rad": 14.682667622112888,
+        "margin_cal": 2.3652748315714147,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -0.20160194954238655,
+            "margin_less_measured_cal": 1.9744506433224878,
+            "measured_margin_cal": 0.39082418824892695,
+            "measured_normal_force_slope_per_rad": 18.032100090029356,
+            "measured_share": 0.09429280397022341,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 0.2011329194530635,
+            "tunnel_parts_sum_cal": 2.4174433170948006
+          },
+          {
+            "low_end_less_measured_cal": -0.20160194954238655,
+            "margin_less_measured_cal": 1.9744506433224878,
+            "measured_margin_cal": 0.39082418824892695,
+            "measured_normal_force_slope_per_rad": 18.032100090029356,
+            "measured_share": 0.09429280397022341,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.2546408900337207,
+            "tunnel_parts_sum_cal": 2.4504824261479055
+          }
+        ],
+        "normal_force_slope_per_rad": 24.37600051673302
+      },
+      {
+        "id": "W3F-T2-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": -0.409991102496542,
+        "low_end_normal_force_slope_per_rad": 17.380811829893748,
+        "margin_cal": 1.3323125741893043,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -0.9604339714449058,
+            "margin_less_measured_cal": 0.7818697052409405,
+            "measured_margin_cal": 0.5504428689483638,
+            "measured_normal_force_slope_per_rad": 24.46122739549457,
+            "measured_share": 0.6178660049627792,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.43645592283447066,
+            "tunnel_parts_sum_cal": 1.3208828952824765
+          },
+          {
+            "low_end_less_measured_cal": -0.9604339714449058,
+            "margin_less_measured_cal": 0.7818697052409405,
+            "measured_margin_cal": 0.5504428689483638,
+            "measured_normal_force_slope_per_rad": 24.46122739549457,
+            "measured_share": 0.6129032258064516,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.4354832908967466,
+            "tunnel_parts_sum_cal": 1.318769514495274
+          }
+        ],
+        "normal_force_slope_per_rad": 24.37600051673302
+      },
+      {
+        "id": "W3R-T2-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": 1.0387035135055203,
+        "low_end_normal_force_slope_per_rad": 17.380811829893748,
+        "margin_cal": 2.3652748315714147,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -0.8232752978273885,
+            "margin_less_measured_cal": 0.503296020238506,
+            "measured_margin_cal": 1.8619788113329088,
+            "measured_normal_force_slope_per_rad": 25.0171851906254,
+            "measured_share": 0.6997518610421838,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.065703954471394,
+            "tunnel_parts_sum_cal": 2.4174433170948006
+          },
+          {
+            "low_end_less_measured_cal": -0.8232752978273885,
+            "margin_less_measured_cal": 0.503296020238506,
+            "measured_margin_cal": 1.8619788113329088,
+            "measured_normal_force_slope_per_rad": 25.0171851906254,
+            "measured_share": 0.6997518610421838,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 1.1113478964353456,
+            "tunnel_parts_sum_cal": 2.4504824261479055
+          }
+        ],
+        "normal_force_slope_per_rad": 24.37600051673302
+      },
+      {
+        "id": "W4F-T4-0",
+        "least_share": 0.03,
+        "low_end_cal": -1.7511503680916825,
+        "low_end_normal_force_slope_per_rad": 9.12838780412139,
+        "margin_cal": 1.1548286615772632,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.8834490746595824,
+            "margin_less_measured_cal": 1.0225299550093632,
+            "measured_margin_cal": 0.1322987065679,
+            "measured_normal_force_slope_per_rad": 12.992367272391194,
+            "measured_share": 0.5564715581203629,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -1.7844156006412928,
+            "tunnel_parts_sum_cal": 1.3679273313088696
+          },
+          {
+            "low_end_less_measured_cal": -1.8876631840897629,
+            "margin_less_measured_cal": 1.0183158455791828,
+            "measured_margin_cal": 0.1365128159980805,
+            "measured_normal_force_slope_per_rad": 12.591296815799616,
+            "measured_share": 0.49876339653751034,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -1.8710948220735055,
+            "tunnel_parts_sum_cal": 1.3180549806882338
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W4R-T4-0",
+        "least_share": 0.03,
+        "low_end_cal": -0.2706652435321707,
+        "low_end_normal_force_slope_per_rad": 9.12838780412139,
+        "margin_cal": 2.0412584466578196,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.4799320759384673,
+            "margin_less_measured_cal": 0.8319916142515231,
+            "measured_margin_cal": 1.2092668324062965,
+            "measured_normal_force_slope_per_rad": 13.029663051904276,
+            "measured_share": 0.5647155812036274,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.25575448903921755,
+            "tunnel_parts_sum_cal": 2.2508969310957134
+          },
+          {
+            "low_end_less_measured_cal": -1.4419855576270337,
+            "margin_less_measured_cal": 0.8699381325629567,
+            "measured_margin_cal": 1.171320314094863,
+            "measured_normal_force_slope_per_rad": 12.571296815799617,
+            "measured_share": 0.49876339653751034,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.33022801169077315,
+            "tunnel_parts_sum_cal": 2.2080906503141784
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W4F-T4-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": -0.6125759596538809,
+        "low_end_normal_force_slope_per_rad": 10.831207540878125,
+        "margin_cal": 1.1548286615772632,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.5960877745679523,
+            "margin_less_measured_cal": 0.1713168466631918,
+            "measured_margin_cal": 0.9835118149140714,
+            "measured_normal_force_slope_per_rad": 14.680592768027122,
+            "measured_share": 0.7996702390766695,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.5192740254099821,
+            "tunnel_parts_sum_cal": 1.3679273313088696
+          },
+          {
+            "low_end_less_measured_cal": -1.5063228073337314,
+            "margin_less_measured_cal": 0.2610818138974126,
+            "measured_margin_cal": 0.8937468476798506,
+            "measured_normal_force_slope_per_rad": 14.680592768027122,
+            "measured_share": 0.7996702390766695,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.5911814077615127,
+            "tunnel_parts_sum_cal": 1.3180549806882338
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W4R-T4-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": 0.6351558656488149,
+        "low_end_normal_force_slope_per_rad": 10.831207540878125,
+        "margin_cal": 2.0412584466578196,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.2596266592517167,
+            "margin_less_measured_cal": 0.14647592175728819,
+            "measured_margin_cal": 1.8947825249005315,
+            "measured_normal_force_slope_per_rad": 14.60529698851404,
+            "measured_share": 0.7914262159934049,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 0.7508584733909258,
+            "tunnel_parts_sum_cal": 2.2508969310957134
+          },
+          {
+            "low_end_less_measured_cal": -1.2589782184546574,
+            "margin_less_measured_cal": 0.14712436255434724,
+            "measured_margin_cal": 1.8941340841034724,
+            "measured_normal_force_slope_per_rad": 14.610296988514039,
+            "measured_share": 0.7914262159934049,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.6891017792120971,
+            "tunnel_parts_sum_cal": 2.2080906503141784
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5F-T4-0",
+        "least_share": 0.03,
+        "low_end_cal": -1.4221536737451241,
+        "low_end_normal_force_slope_per_rad": 9.12838780412139,
+        "margin_cal": 1.3518130582618304,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.8889501808352251,
+            "margin_less_measured_cal": 0.8850165511717294,
+            "measured_margin_cal": 0.46679650709010095,
+            "measured_normal_force_slope_per_rad": 13.501677177765476,
+            "measured_share": 0.5894476504534214,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -1.4680330652714932,
+            "tunnel_parts_sum_cal": 1.4988437835960158
+          },
+          {
+            "low_end_less_measured_cal": -1.795438751251581,
+            "margin_less_measured_cal": 0.9785279807553735,
+            "measured_margin_cal": 0.37328507750645684,
+            "measured_normal_force_slope_per_rad": 13.200198280200064,
+            "measured_share": 0.5605935696619951,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -1.4085981783668937,
+            "tunnel_parts_sum_cal": 1.5490042943182254
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5R-T4-0",
+        "least_share": 0.03,
+        "low_end_cal": 0.05833145081438744,
+        "low_end_normal_force_slope_per_rad": 9.12838780412139,
+        "margin_cal": 2.2382428433423884,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.5770831304920552,
+            "margin_less_measured_cal": 0.6028282620359457,
+            "measured_margin_cal": 1.6354145813064427,
+            "measured_normal_force_slope_per_rad": 13.137902500686984,
+            "measured_share": 0.5482275350370982,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 0.12593128004082915,
+            "tunnel_parts_sum_cal": 2.4376376173137064
+          },
+          {
+            "low_end_less_measured_cal": -1.4985832305893458,
+            "margin_less_measured_cal": 0.6813281619386551,
+            "measured_margin_cal": 1.5569146814037333,
+            "measured_normal_force_slope_per_rad": 13.137902500686984,
+            "measured_share": 0.5770816158285245,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.128658920193805,
+            "tunnel_parts_sum_cal": 2.46802218150564
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5F-T4-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": -0.3353022206977263,
+        "low_end_normal_force_slope_per_rad": 10.831207540878125,
+        "margin_cal": 1.3518130582618304,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.473912782242918,
+            "margin_less_measured_cal": 0.2132024967166386,
+            "measured_margin_cal": 1.1386105615451918,
+            "measured_normal_force_slope_per_rad": 15.247198452914487,
+            "measured_share": 0.8408903544929927,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.28617011552372534,
+            "tunnel_parts_sum_cal": 1.4988437835960158
+          },
+          {
+            "low_end_less_measured_cal": -1.473912782242918,
+            "margin_less_measured_cal": 0.2132024967166386,
+            "measured_margin_cal": 1.1386105615451918,
+            "measured_normal_force_slope_per_rad": 15.247198452914487,
+            "measured_share": 0.8532563891178897,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.22774135490162165,
+            "tunnel_parts_sum_cal": 1.5490042943182254
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5R-T4-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": 0.9124296046049702,
+        "low_end_normal_force_slope_per_rad": 10.831207540878125,
+        "margin_cal": 2.2382428433423884,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.1914397089012156,
+            "margin_less_measured_cal": 0.13437352983620254,
+            "measured_margin_cal": 2.103869313506186,
+            "measured_normal_force_slope_per_rad": 15.114606893888324,
+            "measured_share": 0.8326463314097281,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.0485708354076486,
+            "tunnel_parts_sum_cal": 2.4376376173137064
+          },
+          {
+            "low_end_less_measured_cal": -1.1914397089012156,
+            "margin_less_measured_cal": 0.13437352983620254,
+            "measured_margin_cal": 2.103869313506186,
+            "measured_normal_force_slope_per_rad": 15.114606893888324,
+            "measured_share": 0.8615004122011543,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 1.0674135752104068,
+            "tunnel_parts_sum_cal": 2.46802218150564
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5F-T5-0",
+        "least_share": 0.03,
+        "low_end_cal": -1.4122837729147284,
+        "low_end_normal_force_slope_per_rad": 9.12838780412139,
+        "margin_cal": 1.5487974549464008,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.5888628440981973,
+            "margin_less_measured_cal": 1.3722183837629318,
+            "measured_margin_cal": 0.17657907118346883,
+            "measured_normal_force_slope_per_rad": 12.005634800181875,
+            "measured_share": 0.427906976744186,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -1.4778389654640165,
+            "tunnel_parts_sum_cal": 1.4570795136995858
+          },
+          {
+            "low_end_less_measured_cal": -1.5575355953795855,
+            "margin_less_measured_cal": 1.4035456324815436,
+            "measured_margin_cal": 0.14525182246485718,
+            "measured_normal_force_slope_per_rad": 11.833747461642629,
+            "measured_share": 0.41395348837209317,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -1.4232631604534085,
+            "tunnel_parts_sum_cal": 1.4095467028922106
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5R-T5-0",
+        "least_share": 0.03,
+        "low_end_cal": 0.06820135164478484,
+        "low_end_normal_force_slope_per_rad": 9.12838780412139,
+        "margin_cal": 2.4352272400269572,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.5548696352561746,
+            "margin_less_measured_cal": 0.8121562531259978,
+            "measured_margin_cal": 1.6230709869009594,
+            "measured_normal_force_slope_per_rad": 11.966986910425334,
+            "measured_share": 0.43255813953488365,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 0.1202506002273874,
+            "tunnel_parts_sum_cal": 2.4459988627256473
+          },
+          {
+            "low_end_less_measured_cal": -1.1428777365848597,
+            "margin_less_measured_cal": 1.2241481517973127,
+            "measured_margin_cal": 1.2110790882296445,
+            "measured_normal_force_slope_per_rad": 11.732803792373007,
+            "measured_share": 0.4279069767441862,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.11783602953526173,
+            "tunnel_parts_sum_cal": 2.376764778658811
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5F-T5-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": -0.2521200990108791,
+        "low_end_normal_force_slope_per_rad": 10.831207540878125,
+        "margin_cal": 1.5487974549464008,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.322917450017891,
+            "margin_less_measured_cal": 0.47800010393938885,
+            "measured_margin_cal": 1.070797351007012,
+            "measured_normal_force_slope_per_rad": 14.018987083139757,
+            "measured_share": 0.7534883720930232,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.34325054378917874,
+            "tunnel_parts_sum_cal": 1.4570795136995858
+          },
+          {
+            "low_end_less_measured_cal": -1.2575252453762416,
+            "margin_less_measured_cal": 0.5433923085810384,
+            "measured_margin_cal": 1.0054051463653624,
+            "measured_normal_force_slope_per_rad": 14.018987083139757,
+            "measured_share": 0.7674418604651163,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.32577376636992933,
+            "tunnel_parts_sum_cal": 1.4095467028922106
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W5R-T5-45",
+        "least_share": 0.30000000000000004,
+        "low_end_cal": 0.9956117262918166,
+        "low_end_normal_force_slope_per_rad": 10.831207540878125,
+        "margin_cal": 2.4352272400269572,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.1810039194612587,
+            "margin_less_measured_cal": 0.2586115942738818,
+            "measured_margin_cal": 2.1766156457530754,
+            "measured_normal_force_slope_per_rad": 13.925043413870133,
+            "measured_share": 0.7488372093023256,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.0209822190290025,
+            "tunnel_parts_sum_cal": 2.4459988627256473
+          },
+          {
+            "low_end_less_measured_cal": -1.0394779148028972,
+            "margin_less_measured_cal": 0.4001375989322433,
+            "measured_margin_cal": 2.035089641094714,
+            "measured_normal_force_slope_per_rad": 13.908043413870134,
+            "measured_share": 0.7813953488372093,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 0.997212115291427,
+            "tunnel_parts_sum_cal": 2.376764778658811
+          }
+        ],
+        "normal_force_slope_per_rad": 15.245925376914105
+      },
+      {
+        "id": "W2F-T6-45",
+        "least_share": 0.3036665630142663,
+        "low_end_cal": 0.08494937715599862,
+        "low_end_normal_force_slope_per_rad": 16.239036145446665,
+        "margin_cal": 2.035943412862331,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.367609750427921,
+            "margin_less_measured_cal": 0.5833842852784115,
+            "measured_margin_cal": 1.4525591275839196,
+            "measured_normal_force_slope_per_rad": 25.95462188332163,
+            "measured_share": 0.8340807174887892,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.06368549863644903,
+            "tunnel_parts_sum_cal": 1.8643343577141531
+          },
+          {
+            "low_end_less_measured_cal": -1.367609750427921,
+            "margin_less_measured_cal": 0.5833842852784115,
+            "measured_margin_cal": 1.4525591275839196,
+            "measured_normal_force_slope_per_rad": 25.95462188332163,
+            "measured_share": 0.8303571428571428,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.036562774410516044,
+            "tunnel_parts_sum_cal": 1.876326569195078
+          }
+        ],
+        "normal_force_slope_per_rad": 24.525017671444722
+      },
+      {
+        "id": "W2R-T6-45",
+        "least_share": 0.3036665630142663,
+        "low_end_cal": 1.403614027391416,
+        "low_end_normal_force_slope_per_rad": 16.239036145446665,
+        "margin_cal": 2.909086225877653,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.1574422902726678,
+            "margin_less_measured_cal": 0.34802990821356916,
+            "measured_margin_cal": 2.5610563176640837,
+            "measured_normal_force_slope_per_rad": 25.88432610380855,
+            "measured_share": 0.7982062780269058,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.4044649997356198,
+            "tunnel_parts_sum_cal": 2.8395870192564026
+          },
+          {
+            "low_end_less_measured_cal": -1.1574422902726678,
+            "margin_less_measured_cal": 0.34802990821356916,
+            "measured_margin_cal": 2.5610563176640837,
+            "measured_normal_force_slope_per_rad": 25.88432610380855,
+            "measured_share": 0.7946428571428571,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 1.3590997074865652,
+            "tunnel_parts_sum_cal": 2.801231699154131
+          }
+        ],
+        "normal_force_slope_per_rad": 24.525017671444722
+      },
+      {
+        "id": "W3F-T6-45",
+        "least_share": 0.3036665630142663,
+        "low_end_cal": -0.1625446593300646,
+        "low_end_normal_force_slope_per_rad": 17.99633742582761,
+        "margin_cal": 1.736028077275169,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.3158224068195925,
+            "margin_less_measured_cal": 0.5827503297856411,
+            "measured_margin_cal": 1.153277747489528,
+            "measured_normal_force_slope_per_rad": 26.927002245287493,
+            "measured_share": 0.7443946188340809,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": -0.27920855625124114,
+            "tunnel_parts_sum_cal": 1.5779122444009992
+          },
+          {
+            "low_end_less_measured_cal": -1.2711382136511788,
+            "margin_less_measured_cal": 0.6274345229540548,
+            "measured_margin_cal": 1.1085935543211143,
+            "measured_normal_force_slope_per_rad": 26.927002245287493,
+            "measured_share": 0.736607142857143,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": -0.2782199344949262,
+            "tunnel_parts_sum_cal": 1.5705514207815723
+          }
+        ],
+        "normal_force_slope_per_rad": 26.282318951825665
+      },
+      {
+        "id": "W3R-T6-45",
+        "least_share": 0.3036665630142663,
+        "low_end_cal": 1.2366005069289026,
+        "low_end_normal_force_slope_per_rad": 17.99633742582761,
+        "margin_cal": 2.69406715159981,
+        "measured": [
+          {
+            "low_end_less_measured_cal": -1.067574957521689,
+            "margin_less_measured_cal": 0.3898916871492184,
+            "measured_margin_cal": 2.3041754644505916,
+            "measured_normal_force_slope_per_rad": 27.626199489201017,
+            "measured_share": 0.8295964125560538,
+            "roll_deg": 0,
+            "tunnel_parts_low_end_cal": 1.193863289169966,
+            "tunnel_parts_sum_cal": 2.6293013022330145
+          },
+          {
+            "low_end_less_measured_cal": -1.067574957521689,
+            "margin_less_measured_cal": 0.3898916871492184,
+            "measured_margin_cal": 2.3041754644505916,
+            "measured_normal_force_slope_per_rad": 27.626199489201017,
+            "measured_share": 0.8258928571428571,
+            "roll_deg": 45,
+            "tunnel_parts_low_end_cal": 1.2368685803967367,
+            "tunnel_parts_sum_cal": 2.652463943011159
+          }
+        ],
+        "normal_force_slope_per_rad": 26.282318951825665
+      }
+    ]
+  },
+  "hagerty": {
+    "booster_fins_slope_per_rad": 20.592249309410697,
+    "cp_in": 22.54224660367311,
+    "least_share": 0.03,
+    "low_end_normal_force_slope_per_rad": 16.6129399204747,
+    "mach": 0.03,
+    "margin_less_low_end_cal": 2.0273655897391905,
+    "misses": [],
+    "normal_force_slope_per_rad": 36.58742175060308,
+    "note": "The report measured lift and drag, no moment. cp_from_measured_lift_in puts the slope measured without the booster's fins at HPR Sim's center of pressure for the parts ahead of them, and what the booster's fins added at HPR Sim's for them. Calibers of 1.75 in.",
+    "rows": [
+      {
+        "cp_from_measured_lift_in": 20.247580427575368,
+        "low_end_less_measured_cal": -0.7161277748261958,
+        "margin_less_measured_cal": 1.3112378149129946,
+        "measured_share": 0.1893916464102682,
+        "with_booster_fins_per_rad": 17.5,
+        "without_booster_fins_per_rad": 13.6
+      },
+      {
+        "cp_from_measured_lift_in": 19.730160409361297,
+        "low_end_less_measured_cal": -0.4204591929895829,
+        "margin_less_measured_cal": 1.6069063967496076,
+        "measured_share": 0.1214049015450438,
+        "with_booster_fins_per_rad": 17.1,
+        "without_booster_fins_per_rad": 14.6
+      },
+      {
+        "cp_from_measured_lift_in": 19.795263387796332,
+        "low_end_less_measured_cal": -0.45766089495245943,
+        "margin_less_measured_cal": 1.569704694786731,
+        "measured_share": 0.11654870548324198,
+        "with_booster_fins_per_rad": 15.4,
+        "without_booster_fins_per_rad": 13.0
+      },
+      {
+        "cp_from_measured_lift_in": 19.108211525571722,
+        "low_end_less_measured_cal": -0.06505983082411237,
+        "margin_less_measured_cal": 1.962305758915078,
+        "measured_share": 0.038849568494414025,
+        "with_booster_fins_per_rad": 14.8,
+        "without_booster_fins_per_rad": 14.0
+      },
+      {
+        "cp_from_measured_lift_in": 19.609633959706436,
+        "low_end_less_measured_cal": -0.3515869360439472,
+        "margin_less_measured_cal": 1.6757786536952433,
+        "measured_share": 0.1165487054832419,
+        "with_booster_fins_per_rad": 18.7,
+        "without_booster_fins_per_rad": 16.3
+      },
+      {
+        "cp_from_measured_lift_in": 19.868312005331706,
+        "low_end_less_measured_cal": -0.4994029621155307,
+        "margin_less_measured_cal": 1.5279626276236598,
+        "measured_share": 0.1553982739776559,
+        "with_booster_fins_per_rad": 19.2,
+        "without_booster_fins_per_rad": 16.0
+      }
+    ],
+    "source": "J. J. Hagerty's 1975 wind-tunnel report on a two-stage Estes Omega, by the project's readings: docs/research/hagerty-tunnel-lift.md (section 3's slopes) and docs/research/hagerty-full-paper.md (section 2's stations). The report has no license, so its graphs' points are not committed."
+  },
+  "note": "HPR Sim's margin with one fin set behind another, and its low end (issue #730, ADR-498), against two tunnel tests. margin_cal counts each set as if alone; low_end_cal sets the rear one at least_share of its lift. Each is calibers about the report's moment center. *_less_measured_cal is HPR Sim's less the measured: above zero reads high. measured_share is what the rear set added to the front set and body over what it adds to the body alone, on lift. tunnel_parts_* are the same two margins from the tunnel's own body, front and rear slopes, so they test the share without HPR Sim's body and fins. misses lists each measured margin below a low end, on both bases.",
+  "reference": "validation/fixtures/aero/grigsby-rm-l51j15.json"
+}

@@ -965,7 +965,7 @@ export interface FlightSummary {
    * The smallest flight margin over the same span, calibers, found the same way. RocketPy's
    * `min_stability_margin` takes its least over the whole flight, so it can differ.
    */
-  min_flight_margin_cal: Peak | null;
+  min_flight_margin_cal: LeastMargin | null;
   /**
    * The smallest flight margin over the same span while a motor burns, calibers, found and
    * counted as `min_powered_static_margin_cal` is.
@@ -977,7 +977,7 @@ export interface FlightSummary {
    *
    * Absent means `null`.
    */
-  min_powered_flight_margin_cal: Peak | null;
+  min_powered_flight_margin_cal: LeastMargin | null;
   /**
    * The smallest static margin over the same span while a motor burns, calibers, found the
    * same way: below zero, the rocket is unstable under power
@@ -993,13 +993,14 @@ export interface FlightSummary {
    *
    * Absent means `null`.
    */
-  min_powered_static_margin_cal: Peak | null;
+  min_powered_static_margin_cal: LeastMargin | null;
   /**
    * The smallest static margin from the rail exit to apogee or the first deployment,
    * calibers, where it is defined, found inside steps as a peak is. After a powered separation
-   * the sustainer's margins count its own diameter.
+   * the sustainer's margins count its own diameter. On a rocket with one fin set behind another
+   * it carries its low end (`LeastMargin::low_end`), as do the five least margins below.
    */
-  min_static_margin_cal: Peak | null;
+  min_static_margin_cal: LeastMargin | null;
   /**
    * The least flight margin over the same span, calibers: the sustainer's at the flight's own
    * Mach number, found and kept as
@@ -1009,7 +1010,7 @@ export interface FlightSummary {
    *
    * Absent means `null`.
    */
-  min_sustainer_flight_margin_cal: Peak | null;
+  min_sustainer_flight_margin_cal: LeastMargin | null;
   /**
    * The least static margin from the first separation to apogee or the first deployment,
    * calibers: the sustainer's, on its own diameter, found inside steps as
@@ -1021,7 +1022,7 @@ export interface FlightSummary {
    *
    * Absent means `null`.
    */
-  min_sustainer_static_margin_cal: Peak | null;
+  min_sustainer_static_margin_cal: LeastMargin | null;
   /**
    * The stability on the pad, at the flight's first instant, with every motor loaded and none
    * yet burned: the margin a rule for the pad asks for. As the motors burn, the center of
@@ -1373,6 +1374,42 @@ export interface LaunchLug {
   thickness_m: number;
 }
 
+/** The least of a margin's low end over part of a flight (`LeastMargin::low_end`). */
+export interface LeastLowEnd {
+  /** The center of mass's height above the launch site then, m. */
+  height_above_ground_m: number;
+  /** When it came, s after launch. */
+  time_s: number;
+  /**
+   * The least low end, calibers; never above the least margin it stands beside. `None` when at
+   * some instant no margin could be given at the low end (`LowEnd::margin_cal`): the first
+   * such instant is then the one named.
+   */
+  value: number | null;
+}
+
+/**
+ * The least of a margin over part of a flight, with where and when it came, and the least of its
+ * low end beside it.
+ */
+export interface LeastMargin {
+  /** The center of mass's height above the launch site then, m. */
+  height_above_ground_m: number;
+  /**
+   * The least of the margin's low end (`Margin::low_end`) over the same span, found the same
+   * way: read it first. Where no fin set flies behind another, as on a sustainer once its booster
+   * has dropped, the margin is its own low end. `None` when none does anywhere in the span, and in
+   * a summary written before this field was.
+   *
+   * Absent means `null`.
+   */
+  low_end: LeastLowEnd | null;
+  /** When it came, s after launch. */
+  time_s: number;
+  /** The least margin, calibers, each fin set counted as if it flew alone. */
+  value: number;
+}
+
 /** Why a configuration is not among the rocket's. */
 export interface LeftOut {
   /** The same, in words, naming the motor. */
@@ -1381,12 +1418,54 @@ export interface LeftOut {
   why: NotFlown;
 }
 
+/**
+ * The low end of a margin: the same flow, with each fin set that flies behind another at a
+ * low share of its own lift, set from two tunnel tests and theory (`hpr_aero::fins_in_line`), where that
+ * lowers the margin.
+ *
+ * A set behind another flies in its downwash, so it lifts less than it does alone. The margin
+ * itself counts it as if alone, and so reads high
+ * ([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). On every tandem model the
+ * shares come from, the measured margin lies between the two. Those are few, so this is a low end
+ * and not a bound.
+ */
+export interface LowEnd {
+  /** The center of pressure then, m aft of the nose tip; `None` when the margin is. */
+  cp_station_m: number | null;
+  /**
+   * The margin's low end, calibers, never above the margin. `None` where no margin can be given
+   * with the rear sets' lift cut so, as `Margin::margin_cal` is.
+   */
+  margin_cal: number | null;
+  /** The rocket's normal-force slope `C_Nα` with the rear sets' lift cut so, per radian. */
+  normal_force_slope_per_rad: number;
+  /**
+   * The pitch-moment slope about the center of mass then, per radian
+   * (`Margin::pitch_moment_slope_per_rad`). Negative restores.
+   */
+  pitch_moment_slope_per_rad: number;
+  /**
+   * The direction the air crosses the rocket, rad (`Margin::roll_rad`): for
+   * `weakest_margin`, the low end's own weakest plane's.
+   */
+  roll_rad: number;
+}
+
 /** The stability margin of one flow. */
 export interface Margin {
   /** The total angle of attack, rad. */
   angle_of_attack_rad: number;
   /** The center of pressure, m aft of the nose tip; `None` when the margin is. */
   cp_station_m: number | null;
+  /**
+   * The margin's low end, for a rocket with one fin set behind another: read it first, as the
+   * margin below counts each set as if it flew alone and so reads high
+   * ([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). `None` for any other
+   * rocket, with a normal-force table, and in a record written before this field was.
+   *
+   * Absent means `null`.
+   */
+  low_end: LowEnd | null;
   /** The Mach number. */
   mach: number;
   /**

@@ -3742,7 +3742,14 @@ fn sim_flies_a_powered_separation_as_the_library_does() {
         assert!(text.out.contains(line), "{line}\n{}", text.out);
     }
     let text = text.both();
-    assert!(!text.contains("before apogee;"), "{text}");
+    // No delay is cut short by the split. The margins' own line goes on after its least, `before
+    // apogee; read the low end` (#730), so it is the one line left out.
+    for line in text
+        .lines()
+        .filter(|line| !line.starts_with("static margin "))
+    {
+        assert!(!line.contains("before apogee;"), "{line}");
+    }
     assert!(!text.contains("fly as one stack"), "{text}");
 
     // The example as written, with no device: each part tumbles.
@@ -11584,7 +11591,11 @@ fn sim_flags_a_rocket_unstable_under_power() {
     assert!(least["value"].as_f64().unwrap() < 0.0, "{least}");
     let flags = document["flags"].as_array().unwrap();
     assert_eq!(flags[0]["flag"], "unstable_under_power", "{flags:?}");
-    assert_eq!(&flags[0]["peak"], least);
+    // The flag has the margin's low end beside the peak, not in it.
+    let mut peak = least.clone();
+    let low_end = peak.as_object_mut().unwrap().remove("low_end").unwrap();
+    assert_eq!(flags[0]["peak"], peak);
+    assert_eq!(flags[0]["low_end"], low_end);
     let message = flags[0]["message"].as_str().unwrap();
     assert!(
         message.starts_with(&format!(
@@ -11916,23 +11927,36 @@ fn sim_flags_a_sustainer_unstable_at_its_own_mach_number() {
         at_speed < -1.0 && at_speed_s <= turned_s,
         "{at_speed} at {at_speed_s} s"
     );
-    for key in [
-        "min_powered_flight_margin_cal",
-        "min_sustainer_flight_margin_cal",
-    ] {
-        assert_eq!(
-            document["summary"][key], document["summary"]["min_flight_margin_cal"],
-            "{key}"
-        );
-    }
+    // Under power the stack's low end, with the booster's fins behind the sustainer's, is the least of
+    // the climb (#730). The sustainer alone has no fin set behind another, and no low end.
+    let summary = &document["summary"];
+    let least = &summary["min_flight_margin_cal"];
+    assert_eq!(&summary["min_powered_flight_margin_cal"], least);
+    let without_low_end = |margin: &Value| {
+        let mut margin = margin.clone();
+        let low_end = margin.as_object_mut().unwrap().remove("low_end").unwrap();
+        (margin, low_end)
+    };
+    let (figure, low_end) = without_low_end(least);
+    assert_eq!(
+        without_low_end(&summary["min_sustainer_flight_margin_cal"]),
+        (figure.clone(), Value::Null)
+    );
+    let low = |margin: &Value| {
+        let field = |name: &str| margin["low_end"][name].as_f64().unwrap();
+        (field("value"), field("time_s"))
+    };
+    let (low_at_rest, low_at_rest_s) = low(&summary["min_static_margin_cal"]);
+    let (low_at_speed, low_at_speed_s) = low(least);
+    assert!(low_at_rest < at_rest && low_at_speed < at_speed);
     let flag = &document["flags"][0];
     assert_eq!(flag["flag"], "unstable_under_power", "{flag}");
-    assert_eq!(
-        flag["peak"],
-        document["summary"]["min_powered_flight_margin_cal"]
-    );
+    assert_eq!(flag["peak"], figure);
+    assert_eq!(flag["low_end"], low_end);
     let falls = format!(
-        "margin at the flight's own Mach number falls to {:.2} calibers at {at_speed_s:.2} s",
+        "margin at the flight's own Mach number falls to {:.2} calibers at its low end, at \
+         {low_at_speed_s:.2} s, and to {:.2} at most, at {at_speed_s:.2} s while a motor burns",
+        hundredths_down(low_at_speed),
         hundredths_down(at_speed)
     );
     assert!(
@@ -11945,10 +11969,14 @@ fn sim_flags_a_sustainer_unstable_at_its_own_mach_number() {
     assert!(listed_issues(&document, &["issues"]).contains(&670));
     let shown = streams(&args);
     let margins = format!(
-        "; least in flight {:.2} calibers, at {at_rest_s:.2} s, before apogee\n\
-         flight margin         least in flight {:.2} calibers, at {at_speed_s:.2} s: at the \
-         flight's own Mach number, not Mach 0\n",
+        "; least in flight {:.2} calibers, at {low_at_rest_s:.2} s, to {:.2}, at {at_rest_s:.2} s, \
+         before apogee; read the low end, given first: the second figure counts each fin set as if \
+         alone, and reads high (#730)\n\
+         flight margin         least in flight {:.2} calibers, at {low_at_speed_s:.2} s, to {:.2}, \
+         at {at_speed_s:.2} s: at the flight's own Mach number, not Mach 0\n",
+        hundredths_down(low_at_rest),
         hundredths_down(at_rest),
+        hundredths_down(low_at_speed),
         hundredths_down(at_speed)
     );
     assert!(shown.out.contains(&margins), "{margins}\n{}", shown.out);
@@ -11967,9 +11995,11 @@ fn sim_flags_a_sustainer_unstable_at_its_own_mach_number() {
         shown.err
     );
     assert!(
-        shown
-            .err
-            .contains(&format!("issue #670: the sustainer's {falls}")),
+        shown.err.contains(&format!(
+            "issue #670: the sustainer's margin at the flight's own Mach number falls to {:.2} \
+                 calibers at {at_speed_s:.2} s, after the stages part",
+            hundredths_down(at_speed)
+        )),
         "{}",
         shown.err
     );
@@ -12003,9 +12033,13 @@ fn sim_flags_a_sustainer_unstable_at_its_own_mach_number() {
     );
     assert!(!listed_issues(&document, &["issues"]).contains(&670));
     let shown = streams(&args);
+    let (low_at_speed, low_at_speed_s) = low(&document["summary"]["min_flight_margin_cal"]);
+    assert!(low_at_speed < at_speed);
     assert!(
         shown.out.contains(&format!(
-            "\nflight margin         least in flight {:.2} calibers",
+            "\nflight margin         least in flight {:.2} calibers, at {low_at_speed_s:.2} s, to \
+             {:.2}, at ",
+            hundredths_down(low_at_speed),
             hundredths_down(at_speed)
         )),
         "{}",
@@ -12057,30 +12091,61 @@ fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
     assert!(document["nominal"]["min_margin_cal"].as_f64().unwrap() > 0.2);
     assert_eq!(document["flags"][0]["flag"], "unstable_under_power");
     assert_eq!(document["flags"][0]["flights"], 59);
+    // The booster's fins are behind the sustainer's, so each of these margins has a low end, below
+    // it in every row (#730).
+    let low_nominal = document["nominal"]["min_flight_margin_low_end_cal"]
+        .as_f64()
+        .unwrap();
+    let low_spread = &document["min_flight_margin_low_end_cal"];
+    assert_eq!(low_spread["count"], spread["count"]);
+    assert!(low_nominal < nominal, "{low_nominal}");
+    for key in ["mean", "p05", "p50", "p95"] {
+        let value = |spread: &Value| spread[key].as_f64().unwrap();
+        assert!(value(low_spread) < value(spread), "{key}: {low_spread:#}");
+    }
+    let low_median = low_spread["p50"].as_f64().unwrap();
+    // Two tables, the low ends' first, each with the flight margin as its last column.
     let shown = streams(&args);
-    let (_, margins) = shown.out.split_once("\nstatic margin; ").unwrap();
-    let rows: Vec<&str> = margins.lines().collect();
-    assert!(
-        rows[1].ends_with("least in flight  flight margin"),
-        "{margins}"
-    );
-    assert_eq!(
-        rows[2].split_whitespace().collect::<Vec<_>>(),
-        ["calibers"; 4]
-    );
-    assert_eq!(
-        rows[3].split_whitespace().last().unwrap(),
-        format!("{:.2}", hundredths_down(nominal))
-    );
-    assert!(rows[7].starts_with("median"), "{margins}");
-    assert_eq!(
-        rows[7].split_whitespace().last().unwrap(),
-        format!("{:.2}", hundredths_down(median))
-    );
-    assert_eq!(
-        rows[9],
-        "flight margin: the least at each flight's own Mach number; the others are at Mach 0"
-    );
+    let (before, high_table) = shown
+        .out
+        .split_once("\nstatic margin with each fin set counted as if alone, which reads high")
+        .unwrap();
+    let (_, low_table) = before
+        .split_once("\nstatic margin at its low end, ")
+        .unwrap();
+    for (margins, nominal, median) in [
+        (low_table, low_nominal, low_median),
+        (high_table, nominal, median),
+    ] {
+        let rows: Vec<&str> = margins.lines().collect();
+        assert!(
+            rows[1].ends_with("least in flight  flight margin"),
+            "{margins}"
+        );
+        assert_eq!(
+            rows[2].split_whitespace().collect::<Vec<_>>(),
+            ["calibers"; 4]
+        );
+        assert_eq!(
+            rows[3].split_whitespace().last().unwrap(),
+            format!("{:.2}", hundredths_down(nominal))
+        );
+        assert!(rows[7].starts_with("median"), "{margins}");
+        assert_eq!(
+            rows[7].split_whitespace().last().unwrap(),
+            format!("{:.2}", hundredths_down(median))
+        );
+        assert_eq!(
+            rows[9],
+            "flight margin: the least at each flight's own Mach number; the others are at Mach 0"
+        );
+        // The bound a careful reader takes, under each table.
+        assert!(
+            rows[10..13].join(" ").contains("; flight margin "),
+            "{margins}"
+        );
+        assert!(rows[10].starts_with("95/95 lower bounds"), "{margins}");
+    }
     assert!(
         shown
             .err
@@ -13305,6 +13370,224 @@ fn sim_gives_the_pad_margin_its_caliber_and_its_cg_source() {
         .as_f64()
         .unwrap();
     assert!(cg_m > 0.6, "{cg_m}");
+}
+
+/// Each margin in `value` that stands without a low end, by its path, and how many margins there
+/// are: an object with a `margin_cal`, or a least margin of the summary.
+fn margins_without_a_low_end(value: &Value, path: &str, seen: &mut usize) -> Vec<String> {
+    let children: Vec<(String, &Value)> = match value {
+        Value::Object(map) => map
+            .iter()
+            .map(|(key, child)| (format!("{path}/{key}"), child))
+            .collect(),
+        Value::Array(items) => items.iter().map(|child| (path.to_owned(), child)).collect(),
+        _ => return Vec::new(),
+    };
+    let mut alone = Vec::new();
+    let margin = value.get("margin_cal").is_some() || path.ends_with("_margin_cal");
+    if value.is_object() && margin && !path.ends_with("/low_end") {
+        *seen += 1;
+        if value["low_end"].is_null() {
+            alone.push(path.to_owned());
+        }
+    }
+    for (path, child) in children {
+        alone.extend(margins_without_a_low_end(child, &path, seen));
+    }
+    alone
+}
+
+/// Issue #730: on a rocket with one fin set behind another the margin reads high, so `hpr sim`
+/// never gives it alone. In the JSON each margin holds its low end, ahead of the figure it stands
+/// beside; in the text each prints from its low end up.
+#[test]
+fn sim_never_gives_the_high_margin_of_fins_in_line_alone() {
+    let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
+    let args = ["sim", &path, "--offline", "--no-spread"];
+    let document = json(&args, 0, "sim.schema.json");
+    let mut seen = 0;
+    let alone = margins_without_a_low_end(&document["summary"], "summary", &mut seen);
+    assert!(alone.is_empty(), "{alone:?}");
+    // The pad's two, the rail exit's two, and the least static and flight margins, over the climb and
+    // while a motor burns.
+    assert_eq!(seen, 8);
+
+    let out = streams(&args).out;
+    // The written document gives the low end first too.
+    let mut with_json = args.to_vec();
+    with_json.push("--json");
+    let written = streams(&with_json).out;
+    let summary = &written[written.find("\"min_static_margin_cal\"").unwrap()..];
+    let (low_at, high_at) = (summary.find("\"low_end\""), summary.find("\"value\""));
+    assert!(low_at.unwrap() < high_at.unwrap(), "{summary}");
+
+    let summary = &document["summary"];
+    let ends = |margin: &Value, high: &str| {
+        let low = margin["low_end"].get(high).unwrap().as_f64().unwrap();
+        let high = margin[high].as_f64().unwrap();
+        assert!(low < high, "{margin}");
+        format!(
+            "{:.2} to {:.2}",
+            hundredths_down(low),
+            hundredths_down(high)
+        )
+    };
+    let pad = ends(&summary["pad_stability"]["static_margin"], "margin_cal");
+    let rail = ends(
+        &summary["rail_exit_stability"]["static_margin"],
+        "margin_cal",
+    );
+    let line = out
+        .lines()
+        .find(|line| line.starts_with("static margin"))
+        .unwrap();
+    assert!(
+        line.contains(&format!(
+            "{pad} calibers on the pad, {rail} calibers off the rail; least in flight "
+        )),
+        "{line}"
+    );
+    assert!(
+        line.contains(
+            "; read the low end, given first: the second figure counts each fin set as if alone, \
+             and reads high (#730)"
+        ),
+        "{line}"
+    );
+    // The low end is below zero, and no flag says that the rocket may be unstable: the line does.
+    let on_the_pad = &summary["pad_stability"]["static_margin"]["low_end"]["margin_cal"];
+    assert!(on_the_pad.as_f64().unwrap() < 0.0, "{on_the_pad}");
+    assert!(
+        !document["flags"].to_string().contains("unstable"),
+        "{}",
+        document["flags"]
+    );
+    assert!(
+        line.contains(
+            ". The low end is below zero: the rocket may be unstable, and its apogee is then not \
+             a prediction"
+        ),
+        "{line}"
+    );
+    // The least in flight: its low end, then the figure that reads high.
+    let least = &summary["min_static_margin_cal"];
+    let (low, high) = (&least["low_end"]["value"], &least["value"]);
+    let at = |value: &Value| format!("{:.2}", hundredths_down(value.as_f64().unwrap()));
+    let tail = &line[line.find("least in flight").unwrap()..];
+    let (low_at, high_at) = (tail.find(&at(low)), tail.find(&at(high)));
+    assert!(low_at.unwrap() < high_at.unwrap(), "{tail}");
+    // The center of pressure runs from the low end's too.
+    let rail = &summary["rail_exit_stability"]["static_margin"];
+    let (low_m, high_m) = (
+        rail["low_end"]["cp_station_m"].as_f64().unwrap(),
+        rail["cp_station_m"].as_f64().unwrap(),
+    );
+    assert!(low_m < high_m);
+    assert!(
+        out.contains(&format!("{low_m:.3} m")) && out.contains(&format!(" to {high_m:.3} m")),
+        "{out}"
+    );
+
+    // A rocket with one fin set has no low end, and its text says nothing of one.
+    let single = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let args = ["sim", &single, "--offline", "--no-spread"];
+    let document = json(&args, 0, "sim.schema.json");
+    let mut seen = 0;
+    let alone = margins_without_a_low_end(&document["summary"], "summary", &mut seen);
+    assert_eq!((alone.len(), seen), (8, 8));
+    let out = streams(&args).out;
+    assert!(!out.contains("low end") && !out.contains("#730"), "{out}");
+}
+
+/// Issue #730 in `hpr mc`: the low ends' spreads and their table come before the margins that read
+/// high, and the export has a column for each least low end ahead of the high one's.
+#[test]
+fn mc_never_gives_the_high_margin_of_fins_in_line_alone() {
+    let folder = tempfile::tempdir().unwrap();
+    let csv = folder.path().join("runs.csv");
+    let csv_arg = csv.to_string_lossy().into_owned();
+    let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
+    let args = [
+        "mc",
+        &path,
+        "--offline",
+        "--runs",
+        "10",
+        "--cg-sd",
+        "0.01",
+        "--seed",
+        "3",
+        "--export",
+        &csv_arg,
+    ];
+    let document = json(&args, 0, "mc.schema.json");
+    for (low, high) in [
+        ("pad_margin_low_end_cal", "pad_margin_cal"),
+        ("rail_exit_margin_low_end_cal", "rail_exit_margin_cal"),
+        ("min_margin_low_end_cal", "min_margin_cal"),
+    ] {
+        assert_eq!(document[low]["count"], document[high]["count"], "{low}");
+        for key in ["mean", "p05", "p50", "p95"] {
+            let figure = |name: &str| document[name][key].as_f64().unwrap();
+            assert!(figure(low) < figure(high), "{low} {key}");
+        }
+        let nominal = |name: &str| document["nominal"][name].as_f64().unwrap();
+        assert!(nominal(low) < nominal(high), "{low}");
+    }
+    let out = streams(&args[..args.len() - 2]).out;
+    let low_table = out.find("static margin at its low end, ").unwrap();
+    let high_table = out
+        .find("static margin with each fin set counted as if alone, which reads high")
+        .unwrap();
+    assert!(low_table < high_table, "{out}");
+    let cell = |key: &str| {
+        let value = document["nominal"][key].as_f64().unwrap();
+        format!("{:.2}", hundredths_down(value))
+    };
+    assert!(out[low_table..high_table].contains(&cell("pad_margin_low_end_cal")));
+    assert!(out[high_table..].contains(&cell("pad_margin_cal")));
+
+    // Every flight's low end is below zero off the rail, where the motor burns, and no flight raises
+    // the flag, which reads the high margin: the count at the low end is all ten.
+    let off_the_rail = &document["rail_exit_margin_low_end_cal"]["max"];
+    assert!(off_the_rail.as_f64().unwrap() < 0.0, "{off_the_rail}");
+    assert!(!document["flags"].to_string().contains("unstable"));
+    let low = &document["unstable_at_low_end"];
+    assert_eq!((&low["flights"], &low["failed"]), (&10.into(), &0.into()));
+    assert_eq!(low["up_to"], 1.0);
+    let words: Vec<&str> = out.split_whitespace().collect();
+    assert!(
+        words.join(" ").contains(
+            "the flags read the high margin; at its low end 10 of 10 flights have a margin \
+             below zero under power, or none to give; up to 100"
+        ),
+        "{out}"
+    );
+
+    let rows = std::fs::read_to_string(&csv).unwrap();
+    let header = rows.lines().next().unwrap();
+    for kind in ["static", "flight"] {
+        let at = |name: String| {
+            header
+                .find(&name)
+                .unwrap_or_else(|| panic!("{name}: {header}"))
+        };
+        let low = at(format!("min {kind} margin low end [cal]"));
+        assert!(low < at(format!("min {kind} margin [cal]")), "{header}");
+    }
+
+    // A rocket with one fin set: no low end in the JSON, one table in the text.
+    let single = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let args = ["mc", &single, "--offline", "--runs", "5", "--cg-sd", "0.01"];
+    let document = json(&args, 0, "mc.schema.json");
+    assert_eq!(document["pad_margin_low_end_cal"], Value::Null);
+    assert_eq!(document["nominal"]["pad_margin_low_end_cal"], Value::Null);
+    assert_eq!(document["unstable_at_low_end"], Value::Null);
+    let out = streams(&args).out;
+    assert!(
+        !out.contains("low end") && !out.contains("as if alone"),
+        "{out}"
+    );
 }
 
 /// Issue #1249: `hpr mc` spreads the static margin on the pad, off the rail and the least in

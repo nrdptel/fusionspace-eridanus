@@ -189,7 +189,9 @@ Line by line:
 - `static_margin_cal(0.0)` is the static stability margin at ignition (0 s), with the air at
   Mach 0 as `hpr sim` and `Flight.summary` take it. A second argument sets the Mach number:
   `static_margin_cal(0.0, 0.3)` reads a few hundredths of a caliber higher, as the fins' lift
-  grows with the Mach number below Mach 0.8.
+  grows with the Mach number below Mach 0.8. On a rocket with one fin set behind another it gives the
+  margin's low end, as the margin reads high there. `margin()` gives both, the low end in
+  `low_end` ([A fin set behind another](physics/aero.md#a-fin-set-behind-another)).
 - `Flight` flies the rocket as soon as it is made. The rail is 1.8 m (5.9 ft) long and leans
   `inclination_deg` above the horizon, 90 by default, toward `heading_deg`, clockwise from north.
 - The landing's `descent_rate_m_s` is how fast it comes down. Its `ground_hit_speed_m_s` is
@@ -288,7 +290,9 @@ zero while a motor burns. Or, where the simulator can give no static margin, it 
 
 Each entry is a dictionary with its `flag`, such as `"beyond_validated_range"`, and the `value`
 that raised it. That's a Mach number, an angle of attack in radians, a margin in calibers, or a
-pitch-moment slope per radian. It also holds its `time_s` and `height_above_ground_m`, and a
+pitch-moment slope per radian. On a rocket with one fin set behind another a margin reads high, so
+`"unstable_under_power"` also holds the `low_end` of the margin that raised it, the static one or the one at the
+flight's own Mach number; read that first. It is `None` for the rest. Each entry also holds its `time_s` and `height_above_ground_m`, and a
 `message`. The list is empty for a flight that raises none.
 
 `flight.issue_warnings` lists the known errors in the simulator's drag, stability or flight path

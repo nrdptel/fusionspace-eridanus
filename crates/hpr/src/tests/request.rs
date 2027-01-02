@@ -541,6 +541,77 @@ fn the_report_carries_every_warning_of_its_flight() {
     );
 }
 
+/// #730: on a rocket with one fin set behind another the margin reads high, so a report's every
+/// margin holds its low end, ahead of the figure in the written document, and a warning says so.
+#[test]
+fn a_report_never_gives_the_high_margin_of_fins_in_line_alone() {
+    let mut request = plain();
+    request["design"] = parsed(TWO_ALONE);
+    let flown = fly(&request).unwrap();
+    let text = serde_json::to_string(&flown.report).unwrap();
+    let summary = &parsed(&text)["summary"];
+    for (margin, figure) in [
+        (&summary["pad_stability"]["static_margin"], "margin_cal"),
+        (&summary["pad_stability"]["flight_margin"], "margin_cal"),
+        (
+            &summary["rail_exit_stability"]["static_margin"],
+            "margin_cal",
+        ),
+        (
+            &summary["rail_exit_stability"]["flight_margin"],
+            "margin_cal",
+        ),
+        (&summary["min_static_margin_cal"], "value"),
+        (&summary["min_flight_margin_cal"], "value"),
+        (&summary["min_powered_static_margin_cal"], "value"),
+    ] {
+        let low = margin["low_end"][figure].as_f64();
+        let high = margin[figure].as_f64();
+        assert!(low.unwrap() < high.unwrap(), "{margin}");
+    }
+    for (margin, figure) in [
+        ("\"pad_stability\"", "\"margin_cal\""),
+        ("\"min_static_margin_cal\"", "\"value\""),
+    ] {
+        let from = &text[text.find(margin).unwrap()..];
+        assert!(from.find("\"low_end\"") < from.find(figure), "{from}");
+    }
+    let warned = flown.report.warnings.iter().any(|warning| {
+        warning
+            .message
+            .contains("So the margin reads high. Read its low end, given first")
+    });
+    assert!(warned);
+    // One fin set: no low end, on any margin.
+    let summary = fly(&plain()).unwrap().report.summary;
+    assert!(summary.min_static_margin_cal.unwrap().low_end.is_none());
+    assert!(
+        summary
+            .pad_stability
+            .unwrap()
+            .static_margin
+            .low_end
+            .is_none()
+    );
+}
+
+/// The one number [`Rocket::static_margin_cal`] gives is then the low end, never the high margin.
+#[test]
+fn one_number_for_the_margin_of_fins_in_line_is_its_low_end() {
+    let stack = Rocket::from_design(serde_json::from_str(TWO_ALONE).unwrap(), "j760-i175").unwrap();
+    let margin = stack.margin(0.0, 0.3).unwrap();
+    let low = margin.low_end.unwrap().margin_cal.unwrap();
+    assert!(low < margin.margin_cal.unwrap());
+    assert_eq!(stack.static_margin_cal(0.0, 0.3).unwrap(), Some(low));
+    let single = Rocket::from_design(serde_json::from_str(VALETUDO).unwrap(), "example").unwrap();
+    let margin = single.margin(0.0, 0.3).unwrap();
+    assert!(margin.low_end.is_none());
+    assert_eq!(
+        single.static_margin_cal(0.0, 0.3).unwrap(),
+        margin.margin_cal
+    );
+}
+
 /// The fall no parachute brakes: the report says its landing is no prediction, whichever way it
 /// comes about. A soft landing carries no such words.
 #[test]

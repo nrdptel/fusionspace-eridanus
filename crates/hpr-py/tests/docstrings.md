@@ -142,6 +142,8 @@ Each is a dictionary of:
 - `flag`: `"unstable_under_power"`, `"unstable_without_margin"`,
   `"beyond_validated_range"`, `"high_angle_of_attack"`, `"outside_core_band"` or
   `"beyond_envelope"`.
+- `low_end`, the low end of the margin in `value`. It's for `"unstable_under_power"` on a rocket
+  with one fin set behind another, where `value` reads high: read it first. `None` for the rest.
 - `value`, the peak that raised it. It's a stability margin in calibers, a pitch-moment slope
   per radian, a Mach number or an angle of attack in radians.
 - `time_s` and `height_above_ground_m`, the peak's.
@@ -651,8 +653,8 @@ The run reads as a dictionary of NumPy arrays: `run["apogee_m"]`. Each array is 
 `hpr mc --export`'s table, one value per flight in index order. `columns` lists them: what each
 flight drew and what it came to. A number is a `float64` array, NaN where a flight has none (a
 failed flight, or a peak its flight didn't reach). `index` is a `uint64` array. `outcome`,
-`failed_at`, `reason`, `termination` and `flags` are arrays of strings, empty where a flight
-has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
+`failed_at`, `reason`, `termination`, `margin_low_end` and `flags` are arrays of strings, empty
+where a flight has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
 Leave out the flights whose `outcome` is `failed` before taking a share of `flags`, or count
 each as raising it for the most the share could be.
 
@@ -963,6 +965,10 @@ dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_stat
 meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
 `static_margin_cal`'s is.
 
+On a rocket with one fin set behind another, `low_end` holds the same figures at the
+margin's low end. Read it first, as `margin_cal` reads high there (issue #730). It's `None`
+on any other rocket.
+
 ### `Rocket.mass_properties`
 
 The mass, center of gravity and inertia `time_s` after launch, each motor burning from its own
@@ -999,6 +1005,10 @@ makes some planes weaker than others. `None` where the rocket has no normal forc
 center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
 their static margin. Below Mach 0.8 the fins' lift grows with the Mach number, so the margin
 at Mach 0.3 reads a few hundredths of a caliber higher.
+
+On a rocket with one fin set behind another, as a two-stage stack has, it's the margin's low
+end. The margin that counts each set as if it flew alone reads high (issue #730).
+`margin` gives both.
 
 ## `materials`
 

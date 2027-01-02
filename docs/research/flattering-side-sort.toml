@@ -1095,7 +1095,7 @@ title = "State and bound the margin error of a fin set flying behind another"
 sort = "flattering"
 bears_on = "stability margin"
 side = "margin reads high with in-line fin sets"
-evidence = "Hagerty's two-stage Omega: summed slope 36.6/rad vs 14.8-19.2 measured; CP 1.0-2.0 calibers forward of the summed estimate (2026-11-04). Grigsby's in-line models agree in sign."
+evidence = "Hagerty's two-stage Omega: summed slope 36.6/rad vs 14.8-19.2 measured; CP 1.0-2.0 calibers forward of the sum's; Grigsby's models agree in sign. Since ADR-498 the margin has a low end, set from both and theory; the flight stays on the sum."
 warned = true
 warned_by = "KnownIssue::FinSetBehindAnother in crates/hpr-sim/src/issues.rs (M10.2b15): every pair of fin or tube fin sets on one body but two fin sets on one stage whose roots overlap by more than a touch (#325's place), at any speed"
 

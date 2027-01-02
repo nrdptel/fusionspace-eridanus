@@ -104,7 +104,8 @@ the flight margin, the small-angle margin at the flight's own Mach number and CG
 Where its least from the rail to apogee is lower than the static margin's, the readout gives it on
 a line of its own, `flight margin`. `--json` always gives it (`min_flight_margin_cal`,
 [Flight metrics](physics/metrics.md#stability-margins)). Hold your minimum against the lower of
-the two.
+the two. On a rocket with one fin set behind another each prints as
+[a range](cli.md#a-margin-that-prints-as-a-range): take the low ends.
 
 A slow rocket seldom shows that line. A single-stage rocket can, past about twice the speed of sound,
 though it is fastest near burnout, when its CG has moved forward too. The worst case is a sustainer

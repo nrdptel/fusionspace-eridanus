@@ -588,7 +588,14 @@ impl Flight {
             ));
             issue_warnings.extend(hpr_sim::issues::stability_issue_warnings(
                 &readings,
-                summary.min_static_margin_cal,
+                // Only whether the flight has a margin is read here: no message prints this one.
+                summary
+                    .min_static_margin_cal
+                    .map(|least| hpr_sim::metrics::Peak {
+                        value: least.value,
+                        time_s: least.time_s,
+                        height_above_ground_m: least.height_above_ground_m,
+                    }),
                 summary.max_mach,
             ));
             // A steep angle off the rail is hpr's normal force's too (#1538): a table of the
