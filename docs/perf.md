@@ -3,6 +3,39 @@
 Measured numbers only, newest first within each section. Record the machine, the toolchain, and
 the command, so a later run can be compared like for like.
 
+## Friction worked out once a rocket, base drag once a flow (2027-01-02, #2313)
+
+- **What this is.** A speed check found that `hpr sim` took 11% longer than a week before, and a
+  single flight 14% to 18% longer
+  ([#2313](https://github.com/nrdptel/fusionspace-eridanus/issues/2313)). At every step of a flight,
+  every part of the rocket worked out two powers that never change during it. Both belong to
+  the part's skin friction: where a rough surface's friction stops falling as the flow speeds up,
+  and the value it stops at. They depend on the finish and the rocket's length alone. Every part
+  also worked out the same base drag coefficient, which depends on the Mach number alone.
+- **The change.** The two powers are worked out once, when the rocket's drag is set up. The base drag
+  coefficient is worked out once for each flow and handed to every part.
+- **Measured** on an Apple M5 (10 cores), rustc 1.98.1, 2027-01-02. *A week before* is commit
+  7840c2c2, *before* is main at 49f55af2, and *after* is this change. Each figure is the middle of six
+  runs, the three builds in turn. The command is `hpr sim --offline` on
+  `validation/fixtures/ork/guides/level-1.ork`, and the two flights are criterion's, from
+  `cargo bench -p fusionspace-hpr-sim --bench flight`.
+
+  | measurement | a week before | before | after | after against before |
+  |---|--:|--:|--:|--:|
+  | `hpr sim`, instructions retired | 32.14 billion | 36.24 billion | 32.70 billion | −9.8% |
+  | `hpr sim`, processor cycles | 9.06 billion | 9.86 billion | 9.32 billion | −5.5% |
+  | `hpr sim`, wall time | 0.32 s | 0.34 s | 0.33 s | −4% |
+  | Valetudo K400C to the ground | 1.48 ms | 1.70 ms | 1.67 ms | −2% |
+  | Valetudo K400C with its flight metrics | 2.08 ms | 2.43 ms | 2.36 ms | −3% |
+
+- **What is left.** The single flights still take about 13% longer than a week before, and #2313
+  stays open for that. Other work was running on the Mac, so trust the instructions more than the
+  times: a few percent of a time is noise.
+- **What doesn't change.** No digit of any answer. On all 39 designs under `validation/fixtures/ork/`
+  and `validation/designs/`, 6 of them refused, the builds before and after print the same JSON document
+  and the same messages. A test, `a_surfaces_friction_is_the_rules_to_the_last_bit`, holds the kept friction
+  to the published rule bit for bit.
+
 ## One test program a crate, and less debug information (2026-12-22, #1190)
 
 - **What this is.** Cargo makes a program of each file in a crate's `tests/`, and each one links
