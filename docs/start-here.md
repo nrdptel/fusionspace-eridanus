@@ -322,7 +322,8 @@ covers each layout and how it was checked, and
 ### Monte Carlo
 
 A Monte Carlo run flies one rocket many times, with its mass, drag, motor, wind, rail and recovery
-delays scattered. It's seeded, so a run repeats exactly. It gives the spread of the apogee, the
+delays scattered. It can scatter [small build errors](physics/asymmetries.md) too: a crooked motor,
+a center of gravity off the axis, crooked fins. It's seeded, so a run repeats exactly. It gives the spread of the apogee, the
 landing or any number a flight reports, with failed flights counted. It runs from Rust or
 [`hpr mc`](cli.md#hpr-mc), staged flights included, and exports every flight as CSV. For a design
 without staging, Python gets the flights as NumPy arrays. Python's numbers are the library's to the
@@ -481,10 +482,15 @@ These are left out of a flight, or approximated:
   thirteen example designs, leaving the phase out moves it by up to 4% of the apogee
   ([what leaving it out costs](physics/flight.md#what-leaving-tip-off-out-costs)). `--no-tip-off` on
   the command line and `tip_off=False` in Python fly without it;
-- thrust misalignment, a motor pushing slightly off the rocket's axis;
-- turbulence: the model exists, but a flight doesn't use it. No milestone plans these last two
-  yet, though turbulence has
-  [an open issue of its own, #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39);
+- small build errors, unless you give them. A motor can push slightly off the rocket's axis. A center
+  of gravity can sit to one side, and a fin can be glued on a little crooked. `hpr sim` flies the rocket
+  as drawn, so it shows none of the spread these cause. A typical build's center of gravity is assumed
+  to sit 0.5 mm (0.020 in) to 0.75 mm (0.030 in) off the axis ([evidence row G15](evidence.md#g15)).
+  On two invented rockets that moves the apogee 14 m (46 ft) to 76 m (249 ft) to the side. `hpr mc`
+  can scatter all of them ([A rocket built a little off](physics/asymmetries.md));
+- turbulence: the model exists, but a flight doesn't use it
+  ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39);
+  [M1.14f3](decisions-and-roadmap.md#m1-14f3) plans it);
 - the canopy's overshoot of its steady drag as it opens, so the opening shock it gives is no
   bound to size hardware from
   ([Recovery](physics/recovery.md));

@@ -84,6 +84,22 @@ pub struct McArgs {
     /// One standard deviation of each recovery device's lag after its trigger, s
     #[arg(long, allow_hyphen_values = true, value_name = "S", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
     pub deployment_lag_sd: f64,
+    /// One standard deviation of each stage's center of mass off the axis, m, along each of two
+    /// directions across it
+    #[arg(long, allow_hyphen_values = true, value_name = "M", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub cg_lateral_sd: f64,
+    /// One standard deviation of each motor's thrust off the axis, degrees, in each of two
+    /// directions across it
+    #[arg(long, allow_hyphen_values = true, value_name = "DEG", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub thrust_tilt_sd: f64,
+    /// One standard deviation of each motor's thrust line at the nozzle, m, along each of two
+    /// directions across the axis
+    #[arg(long, allow_hyphen_values = true, value_name = "M", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub thrust_offset_sd: f64,
+    /// One standard deviation of each flat fin's angle to the airframe, degrees, about its set's
+    /// cant; a pod's fins and tube fins take none
+    #[arg(long, allow_hyphen_values = true, value_name = "DEG", default_value_t = 0.0, value_parser = crate::typed::number::<f64>())]
+    pub fin_angle_sd: f64,
     /// Write each flight's drawn inputs and outcome to this .csv file, one row a flight, and a
     /// .meta.json sidecar beside it
     #[arg(long, value_name = "FILE")]
@@ -105,6 +121,10 @@ impl McArgs {
             inclination_sd_deg: self.inclination_sd,
             heading_sd_deg: self.heading_sd,
             deployment_lag_sd_s: self.deployment_lag_sd,
+            cg_lateral_sd_m: self.cg_lateral_sd,
+            thrust_tilt_sd_deg: self.thrust_tilt_sd,
+            thrust_offset_sd_m: self.thrust_offset_sd,
+            fin_angle_sd_deg: self.fin_angle_sd,
         };
         for (option, value) in given.options() {
             if !(value.is_finite() && value >= 0.0) {
@@ -134,6 +154,10 @@ pub fn dispersion(given: &McDispersion) -> Dispersion {
         rail_elevation_sd_rad: given.inclination_sd_deg.to_radians(),
         rail_azimuth_sd_rad: given.heading_sd_deg.to_radians(),
         deployment_lag_sd_s: given.deployment_lag_sd_s,
+        cg_lateral_sd_m: given.cg_lateral_sd_m,
+        thrust_tilt_sd_rad: given.thrust_tilt_sd_deg.to_radians(),
+        thrust_offset_sd_m: given.thrust_offset_sd_m,
+        fin_incidence_sd_rad: given.fin_angle_sd_deg.to_radians(),
     }
 }
 
@@ -413,6 +437,12 @@ fn idle_options(
                 "--deployment-lag-sd",
                 given.deployment_lag_sd_s,
                 "it changes no flight: no recovery device deploys, so no lag is drawn",
+            ),
+            IdleScatter::FinIncidence => (
+                "--fin-angle-sd",
+                given.fin_angle_sd_deg,
+                "it changes no flight: the airframe has no flat fins, and a pod's fins and tube \
+                 fins take no angle",
             ),
         })
         .collect()

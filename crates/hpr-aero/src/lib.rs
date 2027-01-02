@@ -92,10 +92,10 @@ pub use fins::{
     interference_factor, roll_damping_interference, roll_forcing_interference, roll_sum, side_sum,
 };
 pub use model::{
-    AeroModel, BodyAero, BodyModel, ComponentNormalForce, FinSetAero, Flow, MAX_CANT_RAD,
-    NORMAL_FORCE_MACH_LIMIT, NormalForce, PodFins, PodSetAero, Roll, SUPERSONIC_JOIN_START_MACH,
-    SUPERSONIC_JOIN_WIDTH_MACH, SupersonicBoattail, SupersonicBody, SupersonicFlare,
-    SupersonicReading, keep_supersonic_tables,
+    AeroModel, BodyAero, BodyModel, ComponentNormalForce, FinIncidence, FinSetAero, Flow,
+    MAX_CANT_RAD, NORMAL_FORCE_MACH_LIMIT, NormalForce, PodFins, PodSetAero, Roll,
+    SUPERSONIC_JOIN_START_MACH, SUPERSONIC_JOIN_WIDTH_MACH, SupersonicBoattail, SupersonicBody,
+    SupersonicFlare, SupersonicReading, keep_supersonic_tables,
 };
 pub use nose_drag::{PressureDragCurve, StoneyNose};
 pub use table::{

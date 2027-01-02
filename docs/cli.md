@@ -1967,12 +1967,17 @@ start from, with their sources.
 | `--inclination-sd DEG` | the rail's angle above the horizon | `rail_elevation_sd_rad` |
 | `--heading-sd DEG` | the rail's heading | `rail_azimuth_sd_rad` |
 | `--deployment-lag-sd S` | each recovery device's lag after its trigger, s | `deployment_lag_sd_s` |
+| `--cg-lateral-sd M` | each stage's center of mass off the axis, along each of two cross axes, m | `cg_lateral_sd_m` |
+| `--thrust-tilt-sd DEG` | each motor's thrust off the axis, toward each cross axis | `thrust_tilt_sd_rad` |
+| `--thrust-offset-sd M` | each motor's thrust line off the axis, along each cross axis, m | `thrust_offset_sd_m` |
+| `--fin-angle-sd DEG` | each flat fin's own angle error; a pod's fins and tube fins take none | `fin_incidence_sd_rad` |
 
 An option the run knows changes no flight is warned of and left off the `scattered, one standard
 deviation each:` line. That's `--wind-sd` and `--wind-from-sd` when the wind is calm at every
 height, as it is with neither `--wind` nor `--weather`; `--delay-sd` when no recovery device or
-separation fires on a motor's timed ejection delay, as with a plugged motor; and
-`--deployment-lag-sd` when no recovery device deploys. The JSON keeps the option in `dispersion`,
+separation fires on a motor's timed ejection delay, as with a plugged motor;
+`--deployment-lag-sd` when no recovery device deploys; and `--fin-angle-sd` when the airframe has
+no flat fins. The JSON keeps the option in `dispersion`,
 as given, and lists it in `idle_options`. With only such options given, the note says no input is
 scattered. Other options that change nothing go uncaught, such as a lag on a device whose trigger
 never fires.
@@ -2003,6 +2008,10 @@ takes:
 | `stage_N_dry_mass_scale`, `stage_N_cg_shift_m` | each stage's, counted from 1 at the nose |
 | `motor_N_impulse_scale`, `motor_N_burn_time_scale`, `motor_N_ejection_delay_offset_s` | each motor's in the configuration flown |
 | `device_N_deployment_lag_offset_s` | each recovery device's, a tumble's always 0 |
+| `stage_N_cg_x_shift_m`, `stage_N_cg_y_shift_m` | each stage's, only with `--cg-lateral-sd` |
+| `placed_motor_N_thrust_tilt_x_offset_rad`, `placed_motor_N_thrust_tilt_y_offset_rad` | each motor's, a cluster's counted one by one, only with `--thrust-tilt-sd` |
+| `placed_motor_N_thrust_offset_x_shift_m`, `placed_motor_N_thrust_offset_y_shift_m` | each motor's likewise, only with `--thrust-offset-sd` |
+| `fin_set_N_fin_K_incidence_offset_rad` | fin `K` of each set of flat fins, only with `--fin-angle-sd` |
 | `termination`, `apogee_m`, `apogee_time_s` | why the flight ended, and its apogee above the site |
 | `rail_exit_speed_m_s`, `tip_off_speed_m_s`, `max_speed_m_s`, `max_mach`, `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2`, `max_deployment_airspeed_m_s`, `min_static_margin_cal`, `min_flight_margin_cal`, `max_angle_of_attack_rad` | the flight's peaks, as `hpr sim --json`'s `summary` has them; `max_descent_acceleration_m_s2` is the opening shock, and `tip_off_speed_m_s` the [slower speed with one rail guide left](physics/metrics.md#heights), empty with fewer than two guides |
 | `landing_time_s`, `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`, `landing_longitude_deg`, `ground_hit_speed_m_s` | where and when it landed; after a split with nothing left to burn, where the part that keeps the nose landed. All rest on one drag coefficient for each parachute ([which way that errs](physics/recovery.md#which-way-one-drag-coefficient-errs)) |

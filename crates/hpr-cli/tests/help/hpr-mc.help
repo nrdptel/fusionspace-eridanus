@@ -147,6 +147,26 @@ Options:
           
           [default: 0]
 
+      --cg-lateral-sd <M>
+          One standard deviation of each stage's center of mass off the axis, m, along each of two directions across it
+          
+          [default: 0]
+
+      --thrust-tilt-sd <DEG>
+          One standard deviation of each motor's thrust off the axis, degrees, in each of two directions across it
+          
+          [default: 0]
+
+      --thrust-offset-sd <M>
+          One standard deviation of each motor's thrust line at the nozzle, m, along each of two directions across the axis
+          
+          [default: 0]
+
+      --fin-angle-sd <DEG>
+          One standard deviation of each flat fin's angle to the airframe, degrees, about its set's cant; a pod's fins and tube fins take none
+          
+          [default: 0]
+
       --export <FILE>
           Write each flight's drawn inputs and outcome to this .csv file, one row a flight, and a .meta.json sidecar beside it
 

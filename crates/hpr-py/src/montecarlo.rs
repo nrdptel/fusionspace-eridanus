@@ -127,7 +127,8 @@ fn fly(
 /// heading_deg=0.0, drag_table=None, drag=None, tip_off=True, mass_sd_fraction=0.0, cg_sd_m=0.0,
 /// drag_sd_fraction=0.0, impulse_sd_fraction=0.0, burn_time_sd_fraction=0.0, delay_sd_s=0.0,
 /// wind_sd_fraction=0.0, wind_from_sd_deg=0.0, inclination_sd_deg=0.0, heading_sd_deg=0.0,
-/// deployment_lag_sd_s=0.0)`: the rocket, the environment and the rail as `Flight` takes them.
+/// deployment_lag_sd_s=0.0, cg_lateral_sd_m=0.0, thrust_tilt_sd_deg=0.0, thrust_offset_sd_m=0.0,
+/// fin_angle_sd_deg=0.0)`: the rocket, the environment and the rail as `Flight` takes them.
 /// The keyword arguments after `tip_off` are standard deviations, one for each input the run
 /// scatters, each 0 (not scattered) unless given. They're `hpr mc`'s options, with the same names
 /// as its JSON output:
@@ -138,14 +139,20 @@ fn fly(
 /// - each stage's center of mass, m.
 /// - each motor's ejection delay and each parachute's lag after its trigger, s.
 /// - the wind's direction and the rail's angle and heading, degrees.
+/// - each stage's center of mass off the axis and each motor's thrust line at its nozzle, m, and
+///   each motor's thrust angle to the axis, degrees. Each is one direction's: two are drawn, across
+///   the axis at right angles.
+/// - each flat fin's angle to the airframe, degrees, about its set's cant. A pod's fins and tube
+///   fins take none.
 ///
 /// Each input is drawn from a normal distribution about its nominal value, independently. The
 /// guide's Monte Carlo page says what each does and where to find numbers for them. A
 /// `UserWarning` is issued for each one given that the run knows changes no flight:
 /// `wind_sd_fraction` or `wind_from_sd_deg` when the environment's wind is calm at every height (a
 /// wind function is never taken as calm), `delay_sd_s` when no recovery device or separation
-/// fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
-/// deploys. The warnings come once the run has flown.
+/// fires on a motor's timed ejection delay, `deployment_lag_sd_s` when no recovery device deploys,
+/// and `fin_angle_sd_deg` when the airframe has no flat fins. The warnings come once the run has
+/// flown.
 ///
 /// The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own. There
 /// are as many as the machine runs at once, unless `RAYON_NUM_THREADS` says otherwise. Ctrl-C stops
@@ -214,7 +221,9 @@ impl MonteCarlo {
         mass_sd_fraction = 0.0, cg_sd_m = 0.0,
         drag_sd_fraction = 0.0, impulse_sd_fraction = 0.0, burn_time_sd_fraction = 0.0,
         delay_sd_s = 0.0, wind_sd_fraction = 0.0, wind_from_sd_deg = 0.0,
-        inclination_sd_deg = 0.0, heading_sd_deg = 0.0, deployment_lag_sd_s = 0.0
+        inclination_sd_deg = 0.0, heading_sd_deg = 0.0, deployment_lag_sd_s = 0.0,
+        cg_lateral_sd_m = 0.0, thrust_tilt_sd_deg = 0.0, thrust_offset_sd_m = 0.0,
+        fin_angle_sd_deg = 0.0
     ))]
     #[expect(
         clippy::too_many_arguments,
@@ -243,6 +252,10 @@ impl MonteCarlo {
         inclination_sd_deg: f64,
         heading_sd_deg: f64,
         deployment_lag_sd_s: f64,
+        cg_lateral_sd_m: f64,
+        thrust_tilt_sd_deg: f64,
+        thrust_offset_sd_m: f64,
+        fin_angle_sd_deg: f64,
     ) -> PyResult<Self> {
         if !(1..=MAX_RUNS).contains(&runs) {
             return Err(error(format!(
@@ -261,6 +274,10 @@ impl MonteCarlo {
             ("inclination_sd_deg", inclination_sd_deg),
             ("heading_sd_deg", heading_sd_deg),
             ("deployment_lag_sd_s", deployment_lag_sd_s),
+            ("cg_lateral_sd_m", cg_lateral_sd_m),
+            ("thrust_tilt_sd_deg", thrust_tilt_sd_deg),
+            ("thrust_offset_sd_m", thrust_offset_sd_m),
+            ("fin_angle_sd_deg", fin_angle_sd_deg),
         ];
         for (name, value) in &given {
             if !(value.is_finite() && *value >= 0.0) {
@@ -282,6 +299,10 @@ impl MonteCarlo {
             rail_elevation_sd_rad: inclination_sd_deg.to_radians(),
             rail_azimuth_sd_rad: heading_sd_deg.to_radians(),
             deployment_lag_sd_s,
+            cg_lateral_sd_m,
+            thrust_tilt_sd_rad: thrust_tilt_sd_deg.to_radians(),
+            thrust_offset_sd_m,
+            fin_incidence_sd_rad: fin_angle_sd_deg.to_radians(),
         };
         // A copy, so the rocket isn't held borrowed while the run flies without the GIL.
         let rocket = rocket.borrow().rocket.clone();
@@ -330,6 +351,11 @@ impl MonteCarlo {
                     "deployment_lag_sd_s",
                     deployment_lag_sd_s,
                     "no recovery device deploys, so no lag is drawn",
+                ),
+                IdleScatter::FinIncidence => (
+                    "fin_angle_sd_deg",
+                    fin_angle_sd_deg,
+                    "the airframe has no flat fins, and a pod's fins and tube fins take no angle",
                 ),
             };
             let message =

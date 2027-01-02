@@ -53,8 +53,10 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   3.765% of the apogee, farther from the pad in 23 of 26 flights (ADR-357): turned off, a landing point errs nearer
   the pad, the flattering side for a landing area. The phase is held to RocketPy's on RocketPy's normal force and in still air;
   its crosswind turn on hpr's own normal force, which a default flight in a crosswind flies, is up to 4.733 deg/s from
-  RocketPy's, with no independent reference in the validation set (ADR-358, #1538, M1.14b12). No turbulence or thrust
-  misalignment; large angles checked in tunnels only (a fall with no recovery glides tail-first, #241; its ascent peaks
+  RocketPy's, with no independent reference in the validation set (ADR-358, #1538, M1.14b12). No turbulence. A thrust line, a
+  CG or a fin a little off is flown only where given (`hpr mc`'s four scatters, `Asymmetries`; ADR-497): left out, the
+  spread of landings reads small, the flattering side, and no hobby size is measured. A drawn CG off its axis is the
+  design's own (#219, #2134); large angles checked in tunnels only (a fall with no recovery glides tail-first, #241; its ascent peaks
   unshown, #243); two apogees on a near-flat rail (#242).
   Recovery omits canopy overshoot, opening-load factor, added mass and airframe drag (the fall reads fast, the
   drift short: `hpr sim` notes it where little is open, #1252, and warns under any device but a tumble, #756);

@@ -131,6 +131,11 @@
           "type": "number",
           "format": "double"
         },
+        "cg_lateral_sd_m": {
+          "description": "Each stage's center of mass off the axis, along each of two directions across it, m.",
+          "type": "number",
+          "format": "double"
+        },
         "cg_sd_m": {
           "description": "Each stage's center of mass along the axis, m.",
           "type": "number",
@@ -151,6 +156,11 @@
           "type": "number",
           "format": "double"
         },
+        "fin_angle_sd_deg": {
+          "description": "Each fin's angle to the airframe about its set's cant, degrees.",
+          "type": "number",
+          "format": "double"
+        },
         "heading_sd_deg": {
           "description": "The rail's heading, degrees.",
           "type": "number",
@@ -168,6 +178,16 @@
         },
         "mass_sd_fraction": {
           "description": "Each stage's mass without motors, as a fraction of it (0.02 is 2%).",
+          "type": "number",
+          "format": "double"
+        },
+        "thrust_offset_sd_m": {
+          "description": "Each motor's thrust line at the nozzle, along each of two directions across the axis, m.",
+          "type": "number",
+          "format": "double"
+        },
+        "thrust_tilt_sd_deg": {
+          "description": "Each motor's thrust off the axis, in each of two directions across it, degrees.",
           "type": "number",
           "format": "double"
         },
@@ -193,7 +213,11 @@
         "wind_from_sd_deg",
         "inclination_sd_deg",
         "heading_sd_deg",
-        "deployment_lag_sd_s"
+        "deployment_lag_sd_s",
+        "cg_lateral_sd_m",
+        "thrust_tilt_sd_deg",
+        "thrust_offset_sd_m",
+        "fin_angle_sd_deg"
       ]
     }
   }

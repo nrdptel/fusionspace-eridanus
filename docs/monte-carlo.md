@@ -187,7 +187,7 @@ hpr mc my-rocket.ork --runs 200 --seed 2026 --wind 4 --wind-from 270 \
 
 `hpr.MonteCarlo` in the [Python package](python.md#monte-carlo) flies the same run and returns it as
 NumPy arrays. Each array is one column of the table `hpr mc --export` writes. Failed flights are
-counted, and their figures are NaN. `hpr.MonteCarlo` takes the same eleven dispersions as `hpr mc`'s
+counted, and their figures are NaN. `hpr.MonteCarlo` takes the same fifteen dispersions as `hpr mc`'s
 options, named for their units (`impulse_sd_fraction`, `wind_from_sd_deg`).
 
 A test runs both on 40 flights with every input scattered and finds every number equal, bit for bit.
@@ -349,7 +349,7 @@ each input. It moves the input by $\sigma z$, with $\sigma$ the standard deviati
 rocket of more than one stage gets a draw for each stage, whether its stages fly together or
 separate. So its whole mass spreads by less than the figure you give: two stages of equal mass,
 each at 10%, scatter together by 7.1%. If one error is behind both, such as a scale that reads
-high, give a larger figure. Each motor and each parachute gets its own draw.
+high, give a larger figure. Each motor, each parachute and each fin gets its own draw.
 
 | Field | What each flight flies |
 |---|---|
@@ -364,6 +364,10 @@ high, give a larger figure. Each motor and each parachute gets its own draw.
 | `rail_elevation_sd_rad` | The rail's angle above the horizon plus $\sigma z$. Past vertical, it leans the other way. |
 | `rail_azimuth_sd_rad` | The rail's heading plus $\sigma z$, clockwise. |
 | `deployment_lag_sd_s` | Each recovery device's lag after its trigger plus $\sigma z$ seconds, never below zero. So on a device with no lag, half the flights keep none, and the mean lag is $0.4\,\sigma$, not zero. A part's [tumble](glossary.md#tumble-recovery), which the simulator adds to a separated part with no device open, starts at the split and has no lag to scatter. |
+| `cg_lateral_sd_m` | Each stage's center of mass moved off the axis, without its motors: $\sigma z$ meters along each of the body's two cross axes, with a draw for each ([A rocket built a little off](physics/asymmetries.md)). |
+| `thrust_tilt_sd_rad` | Each motor's thrust tilted about its nozzle, by $\sigma z$ toward each cross axis. |
+| `thrust_offset_sd_m` | Each motor's thrust line moved $\sigma z$ meters along each cross axis. |
+| `fin_incidence_sd_rad` | Each fin turned $\sigma z$ from the angle the design sets it at. |
 
 Six cases need a word:
 
@@ -372,19 +376,21 @@ Six cases need a word:
   flight is kept in the run as failed, with its reason, and counted (next section). The two delays
   and the wind's speed are the exceptions. A charge can't fire before its event and a wind can't
   blow at less than calm, so a draw below zero is flown as zero.
-- A dispersion can be given and change nothing. A run catches four such options. A wind that is calm
+- A dispersion can be given and change nothing. A run catches five such options. A wind that is calm
   at every height stays calm when it's scaled or turned. So in still air the wind's speed and
   direction scatter nothing. A flight reads a motor's [ejection delay](glossary.md#ejection-delay)
   only where a recovery device or a separation fires on it. So the delay scatters nothing if no
-  device or separation fires on a motor's timed delay, as with a plugged motor, which has none. And with no
-  recovery device that deploys, there is no lag to scatter. `hpr mc` warns of each such option and
+  device or separation fires on a motor's timed delay, as with a plugged motor, which has none. With no
+  recovery device that deploys, there is no lag to scatter. And with no flat fins on the airframe,
+  there is no fin angle to scatter. `hpr mc` warns of each such option and
   leaves it off its `scattered, one standard deviation each:` line. Its JSON keeps the option in
   `dispersion`, as given, and lists it in `idle_options`. Python's `MonteCarlo` issues a
   `UserWarning` for each. Other cases go uncaught, such as a lag on a device whose trigger never
   fires. A wind of your own, such as a Python wind function, is never taken as calm. So its
   scatters are never called idle, even if it returns zero everywhere.
-- A [cluster](glossary.md#cluster) is one draw. The simulator holds a cluster as one motor in a
-  mount with several tubes, so all its motors get the same impulse and burn time.
+- A [cluster](glossary.md#cluster) is one draw of impulse and burn time. The simulator holds a
+  cluster as one motor in a mount with several tubes, so all its motors get the same. Each of its
+  motors still gets a thrust tilt and offset of its own.
 - A vertical rail leans along one line. The elevation is dispersed in the plane of the rail's
   heading. So on a vertical rail with only its elevation dispersed, every flight leans towards or
   away from that heading, never sideways. RocketPy disperses its rail the same way, an inclination
@@ -538,8 +544,8 @@ center of pressure by the shock-expansion method
 They're worked out once at every 0.05 Mach and then looked up. Building the table takes about a
 fifth of a second for the rocket above.
 
-A dispersion changes the rocket's masses, its motor, the weather and a scale on its drag, never
-its shape. So the flights of a run share the nominal flight's table: the run builds it once. Each
+A dispersion changes the rocket's masses, its motor, the weather, a scale on its drag and its small
+build errors, never its drawn shape. So the flights of a run share the nominal flight's table: the run builds it once. Each
 flight also reuses the nominal rocket's layout, its parts placed and weighed. Every flight flies
 exactly as it would alone, bit for bit. A unit test holds a supersonic flight to that, on one, two
 and five threads (`samples_share_the_nominal_table_and_fly_as_alone`).
@@ -592,6 +598,20 @@ The spread a run gives is the spread you put in. Some places to start:
   ready to fly needs a smaller mass dispersion than one weighed on paper. Drag is usually the least
   certain of the three: [Accuracy](accuracy.md) shows how far HPR Sim's drag sits from other
   programs' and from wind-tunnel data.
+- **Build errors.** No hobby maker we searched publishes one, so these are estimates from tolerances
+  and a few reported motor tests ([thrust line](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-thrust-misalignment.md),
+  [center of gravity](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md)).
+  A hobby motor plausibly sits 0.1° to 1.5° off its axis, so `--thrust-tilt-sd 0.1` is a careful
+  builder's rocket. Beyond what a design draws, such as its rail buttons, a typical build's center of gravity
+  sits 0.47 mm (0.019 in) off at 54 mm (2.1 in) across and 0.66 mm (0.026 in) at 98 mm (3.9 in). Those
+  are root mean square sizes, √2 times one axis's spread. So use about `--cg-lateral-sd 0.0003` to
+  `0.0005`. A tilt and an offset of one motor are two parts of one error: give either, or split it. Fins come from logs:
+  [42 rockets' roll](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/roll-rate-as-flown.md)
+  fits a cant of 0.38° (root mean square) averaged over the fins. If each fin erred alone, one fin's
+  spread would be near 0.7°. If a jig set them all, most of it is a shared cant and one fin's own
+  error is far less. So 0.7° is the high end. A spin spreads a crooked motor's push round, so
+  scattered fins can *shrink* the landings' spread. For a landing area, also run without them and
+  take the larger.
 - **Wind** depends on the forecast, its age and the hour. A [sounding](glossary.md#sounding) of the
   day, or a forecast's spread between models, is a better guide than a guess.
 
@@ -666,6 +686,8 @@ spreads yet.
 - Inputs are independent: a heavier rocket isn't also draggier.
 - Every dispersion is normal; there are no uniform or skewed ones.
 - Moving a stage's center of mass keeps its inertia about the center.
+- A bent airframe, a loose coupler and a cant shared by a whole fin set aren't scattered. Each fin's
+  angle is drawn on its own.
 - The drag dispersion scales the zero-lift drag only, not the [normal force](glossary.md#normal-force)
   or the moments; a recovery device's drag isn't dispersed.
 - A stretched thrust curve keeps its shape.

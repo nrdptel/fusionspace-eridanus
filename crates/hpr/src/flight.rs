@@ -6,8 +6,8 @@ use hpr_aero::{DragModel, DragTable, NormalForceTable};
 use hpr_analysis::montecarlo::{DragOverride, FlightInputs};
 use hpr_sim::metrics::{FlightMetrics, FlightSummary, Landing};
 use hpr_sim::{
-    Device, EnvelopeFlag, FlightResult, FlightSettings, IssueWarning, Observer, Rail, Separation,
-    SimError, Simulation,
+    Asymmetries, Device, EnvelopeFlag, FlightResult, FlightSettings, IssueWarning, Observer, Rail,
+    Separation, SimError, Simulation,
 };
 use serde::{Deserialize, Serialize};
 
@@ -36,6 +36,8 @@ pub struct FlightBuilder<'a> {
     separations: Vec<Separation>,
     /// Whether the flight tips off the rail on its last guide: the default.
     tip_off: bool,
+    /// The rocket's asymmetries as built, none where unset.
+    asymmetries: Asymmetries,
 }
 
 impl FlightBuilder<'_> {
@@ -273,6 +275,48 @@ impl FlightBuilder<'_> {
         self
     }
 
+    /// Flies the rocket with `asymmetries`, as it was built and not as it was drawn: a motor whose
+    /// thrust is tilted or off its nozzle's center, and fins turned a little from their set's cant
+    /// ([`hpr_sim::asymmetry`], [`Simulation::with_asymmetries`]). None by default. They turn the
+    /// flight's path and move where it lands. A center of gravity off the axis belongs to the
+    /// design ([`hpr_design::Overrides::cg_xy_m`]).
+    ///
+    /// ```
+    /// # use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
+    /// # use hpr::{Environment, FinPlanform, Flight, Motor, NoseShape, Position, Rocket};
+    /// use hpr::hpr_sim::{Asymmetries, ThrustMisalignment};
+    ///
+    /// # let mut rocket = Rocket::new("Small", 0.0563)?;
+    /// # rocket
+    /// #     .add_nose(Nose::hollow(NoseShape::Ogive { radius_ratio: 1.0 }, 0.22, 0.0015, material("abs")?))?
+    /// #     .add_tube(Tube::new(0.9, 0.00115, material("kraft_phenolic")?))?
+    /// #     .add_fins(Fins::new(
+    /// #         3,
+    /// #         FinPlanform::Trapezoidal { root_chord_m: 0.1, tip_chord_m: 0.04, span_m: 0.045, sweep_m: 0.05 },
+    /// #         0.003175,
+    /// #         material("birch_plywood")?,
+    /// #     ))?
+    /// #     .add_motor_tube(MotorTube::new(0.2, 0.029, 0.001, material("kraft_phenolic")?))?
+    /// #     .add_mass(Mass::new(0.2, Position::Top { aft_offset_m: 0.07 }))?
+    /// #     .set_motor(Motor::from_catalog("H54")?)?;
+    /// let environment = Environment::new(32.99, -106.97, 1400.0)?;
+    /// let launch = Flight::builder(&rocket, &environment, 1.8);
+    /// // The motor's thrust a quarter of a degree off the axis: the rocket falls away from the pad,
+    /// // where the rocket as drawn, off a vertical rail in still air, comes down beside it.
+    /// let mut tilted = Asymmetries::default();
+    /// tilted.thrust = vec![ThrustMisalignment { tilt_rad: [0.25_f64.to_radians(), 0.0], ..Default::default() }];
+    /// let drawn = launch.fly()?;
+    /// let built = launch.asymmetries(tilted).fly()?;
+    /// let away_m = |flight: &Flight| flight.summary().nose_landing().map(|landing| landing.distance_m);
+    /// assert!(away_m(&built) > away_m(&drawn));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[must_use]
+    pub fn asymmetries(mut self, asymmetries: Asymmetries) -> Self {
+        self.asymmetries = asymmetries;
+        self
+    }
+
     /// The [`Simulation`] [`FlightBuilder::fly`] runs, for what the facade doesn't offer: user
     /// events, staging, mass shifts and the rest of [`hpr_sim`].
     ///
@@ -282,10 +326,11 @@ impl FlightBuilder<'_> {
     /// - [`Error::Domain`] for an inclination outside `(0°, 90°]` or a heading that isn't
     ///   finite.
     /// - [`Error::Sim`] for what [`Simulation::new`], [`Simulation::with_recovery`],
-    ///   [`Simulation::with_separations`] and [`Simulation::with_normal_force_table`] refuse: a
-    ///   rail that isn't positive in length, a design with errors in it
-    ///   ([`hpr_design::checks`]), a recovery device the flight can't fly, a separation with a
-    ///   part that carries no device, a table's center of pressure outside the rocket.
+    ///   [`Simulation::with_separations`], [`Simulation::with_normal_force_table`] and
+    ///   [`Simulation::with_asymmetries`] refuse: a rail that isn't positive in length, a design
+    ///   with errors in it ([`hpr_design::checks`]), a recovery device the flight can't fly, a
+    ///   separation with a part that carries no device, a table's center of pressure outside the
+    ///   rocket, an asymmetry of a fin set the design hasn't got.
     pub fn simulation(&self) -> Result<Simulation, Error> {
         Ok(self.inputs()?.simulation()?)
     }
@@ -322,6 +367,7 @@ impl FlightBuilder<'_> {
             .clone_from(&self.normal_force_table);
         inputs.separations.clone_from(&self.separations);
         inputs.tip_off = self.tip_off;
+        inputs.asymmetries = self.asymmetries.clone();
         Ok(inputs)
     }
 
@@ -697,6 +743,7 @@ impl Flight {
             normal_force_table: None,
             separations: Vec::new(),
             tip_off: true,
+            asymmetries: Asymmetries::default(),
         }
     }
 

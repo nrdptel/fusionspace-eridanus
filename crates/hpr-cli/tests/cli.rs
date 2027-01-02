@@ -7507,6 +7507,10 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
             "inclination_sd_deg": 1.0,
             "heading_sd_deg": 5.0,
             "deployment_lag_sd_s": 0.0,
+            "thrust_tilt_sd_deg": 0.0,
+            "thrust_offset_sd_m": 0.0,
+            "cg_lateral_sd_m": 0.0,
+            "fin_angle_sd_deg": 0.0,
         })
     );
     let ranges = spread["ranges"].as_array().unwrap();
@@ -12535,6 +12539,14 @@ fn mc_flies_a_public_ork_as_the_library_does() {
         "2",
         "--deployment-lag-sd",
         "0.3",
+        "--cg-lateral-sd",
+        "0.0005",
+        "--thrust-tilt-sd",
+        "0.1",
+        "--thrust-offset-sd",
+        "0.0004",
+        "--fin-angle-sd",
+        "0.25",
     ];
     let mut args = vec!["mc", &design, "--runs", "24", "--seed", "2026"];
     args.extend(launch);
@@ -12592,6 +12604,10 @@ fn mc_flies_a_public_ork_as_the_library_does() {
         rail_elevation_sd_rad: 1_f64.to_radians(),
         rail_azimuth_sd_rad: 2_f64.to_radians(),
         deployment_lag_sd_s: 0.3,
+        cg_lateral_sd_m: 0.0005,
+        thrust_tilt_sd_rad: 0.1_f64.to_radians(),
+        thrust_offset_sd_m: 0.0004,
+        fin_incidence_sd_rad: 0.25_f64.to_radians(),
     };
     let run = MonteCarlo::new(inputs, dispersion).unwrap().run(2026, 24);
     assert_eq!(run.failed().count(), 0);
@@ -12609,6 +12625,13 @@ fn mc_flies_a_public_ork_as_the_library_does() {
         "motor_1_impulse_scale",
         "motor_1_burn_time_scale",
         "motor_1_ejection_delay_offset_s",
+        "stage_1_cg_x_shift_m",
+        "stage_1_cg_y_shift_m",
+        "placed_motor_1_thrust_tilt_x_offset_rad",
+        "placed_motor_1_thrust_tilt_y_offset_rad",
+        "placed_motor_1_thrust_offset_x_shift_m",
+        "placed_motor_1_thrust_offset_y_shift_m",
+        "fin_set_1_fin_1_incidence_offset_rad",
     ] {
         let hpr::hpr_analysis::table::Values::Numbers(values) = &table.column(name).unwrap().values
         else {

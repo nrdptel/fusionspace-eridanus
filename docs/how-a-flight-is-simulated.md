@@ -203,9 +203,13 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   at different stations, and held to another code only. [The phase](physics/flight.md#tip-off) agrees with RocketPy's in
   still air, and is not yet held to it in a crosswind on HPR Sim's own normal force. No flight
   checks it ([what leaving it out costs](physics/flight.md#what-leaving-tip-off-out-costs)).
-- Thrust misalignment (a motor pushing slightly off the rocket's axis) and turbulence, which no
-  milestone plans yet. Roll from canted fins and roll damping are
-  modeled, and checked against measurements only from Mach 1.5 up
+- Small build errors are flown only when you give them. They are a motor that pushes slightly off the
+  rocket's axis, a center of gravity to one side, and fins glued at slightly wrong angles. Leaving
+  them out makes the spread of landings too small. `hpr mc` can scatter them
+  ([A rocket built a little off](physics/asymmetries.md)).
+- Turbulence isn't flown ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39);
+  [M1.14f3](decisions-and-roadmap.md#m1-14f3) plans it).
+- Roll from canted fins and roll damping are modeled, and checked against measurements only from Mach 1.5 up
   ([Roll: forcing and damping](physics/aero.md#roll-forcing-and-damping)).
 - One term is counted twice. A thrust curve measured on a test stand already includes the
   propellant's [internal momentum](glossary.md#internal-momentum), and the equations of motion add

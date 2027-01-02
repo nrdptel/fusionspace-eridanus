@@ -21,7 +21,7 @@ fn root() -> PathBuf {
 }
 
 /// The checks the `refs` step runs, each as the lane the step's line must name.
-const REFS_CHECKS: [&str; 23] = [
+const REFS_CHECKS: [&str; 24] = [
     "'$XTASK ork-flights --check'",
     "'$XTASK roll-drev --check'",
     "'$XTASK check-cases --check'",
@@ -42,6 +42,7 @@ const REFS_CHECKS: [&str; 23] = [
     "'node validation/oracles/thrustcurve/analyze_stats.js --recount'",
     "'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check'",
     "'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail'",
+    "'refs/venv/bin/python -I validation/oracles/rocketpy/asymmetry.py --check'",
     "'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check'",
     "'$XTASK motor-catalog --check'",
     "'scripts/python-tests.sh --refs'",

@@ -525,6 +525,13 @@ jobs:
       # points, against the committed report.
       - if: env.RUN == 'true'
         run: cargo run --locked --quiet --package xtask -- large-angles --check
+      # What a small build error moves, held to RocketPy's (M1.14f1, ADR-497): each of RocketPy's
+      # example rockets flown again as drawn and with a thrust line, a center of gravity or a fin a
+      # little off, against the committed reference
+      # (`validation/fixtures/flight/rocketpy-asymmetries.json`) and report, and every move on
+      # RocketPy's normal force inside its bar or traced to the two differences ADR-497 names.
+      - if: env.RUN == 'true'
+        run: cargo run --locked --quiet --package xtask -- asymmetries --check
       # The scoreboard held to main's (M0.10, ADR-240): none of HPR Sim's numbers worse than the
       # one main committed, unless an accepted ADR names it. Main is the checked-out commit's first
       # parent: on a pull request's run, main as GitHub merged the branch into it; on main's own

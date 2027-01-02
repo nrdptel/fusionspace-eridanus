@@ -17,7 +17,8 @@ seed, and why no flight uses them.
 - **What it leaves out:** Dryden is an aircraft model, unvalidated for rockets
   ([evidence row G12](../evidence.md#g12)). Its frozen gust
   pattern needs airspeed well above the gusts, which fails on the rail and near apogee. No flight
-  uses it, and none is planned ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39)).
+  uses it yet ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39);
+  [M1.14f3](../decisions-and-roadmap.md#m1-14f3) plans it).
   Above 2,000 ft the caller supplies the intensity.
 
 ## Code and sources
@@ -98,8 +99,7 @@ uses [8785C]'s form and lengths throughout.
 - In the gust field's axes, $u$ is the longitudinal component and $v$, $w$ the transverse ones.
   - The longitudinal spectrum belongs to the component along the path through the frozen
     field. For a climbing rocket that is nearly vertical. [The flight engine](../decisions-and-roadmap.md#m1-6)
-    doesn't use turbulence, and no milestone plans it yet
-    ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39)). Whoever adds it must align $u$
+    doesn't use turbulence yet ([M1.14f3](../decisions-and-roadmap.md#m1-14f3) plans it). Whoever adds it must align $u$
     with the path.
   - Getting that wrong changes the statistics. A horizontal gust given the longitudinal spectrum
     has twice the transverse power at low frequency, and 2/3 of it at high frequency.

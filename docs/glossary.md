@@ -1526,7 +1526,7 @@ doesn't decide by itself when a body tumbles: you give the tumble a trigger. See
 
 Random gusts on top of the steady wind. HPR Sim models them with the Dryden spectra of MIL-F-8785C,
 a military aircraft specification. They come from a seeded generator that repeats bit for bit for the same
-seed on one platform. No flight uses turbulence yet, none is planned
+seed on one platform. No flight uses turbulence yet
 ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39)), and Dryden is unvalidated for
 rockets ([evidence row G12](evidence.md#g12)). See [Turbulence](physics/turbulence.md).
 

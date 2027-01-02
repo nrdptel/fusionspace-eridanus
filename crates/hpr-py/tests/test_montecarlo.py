@@ -29,7 +29,7 @@ SEED = 11
 SITE = (32.990254, -106.974998, 1400.0)
 RAIL = {"rail_length_m": 1.5, "inclination_deg": 85.0, "heading_deg": 30.0}
 WIND = {"wind_speed_m_s": 4.0, "wind_from_deg": 250.0}
-# Each of the eleven dispersions, by `MonteCarlo`'s argument and `hpr mc`'s option. A mass
+# Each of the fifteen dispersions, by `MonteCarlo`'s argument and `hpr mc`'s option. A mass
 # scattered by 50% leaves some flights a negative mass, so the run has failed flights to count.
 DISPERSION = {
     "mass_sd_fraction": ("--mass-sd", 0.5),
@@ -43,6 +43,10 @@ DISPERSION = {
     "inclination_sd_deg": ("--inclination-sd", 2.0),
     "heading_sd_deg": ("--heading-sd", 5.0),
     "deployment_lag_sd_s": ("--deployment-lag-sd", 0.3),
+    "cg_lateral_sd_m": ("--cg-lateral-sd", 0.0005),
+    "thrust_tilt_sd_deg": ("--thrust-tilt-sd", 0.1),
+    "thrust_offset_sd_m": ("--thrust-offset-sd", 0.0004),
+    "fin_angle_sd_deg": ("--fin-angle-sd", 0.25),
 }
 
 
@@ -111,7 +115,14 @@ def test_a_run_is_hpr_mcs_bit_for_bit(runs, csv_header):
     assert "apogee [m]" in header and "max acceleration [m/s^2]" in header
     assert len(rows) == RUNS == run.runs
     # Every column the export has: the draw's lists by stage, motor and device among them.
-    for name in ("motor_1_ejection_delay_offset_s", "device_1_deployment_lag_offset_s"):
+    for name in (
+        "motor_1_ejection_delay_offset_s",
+        "device_1_deployment_lag_offset_s",
+        "stage_1_cg_y_shift_m",
+        "placed_motor_1_thrust_tilt_x_offset_rad",
+        "placed_motor_1_thrust_offset_y_shift_m",
+        "fin_set_1_fin_2_incidence_offset_rad",
+    ):
         assert name in run
     for index, name in enumerate(run.columns):
         cells = [row[index] for row in rows]

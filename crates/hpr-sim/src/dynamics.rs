@@ -37,6 +37,7 @@ use hpr_core::attitude::quaternion_derivative;
 use hpr_core::{DMat3, DQuat, DVec3};
 use hpr_design::Assembly;
 
+use crate::asymmetry::{Asymmetries, FinTrim, ThrustLine};
 use crate::environment::Environment;
 use crate::error::SimError;
 use crate::histories::Histories;
@@ -92,6 +93,9 @@ pub(crate) struct Conditions {
 struct MotorTerms {
     /// The nozzle exit in body axes, m.
     nozzle_m: DVec3,
+    /// The line its thrust acts along: straight forward through the nozzle exit, unless the flight
+    /// gives it a misalignment ([`crate::asymmetry`]).
+    thrust_line: ThrustLine,
     /// The nozzle exit radius, m (zero when the motor doesn't give one).
     exit_radius_m: f64,
     /// When it lights on the flight's clock, s: infinite for a motor that hasn't a known time.
@@ -157,6 +161,8 @@ pub(crate) struct Vehicle {
     pub(crate) shifts: Shifts,
     /// The thrust and mass histories flown in place of its own, if any ([`crate::histories`]).
     pub(crate) histories: Histories,
+    /// The fin sets whose fins are off their cant ([`crate::asymmetry`]).
+    fin_trims: Vec<FinTrim>,
 }
 
 impl Vehicle {
@@ -186,6 +192,7 @@ impl Vehicle {
             .zip(&ignition_s)
             .map(|(placed, ignition)| MotorTerms {
                 nozzle_m: placed.nozzle_m,
+                thrust_line: ThrustLine::nominal(placed.nozzle_m),
                 exit_radius_m: placed
                     .mounted
                     .motor
@@ -206,7 +213,34 @@ impl Vehicle {
             reference_area_m2,
             shifts: Shifts::default(),
             histories: Histories::default(),
+            fin_trims: Vec::new(),
         })
+    }
+
+    /// Gives the vehicle the `asymmetries` of a stack of `stack_motors` motors on the reference
+    /// area `stack_area_m2`, `motors` giving each of this vehicle's motors' index among them;
+    /// `whole` when it is that stack, whose design must hold every fin set named, and not a
+    /// sustainer, which dropped some.
+    ///
+    /// # Errors
+    ///
+    /// As [`crate::Simulation::with_asymmetries`].
+    pub(crate) fn misalign(
+        &mut self,
+        asymmetries: &Asymmetries,
+        (stack_motors, stack_area_m2): (usize, f64),
+        motors: impl Iterator<Item = usize>,
+        whole: bool,
+    ) -> Result<(), SimError> {
+        let lines = asymmetries.thrust_lines(
+            stack_motors,
+            motors.zip(self.motors.iter().map(|terms| terms.nozzle_m)),
+        )?;
+        self.fin_trims = asymmetries.fin_trims(&self.aero, whole, stack_area_m2)?;
+        for (terms, line) in self.motors.iter_mut().zip(lines) {
+            terms.thrust_line = line;
+        }
+        Ok(())
     }
 
     /// Each motor's ignition time on the flight's clock, `None` while it has no known time.
@@ -413,6 +447,8 @@ impl Vehicle {
         let (a, b) = window;
         let pressure_pa = air.pressure_pa;
         let mut thrust = DVec3::ZERO;
+        // The thrusts' sizes, summed: what a tilted motor still pushes with.
+        let mut thrust_n = 0.0;
         let mut thrust_moment = DVec3::ZERO;
         let mut t03_jet = DVec3::ZERO;
         let mut t04_jet = DVec3::ZERO;
@@ -432,9 +468,11 @@ impl Vehicle {
             let t = (t - terms.ignition_s)
                 .max(0.0_f64.next_up())
                 .min(motor.burnout_time_s().next_down());
-            let force = DVec3::Z * motor.thrust_at_pressure_n(t, pressure_pa);
+            let push_n = motor.thrust_at_pressure_n(t, pressure_pa);
+            let force = terms.thrust_line.direction * push_n;
+            thrust_n += push_n;
             thrust += force;
-            thrust_moment += terms.nozzle_m.cross(force);
+            thrust_moment += terms.thrust_line.point_m.cross(force);
             burning = true;
             let mdot = -motor.mass_flow_kg_s(t);
             let mddot = if b - a < MIN_DERIVATIVE_INTERVAL_S {
@@ -458,7 +496,8 @@ impl Vehicle {
         // A thrust history takes the motors' place, at the mean of their nozzle exits; their mass
         // flow and whether the drag is the powered one stay theirs ([`crate::histories`]).
         if let Some(history) = &self.histories.thrust {
-            thrust = DVec3::Z * history.thrust_n(t);
+            thrust_n = history.thrust_n(t);
+            thrust = DVec3::Z * thrust_n;
             thrust_moment = self.histories.nozzle_m.cross(thrust);
         }
 
@@ -598,7 +637,7 @@ impl Vehicle {
             angle_of_attack_rad: aero.angle_of_attack_rad,
             dynamic_pressure_pa: aero.dynamic_pressure_pa,
             axial_coefficient: aero.axial_coefficient,
-            thrust_n: thrust.z,
+            thrust_n,
             rail_force_n,
             acceleration_enu_m_s2,
             specific_force_enu_m_s2: acceleration_enu_m_s2 - (gravity_enu + coriolis_enu),
@@ -629,6 +668,9 @@ impl Vehicle {
     /// - The rolling moment about `z_B` is `q A d (C_l0 cos α + C_lp p d/2V)` from the fins' cant
     ///   and the roll rate `p = ω_z` at the center of mass's Mach number
     ///   ([`hpr_aero::AeroModel::roll`]); the cant's forcing follows the axial flow.
+    /// - A fin off its set's cant adds the force and the roll of its own incidence
+    ///   ([`crate::asymmetry`]), beside a normal-force table as well as without one: the table is
+    ///   the drawn rocket's.
     fn aerodynamics(
         &self,
         air: &hpr_atmos::AirState,
@@ -704,6 +746,20 @@ impl Vehicle {
         let d = self.aero.reference_diameter_m();
         out.moment.z += q * area * d * roll.forcing * angles.cos_alpha
             + 0.25 * rho * speed * area * d * d * roll.damping * omega.z;
+        for trim in &self.fin_trims {
+            let (fin, drawn) = trim.incidence(&self.aero, out.mach)?;
+            let station = DVec3::new(0.0, 0.0, -fin.station_m);
+            let local = air_velocity_o_body + omega.cross(station);
+            // `½ ρ V_i² cos α_i`, the axial flow's share, as `½ ρ V_i v_z`.
+            let force =
+                trim.push_rad * (-0.5 * rho * local.length() * local.z * area * fin.slope_per_rad);
+            out.force += force;
+            out.moment += station.cross(force);
+            out.moment.z -=
+                q * area * d * fin.roll_forcing_per_rad * angles.cos_alpha * trim.sum_rad;
+            out.moment.z += q * area * d * drawn.forcing * angles.cos_alpha
+                + 0.25 * rho * speed * area * d * d * drawn.damping * omega.z;
+        }
         Ok(out)
     }
 }

@@ -1185,6 +1185,74 @@ pub struct FinSetAero {
     pub pods: Option<PodFins>,
 }
 
+/// What one fin of a set adds, per radian, when it alone is set at an incidence `δ` to the body: a
+/// fin glued on a fraction of a degree off, where [`FinSetAero::cant_rad`] turns the whole set
+/// alike ([`FinSetAero::incidence`]).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct FinIncidence {
+    /// The normal force's slope along the fin's own normal, per radian of `δ`, on the reference
+    /// area: `C_Nα1 f_N K_T(B)`, one fin's slope with the set's interference factors.
+    pub slope_per_rad: f64,
+    /// The station that force acts at, m aft of the nose tip: the fins' center of pressure.
+    pub station_m: f64,
+    /// The rolling moment's slope, per radian of `δ`, on the reference area and diameter:
+    /// `C_lδ k_T(B)`, one fin's share of [`AeroModel::roll`]'s forcing.
+    pub roll_forcing_per_rad: f64,
+    /// What the fin takes from a spin, whatever its incidence: `C_lp k_R(B)`, negative, one fin's
+    /// share of [`AeroModel::roll`]'s damping.
+    pub roll_damping: f64,
+}
+
+impl FinSetAero {
+    /// One fin's force and rolling moment per radian of its own incidence, at `mach`
+    /// ([`FinIncidence`]).
+    ///
+    /// A fin at an incidence `δ` lifts as if it met the air at that angle: "the cant angle is an
+    /// effective angle-of-attack" (Barrowman 1967 §3.13). Its force is
+    ///
+    /// ```text
+    /// N = q A C_Nα1 f_N K_T(B) δ
+    /// ```
+    ///
+    /// The interference factor is the one the fins take at an angle of attack,
+    /// `K_T(B) = 1 + r/(s + r)`. NACA Report 1307 (Pitts, Nielsen and Kaattari 1957) gives the
+    /// factor for a surface at an incidence on a body at none: `k_W(B) + k_B(W)` (eq. 52), which
+    /// slender-body theory's reciprocal theorem makes `K_W(B)` (eq. 33), its eq. 14. `K_T(B)` is
+    /// Barrowman's straight line for the same `K_W(B)`, above it by at most 3.8% over every ratio
+    /// of body to span, so this force reads high by up to that. The rolling moment takes
+    /// [`roll_forcing_interference`], as a canted
+    /// set's does.
+    ///
+    /// The force is the whole set's net one, what a turned fin puts on its neighbors included, and
+    /// so takes the set's own `f_N`. In linear theory the set's force is `c Σ δ_k t̂_k` by its
+    /// symmetry, and fins turned by `δ_k = α sin Λ_k`, their shares of an angle of attack, have to
+    /// push as the set does there, which gives `c` its `f_N`. The rolling moment is likewise a
+    /// canted set's over its fins.
+    ///
+    /// # Errors
+    ///
+    /// [`AeroError::Mach`] outside `[0, 5)`, and [`AeroError::Unsupported`] for a pod's fins, which
+    /// stand off the rocket's axis.
+    pub fn incidence(&self, mach: f64) -> Result<FinIncidence, AeroError> {
+        check_mach(mach, NORMAL_FORCE_MACH_LIMIT, "a fin's incidence force")?;
+        if self.pods.is_some() {
+            return Err(AeroError::Unsupported(format!(
+                "a fin's own incidence on a pod's fins ({})",
+                self.id
+            )));
+        }
+        let loading = self.fin.loading_at(mach);
+        let roll = self.fin.roll_with(&self.roll, mach);
+        Ok(FinIncidence {
+            slope_per_rad: loading.slope_per_rad * self.count_factor * self.interference,
+            station_m: self.fore_station_m + loading.cp_m,
+            roll_forcing_per_rad: roll.forcing_per_rad * self.roll_forcing_interference,
+            roll_damping: roll.damping * self.roll_damping_interference,
+        })
+    }
+}
+
 /// A pod's fin set flown once per pod ([`FinSetAero::pods`]).
 ///
 /// Serialize-only, like [`AeroModel`].
@@ -3286,6 +3354,94 @@ mod tests {
 
     fn model(rocket: &hpr_design::Rocket) -> AeroModel {
         AeroModel::new(&rocket.layout().unwrap()).unwrap()
+    }
+
+    /// One fin's incidence is its share of the set's own terms: `N` fins' slope at no angle of
+    /// attack is `N/2` of one fin's (`Σ sin² = N/2`), the cut for more than four fins included,
+    /// every fin turned alike rolls the rocket as that cant does, at the station the set's force
+    /// acts at, and both fall with Mach as theirs do.
+    #[test]
+    fn a_fin_s_incidence_is_its_share_of_the_set_s_terms() {
+        let delta = 0.01;
+        for count in [3, 4, 6, 8] {
+            let mut canted = finned_rocket(count);
+            let fins = canted.stages[0].components[3]
+                .children
+                .iter_mut()
+                .find_map(|c| match &mut c.part {
+                    Part::FinSet(set) => Some(set),
+                    _ => None,
+                })
+                .unwrap();
+            fins.cant_rad = delta;
+            // The slope at no angle: the fins' curve (ADR-494) already adds 0.2% at 1e-3 rad.
+            let model = model(&canted).with_fins_at_angle(FinsAtAngle::SinAlpha);
+            let set = &model.fin_sets()[0];
+            let fins = f64::from(count);
+            for mach in [0.0, 0.3, 0.7, 1.0, 1.4, 2.4] {
+                let what = format!("{count} fins at Mach {mach}");
+                let fin = set.incidence(mach).unwrap();
+                let whole = model
+                    .component_normal_force(model.fin_set_start(), &Flow::new(mach, 1e-3, 0.0))
+                    .unwrap();
+                close(
+                    0.5 * fins * fin.slope_per_rad * f64::sin(1e-3),
+                    whole.coefficient,
+                    1e-12,
+                    &what,
+                );
+                close(
+                    fin.station_m,
+                    whole.moment_m / whole.coefficient,
+                    1e-12,
+                    &what,
+                );
+                close(
+                    -fins * fin.roll_forcing_per_rad * delta,
+                    model.roll(mach).unwrap().forcing,
+                    1e-12,
+                    &what,
+                );
+                let damping = model.roll(mach).unwrap().damping;
+                assert!(damping < 0.0, "{what}: {damping}");
+                close(fins * fin.roll_damping, damping, 1e-12, &what);
+            }
+            assert!(matches!(set.incidence(5.0), Err(AeroError::Mach { .. })));
+        }
+    }
+
+    /// The interference factor a fin's incidence takes, `K_T(B) = 1 + r/(s + r)`, against NACA
+    /// Report 1307's for a surface at an incidence on a body at none, `k_W(B) + k_B(W)`: by
+    /// slender-body theory that is `K_W(B)` (eq. 33 and 14). Never below it, and above it by at
+    /// most 3.8%, at a body a third of the fins' semispan from the axis. The report's own rough
+    /// value of `k_B(W)`, `k_W(B) K_B(W)/K_W(B)` (eq. 34, with `K_W(B) + K_B(W) = (1 + r/s)²`), is
+    /// within the 0.01 of eq. 33 the report says, which holds `k_W(B)` (eq. 19, the factor the
+    /// roll forcing takes) to the same theory.
+    #[test]
+    fn a_fin_s_incidence_reads_at_most_four_percent_over_naca_1307() {
+        use std::f64::consts::PI;
+        let at_angle_of_attack = |x: f64| {
+            2.0 / PI
+                * ((1.0 + x.powi(4)) * (0.5 * (0.5 * (1.0 / x - x)).atan() + 0.25 * PI)
+                    - x * x * ((1.0 / x - x) + 2.0 * x.atan()))
+                / (1.0 - x).powi(2)
+        };
+        let (mut largest, mut at) = (0.0_f64, 0.0);
+        for step in 1..=95 {
+            let x = 0.01 * f64::from(step);
+            // The body's radius `x` in units of the semispan from the axis, 1.
+            let total = at_angle_of_attack(x);
+            let over = interference_factor(1.0 - x, x).unwrap() / total - 1.0;
+            assert!(over > 0.0, "r/s = {x}: {over}");
+            if over > largest {
+                (largest, at) = (over, x);
+            }
+            let k_wb = roll_forcing_interference(1.0 - x, x).unwrap();
+            let rough = k_wb * (1.0 + x).powi(2) / total;
+            assert!((rough - total).abs() <= 0.01, "r/s = {x}: {rough}, {total}");
+        }
+        assert!((largest - 0.0381).abs() < 5e-4, "{largest} at r/s = {at}");
+        assert!((at - 0.345).abs() < 0.03, "{at}");
     }
 
     /// `finned_rocket(4)` with `count` pods on its body tube, 0.1 m aft of the tube's top and
@@ -7386,7 +7542,7 @@ mod tests {
     const SHAPE_ANGLES_DEG: [f64; 3] = [0.0, 4.0, 15.0];
 
     /// The whole rocket's `C_N/α` (its slope at 0°) and center of pressure in calibers, over
-    /// [`SHAPE_MACHS`] by [`SHAPE_ANGLES_DEG`].
+    /// [`SHAPE_MACHS`] by [`SHAPE_ANGLES_DEG`], with its fins' force at an angle on `fins`.
     fn read_shape(rocket: &hpr_design::Rocket) -> Vec<(f64, f64)> {
         let model = model(rocket);
         assert!(model.supersonic_body().is_some(), "the method flies it");

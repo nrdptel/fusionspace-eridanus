@@ -39,8 +39,13 @@ as its motor burns.
   compared with their altitude logs at the apogee, seven of them along the climb too. [60 more][fixture-report] have
   been compared with their logs, on apogee alone
   ([Accuracy: real flights](../accuracy.md#real-flights)).
-- **What it leaves out:** staging and delayed ignition (both on [Staging](staging.md)),
-  turbulence and thrust misalignment. Tip-off (the pivot as the rocket leaves the rail) is
+- **What it leaves out:** staging and delayed ignition (both on [Staging](staging.md)) and
+  turbulence. A motor or fins a little out of line are flown only when you give them. A center of
+  gravity off the axis is flown only as the design draws it ([A rocket built a little off](asymmetries.md)). A typical build's center of
+  gravity is assumed to sit 0.5 mm (0.020 in) to 0.75 mm (0.030 in) off
+  ([evidence row G15](../evidence.md#g15)). Left out, the drift at apogee
+  reads 14 m (46 ft) to 76 m (249 ft) short, and the height 0.07% to 0.13% high. That is worked out on two
+  invented rockets ([the note][lateral-cg]). Tip-off (the pivot as the rocket leaves the rail) is
   flown by default for a design with two or more rail guides at different stations
   ([Tip-off](#tip-off)). That phase is held
   to RocketPy's on RocketPy's normal force, and on HPR Sim's own in still air only. RocketPy's
@@ -176,7 +181,8 @@ $$
   - $I_O$ and $I_c$ are the inertia about $O$ and about the center of mass ($I_O = I_c + m(\lvert \mathbf{r} \rvert^2 \mathbf{1} - \mathbf{r}\mathbf{r}^{\mathrm{T}})$).
   - $\mathbf{n}_k$ is motor $k$'s nozzle exit.
 - Forces and moments:
-  - $\mathbf{T}$ is the thrust along $\mathbf{z}_B$, the motors' `thrust_at_pressure_n`, with moment $\mathbf{M}_T = \sum_k \mathbf{n}_k \times \mathbf{T}_k$ about $O$.
+  - $\mathbf{T}$ is the thrust along $\mathbf{z}_B$, the motors' `thrust_at_pressure_n`, with moment $\mathbf{M}_T = \sum_k \mathbf{n}_k \times \mathbf{T}_k$ about $O$. A motor
+    given a tilt or an offset has its own line instead ([A rocket built a little off](asymmetries.md#thrust)).
   - $\mathbf{W}$ is the weight: normal gravity (centrifugal term included) plus the Coriolis force
     $-2m\, \boldsymbol{\Omega} \times \mathbf{v}_{\mathrm{cg}}$, both acting at the center of mass.
   - $\mathbf{A}$ and $\mathbf{M}_A$ are the aerodynamic force and its moment about $O$ (below).
@@ -523,7 +529,8 @@ real flight checks any of it.
   - `StepLimit`.
 
   Any other failure is an error.
-- Turbulence and thrust misalignment are not modeled in a flight. Recovery is modeled, and has
+- Turbulence is not modeled in a flight. Thrust and fin misalignment are zero unless given
+  ([A rocket built a little off](asymmetries.md)). Recovery is modeled, and has
   [its own page](recovery.md). So are motors lit at their own times and a powered separation,
   on [Staging](staging.md).
 
@@ -1155,6 +1162,7 @@ record][adr-364]); the gate holds it (`--check`).
 [adr-351]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0351-m1-14b-in-eight-the-basic-finners-normal-force-first.md
 [adr-357]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0357-tip-off-measured-with-rocketpys-past-the-plans-bar-the-model-in-two-more-increments.md
 [tip-off]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off.md
+[lateral-cg]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md
 [tip-off-model]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off-model.md
 [adr-358]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0358-m1-14b9-in-two-the-tip-off-phase-on-rocketpys-normal-force-first.md
 [adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md

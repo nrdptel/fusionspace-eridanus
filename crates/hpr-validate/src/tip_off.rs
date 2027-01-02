@@ -123,6 +123,81 @@ impl OwnForce {
     };
 }
 
+/// A flight of the oracle's record set up in HPR Sim and checked against it ([`prepare`]).
+pub(crate) struct Prepared {
+    /// The simulation, with the record's parachutes, and an event as the center of mass comes back
+    /// to its starting height.
+    pub(crate) simulation: Simulation,
+    /// The dry rocket, whose center of mass is RocketPy's tracked point.
+    pub(crate) dry: MassProperties,
+    /// Where that point starts, in the launch frame, m.
+    pub(crate) origin: DVec3,
+    /// The rail.
+    pub(crate) rail: Rail,
+}
+
+/// The samples a comparison reads from a [`Prepared`] flight.
+pub(crate) struct Landed {
+    /// As the last guide leaves the rail.
+    pub(crate) exit: Sample,
+    /// As the thrust curve ends.
+    pub(crate) burnout: Sample,
+    /// At the center of mass's top.
+    pub(crate) apogee: Sample,
+    /// As the center of mass comes back to its starting height.
+    pub(crate) landing: Sample,
+}
+
+impl Prepared {
+    /// Where the tracked point is at `sample`, from where it started, m east, north and up.
+    pub(crate) fn displacement_m(&self, sample: &Sample) -> DVec3 {
+        sample.state.position_enu_m + sample.state.attitude.mul_vec3(self.dry.cg_m) - self.origin
+    }
+
+    /// Flies it to the ground, watched by `observer`.
+    ///
+    /// # Errors
+    ///
+    /// [`ValidateError`] naming `label` if the flight fails, or doesn't end at the ground.
+    pub(crate) fn land(
+        &self,
+        label: &str,
+        observer: &mut dyn Observer,
+    ) -> Result<Landed, ValidateError> {
+        let refuse = |what: String| ValidateError::Flight {
+            case: label.to_owned(),
+            what,
+            source: None,
+        };
+        let result = self
+            .simulation
+            .run(observer)
+            .map_err(|source| ValidateError::Flight {
+                case: label.to_owned(),
+                what: "the flight failed".to_owned(),
+                source: Some(Box::new(source)),
+            })?;
+        if result.termination != Termination::GroundHit {
+            return Err(refuse(format!(
+                "the flight ended as {:?}, not at the ground",
+                result.termination
+            )));
+        }
+        let event = |kind: EventKind| {
+            result
+                .event(kind)
+                .map(|event| event.sample)
+                .ok_or_else(|| refuse(format!("the flight has no {kind:?} event")))
+        };
+        Ok(Landed {
+            exit: event(EventKind::RailExit)?,
+            burnout: event(EventKind::Burnout)?,
+            apogee: event(EventKind::Apogee)?,
+            landing: event(EventKind::User(0))?,
+        })
+    }
+}
+
 /// Flies, in HPR Sim, the flight of `case` (a case of the oracle's report, with its `rail` and
 /// `site`) in `wind` (one of the case's `winds`, with the wind and what the flight carried) on
 /// the constant drag coefficient `declared_cd0` (the report's `[Mach, C_D]` rows) and the
@@ -169,13 +244,39 @@ pub fn fly_watched(
         },
         if tip_off { "tip-off" } else { "guided" }
     );
+    let prepared = prepare(
+        root,
+        case,
+        wind,
+        declared_cd0,
+        (normal_force, tip_off, own),
+        (&label, |_: &mut Rocket, _: &mut Rail| {}),
+    )?;
+    measure(&prepared, &label, observer)
+}
+
+/// Sets up the flight [`fly`] describes, named `label` in its errors, with the design and the rail
+/// `changed` before the simulation is built: what a comparison adds to the rocket the record flew.
+///
+/// # Errors
+///
+/// As [`fly`], but for the flight's own.
+pub(crate) fn prepare(
+    root: &Path,
+    case: &Value,
+    wind: &Value,
+    declared_cd0: &Value,
+    (normal_force, tip_off, own): (NormalForce, bool, OwnForce),
+    (label, changed): (&str, impl FnOnce(&mut Rocket, &mut Rail)),
+) -> Result<Prepared, ValidateError> {
+    let name = case["name"].as_str().unwrap_or("(unnamed)").to_owned();
     let refuse = |what: String| ValidateError::Flight {
-        case: label.clone(),
+        case: label.to_owned(),
         what,
         source: None,
     };
     let failed = |source: hpr_sim::SimError| ValidateError::Flight {
-        case: label.clone(),
+        case: label.to_owned(),
         what: "the flight failed".to_owned(),
         source: Some(Box::new(source)),
     };
@@ -192,7 +293,7 @@ pub fn fly_watched(
         path: path.display().to_string(),
         source,
     })?;
-    let rocket: Rocket = serde_json::from_str(&text).map_err(|source| ValidateError::Json {
+    let mut rocket: Rocket = serde_json::from_str(&text).map_err(|source| ValidateError::Json {
         path: path.display().to_string(),
         source: Box::new(source),
     })?;
@@ -201,6 +302,7 @@ pub fn fly_watched(
             "the design has other than one configuration".to_owned(),
         ));
     };
+    let configuration_id = configuration.id.clone();
     let elevation_m = number(&site["elevation"], "the site's elevation")?;
     let environment = rocketpy_environment(
         number(&site["latitude"], "the site's latitude")?,
@@ -213,7 +315,7 @@ pub fn fly_watched(
         )],
     )
     .map_err(&failed)?;
-    let rail = Rail {
+    let mut rail = Rail {
         length_m: number(&rail["rail_length_m"], "the rail's length")?,
         azimuth_rad: number(&rail["heading_deg"], "the rail's heading")?.to_radians(),
         elevation_rad: number(&rail["inclination_deg"], "the rail's inclination")?.to_radians(),
@@ -221,6 +323,7 @@ pub fn fly_watched(
         // RocketPy's rail has no friction (ADR-011).
         friction_coefficient: 0.0,
     };
+    changed(&mut rocket, &mut rail);
     let rows = declared_cd0
         .as_array()
         .ok_or_else(|| refuse("the record declares no drag table".to_owned()))?
@@ -231,7 +334,7 @@ pub fn fly_watched(
     let radius_m = number(&carried["reference_radius_m"], "the reference radius")?;
     let simulation = Simulation::new(
         &rocket,
-        &configuration.id,
+        &configuration_id,
         environment,
         rail,
         FlightSettings {
@@ -420,25 +523,33 @@ pub fn fly_watched(
             direction: Direction::Falling,
             function: Box::new(move |sample: &Sample| sample.height_above_ground_m - h0),
         });
-    let result = simulation.run(observer).map_err(&failed)?;
-    if result.termination != Termination::GroundHit {
-        return Err(refuse(format!(
-            "the flight ended as {:?}, not at the ground",
-            result.termination
-        )));
-    }
-    let event = |kind: EventKind| {
-        result
-            .event(kind)
-            .map(|event| event.sample)
-            .ok_or_else(|| refuse(format!("the flight has no {kind:?} event")))
+    Ok(Prepared {
+        simulation,
+        dry,
+        origin,
+        rail,
+    })
+}
+
+/// Flies `prepared`, named `label` in its errors and watched by `observer`, and gives its figures.
+fn measure(
+    prepared: &Prepared,
+    label: &str,
+    observer: &mut dyn Observer,
+) -> Result<Flown, ValidateError> {
+    let refuse = |what: String| ValidateError::Flight {
+        case: label.to_owned(),
+        what,
+        source: None,
     };
-    let (exit, apogee, landing) = (
-        event(EventKind::RailExit)?,
-        event(EventKind::Apogee)?,
-        event(EventKind::User(0))?,
-    );
-    let landed = landing.state.position_enu_m + landing.state.attitude.mul_vec3(dry.cg_m) - origin;
+    let Landed {
+        exit,
+        apogee,
+        landing,
+        ..
+    } = prepared.land(label, observer)?;
+    let landed = prepared.displacement_m(&landing);
+    let (simulation, rail, h0) = (&prepared.simulation, &prepared.rail, prepared.origin.z);
 
     // The rail's axis, the axis square to it in its vertical plane (pointing up) and the
     // horizontal axis to the right of its heading, as the oracle's script takes them.

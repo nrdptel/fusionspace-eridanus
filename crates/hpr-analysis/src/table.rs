@@ -12,6 +12,11 @@
 //!   from 1 at the nose, `stage_n_dry_mass_scale` and `stage_n_cg_shift_m`; for each motor of the
 //!   flown configuration, `motor_n_impulse_scale`, `motor_n_burn_time_scale` and
 //!   `motor_n_ejection_delay_offset_s`; for each recovery device, `device_n_deployment_lag_offset_s`.
+//! - The asymmetries it drew, each only in a run that scatters it: for each stage
+//!   `stage_n_cg_x_shift_m` and `stage_n_cg_y_shift_m`; for each motor placed, a cluster's counted
+//!   one by one, `placed_motor_n_thrust_tilt_x_offset_rad` and `…_y_offset_rad`, and
+//!   `placed_motor_n_thrust_offset_x_shift_m` and `…_y_shift_m`; for fin `k` of the airframe's
+//!   `n`th set of flat fins, `fin_set_n_fin_k_incidence_offset_rad`.
 //! - What a flown sample's flight came to ([`FlightSummary`]), empty for a failed sample or a
 //!   number its flight doesn't have: `termination`; `apogee_m` (height above the ground) and
 //!   `apogee_time_s`; the peaks' values `rail_exit_speed_m_s`, `tip_off_speed_m_s` (the slower speed
@@ -37,6 +42,9 @@ use crate::montecarlo::{Draw, FailedAt, Outcome, Run, Sample};
 
 /// One of a draw's lists, by stage, motor or device.
 type DrawList = fn(&Draw) -> &Vec<f64>;
+
+/// One of a draw's lists of pairs, along the body's two cross axes, by stage or motor placed.
+type PairList = fn(&Draw) -> &Vec<[f64; 2]>;
 
 /// One number of a landing.
 type LandingField = fn(&Landing) -> f64;
@@ -149,6 +157,44 @@ impl RunTable {
                         list(&sample.draw).get(copy).copied()
                     });
                 }
+            }
+        }
+        // The asymmetries, in a run that drew them.
+        let first = samples.first().map(|sample| &sample.draw);
+        let pairs: [(&str, [&str; 2], PairList); 3] = [
+            ("stage", ["cg_x_shift_m", "cg_y_shift_m"], |d| {
+                &d.cg_lateral_shift_m
+            }),
+            (
+                "placed_motor",
+                ["thrust_tilt_x_offset_rad", "thrust_tilt_y_offset_rad"],
+                |d| &d.thrust_tilt_offset_rad,
+            ),
+            (
+                "placed_motor",
+                ["thrust_offset_x_shift_m", "thrust_offset_y_shift_m"],
+                |d| &d.thrust_offset_shift_m,
+            ),
+        ];
+        for (kind, names, list) in &pairs {
+            for copy in 0..first.map_or(0, |draw| list(draw).len()) {
+                for (axis, name) in names.iter().enumerate() {
+                    add(format!("{kind}_{}_{name}", copy + 1), &|sample| {
+                        list(&sample.draw).get(copy).map(|pair| pair[axis])
+                    });
+                }
+            }
+        }
+        for (set, fins) in first
+            .iter()
+            .flat_map(|draw| draw.fin_incidence_offset_rad.iter().enumerate())
+        {
+            for fin in 0..fins.len() {
+                let name = format!("fin_set_{}_fin_{}_incidence_offset_rad", set + 1, fin + 1);
+                add(name, &|sample| {
+                    let sets = &sample.draw.fin_incidence_offset_rad;
+                    sets.get(set).and_then(|fins| fins.get(fin)).copied()
+                });
             }
         }
 
@@ -451,7 +497,12 @@ mod tests {
             "index,outcome,failed at,reason,drag scale,wind speed scale,wind turn [rad],\
              rail elevation offset [rad],rail azimuth offset [rad],stage 1 dry mass scale,\
              stage 1 cg shift [m],motor 1 impulse scale,motor 1 burn time scale,\
-             motor 1 ejection delay offset [s],device 1 deployment lag offset [s],termination,\
+             motor 1 ejection delay offset [s],device 1 deployment lag offset [s],\
+             stage 1 cg x shift [m],stage 1 cg y shift [m],\
+             placed motor 1 thrust tilt x offset [rad],placed motor 1 thrust tilt y offset [rad],\
+             placed motor 1 thrust offset x shift [m],placed motor 1 thrust offset y shift [m],\
+             fin set 1 fin 1 incidence offset [rad],fin set 1 fin 2 incidence offset [rad],\
+             fin set 1 fin 3 incidence offset [rad],termination,\
              apogee [m],apogee time [s],rail exit speed [m/s],tip off speed [m/s],max speed [m/s],\
              max mach,\
              max dynamic pressure [Pa],max acceleration [m/s^2],\
@@ -540,7 +591,17 @@ mod tests {
             }
         }
         // One stage, one motor, one device, and no part dropped.
-        assert_eq!(names.iter().filter(|n| n.starts_with("stage_")).count(), 2);
+        let stage = |name: &&str| name.starts_with("stage_");
+        let stages: Vec<&str> = names.iter().copied().filter(stage).collect();
+        assert_eq!(
+            stages,
+            [
+                "stage_1_dry_mass_scale",
+                "stage_1_cg_shift_m",
+                "stage_1_cg_x_shift_m",
+                "stage_1_cg_y_shift_m"
+            ]
+        );
         assert!(!names.iter().any(|n| n.starts_with("part_")));
     }
 
@@ -617,6 +678,31 @@ mod tests {
                 format!("device_{}_deployment_lag_offset_s", i + 1),
                 number(Some(*lag)),
             ));
+        }
+        for (i, [x, y]) in draw.cg_lateral_shift_m.iter().enumerate() {
+            row.push((format!("stage_{}_cg_x_shift_m", i + 1), number(Some(*x))));
+            row.push((format!("stage_{}_cg_y_shift_m", i + 1), number(Some(*y))));
+        }
+        for (name, unit, list) in [
+            ("thrust_tilt", "offset_rad", &draw.thrust_tilt_offset_rad),
+            ("thrust_offset", "shift_m", &draw.thrust_offset_shift_m),
+        ] {
+            for (i, [x, y]) in list.iter().enumerate() {
+                for (axis, value) in [("x", x), ("y", y)] {
+                    row.push((
+                        format!("placed_motor_{}_{name}_{axis}_{unit}", i + 1),
+                        number(Some(*value)),
+                    ));
+                }
+            }
+        }
+        for (i, fins) in draw.fin_incidence_offset_rad.iter().enumerate() {
+            for (k, fin) in fins.iter().enumerate() {
+                row.push((
+                    format!("fin_set_{}_fin_{}_incidence_offset_rad", i + 1, k + 1),
+                    number(Some(*fin)),
+                ));
+            }
         }
         let termination = summary.map_or("", |s| match s.termination {
             Termination::GroundHit => "ground_hit",
@@ -772,6 +858,10 @@ mod tests {
             draw.burn_time_scale.push(1.04);
             draw.ejection_delay_offset_s.push(0.3);
             draw.deployment_lag_offset_s.push(0.21);
+            draw.cg_lateral_shift_m.push([0.0011, -0.0012]);
+            draw.thrust_tilt_offset_rad.push([0.0021, -0.0022]);
+            draw.thrust_offset_shift_m.push([0.0031, -0.0032]);
+            draw.fin_incidence_offset_rad.push(vec![0.0041, -0.0042]);
             let Outcome::Flown { summary } = &mut sample.outcome else {
                 continue;
             };

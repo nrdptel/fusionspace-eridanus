@@ -75,7 +75,7 @@
 //!
 //! | issue | the error | the condition |
 //! |---|---|---|
-//! | [#219][i219] | HPR Sim flies the moment the thrust makes about a center of gravity off the axis; OpenRocket doesn't, and no reference sizes it | the center of gravity more than [`OFF_AXIS_CG_LIMIT_M`] off the axis at launch, at a motor's ignition or burnout, at a separation, or fully burnt, on the stack or a sustainer ([`center_of_gravity_issue_warnings`]) |
+//! | [#219][i219] | HPR Sim flies the moment the thrust makes about a center of gravity off the axis; OpenRocket doesn't, and no measurement sizes it | the center of gravity more than [`OFF_AXIS_CG_LIMIT_M`] off the axis at launch, at a motor's ignition or burnout, at a separation, or fully burnt, on the stack or a sustainer ([`center_of_gravity_issue_warnings`]) |
 //! | [#213][i213] | a single pod's drag and normal force act on the axis, so their trim and roll are left out | a pod set of one pod off the axis that holds a part ([`pod_issue_warnings`]) |
 //! | [#106][i106] | a body part's pitch and yaw damping is sampled away from its own center of pressure | the shock-expansion join, past its start on the stack or on a sustainer, each by its own join and its own top speed ([`body_station_issue_warnings`]) |
 //! | [#8][i8] | a near-calm wind level's direction still swings the interpolated direction | a tabulated level at or below [`NEAR_CALM_WIND_M_S`] turning against its neighbor, inside the flight's heights ([`wind_issue_warnings`]) |
@@ -872,7 +872,7 @@ pub enum KnownIssue {
     DragFreeSeparatedPart,
     /// [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219): a center of gravity off the axis
     /// (an off-axis lug, rail button, pod or mass) makes the thrust turn the rocket in HPR Sim's
-    /// flight, and not in OpenRocket's; no reference sizes it.
+    /// flight, and not in OpenRocket's; no measurement sizes it.
     OffAxisCenterOfGravity,
     /// [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134): a built rocket's center
     /// of gravity off its axis, which no design file holds, is left out. A research note infers
@@ -3869,8 +3869,9 @@ pub fn off_rail_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
 /// and burnout and fully burnt, and each sustainer from its separation to its end. Its distance is
 /// `√(x² + y²)` of [`MassProperties::cg_m`], the largest over them. HPR Sim's equations of motion are
 /// written about the nose tip with the center of gravity where it is, so the thrust along the
-/// axis turns the rocket about an offset one; no reference sizes how much that does, so the
-/// warning holds whatever the drag and at any speed. None for a flight with no top Mach number.
+/// axis turns the rocket about an offset one. RocketPy turns it alike
+/// (`validation/reports/asymmetries.md`), but no measurement sizes it, so the warning holds
+/// whatever the drag and at any speed. None for a flight with no top Mach number.
 ///
 /// [i219]: https://github.com/nrdptel/fusionspace-eridanus/issues/219
 /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md

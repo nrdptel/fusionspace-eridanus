@@ -778,9 +778,9 @@ pub struct McRun {
     /// The options given above zero that this run knows change no flight, each also warned of in
     /// `warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed
     /// ejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every
-    /// height, and `--deployment-lag-sd` when no recovery device deploys. An option that changes
-    /// nothing in another case isn't listed. `dispersion` still gives them as given; the text's
-    /// `scattered` line leaves them out.
+    /// height, `--deployment-lag-sd` when no recovery device deploys, and `--fin-angle-sd` when the
+    /// airframe has no flat fins. An option that changes nothing in another case isn't listed.
+    /// `dispersion` still gives them as given; the text's `scattered` line leaves them out.
     pub idle_options: Vec<String>,
     /// The run's seed: the same seed, design and options fly the same flights, bit for bit, on
     /// one platform and build.
@@ -874,11 +874,19 @@ pub struct McDispersion {
     pub heading_sd_deg: f64,
     /// Each recovery device's lag after its trigger, s.
     pub deployment_lag_sd_s: f64,
+    /// Each stage's center of mass off the axis, along each of two directions across it, m.
+    pub cg_lateral_sd_m: f64,
+    /// Each motor's thrust off the axis, in each of two directions across it, degrees.
+    pub thrust_tilt_sd_deg: f64,
+    /// Each motor's thrust line at the nozzle, along each of two directions across the axis, m.
+    pub thrust_offset_sd_m: f64,
+    /// Each fin's angle to the airframe about its set's cant, degrees.
+    pub fin_angle_sd_deg: f64,
 }
 
 impl McDispersion {
     /// Each option as the command line names it, with its value, in the order of the fields.
-    pub(crate) fn options(&self) -> [(&'static str, f64); 11] {
+    pub(crate) fn options(&self) -> [(&'static str, f64); 15] {
         [
             ("--mass-sd", self.mass_sd_fraction),
             ("--cg-sd", self.cg_sd_m),
@@ -891,6 +899,10 @@ impl McDispersion {
             ("--inclination-sd", self.inclination_sd_deg),
             ("--heading-sd", self.heading_sd_deg),
             ("--deployment-lag-sd", self.deployment_lag_sd_s),
+            ("--cg-lateral-sd", self.cg_lateral_sd_m),
+            ("--thrust-tilt-sd", self.thrust_tilt_sd_deg),
+            ("--thrust-offset-sd", self.thrust_offset_sd_m),
+            ("--fin-angle-sd", self.fin_angle_sd_deg),
         ]
     }
 }

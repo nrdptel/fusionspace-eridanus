@@ -40,7 +40,8 @@ measured overrides, mounts motors and flags impossible designs.
 - **What it leaves out:** each motor lights at its own `ignition`, at launch unless told
   otherwise. So a two-stage design whose file says nothing flies with every motor lit at once, and
   nothing warns. A staged flight gives the sustainer its ignition ([Staging](staging.md)). A
-  cluster's motors light together, or not at all: no spread in ignition and no thrust misalignment.
+  cluster's motors light together, or not at all: no spread in ignition. The design holds no
+  thrust misalignment: a flight takes it ([A rocket built a little off](asymmetries.md)).
   Fins on a nose cone or a transition sit there only as a freeform outline with no tab or fillet,
   its root along the surface. Pods fly with each pod's parts' own normal force
   and drag, without the flow between the pods and the body
