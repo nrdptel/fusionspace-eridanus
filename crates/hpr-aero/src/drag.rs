@@ -5067,7 +5067,8 @@ mod tests {
     /// branches, across Mach 1, and for a surface with no roughness.
     #[test]
     fn a_surfaces_friction_is_the_rules_to_the_last_bit() {
-        for rr in [0.0, 5e-7, 6e-5, 2e-3] {
+        // The last is rough enough that `R_crit` is under `1e4`, where the low-Reynolds value holds.
+        for rr in [0.0, 5e-7, 6e-5, 2e-3, 2e-2] {
             let surface = RoughSurface::new(rr).unwrap();
             for re in [0.0, 9e3, 2e5, 4e6, 9e7] {
                 let limited = re >= 1e4 && re >= critical_reynolds(rr).unwrap();
