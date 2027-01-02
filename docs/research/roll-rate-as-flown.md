@@ -137,7 +137,7 @@ inertia over the damping, so too much damping in the model makes $L$ too short. 
   0.05% to 0.42% of apogee at the median and 0.9% to 6.9% on the worst of the private coasts, if all it reads that
   turns with the body is angle (**Inference**). The same author blames a cone of 3.5° to 7° for lost altitude [5]. That
   is a [horizon's tilt on video](coast-angle-of-attack-literature.md#3-project-r-read-again) and bounds no such angle.
-- **An off-axis thrust is barely averaged** (**Inference**). HPR Sim flies none yet, and a misaligned motor's turn is
+- **An off-axis thrust is barely averaged** (**Inference**). HPR Sim flies one only [when given](../physics/asymmetries.md), and a misaligned motor's turn is
   [set early](hobby-thrust-misalignment.md). At its steady rate a median rocket turns under 90° in its first 60 m.
 
 ## 7. Roll near the pitch swing

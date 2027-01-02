@@ -64,6 +64,15 @@ pub enum SimError {
         /// The component.
         component: String,
     },
+    /// A misalignment ([`crate::Asymmetries`]) that the design can't take, with the component id it
+    /// names.
+    #[error("{why} (`{component}`)")]
+    Asymmetry {
+        /// Why it can't be flown.
+        why: &'static str,
+        /// The component.
+        component: String,
+    },
     /// A thrust or mass history given from outside ([`crate::histories`]) that the flight can't
     /// take, and why.
     #[error("the {history} history can't be flown: {why}")]

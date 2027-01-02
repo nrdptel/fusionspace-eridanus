@@ -43,9 +43,19 @@
 //! | `rail_elevation_sd_rad` | the rail's angle above the horizon plus `σ z`; past vertical it leans the other way |
 //! | `rail_azimuth_sd_rad` | the rail's heading plus `σ z`, about the nominal heading |
 //! | `deployment_lag_sd_s` | each recovery device's lag after its trigger plus `σ z` seconds, not below zero; a tumble ([`DeviceDrag::Tumble`]), which starts at the split, keeps its own |
+//! | `cg_lateral_sd_m` | each stage's center of mass moved `σ z` along each of the body's two cross axes, its inertia about the center kept ([`hpr_design::Overrides::cg_xy_m`]) |
+//! | `thrust_tilt_sd_rad` | each motor's thrust tilted `σ z` toward each of the two cross axes ([`Asymmetries`]) |
+//! | `thrust_offset_sd_m` | each motor's thrust moved `σ z` along each of the two |
+//! | `fin_incidence_sd_rad` | each fin of the airframe's sets turned `σ z` beyond its set's cant |
+//!
+//! The last four are how a rocket is built, not how it is drawn. The first three each draw two
+//! numbers, one an axis, so `σ` is one axis's spread: the size of the offset or tilt averages
+//! `σ √(π/2)`, 1.25 times it, and its root mean square is `σ √2`. A cluster's motors are each
+//! drawn on their own here, since each sits in its own mount.
 //!
 //! `z` is a standard normal deviate drawn for that sample, input and copy: a stage, a motor in the
-//! flown configuration (a cluster's motors share one), or a recovery device. A draw that leaves
+//! flown configuration (a cluster's motors share one, but for their thrust lines), a fin, or a
+//! recovery device. A draw that leaves
 //! an input impossible (a negative mass, a rail below the horizon) fails that sample, which is
 //! counted in the run ([`Outcome::Failed`]). The two delays and the wind's speed are cut at zero
 //! instead, since a charge can't fire before its event and a wind can't blow at less than calm: a
@@ -78,8 +88,9 @@
 //! distributions. The rail's elevation is dispersed in the plane of its heading, so a vertical
 //! rail with only its elevation dispersed leans along one line, as RocketPy's does (an inclination
 //! and a heading, `rocketpy/stochastic/stochastic_flight.py:21-24`); a draw past vertical leans
-//! it the other way, so its [`Draw`] entry is not then the elevation flown. A cluster's motors are dispersed as one. Moving a stage's center of mass keeps
-//! its inertia about the center. The drag scale multiplies the zero-lift drag only, not the
+//! it the other way, so its [`Draw`] entry is not then the elevation flown. A cluster's motors are
+//! dispersed as one, but for their thrust lines. Moving a stage's center of mass keeps its inertia
+//! about the center. The drag scale multiplies the zero-lift drag only, not the
 //! normal force or the moments. A thrust curve stretched in time keeps its shape. Nothing is
 //! dispersed in the atmosphere's temperature or pressure, a motor's ignition time, a recovery
 //! device's drag, a separation's trigger or delay, or anything of a flight's events that
@@ -104,9 +115,9 @@ use hpr_motor::motor::{Propellant, PropellantColumn};
 use hpr_motor::{BatesGrains, Delay, SolidMotor, ThrustCurve};
 use hpr_sim::recorder::BodyStep;
 use hpr_sim::{
-    Device, DeviceDrag, EnvelopeFlag, Environment, EventKind, FlightEvent, FlightMetrics,
-    FlightResult, FlightSettings, FlightStep, FlightSummary, Observer, Rail, Separation, SimError,
-    Simulation, Termination, Trigger,
+    Asymmetries, Device, DeviceDrag, EnvelopeFlag, Environment, EventKind, FinMisalignment,
+    FlightEvent, FlightMetrics, FlightResult, FlightSettings, FlightStep, FlightSummary, Observer,
+    Rail, Separation, SimError, Simulation, Termination, ThrustMisalignment, Trigger,
 };
 use serde::{Deserialize, Serialize};
 
@@ -158,6 +169,9 @@ pub struct FlightInputs {
     /// ([`Simulation::with_tip_off`]); `false` guides the rocket to its last guide and frees it
     /// with no turn ([`Simulation::without_tip_off`]).
     pub tip_off: bool,
+    /// The rocket's asymmetries as built, none for one flown as drawn
+    /// ([`Simulation::with_asymmetries`]). A run's scatter is about these.
+    pub asymmetries: Asymmetries,
 }
 
 impl FlightInputs {
@@ -181,6 +195,7 @@ impl FlightInputs {
             normal_force_table: None,
             separations: Vec::new(),
             tip_off: true,
+            asymmetries: Asymmetries::default(),
         }
     }
 
@@ -189,8 +204,8 @@ impl FlightInputs {
     /// # Errors
     ///
     /// As [`Simulation::new`], [`Simulation::with_drag_scale`] (a scale that is negative or not
-    /// finite), [`Simulation::with_normal_force_table`], [`Simulation::with_recovery`] and
-    /// [`Simulation::with_separations`].
+    /// finite), [`Simulation::with_normal_force_table`], [`Simulation::with_asymmetries`],
+    /// [`Simulation::with_recovery`] and [`Simulation::with_separations`].
     pub fn simulation(&self) -> Result<Simulation, SimError> {
         self.simulation_on(self.rocket.lay_out()?)
     }
@@ -237,6 +252,9 @@ impl FlightInputs {
         }
         if let Some(table) = &self.normal_force_table {
             simulation = simulation.with_normal_force_table(table.clone())?;
+        }
+        if self.asymmetries != Asymmetries::default() {
+            simulation = simulation.with_asymmetries(self.asymmetries.clone())?;
         }
         if !self.recovery.is_empty() {
             simulation = simulation.with_recovery(self.recovery.clone())?;
@@ -553,6 +571,14 @@ pub struct Dispersion {
     pub rail_azimuth_sd_rad: f64,
     /// Each recovery device's lag after its trigger, s.
     pub deployment_lag_sd_s: f64,
+    /// Each stage's center of mass off the axis, m, along each of the body's two cross axes.
+    pub cg_lateral_sd_m: f64,
+    /// Each motor's thrust tilt, rad, toward each of the body's two cross axes.
+    pub thrust_tilt_sd_rad: f64,
+    /// Each motor's thrust offset at its nozzle, m, along each of the body's two cross axes.
+    pub thrust_offset_sd_m: f64,
+    /// Each fin's incidence beyond its set's cant, rad, for the airframe's sets of flat fins.
+    pub fin_incidence_sd_rad: f64,
 }
 
 /// A scatter of a [`Dispersion`] that a run knows changes none of its flights, in the one case
@@ -573,6 +599,9 @@ pub enum IdleScatter {
     /// [`Dispersion::deployment_lag_sd_s`] when no recovery device deploys: none is flown, or
     /// each is a tumble ([`DeviceDrag::Tumble`]), which has no lag to scatter.
     DeploymentLag,
+    /// [`Dispersion::fin_incidence_sd_rad`] when the airframe has no set of flat fins: a pod's
+    /// fins and tube fins take no incidence of their own.
+    FinIncidence,
 }
 
 /// The flights of a run on [`Dispersion::design_file`], as it was counted against logged flights
@@ -595,8 +624,8 @@ impl Dispersion {
     /// | rail's heading | 5° | the wider end of 1° to 5° in the same sources |
     ///
     /// Where a source gives a range, its wider end is taken: a range that is too narrow is the
-    /// error that flatters. The wind, the air, the center of mass, the ejection delay and the
-    /// deployment lag stay at their nominal values.
+    /// error that flatters. The wind, the air, the center of mass, the ejection delay, the
+    /// deployment lag and the rocket's asymmetries stay at their nominal values.
     ///
     /// **Validated against:** 60 logged flights of fliers' own designs, each flown as a run of
     /// 1,000 flights on these spreads with nothing deployed, in its day's air. The run's 90%
@@ -619,7 +648,7 @@ impl Dispersion {
     }
 
     /// The fields with their names, for checks.
-    fn named(&self) -> [(&'static str, f64); 11] {
+    fn named(&self) -> [(&'static str, f64); 15] {
         [
             ("dry-mass standard deviation", self.dry_mass_sd_fraction),
             ("center-of-mass standard deviation (m)", self.cg_sd_m),
@@ -646,6 +675,22 @@ impl Dispersion {
             (
                 "deployment-lag standard deviation (s)",
                 self.deployment_lag_sd_s,
+            ),
+            (
+                "off-axis center-of-mass standard deviation (m)",
+                self.cg_lateral_sd_m,
+            ),
+            (
+                "thrust-tilt standard deviation (rad)",
+                self.thrust_tilt_sd_rad,
+            ),
+            (
+                "thrust-offset standard deviation (m)",
+                self.thrust_offset_sd_m,
+            ),
+            (
+                "fin-incidence standard deviation (rad)",
+                self.fin_incidence_sd_rad,
             ),
         ]
     }
@@ -680,6 +725,10 @@ enum Input {
     RailElevation = 9,
     RailAzimuth = 10,
     DeploymentLag = 11,
+    CenterOfMassOffAxis = 12,
+    ThrustTilt = 13,
+    ThrustOffset = 14,
+    FinIncidence = 15,
 }
 
 /// What one sample drew: the factor or offset for each dispersed input, and its nominal value
@@ -710,6 +759,22 @@ pub struct Draw {
     pub rail_azimuth_offset_rad: f64,
     /// Each recovery device's lag offset, s, before the cut at zero.
     pub deployment_lag_offset_s: Vec<f64>,
+    /// Each stage's center-of-mass shift off the axis, m, along `x_B` and `y_B`. This list and the
+    /// three below are empty where nothing scatters them, which leaves each at its nominal value.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cg_lateral_shift_m: Vec<[f64; 2]>,
+    /// Each motor's thrust tilt, rad, toward `x_B` and `y_B`, added to its nominal one: one for
+    /// each motor placed, a cluster's counted one by one ([`hpr_design::Assembly::motors`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub thrust_tilt_offset_rad: Vec<[f64; 2]>,
+    /// Each motor's thrust offset, m, along `x_B` and `y_B`, added to its nominal one, in the same
+    /// order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub thrust_offset_shift_m: Vec<[f64; 2]>,
+    /// Each fin's incidence, rad, added to its nominal one: a list for each of the airframe's sets
+    /// of flat fins, in the design's order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fin_incidence_offset_rad: Vec<Vec<f64>>,
 }
 
 /// What a sample's flight came to.
@@ -946,6 +1011,8 @@ struct StageMass {
     mass_kg: f64,
     /// Aft of the stage's forward end, m: what [`hpr_design::Overrides::cg_aft_m`] sets.
     cg_aft_m: f64,
+    /// Off the axis, m: what [`hpr_design::Overrides::cg_xy_m`] sets.
+    cg_xy_m: [f64; 2],
     /// About the center, kg·m².
     inertia_kg_m2: DMat3,
 }
@@ -960,15 +1027,22 @@ fn stage_masses(rocket: &Rocket) -> Result<Vec<StageMass>, AnalysisError> {
             mass_kg: stage.mass.mass_kg,
             // Stations run aft from the nose; body z runs forward ([`hpr_design::Overrides`]).
             cg_aft_m: -stage.mass.cg_m.z - stage.fore_station_m,
+            cg_xy_m: [stage.mass.cg_m.x, stage.mass.cg_m.y],
             inertia_kg_m2: stage.mass.inertia_kg_m2,
         })
         .collect())
 }
 
 /// `stage` with its mass without motors times `scale`, its inertia scaled with it, and its
-/// center of mass moved `shift_m` aft, from its `nominal` mass properties. A scale of 1 and a
-/// shift of 0 leave the stage as it is.
-fn disperse_stage(stage: &mut hpr_design::Stage, nominal: &StageMass, scale: f64, shift_m: f64) {
+/// center of mass moved `shift_m` aft and `lateral_m` across, from its `nominal` mass properties.
+/// A scale of 1 and shifts of 0 leave the stage as it is.
+fn disperse_stage(
+    stage: &mut hpr_design::Stage,
+    nominal: &StageMass,
+    scale: f64,
+    shift_m: f64,
+    lateral_m: [f64; 2],
+) {
     if scale != 1.0 {
         stage.overrides.mass_kg = Some(nominal.mass_kg * scale);
         // An inertia the design sets replaces the scaled one, so it scales too.
@@ -988,11 +1062,16 @@ fn disperse_stage(stage: &mut hpr_design::Stage, nominal: &StageMass, scale: f64
     if shift_m != 0.0 {
         stage.overrides.cg_aft_m = Some(nominal.cg_aft_m + shift_m);
     }
+    let across = lateral_m != [0.0; 2];
+    if across {
+        let [x, y] = nominal.cg_xy_m;
+        stage.overrides.cg_xy_m = Some([x + lateral_m[0], y + lateral_m[1]]);
+    }
     // A stage whose overrides leave its parts in place (ADR-340) would keep its parts'
     // inertia under a new mass and add to it with a new center. The dispersion scales the
     // nominal inertia and keeps it about the center whatever the stage's rule, so it is
     // stated.
-    if (scale != 1.0 || shift_m != 0.0)
+    if (scale != 1.0 || shift_m != 0.0 || across)
         && !stage.override_rule.is_rescaled()
         && stage.overrides.inertia.is_none()
     {
@@ -1026,9 +1105,40 @@ pub fn dry_mass_scaled(rocket: &Rocket, scale: f64) -> Result<Rocket, AnalysisEr
     let nominal = stage_masses(rocket)?;
     let mut rocket = rocket.clone();
     for (stage, nominal) in rocket.stages.iter_mut().zip(&nominal) {
-        disperse_stage(stage, nominal, scale, 0.0);
+        disperse_stage(stage, nominal, scale, 0.0, [0.0; 2]);
     }
     Ok(rocket)
+}
+
+/// What a run's asymmetries are drawn for: how the design is put together.
+#[derive(Debug, Clone, Default)]
+struct Built {
+    /// The motors placed in the flown configuration, a cluster's counted one by one; 0 for a
+    /// design that can't be assembled, whose every sample fails on its own.
+    motors: usize,
+    /// Each of the airframe's sets of flat fins: its id and how many fins it has.
+    fin_sets: Vec<(String, usize)>,
+}
+
+impl Built {
+    /// How `rocket`'s configuration `configuration_id` is put together, with the fin sets of
+    /// `aero`, its aerodynamic model.
+    fn of(rocket: &Rocket, configuration_id: &str, aero: Option<&AeroModel>) -> Self {
+        Self {
+            motors: rocket
+                .assemble(configuration_id)
+                .map_or(0, |assembly| assembly.motors.len()),
+            fin_sets: aero
+                .map(|aero| {
+                    aero.fin_sets()
+                        .iter()
+                        .filter(|set| set.pods.is_none())
+                        .map(|set| (set.id.clone(), set.count as usize))
+                        .collect()
+                })
+                .unwrap_or_default(),
+        }
+    }
 }
 
 /// A rocket's nominal flight and the dispersion of its inputs, ready to fly samples.
@@ -1038,6 +1148,7 @@ pub struct MonteCarlo {
     dispersion: Dispersion,
     stages: Vec<StageMass>,
     configuration: usize,
+    built: Built,
     /// What the samples share with the nominal flight; `None` when the nominal design can't be
     /// laid out or its aerodynamic model built, and then every sample fails on its own.
     shared: Option<Shared>,
@@ -1071,11 +1182,17 @@ impl MonteCarlo {
             let tables = AeroModel::new(laid_out.layout()).ok()?;
             Some(Shared { laid_out, tables })
         });
+        let built = Built::of(
+            &nominal.rocket,
+            &nominal.configuration_id,
+            shared.as_ref().map(|shared| &shared.tables),
+        );
         Ok(Self {
             nominal,
             dispersion,
             stages,
             configuration,
+            built,
             shared,
         })
     }
@@ -1093,7 +1210,8 @@ impl MonteCarlo {
     /// The scatters given above zero that this run knows change no flight, in [`Dispersion`]'s
     /// order, each in the one case [`IdleScatter`] names: the ejection delay's when no motor's
     /// timed delay fires anything, the wind's speed and direction when the nominal wind is calm at
-    /// every height ([`Wind::is_calm`]), and the deployment lag's when no recovery device deploys.
+    /// every height ([`Wind::is_calm`]), the deployment lag's when no recovery device deploys, and
+    /// the fins' incidence when the airframe has no flat fins.
     /// Each flight flies them as drawn, as [`MonteCarlo::inputs`] says, and they change nothing.
     /// A scatter that changes nothing in another case is not listed, such as a lag on a device
     /// whose trigger never fires. A wind that isn't known to be calm, such as a model of your own,
@@ -1137,6 +1255,10 @@ impl MonteCarlo {
                 d.deployment_lag_sd_s > 0.0 && !deployed,
                 IdleScatter::DeploymentLag,
             ),
+            (
+                d.fin_incidence_sd_rad > 0.0 && self.built.fin_sets.is_empty(),
+                IdleScatter::FinIncidence,
+            ),
         ]
         .into_iter()
         .filter_map(|(idle, scatter)| idle.then_some(scatter))
@@ -1176,6 +1298,30 @@ impl MonteCarlo {
                 _ => normal(Input::DeploymentLag, copy, d.deployment_lag_sd_s),
             })
             .collect();
+        // One entry an axis: copy `2k` is copy `k`'s along `x_B`, `2k + 1` along `y_B`. Nothing is
+        // drawn, and the list left empty, for an asymmetry that isn't scattered.
+        let across = |count: usize, input: Input, sd: f64| -> Vec<[f64; 2]> {
+            if sd > 0.0 {
+                (0..count)
+                    .map(|copy| [normal(input, 2 * copy, sd), normal(input, 2 * copy + 1, sd)])
+                    .collect()
+            } else {
+                Vec::new()
+            }
+        };
+        // Every fin counts, set after set.
+        let mut fin = 0..;
+        let mut fins = Vec::new();
+        if d.fin_incidence_sd_rad > 0.0 {
+            for (_, count) in &self.built.fin_sets {
+                fins.push(
+                    fin.by_ref()
+                        .take(*count)
+                        .map(|copy| normal(Input::FinIncidence, copy, d.fin_incidence_sd_rad))
+                        .collect(),
+                );
+            }
+        }
         Draw {
             dry_mass_scale: per(stages, Input::DryMass, d.dry_mass_sd_fraction, 1.0),
             cg_shift_m: per(stages, Input::CenterOfMass, d.cg_sd_m, 0.0),
@@ -1188,6 +1334,18 @@ impl MonteCarlo {
             rail_elevation_offset_rad: normal(Input::RailElevation, 0, d.rail_elevation_sd_rad),
             rail_azimuth_offset_rad: normal(Input::RailAzimuth, 0, d.rail_azimuth_sd_rad),
             deployment_lag_offset_s: lags,
+            cg_lateral_shift_m: across(stages, Input::CenterOfMassOffAxis, d.cg_lateral_sd_m),
+            thrust_tilt_offset_rad: across(
+                self.built.motors,
+                Input::ThrustTilt,
+                d.thrust_tilt_sd_rad,
+            ),
+            thrust_offset_shift_m: across(
+                self.built.motors,
+                Input::ThrustOffset,
+                d.thrust_offset_sd_m,
+            ),
+            fin_incidence_offset_rad: fins,
         }
     }
 
@@ -1199,22 +1357,25 @@ impl MonteCarlo {
     ///
     /// # Errors
     ///
-    /// - [`AnalysisError::Count`] for a list whose length isn't the design's number of stages,
-    ///   the configuration's number of motors or the number of recovery devices.
+    /// - [`AnalysisError::Length`] for a list whose length isn't the design's number of stages,
+    ///   the configuration's number of motors, the number of motors placed, the fins of a set or
+    ///   the number of recovery devices. An asymmetry's list may also be empty: none drawn.
     /// - [`AnalysisError::Domain`] for an entry that isn't finite, and from
     ///   [`dispersed_motor`] for an impulse or burn-time factor at or below zero.
     /// - [`AnalysisError::Unsupported`] and [`AnalysisError::Motor`] as [`dispersed_motor`].
     pub fn inputs(&self, draw: &Draw) -> Result<FlightInputs, AnalysisError> {
         self.check(draw)?;
         let mut inputs = self.nominal.clone();
-        for ((stage, nominal), (&scale, &shift)) in inputs
+        for (index, ((stage, nominal), (&scale, &shift))) in inputs
             .rocket
             .stages
             .iter_mut()
             .zip(&self.stages)
             .zip(draw.dry_mass_scale.iter().zip(&draw.cg_shift_m))
+            .enumerate()
         {
-            disperse_stage(stage, nominal, scale, shift);
+            let lateral = draw.cg_lateral_shift_m.get(index).copied();
+            disperse_stage(stage, nominal, scale, shift, lateral.unwrap_or_default());
         }
         let motors = &mut inputs.rocket.configurations[self.configuration].motors;
         for (mounted, ((&impulse, &burn), &delay)) in motors.iter_mut().zip(
@@ -1258,7 +1419,52 @@ impl MonteCarlo {
                 device.lag_s = (device.lag_s + offset).max(0.0);
             }
         }
+        self.misalign(&mut inputs.asymmetries, draw);
         Ok(inputs)
+    }
+
+    /// Adds `draw`'s thrust lines and fin incidences to the nominal `asymmetries`.
+    fn misalign(&self, asymmetries: &mut Asymmetries, draw: &Draw) {
+        let motors = draw
+            .thrust_tilt_offset_rad
+            .len()
+            .max(draw.thrust_offset_shift_m.len());
+        if motors > 0 && asymmetries.thrust.is_empty() {
+            asymmetries.thrust = vec![ThrustMisalignment::default(); motors];
+        }
+        for (line, tilt) in asymmetries
+            .thrust
+            .iter_mut()
+            .zip(&draw.thrust_tilt_offset_rad)
+        {
+            line.tilt_rad = [line.tilt_rad[0] + tilt[0], line.tilt_rad[1] + tilt[1]];
+        }
+        for (line, shift) in asymmetries
+            .thrust
+            .iter_mut()
+            .zip(&draw.thrust_offset_shift_m)
+        {
+            line.offset_m = [line.offset_m[0] + shift[0], line.offset_m[1] + shift[1]];
+        }
+        for ((id, _), drawn) in self
+            .built
+            .fin_sets
+            .iter()
+            .zip(&draw.fin_incidence_offset_rad)
+        {
+            match asymmetries.fins.iter_mut().find(|set| set.fin_set == *id) {
+                Some(set) => {
+                    for (nominal, delta) in set.incidence_rad.iter_mut().zip(drawn) {
+                        *nominal += delta;
+                    }
+                }
+                None => asymmetries.fins.push(FinMisalignment {
+                    fin_set: id.clone(),
+                    incidence_rad: drawn.clone(),
+                    slope_per_rad: Vec::new(),
+                }),
+            }
+        }
     }
 
     /// Checks that `draw` has an entry for each stage, motor and recovery device, and that every
@@ -1316,13 +1522,65 @@ impl MonteCarlo {
                 });
             }
         }
-        for value in [
+        // An asymmetry's list is as long as the design says, or empty.
+        let drawn = |what, length: usize, expected: usize| {
+            if length == expected || length == 0 {
+                Ok(())
+            } else {
+                Err(AnalysisError::Length {
+                    what,
+                    length,
+                    expected,
+                })
+            }
+        };
+        drawn(
+            "off-axis center-of-mass shifts, against the stages",
+            draw.cg_lateral_shift_m.len(),
+            stages,
+        )?;
+        drawn(
+            "thrust-tilt offsets, against the motors placed",
+            draw.thrust_tilt_offset_rad.len(),
+            self.built.motors,
+        )?;
+        drawn(
+            "thrust-offset shifts, against the motors placed",
+            draw.thrust_offset_shift_m.len(),
+            self.built.motors,
+        )?;
+        drawn(
+            "fin-incidence lists, against the airframe's fin sets",
+            draw.fin_incidence_offset_rad.len(),
+            self.built.fin_sets.len(),
+        )?;
+        for (list, (_, count)) in draw
+            .fin_incidence_offset_rad
+            .iter()
+            .zip(&self.built.fin_sets)
+        {
+            if list.len() != *count {
+                return Err(AnalysisError::Length {
+                    what: "a set's fin-incidence offsets, against its fins",
+                    length: list.len(),
+                    expected: *count,
+                });
+            }
+        }
+        let across = draw
+            .cg_lateral_shift_m
+            .iter()
+            .chain(&draw.thrust_tilt_offset_rad)
+            .chain(&draw.thrust_offset_shift_m)
+            .flatten();
+        let fins = draw.fin_incidence_offset_rad.iter().flatten();
+        for value in across.chain(fins).copied().chain([
             draw.drag_scale,
             draw.wind_speed_scale,
             draw.wind_turn_rad,
             draw.rail_elevation_offset_rad,
             draw.rail_azimuth_offset_rad,
-        ] {
+        ]) {
             if !value.is_finite() {
                 return Err(AnalysisError::Domain {
                     what: "entry of a draw",
@@ -1654,6 +1912,10 @@ pub(crate) mod tests {
                 rail_elevation_sd_rad: PI / 180.0,
                 rail_azimuth_sd_rad: 5.0 * PI / 180.0,
                 deployment_lag_sd_s: 0.0,
+                cg_lateral_sd_m: 0.0,
+                thrust_tilt_sd_rad: 0.0,
+                thrust_offset_sd_m: 0.0,
+                fin_incidence_sd_rad: 0.0,
             }
         );
         assert_eq!(DESIGN_FILE_SAMPLES, 1_000);
@@ -1700,6 +1962,10 @@ pub(crate) mod tests {
             rail_elevation_sd_rad: 1_f64.to_radians(),
             rail_azimuth_sd_rad: 2_f64.to_radians(),
             deployment_lag_sd_s: 0.3,
+            cg_lateral_sd_m: 0.001,
+            thrust_tilt_sd_rad: 0.1_f64.to_radians(),
+            thrust_offset_sd_m: 0.0005,
+            fin_incidence_sd_rad: 0.2_f64.to_radians(),
         }
     }
 
@@ -2668,12 +2934,350 @@ pub(crate) mod tests {
         assert_ne!(apogee(flight.summary().unwrap()), nominal_apogee);
     }
 
+    /// The four asymmetry scatters alone, at the size `every_dispersion` gives them.
+    fn asymmetries_only() -> Dispersion {
+        let every = every_dispersion();
+        Dispersion {
+            cg_lateral_sd_m: every.cg_lateral_sd_m,
+            thrust_tilt_sd_rad: every.thrust_tilt_sd_rad,
+            thrust_offset_sd_m: every.thrust_offset_sd_m,
+            fin_incidence_sd_rad: every.fin_incidence_sd_rad,
+            ..Dispersion::default()
+        }
+    }
+
+    /// Valetudo pointed straight up in still air, where nothing but an asymmetry turns it.
+    fn straight_up() -> FlightInputs {
+        let mut inputs = nominal();
+        inputs.environment = inputs.environment.with_wind(ConstantWind::calm());
+        inputs.rail = Rail::vertical(5.2);
+        inputs
+    }
+
+    /// A run that scatters no asymmetry draws none: every other entry is the one it was, the
+    /// asymmetries' lists are empty and unwritten, and a draw written before them reads back.
+    #[test]
+    fn asymmetries_are_drawn_only_where_scattered() {
+        let every = MonteCarlo::new(nominal(), every_dispersion()).unwrap();
+        let without = MonteCarlo::new(
+            nominal(),
+            Dispersion {
+                cg_lateral_sd_m: 0.0,
+                thrust_tilt_sd_rad: 0.0,
+                thrust_offset_sd_m: 0.0,
+                fin_incidence_sd_rad: 0.0,
+                ..every_dispersion()
+            },
+        )
+        .unwrap();
+        let (all, some) = (every.draw(SEED, 3), without.draw(SEED, 3));
+        assert_eq!(all.cg_lateral_shift_m.len(), 1);
+        assert_eq!(all.thrust_tilt_offset_rad.len(), 1);
+        assert_eq!(all.thrust_offset_shift_m.len(), 1);
+        assert_eq!(all.fin_incidence_offset_rad.len(), 1);
+        let bare = Draw {
+            cg_lateral_shift_m: Vec::new(),
+            thrust_tilt_offset_rad: Vec::new(),
+            thrust_offset_shift_m: Vec::new(),
+            fin_incidence_offset_rad: Vec::new(),
+            ..all.clone()
+        };
+        assert_eq!(bare, some);
+        let written = serde_json::to_string(&some).unwrap();
+        for name in ["lateral", "thrust", "fin"] {
+            assert!(!written.contains(name), "{written}");
+        }
+        assert_eq!(serde_json::from_str::<Draw>(&written).unwrap(), some);
+        let whole = serde_json::to_string(&all).unwrap();
+        assert_eq!(serde_json::from_str::<Draw>(&whole).unwrap(), all);
+        assert!(without.inputs(&some).unwrap().asymmetries.is_none());
+    }
+
+    /// Each asymmetry's draw reaches the flight it is flown on: the stage's center off the axis,
+    /// the motor's thrust line and each fin's incidence, added to the nominal flight's own.
+    #[test]
+    fn each_asymmetry_moves_its_input() {
+        let plain = MonteCarlo::new(nominal(), asymmetries_only()).unwrap();
+        let draw = plain.draw(SEED, 1);
+        let flown = plain.inputs(&draw).unwrap();
+        let center = |inputs: &FlightInputs| inputs.rocket.layout().unwrap().stages[0].mass.cg_m;
+        let moved = center(&flown) - center(plain.nominal());
+        let [x, y] = draw.cg_lateral_shift_m[0];
+        assert!((moved - DVec3::new(x, y, 0.0)).length() < 1e-14, "{moved}");
+        let line = flown.asymmetries.thrust[0];
+        assert_eq!(line.tilt_rad, draw.thrust_tilt_offset_rad[0]);
+        assert_eq!(line.offset_m, draw.thrust_offset_shift_m[0]);
+        assert_eq!(flown.asymmetries.fins.len(), 1);
+        let fins = &flown.asymmetries.fins[0];
+        assert_eq!(fins.incidence_rad, draw.fin_incidence_offset_rad[0]);
+        // Every number is its own, so none was read in another's place.
+        let mut drawn: Vec<f64> = [x, y]
+            .into_iter()
+            .chain(line.tilt_rad)
+            .chain(line.offset_m)
+            .collect();
+        drawn.extend(&fins.incidence_rad);
+        for (i, a) in drawn.iter().enumerate() {
+            assert!(*a != 0.0 && !drawn[..i].contains(a), "{drawn:?}");
+        }
+
+        // A nominal flight with asymmetries of its own: the draw is added.
+        let mut built = nominal();
+        built.asymmetries = Asymmetries {
+            thrust: vec![ThrustMisalignment {
+                tilt_rad: [0.001, 0.0],
+                offset_m: [0.0, 0.002],
+            }],
+            fins: vec![FinMisalignment {
+                fin_set: fins.fin_set.clone(),
+                incidence_rad: vec![0.003; fins.incidence_rad.len()],
+                slope_per_rad: vec![[0.0, 2.0], [1.0, 2.5]],
+            }],
+        };
+        let built = MonteCarlo::new(built, asymmetries_only()).unwrap();
+        assert_eq!(built.draw(SEED, 1), draw);
+        let flown = built.inputs(&draw).unwrap().asymmetries;
+        let [tilt, offset] = [
+            draw.thrust_tilt_offset_rad[0],
+            draw.thrust_offset_shift_m[0],
+        ];
+        assert_eq!(flown.thrust[0].tilt_rad, [0.001 + tilt[0], tilt[1]]);
+        assert_eq!(flown.thrust[0].offset_m, [offset[0], 0.002 + offset[1]]);
+        for (flown, drawn) in flown.fins[0].incidence_rad.iter().zip(&fins.incidence_rad) {
+            assert_eq!(*flown, 0.003 + drawn);
+        }
+        assert_eq!(flown.fins[0].slope_per_rad, [[0.0, 2.0], [1.0, 2.5]]);
+    }
+
+    /// Each axis, motor and fin draws a normal deviate of its own, of the standard deviation
+    /// asked for and a mean of 0. Over 4,000 draws a standard deviation is known to 1.1% (one
+    /// standard error, `1/√(2n)`), a mean and a correlation to 1.6% (`1/√n`): held to four of
+    /// each.
+    #[test]
+    fn asymmetries_draw_independent_normals_of_the_spread_asked_for() {
+        const DRAWS: u64 = 4_000;
+        let dispersion = asymmetries_only();
+        let mut inputs = nominal();
+        // A second motor beside the first: two thrust lines.
+        let tube = inputs.rocket.configurations[0].motors[0].mount.clone();
+        clustered(&mut inputs.rocket, &tube, 0.04);
+        let run = MonteCarlo::new(inputs, dispersion).unwrap();
+        let mut series: Vec<(f64, Vec<f64>)> = Vec::new();
+        for index in 0..DRAWS {
+            let draw = run.draw(SEED, index);
+            assert_eq!(draw.impulse_scale.len(), 1, "a cluster is one entry");
+            assert_eq!(draw.thrust_tilt_offset_rad.len(), 2, "and two thrust lines");
+            let flat = |sd: f64, pairs: &[[f64; 2]]| {
+                pairs.iter().flatten().map(|v| (sd, *v)).collect::<Vec<_>>()
+            };
+            let mut row = flat(dispersion.cg_lateral_sd_m, &draw.cg_lateral_shift_m);
+            row.extend(flat(
+                dispersion.thrust_tilt_sd_rad,
+                &draw.thrust_tilt_offset_rad,
+            ));
+            row.extend(flat(
+                dispersion.thrust_offset_sd_m,
+                &draw.thrust_offset_shift_m,
+            ));
+            for fin in draw.fin_incidence_offset_rad.iter().flatten() {
+                row.push((dispersion.fin_incidence_sd_rad, *fin));
+            }
+            series.resize(row.len(), (0.0, Vec::new()));
+            for (column, (sd, value)) in series.iter_mut().zip(row) {
+                column.0 = sd;
+                column.1.push(value / sd);
+            }
+        }
+        // One stage's two axes, two motors' tilts and offsets, and Valetudo's three fins.
+        assert_eq!(series.len(), 2 + 4 + 4 + 3);
+        let n = DRAWS as f64;
+        let mean = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(a, b)| a * b).sum::<f64>() / n;
+        let one = vec![1.0; series[0].1.len()];
+        for (i, (sd, values)) in series.iter().enumerate() {
+            assert!(*sd > 0.0);
+            assert!(mean(values, &one).abs() < 4.0 / n.sqrt(), "{i}");
+            let spread = mean(values, values).sqrt();
+            assert!(
+                (spread - 1.0).abs() < 4.0 / (2.0 * n).sqrt(),
+                "{i}: {spread}"
+            );
+            for (j, (_, other)) in series[..i].iter().enumerate() {
+                assert!(mean(values, other).abs() < 4.0 / n.sqrt(), "{i} with {j}");
+            }
+        }
+    }
+
+    /// The motor tube `id` of `rocket` as a cluster of two, `apart_m` between them.
+    fn clustered(rocket: &mut Rocket, id: &str, apart_m: f64) {
+        fn find<'a>(
+            parts: &'a mut [hpr_design::Component],
+            id: &str,
+        ) -> Option<&'a mut hpr_design::Component> {
+            for part in parts {
+                if part.id == id {
+                    return Some(part);
+                }
+                if let Some(found) = find(&mut part.children, id) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        let mut stages = rocket.stages.iter_mut();
+        let tube = stages.find_map(|stage| find(&mut stage.components, id));
+        let hpr_design::Part::InnerTube(tube) = &mut tube.unwrap().part else {
+            unreachable!("the motor is in an inner tube")
+        };
+        tube.cluster_m = vec![[apart_m / 2.0, 0.0], [-apart_m / 2.0, 0.0]];
+    }
+
+    /// Which way leaving asymmetries out errs, straight up in still air: a rocket flown as drawn
+    /// comes down on its pad, and one with any one of the four lands away from it and peaks lower.
+    /// So leaving one out alone reads the landings too near the pad and the apogee too high. (Off a
+    /// tilted rail one error can bring a landing nearer, so there it is the spread that reads
+    /// small: the test below. The fins' spin can shrink what a crooked motor does, so the four
+    /// together needn't add up.)
+    #[test]
+    fn leaving_asymmetries_out_lands_too_near_the_pad_and_peaks_too_high() {
+        let landed = |s: &FlightSummary| s.nose_landing().unwrap().distance_m;
+        let top = |s: &FlightSummary| s.apogee.unwrap().height_above_ground_m;
+        let drawn = straight_up().fly().unwrap();
+        let every = asymmetries_only();
+        let none = Dispersion::default();
+        for (name, dispersion) in [
+            (
+                "center of mass",
+                Dispersion {
+                    cg_lateral_sd_m: every.cg_lateral_sd_m,
+                    ..none
+                },
+            ),
+            (
+                "thrust tilt",
+                Dispersion {
+                    thrust_tilt_sd_rad: every.thrust_tilt_sd_rad,
+                    ..none
+                },
+            ),
+            (
+                "thrust offset",
+                Dispersion {
+                    thrust_offset_sd_m: every.thrust_offset_sd_m,
+                    ..none
+                },
+            ),
+            (
+                "fins",
+                Dispersion {
+                    fin_incidence_sd_rad: every.fin_incidence_sd_rad,
+                    ..none
+                },
+            ),
+        ] {
+            let run = MonteCarlo::new(straight_up(), dispersion)
+                .unwrap()
+                .run(SEED, 12);
+            assert_eq!(run.failed().count(), 0, "{name}");
+            let flights: Vec<_> = run.samples.iter().filter_map(Sample::summary).collect();
+            for flight in &flights {
+                assert!(top(flight) < top(&drawn), "{name}: {}", top(flight));
+            }
+            let mean = flights.iter().map(|f| landed(f)).sum::<f64>() / flights.len() as f64;
+            assert!(mean > landed(&drawn) + 2.0, "{name}: {mean} m");
+        }
+    }
+
+    /// Which way it errs in an ordinary launch, off a tilted rail in wind with the wind and the rail
+    /// scattered too: the landing area drawn without the motor's tilt is too small, the flattering
+    /// side. The same seed gives both runs the same winds and rails.
+    #[test]
+    fn leaving_a_motor_s_tilt_out_draws_too_small_a_landing_area() {
+        let every = every_dispersion();
+        let weather = Dispersion {
+            wind_speed_sd_fraction: every.wind_speed_sd_fraction,
+            wind_heading_sd_rad: every.wind_heading_sd_rad,
+            rail_elevation_sd_rad: every.rail_elevation_sd_rad,
+            rail_azimuth_sd_rad: every.rail_azimuth_sd_rad,
+            ..Dispersion::default()
+        };
+        let built = Dispersion {
+            thrust_tilt_sd_rad: 0.25_f64.to_radians(),
+            ..weather
+        };
+        let area_m2 = |dispersion| {
+            let run = MonteCarlo::new(nominal(), dispersion).unwrap();
+            let landing = run.run(SEED, 16).landing().unwrap();
+            assert_eq!(landing.missing(), 0);
+            landing.ellipse(0.9).unwrap().unwrap().area_m2()
+        };
+        let (drawn, off) = (area_m2(weather), area_m2(built));
+        println!("90% landing ellipse: {drawn} m² as drawn, {off} m² with the tilt");
+        assert!(off > 1.2 * drawn, "{off} m² against {drawn} m²");
+    }
+
+    /// An asymmetry's lists are as long as the design has stages, motors, fin sets and fins, or
+    /// empty, and hold numbers.
+    #[test]
+    fn an_asymmetry_of_the_wrong_length_is_refused() {
+        let run = MonteCarlo::new(nominal(), asymmetries_only()).unwrap();
+        let good = run.draw(SEED, 0);
+        type Field = fn(&mut Draw) -> &mut Vec<[f64; 2]>;
+        let fields: [Field; 3] = [
+            |d| &mut d.cg_lateral_shift_m,
+            |d| &mut d.thrust_tilt_offset_rad,
+            |d| &mut d.thrust_offset_shift_m,
+        ];
+        for field in fields {
+            let mut draw = good.clone();
+            field(&mut draw).push([0.0; 2]);
+            assert!(matches!(
+                run.inputs(&draw),
+                Err(AnalysisError::Length {
+                    length: 2,
+                    expected: 1,
+                    ..
+                })
+            ));
+            let mut draw = good.clone();
+            field(&mut draw)[0][1] = f64::INFINITY;
+            assert!(matches!(
+                run.inputs(&draw),
+                Err(AnalysisError::Domain {
+                    what: "entry of a draw",
+                    ..
+                })
+            ));
+            field(&mut draw).clear();
+            run.inputs(&draw).unwrap();
+        }
+        let mut draw = good.clone();
+        draw.fin_incidence_offset_rad[0].pop();
+        assert!(matches!(
+            run.inputs(&draw),
+            Err(AnalysisError::Length {
+                length: 2,
+                expected: 3,
+                ..
+            })
+        ));
+        let mut draw = good;
+        draw.fin_incidence_offset_rad.push(vec![0.0; 3]);
+        assert!(matches!(
+            run.inputs(&draw),
+            Err(AnalysisError::Length {
+                length: 2,
+                expected: 1,
+                ..
+            })
+        ));
+    }
+
     /// Issue #1220: the wind's scatters are idle in air calm at every height, the delay's when no
     /// motor's timed delay fires anything, the lag's when no device deploys, and only then; a run
     /// given nothing but idle scatters flies the nominal apogee and landing in each of 8 samples.
     #[test]
     fn idle_scatters_are_the_ones_that_change_no_flight() {
-        use IdleScatter::{DeploymentLag, EjectionDelay, WindHeading, WindSpeed};
+        use IdleScatter::{DeploymentLag, EjectionDelay, FinIncidence, WindHeading, WindSpeed};
         let calm = |mut inputs: FlightInputs| {
             inputs.environment = inputs.environment.with_wind(ConstantWind::calm());
             inputs
@@ -2757,6 +3361,19 @@ pub(crate) mod tests {
         let mut mixed = nominal();
         mixed.recovery.push(tumbling.recovery[0].clone());
         assert_eq!(idle(mixed, lag_only), []);
+
+        // The fins: idle on an airframe with none.
+        let fins_only = Dispersion {
+            fin_incidence_sd_rad: 0.004,
+            ..Dispersion::default()
+        };
+        assert_eq!(idle(nominal(), fins_only), []);
+        let mut finless = nominal();
+        for part in &mut finless.rocket.stages[0].components {
+            part.children
+                .retain(|child| !matches!(child.part, hpr_design::Part::FinSet(_)));
+        }
+        assert_eq!(idle(finless, fins_only), [FinIncidence]);
 
         // Each wind scatter alone, and none when its standard deviation is zero.
         let speed_only = Dispersion {

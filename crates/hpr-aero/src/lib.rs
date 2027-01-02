@@ -68,6 +68,7 @@ pub mod drag;
 pub mod error;
 pub mod fin_angle;
 pub mod fins;
+pub mod fins_in_line;
 pub mod model;
 pub mod nose_drag;
 pub mod shock_expansion;
@@ -91,11 +92,12 @@ pub use fins::{
     FinAero, FinGeometry, FinLoading, FinOutline, FinRoll, FinRollTerms, fin_count_factor,
     interference_factor, roll_damping_interference, roll_forcing_interference, roll_sum, side_sum,
 };
+pub use fins_in_line::RearFinSet;
 pub use model::{
-    AeroModel, BodyAero, BodyModel, ComponentNormalForce, FinSetAero, Flow, MAX_CANT_RAD,
-    NORMAL_FORCE_MACH_LIMIT, NormalForce, PodFins, PodSetAero, Roll, SUPERSONIC_JOIN_START_MACH,
-    SUPERSONIC_JOIN_WIDTH_MACH, SupersonicBoattail, SupersonicBody, SupersonicFlare,
-    SupersonicReading, keep_supersonic_tables,
+    AeroModel, BodyAero, BodyModel, ComponentNormalForce, FinIncidence, FinSetAero, Flow,
+    MAX_CANT_RAD, NORMAL_FORCE_MACH_LIMIT, NormalForce, PodFins, PodSetAero, Roll,
+    SUPERSONIC_JOIN_START_MACH, SUPERSONIC_JOIN_WIDTH_MACH, SupersonicBoattail, SupersonicBody,
+    SupersonicFlare, SupersonicReading, keep_supersonic_tables,
 };
 pub use nose_drag::{PressureDragCurve, StoneyNose};
 pub use table::{

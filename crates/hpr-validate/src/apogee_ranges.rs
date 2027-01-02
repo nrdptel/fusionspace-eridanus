@@ -761,6 +761,10 @@ mod tests {
                 wind_speed_sd_fraction: 0.0,
                 wind_heading_sd_rad: 0.0,
                 deployment_lag_sd_s: 0.0,
+                cg_lateral_sd_m: 0.0,
+                thrust_tilt_sd_rad: 0.0,
+                thrust_offset_sd_m: 0.0,
+                fin_incidence_sd_rad: 0.0,
             }
         );
         dispersion.validate().unwrap();

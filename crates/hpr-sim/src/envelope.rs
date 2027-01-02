@@ -47,7 +47,7 @@
 use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 use serde::{Deserialize, Serialize};
 
-use crate::metrics::Peak;
+use crate::metrics::{LeastLowEnd, Peak};
 
 /// The fastest public whole flight compared with an independent reference: OpenRocket 24.12's
 /// *Dual parachute deployment* example, Mach 1.1467, its own top Mach number in
@@ -137,6 +137,11 @@ pub enum EnvelopeFlag {
     /// ([`FlightSummary::min_powered_flight_margin_cal`](crate::FlightSummary::min_powered_flight_margin_cal)).
     /// The rocket is unstable under power, and its apogee is not a prediction.
     UnstableUnderPower {
+        /// That same margin's low end, for a rocket with one fin set behind another
+        /// ([`crate::metrics::LeastMargin::low_end`]): read it first. It doesn't raise the flag,
+        /// which is of the flight as flown.
+        #[serde(default)]
+        low_end: Option<LeastLowEnd>,
         /// The least of that margin while a motor burns, calibers: the static one when it is
         /// below zero, else the flight one.
         #[serde(alias = "static_margin_cal")]
@@ -228,10 +233,11 @@ impl EnvelopeFlag {
     pub fn message(&self) -> String {
         match *self {
             Self::UnstableUnderPower {
+                low_end,
                 margin_cal,
                 at_flight_mach,
             } => format!(
-                "the {} falls to {:.2} calibers at {:.2} s while a motor burns. The \
+                "the {} falls to {} while a motor burns. The \
                  rocket is unstable under power: the air turns it away from its path rather than \
                  back, and its apogee is not a prediction",
                 if at_flight_mach {
@@ -239,8 +245,7 @@ impl EnvelopeFlag {
                 } else {
                     "static margin"
                 },
-                hundredths_down(margin_cal.value),
-                margin_cal.time_s
+                calibers_from(low_end, margin_cal.value, margin_cal.time_s)
             ),
             Self::UnstableWithoutMargin {
                 pitch_moment_slope_per_rad,
@@ -303,7 +308,8 @@ fn below(value: f64, edge: f64) -> bool {
 /// flight past Mach 3.5 raises all three Mach flags, but a flight raises one unstable flag at
 /// most: for a static margin below zero, else for a moment slope above it, else for a flight
 /// margin below zero. So the flight margin only adds a flag to a flight that had none. A NaN peak
-/// raises its flags, so a broken number can't hide one.
+/// raises its flags, so a broken number can't hide one. The margin's low end isn't given here:
+/// [`crate::FlightSummary::envelope_flags`] adds that of the margin that raised the flag.
 #[must_use]
 pub fn flags(
     max_mach: Option<Peak>,
@@ -315,6 +321,7 @@ pub fn flags(
     let mut flags = Vec::new();
     if let Some(margin_cal) = min_powered_static_margin_cal.filter(|peak| below(peak.value, 0.0)) {
         flags.push(EnvelopeFlag::UnstableUnderPower {
+            low_end: None,
             margin_cal,
             at_flight_mach: false,
         });
@@ -328,6 +335,7 @@ pub fn flags(
         min_powered_flight_margin_cal.filter(|peak| below(peak.value, 0.0))
     {
         flags.push(EnvelopeFlag::UnstableUnderPower {
+            low_end: None,
             margin_cal,
             at_flight_mach: true,
         });
@@ -349,6 +357,34 @@ pub fn flags(
         flags.push(EnvelopeFlag::BeyondEnvelope { max_mach });
     }
     flags
+}
+
+/// A least margin below zero and when it came in words, its low end first where it has one (#730),
+/// both rounded down: `-0.30 calibers at 3.00 s`, or `-2.10 calibers at its low end, at 2.50 s, and
+/// to -0.30 at most, at 3.00 s`. The low end's own time is left out where it prints as the
+/// margin's. Alike as printed, as where the sustainer's own margin is the least, the two are one
+/// figure.
+pub(crate) fn calibers_from(low_end: Option<LeastLowEnd>, margin_cal: f64, time_s: f64) -> String {
+    let margin = hundredths_down(margin_cal);
+    let at = format!("at {time_s:.2} s");
+    // The low end's own time, where it prints as another.
+    let own = low_end
+        .map(|low| format!("at {:.2} s", low.time_s))
+        .filter(|own| *own != at);
+    match low_end.map(|low| low.value.filter(|value| !value.is_nan())) {
+        Some(Some(low)) if hundredths_down(low) < margin => {
+            let own = own.map_or_else(String::new, |own| format!(", {own}"));
+            format!(
+                "{:.2} calibers at its low end{own}, and to {margin:.2} at most, {at}",
+                hundredths_down(low)
+            )
+        }
+        None | Some(Some(_)) => format!("{margin:.2} calibers {at}"),
+        Some(None) => {
+            let own = own.map_or_else(String::new, |own| format!(" {own}"));
+            format!("{margin:.2} calibers at most, {at}, with no low end to give{own}")
+        }
+    }
 }
 
 /// `value` rounded down to a hundredth, so a printed margin is never above the model's (#1223):
@@ -376,6 +412,14 @@ mod tests {
             value,
             time_s: 3.0,
             height_above_ground_m: 400.0,
+        })
+    }
+
+    fn low_end(value: Option<f64>) -> Option<LeastLowEnd> {
+        Some(LeastLowEnd {
+            value,
+            time_s: 2.5,
+            height_above_ground_m: 300.0,
         })
     }
 
@@ -490,6 +534,44 @@ mod tests {
              is unstable under power: the air turns it away from its path rather than back, and \
              its apogee is not a prediction"
         );
+        // With one fin set behind another its low end comes first (#730), in the text and in JSON.
+        // The low end's own instant, 2.50 s, isn't the margin's: each figure prints with its own.
+        let of = |low| EnvelopeFlag::UnstableUnderPower {
+            low_end: low_end(low),
+            margin_cal: peak(-0.301).unwrap(),
+            at_flight_mach: false,
+        };
+        assert!(of(Some(-2.1)).message().starts_with(
+            "the static margin falls to -2.10 calibers at its low end, at 2.50 s, and to -0.31 at \
+             most, at 3.00 s while a motor burns. The rocket is unstable"
+        ));
+        // At one instant, the time prints once.
+        let together = |value| {
+            let low = low_end(value).map(|low| LeastLowEnd { time_s: 3.0, ..low });
+            calibers_from(low, -0.301, 3.0)
+        };
+        assert_eq!(
+            together(Some(-2.1)),
+            "-2.10 calibers at its low end, and to -0.31 at most, at 3.00 s"
+        );
+        assert_eq!(
+            together(None),
+            "-0.31 calibers at most, at 3.00 s, with no low end to give"
+        );
+        assert!(
+            of(Some(-0.301))
+                .message()
+                .starts_with("the static margin falls to -0.31 calibers at 3.00 s")
+        );
+        for none in [None, Some(f64::NAN)] {
+            assert!(of(none).message().starts_with(
+                "the static margin falls to -0.31 calibers at most, at 3.00 s, with no low end to \
+                 give at 2.50 s while a motor burns"
+            ));
+        }
+        let text = serde_json::to_string(&of(Some(-2.1))).unwrap();
+        let low_at = text.find("\"low_end\"").unwrap();
+        assert!(low_at < text.find("\"margin_cal\"").unwrap(), "{text}");
         // Rounded down, so the printed margin is never above the model's (#1223).
         let between = flags(None, None, peak(-4.215), None, None)[0];
         assert!(
@@ -526,6 +608,7 @@ mod tests {
             flags(None, None, at_rest, peak(at_speed), slope)
         };
         let own = |value: f64| EnvelopeFlag::UnstableUnderPower {
+            low_end: None,
             margin_cal: peak(value).unwrap(),
             at_flight_mach: true,
         };
@@ -557,6 +640,20 @@ mod tests {
         let json = serde_json::to_value(flag).unwrap();
         assert_eq!(json["at_flight_mach"], true);
         assert_eq!(serde_json::from_value::<EnvelopeFlag>(json).unwrap(), flag);
+        // With one fin set behind another its low end comes first here too (#730).
+        let of = |low| EnvelopeFlag::UnstableUnderPower {
+            low_end: low_end(low),
+            margin_cal: peak(-0.301).unwrap(),
+            at_flight_mach: true,
+        };
+        assert!(of(Some(-2.1)).message().starts_with(
+            "the margin at the flight's own Mach number falls to -2.10 calibers at its low end, at \
+             2.50 s, and to -0.31 at most, at 3.00 s while a motor burns. The rocket is unstable"
+        ));
+        assert!(of(None).message().starts_with(
+            "the margin at the flight's own Mach number falls to -0.31 calibers at most, at 3.00 s, \
+             with no low end to give at 2.50 s while a motor burns"
+        ));
     }
 
     #[test]
@@ -625,8 +722,21 @@ mod tests {
             time_s: 123.456,
             height_above_ground_m: 12_345.6,
         };
+        // The first flag's other words, with a low end and with none to give.
+        for low in [Some(-23.456), None] {
+            for at_flight_mach in [false, true] {
+                let flag = EnvelopeFlag::UnstableUnderPower {
+                    low_end: low_end(low),
+                    margin_cal: wide(-12.345),
+                    at_flight_mach,
+                };
+                let message = flag.message();
+                assert_eq!(long_sentences(&message), [], "{flag:?}: {message}");
+            }
+        }
         let every = [
             EnvelopeFlag::UnstableUnderPower {
+                low_end: None,
                 margin_cal: wide(-12.345),
                 at_flight_mach: true,
             },

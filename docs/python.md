@@ -189,7 +189,9 @@ Line by line:
 - `static_margin_cal(0.0)` is the static stability margin at ignition (0 s), with the air at
   Mach 0 as `hpr sim` and `Flight.summary` take it. A second argument sets the Mach number:
   `static_margin_cal(0.0, 0.3)` reads a few hundredths of a caliber higher, as the fins' lift
-  grows with the Mach number below Mach 0.8.
+  grows with the Mach number below Mach 0.8. On a rocket with one fin set behind another it gives the
+  margin's low end, as the margin reads high there. `margin()` gives both, the low end in
+  `low_end` ([A fin set behind another](physics/aero.md#a-fin-set-behind-another)).
 - `Flight` flies the rocket as soon as it is made. The rail is 1.8 m (5.9 ft) long and leans
   `inclination_deg` above the horizon, 90 by default, toward `heading_deg`, clockwise from north.
 - The landing's `descent_rate_m_s` is how fast it comes down. Its `ground_hit_speed_m_s` is
@@ -288,7 +290,9 @@ zero while a motor burns. Or, where the simulator can give no static margin, it 
 
 Each entry is a dictionary with its `flag`, such as `"beyond_validated_range"`, and the `value`
 that raised it. That's a Mach number, an angle of attack in radians, a margin in calibers, or a
-pitch-moment slope per radian. It also holds its `time_s` and `height_above_ground_m`, and a
+pitch-moment slope per radian. On a rocket with one fin set behind another a margin reads high, so
+`"unstable_under_power"` also holds the `low_end` of the margin that raised it, the static one or the one at the
+flight's own Mach number; read that first. It is `None` for the rest. Each entry also holds its `time_s` and `height_above_ground_m`, and a
 `message`. The list is empty for a flight that raises none.
 
 `flight.issue_warnings` lists the known errors in the simulator's drag, stability or flight path
@@ -668,7 +672,7 @@ The command line flies the same run: `hpr mc validation/fixtures/ork/guides/leve
 
 A test holds the two equal
 ([`test_a_run_is_hpr_mcs_bit_for_bit`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-py/tests/test_montecarlo.py)).
-It flies 40 flights of this design with all eleven inputs scattered. It finds every number of
+It flies 40 flights of this design with all fifteen inputs scattered. It finds every number of
 every column equal, bit for bit, and the two CSV texts equal byte for byte. That holds on one
 platform, with both built in release mode (`maturin develop --release`, `cargo build --release`).
 A debug build's last digits can differ.
@@ -676,7 +680,8 @@ A debug build's last digits can differ.
 `MonteCarlo` issues a `UserWarning` for each standard deviation the run knows changes no flight,
 as `hpr mc` warns of it: `wind_sd_fraction` or `wind_from_sd_deg` when the environment's wind is
 calm at every height, `delay_sd_s` when no recovery device or separation fires on a motor's timed
-ejection delay, and `deployment_lag_sd_s` when no recovery device deploys. A wind function is
+ejection delay, `deployment_lag_sd_s` when no recovery device deploys, and `fin_angle_sd_deg` when
+the airframe has no flat fins. A wind function is
 never taken as calm. The warnings come once the run has flown.
 
 A flight that fails, such as one whose drawn mass is negative, is counted and kept, never
@@ -714,7 +719,7 @@ issues the nominal flight meets, as `Flight.issue_warnings` does. `run.issue_cou
 any flight meets, the ones `hpr mc` warns of: each with `flights`, how many scattered flights meet it, and
 `nominal`, whether the nominal one does.
 
-The eleven inputs, each named for its unit:
+The fifteen inputs, each named for its unit:
 
 | argument | one standard deviation of |
 |---|---|
@@ -729,6 +734,10 @@ The eleven inputs, each named for its unit:
 | `inclination_sd_deg` | the rail's angle above the horizon, degrees |
 | `heading_sd_deg` | the rail's heading, degrees |
 | `deployment_lag_sd_s` | each parachute's lag after its trigger, s |
+| `cg_lateral_sd_m` | each stage's center of mass off the axis, along each of two cross axes, m |
+| `thrust_tilt_sd_deg` | each motor's thrust off the axis, toward each cross axis, degrees |
+| `thrust_offset_sd_m` | each motor's thrust line off the axis, along each cross axis, m |
+| `fin_angle_sd_deg` | each flat fin's own angle error, degrees; a pod's fins and tube fins take none ([A rocket built a little off](physics/asymmetries.md)) |
 
 A `drag` or `wind` function of your own is called from every flight of the run, one call at a
 time. An exception it raises stops the run, and `MonteCarlo` raises it. The calls come in no set
@@ -804,7 +813,7 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 | `set_motor(motor)`, `add_parachute(name, ..., released_by=)` | the motor, and a parachute, cut away once parachute `released_by` is fully open |
 | `mass_properties(time_s=)`, `static_margin_cal(time_s=, mach=)`, `margin(time_s=, mach=)`, `design_json()` | the mass, center of gravity and inertia; the margin, at Mach 0 unless `mach` is given; the design as JSON |
 | `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `tip_off_speed_m_s` (with one rail guide left), `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns` (also as `keys()`), `series`, `flight[name]` and `to_json()` |
-| `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the eleven standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `issue_counts` (how many flights met each), `dispersion`, `columns` (also as `keys()`), `run[name]`, `spread(name)` and `to_csv()` |
+| `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the fifteen standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `issue_counts` (how many flights met each), `dispersion`, `columns` (also as `keys()`), `run[name]`, `spread(name)` and `to_csv()` |
 | `FlightLog.read(path, mapping=, layout=, sheet=, recording=, fip_header=)`, `FlightLog.header_mapping(path, sheet=)` | a flight log, read by its format's own reader, by a column mapping, by a record layout or, for a Raven FIP export below no header, by a FIP header, each a dict or a JSON file's path ([Reading your own logger](your-own-logger.md#from-python)); `sheet=` picks a workbook's sheet, `recording=` a raw dump's recording, each from 0 ([A file of several records](cli.md#a-file-of-several-records)); its `format`, `logger`, `serial_number`, `firmware`, `flight_number`, `time_s`, `altitude_m`, `channels`, `events`, `stated`, `notes`, `to_dict()`, `smoothed()`, [the smoother](physics/smoother.md)'s track, card and [`issues`](physics/smoother.md#its-warnings), and `readings()`, a dict of the readings `hpr analyze` takes, each within its bound, some with a 90% interval, or withheld ([Flight-log readings](physics/log-readings.md#the-90-intervals)), their known [`issues`](physics/log-readings.md#warnings-that-name-an-issue) and the [`sensor_temperature`](physics/log-readings.md#the-altimeters-own-temperature); and what a table's header states, as a mapping to edit |
 | `log.fit(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, tip_off=, height_reads=)` | a least-squares fit of the rocket's simulation to a `FlightLog`, as `hpr fit` runs it: a dict of the `parameters`, each with its `value`, `interval_90` or `no_interval`, what the fit was told (`stated`) and a `caveat` on an interval that fails its test; the `readings` taken from the log, each with its `source` and `provenance`; the `reading_issues` of the log's liftoff and apogee, the fit's own `fit_issues` ([its warnings](physics/flight-fit.md#its-warnings)) and the fitted flight's `issue_warnings`; and `text`, the result as lines to print ([Fitting a simulation to a flight](fitting-a-flight.md#from-python)) |
 | `log.ghost(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, tip_off=, height_reads=, pad=, name=)` | the log's path as a `Ghost` for a 3D viewer, with the rocket's simulated flight beside it, marked as simulated; `log.ghost()` is the log alone. Its `to_json()`, `to_czml()` and `to_gltf()` are text to write to a file, `to_dict()` is the same for a program, and `issue_warnings` are the simulated flight's ([Ghost files](format/ghost-files.md#a-simulated-flight-beside-the-log)) |

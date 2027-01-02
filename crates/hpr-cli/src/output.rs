@@ -778,9 +778,9 @@ pub struct McRun {
     /// The options given above zero that this run knows change no flight, each also warned of in
     /// `warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed
     /// ejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every
-    /// height, and `--deployment-lag-sd` when no recovery device deploys. An option that changes
-    /// nothing in another case isn't listed. `dispersion` still gives them as given; the text's
-    /// `scattered` line leaves them out.
+    /// height, `--deployment-lag-sd` when no recovery device deploys, and `--fin-angle-sd` when the
+    /// airframe has no flat fins. An option that changes nothing in another case isn't listed.
+    /// `dispersion` still gives them as given; the text's `scattered` line leaves them out.
     pub idle_options: Vec<String>,
     /// The run's seed: the same seed, design and options fly the same flights, bit for bit, on
     /// one platform and build.
@@ -813,18 +813,31 @@ pub struct McRun {
     /// The spread of the top airspeed at which each flight opened a recovery device on its stack,
     /// or on the part that keeps the nose, m/s.
     pub deployment_airspeed_m_s: McSpread,
+    /// The spread of the low end of the static margin on the pad, calibers: read it before
+    /// `pad_margin_cal`, which reads high on a rocket with one fin set behind another (#730).
+    /// `null` for any other rocket.
+    pub pad_margin_low_end_cal: Option<McSpread>,
     /// The spread of the static margin on the pad, every motor loaded, calibers (#1249): the
     /// scattered center of gravity and mass move it. A flight that failed, or whose margin is
     /// undefined there, has no value.
     pub pad_margin_cal: McSpread,
+    /// The spread of the low end of the static margin as each flight left the rail, calibers, as
+    /// `pad_margin_low_end_cal`.
+    pub rail_exit_margin_low_end_cal: Option<McSpread>,
     /// The spread of the static margin as each flight left the rail, calibers.
     pub rail_exit_margin_cal: McSpread,
+    /// The spread of the low end of each flight's least static margin, calibers, as
+    /// `pad_margin_low_end_cal`.
+    pub min_margin_low_end_cal: Option<McSpread>,
     /// The spread of each flight's least static margin from the rail exit to apogee or the first
     /// deployment, calibers.
     pub min_margin_cal: McSpread,
+    /// The spread of the low end of each flight's least flight margin, calibers, as
+    /// `pad_margin_low_end_cal`.
+    pub min_flight_margin_low_end_cal: Option<McSpread>,
     /// The spread of each flight's least flight margin over the same span, calibers: the margin
     /// at the flight's own Mach number, where `min_margin_cal`'s is at Mach 0. The text gives it
-    /// where it prints lower.
+    /// where it, or its low end, prints lower.
     pub min_flight_margin_cal: McSpread,
     /// Where the flights landed, as ellipses.
     pub landing: McLanding,
@@ -833,6 +846,11 @@ pub struct McRun {
     /// The flags no flight that flew raised, each with its upper bound: a run of 100 that
     /// raises none still allows up to 2.95%, and a failed flight may have raised any of them.
     pub unraised_flags: Vec<McFlag>,
+    /// How many flights are unstable under power with the margin read at its low end, on a rocket with
+    /// one fin set behind another (#730): `flags` reads the margin itself, which reads high there. A
+    /// low end that can't be given counts, as does a flight `flags` counts as unstable. `null` for
+    /// any other rocket.
+    pub unstable_at_low_end: Option<McFlag>,
     /// The known errors in HPR Sim's drag, stability or flight path that the nominal flight
     /// meets.
     pub issues: Vec<SimIssue>,
@@ -874,11 +892,19 @@ pub struct McDispersion {
     pub heading_sd_deg: f64,
     /// Each recovery device's lag after its trigger, s.
     pub deployment_lag_sd_s: f64,
+    /// Each stage's center of mass off the axis, along each of two directions across it, m.
+    pub cg_lateral_sd_m: f64,
+    /// Each motor's thrust off the axis, in each of two directions across it, degrees.
+    pub thrust_tilt_sd_deg: f64,
+    /// Each motor's thrust line at the nozzle, along each of two directions across the axis, m.
+    pub thrust_offset_sd_m: f64,
+    /// Each fin's angle to the airframe about its set's cant, degrees.
+    pub fin_angle_sd_deg: f64,
 }
 
 impl McDispersion {
     /// Each option as the command line names it, with its value, in the order of the fields.
-    pub(crate) fn options(&self) -> [(&'static str, f64); 11] {
+    pub(crate) fn options(&self) -> [(&'static str, f64); 15] {
         [
             ("--mass-sd", self.mass_sd_fraction),
             ("--cg-sd", self.cg_sd_m),
@@ -891,6 +917,10 @@ impl McDispersion {
             ("--inclination-sd", self.inclination_sd_deg),
             ("--heading-sd", self.heading_sd_deg),
             ("--deployment-lag-sd", self.deployment_lag_sd_s),
+            ("--cg-lateral-sd", self.cg_lateral_sd_m),
+            ("--thrust-tilt-sd", self.thrust_tilt_sd_deg),
+            ("--thrust-offset-sd", self.thrust_offset_sd_m),
+            ("--fin-angle-sd", self.fin_angle_sd_deg),
         ]
     }
 }
@@ -970,12 +1000,22 @@ pub struct McNominal {
     /// The top airspeed at which it opened a recovery device on its stack, or on the part that
     /// keeps the nose, m/s.
     pub deployment_airspeed_m_s: Option<f64>,
+    /// The low end of its static margin on the pad, calibers, for a rocket with one fin set behind
+    /// another (#730).
+    pub pad_margin_low_end_cal: Option<f64>,
     /// Its static margin on the pad, every motor loaded, calibers (#1249).
     pub pad_margin_cal: Option<f64>,
+    /// The low end of its static margin as it left the rail, calibers, as
+    /// `pad_margin_low_end_cal`.
+    pub rail_exit_margin_low_end_cal: Option<f64>,
     /// Its static margin as it left the rail, calibers.
     pub rail_exit_margin_cal: Option<f64>,
+    /// The low end of its least static margin, calibers, as `pad_margin_low_end_cal`.
+    pub min_margin_low_end_cal: Option<f64>,
     /// Its least static margin from the rail exit to apogee or the first deployment, calibers.
     pub min_margin_cal: Option<f64>,
+    /// The low end of its least flight margin, calibers, as `pad_margin_low_end_cal`.
+    pub min_flight_margin_low_end_cal: Option<f64>,
     /// Its least flight margin over the same span, calibers: the margin at the flight's own Mach
     /// number.
     pub min_flight_margin_cal: Option<f64>,
@@ -1186,6 +1226,10 @@ pub struct McExportMeta {
 pub struct SimFlag {
     /// Which flag.
     pub flag: FlagKind,
+    /// For `unstable_under_power` on a rocket with one fin set behind another, the low end of the
+    /// margin in `peak`, which reads high there (#730): read it first. `null` for any other flag or
+    /// rocket.
+    pub low_end: Option<LeastLowEnd>,
     /// The peak that raised it: the top Mach number, for `high_angle_of_attack` the largest
     /// angle of attack that counts, rad, for `unstable_under_power` the least margin while a
     /// motor burns, calibers (the static one when it is below zero, else the one at the flight's
@@ -1621,19 +1665,19 @@ pub struct Summary {
     /// part's devices aren't in it: `recovery` gives each device's own, `opened_airspeed_m_s`.
     pub max_deployment_airspeed_m_s: Option<Peak>,
     /// The least static stability margin, calibers, from the rail exit to apogee or the first
-    /// deployment.
-    pub min_static_margin_cal: Option<Peak>,
+    /// deployment. On a rocket with one fin set behind another, read its `low_end` first (#730).
+    pub min_static_margin_cal: Option<LeastMargin>,
     /// The least flight margin, calibers, over the same span: the margin at the flight's Mach
-    /// number, along the axis. The text gives it where it prints lower than
-    /// `min_static_margin_cal`.
-    pub min_flight_margin_cal: Option<Peak>,
+    /// number, along the axis. The text gives it where it, or its `low_end`, prints lower than
+    /// `min_static_margin_cal`'s.
+    pub min_flight_margin_cal: Option<LeastMargin>,
     /// The least static margin, calibers, over the same span while a motor burns: below zero, the
     /// rocket is unstable under power and `flags` has `unstable_under_power`.
-    pub min_powered_static_margin_cal: Option<Peak>,
+    pub min_powered_static_margin_cal: Option<LeastMargin>,
     /// The least flight margin, calibers, over the same span while a motor burns. Below zero the
     /// rocket is unstable under power at its own speed, though its static margin, at Mach 0, may
     /// stay above zero; `flags` then has `unstable_under_power` too.
-    pub min_powered_flight_margin_cal: Option<Peak>,
+    pub min_powered_flight_margin_cal: Option<LeastMargin>,
     /// The largest pitch-moment slope C_mα, per radian, over the same span while a motor burns,
     /// at instants where the static margin is undefined; null when the margin is defined at
     /// every such instant. Above zero, the air turns the rocket away from its path and `flags`
@@ -1658,10 +1702,10 @@ pub struct Summary {
     /// The least static margin, calibers, from the first separation to apogee or the first
     /// deployment: the sustainer's, on its own diameter. Below zero, `issues` has #670.
     /// Null when no sustainer flew on before apogee.
-    pub min_sustainer_static_margin_cal: Option<Peak>,
+    pub min_sustainer_static_margin_cal: Option<LeastMargin>,
     /// The least flight margin, calibers, over the same span: the sustainer's at the flight's own
     /// Mach number. Below zero, `issues` has #670 too.
-    pub min_sustainer_flight_margin_cal: Option<Peak>,
+    pub min_sustainer_flight_margin_cal: Option<LeastMargin>,
     /// The largest static pitch-moment slope per radian over the same span where the sustainer's
     /// margin is undefined. Above zero, `issues` has #670. Null when the margin is
     /// defined throughout, or no sustainer flew on before apogee.
@@ -1726,6 +1770,35 @@ pub struct Peak {
     pub after_apogee: bool,
 }
 
+/// The least of a stability margin over part of the flight, and when it came.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
+pub struct LeastMargin {
+    /// The least of the margin's low end over the same span: read it first, as `value` counts each
+    /// fin set as if it flew alone and so reads high (#730). `null` for a rocket with no fin set
+    /// behind another.
+    pub low_end: Option<LeastLowEnd>,
+    /// The least margin, calibers.
+    pub value: f64,
+    /// When, s after launch.
+    pub time_s: f64,
+    /// The height above the launch site then, m.
+    pub height_above_ground_m: f64,
+    /// Whether it came after apogee, in the fall: never, as the span ends there.
+    pub after_apogee: bool,
+}
+
+/// The least of a margin's low end over part of the flight.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
+pub struct LeastLowEnd {
+    /// The least low end, calibers, never above the least margin beside it; `null` when at some
+    /// instant no margin can be given at the low end.
+    pub value: Option<f64>,
+    /// When, s after launch.
+    pub time_s: f64,
+    /// The height above the launch site then, m.
+    pub height_above_ground_m: f64,
+}
+
 /// A metric's extreme over the flight of one part that came apart from the rocket.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
 pub struct BodyPeak {
@@ -1782,6 +1855,9 @@ pub struct Margin {
     /// the weakest plane's. A rocket with a fin set of one or two fins has a margin in each
     /// plane, and this is its least; any other has one margin, given at 0.
     pub roll_rad: f64,
+    /// The margin's low end: read it first, as the figures below count each fin set as if it flew
+    /// alone, so the margin reads high (#730). `null` for a rocket with no fin set behind another.
+    pub low_end: Option<LowEnd>,
     /// The normal-force slope `C_Nα` on the reference area, per radian.
     pub normal_force_slope_per_rad: f64,
     /// The sum of the parts' slope magnitudes, per radian: the scale the net slope is judged by.
@@ -1792,6 +1868,24 @@ pub struct Margin {
     pub cp_station_m: Option<f64>,
     /// The margin, calibers: positive with the center of pressure aft of the center of mass;
     /// `null` when the net slope is too small for the quotient to mean anything.
+    pub margin_cal: Option<f64>,
+}
+
+/// The low end of a stability margin: each fin set that flies behind another keeps only a low
+/// share of its lift, set from two tunnel tests and theory, where that lowers the margin. They cover few models,
+/// so it is no bound.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
+pub struct LowEnd {
+    /// The direction the air crosses the rocket in, rad: the low end's own weakest plane's.
+    pub roll_rad: f64,
+    /// The normal-force slope `C_Nα` then, per radian.
+    pub normal_force_slope_per_rad: f64,
+    /// The pitch-moment slope about the center of mass then, per radian; negative restores.
+    pub pitch_moment_slope_per_rad: f64,
+    /// The center of pressure then, m aft of the nose tip; `null` when the margin is.
+    pub cp_station_m: Option<f64>,
+    /// The margin's low end, calibers, never above the margin; `null` when the net slope is then
+    /// too small for the quotient to mean anything.
     pub margin_cal: Option<f64>,
 }
 

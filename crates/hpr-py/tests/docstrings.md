@@ -142,6 +142,8 @@ Each is a dictionary of:
 - `flag`: `"unstable_under_power"`, `"unstable_without_margin"`,
   `"beyond_validated_range"`, `"high_angle_of_attack"`, `"outside_core_band"` or
   `"beyond_envelope"`.
+- `low_end`, the low end of the margin in `value`. It's for `"unstable_under_power"` on a rocket
+  with one fin set behind another, where `value` reads high: read it first. `None` for the rest.
 - `value`, the peak that raised it. It's a stability margin in calibers, a pitch-moment slope
   per radian, a Mach number or an angle of attack in radians.
 - `time_s` and `height_above_ground_m`, the peak's.
@@ -610,7 +612,8 @@ in `environment`. Each flight's inputs are drawn at random about the nominal fli
 heading_deg=0.0, drag_table=None, drag=None, tip_off=True, mass_sd_fraction=0.0, cg_sd_m=0.0,
 drag_sd_fraction=0.0, impulse_sd_fraction=0.0, burn_time_sd_fraction=0.0, delay_sd_s=0.0,
 wind_sd_fraction=0.0, wind_from_sd_deg=0.0, inclination_sd_deg=0.0, heading_sd_deg=0.0,
-deployment_lag_sd_s=0.0)`: the rocket, the environment and the rail as `Flight` takes them.
+deployment_lag_sd_s=0.0, cg_lateral_sd_m=0.0, thrust_tilt_sd_deg=0.0, thrust_offset_sd_m=0.0,
+fin_angle_sd_deg=0.0)`: the rocket, the environment and the rail as `Flight` takes them.
 The keyword arguments after `tip_off` are standard deviations, one for each input the run
 scatters, each 0 (not scattered) unless given. They're `hpr mc`'s options, with the same names
 as its JSON output:
@@ -621,14 +624,20 @@ as its JSON output:
 - each stage's center of mass, m.
 - each motor's ejection delay and each parachute's lag after its trigger, s.
 - the wind's direction and the rail's angle and heading, degrees.
+- each stage's center of mass off the axis and each motor's thrust line at its nozzle, m, and
+  each motor's thrust angle to the axis, degrees. Each is one direction's: two are drawn, across
+  the axis at right angles.
+- each flat fin's angle to the airframe, degrees, about its set's cant. A pod's fins and tube
+  fins take none.
 
 Each input is drawn from a normal distribution about its nominal value, independently. The
 guide's Monte Carlo page says what each does and where to find numbers for them. A
 `UserWarning` is issued for each one given that the run knows changes no flight:
 `wind_sd_fraction` or `wind_from_sd_deg` when the environment's wind is calm at every height (a
 wind function is never taken as calm), `delay_sd_s` when no recovery device or separation
-fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
-deploys. The warnings come once the run has flown.
+fires on a motor's timed ejection delay, `deployment_lag_sd_s` when no recovery device deploys,
+and `fin_angle_sd_deg` when the airframe has no flat fins. The warnings come once the run has
+flown.
 
 The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own. There
 are as many as the machine runs at once, unless `RAYON_NUM_THREADS` says otherwise. Ctrl-C stops
@@ -644,8 +653,8 @@ The run reads as a dictionary of NumPy arrays: `run["apogee_m"]`. Each array is 
 `hpr mc --export`'s table, one value per flight in index order. `columns` lists them: what each
 flight drew and what it came to. A number is a `float64` array, NaN where a flight has none (a
 failed flight, or a peak its flight didn't reach). `index` is a `uint64` array. `outcome`,
-`failed_at`, `reason`, `termination` and `flags` are arrays of strings, empty where a flight
-has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
+`failed_at`, `reason`, `termination`, `margin_low_end` and `flags` are arrays of strings, empty
+where a flight has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
 Leave out the flights whose `outcome` is `failed` before taking a share of `flags`, or count
 each as raising it for the most the share could be.
 
@@ -956,6 +965,10 @@ dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_stat
 meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
 `static_margin_cal`'s is.
 
+On a rocket with one fin set behind another, `low_end` holds the same figures at the
+margin's low end. Read it first, as `margin_cal` reads high there (issue #730). It's `None`
+on any other rocket.
+
 ### `Rocket.mass_properties`
 
 The mass, center of gravity and inertia `time_s` after launch, each motor burning from its own
@@ -992,6 +1005,10 @@ makes some planes weaker than others. `None` where the rocket has no normal forc
 center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
 their static margin. Below Mach 0.8 the fins' lift grows with the Mach number, so the margin
 at Mach 0.3 reads a few hundredths of a caliber higher.
+
+On a rocket with one fin set behind another, as a two-stage stack has, it's the margin's low
+end. The margin that counts each set as if it flew alone reads high (issue #730).
+`margin` gives both.
 
 ## `materials`
 

@@ -5652,6 +5652,10 @@ fn the_validated_range_is_the_fastest_public_reference() {
         // leaves the rail. Its one Mach number a flight is the Mach number there, 0.16 at most,
         // so it never sets the fastest reference.
         "tip-off-model.json",
+        // What a small build error moves in HPR Sim against RocketPy (M1.14f1): one code against
+        // another on one declared drag coefficient, compared at the apogee, the landing and
+        // burnout. The Mach numbers of its one-fin slopes are a table's, not a flight's.
+        "asymmetries.json",
         // What HPR Sim's tip-off phase moves on the real flights (M1.14b14): the flights
         // `real-flights.json` already holds, flown again with and without the phase, and the
         // private collection's aggregate. Apogees and errors only: no Mach number in it.

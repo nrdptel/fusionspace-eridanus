@@ -43,6 +43,7 @@ use hpr_design::checks::has_errors;
 use hpr_design::{LaidOut, Rocket};
 use serde::{Deserialize, Serialize};
 
+use crate::asymmetry::Asymmetries;
 use crate::dynamics::{Conditions, Evaluation, Phase, Vehicle};
 use crate::environment::Environment;
 use crate::error::SimError;
@@ -341,6 +342,8 @@ pub struct Simulation {
     recovery_held: bool,
     /// Whether the flight has a tip-off phase ([`Simulation::with_tip_off`]).
     tip_off: bool,
+    /// The rocket's asymmetries as built ([`Simulation::with_asymmetries`]).
+    asymmetries: Asymmetries,
 }
 
 impl Simulation {
@@ -430,6 +433,7 @@ impl Simulation {
             aero_overridden: false,
             recovery_held: false,
             tip_off: true,
+            asymmetries: Asymmetries::default(),
         })
     }
 
@@ -592,6 +596,12 @@ impl Simulation {
     /// [adr-349]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0349-m2-3c6-in-four-the-public-nose-probe-first.md
     pub fn with_thrust_history(mut self, history: ThrustHistory) -> Result<Self, SimError> {
         Self::takes_history("thrust", self.parts(), self.moves_parts())?;
+        if self.asymmetries.moves_thrust() {
+            return Err(SimError::History {
+                history: "thrust",
+                why: Self::NO_THRUST_LINE,
+            });
+        }
         let Some(nozzle_m) = self.vehicle.lit_nozzle_mean_m() else {
             return Err(SimError::History {
                 history: "thrust",
@@ -620,6 +630,45 @@ impl Simulation {
         Self::takes_history("mass", self.parts(), self.moves_parts())?;
         self.vehicle.histories.mass = Some(history);
         Ok(self)
+    }
+
+    /// Why a thrust history and a misaligned motor don't fly together.
+    const NO_THRUST_LINE: &'static str = "the flight has a misaligned motor, and a history is \
+                                          the whole stack's thrust, with no motor's own";
+
+    /// Flies the rocket with `asymmetries`, as it was built and not as it was drawn: motors whose
+    /// thrust is tilted or off the nozzle's center, and fins off their set's cant
+    /// ([`crate::asymmetry`]). They replace any given before; [`Asymmetries::default`] takes them
+    /// away. A sustainer keeps its own motors' and fins' after a powered separation. A center of
+    /// gravity off the axis is the design's ([`hpr_design::Overrides::cg_xy_m`]).
+    ///
+    /// # Errors
+    ///
+    /// [`SimError::Domain`] for a list of thrust misalignments that isn't one per motor, a tilt
+    /// past [`crate::MAX_THRUST_TILT_RAD`], a fin past [`hpr_aero::MAX_CANT_RAD`] with its set's
+    /// cant, or a value that isn't finite; [`SimError::Asymmetry`] for a fin set the design hasn't
+    /// got, one named twice, one in a pod, or one given another number of incidences than it has
+    /// fins; and [`SimError::History`] for a misaligned motor on a flight with a thrust history,
+    /// which is the whole stack's thrust.
+    pub fn with_asymmetries(mut self, asymmetries: Asymmetries) -> Result<Self, SimError> {
+        if self.vehicle.histories.thrust.is_some() && asymmetries.moves_thrust() {
+            return Err(SimError::History {
+                history: "thrust",
+                why: Self::NO_THRUST_LINE,
+            });
+        }
+        let motors = self.vehicle.assembly.motors.len();
+        let area_m2 = self.vehicle.aero.reference_area_m2();
+        self.vehicle
+            .misalign(&asymmetries, (motors, area_m2), 0..motors, true)?;
+        self.asymmetries = asymmetries;
+        Ok(self)
+    }
+
+    /// The asymmetries flown ([`Self::with_asymmetries`]): none unless given.
+    #[must_use]
+    pub fn asymmetries(&self) -> &Asymmetries {
+        &self.asymmetries
     }
 
     /// The thrust and mass histories flown in place of the flight's own, if given.
@@ -1507,6 +1556,7 @@ impl Simulation {
             aero_overridden: self.aero_overridden,
             recovery_held: true,
             tip_off: self.tip_off,
+            asymmetries: self.asymmetries.clone(),
         }
     }
 
@@ -2340,7 +2390,19 @@ impl Simulation {
                     )?;
                     let lit_here = model.motors.iter().map(|&index| lit[index]).collect();
                     let aero = model.aero.with_drag_scale(self.vehicle.aero.drag_scale())?;
-                    let flown = Vehicle::lit(model.assembly, aero, lit_here)?;
+                    let mut flown = Vehicle::lit(model.assembly, aero, lit_here)?;
+                    if !self.asymmetries.is_none() {
+                        let stack = (
+                            self.vehicle.assembly.motors.len(),
+                            self.vehicle.aero.reference_area_m2(),
+                        );
+                        flown.misalign(
+                            &self.asymmetries,
+                            stack,
+                            model.motors.iter().copied(),
+                            false,
+                        )?;
+                    }
                     // The part it drops is the next body, flown alone: the nose's flies on, and those
                     // dropped before have flown.
                     opened[staged] = true;

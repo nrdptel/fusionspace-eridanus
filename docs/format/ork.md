@@ -3037,7 +3037,7 @@ OpenRocket's on ordinary hobby rockets.
   taken with the air along the rocket's axis (the 0° plane), as OpenRocket's is, not in HPR Sim's
   weakest plane. On `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment* it is +3.74
   calibers along the axis. There `hpr sim` prints a least margin of −4.21 calibers in the weakest
-  plane. The *Tube fin rocket*'s margin
+  plane, and [a low end](../physics/aero.md#a-fin-set-behind-another) of −6.46. The *Tube fin rocket*'s margin
   is 1.08 calibers short of OpenRocket's. The two codes' tube fins differ
   ([Tube fins](../physics/aero.md#tube-fins)). The three-stage example's three are 0.039 to 0.058
   calibers below OpenRocket's, about as much as HPR Sim's center of mass sits further aft there. The
@@ -3137,7 +3137,8 @@ OpenRocket's on ordinary hobby rockets.
 
   Since [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), HPR Sim's printed
   margin is the weakest direction's. `hpr sim` prints this configuration's least margin as
-  −4.21 calibers, at the separation (0.86 s), where it printed +1.56 before
+  −4.21 calibers, at the separation (0.86 s), where it printed +1.56 before. Its
+  [low end](../physics/aero.md#a-fin-set-behind-another), given first, is −6.46 at 0.30 s
   ([Stability margin](../physics/metrics.md#stability-margins)).
 
 **Why most apogees read low.** A flat base's drag coefficient is higher in HPR Sim than in
@@ -3503,8 +3504,8 @@ path and climbs, on this configuration and on `[C6-7; B6-0]`. That holds off the
 With the force HPR Sim gave its fins before, this configuration turned over off the rod, at 2.05 s,
 and not off the rail ([the decision][adr-494]). So the apogee `hpr sim` prints rests on how the
 fins' force grows with the angle, which no flight of an unstable sustainer checks
-([evidence row G17](../evidence.md#g17)). `hpr sim` prints the least margin of −4.21 calibers with
-a warning. The warning says the rocket is unstable under power and its apogee is not a prediction
+([evidence row G17](../evidence.md#g17)). `hpr sim` prints the least margin of −4.21 calibers, its
+[low end](../physics/aero.md#a-fin-set-behind-another) first, with a warning. The warning says the rocket is unstable under power and its apogee is not a prediction
 ([Flight metrics: unstable under power](../physics/metrics.md#unstable-under-power);
 [#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)).
 

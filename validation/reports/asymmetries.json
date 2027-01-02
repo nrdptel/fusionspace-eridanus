@@ -1,0 +1,6063 @@
+{
+  "bar": {
+    "floor_percent_of_apogee": 0.1,
+    "fraction_of_rocketpys_move": 0.05,
+    "judged_on": "recorded_normal_force"
+  },
+  "evaluation": "what a small build error moves in HPR Sim against RocketPy: each rocket of the reference flown in HPR Sim as drawn and with one error at a time, on RocketPy's normal force as the reference records it and on HPR Sim's own; moved is the flight with the error less the one without, each code's own, and differences are HPR Sim's moves less RocketPy's, as vectors, each beside its bar; traced is the same with two known differences taken away, HPR Sim on RocketPy's force slope for a turned fin and RocketPy's spin damped by Barrowman's integral along the span and his factor for the body",
+  "flights": [
+    {
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 2613.772457789892,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128350848289235,
+          "apogee_height_m": 0.06928375586039692,
+          "apogee_point_bar_m": 6.088432120752288,
+          "apogee_point_m": 0.7094644148382083,
+          "landing_point_bar_m": 6.920042237451849,
+          "landing_point_m": 1.2211468745145904,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 7.1729792202731915,
+          "apogee_point_m": [
+            -87.07116654384475,
+            -86.13337354471446
+          ],
+          "burnout_roll_rate_rad_s": 4.918446268799347e-20,
+          "burnout_turn_deg": 1.7290292676308676,
+          "landing_point_m": [
+            -98.98924476451151,
+            -98.1223598408036
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128350848289235,
+          "apogee_height_m": 0.09587313913471007,
+          "apogee_point_bar_m": 6.088432120752288,
+          "apogee_point_m": 0.1486365166491975,
+          "landing_point_bar_m": 6.920042237451849,
+          "landing_point_m": 0.3510609093782146,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 7.146389836998878,
+          "apogee_point_m": [
+            -86.48577396540796,
+            -85.51112507990882
+          ],
+          "burnout_roll_rate_rad_s": -1.1266330729840856e-20,
+          "burnout_turn_deg": 1.7178259332338188,
+          "landing_point_m": [
+            -98.54835216264527,
+            -96.67463388908823
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 7.242262976133588,
+        "apogee_point_m": [
+          -86.60755979667739,
+          -85.59633673042458
+        ],
+        "burnout_roll_rate_rad_s": 5.691980448100098e-22,
+        "burnout_turn_deg": 1.7203712789313237,
+        "landing_point_m": [
+          -98.80387640017909,
+          -96.91536429042179
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8350848289233
+    },
+    {
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 2613.772457789892,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128350848289235,
+          "apogee_height_m": 0.2468380758209605,
+          "apogee_point_bar_m": 10.40035609501312,
+          "apogee_point_m": 2.5122860357444075,
+          "landing_point_bar_m": 11.834627882029025,
+          "landing_point_m": 3.254312359776556,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 9.40514541578932,
+          "apogee_point_m": [
+            -149.41557258376932,
+            -148.297812243897
+          ],
+          "burnout_roll_rate_rad_s": -5.0434544283712e-20,
+          "burnout_turn_deg": 2.9666305226526695,
+          "landing_point_m": [
+            -169.64165654011606,
+            -169.2150574120056
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128350848289235,
+          "apogee_height_m": 0.2915028438515037,
+          "apogee_point_bar_m": 10.40035609501312,
+          "apogee_point_m": 0.5091406304293945,
+          "landing_point_bar_m": 11.834627882029025,
+          "landing_point_m": 0.8818272603042624,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 9.360480647758777,
+          "apogee_point_m": [
+            -147.3180079615607,
+            -146.13047731085874
+          ],
+          "burnout_roll_rate_rad_s": 2.615354030905069e-20,
+          "burnout_turn_deg": 2.925440736557969,
+          "landing_point_m": [
+            -167.9409663409865,
+            -165.53779346172746
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 9.651983491610281,
+        "apogee_point_m": [
+          -147.7170058372597,
+          -146.44674440801197
+        ],
+        "burnout_roll_rate_rad_s": 2.5635998107732913e-20,
+        "burnout_turn_deg": 2.9333588579268097,
+        "landing_point_m": [
+          -168.58920680934006,
+          -166.13562588992494
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8350848289233
+    },
+    {
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 2613.772457789892,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128350848289235,
+          "apogee_height_m": 0.13950110615951417,
+          "apogee_point_bar_m": 5.854609919127648,
+          "apogee_point_m": 0.5792924033039425,
+          "landing_point_bar_m": 6.613770929648237,
+          "landing_point_m": 0.5369014614645551,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -11.2299668902956,
+          "apogee_point_m": [
+            84.06616164321112,
+            82.33678472049274
+          ],
+          "burnout_roll_rate_rad_s": 0.000283465205431607,
+          "burnout_turn_deg": 1.693229023218409,
+          "landing_point_m": [
+            95.36265060277807,
+            92.43701058410397
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128350848289235,
+          "apogee_height_m": 0.04896881477679926,
+          "apogee_point_bar_m": 5.854609919127648,
+          "apogee_point_m": 0.2123132191823366,
+          "landing_point_bar_m": 6.613770929648237,
+          "landing_point_m": 0.36431810321299335,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -11.139434598912885,
+          "apogee_point_m": [
+            83.49624418162361,
+            81.7889344014734
+          ],
+          "burnout_roll_rate_rad_s": 0.0002840584029364508,
+          "burnout_turn_deg": 1.6823404757764162,
+          "landing_point_m": [
+            94.73964832099341,
+            91.78769834176364
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -11.090465784136086,
+        "apogee_point_m": [
+          83.63611114637058,
+          81.94866584863405
+        ],
+        "burnout_roll_rate_rad_s": 0.00037252849496741217,
+        "burnout_turn_deg": 1.6856355364759648,
+        "landing_point_m": [
+          95.00887276820634,
+          92.03314869794917
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8350848289233
+    },
+    {
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 2613.772457789892,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128361181103257,
+          "apogee_height_m": 1.3930456979087467,
+          "apogee_point_bar_m": 6.964383234060515,
+          "apogee_point_m": 3.0990754626001795,
+          "landing_point_bar_m": 8.0601345384131,
+          "landing_point_m": 3.529374190843302,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -17.403774640473785,
+          "apogee_point_m": [
+            -102.19694042834725,
+            99.13515774430942
+          ],
+          "burnout_roll_rate_rad_s": 3.000127399437579e-16,
+          "burnout_turn_deg": 1.4533749816805859,
+          "landing_point_m": [
+            -118.93435801103789,
+            113.97569738319703
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128361181103257,
+          "apogee_height_m": 0.8654854926398912,
+          "apogee_point_bar_m": 6.964383234060515,
+          "apogee_point_m": 0.25245921566568896,
+          "landing_point_bar_m": 8.0601345384131,
+          "landing_point_m": 0.3843913198112893,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -16.87621443520493,
+          "apogee_point_m": [
+            -99.76921334825754,
+            96.88581037627023
+          ],
+          "burnout_roll_rate_rad_s": 2.9987285148549067e-16,
+          "burnout_turn_deg": 1.429882564161278,
+          "landing_point_m": [
+            -116.08206384854141,
+            111.31134690936562
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -16.010728942565038,
+        "apogee_point_m": [
+          -99.83416875699518,
+          97.12977031242832
+        ],
+        "burnout_roll_rate_rad_s": -1.3676740623340518e-6,
+        "burnout_turn_deg": 1.4305500251240764,
+        "landing_point_m": [
+          -116.29763192913727,
+          111.62960323589266
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8361181103255,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128361181103257,
+          "apogee_height_m": 0.8776221224684377,
+          "apogee_point_bar_m": 6.964383234060515,
+          "apogee_point_m": 0.19023923819018065,
+          "landing_point_bar_m": 8.0601345384131,
+          "landing_point_m": 0.2976693170308683,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -16.888351065033476,
+          "apogee_point_m": [
+            -99.82532118742662,
+            96.9397369252041
+          ],
+          "burnout_roll_rate_rad_s": 2.9948993170740026e-16,
+          "burnout_turn_deg": 1.430722527024437,
+          "landing_point_m": [
+            -116.14698961560855,
+            111.3728661803741
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -16.010728942565038,
+          "apogee_point_m": [
+            -99.83416875699518,
+            97.12977031242832
+          ],
+          "burnout_roll_rate_rad_s": -1.3676740623340518e-6,
+          "burnout_turn_deg": 1.4305500251240764,
+          "landing_point_m": [
+            -116.29763192913727,
+            111.62960323589266
+          ]
+        }
+      }
+    },
+    {
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 2613.772457789892,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128361181103257,
+          "apogee_height_m": 0.48387392785070915,
+          "apogee_point_bar_m": 2.6128361181103257,
+          "apogee_point_m": 2.488983913035702,
+          "landing_point_bar_m": 2.6128361181103257,
+          "landing_point_m": 2.840207636302321,
+          "past": [
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.6398436098415914,
+          "apogee_point_m": [
+            -6.928094400744499,
+            28.339157705605544
+          ],
+          "burnout_roll_rate_rad_s": -1.6313924352968208,
+          "burnout_turn_deg": 0.3979550652571525,
+          "landing_point_m": [
+            -7.8148630980818865,
+            31.900524347143914
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128361181103257,
+          "apogee_height_m": 0.4788157086031788,
+          "apogee_point_bar_m": 2.6128361181103257,
+          "apogee_point_m": 2.4158625493832306,
+          "landing_point_bar_m": 2.6128361181103257,
+          "landing_point_m": 2.709206995099209,
+          "past": [
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.634785390594061,
+          "apogee_point_m": [
+            -6.974745585050473,
+            28.264061957092736
+          ],
+          "burnout_roll_rate_rad_s": -1.6313922336936328,
+          "burnout_turn_deg": 0.3970086505403747,
+          "landing_point_m": [
+            -7.8447300991433355,
+            31.76893206047214
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.1559696819908822,
+        "apogee_point_m": [
+          -6.851132755455377,
+          25.851363939131943
+        ],
+        "burnout_roll_rate_rad_s": -2.3157681185537666,
+        "burnout_turn_deg": 0.3486707440004147,
+        "landing_point_m": [
+          -7.777233222722161,
+          29.060566000655285
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8361181103255,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.6128361181103257,
+          "apogee_height_m": 0.2065909860702959,
+          "apogee_point_bar_m": 2.6128361181103257,
+          "apogee_point_m": 0.05916753768433538,
+          "landing_point_bar_m": 2.6128361181103257,
+          "landing_point_m": 0.030728500411961422,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.636527748186836,
+          "apogee_point_m": [
+            -6.9721889670742785,
+            28.27494103196335
+          ],
+          "burnout_roll_rate_rad_s": -1.6313840398734933,
+          "burnout_turn_deg": 0.39712630717976105,
+          "landing_point_m": [
+            -7.841758205567054,
+            31.781142251303777
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.42993676211654,
+          "apogee_point_m": [
+            -6.98340914483692,
+            28.333034965610523
+          ],
+          "burnout_roll_rate_rad_s": -1.6310796921660082,
+          "burnout_turn_deg": 0.3972872417739495,
+          "landing_point_m": [
+            -7.8619377132679205,
+            31.804316120348858
+          ]
+        }
+      }
+    },
+    {
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 2613.8552071143913,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612839604794714,
+          "apogee_height_m": 0.036134839948772424,
+          "apogee_point_bar_m": 6.606915882509625,
+          "apogee_point_m": 1.637852507763585,
+          "landing_point_bar_m": 7.522218098689411,
+          "landing_point_m": 2.07198222323629,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.759824475922869,
+          "apogee_point_m": [
+            -130.5000386222882,
+            -0.33400029316544533
+          ],
+          "burnout_roll_rate_rad_s": -1.8555866085103492e-20,
+          "burnout_turn_deg": 1.836648219738202,
+          "landing_point_m": [
+            -148.37411309445812,
+            -0.5565390563446044
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612839604794714,
+          "apogee_height_m": 0.10433754306995979,
+          "apogee_point_bar_m": 6.606915882509625,
+          "apogee_point_m": 0.26680727474132926,
+          "landing_point_bar_m": 7.522218098689411,
+          "landing_point_m": 0.4719705063636049,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.8280271790440565,
+          "apogee_point_m": [
+            -131.87373727849774,
+            -0.3740148333043294
+          ],
+          "burnout_roll_rate_rad_s": -5.68691170394188e-20,
+          "burnout_turn_deg": 1.8570110344511264,
+          "landing_point_m": [
+            -149.9738151513794,
+            -0.6198140073659033
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -2.7236896359740967,
+        "apogee_point_m": [
+          -132.13788927266572,
+          -0.3364669194877479
+        ],
+        "burnout_roll_rate_rad_s": -1.475808076158907e-20,
+        "burnout_turn_deg": 1.8610321634657403,
+        "landing_point_m": [
+          -150.4428598583716,
+          -0.6722851586750949
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.839604794714
+    },
+    {
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 2613.8552071143913,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612839604794714,
+          "apogee_height_m": 0.10190956996575551,
+          "apogee_point_bar_m": 12.407566044090975,
+          "apogee_point_m": 5.951032069916061,
+          "landing_point_bar_m": 14.112612901628655,
+          "landing_point_m": 7.132827913336354,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -9.374606740671425,
+          "apogee_point_m": [
+            -242.19665004533425,
+            -1.3279319881483502
+          ],
+          "burnout_roll_rate_rad_s": 4.6671043621519384e-20,
+          "burnout_turn_deg": 3.414172672964379,
+          "landing_point_m": [
+            -275.1122704638269,
+            -2.1317240515994627
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612839604794714,
+          "apogee_height_m": 0.3640566678823234,
+          "apogee_point_bar_m": 12.407566044090975,
+          "apogee_point_m": 1.0083670510325669,
+          "landing_point_bar_m": 14.112612901628655,
+          "landing_point_m": 1.4520668939657417,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -9.840572978519504,
+          "apogee_point_m": [
+            -247.14395823005367,
+            -1.4534293205184667
+          ],
+          "burnout_roll_rate_rad_s": 1.0569914120774685e-19,
+          "burnout_turn_deg": 3.4867110939582595,
+          "landing_point_m": [
+            -280.79071317838844,
+            -2.3180070126904866
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -9.47651631063718,
+        "apogee_point_m": [
+          -248.14761552745293,
+          -1.3560838584499493
+        ],
+        "burnout_roll_rate_rad_s": 2.0555621196876892e-19,
+        "burnout_turn_deg": 3.5010455724014653,
+        "landing_point_m": [
+          -282.24277399240566,
+          -2.313804995677515
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.839604794714
+    },
+    {
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 2613.8552071143913,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612839604794714,
+          "apogee_height_m": 0.04060704791891112,
+          "apogee_point_bar_m": 6.417788784458087,
+          "apogee_point_m": 1.63342500805979,
+          "landing_point_bar_m": 7.302378437734148,
+          "landing_point_m": 2.08392334094468,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.2668704967782105,
+          "apogee_point_m": [
+            126.72167094547586,
+            -0.4196464073128823
+          ],
+          "burnout_roll_rate_rad_s": 0.00048084592648576705,
+          "burnout_turn_deg": 1.8008914876430435,
+          "landing_point_m": [
+            143.96233723895094,
+            -0.6431591182160901
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612839604794714,
+          "apogee_height_m": 0.10290924293531134,
+          "apogee_point_bar_m": 6.417788784458087,
+          "apogee_point_m": 0.2725375868676178,
+          "landing_point_bar_m": 7.302378437734148,
+          "landing_point_m": 0.49315333345516654,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.3291726917946107,
+          "apogee_point_m": [
+            128.0860805449745,
+            -0.46166540099056874
+          ],
+          "burnout_roll_rate_rad_s": 0.00046701574401357816,
+          "burnout_turn_deg": 1.8210568381140424,
+          "landing_point_m": [
+            145.5538588459283,
+            -0.7072735143277669
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -2.2262634488592994,
+        "apogee_point_m": [
+          128.3550951094984,
+          -0.41798588256784797
+        ],
+        "burnout_roll_rate_rad_s": 0.0007251445769788618,
+        "burnout_turn_deg": 1.8251294997195178,
+        "landing_point_m": [
+          146.0460053048988,
+          -0.6757763204731191
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.839604794714
+    },
+    {
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 2613.8552071143913,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612840047742748,
+          "apogee_height_m": 1.2935887924036251,
+          "apogee_point_bar_m": 6.776295400474524,
+          "apogee_point_m": 1.4149283673981854,
+          "landing_point_bar_m": 7.785335562080704,
+          "landing_point_m": 1.6846514080920372,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.852051676689825,
+          "apogee_point_m": [
+            0.1566442303152984,
+            136.94074069966632
+          ],
+          "burnout_roll_rate_rad_s": 3.1291013598416346e-16,
+          "burnout_turn_deg": 1.4390486795580695,
+          "landing_point_m": [
+            0.22277397132565202,
+            157.391203873206
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612840047742748,
+          "apogee_height_m": 0.9199379332394528,
+          "apogee_point_bar_m": 6.776295400474524,
+          "apogee_point_m": 0.2968232715227595,
+          "landing_point_bar_m": 7.785335562080704,
+          "landing_point_m": 0.36669543253329256,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.478400817525653,
+          "apogee_point_m": [
+            0.15331493829758314,
+            135.22901057826073
+          ],
+          "burnout_roll_rate_rad_s": 3.129169909245488e-16,
+          "burnout_turn_deg": 1.4317281484552804,
+          "landing_point_m": [
+            0.21879924544307183,
+            155.3398627153656
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -20.5584628842862,
+        "apogee_point_m": [
+          0.15089726414766957,
+          135.52582400344426
+        ],
+        "burnout_roll_rate_rad_s": 1.022718027925796e-7,
+        "burnout_turn_deg": 1.4327131629935284,
+        "landing_point_m": [
+          0.21845932625525943,
+          155.70655799034978
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8400477427476,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.612840047742748,
+          "apogee_height_m": 0.9360757406298035,
+          "apogee_point_bar_m": 6.776295400474524,
+          "apogee_point_m": 0.2143700326669186,
+          "landing_point_bar_m": 7.785335562080704,
+          "landing_point_m": 0.27257750043199097,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.494538624916004,
+          "apogee_point_m": [
+            0.15341593370066553,
+            135.311468767424
+          ],
+          "burnout_roll_rate_rad_s": 3.129119972976619e-16,
+          "burnout_turn_deg": 1.4326392832072867,
+          "landing_point_m": [
+            0.21894033030388282,
+            155.43398091432016
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -20.5584628842862,
+          "apogee_point_m": [
+            0.15089726414766957,
+            135.52582400344426
+          ],
+          "burnout_roll_rate_rad_s": 1.022718027925796e-7,
+          "burnout_turn_deg": 1.4327131629935284,
+          "landing_point_m": [
+            0.21845932625525943,
+            155.70655799034978
+          ]
+        }
+      }
+    },
+    {
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 2613.8552071143913,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612840047742748,
+          "apogee_height_m": 0.35672868435176497,
+          "apogee_point_bar_m": 2.612840047742748,
+          "apogee_point_m": 1.951033375276399,
+          "landing_point_bar_m": 2.612840047742748,
+          "landing_point_m": 2.1607295058885345,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.418592235635515,
+          "apogee_point_m": [
+            14.902395054298248,
+            26.18319350118861
+          ],
+          "burnout_roll_rate_rad_s": -1.703517428156394,
+          "burnout_turn_deg": 0.41038597783325353,
+          "landing_point_m": [
+            16.957031911511567,
+            29.469746296362928
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.612840047742748,
+          "apogee_height_m": 0.36945101334322317,
+          "apogee_point_bar_m": 2.612840047742748,
+          "apogee_point_m": 2.0187452346700865,
+          "landing_point_bar_m": 2.612840047742748,
+          "landing_point_m": 2.226443550388995,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.431314564626973,
+          "apogee_point_m": [
+            14.868017754518963,
+            26.3210129046779
+          ],
+          "burnout_roll_rate_rad_s": -1.703516911044937,
+          "burnout_turn_deg": 0.41211741487316145,
+          "landing_point_m": [
+            16.91071345479787,
+            29.61171453293241
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.06186355128375,
+        "apogee_point_m": [
+          13.422318455002234,
+          24.91201118080386
+        ],
+        "burnout_roll_rate_rad_s": -2.4806654822323546,
+        "burnout_turn_deg": 0.37570584017601544,
+        "landing_point_m": [
+          15.361724500867581,
+          28.012438414286635
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2612.8400477427476,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.612840047742748,
+          "apogee_height_m": 0.2304456435094835,
+          "apogee_point_bar_m": 2.612840047742748,
+          "apogee_point_m": 0.06906995040780152,
+          "landing_point_bar_m": 2.612840047742748,
+          "landing_point_m": 0.038735720827201246,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.4326842779419167,
+          "apogee_point_m": [
+            14.878540339722694,
+            26.327791393717746
+          ],
+          "burnout_roll_rate_rad_s": -1.703505908817777,
+          "burnout_turn_deg": 0.41223967407256307,
+          "landing_point_m": [
+            16.92268648428925,
+            29.61928323425809
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.202238634432433,
+          "apogee_point_m": [
+            14.86951434384638,
+            26.396269050276487
+          ],
+          "burnout_roll_rate_rad_s": -1.7031663710626073,
+          "burnout_turn_deg": 0.4124480409256591,
+          "landing_point_m": [
+            16.93206598189542,
+            29.656866223663656
+          ]
+        }
+      }
+    },
+    {
+      "case": "bella-lui",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 540.3212063025894,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.540132411001862,
+          "apogee_height_m": 0.003490667977530393,
+          "apogee_point_bar_m": 1.1409379222111231,
+          "apogee_point_m": 0.20940058514625298,
+          "landing_point_bar_m": 1.4804702146661413,
+          "landing_point_m": 0.3699598557722848,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 0.020959621715292087,
+          "apogee_point_m": [
+            -22.60935948357719,
+            0.009902365882672015
+          ],
+          "burnout_roll_rate_rad_s": -2.3553408199777955e-21,
+          "burnout_turn_deg": 1.4519068292127124,
+          "landing_point_m": [
+            -29.23942130705544,
+            0.04034705954177298
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.540132411001862,
+          "apogee_height_m": 0.005166682886510898,
+          "apogee_point_bar_m": 1.1409379222111231,
+          "apogee_point_m": 0.0740554315928185,
+          "landing_point_bar_m": 1.4804702146661413,
+          "landing_point_m": 0.16756854097310814,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 0.019283606806311582,
+          "apogee_point_m": [
+            -22.74474652322857,
+            0.00864229117727433
+          ],
+          "burnout_roll_rate_rad_s": -3.41108917362799e-21,
+          "burnout_turn_deg": 1.4603641559415512,
+          "landing_point_m": [
+            -29.441828800713658,
+            0.0364758953030595
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 0.02445028969282248,
+        "apogee_point_m": [
+          -22.81875566595164,
+          0.011260256378482936
+        ],
+        "burnout_roll_rate_rad_s": -6.78723420736132e-23,
+        "burnout_turn_deg": 1.4655575941539374,
+        "landing_point_m": [
+          -29.609378635721036,
+          0.03897963507719737
+        ]
+      },
+      "rocketpy_apogee_agl_m": 540.132411001862
+    },
+    {
+      "case": "bella-lui",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 540.3212063025894,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.540132411001862,
+          "apogee_height_m": 0.005116251278536765,
+          "apogee_point_bar_m": 2.0255806927942586,
+          "apogee_point_m": 0.7138837197351712,
+          "landing_point_bar_m": 2.6241040805513864,
+          "landing_point_m": 1.1014058667406574,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.40169763557912574,
+          "apogee_point_m": [
+            -39.79773903165862,
+            0.0059656010583051255
+          ],
+          "burnout_roll_rate_rad_s": 2.882354551570691e-21,
+          "burnout_turn_deg": 2.5557838335779928,
+          "landing_point_m": [
+            -51.380692508796194,
+            -0.02348262192210626
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.540132411001862,
+          "apogee_height_m": 0.01408374076572727,
+          "apogee_point_bar_m": 2.0255806927942586,
+          "apogee_point_m": 0.25065844398214304,
+          "landing_point_bar_m": 2.6241040805513864,
+          "landing_point_m": 0.4529005773952981,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.4208976276233898,
+          "apogee_point_m": [
+            -40.26101950787229,
+            0.004037584101665104
+          ],
+          "burnout_roll_rate_rad_s": -3.1911081075335177e-21,
+          "burnout_turn_deg": 2.585133681322574,
+          "landing_point_m": [
+            -52.02925732207815,
+            -0.025389351673560157
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.4068138868576625,
+        "apogee_point_m": [
+          -40.511612680809414,
+          0.009757480678917574
+        ],
+        "burnout_roll_rate_rad_s": -6.598241010495599e-23,
+        "burnout_turn_deg": 2.6018735735050393,
+        "landing_point_m": [
+          -52.48207888049875,
+          -0.01692949147744116
+        ]
+      },
+      "rocketpy_apogee_agl_m": 540.132411001862
+    },
+    {
+      "case": "bella-lui",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 540.3212063025894,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.540132411001862,
+          "apogee_height_m": 0.006445668523042514,
+          "apogee_point_bar_m": 1.124754889697188,
+          "apogee_point_m": 0.21513118816487675,
+          "landing_point_bar_m": 1.446470254985154,
+          "landing_point_m": 0.3911931941896521,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.6351580226262286,
+          "apogee_point_m": [
+            22.279959506307264,
+            -0.026400842304548533
+          ],
+          "burnout_roll_rate_rad_s": 0.00005567893078894727,
+          "burnout_turn_deg": 1.4385353030535482,
+          "landing_point_m": [
+            28.53798765358787,
+            -0.1425697635687122
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.540132411001862,
+          "apogee_height_m": 0.002602507321171288,
+          "apogee_point_bar_m": 1.124754889697188,
+          "apogee_point_m": 0.08500992933776766,
+          "landing_point_bar_m": 1.446470254985154,
+          "landing_point_m": 0.18861290787782722,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.6442061984704424,
+          "apogee_point_m": [
+            22.410124908498027,
+            -0.02766309306954362
+          ],
+          "burnout_roll_rate_rad_s": 0.000055646852609348834,
+          "burnout_turn_deg": 1.4466770364048827,
+          "landing_point_m": [
+            28.74060896612782,
+            -0.14125863675888084
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.6416036911492711,
+        "apogee_point_m": [
+          22.49508420115168,
+          -0.02472937907478112
+        ],
+        "burnout_roll_rate_rad_s": 0.000026459384581184578,
+        "burnout_turn_deg": 1.4524852388543232,
+        "landing_point_m": [
+          28.929093376372908,
+          -0.13429759425858379
+        ]
+      },
+      "rocketpy_apogee_agl_m": 540.132411001862
+    },
+    {
+      "case": "bella-lui",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 540.3212063025894,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.5401325127232205,
+          "apogee_height_m": 0.0478139902387511,
+          "apogee_point_bar_m": 0.79044831104692,
+          "apogee_point_m": 0.0454074011559147,
+          "landing_point_bar_m": 1.0475189988938127,
+          "landing_point_m": 0.021307318253721248,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.5094880862766331,
+          "apogee_point_m": [
+            -0.0066666748038617385,
+            15.854360910411446
+          ],
+          "burnout_roll_rate_rad_s": 1.2384934500625838e-16,
+          "burnout_turn_deg": 0.80566380951856,
+          "landing_point_m": [
+            -0.08381231327417638,
+            20.92954581977447
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.5401325127232205,
+          "apogee_height_m": 0.047136671016346554,
+          "apogee_point_bar_m": 0.79044831104692,
+          "apogee_point_m": 0.016694559852616545,
+          "landing_point_bar_m": 1.0475189988938127,
+          "landing_point_m": 0.0832040214701147,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.5088107670542286,
+          "apogee_point_m": [
+            -0.006201091189051766,
+            15.7923336330681
+          ],
+          "burnout_roll_rate_rad_s": 1.2385442775579944e-16,
+          "burnout_turn_deg": 0.8063242051903152,
+          "landing_point_m": [
+            -0.07968912528073702,
+            20.86703392919758
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.461674096037882,
+        "apogee_point_m": [
+          -0.007659539353909395,
+          15.808964365391814
+        ],
+        "burnout_roll_rate_rad_s": -0.000018627771581620952,
+        "burnout_turn_deg": 0.8073633977422601,
+        "landing_point_m": [
+          -0.07870564636423794,
+          20.95023213806063
+        ]
+      },
+      "rocketpy_apogee_agl_m": 540.1325127232204,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 0.5401325127232205,
+          "apogee_height_m": 0.04734791658688664,
+          "apogee_point_bar_m": 0.79044831104692,
+          "apogee_point_m": 0.012302832351061197,
+          "landing_point_bar_m": 1.0475189988938127,
+          "landing_point_m": 0.07739962639321933,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.5090220126247686,
+          "apogee_point_m": [
+            -0.006204833475868199,
+            15.796747839098849
+          ],
+          "burnout_roll_rate_rad_s": 1.238633979069002e-16,
+          "burnout_turn_deg": 0.8065430948532204,
+          "landing_point_m": [
+            -0.07971722273159187,
+            20.872839122361132
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -0.461674096037882,
+          "apogee_point_m": [
+            -0.007659539353909395,
+            15.808964365391814
+          ],
+          "burnout_roll_rate_rad_s": -0.000018627771581620952,
+          "burnout_turn_deg": 0.8073633977422601,
+          "landing_point_m": [
+            -0.07870564636423794,
+            20.95023213806063
+          ]
+        }
+      }
+    },
+    {
+      "case": "bella-lui",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 540.3212063025894,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.5401325127232205,
+          "apogee_height_m": 0.05709069222427843,
+          "apogee_point_bar_m": 0.5401325127232205,
+          "apogee_point_m": 0.8374186909227719,
+          "landing_point_bar_m": 0.5401325127232205,
+          "landing_point_m": 1.1401167971883865,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -0.2561265846652532,
+          "apogee_point_m": [
+            2.994267378625363,
+            8.188209134574825
+          ],
+          "burnout_roll_rate_rad_s": -0.6230945836522197,
+          "burnout_turn_deg": 0.5316045046853167,
+          "landing_point_m": [
+            4.065777296121787,
+            10.420893351567798
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.5401325127232205,
+          "apogee_height_m": 0.0581225608417526,
+          "apogee_point_bar_m": 0.5401325127232205,
+          "apogee_point_m": 0.8371450283129324,
+          "landing_point_bar_m": 0.5401325127232205,
+          "landing_point_m": 1.154587536030445,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -0.25715845328272735,
+          "apogee_point_m": [
+            2.965509224840977,
+            8.19631158012173
+          ],
+          "burnout_roll_rate_rad_s": -0.6230944770106887,
+          "burnout_turn_deg": 0.5319175545956282,
+          "landing_point_m": [
+            4.034379099465813,
+            10.450025300524246
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.19903589244097475,
+        "apogee_point_m": [
+          2.7454928609354052,
+          7.388595913539218
+        ],
+        "burnout_roll_rate_rad_s": -0.8505392656906423,
+        "burnout_turn_deg": 0.5289052229266663,
+        "landing_point_m": [
+          3.5998799203362317,
+          9.380313731131555
+        ]
+      },
+      "rocketpy_apogee_agl_m": 540.1325127232204,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 0.5401325127232205,
+          "apogee_height_m": 0.020892941311672075,
+          "apogee_point_bar_m": 0.5401325127232205,
+          "apogee_point_m": 0.007348028322265683,
+          "landing_point_bar_m": 0.5622645526188589,
+          "landing_point_m": 0.04044322699780585,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.2572542211161135,
+          "apogee_point_m": [
+            2.9665048111675336,
+            8.1985190348883
+          ],
+          "burnout_roll_rate_rad_s": -0.6230957682389606,
+          "burnout_turn_deg": 0.5320614258924524,
+          "landing_point_m": [
+            4.035720254339747,
+            10.452830874450989
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -0.23636127980444144,
+          "apogee_point_m": [
+            2.9669191747761463,
+            8.205855370692001
+          ],
+          "burnout_roll_rate_rad_s": -0.6229805083280103,
+          "burnout_turn_deg": 0.5324359541520187,
+          "landing_point_m": [
+            4.050836847377141,
+            10.490342782226225
+          ]
+        }
+      }
+    },
+    {
+      "case": "ndrt-2020-nose-to-tail",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 1220.2643285365193,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194334675218446,
+          "apogee_height_m": 0.005006848389257357,
+          "apogee_point_bar_m": 1.2194334675218446,
+          "apogee_point_m": 0.005561239781036376,
+          "landing_point_bar_m": 1.2194334675218446,
+          "landing_point_m": 0.017393457502807786,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.04756906028387675,
+          "apogee_point_m": [
+            8.421201488408293,
+            -8.730999261654313
+          ],
+          "burnout_roll_rate_rad_s": -4.68058243788675e-22,
+          "burnout_turn_deg": 0.357728923169815,
+          "landing_point_m": [
+            10.633065285458141,
+            -11.026894802739502
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194334675218446,
+          "apogee_height_m": 0.005097957301359202,
+          "apogee_point_bar_m": 1.2194334675218446,
+          "apogee_point_m": 0.0017864384304014656,
+          "landing_point_bar_m": 1.2194334675218446,
+          "landing_point_m": 0.009441682483401869,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.0476601691959786,
+          "apogee_point_m": [
+            8.41843419413913,
+            -8.728429703288231
+          ],
+          "burnout_roll_rate_rad_s": 2.365086222908251e-21,
+          "burnout_turn_deg": 0.3575311611529485,
+          "landing_point_m": [
+            10.637490782259764,
+            -11.033585492943535
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.042562211894619395,
+        "apogee_point_m": [
+          8.417187409898007,
+          -8.72715029275142
+        ],
+        "burnout_roll_rate_rad_s": -9.896365947520851e-23,
+        "burnout_turn_deg": 0.35770675638664945,
+        "landing_point_m": [
+          10.644024204441823,
+          -11.040401632812138
+        ]
+      },
+      "rocketpy_apogee_agl_m": 1219.4334675218445
+    },
+    {
+      "case": "ndrt-2020-nose-to-tail",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 1220.2643285365193,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194334675218446,
+          "apogee_height_m": 0.048450378774305136,
+          "apogee_point_bar_m": 1.61965535897188,
+          "apogee_point_m": 0.030907634752724147,
+          "landing_point_bar_m": 2.0462211364105336,
+          "landing_point_m": 0.07780103428437155,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.4036944870131265,
+          "apogee_point_m": [
+            22.50971095980524,
+            -23.337291237199736
+          ],
+          "burnout_roll_rate_rad_s": 2.594905008694022e-21,
+          "burnout_turn_deg": 0.9555409846244302,
+          "landing_point_m": [
+            28.354521336489555,
+            -29.401988126502886
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194334675218446,
+          "apogee_height_m": 0.05052710588529408,
+          "apogee_point_bar_m": 1.61965535897188,
+          "apogee_point_m": 0.014848472034393313,
+          "landing_point_bar_m": 2.0462211364105336,
+          "landing_point_m": 0.05180274417817557,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.40577121412411543,
+          "apogee_point_m": [
+            22.477522383139735,
+            -23.304777196652378
+          ],
+          "burnout_roll_rate_rad_s": -6.856654933505051e-23,
+          "burnout_turn_deg": 0.9534553162411395,
+          "landing_point_m": [
+            28.369627285809436,
+            -29.423381043516137
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.35524410823882135,
+        "apogee_point_m": [
+          22.487769090635034,
+          -23.315523456804726
+        ],
+        "burnout_roll_rate_rad_s": -1.709757103586925e-21,
+        "burnout_turn_deg": 0.954389417216312,
+        "landing_point_m": [
+          28.405420948740275,
+          -29.46082884716846
+        ]
+      },
+      "rocketpy_apogee_agl_m": 1219.4334675218445
+    },
+    {
+      "case": "ndrt-2020-nose-to-tail",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 1220.2643285365193,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194334675218446,
+          "apogee_height_m": 0.004828938338732769,
+          "apogee_point_bar_m": 1.2194334675218446,
+          "apogee_point_m": 0.00373330234105678,
+          "landing_point_bar_m": 1.2194334675218446,
+          "landing_point_m": 0.022174636120490285,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.05478799184061245,
+          "apogee_point_m": [
+            -7.962896760746601,
+            8.25665891528731
+          ],
+          "burnout_roll_rate_rad_s": -1.8545451808618247e-7,
+          "burnout_turn_deg": 0.3493932945384044,
+          "landing_point_m": [
+            -10.011688780822311,
+            10.388421955200844
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194334675218446,
+          "apogee_height_m": 0.004952301679622906,
+          "apogee_point_bar_m": 1.2194334675218446,
+          "apogee_point_m": 0.0011482894025386745,
+          "landing_point_bar_m": 1.2194334675218446,
+          "landing_point_m": 0.009531690477640565,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.054911355181502586,
+          "apogee_point_m": [
+            -7.961279680022,
+            8.254638893734905
+          ],
+          "burnout_roll_rate_rad_s": -2.947965343683377e-7,
+          "burnout_turn_deg": 0.34920750591256916,
+          "landing_point_m": [
+            -10.021612332808262,
+            10.39632935977309
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.04995905350187968,
+        "apogee_point_m": [
+          -7.9604927613555905,
+          8.253802635662035
+        ],
+        "burnout_roll_rate_rad_s": -2.768281753688307e-7,
+        "burnout_turn_deg": 0.34937847922549553,
+        "landing_point_m": [
+          -10.028235746438654,
+          10.403183811993529
+        ]
+      },
+      "rocketpy_apogee_agl_m": 1219.4334675218445
+    },
+    {
+      "case": "ndrt-2020-nose-to-tail",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 1220.2643285365193,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194333640950015,
+          "apogee_height_m": 0.18396135096804755,
+          "apogee_point_bar_m": 1.2194333640950015,
+          "apogee_point_m": 0.36211898563198397,
+          "landing_point_bar_m": 1.5289682684267238,
+          "landing_point_m": 0.3950550724750249,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.4279101151591931,
+          "apogee_point_m": [
+            -16.907289948033434,
+            -16.31055047101662
+          ],
+          "burnout_roll_rate_rad_s": 1.6529471342399856e-16,
+          "burnout_turn_deg": 0.4096416441262782,
+          "landing_point_m": [
+            -22.293458944300827,
+            -21.503847900016787
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194333640950015,
+          "apogee_height_m": 0.17915690667314266,
+          "apogee_point_bar_m": 1.2194333640950015,
+          "apogee_point_m": 0.011970654203028242,
+          "landing_point_bar_m": 1.5289682684267238,
+          "landing_point_m": 0.012574749638533632,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.4231056708642882,
+          "apogee_point_m": [
+            -16.655716817215488,
+            -16.067000746601764
+          ],
+          "burnout_roll_rate_rad_s": 1.6529435928677488e-16,
+          "burnout_turn_deg": 0.40794719937252516,
+          "landing_point_m": [
+            -22.00259205104776,
+            -21.21826365413303
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.24394876419114553,
+        "apogee_point_m": [
+          -16.647286218636868,
+          -16.05850241913957
+        ],
+        "burnout_roll_rate_rad_s": 7.187511068254797e-8,
+        "burnout_turn_deg": 0.4079811217848729,
+        "landing_point_m": [
+          -22.011516138477663,
+          -21.2271228297163
+        ]
+      },
+      "rocketpy_apogee_agl_m": 1219.4333640950015,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194333640950015,
+          "apogee_height_m": 0.17957848978858237,
+          "apogee_point_bar_m": 1.2194333640950015,
+          "apogee_point_m": 0.023309541162631182,
+          "landing_point_bar_m": 1.5289682684267238,
+          "landing_point_m": 0.0022941182134269024,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.4235272539797279,
+          "apogee_point_m": [
+            -16.663878326908776,
+            -16.074874244093
+          ],
+          "burnout_roll_rate_rad_s": 1.6530933091009062e-16,
+          "burnout_turn_deg": 0.4081273353824902,
+          "landing_point_m": [
+            -22.01328740798878,
+            -21.228580767539448
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -0.24394876419114553,
+          "apogee_point_m": [
+            -16.647286218636868,
+            -16.05850241913957
+          ],
+          "burnout_roll_rate_rad_s": 7.187511068254797e-8,
+          "burnout_turn_deg": 0.4079811217848729,
+          "landing_point_m": [
+            -22.011516138477663,
+            -21.2271228297163
+          ]
+        }
+      }
+    },
+    {
+      "case": "ndrt-2020-nose-to-tail",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 1220.2643285365193,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194333640950015,
+          "apogee_height_m": 0.033613676245067836,
+          "apogee_point_bar_m": 1.2194333640950015,
+          "apogee_point_m": 0.6829326453150031,
+          "landing_point_bar_m": 1.2194333640950015,
+          "landing_point_m": 0.8384136748228347,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.07560119007325738,
+          "apogee_point_m": [
+            -5.829685884708927,
+            -1.8552952072244113
+          ],
+          "burnout_roll_rate_rad_s": -0.8998627045970213,
+          "burnout_turn_deg": 0.20346673140385968,
+          "landing_point_m": [
+            -7.214459594125024,
+            -2.3761877852210542
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194333640950015,
+          "apogee_height_m": 0.03365476346039031,
+          "apogee_point_bar_m": 1.2194333640950015,
+          "apogee_point_m": 0.6551368231526499,
+          "landing_point_bar_m": 1.2194333640950015,
+          "landing_point_m": 0.8086178059576485,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.07564227728857986,
+          "apogee_point_m": [
+            -5.809700751622453,
+            -1.8800416599703516
+          ],
+          "burnout_roll_rate_rad_s": -0.8998626571070855,
+          "burnout_turn_deg": 0.20304582705217075,
+          "landing_point_m": [
+            -7.196601928823289,
+            -2.408760743792876
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -0.04198751382818955,
+        "apogee_point_m": [
+          -5.705370276639558,
+          -2.526817826074507
+        ],
+        "burnout_roll_rate_rad_s": -1.186180521930527,
+        "burnout_turn_deg": 0.20275927830687537,
+        "landing_point_m": [
+          -7.319105998829281,
+          -3.2080451168064665
+        ]
+      },
+      "rocketpy_apogee_agl_m": 1219.4333640950015,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 1.2194333640950015,
+          "apogee_height_m": 0.03345858857505846,
+          "apogee_point_bar_m": 1.2194333640950015,
+          "apogee_point_m": 0.007548170302693903,
+          "landing_point_bar_m": 1.2194333640950015,
+          "landing_point_m": 0.0049556489897799585,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -0.07571786511857681,
+          "apogee_point_m": [
+            -5.812603199375347,
+            -1.880432074568675
+          ],
+          "burnout_roll_rate_rad_s": -0.8999362019463956,
+          "burnout_turn_deg": 0.20313579459597644,
+          "landing_point_m": [
+            -7.2002062423769955,
+            -2.4092511583521103
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -0.042259276543518354,
+          "apogee_point_m": [
+            -5.806296429793326,
+            -1.87628484267767
+          ],
+          "burnout_roll_rate_rad_s": -0.8996209165372748,
+          "burnout_turn_deg": 0.2030228777896497,
+          "landing_point_m": [
+            -7.197027092647424,
+            -2.4054496502425735
+          ]
+        }
+      }
+    },
+    {
+      "case": "valetudo",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 776.1381434157565,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754226484869164,
+          "apogee_height_m": 0.0900052174438315,
+          "apogee_point_bar_m": 2.364057557080222,
+          "apogee_point_m": 0.9646804488147347,
+          "landing_point_bar_m": 2.9203233549481227,
+          "landing_point_m": 0.9188823443319672,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 1.7958768973865062,
+          "apogee_point_m": [
+            -44.34034699190849,
+            19.015117083527713
+          ],
+          "burnout_roll_rate_rad_s": 1.7122158148698534e-19,
+          "burnout_turn_deg": 2.2159796000763916,
+          "landing_point_m": [
+            -54.49651248308005,
+            23.166432794825823
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754226484869164,
+          "apogee_height_m": 0.07525840601010714,
+          "apogee_point_bar_m": 2.364057557080222,
+          "apogee_point_m": 0.03526548066223004,
+          "landing_point_bar_m": 2.9203233549481227,
+          "landing_point_m": 0.14654050197146332,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 1.8106237088202306,
+          "apogee_point_m": [
+            -43.43631168810471,
+            18.618990848653056
+          ],
+          "burnout_roll_rate_rad_s": -2.879956530647492e-18,
+          "burnout_turn_deg": 2.1727432765831693,
+          "landing_point_m": [
+            -53.44336266906396,
+            23.196069935386674
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 1.8858821148303377,
+        "apogee_point_m": [
+          -43.44628503564823,
+          18.652816674069655
+        ],
+        "burnout_roll_rate_rad_s": -3.6445208307012275e-18,
+        "burnout_turn_deg": 2.1749402779617237,
+        "landing_point_m": [
+          -53.58109179583076,
+          23.246117975888808
+        ]
+      },
+      "rocketpy_apogee_agl_m": 775.4226484869164
+    },
+    {
+      "case": "valetudo",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 776.1381434157565,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754226484869164,
+          "apogee_height_m": 0.28627440226591716,
+          "apogee_point_bar_m": 3.682157642747199,
+          "apogee_point_m": 2.783680254847257,
+          "landing_point_bar_m": 4.552439307696292,
+          "landing_point_m": 2.777566965967769,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 1.582850555926143,
+          "apogee_point_m": [
+            -70.32172079877543,
+            29.931200702941425
+          ],
+          "burnout_roll_rate_rad_s": 6.0738116106018185e-18,
+          "burnout_turn_deg": 3.511645588297576,
+          "landing_point_m": [
+            -86.36482583083122,
+            36.511226963685374
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754226484869164,
+          "apogee_height_m": 0.21099501736830462,
+          "apogee_point_bar_m": 3.682157642747199,
+          "apogee_point_m": 0.11235011107338132,
+          "landing_point_bar_m": 4.552439307696292,
+          "landing_point_m": 0.2866355964642944,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 1.6581299408237555,
+          "apogee_point_m": [
+            -67.68822542760256,
+            28.779086206781926
+          ],
+          "burnout_roll_rate_rad_s": -6.0489221159826485e-18,
+          "burnout_turn_deg": 3.3816006199471143,
+          "landing_point_m": [
+            -83.39306293435736,
+            35.83057095949354
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 1.8691249581920601,
+        "apogee_point_m": [
+          -67.74602214621127,
+          28.875429793886966
+        ],
+        "burnout_roll_rate_rad_s": 4.504431349907354e-18,
+        "burnout_turn_deg": 3.387397609678603,
+        "landing_point_m": [
+          -83.63894492323313,
+          35.9778869895342
+        ]
+      },
+      "rocketpy_apogee_agl_m": 775.4226484869164
+    },
+    {
+      "case": "valetudo",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 776.1381434157565,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754226484869164,
+          "apogee_height_m": 0.18194735349743496,
+          "apogee_point_bar_m": 2.3133172844768737,
+          "apogee_point_m": 1.0519674753367478,
+          "landing_point_bar_m": 2.8399747554641177,
+          "landing_point_m": 1.5146340298655396,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.2562636168465815,
+          "apogee_point_m": [
+            43.295050951085386,
+            -19.08707100677485
+          ],
+          "burnout_roll_rate_rad_s": 0.0007449015801900988,
+          "burnout_turn_deg": 2.1990180319934214,
+          "landing_point_m": [
+            53.25858448666531,
+            -23.31124027778162
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754226484869164,
+          "apogee_height_m": 0.08314008167712927,
+          "apogee_point_bar_m": 2.3133172844768737,
+          "apogee_point_m": 0.08849581930398327,
+          "landing_point_bar_m": 2.8399747554641177,
+          "landing_point_m": 0.1610547959112619,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.157456345026276,
+          "apogee_point_m": [
+            42.217412408109595,
+            -18.720701598312047
+          ],
+          "burnout_roll_rate_rad_s": 0.0007852084080221999,
+          "burnout_turn_deg": 2.148660293259534,
+          "landing_point_m": [
+            51.6138312966157,
+            -23.32753736297188
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -4.0743162633491465,
+        "apogee_point_m": [
+          42.30536695936672,
+          -18.730474363910417
+        ],
+        "burnout_roll_rate_rad_s": 0.0016974690912058114,
+        "burnout_turn_deg": 2.152625904797692,
+        "landing_point_m": [
+          51.74765735920553,
+          -23.41714334635313
+        ]
+      },
+      "rocketpy_apogee_agl_m": 775.4226484869164
+    },
+    {
+      "case": "valetudo",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 776.1381434157565,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754229199962451,
+          "apogee_height_m": 0.11877452531189192,
+          "apogee_point_bar_m": 0.8535676630779538,
+          "apogee_point_m": 0.4345108803220798,
+          "landing_point_bar_m": 1.0662039419237275,
+          "landing_point_m": 0.9952494722529576,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.481314588868372,
+          "apogee_point_m": [
+            6.622538245200815,
+            16.204649644410466
+          ],
+          "burnout_roll_rate_rad_s": 2.8672399246615483e-16,
+          "burnout_turn_deg": 0.6779192453446781,
+          "landing_point_m": [
+            8.522053662717497,
+            20.579147810038478
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754229199962451,
+          "apogee_height_m": 0.053074174543553454,
+          "apogee_point_bar_m": 0.8535676630779538,
+          "apogee_point_m": 0.011067246757352694,
+          "landing_point_bar_m": 1.0662039419237275,
+          "landing_point_m": 0.0274042729908071,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.4156142381000336,
+          "apogee_point_m": [
+            6.4383776454600365,
+            15.799900175325178
+          ],
+          "burnout_roll_rate_rad_s": 2.915561686690856e-16,
+          "burnout_turn_deg": 0.6684063487089869,
+          "landing_point_m": [
+            7.916385113267609,
+            19.80771047380881
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -2.36254006355648,
+        "apogee_point_m": [
+          6.446533172329708,
+          15.807381574409987
+        ],
+        "burnout_roll_rate_rad_s": -0.00006914392677997463,
+        "burnout_turn_deg": 0.6688261622886332,
+        "landing_point_m": [
+          7.889183297562653,
+          19.81103544005049
+        ]
+      },
+      "rocketpy_apogee_agl_m": 775.4229199962451,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754229199962451,
+          "apogee_height_m": 0.05451447061636827,
+          "apogee_point_bar_m": 0.8535676630779538,
+          "apogee_point_m": 0.0048576641135740645,
+          "landing_point_bar_m": 1.0662039419237275,
+          "landing_point_m": 0.03212006334329026,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -2.4170545341728484,
+          "apogee_point_m": [
+            6.441750654510372,
+            15.808232705391703
+          ],
+          "burnout_roll_rate_rad_s": 2.884520845128862e-16,
+          "burnout_turn_deg": 0.6687500403296566,
+          "landing_point_m": [
+            7.920512774969154,
+            19.818117975939032
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -2.36254006355648,
+          "apogee_point_m": [
+            6.446533172329708,
+            15.807381574409987
+          ],
+          "burnout_roll_rate_rad_s": -0.00006914392677997463,
+          "burnout_turn_deg": 0.6688261622886332,
+          "landing_point_m": [
+            7.889183297562653,
+            19.81103544005049
+          ]
+        }
+      }
+    },
+    {
+      "case": "valetudo",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 776.1381434157565,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754229199962451,
+          "apogee_height_m": 0.01871728425976471,
+          "apogee_point_bar_m": 0.7754229199962451,
+          "apogee_point_m": 0.2195548573105144,
+          "landing_point_bar_m": 0.7754229199962451,
+          "landing_point_m": 0.36801346936408713,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -1.1506309584272003,
+          "apogee_point_m": [
+            5.760739078739078,
+            5.598469418454457
+          ],
+          "burnout_roll_rate_rad_s": -1.471692836102189,
+          "burnout_turn_deg": 0.4193341793398658,
+          "landing_point_m": [
+            7.099319062383387,
+            6.904987107271097
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754229199962451,
+          "apogee_height_m": 0.041064836661689696,
+          "apogee_point_bar_m": 0.7754229199962451,
+          "apogee_point_m": 0.1985080036579006,
+          "landing_point_bar_m": 0.7754229199962451,
+          "landing_point_m": 0.23577863645748887,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -1.1729785108291253,
+          "apogee_point_m": [
+            5.719682349867043,
+            5.585406200152363
+          ],
+          "burnout_roll_rate_rad_s": -1.4716920936684585,
+          "burnout_turn_deg": 0.4152019378002849,
+          "landing_point_m": [
+            6.980980489575899,
+            6.786957822598367
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -1.1319136741674356,
+        "apogee_point_m": [
+          5.697912717180884,
+          5.388095504524998
+        ],
+        "burnout_roll_rate_rad_s": -1.9414306369948706,
+        "burnout_turn_deg": 0.40467757452387193,
+        "landing_point_m": [
+          6.996326834641337,
+          6.55167914718794
+        ]
+      },
+      "rocketpy_apogee_agl_m": 775.4229199962451,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 0.7754229199962451,
+          "apogee_height_m": 0.04472257980205541,
+          "apogee_point_bar_m": 0.7754229199962451,
+          "apogee_point_m": 0.020911381667573083,
+          "landing_point_bar_m": 0.7754229199962451,
+          "landing_point_m": 0.03624480921475756,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -1.17362085700006,
+          "apogee_point_m": [
+            5.722953871349262,
+            5.587630944575778
+          ],
+          "burnout_roll_rate_rad_s": -1.4718515925781654,
+          "burnout_turn_deg": 0.4154003322555876,
+          "landing_point_m": [
+            6.984963318707145,
+            6.789660056943063
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -1.1288982771980045,
+          "apogee_point_m": [
+            5.736231478593993,
+            5.60378616135246
+          ],
+          "burnout_roll_rate_rad_s": -1.47121445496593,
+          "burnout_turn_deg": 0.41550738898803286,
+          "landing_point_m": [
+            7.008477304375816,
+            6.817242273550647
+          ]
+        }
+      }
+    },
+    {
+      "case": "juno-iii",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 2613.894416558661,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130768709138623,
+          "apogee_height_m": 0.516671579656304,
+          "apogee_point_bar_m": 6.39796407061532,
+          "apogee_point_m": 7.499517368663881,
+          "landing_point_bar_m": 7.2240579571820165,
+          "landing_point_m": 8.453765828755257,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": 11.362307385618806,
+          "apogee_point_m": [
+            -66.39701037548468,
+            118.06887333841328
+          ],
+          "burnout_roll_rate_rad_s": -1.0167721099938653e-20,
+          "burnout_turn_deg": 1.8716067197326642,
+          "landing_point_m": [
+            -73.2183837891555,
+            134.264052183048
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130768709138623,
+          "apogee_height_m": 0.018293897609964915,
+          "apogee_point_bar_m": 6.39796407061532,
+          "apogee_point_m": 0.15966943024405159,
+          "landing_point_bar_m": 7.2240579571820165,
+          "landing_point_m": 0.17395133306677282,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 10.827341908352537,
+          "apogee_point_m": [
+            -62.726918875196475,
+            111.70815872823948
+          ],
+          "burnout_roll_rate_rad_s": 6.120088912557671e-21,
+          "burnout_turn_deg": 1.7709195895546976,
+          "landing_point_m": [
+            -69.10972829144077,
+            127.01818382311043
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 10.845635805962502,
+        "apogee_point_m": [
+          -62.618963585907636,
+          111.59051527338957
+        ],
+        "burnout_roll_rate_rad_s": 1.4583807116265744e-20,
+        "burnout_turn_deg": 1.7695192118563023,
+        "landing_point_m": [
+          -68.94212951169743,
+          126.97160362018849
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2613.0768709138624
+    },
+    {
+      "case": "juno-iii",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 2613.894416558661,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130768709138623,
+          "apogee_height_m": 0.4852217602233395,
+          "apogee_point_bar_m": 11.428220975859588,
+          "apogee_point_m": 13.025954832303348,
+          "landing_point_bar_m": 12.950400935605854,
+          "landing_point_m": 14.726401581667433,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": 16.785301641214573,
+          "apogee_point_m": [
+            -118.98715057230322,
+            210.25186882940747
+          ],
+          "burnout_roll_rate_rad_s": 1.0055816988070012e-20,
+          "burnout_turn_deg": 3.3263854909316923,
+          "landing_point_m": [
+            -132.02485582075008,
+            239.775630549328
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130768709138623,
+          "apogee_height_m": 0.1092912485614761,
+          "apogee_point_bar_m": 11.428220975859588,
+          "apogee_point_m": 0.12218382430946978,
+          "landing_point_bar_m": 12.950400935605854,
+          "landing_point_m": 0.2600924763367437,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 16.190788632429758,
+          "apogee_point_m": [
+            -112.40968399343609,
+            199.08095159572946
+          ],
+          "burnout_roll_rate_rad_s": -5.220973091202923e-20,
+          "burnout_turn_deg": 3.1495086002487507,
+          "landing_point_m": [
+            -124.56635028196729,
+            227.0030494682673
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 16.300079880991234,
+        "apogee_point_m": [
+          -112.28750017426898,
+          199.08091614678784
+        ],
+        "burnout_roll_rate_rad_s": -2.680766700984663e-21,
+        "burnout_turn_deg": 3.149980525292875,
+        "landing_point_m": [
+          -124.38278899452519,
+          227.18731381641848
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2613.0768709138624
+    },
+    {
+      "case": "juno-iii",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 2613.894416558661,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130768709138623,
+          "apogee_height_m": 0.9408943590856325,
+          "apogee_point_bar_m": 6.214641059178363,
+          "apogee_point_m": 6.519753566505521,
+          "landing_point_bar_m": 6.9543915600179576,
+          "landing_point_m": 7.109447914765114,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -15.594272632323282,
+          "apogee_point_m": [
+            63.080683087210105,
+            -114.59171478625979
+          ],
+          "burnout_roll_rate_rad_s": 0.00008649974472324301,
+          "burnout_turn_deg": 1.8388569278311426,
+          "landing_point_m": [
+            68.58134294189256,
+            -129.10438644417246
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130768709138623,
+          "apogee_height_m": 0.016515395957412693,
+          "apogee_point_bar_m": 6.214641059178363,
+          "apogee_point_m": 0.09732901695481312,
+          "landing_point_bar_m": 6.9543915600179576,
+          "landing_point_m": 0.2504668240240514,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.669893669195062,
+          "apogee_point_m": [
+            60.07503863142381,
+            -108.7592951410079
+          ],
+          "burnout_roll_rate_rad_s": 0.00002437786624074474,
+          "burnout_turn_deg": 1.7464750638561466,
+          "landing_point_m": [
+            65.3156495748201,
+            -122.56353860207196
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -14.65337827323765,
+        "apogee_point_m": [
+          60.172330076509866,
+          -108.75659102295259
+        ],
+        "burnout_roll_rate_rad_s": 5.865396065874271e-6,
+        "burnout_turn_deg": 1.7477288975125034,
+        "landing_point_m": [
+          65.53771206246358,
+          -122.67939144631103
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2613.0768709138624
+    },
+    {
+      "case": "juno-iii",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 2613.894416558661,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130765882194105,
+          "apogee_height_m": 0.8650849502100755,
+          "apogee_point_bar_m": 5.239039986569221,
+          "apogee_point_m": 2.697466338350828,
+          "landing_point_bar_m": 5.9714396796720415,
+          "landing_point_m": 2.9643051238707843,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.516499061244303,
+          "apogee_point_m": [
+            91.79502841350666,
+            55.891914769690985
+          ],
+          "burnout_roll_rate_rad_s": 2.6162541371706083e-16,
+          "burnout_turn_deg": 1.1910475847560598,
+          "landing_point_m": [
+            103.45918304787449,
+            65.37443546391538
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130765882194105,
+          "apogee_height_m": 0.5898267446186765,
+          "apogee_point_bar_m": 5.239039986569221,
+          "apogee_point_m": 6.3102401981159355,
+          "landing_point_bar_m": 5.9714396796720415,
+          "landing_point_m": 7.304390025996935,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -13.061587366415552,
+          "apogee_point_m": [
+            84.16711447582145,
+            51.111612592581466
+          ],
+          "burnout_roll_rate_rad_s": 2.6154711717807174e-16,
+          "burnout_turn_deg": 1.0959231189653316,
+          "landing_point_m": [
+            94.85335930404392,
+            59.79040971800691
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -13.651414111034228,
+        "apogee_point_m": [
+          89.5905188650487,
+          54.33741732765594
+        ],
+        "burnout_roll_rate_rad_s": 4.870960663941278e-6,
+        "burnout_turn_deg": 1.1677357276192448,
+        "landing_point_m": [
+          101.08997371181215,
+          63.592876598954234
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2613.0765882194105,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130765882194105,
+          "apogee_height_m": 0.374999997728537,
+          "apogee_point_bar_m": 5.239039986569221,
+          "apogee_point_m": 0.08874108123440146,
+          "landing_point_bar_m": 5.9714396796720415,
+          "landing_point_m": 0.22681663167916857,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.026414108762765,
+          "apogee_point_m": [
+            89.53208850368367,
+            54.40420709011549
+          ],
+          "burnout_roll_rate_rad_s": 2.6168583701535155e-16,
+          "burnout_turn_deg": 1.1682632818926026,
+          "landing_point_m": [
+            100.86543047861858,
+            63.624909719833425
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -13.651414111034228,
+          "apogee_point_m": [
+            89.5905188650487,
+            54.33741732765594
+          ],
+          "burnout_roll_rate_rad_s": 4.870960663941278e-6,
+          "burnout_turn_deg": 1.1677357276192448,
+          "landing_point_m": [
+            101.08997371181215,
+            63.592876598954234
+          ]
+        }
+      }
+    },
+    {
+      "case": "juno-iii",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 2613.894416558661,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130765882194105,
+          "apogee_height_m": 0.7216473776111343,
+          "apogee_point_bar_m": 2.6130765882194105,
+          "apogee_point_m": 3.946831293498001,
+          "landing_point_bar_m": 2.6130765882194105,
+          "landing_point_m": 4.262080445111587,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.9895651285651184,
+          "apogee_point_m": [
+            25.661932260299864,
+            -2.214301051625057
+          ],
+          "burnout_roll_rate_rad_s": -1.4249934835714606,
+          "burnout_turn_deg": 0.3687372319781902,
+          "landing_point_m": [
+            28.399203306399727,
+            -2.4378805929477494
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130765882194105,
+          "apogee_height_m": 0.3678434438356817,
+          "apogee_point_bar_m": 2.6130765882194105,
+          "apogee_point_m": 1.818770589291183,
+          "landing_point_bar_m": 2.6130765882194105,
+          "landing_point_m": 1.9097203782113732,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.6357611947896658,
+          "apogee_point_m": [
+            23.544016252870506,
+            -1.9972699968056986
+          ],
+          "burnout_roll_rate_rad_s": -1.4249805076159185,
+          "burnout_turn_deg": 0.3378455330239729,
+          "landing_point_m": [
+            26.057656334255284,
+            -2.1982068050109262
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.267917750953984,
+        "apogee_point_m": [
+          21.7446074299977,
+          -1.7325921839121747
+        ],
+        "burnout_roll_rate_rad_s": -1.9733977416418782,
+        "burnout_turn_deg": 0.2824431783447184,
+        "landing_point_m": [
+          24.170514476093445,
+          -1.9054141648553582
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2613.0765882194105,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.6130765882194105,
+          "apogee_height_m": 0.06337033964473449,
+          "apogee_point_bar_m": 2.6130765882194105,
+          "apogee_point_m": 0.010896253811164299,
+          "landing_point_bar_m": 2.6130765882194105,
+          "landing_point_m": 0.007254921103426648,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.8905877484035045,
+          "apogee_point_m": [
+            25.09696824915784,
+            -2.2183156459095414
+          ],
+          "burnout_roll_rate_rad_s": -1.4249685268828238,
+          "burnout_turn_deg": 0.35923161092415096,
+          "landing_point_m": [
+            27.772912186990197,
+            -2.4446996769197256
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.82721740875877,
+          "apogee_point_m": [
+            25.104704303279277,
+            -2.225989094531087
+          ],
+          "burnout_roll_rate_rad_s": -1.4246731274958062,
+          "burnout_turn_deg": 0.35914162490583856,
+          "landing_point_m": [
+            27.7782008514248,
+            -2.4496659540681662
+          ]
+        }
+      }
+    },
+    {
+      "case": "cavour",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 3163.00437769278,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.162242618314254,
+          "apogee_height_m": 0.015198376519037993,
+          "apogee_point_bar_m": 3.162242618314254,
+          "apogee_point_m": 0.13381993037325082,
+          "landing_point_bar_m": 4.2422629351787275,
+          "landing_point_m": 0.2548988066633244,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 4.2408547651198205,
+          "apogee_point_m": [
+            -1.1703255474259322,
+            47.79500383637935
+          ],
+          "burnout_roll_rate_rad_s": -3.2679933339703585e-20,
+          "burnout_turn_deg": 0.5882658797349417,
+          "landing_point_m": [
+            -3.0825958253869885,
+            84.6627816976162
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.162242618314254,
+          "apogee_height_m": 0.013580370660292829,
+          "apogee_point_bar_m": 3.162242618314254,
+          "apogee_point_m": 0.017735324928992734,
+          "landing_point_bar_m": 4.2422629351787275,
+          "landing_point_m": 0.059394949531867657,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 4.242472770978566,
+          "apogee_point_m": [
+            -1.190875291561838,
+            47.918262617840924
+          ],
+          "burnout_roll_rate_rad_s": 3.29152161881824e-20,
+          "burnout_turn_deg": 0.5897748736377071,
+          "landing_point_m": [
+            -2.8911394510950004,
+            84.74312733863292
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 4.2560531416388585,
+        "apogee_point_m": [
+          -1.1765220618329408,
+          47.928680225372716
+        ],
+        "burnout_roll_rate_rad_s": -1.4719151074269666e-20,
+        "burnout_turn_deg": 0.590071598220365,
+        "landing_point_m": [
+          -2.8658006828383122,
+          84.79684611424375
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3162.242618314254
+    },
+    {
+      "case": "cavour",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 3163.00437769278,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.162242618314254,
+          "apogee_height_m": 0.04756740415677996,
+          "apogee_point_bar_m": 3.5084637933861256,
+          "apogee_point_m": 0.373532514595213,
+          "landing_point_bar_m": 6.204812622143425,
+          "landing_point_m": 0.6100455436333513,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 5.952138892111179,
+          "apogee_point_m": [
+            -1.7436464370373415,
+            69.77396025731929
+          ],
+          "burnout_roll_rate_rad_s": 1.3317366562187652e-20,
+          "burnout_turn_deg": 0.8567782058121992,
+          "landing_point_m": [
+            -4.664869501750786,
+            123.51196163252348
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.162242618314254,
+          "apogee_height_m": 0.03762377032126096,
+          "apogee_point_bar_m": 3.5084637933861256,
+          "apogee_point_m": 0.07047467617581557,
+          "landing_point_bar_m": 6.204812622143425,
+          "landing_point_m": 0.1793213501011833,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 5.962082525946698,
+          "apogee_point_m": [
+            -1.7780859530139423,
+            70.08133287268413
+          ],
+          "burnout_roll_rate_rad_s": 1.2280699518403378e-20,
+          "burnout_turn_deg": 0.8605823244293488,
+          "landing_point_m": [
+            -4.359573918796514,
+            123.84417801176903
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 5.999706296267959,
+        "apogee_point_m": [
+          -1.7534570763455122,
+          70.14736391399151
+        ],
+        "burnout_roll_rate_rad_s": -6.021984882055395e-19,
+        "burnout_turn_deg": 0.8616389352882636,
+        "landing_point_m": [
+          -4.328280282569949,
+          124.02074770037336
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3162.242618314254
+    },
+    {
+      "case": "cavour",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 3163.00437769278,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.162242618314254,
+          "apogee_height_m": 0.005784329965536017,
+          "apogee_point_bar_m": 3.162242618314254,
+          "apogee_point_m": 0.12644639696930635,
+          "landing_point_bar_m": 3.8137666292217567,
+          "landing_point_m": 0.08859318537957307,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.3408454861696555,
+          "apogee_point_m": [
+            0.9963058328277157,
+            -43.435672882238464
+          ],
+          "burnout_roll_rate_rad_s": 0.00021325786277110132,
+          "burnout_turn_deg": 0.5596995866563605,
+          "landing_point_m": [
+            3.4644194331330027,
+            -76.18050854023534
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.162242618314254,
+          "apogee_height_m": 0.004150628396473621,
+          "apogee_point_bar_m": 3.162242618314254,
+          "apogee_point_m": 0.04361316808212343,
+          "landing_point_bar_m": 3.8137666292217567,
+          "landing_point_m": 0.025106508997426103,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.342479187738718,
+          "apogee_point_m": [
+            1.0094612125717504,
+            -43.51752131124556
+          ],
+          "burnout_roll_rate_rad_s": 0.0002231966914976694,
+          "burnout_turn_deg": 0.560751891637538,
+          "landing_point_m": [
+            3.3615167383488824,
+            -76.219332683939
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -4.3466298161351915,
+        "apogee_point_m": [
+          1.01344898648739,
+          -43.560951785446946
+        ],
+        "burnout_roll_rate_rad_s": 0.00014182467182557567,
+        "burnout_turn_deg": 0.5614260486529731,
+        "landing_point_m": [
+          3.3781090799561753,
+          -76.20049041777952
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3162.242618314254
+    },
+    {
+      "case": "cavour",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 3163.00437769278,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.1622426184331074,
+          "apogee_height_m": 1.0845842118133078,
+          "apogee_point_bar_m": 8.064790718101397,
+          "apogee_point_m": 2.0933452693587777,
+          "landing_point_bar_m": 15.289704238282471,
+          "landing_point_m": 4.407491842527352,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.724419681688687,
+          "apogee_point_m": [
+            163.14387436866895,
+            8.766380971732758
+          ],
+          "burnout_roll_rate_rad_s": 4.776913687245807e-16,
+          "burnout_turn_deg": 1.2941775902134556,
+          "landing_point_m": [
+            306.35920210081497,
+            48.57962285967187
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.1622426184331074,
+          "apogee_height_m": 1.0787333404900892,
+          "apogee_point_bar_m": 8.064790718101397,
+          "apogee_point_m": 2.290878478226583,
+          "landing_point_bar_m": 15.289704238282471,
+          "landing_point_m": 4.139847044327469,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.71856881036547,
+          "apogee_point_m": [
+            163.35277453130215,
+            8.689544903622846
+          ],
+          "burnout_roll_rate_rad_s": 4.77688790674647e-16,
+          "burnout_turn_deg": 1.3138929844980611,
+          "landing_point_m": [
+            306.2137378355361,
+            47.67635111529887
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -20.63983546987538,
+        "apogee_point_m": [
+          161.07418879147338,
+          8.45254020271858
+        ],
+        "burnout_roll_rate_rad_s": 3.915667992835131e-6,
+        "burnout_turn_deg": 1.288178767323139,
+        "landing_point_m": [
+          302.0761464082676,
+          47.53971023041743
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3162.2426184331075,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.1622426184331074,
+          "apogee_height_m": 0.7599526161066024,
+          "apogee_point_bar_m": 8.064790718101397,
+          "apogee_point_m": 0.3192395730405527,
+          "landing_point_bar_m": 15.289704238282471,
+          "landing_point_m": 0.5749966983560729,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.39978808598198,
+          "apogee_point_m": [
+            161.36744620009114,
+            8.57869089548683
+          ],
+          "burnout_roll_rate_rad_s": 4.7796917322099925e-16,
+          "burnout_turn_deg": 1.292430313098516,
+          "landing_point_m": [
+            302.65111530877664,
+            47.53405633195416
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -20.63983546987538,
+          "apogee_point_m": [
+            161.07418879147338,
+            8.45254020271858
+          ],
+          "burnout_roll_rate_rad_s": 3.915667992835131e-6,
+          "burnout_turn_deg": 1.288178767323139,
+          "landing_point_m": [
+            302.0761464082676,
+            47.53971023041743
+          ]
+        }
+      }
+    },
+    {
+      "case": "cavour",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 3163.00437769278,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.1622426184331074,
+          "apogee_height_m": 0.572629640746527,
+          "apogee_point_bar_m": 3.1622426184331074,
+          "apogee_point_m": 3.098476690313287,
+          "landing_point_bar_m": 3.1622426184331074,
+          "landing_point_m": 6.281469059938889,
+          "past": [
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.3506179554251503,
+          "apogee_point_m": [
+            16.82267802260128,
+            -14.684788684784621
+          ],
+          "burnout_roll_rate_rad_s": -2.6005698289566537,
+          "burnout_turn_deg": 0.23494959556058853,
+          "landing_point_m": [
+            30.335411757603424,
+            -26.656763503890943
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.1622426184331074,
+          "apogee_height_m": 0.5115656273565037,
+          "apogee_point_bar_m": 3.1622426184331074,
+          "apogee_point_m": 2.6405110958097255,
+          "landing_point_bar_m": 3.1622426184331074,
+          "landing_point_m": 5.278230018949548,
+          "past": [
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.289553942035127,
+          "apogee_point_m": [
+            16.569928627766444,
+            -14.302131879151545
+          ],
+          "burnout_roll_rate_rad_s": -2.600558878050486,
+          "burnout_turn_deg": 0.2254123723463309,
+          "landing_point_m": [
+            29.818704705004507,
+            -25.760332861937513
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -2.7779883146786233,
+        "apogee_point_m": [
+          14.992073715298204,
+          -12.184899553143339
+        ],
+        "burnout_roll_rate_rad_s": -3.674088577055063,
+        "burnout_turn_deg": 0.2652170600787004,
+        "landing_point_m": [
+          26.058155589119565,
+          -22.056553376066745
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3162.2426184331075,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.1622426184331074,
+          "apogee_height_m": 0.09114079147730081,
+          "apogee_point_bar_m": 3.1622426184331074,
+          "apogee_point_m": 0.08037716174217938,
+          "landing_point_bar_m": 3.1622426184331074,
+          "landing_point_m": 0.07174680097913186,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.325519111878293,
+          "apogee_point_m": [
+            16.774346603203753,
+            -14.54424445866266
+          ],
+          "burnout_roll_rate_rad_s": -2.601347223299273,
+          "burnout_turn_deg": 0.23200748473757257,
+          "landing_point_m": [
+            30.178983469881018,
+            -26.211205522434966
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.2343783204009924,
+          "apogee_point_m": [
+            16.82381896491023,
+            -14.60759249380908
+          ],
+          "burnout_roll_rate_rad_s": -2.5821388583963474,
+          "burnout_turn_deg": 0.2327665625982425,
+          "landing_point_m": [
+            30.1921531232515,
+            -26.281733273574787
+          ]
+        }
+      }
+    },
+    {
+      "case": "genesis",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 3264.6376316576157,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.263947450197628,
+          "apogee_height_m": 0.005706153439859918,
+          "apogee_point_bar_m": 3.4499771955038767,
+          "apogee_point_m": 0.03404297670689522,
+          "landing_point_bar_m": 3.909837991499695,
+          "landing_point_m": 0.08712669541607716,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 5.850601133258806,
+          "apogee_point_m": [
+            -1.7216273274731861,
+            68.95190666676962
+          ],
+          "burnout_roll_rate_rad_s": 1.3142718623555506e-20,
+          "burnout_turn_deg": 0.7876988997026761,
+          "landing_point_m": [
+            -1.4057152384280016,
+            78.18184816218849
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.263947450197628,
+          "apogee_height_m": 0.024682893321369193,
+          "apogee_point_bar_m": 3.4499771955038767,
+          "apogee_point_m": 0.025998419025645585,
+          "landing_point_bar_m": 3.909837991499695,
+          "landing_point_m": 0.0899756419829422,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 5.831624393377297,
+          "apogee_point_m": [
+            -1.7602799203432937,
+            68.95716614840745
+          ],
+          "burnout_roll_rate_rad_s": -1.2640840739111596e-20,
+          "burnout_turn_deg": 0.7877169050303873,
+          "landing_point_m": [
+            -1.408411092848496,
+            78.17913253636738
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 5.856307286698666,
+        "apogee_point_m": [
+          -1.744077249978659,
+          68.97749817400472
+        ],
+        "burnout_roll_rate_rad_s": -6.869366668867604e-22,
+        "burnout_turn_deg": 0.7880974436587203,
+        "landing_point_m": [
+          -1.318671108883791,
+          78.185640333864
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3263.947450197628
+    },
+    {
+      "case": "genesis",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 3264.6376316576157,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.263947450197628,
+          "apogee_height_m": 0.01653595889592907,
+          "apogee_point_bar_m": 3.9727308587699732,
+          "apogee_point_m": 0.028568108529911086,
+          "landing_point_bar_m": 4.504450632898456,
+          "landing_point_m": 0.06976720940472379,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.589092768403589,
+          "apogee_point_m": [
+            -2.0066852756188496,
+            79.44828706113867
+          ],
+          "burnout_roll_rate_rad_s": -4.608559398675421e-22,
+          "burnout_turn_deg": 0.906327280369211,
+          "landing_point_m": [
+            -1.6551819251752704,
+            90.09299379158438
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.263947450197628,
+          "apogee_height_m": 0.044347488876155694,
+          "apogee_point_bar_m": 3.9727308587699732,
+          "apogee_point_m": 0.05213579097665648,
+          "landing_point_bar_m": 4.504450632898456,
+          "landing_point_m": 0.09559934513754051,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.561281238423362,
+          "apogee_point_m": [
+            -2.0495040083288245,
+            79.3814684144536
+          ],
+          "burnout_roll_rate_rad_s": 2.073754671386491e-20,
+          "burnout_turn_deg": 0.9055440595184788,
+          "landing_point_m": [
+            -1.6559631092666223,
+            90.00802050332788
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 6.605628727299518,
+        "apogee_point_m": [
+          -2.0275226917536884,
+          79.4287438036364
+        ],
+        "burnout_roll_rate_rad_s": -8.622943881152685e-22,
+        "burnout_turn_deg": 0.9062509149432348,
+        "landing_point_m": [
+          -1.5877697711501924,
+          90.07501978263195
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3263.947450197628
+    },
+    {
+      "case": "genesis",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 3264.6376316576157,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.263947450197628,
+          "apogee_height_m": 0.026004019708580017,
+          "apogee_point_bar_m": 3.263947450197628,
+          "apogee_point_m": 0.03285410341624192,
+          "landing_point_bar_m": 3.585910574714958,
+          "landing_point_m": 0.06347714174794379,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -6.412397017964395,
+          "apogee_point_m": [
+            1.4535683925398644,
+            -63.66966188996679
+          ],
+          "burnout_roll_rate_rad_s": 0.00021905598581984444,
+          "burnout_turn_deg": 0.7591000369792823,
+          "landing_point_m": [
+            1.0694528191986592,
+            -71.7553780123095
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.263947450197628,
+          "apogee_height_m": 0.00027283744884698535,
+          "apogee_point_bar_m": 3.263947450197628,
+          "apogee_point_m": 0.04922315432422217,
+          "landing_point_bar_m": 3.585910574714958,
+          "landing_point_m": 0.06456420697237016,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -6.386665835704662,
+          "apogee_point_m": [
+            1.4825536278507343,
+            -63.60181875535028
+          ],
+          "burnout_roll_rate_rad_s": 0.00021605337014422523,
+          "burnout_turn_deg": 0.758313532268777,
+          "landing_point_m": [
+            1.0711928701505258,
+            -71.66666040132583
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -6.386392998255815,
+        "apogee_point_m": [
+          1.4806101685585418,
+          -63.65100352827449
+        ],
+        "burnout_roll_rate_rad_s": 0.00011050047720224338,
+        "burnout_turn_deg": 0.7589967867642284,
+        "landing_point_m": [
+          1.0241658625229775,
+          -71.71089836438438
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3263.947450197628
+    },
+    {
+      "case": "genesis",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 3264.6376316576157,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.2639478240175666,
+          "apogee_height_m": 1.1866343906694965,
+          "apogee_point_bar_m": 8.874228722571162,
+          "apogee_point_m": 1.9028981709431,
+          "landing_point_bar_m": 10.285981035784069,
+          "landing_point_m": 2.3208109930932017,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -24.18712488154597,
+          "apogee_point_m": [
+            179.09690154671944,
+            9.826134595544715
+          ],
+          "burnout_roll_rate_rad_s": 4.683319940576803e-16,
+          "burnout_turn_deg": 1.2206711955575775,
+          "landing_point_m": [
+            207.5903659700789,
+            13.578036674808857
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.2639478240175666,
+          "apogee_height_m": 1.5962723495895261,
+          "apogee_point_bar_m": 8.874228722571162,
+          "apogee_point_m": 5.022188812347684,
+          "landing_point_bar_m": 10.285981035784069,
+          "landing_point_m": 5.650921901263249,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -24.596762840466,
+          "apogee_point_m": [
+            182.23912894547618,
+            9.846202604519704
+          ],
+          "burnout_roll_rate_rad_s": 4.681934132203074e-16,
+          "burnout_turn_deg": 1.272412608649693,
+          "landing_point_m": [
+            210.92483517649168,
+            13.708628547594856
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -23.000490490876473,
+        "apogee_point_m": [
+          177.23326676635065,
+          9.441573996447005
+        ],
+        "burnout_roll_rate_rad_s": 3.562403216262834e-6,
+        "burnout_turn_deg": 1.221820222732369,
+        "landing_point_m": [
+          205.29215476856268,
+          13.254943903475805
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3263.9478240175663,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.2639478240175666,
+          "apogee_height_m": 0.8368656013776672,
+          "apogee_point_bar_m": 8.874228722571162,
+          "apogee_point_m": 0.35665544968503976,
+          "landing_point_bar_m": 10.285981035784069,
+          "landing_point_m": 0.354141462512334,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -23.83735609225414,
+          "apogee_point_m": [
+            177.56168598359238,
+            9.580656445146928
+          ],
+          "burnout_roll_rate_rad_s": 4.685711792089981e-16,
+          "burnout_turn_deg": 1.2264129281927574,
+          "landing_point_m": [
+            205.63334121614207,
+            13.34985430047493
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -23.000490490876473,
+          "apogee_point_m": [
+            177.23326676635065,
+            9.441573996447005
+          ],
+          "burnout_roll_rate_rad_s": 3.562403216262834e-6,
+          "burnout_turn_deg": 1.221820222732369,
+          "landing_point_m": [
+            205.29215476856268,
+            13.254943903475805
+          ]
+        }
+      }
+    },
+    {
+      "case": "genesis",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 3264.6376316576157,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.2639478240175666,
+          "apogee_height_m": 0.5536986170927776,
+          "apogee_point_bar_m": 3.2639478240175666,
+          "apogee_point_m": 2.8030445727729756,
+          "landing_point_bar_m": 3.2639478240175666,
+          "landing_point_m": 3.1175887797655957,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.9421283988999676,
+          "apogee_point_m": [
+            21.667233154036808,
+            -15.45606858987071
+          ],
+          "burnout_roll_rate_rad_s": -2.5490267907334094,
+          "burnout_turn_deg": 0.2664219005790544,
+          "landing_point_m": [
+            24.303906521849513,
+            -17.416795732179708
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.2639478240175666,
+          "apogee_height_m": 0.3553150994857788,
+          "apogee_point_bar_m": 3.2639478240175666,
+          "apogee_point_m": 1.2613588028356029,
+          "landing_point_bar_m": 3.2639478240175666,
+          "landing_point_m": 1.3768399881792206,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.743744881292969,
+          "apogee_point_m": [
+            20.39848274841154,
+            -14.492779942777872
+          ],
+          "burnout_roll_rate_rad_s": -2.5490034604712553,
+          "burnout_turn_deg": 0.24317549617921444,
+          "landing_point_m": [
+            22.880280642133016,
+            -16.305356300129176
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.38842978180719,
+        "apogee_point_m": [
+          19.751083096397394,
+          -13.410236770399592
+        ],
+        "burnout_roll_rate_rad_s": -3.4725736717410425,
+        "burnout_turn_deg": 0.26099399257719286,
+        "landing_point_m": [
+          22.22243204242875,
+          -15.095842524715067
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3263.9478240175663,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.2639478240175666,
+          "apogee_height_m": 0.09980374312590357,
+          "apogee_point_bar_m": 3.2639478240175666,
+          "apogee_point_m": 0.10991878500551637,
+          "landing_point_bar_m": 3.2639478240175666,
+          "landing_point_m": 0.09535234705287465,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.866241363895824,
+          "apogee_point_m": [
+            21.21812502632946,
+            -15.109782028349287
+          ],
+          "burnout_roll_rate_rad_s": -2.5509472994149665,
+          "burnout_turn_deg": 0.25860892473133545,
+          "landing_point_m": [
+            23.803788622034745,
+            -17.00679044608404
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.7664376207699206,
+          "apogee_point_m": [
+            21.318948146673847,
+            -15.153563733445253
+          ],
+          "burnout_roll_rate_rad_s": -2.5201900656093486,
+          "burnout_turn_deg": 0.2602483854843686,
+          "landing_point_m": [
+            23.896883238213036,
+            -17.027417189091807
+          ]
+        }
+      }
+    },
+    {
+      "case": "lince",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 3801.4535019985556,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005269582839336,
+          "apogee_height_m": 0.14478842463540786,
+          "apogee_point_bar_m": 5.502865600864956,
+          "apogee_point_m": 1.61409518815422,
+          "landing_point_bar_m": 5.596046981328897,
+          "landing_point_m": 1.8491177730577462,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 9.180466850398261,
+          "apogee_point_m": [
+            -2.711638660303265,
+            108.41026980328871
+          ],
+          "burnout_roll_rate_rad_s": 2.487623323856174e-21,
+          "burnout_turn_deg": 1.0839295310676227,
+          "landing_point_m": [
+            -2.192828004706712,
+            110.05832732729749
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005269582839336,
+          "apogee_height_m": 0.05350436518483548,
+          "apogee_point_bar_m": 5.502865600864956,
+          "apogee_point_m": 0.042040220484422054,
+          "landing_point_bar_m": 5.596046981328897,
+          "landing_point_m": 0.23017915980417855,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 9.271750909848834,
+          "apogee_point_m": [
+            -2.728689660834789,
+            110.05060580677326
+          ],
+          "burnout_roll_rate_rad_s": -4.516002347835232e-22,
+          "burnout_turn_deg": 1.1003091417925042,
+          "landing_point_m": [
+            -2.1978439946890376,
+            111.7235860843573
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 9.325255275033669,
+        "apogee_point_m": [
+          -2.6959059787025126,
+          110.02428831593107
+        ],
+        "burnout_roll_rate_rad_s": 4.560166376399521e-19,
+        "burnout_turn_deg": 1.100358913950264,
+        "landing_point_m": [
+          -2.0525538680673208,
+          111.9021168232075
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3800.5269582839337
+    },
+    {
+      "case": "lince",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 3801.4535019985556,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005269582839336,
+          "apogee_height_m": 0.33825356331863077,
+          "apogee_point_bar_m": 7.750264165129939,
+          "apogee_point_m": 4.1601401112752106,
+          "landing_point_bar_m": 7.8891286328141295,
+          "landing_point_m": 4.5987710522743255,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 11.964259829508137,
+          "apogee_point_m": [
+            -3.901663885206176,
+            150.7957161930891
+          ],
+          "burnout_roll_rate_rad_s": -1.1400941798769883e-21,
+          "burnout_turn_deg": 1.5048229021018729,
+          "landing_point_m": [
+            -3.1897511279144055,
+            153.15355021157484
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005269582839336,
+          "apogee_height_m": 0.13623579198383595,
+          "apogee_point_bar_m": 7.750264165129939,
+          "apogee_point_m": 0.10115930076201299,
+          "landing_point_bar_m": 7.8891286328141295,
+          "landing_point_m": 0.4701096278460883,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 12.166277600842932,
+          "apogee_point_m": [
+            -3.968095369532193,
+            154.86974359857317
+          ],
+          "burnout_roll_rate_rad_s": -5.734647355876934e-20,
+          "burnout_turn_deg": 1.545458675656467,
+          "landing_point_m": [
+            -3.2309593405980195,
+            157.29542354141705
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 12.302513392826768,
+        "apogee_point_m": [
+          -3.914977813206292,
+          154.95583499965727
+        ],
+        "burnout_roll_rate_rad_s": 1.0235942578675283e-19,
+        "burnout_turn_deg": 1.5467629174926107,
+        "landing_point_m": [
+          -3.11800507544001,
+          157.75176156983042
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3800.5269582839337
+    },
+    {
+      "case": "lince",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 3801.4535019985556,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005269582839336,
+          "apogee_height_m": 0.18353193112216104,
+          "apogee_point_bar_m": 5.137286307219988,
+          "apogee_point_m": 1.8370453367025958,
+          "landing_point_bar_m": 5.215836270589843,
+          "landing_point_m": 2.108076066936287,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -10.87200748195528,
+          "apogee_point_m": [
+            1.9910930325296476,
+            -100.89186249613277
+          ],
+          "burnout_roll_rate_rad_s": 0.0003149694425945771,
+          "burnout_turn_deg": 1.0430471609728744,
+          "landing_point_m": [
+            1.5100114211801383,
+            -102.19931574861994
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005269582839336,
+          "apogee_height_m": 0.02656827605505896,
+          "apogee_point_bar_m": 5.137286307219988,
+          "apogee_point_m": 0.06404617794123851,
+          "landing_point_bar_m": 5.215836270589843,
+          "landing_point_m": 0.3140016979346344,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -11.0821076891325,
+          "apogee_point_m": [
+            2.1104175231906765,
+            -102.66268364044043
+          ],
+          "burnout_roll_rate_rad_s": 0.0003142195639555152,
+          "burnout_turn_deg": 1.061069169537886,
+          "landing_point_m": [
+            1.6200878121252344,
+            -103.99013885035197
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -11.05553941307744,
+        "apogee_point_m": [
+          2.130057052741222,
+          -102.72364429814616
+        ],
+        "burnout_roll_rate_rad_s": 0.0003041884738592273,
+        "burnout_turn_deg": 1.0619078185495807,
+        "landing_point_m": [
+          1.629622215553809,
+          -104.30399576274533
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3800.5269582839337
+    },
+    {
+      "case": "lince",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 3801.4535019985556,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005270138831406,
+          "apogee_height_m": 1.1021885648237912,
+          "apogee_point_bar_m": 9.631413935493182,
+          "apogee_point_m": 0.5020282314694116,
+          "landing_point_bar_m": 9.80033616668124,
+          "landing_point_m": 0.12263629030361681,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -25.972795799803862,
+          "apogee_point_m": [
+            192.78047380857686,
+            10.509197209368267
+          ],
+          "burnout_roll_rate_rad_s": 5.487469383286692e-16,
+          "burnout_turn_deg": 1.2825020143796424,
+          "landing_point_m": [
+            195.64604873710698,
+            11.847989965524903
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005270138831406,
+          "apogee_height_m": 1.21461400455064,
+          "apogee_point_bar_m": 9.631413935493182,
+          "apogee_point_m": 1.2684580611869607,
+          "landing_point_bar_m": 9.80033616668124,
+          "landing_point_m": 0.8173495163306874,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -26.08522123953071,
+          "apogee_point_m": [
+            193.60352708460368,
+            10.469987382412171
+          ],
+          "burnout_roll_rate_rad_s": 5.487493865386725e-16,
+          "burnout_turn_deg": 1.299039464874891,
+          "landing_point_m": [
+            196.46848692921742,
+            11.811729144765195
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -24.87060723498007,
+        "apogee_point_m": [
+          192.35583552086462,
+          10.241401261301235
+        ],
+        "burnout_roll_rate_rad_s": 2.7572284311239675e-6,
+        "burnout_turn_deg": 1.2883365676648648,
+        "landing_point_m": [
+          195.65567408400216,
+          11.725731990747875
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3800.5270138831406,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005270138831406,
+          "apogee_height_m": 1.0754825445001188,
+          "apogee_point_bar_m": 9.631413935493182,
+          "apogee_point_m": 0.44342472833417934,
+          "landing_point_bar_m": 9.80033616668124,
+          "landing_point_m": 0.05124978615069929,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -25.94608977948019,
+          "apogee_point_m": [
+            192.76092709400348,
+            10.421751773000324
+          ],
+          "burnout_roll_rate_rad_s": 5.489071265559293e-16,
+          "burnout_turn_deg": 1.2929076784722597,
+          "landing_point_m": [
+            195.61627782579887,
+            11.758511182624318
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -24.87060723498007,
+          "apogee_point_m": [
+            192.35583552086462,
+            10.241401261301235
+          ],
+          "burnout_roll_rate_rad_s": 2.7572284311239675e-6,
+          "burnout_turn_deg": 1.2883365676648648,
+          "landing_point_m": [
+            195.65567408400216,
+            11.725731990747875
+          ]
+        }
+      }
+    },
+    {
+      "case": "lince",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 3801.4535019985556,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005270138831406,
+          "apogee_height_m": 0.4404304556119314,
+          "apogee_point_bar_m": 3.8005270138831406,
+          "apogee_point_m": 2.357428450757426,
+          "landing_point_bar_m": 3.8005270138831406,
+          "landing_point_m": 2.3696890429228135,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.214824208545451,
+          "apogee_point_m": [
+            23.087613825891253,
+            -14.971417023391439
+          ],
+          "burnout_roll_rate_rad_s": -2.9874548654243567,
+          "burnout_turn_deg": 0.2668934296838799,
+          "landing_point_m": [
+            23.31624922949061,
+            -15.071740245681212
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005270138831406,
+          "apogee_height_m": 0.4451994738860776,
+          "apogee_point_bar_m": 3.8005270138831406,
+          "apogee_point_m": 2.2293022698933753,
+          "landing_point_bar_m": 3.8005270138831406,
+          "landing_point_m": 2.2364806497475143,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.2195932268195975,
+          "apogee_point_m": [
+            23.147974059581657,
+            -14.848442624944312
+          ],
+          "burnout_roll_rate_rad_s": -2.987448198015569,
+          "burnout_turn_deg": 0.2661708715863006,
+          "landing_point_m": [
+            23.37786317117093,
+            -14.945541858399338
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.77439375293352,
+        "apogee_point_m": [
+          23.33475093977802,
+          -12.62697846642726
+        ],
+        "burnout_roll_rate_rad_s": -4.364254893989861,
+        "burnout_turn_deg": 0.28748307710462273,
+        "landing_point_m": [
+          23.65040429838757,
+          -12.725729472031844
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3800.5270138831406,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.8005270138831406,
+          "apogee_height_m": 0.19123295483313996,
+          "apogee_point_bar_m": 3.8005270138831406,
+          "apogee_point_m": 0.11487011486518418,
+          "landing_point_bar_m": 3.8005270138831406,
+          "landing_point_m": 0.2163424724690893,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.23006504852583,
+          "apogee_point_m": [
+            23.235068744831665,
+            -14.907949045621933
+          ],
+          "burnout_roll_rate_rad_s": -2.9878973813435805,
+          "burnout_turn_deg": 0.2674704783968625,
+          "landing_point_m": [
+            23.465852161093153,
+            -15.005473923627505
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -4.03883209369269,
+          "apogee_point_m": [
+            23.280388634345968,
+            -15.013501169729182
+          ],
+          "burnout_roll_rate_rad_s": -2.9746221653799374,
+          "burnout_turn_deg": 0.2675947364314777,
+          "landing_point_m": [
+            23.597807828744862,
+            -15.1769141965176
+          ]
+        }
+      }
+    },
+    {
+      "case": "astra",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 3447.8642876976214,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332834470293,
+          "apogee_height_m": 0.041898317458617385,
+          "apogee_point_bar_m": 4.230223512459108,
+          "apogee_point_m": 0.3909551451578628,
+          "landing_point_bar_m": 7.8039268574329075,
+          "landing_point_m": 0.9162350855475117,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.9596924942625265,
+          "apogee_point_m": [
+            -2.077825007206343,
+            84.18895460600709
+          ],
+          "burnout_roll_rate_rad_s": 6.275118542115808e-21,
+          "burnout_turn_deg": 0.8841170702401547,
+          "landing_point_m": [
+            -8.623737304162773,
+            155.6970853127898
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332834470293,
+          "apogee_height_m": 0.02982570814947394,
+          "apogee_point_bar_m": 4.230223512459108,
+          "apogee_point_m": 0.024201524025601263,
+          "landing_point_bar_m": 7.8039268574329075,
+          "landing_point_m": 0.1447746652559205,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.97176510357167,
+          "apogee_point_m": [
+            -2.127276542905861,
+            84.55632546112383
+          ],
+          "burnout_roll_rate_rad_s": -5.898838707959577e-21,
+          "burnout_turn_deg": 0.8863360716285614,
+          "landing_point_m": [
+            -7.872137124556616,
+            155.88277595390628
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 7.001590811721144,
+        "apogee_point_m": [
+          -2.1164947143320205,
+          84.57799262378455
+        ],
+        "burnout_roll_rate_rad_s": -3.797190883782429e-22,
+        "burnout_turn_deg": 0.8866646274374292,
+        "landing_point_m": [
+          -7.727427881417611,
+          155.88712780984372
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3447.332834470293
+    },
+    {
+      "case": "astra",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 3447.8642876976214,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332834470293,
+          "apogee_height_m": 0.0549196747424503,
+          "apogee_point_bar_m": 3.6772976183208317,
+          "apogee_point_m": 0.4618925044410198,
+          "landing_point_bar_m": 6.780536700899309,
+          "landing_point_m": 0.8352409100097418,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.084450082606054,
+          "apogee_point_m": [
+            -1.7919067382521803,
+            73.06285966643793
+          ],
+          "burnout_roll_rate_rad_s": 7.310064341210038e-21,
+          "burnout_turn_deg": 0.7664648052705403,
+          "landing_point_m": [
+            -7.363526160061269,
+            135.0490968474311
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332834470293,
+          "apogee_height_m": 0.034892356982709316,
+          "apogee_point_bar_m": 3.6772976183208317,
+          "apogee_point_m": 0.027041229274278655,
+          "landing_point_bar_m": 6.780536700899309,
+          "landing_point_m": 0.13060771968000492,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.104477400365795,
+          "apogee_point_m": [
+            -1.8410392734710967,
+            73.49851883692367
+          ],
+          "burnout_roll_rate_rad_s": 5.307375292495188e-21,
+          "burnout_turn_deg": 0.7692761022057565,
+          "landing_point_m": [
+            -6.760187635951183,
+            135.43802082414902
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 6.139369757348504,
+        "apogee_point_m": [
+          -1.8299521117775157,
+          73.52318263481135
+        ],
+        "burnout_roll_rate_rad_s": -6.395624484514506e-22,
+        "burnout_turn_deg": 0.7696228579665917,
+        "landing_point_m": [
+          -6.630006366719954,
+          135.44856660915332
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3447.332834470293
+    },
+    {
+      "case": "astra",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 3447.8642876976214,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332834470293,
+          "apogee_height_m": 0.005999097588301083,
+          "apogee_point_bar_m": 3.927372779531783,
+          "apogee_point_m": 0.25344502085947235,
+          "landing_point_bar_m": 7.1922578896216,
+          "landing_point_m": 0.5356530460247491,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -7.907634786970448,
+          "apogee_point_m": [
+            1.7973163216535681,
+            -78.27352984481473
+          ],
+          "burnout_roll_rate_rad_s": 0.00005069690512236453,
+          "burnout_turn_deg": 0.8598902435965577,
+          "landing_point_m": [
+            7.861323840216755,
+            -143.7323566496949
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332834470293,
+          "apogee_height_m": 0.005552803071168455,
+          "apogee_point_bar_m": 3.927372779531783,
+          "apogee_point_m": 0.04167590143303443,
+          "landing_point_bar_m": 7.1922578896216,
+          "landing_point_m": 0.1901741344478685,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -7.919186687629917,
+          "apogee_point_m": [
+            1.8162088167330808,
+            -78.4914704508422
+          ],
+          "burnout_roll_rate_rad_s": 0.00030820513549334,
+          "burnout_turn_deg": 0.8610667606645901,
+          "landing_point_m": [
+            7.4558346553714046,
+            -143.80154752488932
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -7.913633884558749,
+        "apogee_point_m": [
+          1.7943560213017804,
+          -78.5269575765654
+        ],
+        "burnout_roll_rate_rad_s": 0.00019916748297211907,
+        "burnout_turn_deg": 0.8614867784737014,
+        "landing_point_m": [
+          7.330823939392985,
+          -143.65823485167596
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3447.332834470293
+    },
+    {
+      "case": "astra",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 3447.8642876976214,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332969506496,
+          "apogee_height_m": 0.7324101521062403,
+          "apogee_point_bar_m": 8.034210833898015,
+          "apogee_point_m": 0.18781345685518477,
+          "landing_point_bar_m": 15.972810664561596,
+          "landing_point_m": 1.0877162252583155,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -20.706458265362926,
+          "apogee_point_m": [
+            160.51006356076118,
+            8.632794319721768
+          ],
+          "burnout_roll_rate_rad_s": 4.6670814355146095e-16,
+          "burnout_turn_deg": 0.944655167140786,
+          "landing_point_m": [
+            317.4397025304826,
+            44.49831140862932
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332969506496,
+          "apogee_height_m": 1.8294448361248214,
+          "apogee_point_bar_m": 8.034210833898015,
+          "apogee_point_m": 7.558276909521346,
+          "landing_point_bar_m": 15.972810664561596,
+          "landing_point_m": 14.282677443597741,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -21.803492949381507,
+          "apogee_point_m": [
+            168.0018373984322,
+            8.976236736060173
+          ],
+          "burnout_roll_rate_rad_s": 4.666523481414184e-16,
+          "burnout_turn_deg": 0.9940663770480168,
+          "landing_point_m": [
+            330.6450876135244,
+            44.70589542650532
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -19.974048113256686,
+        "apogee_point_m": [
+          160.46181251570493,
+          8.45128472981844
+        ],
+        "burnout_roll_rate_rad_s": 3.9752177205884715e-6,
+        "burnout_turn_deg": 0.9496474576885215,
+        "landing_point_m": [
+          316.36780137258154,
+          44.31350206259776
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3447.332969506496,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332969506496,
+          "apogee_height_m": 0.7944476119278079,
+          "apogee_point_bar_m": 8.034210833898015,
+          "apogee_point_m": 0.8430549519715865,
+          "landing_point_bar_m": 15.972810664561596,
+          "landing_point_m": 1.705677667907825,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -20.768495725184493,
+          "apogee_point_m": [
+            161.29116006380337,
+            8.602692445959065
+          ],
+          "burnout_roll_rate_rad_s": 4.663858592683119e-16,
+          "burnout_turn_deg": 0.95471881894966,
+          "landing_point_m": [
+            318.0725432800774,
+            44.25701015497543
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -19.974048113256686,
+          "apogee_point_m": [
+            160.46181251570493,
+            8.45128472981844
+          ],
+          "burnout_roll_rate_rad_s": 3.9752177205884715e-6,
+          "burnout_turn_deg": 0.9496474576885215,
+          "landing_point_m": [
+            316.36780137258154,
+            44.31350206259776
+          ]
+        }
+      }
+    },
+    {
+      "case": "astra",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 3447.8642876976214,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332969506496,
+          "apogee_height_m": 0.6492566676201932,
+          "apogee_point_bar_m": 3.447332969506496,
+          "apogee_point_m": 3.825225448748609,
+          "landing_point_bar_m": 3.447332969506496,
+          "landing_point_m": 7.509941132924876,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.5403199567454067,
+          "apogee_point_m": [
+            18.942109184440824,
+            -15.120573962125604
+          ],
+          "burnout_roll_rate_rad_s": -2.5407466060198884,
+          "burnout_turn_deg": 0.25929886568093585,
+          "landing_point_m": [
+            35.82707634453152,
+            -29.114650555914864
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332969506496,
+          "apogee_height_m": 0.4000780538608524,
+          "apogee_point_bar_m": 3.447332969506496,
+          "apogee_point_m": 1.7924381094162176,
+          "landing_point_bar_m": 3.447332969506496,
+          "landing_point_m": 3.192098611813338,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.291141342986066,
+          "apogee_point_m": [
+            17.314729801021542,
+            -13.845699651941572
+          ],
+          "burnout_roll_rate_rad_s": -2.540725762337784,
+          "burnout_turn_deg": 0.244208837055218,
+          "landing_point_m": [
+            32.46448044197314,
+            -26.36599855775728
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -2.8910632891252135,
+        "apogee_point_m": [
+          16.247201090934936,
+          -12.40583270349515
+        ],
+        "burnout_roll_rate_rad_s": -3.3887623097566575,
+        "burnout_turn_deg": 0.18833604762909317,
+        "landing_point_m": [
+          30.35985919090956,
+          -23.965985445894717
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3447.332969506496,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.447332969506496,
+          "apogee_height_m": 0.03684954949630992,
+          "apogee_point_bar_m": 3.447332969506496,
+          "apogee_point_m": 0.16976355335993407,
+          "landing_point_bar_m": 3.447332969506496,
+          "landing_point_m": 0.31843963082450055,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.4656487516613197,
+          "apogee_point_m": [
+            18.492928029909706,
+            -14.746702866070905
+          ],
+          "burnout_roll_rate_rad_s": -2.5389170701878525,
+          "burnout_turn_deg": 0.2549905782944452,
+          "landing_point_m": [
+            34.709088092371076,
+            -28.16751188502667
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.4287992021650098,
+          "apogee_point_m": [
+            18.631399812880147,
+            -14.844912994725632
+          ],
+          "burnout_roll_rate_rad_s": -2.49671422083292,
+          "burnout_turn_deg": 0.25678425501371727,
+          "landing_point_m": [
+            34.98438541645635,
+            -28.32755932121711
+          ]
+        }
+      }
+    },
+    {
+      "case": "andromeda",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 3055.127483459042,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247915689701,
+          "apogee_height_m": 0.018214838728454197,
+          "apogee_point_bar_m": 3.054247915689701,
+          "apogee_point_m": 0.13402969657382108,
+          "landing_point_bar_m": 3.054247915689701,
+          "landing_point_m": 0.2760140007034218,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 3.8660491482864927,
+          "apogee_point_m": [
+            -0.9798051369687073,
+            42.551550022861875
+          ],
+          "burnout_roll_rate_rad_s": -5.5717806070297594e-21,
+          "burnout_turn_deg": 0.5318621743361464,
+          "landing_point_m": [
+            -0.4339688876132186,
+            46.31816429096057
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247915689701,
+          "apogee_height_m": 0.009081773667730886,
+          "apogee_point_bar_m": 3.054247915689701,
+          "apogee_point_m": 0.00529552671767058,
+          "landing_point_bar_m": 3.054247915689701,
+          "landing_point_m": 0.1414934482252217,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 3.875182213347216,
+          "apogee_point_m": [
+            -0.9952049238091263,
+            42.685921897398146
+          ],
+          "burnout_roll_rate_rad_s": -1.0662703651200466e-20,
+          "burnout_turn_deg": 0.5335358889549714,
+          "landing_point_m": [
+            -0.4446581084454806,
+            46.46245898662653
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 3.884263987014947,
+        "apogee_point_m": [
+          -0.989959592742764,
+          42.68519450120499
+        ],
+        "burnout_roll_rate_rad_s": 1.1453505307788565e-19,
+        "burnout_turn_deg": 0.5336950973197139,
+        "landing_point_m": [
+          -0.5255699333773691,
+          46.57853513610115
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3054.247915689701
+    },
+    {
+      "case": "andromeda",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 3055.127483459042,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247915689701,
+          "apogee_height_m": 0.07340019411640242,
+          "apogee_point_bar_m": 3.883797549797776,
+          "apogee_point_m": 0.5857732426434996,
+          "landing_point_bar_m": 4.2350521099628935,
+          "landing_point_m": 0.7145820239207699,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.604598896497919,
+          "apogee_point_m": [
+            -1.8279767239583293,
+            77.06867510928362
+          ],
+          "burnout_roll_rate_rad_s": 2.96932728897154e-23,
+          "burnout_turn_deg": 0.9599633718771817,
+          "landing_point_m": [
+            -0.8682042707131927,
+            83.98202547175146
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247915689701,
+          "apogee_height_m": 0.03637217424375194,
+          "apogee_point_bar_m": 3.883797549797776,
+          "apogee_point_m": 0.029902923744547255,
+          "landing_point_bar_m": 4.2350521099628935,
+          "landing_point_m": 0.10954228550778354,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.641626916370569,
+          "apogee_point_m": [
+            -1.868344150299265,
+            77.626467505974
+          ],
+          "burnout_roll_rate_rad_s": -6.5164588275481386e-21,
+          "burnout_turn_deg": 0.9669020026879726,
+          "landing_point_m": [
+            -0.8960161640929982,
+            84.5875092625318
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 6.677999090614321,
+        "apogee_point_m": [
+          -1.856148639210744,
+          77.65377051602349
+        ],
+        "burnout_roll_rate_rad_s": 4.1996498510883944e-22,
+        "burnout_turn_deg": 0.9675602570588347,
+        "landing_point_m": [
+          -0.8843231219372001,
+          84.69642567580092
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3054.247915689701
+    },
+    {
+      "case": "andromeda",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 3055.127483459042,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247915689701,
+          "apogee_height_m": 0.007919738112377672,
+          "apogee_point_bar_m": 3.054247915689701,
+          "apogee_point_m": 0.1024580892266966,
+          "landing_point_bar_m": 3.054247915689701,
+          "landing_point_m": 0.12260589385540678,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.998312314549821,
+          "apogee_point_m": [
+            0.8758582113754301,
+            -39.620564655645296
+          ],
+          "burnout_roll_rate_rad_s": 0.00005424240367433712,
+          "burnout_turn_deg": 0.5114937753784645,
+          "landing_point_m": [
+            0.35470805687231177,
+            -42.923853219572834
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247915689701,
+          "apogee_height_m": 0.0006455422426370205,
+          "apogee_point_bar_m": 3.054247915689701,
+          "apogee_point_m": 0.009749584335544246,
+          "landing_point_bar_m": 3.054247915689701,
+          "landing_point_m": 0.03628505615236213,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.005586510419562,
+          "apogee_point_m": [
+            0.8777194403225508,
+            -39.713416211416984
+          ],
+          "burnout_roll_rate_rad_s": 0.00005652852811163518,
+          "burnout_turn_deg": 0.512647185364715,
+          "landing_point_m": [
+            0.35247206728928404,
+            -43.02283430776828
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -4.006232052662199,
+        "apogee_point_m": [
+          0.876054352707456,
+          -39.72302255712958
+        ],
+        "burnout_roll_rate_rad_s": 0.00003252081119238904,
+        "burnout_turn_deg": 0.5129096672010836,
+        "landing_point_m": [
+          0.32160283120788336,
+          -43.04190511172959
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3054.247915689701
+    },
+    {
+      "case": "andromeda",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 3055.127483459042,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247732034692,
+          "apogee_height_m": 0.5256828782185039,
+          "apogee_point_bar_m": 5.552201124292771,
+          "apogee_point_m": 0.4838174296154179,
+          "landing_point_bar_m": 6.110473328676065,
+          "landing_point_m": 0.47805042601169867,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.04388228934613,
+          "apogee_point_m": [
+            111.36314800332616,
+            5.922239121837663
+          ],
+          "burnout_roll_rate_rad_s": 3.8089964898547404e-16,
+          "burnout_turn_deg": 1.0032443613534676,
+          "landing_point_m": [
+            122.385261144906,
+            8.58580523996909
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247732034692,
+          "apogee_height_m": 0.6331147738246727,
+          "apogee_point_bar_m": 5.552201124292771,
+          "apogee_point_m": 1.2681048255061673,
+          "landing_point_bar_m": 6.110473328676065,
+          "landing_point_m": 1.306246425430802,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.151314184952298,
+          "apogee_point_m": [
+            112.1532953228118,
+            5.942135916292045
+          ],
+          "burnout_roll_rate_rad_s": 3.8087306950374058e-16,
+          "burnout_turn_deg": 1.020821742591087,
+          "landing_point_m": [
+            123.21430790617205,
+            8.62217531511493
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -13.518199411127625,
+        "apogee_point_m": [
+          110.89175008447762,
+          5.813320311226562
+        ],
+        "burnout_roll_rate_rad_s": -0.000018646002682594944,
+        "burnout_turn_deg": 1.003343688515623,
+        "landing_point_m": [
+          121.91244406244238,
+          8.51526293818813
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3054.247732034692,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247732034692,
+          "apogee_height_m": 0.46526422360011566,
+          "apogee_point_bar_m": 5.552201124292771,
+          "apogee_point_m": 0.15442294645578172,
+          "landing_point_bar_m": 6.110473328676065,
+          "landing_point_m": 0.08618489866521209,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -13.983463634727741,
+          "apogee_point_m": [
+            111.0309424813289,
+            5.880192749875675
+          ],
+          "burnout_roll_rate_rad_s": 3.810472431391572e-16,
+          "burnout_turn_deg": 1.0057496890484379,
+          "landing_point_m": [
+            121.99629536761563,
+            8.535182661546514
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -13.518199411127625,
+          "apogee_point_m": [
+            110.89175008447762,
+            5.813320311226562
+          ],
+          "burnout_roll_rate_rad_s": -0.000018646002682594944,
+          "burnout_turn_deg": 1.003343688515623,
+          "landing_point_m": [
+            121.91244406244238,
+            8.51526293818813
+          ]
+        }
+      }
+    },
+    {
+      "case": "andromeda",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 3055.127483459042,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247732034692,
+          "apogee_height_m": 0.7333723412907602,
+          "apogee_point_bar_m": 3.054247732034692,
+          "apogee_point_m": 3.4423323838679716,
+          "landing_point_bar_m": 3.054247732034692,
+          "landing_point_m": 3.7769661109056436,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -4.078798194301726,
+          "apogee_point_m": [
+            21.803720122014056,
+            -15.647929914914016
+          ],
+          "burnout_roll_rate_rad_s": -1.9160711462020286,
+          "burnout_turn_deg": 0.30355402870066145,
+          "landing_point_m": [
+            23.40734411857676,
+            -16.710933638971483
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247732034692,
+          "apogee_height_m": 0.6308426760729162,
+          "apogee_point_bar_m": 3.054247732034692,
+          "apogee_point_m": 2.710555249542201,
+          "landing_point_bar_m": 3.054247732034692,
+          "landing_point_m": 2.9826146949536767,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.9762685290838817,
+          "apogee_point_m": [
+            21.18517490719796,
+            -15.221611445110113
+          ],
+          "burnout_roll_rate_rad_s": -1.9160612060963893,
+          "burnout_turn_deg": 0.29347190327818456,
+          "landing_point_m": [
+            22.738076665733047,
+            -16.248987888480656
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.3454258530109655,
+        "apogee_point_m": [
+          19.41873674696791,
+          -13.165691702779725
+        ],
+        "burnout_roll_rate_rad_s": -2.620047449812036,
+        "burnout_turn_deg": 0.280541711976338,
+        "landing_point_m": [
+          20.763771898732443,
+          -14.013342320517722
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3054.247732034692,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.054247732034692,
+          "apogee_height_m": 0.17006745401840817,
+          "apogee_point_bar_m": 3.054247732034692,
+          "apogee_point_m": 0.06601356303524795,
+          "landing_point_bar_m": 3.054247732034692,
+          "landing_point_m": 0.07140551606258083,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -4.058731499606893,
+          "apogee_point_m": [
+            21.707422761629118,
+            -15.554523765024214
+          ],
+          "burnout_roll_rate_rad_s": -1.9168806599515607,
+          "burnout_turn_deg": 0.30189185048568407,
+          "landing_point_m": [
+            23.302794665131955,
+            -16.605986016142424
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.8886640455884844,
+          "apogee_point_m": [
+            21.764009163102685,
+            -15.588520377691964
+          ],
+          "burnout_roll_rate_rad_s": -1.9023800570720018,
+          "burnout_turn_deg": 0.30294023762692496,
+          "landing_point_m": [
+            23.366520075889582,
+            -16.638201226027434
+          ]
+        }
+      }
+    },
+    {
+      "case": "erebus-11",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 2814.129809873277,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135758184782715,
+          "apogee_height_m": 0.02523498303389715,
+          "apogee_point_bar_m": 3.9631529766191806,
+          "apogee_point_m": 0.06851746444980798,
+          "landing_point_bar_m": 7.021041751221675,
+          "landing_point_m": 1.8399075161175849,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.732839714286911,
+          "apogee_point_m": [
+            -1.9832120327407665,
+            79.17037613078861
+          ],
+          "burnout_roll_rate_rad_s": 4.2045366426911077e-20,
+          "burnout_turn_deg": 1.0932287490661587,
+          "landing_point_m": [
+            -7.7908908329449105,
+            140.99822433560274
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135758184782715,
+          "apogee_height_m": 0.040939123207408556,
+          "apogee_point_bar_m": 3.9631529766191806,
+          "apogee_point_m": 0.06944304999957304,
+          "landing_point_bar_m": 7.021041751221675,
+          "landing_point_m": 0.26003891141729607,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 6.717135574113399,
+          "apogee_point_m": [
+            -2.013611070909519,
+            79.17120970514668
+          ],
+          "burnout_roll_rate_rad_s": 4.749611186180484e-20,
+          "burnout_turn_deg": 1.0936548800179884,
+          "landing_point_m": [
+            -6.341983483841545,
+            140.21239952757168
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 6.758074697320808,
+        "apogee_point_m": [
+          -1.9944693890890903,
+          79.23796248194532
+        ],
+        "burnout_roll_rate_rad_s": 6.0659892758294454e-21,
+        "burnout_turn_deg": 1.0947580702209163,
+        "landing_point_m": [
+          -6.093349678597747,
+          140.28856688502276
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2813.5758184782717
+    },
+    {
+      "case": "erebus-11",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 2814.129809873277,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135758184782715,
+          "apogee_height_m": 0.059857201190880005,
+          "apogee_point_bar_m": 5.345911977450029,
+          "apogee_point_m": 0.07420562781562086,
+          "landing_point_bar_m": 9.458080889606704,
+          "landing_point_m": 2.734683661797614,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 8.587681554096434,
+          "apogee_point_m": [
+            -2.7483570511217863,
+            106.80883406193078
+          ],
+          "burnout_roll_rate_rad_s": -3.832201420486783e-20,
+          "burnout_turn_deg": 1.4715432216823436,
+          "landing_point_m": [
+            -11.027245224950775,
+            189.96022792581113
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135758184782715,
+          "apogee_height_m": 0.08961042576447653,
+          "apogee_point_bar_m": 5.345911977450029,
+          "apogee_point_m": 0.17394912635064827,
+          "landing_point_bar_m": 9.458080889606704,
+          "landing_point_m": 0.43172730731712516,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 8.557928329522838,
+          "apogee_point_m": [
+            -2.7840872901363696,
+            106.71123123377629
+          ],
+          "burnout_roll_rate_rad_s": -2.4259320793669184e-20,
+          "burnout_turn_deg": 1.4709339411703126,
+          "landing_point_m": [
+            -8.820879268477256,
+            188.70982524365155
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 8.647538755287314,
+        "apogee_point_m": [
+          -2.7550407503964607,
+          106.88273807645987
+        ],
+        "burnout_roll_rate_rad_s": -4.847560977595577e-19,
+        "burnout_turn_deg": 1.4735441674128058,
+        "landing_point_m": [
+          -8.477534863692995,
+          188.9715561886822
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2813.5758184782717
+    },
+    {
+      "case": "erebus-11",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 2814.129809873277,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135758184782715,
+          "apogee_height_m": 0.023231252890582255,
+          "apogee_point_bar_m": 3.629584218672595,
+          "apogee_point_m": 0.07359362034452036,
+          "landing_point_bar_m": 6.400170437923524,
+          "landing_point_m": 0.9908407739533139,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -7.769717388932349,
+          "apogee_point_m": [
+            1.6322904729807988,
+            -72.50521253089363
+          ],
+          "burnout_roll_rate_rad_s": 0.00031920420027224927,
+          "burnout_turn_deg": 1.0449977194008568,
+          "landing_point_m": [
+            6.717068754013212,
+            -128.46499728255253
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135758184782715,
+          "apogee_height_m": 0.0031995845315577753,
+          "apogee_point_bar_m": 3.629584218672595,
+          "apogee_point_m": 0.10909004989759129,
+          "landing_point_bar_m": 6.400170437923524,
+          "landing_point_m": 0.12875237774031195,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -7.749685720573325,
+          "apogee_point_m": [
+            1.6573076083695923,
+            -72.4636617532044
+          ],
+          "burnout_roll_rate_rad_s": 0.0003291287124912307,
+          "burnout_turn_deg": 1.0447797896094122,
+          "landing_point_m": [
+            6.022161151944488,
+            -127.77856665664149
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -7.746486136041767,
+        "apogee_point_m": [
+          1.6617278882064852,
+          -72.57266221243657
+        ],
+        "burnout_roll_rate_rad_s": 0.0003173958373557986,
+        "burnout_turn_deg": 1.0464504456956576,
+        "landing_point_m": [
+          5.927724051978771,
+          -127.86608127784189
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2813.5758184782717
+    },
+    {
+      "case": "erebus-11",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 2814.129809873277,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135759923253505,
+          "apogee_height_m": 1.5872570612273194,
+          "apogee_point_bar_m": 9.589632673716654,
+          "apogee_point_m": 2.4226186261374743,
+          "landing_point_bar_m": 18.02519004458967,
+          "landing_point_m": 5.982634307623035,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -28.404370735744124,
+          "apogee_point_m": [
+            193.88340080033464,
+            10.973949117559641
+          ],
+          "burnout_roll_rate_rad_s": 5.31403996615375e-16,
+          "burnout_turn_deg": 1.7100320224258676,
+          "landing_point_m": [
+            362.260380935954,
+            55.35428001764467
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135759923253505,
+          "apogee_height_m": 1.4170810833716132,
+          "apogee_point_bar_m": 9.589632673716654,
+          "apogee_point_m": 1.7976547882786447,
+          "landing_point_bar_m": 18.02519004458967,
+          "landing_point_m": 3.5561666057674524,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -28.234194757888417,
+          "apogee_point_m": [
+            193.28058288812719,
+            10.792844308265558
+          ],
+          "burnout_roll_rate_rad_s": 5.315660123809007e-16,
+          "burnout_turn_deg": 1.726295299800166,
+          "landing_point_m": [
+            359.8462640769385,
+            54.84795111521635
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -26.817113674516804,
+        "apogee_point_m": [
+          191.50401227647427,
+          10.518327278498134
+        ],
+        "burnout_roll_rate_rad_s": 1.7666774987206112e-6,
+        "burnout_turn_deg": 1.7041080329174423,
+        "landing_point_m": [
+          356.2915205726588,
+          54.94854707317086
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2813.5759923253504,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135759923253505,
+          "apogee_height_m": 1.0565550253127185,
+          "apogee_point_bar_m": 9.589632673716654,
+          "apogee_point_m": 0.22221414021008482,
+          "landing_point_bar_m": 18.02519004458967,
+          "landing_point_m": 0.23907738127148584,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -27.873668699829523,
+          "apogee_point_m": [
+            191.34712259941585,
+            10.675695487936423
+          ],
+          "burnout_roll_rate_rad_s": 5.318170057565365e-16,
+          "burnout_turn_deg": 1.7048381636603138,
+          "landing_point_m": [
+            356.3679094803899,
+            54.722001870151075
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -26.817113674516804,
+          "apogee_point_m": [
+            191.50401227647427,
+            10.518327278498134
+          ],
+          "burnout_roll_rate_rad_s": 1.7666774987206112e-6,
+          "burnout_turn_deg": 1.7041080329174423,
+          "landing_point_m": [
+            356.2915205726588,
+            54.94854707317086
+          ]
+        }
+      }
+    },
+    {
+      "case": "erebus-11",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 2814.129809873277,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135759923253505,
+          "apogee_height_m": 0.6267628526384215,
+          "apogee_point_bar_m": 2.8135759923253505,
+          "apogee_point_m": 4.027787717098193,
+          "landing_point_bar_m": 2.8135759923253505,
+          "landing_point_m": 7.9043376274514445,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.7426035079997746,
+          "apogee_point_m": [
+            16.673626785075555,
+            -16.356447897277747
+          ],
+          "burnout_roll_rate_rad_s": -2.894190957747759,
+          "burnout_turn_deg": 0.2693133121699291,
+          "landing_point_m": [
+            30.97815120619839,
+            -30.240636464172553
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135759923253505,
+          "apogee_height_m": 0.5723453861173766,
+          "apogee_point_bar_m": 2.8135759923253505,
+          "apogee_point_m": 2.8690101676944053,
+          "landing_point_bar_m": 2.8135759923253505,
+          "landing_point_m": 5.166888445192155,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -3.6881860414787297,
+          "apogee_point_m": [
+            17.139448157294453,
+            -15.215630017414583
+          ],
+          "burnout_roll_rate_rad_s": -2.8941686636348516,
+          "burnout_turn_deg": 0.2567961822382232,
+          "landing_point_m": [
+            31.351449059959805,
+            -27.48255356968241
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -3.115840655361353,
+        "apogee_point_m": [
+          17.06391731077906,
+          -12.347614251495827
+        ],
+        "burnout_roll_rate_rad_s": -4.092502545295134,
+        "burnout_turn_deg": 0.3252077965928482,
+        "landing_point_m": [
+          30.883924849283858,
+          -22.33686048541358
+        ]
+      },
+      "rocketpy_apogee_agl_m": 2813.5759923253504,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 2.8135759923253505,
+          "apogee_height_m": 0.21928284828254618,
+          "apogee_point_bar_m": 2.8135759923253505,
+          "apogee_point_m": 0.0904136690331701,
+          "landing_point_bar_m": 2.8135759923253505,
+          "landing_point_m": 0.08489376222976827,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -3.7115789563681574,
+          "apogee_point_m": [
+            16.89247023774675,
+            -15.82715183063101
+          ],
+          "burnout_roll_rate_rad_s": -2.895459091173032,
+          "burnout_turn_deg": 0.2639121452912272,
+          "landing_point_m": [
+            30.892414442377117,
+            -28.608973404299377
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -3.492296108085611,
+          "apogee_point_m": [
+            16.968998186283216,
+            -15.875298529799693
+          ],
+          "burnout_roll_rate_rad_s": -2.867346749083805,
+          "burnout_turn_deg": 0.26425100624914,
+          "landing_point_m": [
+            30.974119522393153,
+            -28.632021848175214
+          ]
+        }
+      }
+    },
+    {
+      "case": "prometheus-2022-generic-motor",
+      "error": "thrust_offset",
+      "hpr_apogee_agl_m": 3793.753980020898,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934700033652926,
+          "apogee_height_m": 1.237436323237489,
+          "apogee_point_bar_m": 14.739830255715752,
+          "apogee_point_m": 6.465174450683304,
+          "landing_point_bar_m": 15.942179960277455,
+          "landing_point_m": 7.27110718560329,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 55.58987968146812,
+          "apogee_point_m": [
+            -276.12746358247773,
+            82.9978610862538
+          ],
+          "burnout_roll_rate_rad_s": -1.5080240715714658e-20,
+          "burnout_turn_deg": 2.993621618344216,
+          "landing_point_m": [
+            -296.7318576278094,
+            95.0143590808566
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934700033652926,
+          "apogee_height_m": 0.34488070761653944,
+          "apogee_point_bar_m": 14.739830255715752,
+          "apogee_point_m": 0.7347668846388679,
+          "landing_point_bar_m": 15.942179960277455,
+          "landing_point_m": 1.0201635468390504,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 56.48243529708907,
+          "apogee_point_m": [
+            -281.66146354913644,
+            84.52616297216673
+          ],
+          "burnout_roll_rate_rad_s": 3.327071194367631e-20,
+          "burnout_turn_deg": 3.0537530811247193,
+          "landing_point_m": [
+            -302.7296444017454,
+            96.792483896401
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 56.82731600470561,
+        "apogee_point_m": [
+          -282.3226728194129,
+          84.84660746917422
+        ],
+        "burnout_roll_rate_rad_s": -5.675911438324108e-20,
+        "burnout_turn_deg": 3.0616737442598017,
+        "landing_point_m": [
+          -303.6718037535877,
+          97.18372476598819
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3793.4700033652925
+    },
+    {
+      "case": "prometheus-2022-generic-motor",
+      "error": "thrust_tilt",
+      "hpr_apogee_agl_m": 3793.753980020898,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934700033652926,
+          "apogee_height_m": 1.8129318959818193,
+          "apogee_point_bar_m": 17.871619307500776,
+          "apogee_point_m": 10.300920320655933,
+          "landing_point_bar_m": 19.354763275533486,
+          "landing_point_m": 11.474110767693041,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 64.4966088655774,
+          "apogee_point_m": [
+            -332.558576769978,
+            99.52426126424723
+          ],
+          "burnout_roll_rate_rad_s": 2.806775608226813e-20,
+          "burnout_turn_deg": 3.5899052644460943,
+          "landing_point_m": [
+            -357.87229610373834,
+            114.09950046394403
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934700033652926,
+          "apogee_height_m": 0.5395388841443491,
+          "apogee_point_bar_m": 17.871619307500776,
+          "apogee_point_m": 1.2756144672626508,
+          "landing_point_bar_m": 19.354763275533486,
+          "landing_point_m": 1.6083307400675046,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": 65.77000187741487,
+          "apogee_point_m": [
+            -341.2696580914969,
+            101.9311476987823
+          ],
+          "burnout_roll_rate_rad_s": -2.356175061626706e-21,
+          "burnout_turn_deg": 3.683760448993514,
+          "landing_point_m": [
+            -367.34259566722267,
+            116.90597541910944
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": 66.30954076155922,
+        "apogee_point_m": [
+          -342.43583299202123,
+          102.44808905955438
+        ],
+        "burnout_roll_rate_rad_s": 9.44211786786443e-19,
+        "burnout_turn_deg": 3.6972996570982186,
+        "landing_point_m": [
+          -368.8126237040585,
+          117.55846705918049
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3793.4700033652925
+    },
+    {
+      "case": "prometheus-2022-generic-motor",
+      "error": "cg_offset",
+      "hpr_apogee_agl_m": 3793.753980020898,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934700033652926,
+          "apogee_height_m": 1.4855710391966568,
+          "apogee_point_bar_m": 13.505811536353983,
+          "apogee_point_m": 5.333690139867264,
+          "landing_point_bar_m": 14.403886996593398,
+          "landing_point_m": 5.545126177135475,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -68.22612066281545,
+          "apogee_point_m": [
+            252.78995503820943,
+            -78.78548502475667
+          ],
+          "burnout_roll_rate_rad_s": 0.00018909796228763943,
+          "burnout_turn_deg": 2.8999638725486276,
+          "landing_point_m": [
+            268.25339213652296,
+            -88.69554114367514
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934700033652926,
+          "apogee_height_m": 0.2695379032729761,
+          "apogee_point_bar_m": 13.505811536353983,
+          "apogee_point_m": 1.2336875819938646,
+          "landing_point_bar_m": 14.403886996593398,
+          "landing_point_m": 1.186432490440492,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -69.44215379873913,
+          "apogee_point_m": [
+            256.6828451546785,
+            -80.07401985678968
+          ],
+          "burnout_roll_rate_rad_s": 0.0002583327567724922,
+          "burnout_turn_deg": 2.948912451300488,
+          "landing_point_m": [
+            272.37016303612677,
+            -90.138805487598
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -69.7116917020121,
+        "apogee_point_m": [
+          257.86705614534003,
+          -80.41989466009613
+        ],
+        "burnout_roll_rate_rad_s": 0.0001777559872567516,
+        "burnout_turn_deg": 2.9621820033122406,
+        "landing_point_m": [
+          273.4501961127896,
+          -90.6298763660738
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3793.4700033652925
+    },
+    {
+      "case": "prometheus-2022-generic-motor",
+      "error": "fin_trim",
+      "hpr_apogee_agl_m": 3793.753980020898,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934696537772896,
+          "apogee_height_m": 1.1204180701897712,
+          "apogee_point_bar_m": 16.69734498384076,
+          "apogee_point_m": 11.725820274569044,
+          "landing_point_bar_m": 18.55301908155651,
+          "landing_point_m": 12.787091310072787,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -59.921577753293604,
+          "apogee_point_m": [
+            63.53522143163127,
+            315.9093623890054
+          ],
+          "burnout_roll_rate_rad_s": 5.337401403650866e-16,
+          "burnout_turn_deg": 2.356644397985822,
+          "landing_point_m": [
+            63.04812045636368,
+            352.6884371608593
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934696537772896,
+          "apogee_height_m": 6.412449582377121,
+          "apogee_point_bar_m": 16.69734498384076,
+          "apogee_point_m": 19.446103868850656,
+          "landing_point_bar_m": 18.55301908155651,
+          "landing_point_m": 21.237089229144637,
+          "past": [
+            "apogee_height",
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -67.4544454058605,
+          "apogee_point_m": [
+            69.30484183247722,
+            346.50611770695065
+          ],
+          "burnout_roll_rate_rad_s": 5.3354956252640785e-16,
+          "burnout_turn_deg": 2.617238109654548,
+          "landing_point_m": [
+            68.61212448028664,
+            386.2342727181063
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -61.041995823483376,
+        "apogee_point_m": [
+          66.41613883364653,
+          327.27576797891203
+        ],
+        "burnout_roll_rate_rad_s": -0.00014055181557520705,
+        "burnout_turn_deg": 2.456593247029306,
+        "landing_point_m": [
+          65.69632690785943,
+          365.19830153911676
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3793.4696537772897,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934696537772896,
+          "apogee_height_m": 1.838744136337482,
+          "apogee_point_bar_m": 16.69734498384076,
+          "apogee_point_m": 1.0387386661381128,
+          "landing_point_bar_m": 18.55301908155651,
+          "landing_point_m": 0.9784533217763105,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -62.88073995982086,
+          "apogee_point_m": [
+            65.93659130437482,
+            328.1971865503006
+          ],
+          "burnout_roll_rate_rad_s": 5.344577725283415e-16,
+          "burnout_turn_deg": 2.4667168691994905,
+          "landing_point_m": [
+            65.37609275779778,
+            366.1228668380705
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -61.041995823483376,
+          "apogee_point_m": [
+            66.41613883364653,
+            327.27576797891203
+          ],
+          "burnout_roll_rate_rad_s": -0.00014055181557520705,
+          "burnout_turn_deg": 2.456593247029306,
+          "landing_point_m": [
+            65.69632690785943,
+            365.19830153911676
+          ]
+        }
+      }
+    },
+    {
+      "case": "prometheus-2022-generic-motor",
+      "error": "one_fin",
+      "hpr_apogee_agl_m": 3793.753980020898,
+      "own_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934696537772896,
+          "apogee_height_m": 1.3127939846199297,
+          "apogee_point_bar_m": 3.7934696537772896,
+          "apogee_point_m": 2.7984912782748,
+          "landing_point_bar_m": 3.7934696537772896,
+          "landing_point_m": 3.0510909968884965,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.759763678182935,
+          "apogee_point_m": [
+            42.16509336443278,
+            32.0724719565892
+          ],
+          "burnout_roll_rate_rad_s": -2.6847995305620933,
+          "burnout_turn_deg": 0.6240833603438797,
+          "landing_point_m": [
+            44.49347337819245,
+            34.81119460419143
+          ]
+        }
+      },
+      "recorded_normal_force": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934696537772896,
+          "apogee_height_m": 1.6662745243129393,
+          "apogee_point_bar_m": 3.7934696537772896,
+          "apogee_point_m": 4.04414899555744,
+          "landing_point_bar_m": 3.7934696537772896,
+          "landing_point_m": 4.617546385212616,
+          "past": [
+            "apogee_point",
+            "landing_point"
+          ]
+        },
+        "moved": {
+          "apogee_height_m": -15.113244217875945,
+          "apogee_point_m": [
+            40.653002255792444,
+            36.526503947788285
+          ],
+          "burnout_roll_rate_rad_s": -2.6845940426644357,
+          "burnout_turn_deg": 0.6796955324692758,
+          "landing_point_m": [
+            42.82782296463233,
+            39.768369820139924
+          ]
+        }
+      },
+      "rocketpy": {
+        "apogee_height_m": -13.446969693563005,
+        "apogee_point_m": [
+          39.43141454398801,
+          32.67126536105508
+        ],
+        "burnout_roll_rate_rad_s": -3.7618993780307477,
+        "burnout_turn_deg": 0.5170145257287246,
+        "landing_point_m": [
+          41.490125173263095,
+          35.348833731526554
+        ]
+      },
+      "rocketpy_apogee_agl_m": 3793.4696537772897,
+      "traced": {
+        "differences": {
+          "apogee_height_bar_m": 3.7934696537772896,
+          "apogee_height_m": 0.7244520963167815,
+          "apogee_point_bar_m": 3.7934696537772896,
+          "apogee_point_m": 0.48355897987952123,
+          "landing_point_bar_m": 3.7934696537772896,
+          "landing_point_m": 0.4840161922693433,
+          "past": []
+        },
+        "moved": {
+          "apogee_height_m": -14.830294813894398,
+          "apogee_point_m": [
+            41.23792670543821,
+            34.10820907837143
+          ],
+          "burnout_roll_rate_rad_s": -2.6883714334890256,
+          "burnout_turn_deg": 0.6444549393217192,
+          "landing_point_m": [
+            43.478867176634594,
+            37.07983599416502
+          ]
+        },
+        "rocketpy": {
+          "apogee_height_m": -14.105842717577616,
+          "apogee_point_m": [
+            41.72001382576968,
+            34.1459091504222
+          ],
+          "burnout_roll_rate_rad_s": -2.673270637483196,
+          "burnout_turn_deg": 0.6427265008817973,
+          "landing_point_m": [
+            43.96110791353203,
+            37.121255144995644
+          ]
+        }
+      }
+    }
+  ],
+  "generator": "cargo xtask asymmetries",
+  "one_fin_slope_over_rocketpys": [
+    {
+      "case": "calisto-getting-started-motor-at-minus-1.255",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999999,
+          "most": 1.0000000000000004
+        },
+        "supersonic": {
+          "least": 0.8413033678220806,
+          "most": 1.562740762036967
+        },
+        "transonic": {
+          "least": 1.0000000000000002,
+          "most": 1.562740762036967
+        }
+      }
+    },
+    {
+      "case": "calisto-tests-motor-at-minus-1.373",
+      "fins": {
+        "subsonic": {
+          "least": 1.0,
+          "most": 1.0000000000000004
+        },
+        "supersonic": {
+          "least": 0.8732580678708846,
+          "most": 1.440656589006491
+        },
+        "transonic": {
+          "least": 1.0,
+          "most": 1.334462071397822
+        }
+      }
+    },
+    {
+      "case": "bella-lui",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999979,
+          "most": 0.9999999999999984
+        },
+        "supersonic": {
+          "least": 0.9153515109055844,
+          "most": 1.599446162744516
+        },
+        "transonic": {
+          "least": 0.9999999999999981,
+          "most": 1.5339768342922506
+        }
+      }
+    },
+    {
+      "case": "ndrt-2020-nose-to-tail",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999996,
+          "most": 1.0
+        },
+        "supersonic": {
+          "least": 0.7869642540222938,
+          "most": 1.3030376527705863
+        },
+        "transonic": {
+          "least": 0.9999999999999997,
+          "most": 1.3030376527705863
+        }
+      }
+    },
+    {
+      "case": "valetudo",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999997,
+          "most": 1.0000000000000004
+        },
+        "supersonic": {
+          "least": 0.7705195042110659,
+          "most": 1.2305762196674321
+        },
+        "transonic": {
+          "least": 1.0,
+          "most": 1.2305762196674321
+        }
+      }
+    },
+    {
+      "case": "juno-iii",
+      "fins": {
+        "subsonic": {
+          "least": 0.9284603957152442,
+          "most": 0.9683119905371276
+        },
+        "supersonic": {
+          "least": 0.7484214126100677,
+          "most": 1.8046963777651934
+        },
+        "transonic": {
+          "least": 0.9683119905371276,
+          "most": 1.8046963777651934
+        }
+      }
+    },
+    {
+      "case": "cavour",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999996,
+          "most": 1.0
+        },
+        "supersonic": {
+          "least": 1.0857014707473314,
+          "most": 1.5133952574086533
+        },
+        "transonic": {
+          "least": 0.9999999999999998,
+          "most": 1.1627408611917136
+        }
+      }
+    },
+    {
+      "case": "genesis",
+      "fins": {
+        "subsonic": {
+          "least": 1.0,
+          "most": 1.0000000000000007
+        },
+        "supersonic": {
+          "least": 1.0281376537307028,
+          "most": 1.838098652430714
+        },
+        "transonic": {
+          "least": 1.0,
+          "most": 1.6321463323333776
+        }
+      }
+    },
+    {
+      "case": "lince",
+      "fins": {
+        "subsonic": {
+          "least": 1.0,
+          "most": 1.0000000000000004
+        },
+        "supersonic": {
+          "least": 1.057266205596279,
+          "most": 1.418583147778583
+        },
+        "transonic": {
+          "least": 1.0000000000000004,
+          "most": 1.057266205596279
+        }
+      }
+    },
+    {
+      "case": "astra",
+      "fins": {
+        "subsonic": {
+          "least": 1.0,
+          "most": 1.0000000000000004
+        },
+        "supersonic": {
+          "least": 0.977324095202208,
+          "most": 1.8776993386529923
+        },
+        "transonic": {
+          "least": 1.0,
+          "most": 1.8776993386529923
+        }
+      }
+    },
+    {
+      "case": "andromeda",
+      "fins": {
+        "subsonic": {
+          "least": 1.0000000000000002,
+          "most": 1.0000000000000004
+        },
+        "supersonic": {
+          "least": 0.876469851278985,
+          "most": 1.700621429743663
+        },
+        "transonic": {
+          "least": 1.0000000000000002,
+          "most": 1.700621429743663
+        }
+      }
+    },
+    {
+      "case": "erebus-11",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999996,
+          "most": 1.0000000000000002
+        },
+        "supersonic": {
+          "least": 0.9423756288118178,
+          "most": 1.5721166345248998
+        },
+        "transonic": {
+          "least": 0.9999999999999997,
+          "most": 1.4041651802978754
+        }
+      }
+    },
+    {
+      "case": "prometheus-2022-generic-motor",
+      "fins": {
+        "subsonic": {
+          "least": 0.9999999999999996,
+          "most": 1.0
+        },
+        "supersonic": {
+          "least": 0.9944512566382303,
+          "most": 1.658037438801177
+        },
+        "transonic": {
+          "least": 0.9999999999999998,
+          "most": 1.5819178722770273
+        }
+      }
+    }
+  ],
+  "reading": {
+    "cg_offset": {
+      "bars_the_apogees_share_sets": {
+        "apogee_height": 13,
+        "apogee_point": 4,
+        "landing_point": 2
+      },
+      "moves_on_its_own_normal_force": {
+        "apogee_percent": {
+          "least": -1.7983802065741654,
+          "median": -0.2293487831056983,
+          "most": -0.00448984622096759
+        },
+        "burnout_turn_deg": {
+          "least": 0.3493932945384044,
+          "median": 1.0449977194008568,
+          "most": 2.8999638725486276
+        },
+        "landing_m": {
+          "least": 14.427516174426637,
+          "median": 102.21047047136712,
+          "most": 282.53633644457227
+        },
+        "landing_percent_of_apogee": {
+          "least": 1.1823271267570172,
+          "median": 4.571234957406913,
+          "most": 7.49052578814889
+        }
+      },
+      "own_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 12,
+        "largest_landing_difference_percent_of_the_move": 5.111480891900452,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.3916127023223501,
+          "apogee_point": 1.049095757007002,
+          "landing_point": 1.0222961783800906
+        },
+        "past": [
+          {
+            "case": "juno-iii",
+            "move": "apogee_point"
+          },
+          {
+            "case": "juno-iii",
+            "move": "landing_point"
+          }
+        ]
+      },
+      "recorded_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 13,
+        "largest_landing_difference_percent_of_the_move": 0.6519764482808638,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.10721905252491742,
+          "apogee_point": 0.09134494278060316,
+          "landing_point": 0.13039528965617275
+        },
+        "past": []
+      },
+      "rocketpy_moves_below_the_apogees_share": {
+        "apogee_height": 2,
+        "apogee_point": 0,
+        "landing_point": 0
+      }
+    },
+    "every_miss_on_the_recorded_normal_force_traced": true,
+    "fin_trim": {
+      "bars_the_apogees_share_sets": {
+        "apogee_height": 13,
+        "apogee_point": 1,
+        "landing_point": 0
+      },
+      "moves_on_its_own_normal_force": {
+        "apogee_percent": {
+          "least": -1.579479799398155,
+          "median": -0.6658488801733631,
+          "most": -0.03506700189067986
+        },
+        "burnout_turn_deg": {
+          "least": 0.4096416441262782,
+          "median": 1.2206711955575775,
+          "most": 2.356644397985822
+        },
+        "landing_m": {
+          "least": 20.929713632199924,
+          "median": 164.729599979736,
+          "most": 366.4651141816016
+        },
+        "landing_percent_of_apogee": {
+          "least": 2.5383357209024195,
+          "median": 6.0214261717183355,
+          "most": 13.02232444629496
+        }
+      },
+      "own_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 13,
+        "largest_landing_difference_percent_of_the_move": 4.667256577842189,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.5641422394692425,
+          "apogee_point": 0.7022565734802135,
+          "landing_point": 0.9334513155684377
+        },
+        "past": []
+      },
+      "recorded_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 11,
+        "largest_landing_difference_percent_of_the_move": 6.116104673101296,
+        "largest_share_of_the_bar": {
+          "apogee_height": 1.6903916908870016,
+          "apogee_point": 1.204464981044779,
+          "landing_point": 1.2232209346202592
+        },
+        "past": [
+          {
+            "case": "juno-iii",
+            "move": "apogee_point",
+            "traced": true
+          },
+          {
+            "case": "juno-iii",
+            "move": "landing_point",
+            "traced": true
+          },
+          {
+            "case": "prometheus-2022-generic-motor",
+            "move": "apogee_height",
+            "traced": true
+          },
+          {
+            "case": "prometheus-2022-generic-motor",
+            "move": "apogee_point",
+            "traced": true
+          },
+          {
+            "case": "prometheus-2022-generic-motor",
+            "move": "landing_point",
+            "traced": true
+          }
+        ]
+      },
+      "rocketpy_moves_below_the_apogees_share": {
+        "apogee_height": 2,
+        "apogee_point": 0,
+        "landing_point": 0
+      },
+      "traced": {
+        "apogee_height_left_m": [
+          -1.838744136337482,
+          -0.04734791658688664
+        ],
+        "flights": 13,
+        "inside_every_bar": 13,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.4847130211010336,
+          "apogee_point": 0.10493313772829578,
+          "landing_point": 0.10678631981108758
+        }
+      }
+    },
+    "held_on_the_recorded_normal_force": false,
+    "one_fin": {
+      "bars_the_apogees_share_sets": {
+        "apogee_height": 13,
+        "apogee_point": 13,
+        "landing_point": 13
+      },
+      "moves_on_its_own_normal_force": {
+        "apogee_percent": {
+          "least": -0.3890543181216414,
+          "median": -0.13078736061319657,
+          "most": -0.006195476529575111
+        },
+        "burnout_turn_deg": {
+          "least": 0.20346673140385968,
+          "median": 0.30355402870066145,
+          "most": 0.6240833603438797
+        },
+        "landing_m": {
+          "least": 7.5957024445337735,
+          "median": 29.90024491202827,
+          "most": 56.49326015576377
+        },
+        "landing_percent_of_apogee": {
+          "least": 0.6224636963405633,
+          "median": 1.2759962013476398,
+          "most": 2.070241498491161
+        }
+      },
+      "own_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 6,
+        "largest_landing_difference_percent_of_the_move": 20.738136037666102,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.3460668212576144,
+          "apogee_point": 1.5503948960611624,
+          "landing_point": 2.809356366777464
+        },
+        "past": [
+          {
+            "case": "calisto-getting-started-motor-at-minus-1.255",
+            "move": "landing_point"
+          },
+          {
+            "case": "bella-lui",
+            "move": "apogee_point"
+          },
+          {
+            "case": "bella-lui",
+            "move": "landing_point"
+          },
+          {
+            "case": "juno-iii",
+            "move": "apogee_point"
+          },
+          {
+            "case": "juno-iii",
+            "move": "landing_point"
+          },
+          {
+            "case": "cavour",
+            "move": "landing_point"
+          },
+          {
+            "case": "astra",
+            "move": "apogee_point"
+          },
+          {
+            "case": "astra",
+            "move": "landing_point"
+          },
+          {
+            "case": "andromeda",
+            "move": "apogee_point"
+          },
+          {
+            "case": "andromeda",
+            "move": "landing_point"
+          },
+          {
+            "case": "erebus-11",
+            "move": "apogee_point"
+          },
+          {
+            "case": "erebus-11",
+            "move": "landing_point"
+          }
+        ]
+      },
+      "recorded_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 8,
+        "largest_landing_difference_percent_of_the_move": 15.4606813697093,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.439248149159114,
+          "apogee_point": 1.5498882377812158,
+          "landing_point": 2.137600512528467
+        },
+        "past": [
+          {
+            "case": "calisto-getting-started-motor-at-minus-1.255",
+            "move": "landing_point",
+            "traced": true
+          },
+          {
+            "case": "bella-lui",
+            "move": "apogee_point",
+            "traced": true
+          },
+          {
+            "case": "bella-lui",
+            "move": "landing_point",
+            "traced": true
+          },
+          {
+            "case": "cavour",
+            "move": "landing_point",
+            "traced": true
+          },
+          {
+            "case": "erebus-11",
+            "move": "apogee_point",
+            "traced": true
+          },
+          {
+            "case": "erebus-11",
+            "move": "landing_point",
+            "traced": true
+          },
+          {
+            "case": "prometheus-2022-generic-motor",
+            "move": "apogee_point",
+            "traced": true
+          },
+          {
+            "case": "prometheus-2022-generic-motor",
+            "move": "landing_point",
+            "traced": true
+          }
+        ]
+      },
+      "rocketpy_moves_below_the_apogees_share": {
+        "apogee_height": 5,
+        "apogee_point": 0,
+        "landing_point": 0
+      },
+      "traced": {
+        "apogee_height_left_m": [
+          -0.7244520963167815,
+          -0.020892941311672075
+        ],
+        "flights": 13,
+        "inside_every_bar": 13,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.19097347875062592,
+          "apogee_point": 0.1274714243194287,
+          "landing_point": 0.12759195049508082
+        }
+      }
+    },
+    "thrust_offset": {
+      "bars_the_apogees_share_sets": {
+        "apogee_height": 13,
+        "apogee_point": 3,
+        "landing_point": 2
+      },
+      "moves_on_its_own_normal_force": {
+        "apogee_percent": {
+          "least": -0.10558444356103501,
+          "median": 0.2018551750744806,
+          "most": 1.4653000688558593
+        },
+        "burnout_turn_deg": {
+          "least": 0.357728923169815,
+          "median": 1.0932287490661587,
+          "most": 2.993621618344216
+        },
+        "landing_m": {
+          "least": 15.318436158939281,
+          "median": 110.08017037023872,
+          "most": 311.57266209152
+        },
+        "landing_percent_of_apogee": {
+          "least": 1.255337536360741,
+          "median": 5.018009601846542,
+          "most": 8.212779841085101
+        }
+      },
+      "own_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 12,
+        "largest_landing_difference_percent_of_the_move": 5.851119882247546,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.3262016892554112,
+          "apogee_point": 1.1721724732884629,
+          "landing_point": 1.170223976449509
+        },
+        "past": [
+          {
+            "case": "juno-iii",
+            "move": "apogee_point"
+          },
+          {
+            "case": "juno-iii",
+            "move": "landing_point"
+          }
+        ]
+      },
+      "recorded_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 13,
+        "largest_landing_difference_percent_of_the_move": 0.5659301325791829,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.0970546916020044,
+          "apogee_point": 0.06490750298605205,
+          "landing_point": 0.11318602651583658
+        },
+        "past": []
+      },
+      "rocketpy_moves_below_the_apogees_share": {
+        "apogee_height": 2,
+        "apogee_point": 0,
+        "landing_point": 0
+      }
+    },
+    "thrust_tilt": {
+      "bars_the_apogees_share_sets": {
+        "apogee_height": 13,
+        "apogee_point": 0,
+        "landing_point": 0
+      },
+      "moves_on_its_own_normal_force": {
+        "apogee_percent": {
+          "least": -0.3586505754089063,
+          "median": 0.20393928186032367,
+          "most": 1.7000735737013215
+        },
+        "burnout_turn_deg": {
+          "least": 0.7664648052705403,
+          "median": 1.5048229021018729,
+          "most": 3.5899052644460943
+        },
+        "landing_m": {
+          "least": 40.846735316454094,
+          "median": 135.2496952928794,
+          "most": 375.62118726808177
+        },
+        "landing_percent_of_apogee": {
+          "least": 2.749034648949311,
+          "median": 6.76159377679873,
+          "most": 12.081021226606726
+        }
+      },
+      "own_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 12,
+        "largest_landing_difference_percent_of_the_move": 5.685693305903233,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.47790858880484544,
+          "apogee_point": 1.1398059995356,
+          "landing_point": 1.1371386611806464
+        },
+        "past": [
+          {
+            "case": "juno-iii",
+            "move": "apogee_point"
+          },
+          {
+            "case": "juno-iii",
+            "move": "landing_point"
+          }
+        ]
+      },
+      "recorded_normal_force": {
+        "flights": 13,
+        "inside_every_bar": 13,
+        "largest_landing_difference_percent_of_the_move": 0.8629622977838077,
+        "largest_share_of_the_bar": {
+          "apogee_height": 0.27210324302497424,
+          "apogee_point": 0.12374646187822981,
+          "landing_point": 0.17259245955676153
+        },
+        "past": []
+      },
+      "rocketpy_moves_below_the_apogees_share": {
+        "apogee_height": 2,
+        "apogee_point": 0,
+        "landing_point": 0
+      }
+    }
+  },
+  "reference": {
+    "file": "validation/fixtures/flight/rocketpy-asymmetries.json",
+    "oracle": "rocketpy develop at 65b9838f23f62ce6155ac712798ccab01c45ea47 (pull request #1217's merge)",
+    "sha256": "572e4dcde99f950a360eb71884682274cd18c156b3adf6394c99afdb68c2a996",
+    "sizes": {
+      "cg_offset_m": 0.001,
+      "fin_cant_deg": 0.25,
+      "thrust_offset_m": 0.001,
+      "thrust_tilt_deg": 0.1
+    }
+  }
+}

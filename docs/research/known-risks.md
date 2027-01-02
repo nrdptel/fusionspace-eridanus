@@ -22,6 +22,10 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   normal force misses the tunnel between Mach 0.8 and 1.2, its CP aft (the flight margin high) at Mach
   0.9 (#1198 warns); fins off, the body reads high from
   Mach 1.5 to 2.96 (M1.8e9's bullet).
+- One fin set behind another (#730, ADR-498): each is counted as if it flew alone, so the margin reads high, by 1.0 to 2.0
+  calibers on Hagerty's two-stage model at the sourced 5.0 in spacing (1.3 to 2.0 near 0°), and by up to 2.6 on Grigsby's at Mach 1.62. It is given from a low end, the rear set at a low
+  share: 0.03 in line, the least of two tunnel tests (Mach 0.03 to 0.09 and 1.62), and 0.30 turned 45°, theory less the most a measured share fell under it. No
+  method below Mach 1 is ready, the flight stays on the sum, and tube fins count by analogy.
 - A blunt tip's cap (M1.8e7) is checked only on a sphere-cone (#101); a boattail past 16° is worth
   0.67 to 1.35 calibers of doubt.
 - A marched flare (M1.8e18) reads +51.5% and +50.4% at Mach 3.95 and 4.63; a near-flat flare leaves
@@ -53,8 +57,10 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   3.765% of the apogee, farther from the pad in 23 of 26 flights (ADR-357): turned off, a landing point errs nearer
   the pad, the flattering side for a landing area. The phase is held to RocketPy's on RocketPy's normal force and in still air;
   its crosswind turn on hpr's own normal force, which a default flight in a crosswind flies, is up to 4.733 deg/s from
-  RocketPy's, with no independent reference in the validation set (ADR-358, #1538, M1.14b12). No turbulence or thrust
-  misalignment; large angles checked in tunnels only (a fall with no recovery glides tail-first, #241; its ascent peaks
+  RocketPy's, with no independent reference in the validation set (ADR-358, #1538, M1.14b12). No turbulence. A thrust line, a
+  CG or a fin a little off is flown only where given (`hpr mc`'s four scatters, `Asymmetries`; ADR-497): left out, the
+  spread of landings reads small, the flattering side, and no hobby size is measured. A drawn CG off its axis is the
+  design's own (#219, #2134); large angles checked in tunnels only (a fall with no recovery glides tail-first, #241; its ascent peaks
   unshown, #243); two apogees on a near-flat rail (#242).
   Recovery omits canopy overshoot, opening-load factor, added mass and airframe drag (the fall reads fast, the
   drift short: `hpr sim` notes it where little is open, #1252, and warns under any device but a tumble, #756);

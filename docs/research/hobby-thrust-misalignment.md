@@ -1,7 +1,7 @@
 # How far off its axis a hobby motor's thrust points, and what that does to the flight
 
 This note sizes thrust misalignment for hobby and high-power motors, nozzle to airframe, and what an angle or offset
-does on the rail and just after it. HPR Sim's [flight](../physics/flight.md) keeps thrust on the body axis; this
+does on the rail and just after it. HPR Sim's [flight](../physics/flight.md) keeps thrust on the body axis unless given [a misalignment](../physics/asymmetries.md); this
 feeds that [known risk](known-risks.md), the spread [dispersion sigmas](dispersion-sigmas.md) §7 could not source,
 and [M1.14f, the audit's physics gaps](../ROADMAP.md). Trust: no hobby size is published with its method; the hobby
 figures are one mailing-list report and one team's video. The effects are arithmetic on two invented rockets, by

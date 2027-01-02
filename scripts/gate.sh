@@ -75,7 +75,9 @@
 # and `corrections.py --check` (#1583: on sources built from the installed release, 1.13.0, the
 # whole flights' correction to RocketPy's equations tells a source carrying it from one that
 # doesn't, stops on one carrying part of it, and flies the release with all three edits), and
-# `tip_off.py --stays-on-rail` (#1585: the tip-off oracle fails a flight that never leaves the rail).
+# `tip_off.py --stays-on-rail` (#1585: the tip-off oracle fails a flight that never leaves the rail),
+# and `asymmetry.py --check` (M1.14f1, ADR-497: RocketPy flies two rockets a little off again, and
+# their committed flights reproduce).
 # `mapleaf/flights.py --check` (M1.14b8, ADR-378: MAPLEAF, in its own environment `refs/venv-mapleaf`,
 # flies the three public designs again and its committed flights reproduce), and `motor-catalog
 # --check` (with the raw snapshot under refs/; see step validate).
@@ -90,7 +92,9 @@
 # run's lane logs are in a folder of its own under target/gate/lanes/.
 # Step validate runs `tip-off-model --check` as CI does (M1.14b9, ADR-358: HPR Sim's tip-off phase
 # on the committed RocketPy reference `tip-off --check` holds, flown again and held to the
-# committed report and to ADR-357's bars; it needs nothing under refs/).
+# committed report and to ADR-357's bars; it needs nothing under refs/), and `asymmetries --check`
+# (M1.14f1, ADR-497: RocketPy's example rockets flown again with each small build error, held to the
+# committed report and to its bars).
 # Step validate runs `large-angles --check` as CI does (M1.14e, ADR-494: the same flights with and
 # without the fins' curve at large angles, and both scored on the committed wind-tunnel points).
 # Step validate runs `motor-catalog --check` as CI does, and with the raw snapshot under refs/ it
@@ -214,6 +218,8 @@ touches_physics() {
   grep -qE "^(crates/hpr-validate/src/apogee_ranges|crates/hpr-analysis/src/(montecarlo|statistics)|crates/hpr-core/src/random)\.rs$" <<<"$changed" && return 0
   # What MAPLEAF's flights are flown from and with (M1.14b8, ADR-378): CI has no MAPLEAF to fly.
   grep -qE "^(validation/oracles/mapleaf/|validation/fixtures/flight/mapleaf-|crates/hpr-validate/src/mapleaf\.rs$)" <<<"$changed" && return 0
+  # RocketPy's flights of rockets a little off (M1.14f1, ADR-497): CI has no RocketPy to fly them.
+  grep -qE "^validation/(oracles/rocketpy/(asymmetry|tip_off|flight|recovery|corrections)\.py|(fixtures/(flight/rocketpy-asymmetries|design/rocketpy-rocket-mass)|designs/rocketpy-[^/]*)\.json)$" <<<"$changed" && return 0
   grep -qE "^validation/reports/(descent-wind\.(md|json)|tip-off-flights\.(md|json)|fixture-flights\.(md|json)|apogee-ranges\.(md|json)|collection-boost\.(md|json)|predictions\.sha256|m2\.7a-flights\.sha256|held-out(-fits)?\.sha256)$" <<<"$changed" && return 0
   return 1
 }
@@ -384,7 +390,7 @@ cmd_for() {
     slow) echo "$NEXTEST --ignore-default-filter -E 'not default()'" ;;
     doc) echo "env RUSTDOCFLAGS=-D\\ warnings cargo doc --workspace --no-deps --all-features --locked" ;;
     wasm) echo "$XTASK wasm-check --locked" ;;
-    validate) echo "$XTASK validate --check && $XTASK tip-off-model --check && $XTASK large-angles --check && $XTASK synthetic --slice && $XTASK two-logs --slice && cargo run --locked --quiet --package xtask --profile report-check -- fit --slice && $XTASK motor-catalog --check && $XTASK scoreboard --check --against origin/main" ;;
+    validate) echo "$XTASK validate --check && $XTASK tip-off-model --check && $XTASK large-angles --check && $XTASK asymmetries --check && $XTASK synthetic --slice && $XTASK two-logs --slice && cargo run --locked --quiet --package xtask --profile report-check -- fit --slice && $XTASK motor-catalog --check && $XTASK scoreboard --check --against origin/main" ;;
     deny) echo "cargo deny check" ;;
     site) echo "$XTASK site --locked --cache" ;;
     pages) echo "$XTASK site --no-build" ;;
@@ -397,7 +403,7 @@ cmd_for() {
     python) echo "scripts/python-tests.sh" ;;
     python-refs) echo "scripts/python-tests.sh --refs" ;;
     ego) echo "cargo bench --locked -p fusionspace-hpr-analysis --bench ego_hartmann6" ;;
-    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK benchmark --cases --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check' 'scripts/python-tests.sh --refs'" ;;
+    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK benchmark --cases --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv/bin/python -I validation/oracles/rocketpy/asymmetry.py --check' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check' 'scripts/python-tests.sh --refs'" ;;
     *) return 1 ;;
   esac
 }

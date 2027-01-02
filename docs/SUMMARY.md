@@ -104,6 +104,7 @@
 # The flight
 
 - [Rigid-body flight](physics/flight.md)
+- [A rocket built a little off](physics/asymmetries.md)
 - [Time integration and events](physics/integration.md)
 - [Recovery](physics/recovery.md)
 - [Staging](physics/staging.md)

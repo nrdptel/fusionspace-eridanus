@@ -647,6 +647,10 @@ impl Rocket {
     /// center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
     /// their static margin. Below Mach 0.8 the fins' lift grows with the Mach number, so the margin
     /// at Mach 0.3 reads a few hundredths of a caliber higher.
+    ///
+    /// On a rocket with one fin set behind another, as a two-stage stack has, it's the margin's low
+    /// end. The margin that counts each set as if it flew alone reads high (issue #730).
+    /// `margin` gives both.
     #[pyo3(signature = (time_s = 0.0, mach = 0.0))]
     fn static_margin_cal(&self, time_s: f64, mach: f64) -> PyResult<Option<f64>> {
         self.rocket.static_margin_cal(time_s, mach).map_err(error)
@@ -656,6 +660,10 @@ impl Rocket {
     /// dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_station_m`,
     /// meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
     /// `static_margin_cal`'s is.
+    ///
+    /// On a rocket with one fin set behind another, `low_end` holds the same figures at the
+    /// margin's low end. Read it first, as `margin_cal` reads high there (issue #730). It's `None`
+    /// on any other rocket.
     #[pyo3(signature = (time_s = 0.0, mach = 0.0))]
     fn margin<'py>(&self, py: Python<'py>, time_s: f64, mach: f64) -> PyResult<Bound<'py, PyAny>> {
         to_python(py, &self.rocket.margin(time_s, mach).map_err(error)?)

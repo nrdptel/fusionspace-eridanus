@@ -175,7 +175,15 @@ def test_a_flight_past_the_validated_range_is_flagged(repo):
     assert flag["time_s"] == flight.summary["max_mach"]["time_s"]
     # Rounded up, so that no flight reads as slower than the edge it is past.
     assert f"reaches Mach {math.ceil(flight.max_mach * 1e3) / 1e3:.3f} " in flag["message"]
-    assert set(flag) == {"flag", "value", "time_s", "height_above_ground_m", "message"}
+    assert flag["low_end"] is None
+    assert set(flag) == {
+        "flag",
+        "low_end",
+        "value",
+        "time_s",
+        "height_above_ground_m",
+        "message",
+    }
 
 
 def test_a_rocket_without_fins_is_unstable_under_power():
@@ -206,6 +214,32 @@ def test_the_static_margin_defaults_to_the_one_a_flight_reports():
     assert rocket.margin(time_s)["margin_cal"] == pytest.approx(reported, rel=1e-9)
     assert rocket.static_margin_cal(time_s, 0.0) == rocket.static_margin_cal(time_s)
     assert rocket.static_margin_cal(time_s, 0.3) > reported + 0.01
+
+
+def test_the_high_margin_of_fins_in_line_is_never_given_alone(repo):
+    """On a rocket with one fin set behind another the margin reads high (issue #730), so every
+    dictionary holds its low end first, and the one number `static_margin_cal` gives is the low
+    end. A rocket with one fin set has none."""
+    stack = hpr.Rocket.from_file(repo / "validation/designs/synthetic-two-stage-75mm-54mm.json")
+    margin = stack.margin()
+    assert margin["low_end"]["margin_cal"] < margin["margin_cal"]
+    assert stack.static_margin_cal() == margin["low_end"]["margin_cal"]
+    summary = hpr.Flight(stack, hpr.Environment(32.99, -106.97, 1400.0), 1.5).summary
+    margins = [
+        (summary[at][kind], "margin_cal")
+        for at in ("pad_stability", "rail_exit_stability")
+        for kind in ("static_margin", "flight_margin")
+    ] + [
+        (summary[f"min_{kind}_margin_cal"], "value")
+        for kind in ("static", "flight", "powered_static", "powered_flight")
+    ]
+    for held, figure in margins:
+        assert held["low_end"][figure] < held[figure]
+        keys = list(held)
+        assert keys.index("low_end") < keys.index(figure)
+    single = example_rocket()
+    assert single.margin()["low_end"] is None
+    assert single.static_margin_cal() == single.margin()["margin_cal"]
 
 
 def test_a_rocket_unstable_where_it_has_no_margin_is_flagged(repo, tmp_path):

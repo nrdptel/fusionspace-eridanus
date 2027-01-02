@@ -4,8 +4,8 @@ use hpr::Error;
 use hpr::hpr_analysis::montecarlo::Climb;
 use hpr::hpr_design::checks::{Severity, check};
 use hpr::hpr_design::{ReferenceDiameter, Rocket};
-use hpr::hpr_sim::metrics::Peak;
-use hpr::hpr_sim::{KnownIssue, SimError};
+use hpr::hpr_sim::metrics::{Peak, Stability};
+use hpr::hpr_sim::{EnvelopeFlag, KnownIssue, SimError};
 use hpr::notes::MID_LENGTH_NOTE;
 use hpr::ranges::{ApogeeRanges, ScatteredFlights};
 use hpr::request::{
@@ -79,8 +79,9 @@ pub struct Flown {
     /// rocket to leave the rail later than it does. The app shows it beside the speed: a number
     /// that errs on the side that flatters never stands without its limit.
     pub rail_speed_at_most: Option<String>,
-    /// Why the margin on the pad may read high, a reason each, from the report's own cautions. The
-    /// app shows them beside the margin, for the same reason.
+    /// Why the margins on the pad, off the rail and in flight may read high, a reason each, from
+    /// the report's own low ends and cautions. The app shows them beside the margins, for the same
+    /// reason.
     pub margin_reads_high: Vec<String>,
     /// Whether the top speed came in a fall from apogee with nothing open yet, where the flight is
     /// no prediction. The app says so beside it, as `hpr sim` does.
@@ -135,6 +136,78 @@ fn at_most(report: &FlightReport) -> Option<&'static str> {
     warnings
         .any(|warning| warning.issue == met)
         .then_some("no rail button or launch lug given")
+}
+
+/// The low ends of the margins the app shows, and why they are lower, for a rocket with one fin set
+/// behind another (#730): each margin counts every fin set as if it flew alone, so it reads high,
+/// the side that flatters. `None` where every low end reads as its margin does, to the hundredth
+/// shown, as where the sustainer's own margin is the least.
+///
+/// A low end that can't be given is said so. Where one is below zero, or can't be given, the rocket
+/// may be unstable: that is said here too, as `hpr sim` does, unless the report already says the
+/// rocket is unstable under power.
+fn low_ends(report: &FlightReport) -> Option<String> {
+    let summary = &report.summary;
+    let at = |stability: &Option<Stability>| {
+        let margin = stability.as_ref()?.static_margin;
+        Some((margin.margin_cal?, margin.low_end?.margin_cal))
+    };
+    let least = summary.min_static_margin_cal;
+    let least = least.and_then(|least| Some((least.value, least.low_end?.value)));
+    let lower: Vec<(Option<f64>, &str)> = [
+        (at(&summary.pad_stability), "on the pad"),
+        (at(&summary.rail_exit_stability), "off the rail"),
+        (least, "at its least in flight"),
+    ]
+    .into_iter()
+    .filter_map(|(margin, place)| {
+        let (margin_cal, low_cal) = margin?;
+        let low_cal = low_cal.filter(|low| !low.is_nan()).map(hundredths_down);
+        low_cal
+            .is_none_or(|low| low < hundredths_down(margin_cal))
+            .then_some((low_cal, place))
+    })
+    .collect();
+    if lower.is_empty() {
+        return None;
+    }
+    let given: Vec<String> = lower
+        .iter()
+        .map(|(low_cal, place)| match low_cal {
+            Some(low) => format!("{low:.2} cal {place}"),
+            None => format!("none can be given {place}"),
+        })
+        .collect();
+    let flagged = summary.envelope_flags().iter().any(|flag| {
+        matches!(
+            flag,
+            EnvelopeFlag::UnstableUnderPower { .. } | EnvelopeFlag::UnstableWithoutMargin { .. }
+        )
+    });
+    let unstable = if flagged {
+        ""
+    } else if lower
+        .iter()
+        .any(|(low, _)| low.is_some_and(|low| low < 0.0))
+    {
+        ". Below zero, the rocket may be unstable, and its apogee is then not a prediction"
+    } else if lower.iter().any(|(low, _)| low.is_none()) {
+        ". Without one, the rocket may be unstable, and its apogee is then not a prediction"
+    } else {
+        ""
+    };
+    Some(format!(
+        "Reads high: one fin set flies behind another, and each counts as if alone. Low end: \
+         {}{unstable}",
+        given.join(", ")
+    ))
+}
+
+/// `value` rounded down to a hundredth, as the app's own margins and `hpr sim`'s are, so a margin
+/// shown is never above the model's (#1223). A part in 10⁹ is let go, the noise of a stored value.
+fn hundredths_down(value: f64) -> f64 {
+    let scaled = value * 100.0;
+    (scaled + scaled.abs() * 1e-9).floor() / 100.0
 }
 
 /// Why `report`'s margin on the pad may read high, from the report's own cautions.
@@ -220,9 +293,9 @@ impl Design {
             no_ranges: flown.no_ranges.map(str::to_owned),
             ranges_apart: self.drawn_apart(configuration),
             rail_speed_at_most: at_most(&flown.report).map(str::to_owned),
-            margin_reads_high: reads_high(&flown.report)
+            margin_reads_high: low_ends(&flown.report)
                 .into_iter()
-                .map(str::to_owned)
+                .chain(reads_high(&flown.report).into_iter().map(str::to_owned))
                 .collect(),
             top_speed_in_fall: in_fall(&flown.report, flown.report.summary.max_speed_m_s.as_ref()),
             caliber: Caliber::of(&self.file().rocket),
@@ -347,15 +420,37 @@ impl Design {
 #[allow(clippy::panic_in_result_fn, reason = "a test fails by panicking")]
 mod tests {
     use hpr::hpr_design::Part;
+    use serde_json::{Value, json};
 
     use super::*;
 
     const LEVEL_1: &[u8] = include_bytes!("../../../validation/fixtures/ork/guides/level-1.ork");
 
     fn flown(file: &[u8]) -> Result<Flown, Problem> {
-        let design = Design::open("level-1.ork", file)?;
+        flown_as("level-1.ork", file)
+    }
+
+    fn flown_as(name: &str, file: &[u8]) -> Result<Flown, Problem> {
+        let design = Design::open(name, file)?;
         let first = design.opened().first.clone().unwrap_or_default();
         design.fly(&first, Launch::default())
+    }
+
+    /// The guides' two-stage rocket with its booster's motor alone and nothing that separates, as a
+    /// request flies no rocket that comes apart: one fin set still flies behind the other.
+    fn two_stage_as_one_stack() -> Result<Vec<u8>, Problem> {
+        let file = include_str!("../../../validation/fixtures/ork/guides/two-stage.hpr");
+        let unread = |error: serde_json::Error| Problem::new("The guide", error.to_string(), "");
+        let mut file: Value = serde_json::from_str(file).map_err(unread)?;
+        file["recovery"]["separations"] = json!([]);
+        file["motors"]["configurations"][0]["staging"] = Value::Null;
+        for part in ["rocket", "motors"] {
+            let motors = &mut file[part]["configurations"][0]["motors"];
+            if let Some(motors) = motors.as_array_mut() {
+                motors.retain(|motor| motor["designation"] == "H170M");
+            }
+        }
+        serde_json::to_vec(&file).map_err(unread)
     }
 
     /// A caliber is named only where it isn't the widest body's diameter, and as the nose base's
@@ -410,6 +505,96 @@ mod tests {
             .warnings
             .retain(|warning| warning.message != MID_LENGTH_NOTE);
         assert_eq!(reads_high(&flown.report), Vec::<&str>::new());
+        Ok(())
+    }
+
+    /// On a rocket with one fin set behind another every margin reads high (#730), so the app says
+    /// beside them what each comes down to: the report's own low ends, rounded down.
+    #[test]
+    fn a_margin_with_a_lower_low_end_says_so_and_how_low() -> Result<(), Problem> {
+        let mut flown = flown_as("two-stage.hpr", &two_stage_as_one_stack()?)?;
+        let summary = &flown.report.summary;
+        let at = |stability: &Option<Stability>| {
+            let low_end = stability.as_ref()?.static_margin.low_end;
+            low_end?.margin_cal
+        };
+        let lows = [
+            at(&summary.pad_stability),
+            at(&summary.rail_exit_stability),
+            summary
+                .min_static_margin_cal
+                .and_then(|least| least.low_end?.value),
+        ];
+        let places = ["on the pad", "off the rail", "at its least in flight"];
+        let said = flown.margin_reads_high.first().cloned().unwrap_or_default();
+        for (low, place) in lows.into_iter().zip(places) {
+            let low = low.unwrap_or(f64::NAN);
+            assert!(low < 0.0, "{place}: {low}");
+            let (_, from) = said.split_once("Low end: ").unwrap_or_default();
+            let given = from.split(", ").find_map(|part| {
+                part.split_once(" cal ")
+                    .filter(|(_, at)| at.starts_with(place))
+            });
+            let shown: f64 = given.map_or(f64::NAN, |(cal, _)| cal.parse().unwrap_or(f64::NAN));
+            assert!(shown <= low && low - shown < 0.01, "{low}: {said}");
+        }
+        assert!(said.starts_with("Reads high: one fin set flies behind another"));
+        assert!(said.contains("the rocket may be unstable"), "{said}");
+
+        // One that can't be given is said so, and one that reads as its margin does is left out.
+        let set = |report: &mut FlightReport, low: [Option<f64>; 3]| {
+            let summary = &mut report.summary;
+            let stations = [&mut summary.pad_stability, &mut summary.rail_exit_stability];
+            for (stability, low) in stations.into_iter().zip(low) {
+                let low_end = stability
+                    .as_mut()
+                    .and_then(|at| at.static_margin.low_end.as_mut());
+                if let Some(low_end) = low_end {
+                    low_end.margin_cal = low;
+                }
+            }
+            let least = summary.min_static_margin_cal.as_mut();
+            if let Some(low_end) = least.and_then(|least| least.low_end.as_mut()) {
+                low_end.value = low[2];
+            }
+        };
+        let why = "Reads high: one fin set flies behind another, and each counts as if alone. Low \
+                   end: ";
+        let may_be = "the rocket may be unstable, and its apogee is then not a prediction";
+        for (low, rest) in [
+            (
+                [Some(0.5), None, Some(9.0)],
+                format!(
+                    "0.50 cal on the pad, none can be given off the rail. Without one, {may_be}"
+                ),
+            ),
+            (
+                [Some(9.0), Some(0.999), Some(9.0)],
+                "0.99 cal off the rail".to_owned(),
+            ),
+            (
+                [Some(9.0), Some(9.0), Some(-0.001)],
+                format!("-0.01 cal at its least in flight. Below zero, {may_be}"),
+            ),
+        ] {
+            set(&mut flown.report, low);
+            assert_eq!(low_ends(&flown.report), Some(format!("{why}{rest}")));
+        }
+        // A rocket the report already calls unstable isn't said to be one that may be.
+        set(&mut flown.report, [Some(-0.5), Some(9.0), Some(9.0)]);
+        let mut unstable = flown.report.clone();
+        if let Some(least) = &mut unstable.summary.min_powered_static_margin_cal {
+            least.value = -0.1;
+        }
+        assert_eq!(
+            low_ends(&unstable),
+            Some(format!("{why}-0.50 cal on the pad"))
+        );
+        set(&mut flown.report, [Some(9.0); 3]);
+        assert_eq!(low_ends(&flown.report), None);
+
+        // No fin set behind another, no low end.
+        assert_eq!(low_ends(&self::flown(LEVEL_1)?.report), None);
         Ok(())
     }
 

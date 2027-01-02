@@ -17,6 +17,8 @@ use crate::testing::{
     UniformAir, analytic_environment, constant_drag, design, site, windy_environment,
 };
 
+mod fins_in_line;
+
 const G: f64 = 9.806_65;
 
 /// Valetudo (K400C), whose motor burns out at 3.26 s: the analytic cases fly it from t = 10 s.

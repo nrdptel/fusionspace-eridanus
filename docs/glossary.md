@@ -435,10 +435,11 @@ method, takes steps of a fixed size. See [Time integration](physics/integration.
 
 The air a lifting surface turns downward as it lifts. A fin set behind another flies in the air the
 front set has turned, so it meets the flow at a smaller [angle of attack](#angle-of-attack) and
-lifts less than it would alone. HPR Sim leaves this out: it takes each fin set's normal force as if
-it flew alone, so with one set behind another the margin may read high
-([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). See
-[Fins](physics/aero.md#fins).
+lifts less than it would alone. HPR Sim takes each fin set's normal force as if it flew alone, so
+with one set behind another the margin reads high
+([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). It gives such a margin from a
+low end, where the set behind keeps only a low share of its lift, set from two tunnel tests and theory. See
+[A fin set behind another](physics/aero.md#a-fin-set-behind-another).
 
 ### Drag area
 
@@ -1340,7 +1341,8 @@ loaded, and from the rail exit to apogee or the first [deployment](#deployment),
 the axis. It gives two, at Mach 0 (the static margin) and at
 the flight's Mach number (the flight margin). Where the parts' normal forces all
 but cancel, it gives none. A rocket with a fin set of one or two fins has a different margin for each direction
-the air crosses it. The simulator gives the least. See [Flight metrics](physics/metrics.md#stability-margins).
+the air crosses it. The simulator gives the least. On a rocket with one fin set behind another the margin reads high, so it prints as a range: read
+its low end ([A fin set behind another](physics/aero.md#a-fin-set-behind-another)). See [Flight metrics](physics/metrics.md#stability-margins).
 
 ### Stage
 
@@ -1526,7 +1528,7 @@ doesn't decide by itself when a body tumbles: you give the tumble a trigger. See
 
 Random gusts on top of the steady wind. HPR Sim models them with the Dryden spectra of MIL-F-8785C,
 a military aircraft specification. They come from a seeded generator that repeats bit for bit for the same
-seed on one platform. No flight uses turbulence yet, none is planned
+seed on one platform. No flight uses turbulence yet
 ([issue #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39)), and Dryden is unvalidated for
 rockets ([evidence row G12](evidence.md#g12)). See [Turbulence](physics/turbulence.md).
 

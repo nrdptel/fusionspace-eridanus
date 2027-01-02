@@ -207,7 +207,7 @@ const CAP_ELEMENTS: [usize; 3] = [
 /// decimals is far more than the three the guide quotes and far less than the march can promise
 /// there. The value must also sit clear of the rounding boundary, or two machines would round it
 /// two ways and the check would flicker; `what` names it if it doesn't.
-fn sweep_number(what: &str, x: f64) -> Result<f64, String> {
+pub(crate) fn sweep_number(what: &str, x: f64) -> Result<f64, String> {
     let scaled = x * 1e6;
     if !scaled.is_finite() {
         return Err(format!("{what} isn't a number: {x}"));

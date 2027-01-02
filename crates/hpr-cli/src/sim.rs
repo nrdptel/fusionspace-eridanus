@@ -29,9 +29,10 @@ use crate::motors::MotorFile;
 use crate::output::{
     Apogee, BodyPeak, CgSource, DesignConfiguration, DesignFormat, DeviceEvent, EventKind, Export,
     ExportFormat, ExportMeta, FileFormat, FlagKind, InputWarning, IssueKind, Landing, LateIgnition,
-    Launch, Margin, Peak, PlotData, ReferenceKind, SimAirframeDrag, SimDelayBand, SimDesign,
-    SimDevice, SimEvent, SimFlag, SimFlight, SimHeld, SimIssue, SimMotor, SimMotorSource,
-    SimReference, Stability, Summary, Termination, ThrustCurveMotor, WarningKind,
+    Launch, LeastLowEnd, LeastMargin, LowEnd, Margin, Peak, PlotData, ReferenceKind,
+    SimAirframeDrag, SimDelayBand, SimDesign, SimDevice, SimEvent, SimFlag, SimFlight, SimHeld,
+    SimIssue, SimMotor, SimMotorSource, SimReference, Stability, Summary, Termination,
+    ThrustCurveMotor, WarningKind,
 };
 use crate::typed::as_given;
 use crate::{Failure, Out};
@@ -3958,11 +3959,18 @@ fn stopped_case_margin(
     if of != configuration {
         return None;
     }
-    let margin = |design: hpr_design::Rocket| {
+    let margin = |design: hpr_design::Rocket, unit: &str| {
         Rocket::from_design(design, configuration)
             .and_then(|rocket| rocket.margin(0.0, metrics::STATIC_MARGIN_MACH))
             .ok()
-            .and_then(|margin| margin.margin_cal)
+            .and_then(|margin| {
+                let low_end = margin.low_end.map(|low| low.margin_cal);
+                Some(crate::units::calibers_from(
+                    low_end,
+                    margin.margin_cal?,
+                    unit,
+                ))
+            })
     };
     let mut moved = rocket.clone();
     let mut found = false;
@@ -3977,13 +3985,13 @@ fn stopped_case_margin(
     if !found {
         return None;
     }
-    let drawn = margin(rocket.clone())?;
-    let stopped = margin(moved)?;
+    let drawn = margin(rocket.clone(), " calibers")?;
+    let stopped = margin(moved, "")?;
     Some(format!(
-        ". At ignition the static margin is {} calibers as drawn, and {} with the case {:.1} mm \
+        ". At ignition the static margin is {} as drawn, and {} with the case {:.1} mm \
          further aft",
-        crate::units::calibers_down(drawn),
-        crate::units::calibers_down(stopped),
+        drawn,
+        stopped,
         excess_m * 1000.0
     ))
 }
@@ -4367,6 +4375,7 @@ fn ignition(ignition: &Ignition, names: &[(String, String)]) -> String {
 fn summary(summary: &FlightSummary) -> Summary {
     let apogee_s = summary.apogee.map(|apogee| apogee.time_s);
     let mark = |p: metrics::Peak| peak(p, apogee_s);
+    let least = |least: metrics::LeastMargin| least_margin(least, apogee_s);
     Summary {
         termination: match summary.termination {
             hpr_sim::Termination::GroundHit => Termination::GroundHit,
@@ -4401,17 +4410,17 @@ fn summary(summary: &FlightSummary) -> Summary {
             })
             .collect(),
         max_deployment_airspeed_m_s: summary.max_deployment_airspeed_m_s.map(mark),
-        min_static_margin_cal: summary.min_static_margin_cal.map(mark),
-        min_flight_margin_cal: summary.min_flight_margin_cal.map(mark),
-        min_powered_static_margin_cal: summary.min_powered_static_margin_cal.map(mark),
-        min_powered_flight_margin_cal: summary.min_powered_flight_margin_cal.map(mark),
+        min_static_margin_cal: summary.min_static_margin_cal.map(least),
+        min_flight_margin_cal: summary.min_flight_margin_cal.map(least),
+        min_powered_static_margin_cal: summary.min_powered_static_margin_cal.map(least),
+        min_powered_flight_margin_cal: summary.min_powered_flight_margin_cal.map(least),
         max_powered_moment_slope_per_rad: summary.max_powered_moment_slope_per_rad.map(mark),
         pad_stability: summary.pad_stability.as_ref().map(stability),
         rail_exit_stability: summary.rail_exit_stability.as_ref().map(stability),
         max_angle_of_attack_rad: summary.max_angle_of_attack_rad.map(mark),
         max_angle_of_attack_off_rail_rad: summary.max_angle_of_attack_off_rail_rad.map(mark),
-        min_sustainer_static_margin_cal: summary.min_sustainer_static_margin_cal.map(mark),
-        min_sustainer_flight_margin_cal: summary.min_sustainer_flight_margin_cal.map(mark),
+        min_sustainer_static_margin_cal: summary.min_sustainer_static_margin_cal.map(least),
+        min_sustainer_flight_margin_cal: summary.min_sustainer_flight_margin_cal.map(least),
         max_sustainer_moment_slope_per_rad: summary.max_sustainer_moment_slope_per_rad.map(mark),
         late_ignitions: summary
             .late_ignitions
@@ -4515,6 +4524,10 @@ pub(crate) fn flags(summary: &FlightSummary) -> Vec<SimFlag> {
         .iter()
         .map(|flag| SimFlag {
             flag: flag_kind(flag),
+            low_end: match flag {
+                EnvelopeFlag::UnstableUnderPower { low_end, .. } => low_end.map(least_low_end),
+                _ => None,
+            },
             peak: peak(flag.peak(), apogee_s),
             message: flag.message(),
         })
@@ -4588,11 +4601,38 @@ pub(crate) fn peak(peak: metrics::Peak, apogee_s: Option<f64>) -> Peak {
     }
 }
 
+/// The library's least low end, field for field.
+fn least_low_end(low: metrics::LeastLowEnd) -> LeastLowEnd {
+    LeastLowEnd {
+        value: low.value,
+        time_s: low.time_s,
+        height_above_ground_m: low.height_above_ground_m,
+    }
+}
+
+/// The library's least margin with its low end, field for field.
+fn least_margin(least: metrics::LeastMargin, apogee_s: Option<f64>) -> LeastMargin {
+    LeastMargin {
+        low_end: least.low_end.map(least_low_end),
+        value: least.value,
+        time_s: least.time_s,
+        height_above_ground_m: least.height_above_ground_m,
+        after_apogee: apogee_s.is_some_and(|apogee| least.time_s > apogee),
+    }
+}
+
 fn margin(margin: &metrics::Margin) -> Margin {
     Margin {
         mach: margin.mach,
         angle_of_attack_rad: margin.angle_of_attack_rad,
         roll_rad: margin.roll_rad,
+        low_end: margin.low_end.map(|low| LowEnd {
+            roll_rad: low.roll_rad,
+            normal_force_slope_per_rad: low.normal_force_slope_per_rad,
+            pitch_moment_slope_per_rad: low.pitch_moment_slope_per_rad,
+            cp_station_m: low.cp_station_m,
+            margin_cal: low.margin_cal,
+        }),
         normal_force_slope_per_rad: margin.normal_force_slope_per_rad,
         slope_magnitude_sum_per_rad: margin.slope_magnitude_sum_per_rad,
         pitch_moment_slope_per_rad: margin.pitch_moment_slope_per_rad,

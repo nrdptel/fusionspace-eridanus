@@ -459,6 +459,7 @@ fn a_log_with_a_track_states_the_wind() {
     let said = LogFit {
         envelope_flags: vec![
             hpr_sim::EnvelopeFlag::UnstableUnderPower {
+                low_end: None,
                 margin_cal: peak,
                 at_flight_mach: false,
             },

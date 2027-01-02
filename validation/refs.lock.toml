@@ -373,6 +373,15 @@ license = "US government work"
 mode = "fetched"
 
 [[file]]
+name = "naca-rm-l51j15-grigsby-1952"
+title = "C. E. Grigsby, Tests at Mach number 1.62 of a series of missile configurations having tandem cruciform lifting surfaces, NACA RM L51J15, 1952"
+url = "https://ntrs.nasa.gov/api/citations/19930087120/downloads/19930087120.pdf"
+sha256 = "7c24d044aca091f3a55ea2265a4b85505085efcaaa781a6d34be7d7c906df46d"
+dest = "refs/papers/naca-rm-l51j15-grigsby-1952-tandem-cruciform.pdf"
+license = "US government work"
+mode = "fetched"
+
+[[file]]
 name = "naca-tn-2972-jack-1953"
 title = "J. R. Jack, Theoretical pressure distributions and wave drags for conical boattails, NACA TN 2972, 1953"
 url = "https://ntrs.nasa.gov/api/citations/19930083638/downloads/19930083638.pdf"

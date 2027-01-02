@@ -163,6 +163,21 @@ pub(crate) fn calibers_down(margin_cal: f64) -> String {
     fixed(rounded_down(margin_cal, 2), 2)
 }
 
+/// A stability margin in calibers with its low end first, both rounded down ([`calibers_down`]).
+/// `low_end` is `None` for a rocket with no fin set behind another, whose margin stands alone, and
+/// `Some(None)` where no margin can be given at the low end (#730). With `unit` ` calibers`, that
+/// is `0.41 to 1.92 calibers`, `1.92 calibers`, or `1.92 calibers at most (no low end can be given)`.
+pub(crate) fn calibers_from(low_end: Option<Option<f64>>, margin_cal: f64, unit: &str) -> String {
+    let margin = calibers_down(margin_cal);
+    match low_end.map(|low| low.filter(|value| !value.is_nan())) {
+        None => format!("{margin}{unit}"),
+        // Alike as printed, as where the sustainer's own margin is the least: one figure.
+        Some(Some(low)) if calibers_down(low) == margin => format!("{margin}{unit}"),
+        Some(Some(low)) => format!("{} to {margin}{unit}", calibers_down(low)),
+        Some(None) => format!("{margin}{unit} at most (no low end can be given)"),
+    }
+}
+
 /// `value` rounded up to `decimals` places, for a bound: a printed bound never claims less error
 /// than the reading has. The reading beside it is rounded too, so the printed reading plus its
 /// printed bound can stop up to one last digit short of what the bound allows; `--json` has both
@@ -289,6 +304,28 @@ pub(crate) fn typed_bearing(degrees: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Issue #730: a margin prints from its low end up, both rounded down, as one figure where the
+    /// two print alike, and says so where no low end can be given.
+    #[test]
+    fn a_margin_prints_from_its_low_end() {
+        for (low_end, expected) in [
+            (None, "1.92 calibers"),
+            (Some(Some(0.419)), "0.41 to 1.92 calibers"),
+            (Some(Some(-0.411)), "-0.42 to 1.92 calibers"),
+            (Some(Some(1.921)), "1.92 calibers"),
+            (
+                Some(None),
+                "1.92 calibers at most (no low end can be given)",
+            ),
+            (
+                Some(Some(f64::NAN)),
+                "1.92 calibers at most (no low end can be given)",
+            ),
+        ] {
+            assert_eq!(calibers_from(low_end, 1.929, " calibers"), expected);
+        }
+    }
 
     /// A bound rounds up, never to nearest; one stored a hair over its value stays at it.
     #[test]
