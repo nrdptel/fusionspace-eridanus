@@ -402,7 +402,9 @@ pub(crate) fn cylinder_base_pressure_ratio(base_area_ratio: f64) -> f64 {
 }
 
 /// [`boattail_base_pressure_ratio`] from `√a_b` and [`cylinder_base_pressure_ratio`]. At any one speed it goes in a straight
-/// line by the first and by the second's reciprocal. So with the mean of each by share, it is the mean over several boattails.
+/// line by the first and by the second's reciprocal. So with the mean of each by share, it is the
+/// mean over several boattails, except where one of them alone would be held at 0: a base under about a quarter of its
+/// boattail's fore diameter, past Mach 0.8 and to about Mach 2.7.
 pub(crate) fn mean_base_pressure_ratio(
     mach: f64,
     root_area_ratio: f64,

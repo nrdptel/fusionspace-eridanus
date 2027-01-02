@@ -25,14 +25,14 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
    ends are held outside that range. The rest of the ring keeps ADR-490's law.
 2. **The base share drags as the base would if the rocket ended at the step,** a boattail's relief ahead of it included. So the
    drag meets that of a rocket with no tube as the tube goes to nothing. Behind a boattail the small base at the
-   tube's end keeps part of that relief too, or its own drag would jump there. Its part is $1 - h/8.4$, with $h$ step heights of tube
+   tube's end keeps part of that relief too, or its own drag would jump there. Its share is $1 - h/8.4$, with $h$ step heights of tube
    behind the step. The 8.4 is twice the shortest $l_r$, at every speed, so this part of the rule needs no Mach number.
-   Where a part behind the step comes back out over some of the drop, this part shrinks by the share covered. The cover is of the whole drop, from its edge to the
-   narrowest radius behind it, however it is drawn. So nothing jumps as that part comes level with the step.
+   Where a part behind the step comes back out over some of the drop, this share shrinks by how much of it is covered. The cover is of the whole drop, from its edge to the
+   narrowest radius ahead of that part, however it is drawn. So nothing jumps as the part comes level with the step.
 3. **Only the part of a ring that looks out at the wake counts.** What stands in front of a wider part behind it, such as a motor
    retainer or a tail ring, keeps the law.
 4. **The wall counts by its depth below the corner.** Each length of it adds its length over how far it lies below the corner's radius, so
-   behind one drop that is $l$ over the step's height. A ring inside the wake of a drop ahead counts from that drop. So a drop drawn as two is as open
+   behind one drop that is $l$ over the step's height. A ring inside the wake of a drop ahead counts from whichever edge leaves it the fewest heights. So a drop drawn as two is as open
    as in one, and a hairline lip ahead of a drop leaves it alone. The small base takes the largest of the drops' parts, not one on top of the other. The law still takes each drop at its own height.
 5. **The factor of 2 is a choice, toward more drag behind a flat tail.** One reattachment length is the other natural choice. The same report put plates
    of 1, 2, 4 and 6 step heights behind a blunt base (Fig. 36, p. 53), and at Mach 0.4, 0.6 and 0.9 a share that ends at one length
@@ -48,11 +48,12 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
 **What was checked.** Behind a flat tail the drag is continuous in the tube's length, falls as it lengthens, never goes below the law, and
 meets it at two lengths, from Mach 0.1 to 2. Behind a boattail the ring starts at the relieved base's drag, which can be less than the law's.
 Two stubs in a row, a drop drawn as two, a steep slope in place of a step and a stub behind a boattail all have the share of
-their simpler shapes as a length goes to nothing. On 600 random tails, moving any one radius or length by a tenth of a nanometer moves the whole drag by less than 0.01%. Setting the factor to 1 fails the test that pins the side.
+their simpler shapes as a length goes to nothing. On 600 random tails, narrowing any one radius or lengthening any one part by a tenth of a nanometer moves the whole drag by less than 0.01%.
+One small step is left: two boattails in a row, one of them narrowing to under about a quarter of its diameter, can step by a few hundredths of a percent past Mach 0.8. Setting the factor to 1 fails the test that pins the side.
 
 **What is open.** Both figures are of flat shapes. Around a cylinder the flow came back
 sooner, 3.5 to 4.0 heights from Mach 0.48 to 0.79 ([research note][wake], §5), which would leave less of the ring as base than the rule
-does. Behind a boattail that narrows by much that would put the drag higher. Past Mach 1.1 nothing here measured the length. Behind a flat tail a tall ring meets the base drag's cap there,
+does. Behind a boattail that narrows by much, that would put the drag higher. Past Mach 1.1 nothing here measured the length. Behind a flat tail a tall ring meets the base drag's cap there,
 so the share changes little. Behind a boattail it keeps its effect. No tunnel or flight here has weighed a motor stub on a hobby rocket. An inner tube that sticks out of the tail, such as a
 motor mount, adds no step and no drag at all, so none of this reaches it.
 

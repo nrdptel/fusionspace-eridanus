@@ -451,7 +451,7 @@ tables below keep them, since those releases have them:
   within the boundary layer the drag of a flat face in clear air. So the apogee reads low. What is left errs both ways:
   past Mach 1.2 noses read from 26% low to 12% high against the measured set.
   The ring around a motor tube that sticks out of a flat tail keeps the tail's base drag while the tube is short. As the
-  tube lengthens, the drag falls smoothly to that of an ordinary step. Behind a flat tail the rule leans toward more drag from Mach 0.4 to 0.9 and may give too little near Mach 1; behind a boattail it can lean toward less.
+  tube lengthens, the drag falls smoothly to that of an ordinary step. Behind a flat tail the rule leans toward more drag from Mach 0.4 to 0.9 and may give too little drag near Mach 1; behind a boattail it can lean toward less drag.
   No measurement on a hobby rocket checks it. This is for a body tube at the tail: an inner tube that sticks out adds no drag ([#2298](https://github.com/nrdptel/fusionspace-eridanus/issues/2298)).
 - **A fin's force at a large angle of attack follows a published curve through its stall**
   ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538), in part). It is the U.S. Air Force DATCOM's,

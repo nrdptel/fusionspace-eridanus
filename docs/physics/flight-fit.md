@@ -502,7 +502,7 @@ That is too few to say at 95% whether it beats the forward simulation
 The other 5 reach the speed limit described below before a cut.
 The private collection's manifest keeps 72 flights in its apogee errors. Of them, 66 have a barometer's log
 the analyzer reads an apogee from ([the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)).
-25 are cut. 38 are refused at the speed limit and 2 as sampled under 8 Hz. 1 is refused for a top speed read across
+25 are cut. 39 are refused at the speed limit and 1 as sampled under 8 Hz. 1 is refused for a top speed read across
 the pad (below), which bad readings may have read. Of those 25, the 19 whose motor's burn and log's liftoff are known are each cut after its thrust
 curve's burn. For the other 6 it isn't known.
 Of the 25, 21 are predicted. HPR Sim's forward simulation refuses the design of 2, and 1 has no weather file for its day. There is nothing to fit or compare for those.

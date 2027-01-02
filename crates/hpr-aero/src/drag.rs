@@ -850,7 +850,7 @@ impl BaseBehindBoattail {
 #[non_exhaustive]
 pub struct TailStep {
     /// The wall behind it to the body's end, in step heights: each length over how deep it lies below
-    /// the step's outer radius. A step inside the wake of one ahead counts from that one.
+    /// the step's outer radius. A step inside the wake of one ahead takes that one's count where it is the fewer.
     pub wall_heights: f64,
     /// The share of its ring outside the widest part behind it, from 0 to 1: only that much looks
     /// out at the wake.
@@ -870,7 +870,9 @@ impl TailStep {
 
 /// The relief of a base from every boattail ahead together, for a step down near the tail
 /// ([`TailStep`]) and the base behind it: their shares added up, and the two means by share that the relief at every speed
-/// goes by. It is each boattail's own relief ([`crate::afterbody::boattail_base_pressure_ratio`]), added up.
+/// goes by. It is each boattail's own relief ([`crate::afterbody::boattail_base_pressure_ratio`]), added up, but for one thing:
+/// past Mach 0.8 and to about Mach 2.7, a base under about a quarter of its boattail's fore diameter has its own held at 0, where the sum holds
+/// only the whole at 0. Beside a second boattail that reads up to a few hundredths of a percent low in the whole drag.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct BaseRelief {
@@ -4670,7 +4672,7 @@ mod tests {
     }
 
     /// A part that widens again behind a step gives up its hold on the base as it covers the step's ring: nothing jumps as its
-    /// edge comes level with the step's. The micrometer nearest level moves the whole drag by less than 0.1%, and each 10 micrometers
+    /// edge comes level with the step's. The micrometer nearest level moves the whole drag by less than 0.1%, and each 10 micrometers of the 4 mm
     /// below it by less than 1%.
     #[test]
     fn a_flare_back_up_to_the_step_changes_the_base_smoothly() {
@@ -4763,8 +4765,8 @@ mod tests {
         }
     }
 
-    /// The drag near the tail has no jump: moving any one radius or length by a tenth of a nanometer moves the whole drag
-    /// by less than 0.01%. Behind a boattail stand up to five random parts, with level, hairline, steep, flared and covered ones
+    /// The drag near these tails has no jump: narrowing any one radius or lengthening any one part by a tenth of a nanometer
+    /// moves the whole drag by less than 0.01%. Behind a boattail stand up to five random parts, with level, hairline, steep, flared and covered ones
     /// among them, drawn from a fixed seed. None is shorter than 5 micrometers: on a shorter one that move is a change of angle.
     #[test]
     fn no_random_tail_jumps_as_a_radius_or_a_length_moves_a_little() {
@@ -4828,7 +4830,7 @@ mod tests {
     }
 
     /// A boattail the flow has left, wholly or half, gives the base at a stub what it gives its own, and two in a row do
-    /// by their shares, at every speed.
+    /// by their shares on these tails, at every speed.
     #[test]
     fn a_stub_behind_a_steep_or_broken_boattail_keeps_its_base() {
         let cone = |id: &str, l: f64, a: f64, b: f64| component(id, body_part(l, a, b), None);

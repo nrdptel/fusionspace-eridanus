@@ -4177,7 +4177,7 @@ What counts as base, and how it drags:
   over 120 mm (4.7 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube showing. HPR Sim's drag there is 2% to 4% lower, from Mach 0.3 to 2, than if the ring and the small base both closed at one
   reattachment length in place of two. Which is right is unmeasured. The test `behind_a_boattail_the_longer_share_is_the_lower_drag` holds it.
 - Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law. The small
-  base's part shrinks too, by how much of the drop is covered: if that part comes back out over half the ring, by half.
+  base's share shrinks too: if something behind the step comes back out over half the area of the drop's ring, that share is halved.
 - Two drops close together count as one. The wall behind the second counts from whichever edge leaves it the fewest heights, its own or the one ahead's: each
   length of it is divided by how far it lies below that edge. So a
   drop drawn as two parts has the same share as in one, and a hairline lip ahead of it changes nothing. Each drop
