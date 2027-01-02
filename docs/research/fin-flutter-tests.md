@@ -23,8 +23,8 @@ Sim's reading ([§6](#6-method)); above 1 is the flattering side.
 
 - **The line was drawn by November 1951.** TN 4197 replaces Martin's RM L51J30 (S2, p. 1 footnote). The 1951 memo has
   the same constant in $X = 39.3\,A^3/((t/c)^3(A+2))$ (S1, p. 11), the same worked examples (pp. 4–5) and a figure 3
-  (p. 14) that looks the same as TN 4197's (p. 19), compared by eye, not point by point. Langley flights reported after
-  1951 are therefore outside the data the line was drawn through, which M2.11 asks for.
+  (p. 14) whose solid marks sit where TN 4197's (p. 19) do ([§3](flutter-onsets-read-for-the-score.md)). Langley flights
+  reported after 1951 are therefore outside the data the line was drawn through, which M2.11 asks for.
 - **Wallskog's copy of the 1951 line** (S3, Fig. 7 p. 32), digitized at 300 dpi on its axis ticks, runs at $D/G_E$ =
   0.284 to 0.288 over $G_E$ = 0.1 to 10 Msi, inside the project's own reading of the band, 0.25 to 0.31 ([flutter
   page](../physics/flutter.md#the-line-in-martins-data)).
@@ -174,8 +174,8 @@ reproduce the project's aluminum example (1,169 m/s). Measured rows take $p = \r
 - Dunn and Dugundji and Landsberger are read in [laminate-fin-flutter-onsets](laminate-fin-flutter-onsets.md), the AFIT
   thesis (DTIC ADA502110) in [fin-root-mounting-stiffness](fin-root-mounting-stiffness.md); the Duke delta is paywalled.
   No sounding-rocket fin failure was found with speed, geometry and material (Nike, Aerobee, Arcas, Black Brant, Scout).
-- The Wallskog and TM 101547 readings now have two readers; RM L51J30's and TN 4197's figure 3 were not compared point
-  by point. The re-check did not re-run §1's searches for a later correction, nor reach the S15 threads (HTTP 403).
+- The Wallskog and TM 101547 readings now have two readers. The re-check did not re-run §1's searches for a later correction, nor reach the
+  S15 threads (HTTP 403).
 - LV2c's fin material needs a second source (it decides its sign), its pad height a cited one. The J1026 planform is in
   a forum attachment not read. AIAA 2025-99192, a rocket flown to study transonic fin flutter, sits behind a bot check,
   not read.

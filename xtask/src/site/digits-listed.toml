@@ -2465,14 +2465,14 @@ page = "docs/physics/flutter.md"
 figure = "4%"
 near = "thick at the root"
 is = "chosen"
-why = "The thickness ratio two tunnel wings were built to at the root, a nominal size their reports give, not a result."
+why = "The thickness ratio two tested wings were built to at the root, a nominal size their reports give, not a result."
 
 [[figure]]
 page = "docs/physics/flutter.md"
 figure = "2%"
 near = "thick at the root"
 is = "chosen"
-why = "The thickness ratio two tunnel wings were built to at the tip, a nominal size their reports give, not a result."
+why = "The thickness ratio two tested wings were built to at the tip, a nominal size their reports give, not a result."
 
 [[figure]]
 page = "docs/physics/flutter.md"
@@ -2521,7 +2521,7 @@ page = "docs/physics/flutter.md"
 figure = "4%"
 near = "Being inside it"
 is = "chosen"
-why = "The thickness ratio two tunnel wings were built to at the root, a nominal size their reports give, not a result."
+why = "The thickness ratio two tested wings were built to at the root, a nominal size their reports give, not a result."
 
 [[figure]]
 page = "docs/physics/flutter.md"

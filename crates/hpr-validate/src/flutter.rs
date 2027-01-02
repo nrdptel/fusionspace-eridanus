@@ -2,7 +2,8 @@
 //! flutter onset was measured ([ADR-279]; the guide's [Fin flutter][page] page).
 //!
 //! `validation/fixtures/flutter/measured-onsets.toml` holds the fins, each with its table and
-//! page, in its source's own units, each input marked measured, stated, derived or assumed.
+//! page, in its source's own units, its outline, its moduli and the test's air each marked
+//! measured, stated, derived or assumed.
 //! [`score`] puts each through [`FlutterPanel::of_fins`], the path a design's fins take, and
 //! `cargo xtask validate` prints the result in `validation/reports/latest.md`.
 //!
@@ -176,7 +177,8 @@ pub struct Outline {
     pub thickness: Option<f64>,
     /// Thickness over the chord, of a wing of one ratio.
     pub thickness_ratio: Option<f64>,
-    /// Sweep of the leading edge, degrees: used for the second calculator's centroid only.
+    /// Sweep of the leading edge, degrees. Eq. 18 has no sweep: this sets the second calculator's
+    /// centroid, and the modulus of a wing whose stiffness was measured square to the sweep.
     pub le_sweep_deg: f64,
     /// How the outline is known.
     pub basis: Basis,
@@ -418,7 +420,8 @@ pub struct LeftOut {
     pub what: String,
     /// Why it isn't scored.
     pub why: String,
-    /// What the project's research notes make of it, so that leaving it out hides nothing.
+    /// What HPR Sim's speed over its onset would be, or that there is nothing to work it out from,
+    /// so that leaving it out hides nothing.
     pub reads: String,
 }
 
@@ -643,8 +646,7 @@ pub struct FlutterReport {
     pub worst: Vec<Worst>,
 }
 
-/// What `calculators.json` holds of RocketPy: its flutter Mach number at sea-level pressure for
-/// each fin and reading.
+/// What `calculators.json` holds: two other calculators' answers for each fin and reading.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Calculators {
     /// RocketPy's answers.
@@ -828,9 +830,7 @@ fn onsets(id: &str, table: &OnsetTable, air: &Air) -> Result<Vec<Onset>, Validat
             .or(mach.zip(sound).map(|(mach, a)| mach * a))
             .ok_or_else(|| refuse("neither a speed nor a speed of sound".to_owned()))?;
         found.push(match air.basis {
-            Basis::Assumed => {
-                Onset::at_sea_level(speed, mach.unwrap_or(speed / SEA_LEVEL_SOUND_SPEED_M_S))
-            }
+            Basis::Assumed => Onset::at_sea_level(speed, speed / SEA_LEVEL_SOUND_SPEED_M_S),
             _ => {
                 let mach =
                     mach.ok_or_else(|| refuse("measured air without a Mach number".into()))?;
@@ -899,12 +899,18 @@ fn lowest(every: &[Onset]) -> Option<Onset> {
         .min_by(|a, b| a.dynamic_pressure_pa.total_cmp(&b.dynamic_pressure_pa))
 }
 
-/// Refuses inputs that would score without a word and come out wrong: a fin named twice or with no
-/// modulus, a wing whose design isn't in its set, air that isn't what `basis` says, and a number
-/// no test can give.
+/// Refuses inputs that would score without a word and come out wrong: a source or a fin named twice,
+/// a fin with no modulus, a column given twice, a wing whose design isn't the first of its kind in
+/// its set, air that isn't what `basis` says, and a number no test can give.
 fn check(data: &Onsets) -> Result<(), ValidateError> {
     let refuse = |id: &str, what: &str| Err(ValidateError::Case(format!("{ONSETS}: {id}: {what}")));
     let positive = |value: f64| value.is_finite() && value > 0.0;
+    let mut sources = BTreeSet::new();
+    for source in &data.source {
+        if !sources.insert(source.id.as_str()) {
+            return refuse(&source.id, "a source named twice");
+        }
+    }
     let mut names = BTreeSet::new();
     let fins = data.fin.iter().map(|fin| (&fin.id, &fin.modulus));
     let seen = data.seen.iter().map(|wing| (&wing.id, &wing.modulus));
@@ -925,9 +931,14 @@ fn check(data: &Onsets) -> Result<(), ValidateError> {
         }
     }
     for fin in &data.fin {
-        let speeds =
-            |column: &Column| matches!(column, Column::SpeedMS | Column::SpeedFtS | Column::Mach);
-        if fin.air.basis == Basis::Assumed && !fin.onset.columns.iter().all(speeds) {
+        let speed = |column: &&Column| matches!(column, Column::SpeedMS | Column::SpeedFtS);
+        let columns = &fin.onset.columns;
+        let twice = (1..columns.len()).any(|at| columns[..at].contains(&columns[at]));
+        if twice || columns.iter().filter(speed).count() > 1 {
+            return refuse(&fin.id, "a column given twice");
+        }
+        // A Mach number beside the speed would say something of the air, so the speed stands alone.
+        if fin.air.basis == Basis::Assumed && !columns.iter().all(|column| speed(&column)) {
             return refuse(&fin.id, "its air is tabulated, and taken as assumed");
         }
         if !fin
@@ -952,8 +963,13 @@ fn check(data: &Onsets) -> Result<(), ValidateError> {
             if !names.insert(id.clone()) {
                 return refuse(&id, "named twice");
             }
-            if !set.wing.iter().any(|other| other.model == wing.design) {
-                return refuse(&id, "its design is no wing of the set");
+            // The design's name is its first wing's, which is its own design.
+            if !set.wing.iter().any(|other| {
+                other.model == wing.design
+                    && other.design == wing.design
+                    && wing.design <= wing.model
+            }) {
+                return refuse(&id, "its design is no wing of the set that names itself");
             }
             if !(positive(wing.speed_ft_s) && positive(wing.stiffness_lb_ft)) {
                 return refuse(&id, "a speed or a stiffness that isn't positive");
@@ -968,7 +984,8 @@ fn check(data: &Onsets) -> Result<(), ValidateError> {
     Ok(())
 }
 
-/// Scores every fin of `data`, with RocketPy's worst reading on the same fins from `calculators`.
+/// Scores every fin of `data`, with RocketPy's and Bennett's calculator's worst readings on the same
+/// fins from `calculators`.
 ///
 /// # Errors
 ///
@@ -1420,7 +1437,7 @@ impl FlutterReport {
                 let _ = writeln!(
                     out,
                     "| {} | {:.3} | {:.3} | {:.2}% | {} | {:.1} | {:.3} | {}: {:.1} kPa, {:.0} K | \
-                     {:.2}, {} ({}) | {:.1} | {:+.1}% | {} | {} |",
+                     {}, {} ({}) | {:.1} | {:+.1}% | {} | {} |",
                     fin.id,
                     fin.aspect_ratio,
                     fin.taper_ratio,
@@ -1431,7 +1448,7 @@ impl FlutterReport {
                     fin.air.words(),
                     fin.onset.pressure_pa / 1e3,
                     fin.onset.temperature_k,
-                    reading.shear_modulus_pa / 1e9,
+                    gpa(reading.shear_modulus_pa),
                     reading.reading,
                     reading.basis.words(),
                     reading.flutter_speed_m_s,
@@ -1469,8 +1486,8 @@ impl FlutterReport {
                     || "– | – | –".to_owned(),
                     |reading| {
                         format!(
-                            "{:.2} | {:.1} | {:+.1}%",
-                            reading.shear_modulus_pa / 1e9,
+                            "{} | {:.1} | {:+.1}%",
+                            gpa(reading.shear_modulus_pa),
                             reading.flutter_speed_m_s,
                             100.0 * reading.relative_error
                         )
@@ -1537,12 +1554,12 @@ impl FlutterReport {
             for wing in &self.seen {
                 let _ = writeln!(
                     out,
-                    "| {}: {} | {:.1}% | {} | {:.2}, {} | {} | {} |",
+                    "| {}: {} | {:.1}% | {} | {}, {} | {} | {} |",
                     wing.id,
                     wing.what,
                     100.0 * wing.thickness_ratio,
                     wing.flutter,
-                    wing.shear_modulus_pa / 1e9,
+                    gpa(wing.shear_modulus_pa),
                     wing.reading,
                     digits(wing.figure_3_ratio),
                     wing.side.words()
@@ -1562,11 +1579,11 @@ impl FlutterReport {
             for plate in &self.diverged {
                 let _ = writeln!(
                     out,
-                    "| {}: {} | {:.1} | {:.2}, {} | {:.1} | {:.2} times |",
+                    "| {}: {} | {:.1} | {}, {} | {:.1} | {:.2} times |",
                     plate.id,
                     plate.what,
                     plate.divergence_speed_m_s,
-                    plate.shear_modulus_pa / 1e9,
+                    gpa(plate.shear_modulus_pa),
                     plate.reading,
                     plate.flutter_speed_m_s,
                     plate.flutter_speed_m_s / plate.divergence_speed_m_s
@@ -1608,6 +1625,16 @@ impl FlutterReport {
                 source.id, source.group, source.cite, source.url, source.license
             );
         }
+    }
+}
+
+/// A shear modulus in GPa: to two places, or to four where two would print it as nothing.
+fn gpa(shear_modulus_pa: f64) -> String {
+    let gpa = shear_modulus_pa / 1e9;
+    if gpa < 0.01 {
+        format!("{gpa:.4}")
+    } else {
+        format!("{gpa:.2}")
     }
 }
 

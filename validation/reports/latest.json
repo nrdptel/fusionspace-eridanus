@@ -8523,7 +8523,17 @@
       {
         "what": "RAE's rocket-flown models that didn't flutter, or whose record failed (R&M 2944, 2949 and 3231)",
         "why": "They give no onset.",
-        "reads": "HPR Sim's speed is 0.96 and 1.00 times the highest that two deltas of R&M 3231 reached without flutter, and 1.27 and 1.04 times the speeds at which two straight wings broke after their telemetry failed. Flutter begins before a wing breaks, so over the onset both would read higher."
+        "reads": "HPR Sim's speed is 0.96 and 1.00 times the highest that two deltas of R&M 3231 reached without flutter. Five straight wings of R&M 2944 broke after their telemetry failed, and it is 0.77 to 1.27 times the speeds at which they did, above 1 on two of them. Flutter begins before a wing breaks, so over the onset each would read higher."
+      },
+      {
+        "what": "RAE's four straight wings whose skins failed under suction (R&M 2944, models 1103 to 1106)",
+        "why": "Table 1 p. 8 gives the speed at which each broke, and no flutter speed.",
+        "reads": "1.38 to 1.51 times the speeds at which they broke."
+      },
+      {
+        "what": "MIT's plate of plies [±45/0]s near zero angle (Hollowell, Table 6(a) p. 103)",
+        "why": "It hadn't fluttered at 32 m/s, the fastest the table gives for it.",
+        "reads": "1.07 and 1.23 times that speed by its two sets of ply constants, and 0.51 and 0.53 on one ply's modulus."
       },
       {
         "what": "Fins seen fluttering by two student teams (WPI, 2008; MIT Rocket Team, 2012)",

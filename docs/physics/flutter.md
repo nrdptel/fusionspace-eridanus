@@ -28,11 +28,12 @@ other, to your fins and your rocket's flight.
   Against measurement, HPR Sim's flutter speed is anywhere from 76% below to 81% above the speed at
   which 85 published fins and wings were measured to begin fluttering ([Held to
   measurement](#held-to-measurement)). Above is the flattering side: HPR Sim calls a speed safe at
-  which that fin fluttered. Flat plates of one metal, or of printed plastic, all read below, but all
-  were clamped at the root. That doesn't clear a flat hobby fin up to HPR Sim's speed: a softer root
-  can put the same plate above ([A softer root](#a-softer-root)). A plate turned forward into the
-  wind reads highest. Wings that thin toward the tip, a weakened one in thin air near Mach 1, some
-  laminates, most built-up wings and most solid swept ones read above too. Plates and one wing that
+  which that fin fluttered. Flat plates of one metal, or of printed plastic, all read below. But for
+  its root chord each is at most a quarter as thick as [the example rocket's fins](#a-rockets-fins),
+  and all were clamped at the root. That doesn't clear a flat hobby fin up to HPR Sim's speed: a softer
+  root can put some of the same plates above, an inference ([A softer root](#a-softer-root)). A plate
+  turned forward into the wind reads highest. Wings that thin toward the tip, a weakened one in thin
+  air near Mach 1, some laminates, most built-up wings and most solid swept wings read above too. Plates and one wing that
   bent away before they fluttered did it at speeds as low as 0.22 of HPR Sim's flutter speed.
 
   Martin's line, the reading that decides below Mach 2, puts none of the scored fins on its safe
@@ -42,7 +43,7 @@ other, to your fins and your rocket's flight.
 
   None of them is a fin glued to a tube, and none is a bound: a hobby fin may flutter further below
   HPR Sim's speed than any of these did ([evidence row G22](../evidence.md#g22)). Where the
-  source allows two readings, the simulator takes the one with the lower flutter speed, with three
+  source allows two readings, the simulator takes the one with the lower flutter speed, with four
   exceptions ([Readings where the source leaves room](#readings-where-the-source-leaves-room)). That
   doesn't make the whole result conservative.
 - **What it leaves out:** sweep, and how the fin is mounted. Martin's wings were clamped at the
@@ -180,16 +181,17 @@ to flutter, and beside two other calculators.
 
 ### The fins and the score
 
-The fins come from published tests: wind tunnels at Baghdad, Belgrade, Liège, MIT and NASA's Langley
-center, rockets flown by Langley and by Britain's Royal Aircraft Establishment (RAE), and a bomb
-Langley dropped. There are 92, of 85 designs: seven repeat one of the RAE's. A test enters if its
+The fins come from published tests: wind tunnels at Baghdad, Belgrade, Liège, MIT, NASA's Langley
+center and Britain's Royal Aircraft Establishment (RAE), rockets flown by the last two, and a bomb
+Langley dropped. There are 92, of 85 designs: seven repeat one of three of the RAE's. A test enters if its
 report tabulates the speed at which flutter began in air at a small angle, and if one shear modulus
 follows from its text, its tables, a handbook or lamination theory, which works out a layup's
 stiffness from its plies'. A fin's size is no reason to leave it out, and neither is its answer.
 Three kinds of test stay out all the same: one that may be among the points Martin drew his line
 through, an outline that isn't a trapezoid, and a fin whose root was cut away or freed to see what
-that does. Each number is in one file, [`measured-onsets.toml`][onsets-data], with its table and
-page and whether it was measured, stated, derived or assumed. The reading of each report is in the
+that does. A plate that bent away before it fluttered is [listed apart](#plates-that-bent-away-first).
+Each number is in one file, [`measured-onsets.toml`][onsets-data], with its table and page. Each
+outline, modulus and test's air is marked measured, stated, derived or assumed there. The reading of each report is in the
 research notes, first among them [measured flutter onsets][onsets-note].
 
 HPR Sim works out each fin's flutter speed $V_f$ the way it does a design's. The error is
@@ -203,10 +205,12 @@ Some fins fluttered at many speeds, each in air of its own density. The one scor
 the lowest dynamic pressure, where the error is highest. Where a report doesn't give its air, as
 the RAE's and MIT's don't, it is taken at sea level. Thinner air than that would raise the error.
 
-Some fins have more than one modulus to choose from, and each is called a *reading* here. A solid
-fin has one, its material's. A laminate has two: its whole layup's in twist, and one ply's, which is
-what HPR Sim's built-in carbon fiber gives. The RAE's evenly swept wings have two as well, one
-measured along the airflow and one square to the sweep.
+Some fins have more than one modulus to choose from, and each is called a *reading* here. A fin of
+one metal or plastic has one, its material's. A laminate can have its whole layup's in twist and one
+ply's, which is what HPR Sim's built-in carbon fiber gives. MIT's plates have both by two sets of ply
+constants, so four. Langley's spruce wings have three: two by a handbook's ratios and one by bench
+loads. The RAE's evenly swept wings have two, one measured along the airflow and one square to the
+sweep.
 
 A built-up wing has no one material, so its modulus comes from its measured twisting stiffness by
 Martin's eq. 12. Don't measure a flat plate that way: eq. 12 reads a flat plate as twice as stiff as
@@ -221,8 +225,7 @@ modulus of one ply, 4.3 GPa, it gives 7.9 m/s (26 ft/s), 60% below the test.
 ### How far off it is, by kind of fin
 
 Each row gives the range over its designs, on every reading of their stiffness unless the row names
-one. It comes from [the validation report][latest], which lists every fin. A flat aluminum or G10
-fin is nearest to the first two rows, all of them clamped plates.
+one. It comes from [the validation report][latest], which lists every fin.
 
 | Kind of fin | Designs | Onset Mach number | Error against the tests, lowest to highest |
 |---|---:|---:|---:|
@@ -242,6 +245,11 @@ fin is nearest to the first two rows, all of them clamped plates.
 | RAE's swept wings on rockets | 31 | 0.47 to 1.42 | −18% to +47% |
 | RAE's sharply tapered deltas, six on rockets | 7 | 0.12 to 1.14 | −34% to −6% |
 
+None of the flat plates is as thick for its size as a hobby fin. The metal, fiberglass and plastic ones,
+in the first two rows, are at most about half a percent as thick as their root chord.
+[The example rocket's fins](#a-rockets-fins) are four times that. None of the plates is G10. So their
+reading low doesn't say which side a G10 or aluminum fin of a hobby thickness is on.
+
 What puts the speed above the onset:
 
 - **A plate turned forward into the wind.** The largest error against a test, 81%, is on one of
@@ -250,23 +258,25 @@ What puts the speed above the onset:
 - **A wing that thins toward its tip.** Two of Langley's solid wings, one steel and one aluminum,
   are 4% thick at the root and 2% at the tip. HPR Sim takes one thickness for a fin, the root's, and
   reads 56% and 57% above the tests. On the mean thickness it would read 1% and 2% above the
-  measured onsets. A fin sanded thinner toward its tip would read high the same way.
+  measured onsets. Two wings can't show that the mean is the right one to take. A fin sanded
+  thinner toward its tip would read high the same way.
 - **Plies that couple bending to twist.** MIT's plates with plies at +30° or +45° to the span turn
   their tips nose down as they bend. Unswept, on the laminate's own modulus, they read up to 47%
   above the tests. On one ply's, as with the built-in carbon fiber's, every plate that fluttered
-  reads below, swept or not. Of 13 plates that bent away first, 7 read above on it all the same, by
-  up to 1.9 times.
+  reads below, swept or not. Of 13 plates that bent away first, up to 8 read above on it all the same,
+  by up to 1.9 times.
 - **Thin air, near Mach 1.** AGARD wing 445.6, a standard test wing weakened by drilling, fluttered
   at Mach 0.95 in air a twentieth as dense as at sea level, where HPR Sim reads 53% high. In dense
-  air at Mach 0.34 the same design reads 7% below. Speed matters too: in equally thin air it reads
-  47% above at Mach 0.87 and 16% above at Mach 1.14. Eq. 18 has no term for either.
+  air at Mach 0.34 the same design reads 7% below. Speed matters too: in air nearly as thin it reads
+  47% above at Mach 0.87 and 16% above at Mach 1.14. Eq. 18 carries the air's pressure, but neither
+  its mass against the wing's nor the Mach number.
 - **Solid swept wings.** A solid magnesium wing swept 45° reads 21% above its test at Mach 1.15. The
   RAE's four of solid spruce, swept 20° to 60°, read 17% to 43% above their tests at Mach 0.65 to
   1.10. Nothing here is closer to a solid swept hobby fin flown that fast. Langley's three of
   laminated spruce read 24% to 46% below their tests, so the sign isn't settled.
-- **Built-up wings.** Of the RAE's 54 straight and evenly swept wings, 52 read above on at least one
-  reading of their stiffness. Most are a frame with a skin, or a plywood sheet and a spar filled out
-  with balsa. The seven deltas scored, whose tips are a seventh of the root or less, all read below.
+- **Built-up wings.** The RAE's 54 straight and evenly swept wings include those four of solid spruce.
+  Of the 54, 52 read above on at least one reading of their stiffness. Most are a frame with a skin, or a plywood sheet and a spar filled out
+  with balsa. The seven deltas scored, whose tips are about a seventh of the root or less, all read below.
   An eighth, of solid spruce, would read 27% above its test if the bursts it flew through were
   flutter ([below](#martins-line-on-the-same-fins)).
 
@@ -290,7 +300,7 @@ flutter](../when-fins-flutter.md)).
 None of the 92 is on the line's safe side, but that says little for the line, because few of these
 fins test it. All are on its flutter side or, on one reading of one wing, in its band. The line can
 only call a fin safe when its flutter speed, by eq. 18, is past Mach 2. Most of these are far too
-flimsy for that: only 21 have a ratio under twice the band's top. All of them fluttered, so none
+flimsy for that: only 21 have a ratio under twice the band's top, on the reading nearest to it. All of them fluttered, so none
 shows whether the line passes a fin that is sound. The ratio is taken at the air pressure of each
 fin's test.
 
@@ -318,7 +328,8 @@ So a fin on the line's safe side isn't proved sound. Above Mach 2 the line has a
 ### What was left out
 
 The report lists every test that was read and not scored, why, and what HPR Sim's speed would be
-over it where that can be worked out. These read further on the flattering side than 81%:
+over it where that can be worked out. These read furthest on the flattering side, or failed some other
+way than flutter:
 
 - **MIT's plates held at 8° to 12° to the air.** HPR Sim's speed is up to 2.45 times the one at
   which they fluttered there, and up to 5.6 times on the plates that bend away at small angles. Eq.
@@ -331,14 +342,16 @@ over it where that can be worked out. These read further on the flattering side 
   speed is at most 14% above it. On the delta with steel in its middle it is 43% above or more, by
   the calculated stiffness.
 - **Four of Langley's older wings that broke another way.** Three bent away, by divergence or
-  because the model was unsteady, and one broke as its model pitched: 1.31 to 1.92 times the speed
-  at which they broke.
+  because the model was unsteady, and one broke as its model pitched. HPR Sim's speed is 1.31 to 1.92
+  times the one at which they broke.
+- **Four of the RAE's straight wings whose skins failed under suction:** 1.38 to 1.51 times the speed
+  at which they broke. Their report gives no flutter speed for them.
 
 The highest of the rest is a swept wing of laminated wood in resin (compreg). Its stiffness is
 printed only as a curve along the span, and by where on the curve it's read, HPR Sim's speed is
 between 9% below and 80% above the onset ([transonic flutter onsets][transonic-note], §2).
 
-One is a hobby rocket's: the fins of PSAS's LV2c, seen fluttering on video. What they were made of
+One is a hobby rocket's: the fins of the Portland State Aerospace Society's LV2c, seen fluttering on video. What they were made of
 isn't stated. HPR Sim's speed is 18% to 51% below the speed they were seen at if they were G10, as
 inferred, and 23% to 51% above if they were aluminum ([fin flutter tests][tests-note], §5).
 
@@ -354,10 +367,11 @@ turned over ([laminate flutter onsets][laminate-note], §4).
 
 ### A softer root
 
-Every fin above was clamped or built in at its root. A softer root lowers the onset, and HPR Sim's
-speed takes no account of it: the flattering side. In a supersonic tunnel, halving the stiffness of
+Most of the scored fins were clamped, bolted or built in at the root, and for three the report doesn't
+say how. None was glued to a tube. A softer root mostly lowers the onset, and HPR Sim's speed takes no
+account of it: the flattering side. In a supersonic tunnel, halving the stiffness of
 a wing's root spring cut its onset speed to between 0.44 and 0.65 times what it was. That is enough
-to put flat plates that read below well above their onset (an inference). On one missile elevator,
+to put some of the flat plates that read below above their onset (an inference). On one missile elevator,
 softening the spring past a point raised the flutter speed again, at one Mach number. That is no
 reason to count on a softer root helping a fin ([root mounting stiffness][mount-note], §2).
 
@@ -367,7 +381,8 @@ RocketPy's flutter function and John Bennett's calculator were run on the same f
 
 - **RocketPy** 1.13.0 reads $\sqrt{2}$ times HPR Sim's speed on every fin, since its constant is
   half of eq. 18's ([the halved constant](#the-line-in-martins-data)). So its largest error is 155%.
-  The source its documentation showed on December 24, 2026, release 1.14.0's, has the same constant.
+  Release 1.14.0's source, as its documentation showed it on January 2, 2027, has the same constant
+  ([flutter onsets read for the score][score-note], §4).
 - **Bennett's calculator** uses the constant corrected in 2023. It agrees with HPR Sim within 1% on
   a fin symmetric about its mid-chord. On a swept fin it gives a lower speed, by as much as 2.2
   times. On the plates turned forward it stops without an answer. The whole difference is one
@@ -375,6 +390,8 @@ RocketPy's flutter function and John Bennett's calculator were run on the same f
   whole outline's centroid, the middle of its area; Martin's constant holds the section's at 0.25.
   Divide that out, and the two agree within 0.1% on every fin it answers for and on its own three
   trapezoidal examples, one of them once the millimeter rounding in its outline file is allowed for.
+  Its two other examples, `peregrine_rocket.py` and `poly_rocket.py`, aren't trapezoids, so HPR Sim
+  has no speed to compare.
   Its largest error is 57%, on the aluminum wing that thins toward its tip.
 
 ## Worked examples
@@ -433,15 +450,15 @@ balsa                 0.138         4.4              85               99        
 
 warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   issue #675: no measured flutter onset of a hobby rocket's fin checks this criterion. In
-  published tests, coupled laminates, built-up wings, soft-edged wings and solid swept wings
-  fluttered below its speed. One soft-edged wing did though it passed figure 3's band too. It
-  leaves out how a fin is mounted. Take its readings as a screen, not a bound. The built-in
-  moduli are room-temperature values. A fin warms in flight, toward about 345 K at Mach 1.05 at
-  sea level and 460 K at Mach 2 at 3 km up. It is hotter lower down or on a hot day. A section
-  thinner toward its edges than an airfoil's, such as a double wedge, is softer in torsion than
-  its material's modulus gives. Either puts the flutter speed high (#1807 names both). The
-  built-in wood and plywood moduli are averages, so a sheet softer than average flutters below
-  the speed given too
+  published tests, coupled laminates, plates turned forward, built-up wings, wings thinner
+  toward the tip, soft-edged wings and solid swept wings fluttered below its speed. One
+  soft-edged wing did though it passed figure 3's band too. It leaves out how a fin is mounted.
+  Take its readings as a screen, not a bound. The built-in moduli are room-temperature values. A
+  fin warms in flight, toward about 345 K at Mach 1.05 at sea level and 460 K at Mach 2 at 3 km
+  up. It is hotter lower down or on a hot day. A section thinner toward its edges than an
+  airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
+  Either puts the flutter speed high (#1807 names both). The built-in wood and plywood moduli
+  are averages, so a sheet softer than average flutters below the speed given too
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675
 ```
 
@@ -497,13 +514,15 @@ Readings and shear moduli.
 
 ### Readings where the source leaves room
 
-Most of these give the lower of the flutter speeds the source allows. Three can go the other way.
-They are the modulus of a fin that thins toward its edges, Martin's taper factor near a
-rectangle, and a booster's max q.
+Most of these give the lower of the flutter speeds the source allows. Four can go the other way.
+They are the root's thickness on a fin that thins toward its tip, the modulus of a fin that thins
+toward its edges, Martin's taper factor near a rectangle, and a booster's max q.
 
 - **Thickness ratio at the root.** Martin's wings keep one thickness ratio from root to tip. A
   hobby fin keeps one thickness, so its ratio grows toward the tip. The simulator takes the root's,
-  the smallest.
+  the smallest. That holds only for a fin of one thickness. On a fin thinned toward its tip the root's
+  thickness reads high: by 56% and 57% on two tested wings ([how far off it
+  is](#how-far-off-it-is-by-kind-of-fin)).
 - **A solid fin's $G_E$ is its material's $G$.** Martin says a solid wing of aluminum plots at
   aluminum's modulus (p. 6), and the simulator does the same. His definition,
   $G_E = 6JG/(c t^3)$ (eq. 12, p. 13), assumes a thin airfoil's torsion constant
@@ -714,6 +733,7 @@ The decision behind these choices is [ADR-078][adr-078], from the
 
 [onsets-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flutter-measured-onsets.md
 [transonic-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-fin-flutter-onsets.md
+[score-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flutter-onsets-read-for-the-score.md
 [tests-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-flutter-tests.md
 [laminate-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/laminate-fin-flutter-onsets.md
 [mount-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-root-mounting-stiffness.md

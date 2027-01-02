@@ -232,6 +232,24 @@ fn each_diverged_plates_ratio_is_pinned() {
             );
         }
     }
+    // The page: on one ply's modulus, 6.0 or 5.6 GPa by MIT's two sets of constants, up to 8 of its
+    // 13 plates still read above, by up to 1.9 times. The speed goes as the modulus's square root.
+    let on_one_ply = [("in-plane", 6.0), ("bending", 5.6)].map(|(constants, ply_gpa)| {
+        let ratios: Vec<f64> = report
+            .diverged
+            .iter()
+            .filter(|plate| plate.id.starts_with("mit-") && plate.reading.contains(constants))
+            .map(|plate| {
+                plate.flutter_speed_m_s / plate.divergence_speed_m_s
+                    * (ply_gpa * 1e9 / plate.shear_modulus_pa).sqrt()
+            })
+            .collect();
+        let above = ratios.iter().filter(|ratio| **ratio > 1.0).count();
+        (ratios.len(), above, ratios.into_iter().fold(0.0, f64::max))
+    });
+    let [(plates, above, most), (_, fewer, _)] = on_one_ply;
+    assert_eq!((plates, above, fewer), (13, 8, 7));
+    assert!((most - 1.90).abs() < 0.005, "{most}");
     // The page's "1.23 to 4.45 times".
     let every = || DIVERGED.iter().flat_map(|(_, ratios)| *ratios).copied();
     let [least, most] = [
@@ -468,6 +486,26 @@ fn an_input_no_test_can_give_is_refused() {
     refused("no wing of the set", &|data| {
         data.wing_set[0].wing[0].design = 1
     });
+    // A repeat of a repeat would count a design of its own.
+    refused("no wing of the set", &|data| {
+        let repeat = data.wing_set[0]
+            .wing
+            .iter()
+            .position(|wing| wing.design != wing.model)
+            .expect("a repeat");
+        data.wing_set[0].wing[0].design = data.wing_set[0].wing[repeat].model;
+    });
+    refused("a source named twice", &|data| {
+        data.source[1].id = data.source[0].id.clone()
+    });
+    refused("a column given twice", &|data| {
+        data.fin[0].onset.columns.push(Column::SpeedFtS);
+        data.fin[0].onset.rows[0].push(64.3);
+    });
+    refused("taken as assumed", &|data| {
+        data.fin[0].onset.columns.push(Column::Mach);
+        data.fin[0].onset.rows[0].push(0.0576);
+    });
     refused("at sea level only", &|data| {
         data.wing_set[0].air.basis = Basis::Measured
     });
@@ -553,10 +591,23 @@ fn bennetts_calculator_agrees_but_for_its_centroid() {
     let (mut within, mut unanswered) = (0, 0);
     let mut answers = calculators.bennett.fins.iter();
     for fin in &report.fins {
-        let panel = panel(&fin.id, outline(&data, &fin.id)).expect("a panel");
+        let shape = outline(&data, &fin.id);
+        let panel = panel(&fin.id, shape).expect("a panel");
+        // The trapezoid's centroid behind the root's leading edge, so that an outline or a sweep
+        // edited since the calculator ran is caught.
+        let (root, tip) = (shape.root, shape.tip);
+        let sweep = shape.span * shape.le_sweep_deg.to_radians().tan();
+        let centroid = (sweep * (root + 2.0 * tip) + root * root + root * tip + tip * tip)
+            / (3.0 * (root + tip));
         for reading in &fin.readings {
             let answer = answers.next().expect("Bennett's calculator answered");
             assert_eq!((&answer.id, &answer.reading), (&fin.id, &reading.reading));
+            let off = answer.epsilon - (centroid / root - 0.25);
+            assert!(
+                off.abs() < 1e-6,
+                "{}: its ε is {off} off: run it again",
+                fin.id
+            );
             let (Some(sound_speed_m_s), Some(flutter_speed_m_s)) =
                 (answer.sound_speed_m_s, answer.flutter_speed_m_s)
             else {
@@ -591,10 +642,11 @@ fn bennetts_calculator_agrees_but_for_its_centroid() {
     );
     assert_eq!((within, unanswered), (53, 12));
 
-    let mut examples = Vec::new();
+    let (mut examples, mut others) = (Vec::new(), Vec::new());
     for example in &calculators.bennett.examples {
         // The program takes any polygon; eq. 18 and HPR Sim take a trapezoid.
         let Some([root, tip, span, sweep, thickness]) = example.trapezoid_m else {
+            others.push(example.file.as_str());
             continue;
         };
         let outline = Outline {
@@ -637,6 +689,8 @@ fn bennetts_calculator_agrees_but_for_its_centroid() {
         examples,
         ["trap_rocket.py", "trap_rocket_SI.py", "tri_rocket.py"]
     );
+    // The two that aren't trapezoids: a curved outline and one of six corners.
+    assert_eq!(others, ["peregrine_rocket.py", "poly_rocket.py"]);
 }
 
 /// The moduli the data file calls derived, worked out again from what their sources print.

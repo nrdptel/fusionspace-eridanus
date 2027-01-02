@@ -14,6 +14,7 @@
 [transonic-note]: ../research/transonic-fin-flutter-onsets.md
 [laminate-note]: ../research/laminate-fin-flutter-onsets.md
 [tests-note]: ../research/fin-flutter-tests.md
+[martin-check]: ../research/flutter-onsets-read-for-the-score.md#3-whether-martins-chart-holds-any-of-them
 
 **Context.** HPR Sim's flutter readings rest on D. J. Martin's criterion, NACA TN 4197 (1958). They
 reproduced his own examples and nothing else. [ADR-279][adr-279] asked for at least three fins that
@@ -31,8 +32,8 @@ which fins to score decides what the headline says, and the rule has to be one t
    trapezoid, which is all eq. 18 takes, or its root was cut away or freed as the thing under test. This
    is wider than fins like a hobby rocket's, on purpose: a limit on size or kind would have dropped the
    largest flattering errors. Tests in Freon are out because a rocket doesn't fly in it. The highest of
-   them reads 47% above. What was read and not scored is listed in the report with its reason and with
-   what HPR Sim's speed would be over it.
+   them reads 47% above. What was read and not scored is listed in the report with its reason and, where
+   it can be worked out, with what HPR Sim's speed would be over it.
 2. **The score is $V_f/V - 1$, at the onset of the lowest dynamic pressure,** in that onset's own air.
    Eq. 18 gives a flutter dynamic pressure that depends on the fin alone, so that onset is where the
    error is highest. The dynamic pressure is the one the report tabulates. A row whose printed pressure,
@@ -53,18 +54,18 @@ which fins to score decides what the headline says, and the rule has to be one t
 5. **A wing seen fluttering at a speed no table settles is held to the line only.** Eight of Langley's
    rocket-flown wings are, and one of the RAE's, whose report couldn't say for certain that its bursts
    were flutter. The side needs the outline and the stiffness, not the speed.
-6. **None of them is one of Martin's wings.** He lists none, so this rests on dates and on his chart.
-   His figure 3 is NACA RM L51J30's of November 1951, printed again: 31 of its 32 solid marks fall on
-   the same places. All but one of Langley's scored wings were first reported in 1953 or later. The
-   other, TN 3902's, was reported in May 1951 and discussed in a paper Martin co-wrote. It isn't on the
+6. **None of them is one of Martin's wings.** He lists none, so this rests on dates and on his chart
+   ([the check][martin-check]). His figure 3 is NACA RM L51J30's of November 1951, printed again with
+   every solid mark in the same place. All but one of Langley's scored wings were first reported in 1953
+   or later. The other, TN 3902's, was reported in May 1951, so he could have used it. It isn't on the
    chart: near its modulus, 4.0 × 10⁶ psi, the chart has one solid mark, 27% below the lowest place
    these wings could take. The RAE's straight wings were first reported in 1950, but they would form a
    row on the chart that isn't there, and he doesn't cite them. Its tunnel delta, of 1950 too, is off
    the chart's left edge. The wings of rule 5 are later than the chart or absent from it. Langley tests
    from before the chart that can't be ruled out are left out and listed.
-7. **No tolerance, and no factor.** The errors don't share a cause: thin air, plies that couple bending
-   to twist, a plate turned forward, a section that thins toward the tip and a built-up wing's soft edge
-   each push the speed high, and flat metal plates read far low. A factor that brought the worst fin to
+7. **No tolerance, and no factor.** The errors don't look like one cause's. The speed reads high on a
+   wing in thin air near Mach 1, on plies that couple bending to twist, on a plate turned forward, on
+   wings that thin toward the tip and on most built-up wings, and far low on flat metal plates. A factor that brought the worst fin to
    the safe side would divide the speed by 1.81, and read flat plates down to 86% low. Tests pin each
    fin's error and side, so a change in either is seen.
 8. **Two calculators run on the same fins.** RocketPy's function has half of eq. 18's constant, so its

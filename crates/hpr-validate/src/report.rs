@@ -230,7 +230,7 @@ pub struct Report {
     pub gaps: Vec<Gap>,
     /// Where each case's reference came from, in case order.
     pub sources: Vec<Source>,
-    /// HPR Sim's flutter readings on published fins whose flutter was measured (ADR-279).
+    /// HPR Sim's flutter readings on published fins whose flutter was measured ([`crate::flutter`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub flutter: Option<FlutterReport>,
 }

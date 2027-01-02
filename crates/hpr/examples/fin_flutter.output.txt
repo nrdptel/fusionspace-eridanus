@@ -12,13 +12,13 @@ balsa                 0.138         4.4              85               99        
 
 warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   issue #675: no measured flutter onset of a hobby rocket's fin checks this criterion. In
-  published tests, coupled laminates, built-up wings, soft-edged wings and solid swept wings
-  fluttered below its speed. One soft-edged wing did though it passed figure 3's band too. It
-  leaves out how a fin is mounted. Take its readings as a screen, not a bound. The built-in
-  moduli are room-temperature values. A fin warms in flight, toward about 345 K at Mach 1.05 at
-  sea level and 460 K at Mach 2 at 3 km up. It is hotter lower down or on a hot day. A section
-  thinner toward its edges than an airfoil's, such as a double wedge, is softer in torsion than
-  its material's modulus gives. Either puts the flutter speed high (#1807 names both). The
-  built-in wood and plywood moduli are averages, so a sheet softer than average flutters below
-  the speed given too
+  published tests, coupled laminates, plates turned forward, built-up wings, wings thinner
+  toward the tip, soft-edged wings and solid swept wings fluttered below its speed. One
+  soft-edged wing did though it passed figure 3's band too. It leaves out how a fin is mounted.
+  Take its readings as a screen, not a bound. The built-in moduli are room-temperature values. A
+  fin warms in flight, toward about 345 K at Mach 1.05 at sea level and 460 K at Mach 2 at 3 km
+  up. It is hotter lower down or on a hot day. A section thinner toward its edges than an
+  airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
+  Either puts the flutter speed high (#1807 names both). The built-in wood and plywood moduli
+  are averages, so a sheet softer than average flutters below the speed given too
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675

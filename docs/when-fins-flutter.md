@@ -21,8 +21,8 @@ prints.
 > fin is known to fail. Some published fins and wings fluttered well below it.
 
 No measurement known to this project sizes the criterion's error on a hobby fin. Of the published
-fins and wings of other kinds, some fluttered well below the speed HPR Sim gives, so it would have
-called them safe, and others well above it ([Held to
+fins and wings of other kinds, some fluttered well below the speed HPR Sim gives, one at a little
+over half of it, so it would have called them safe. Others fluttered well above it ([Held to
 measurement](physics/flutter.md#held-to-measurement)).
 
 Martin wrote the criterion at NACA, NASA's forerunner. The guide gives ranges, not verdicts. The
@@ -165,8 +165,9 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
 - Martin's simpler taper factor, which lowers the speed for most tapers.
 
 The built-in modulus of plywood or a solid wood can go the other way. It is an average, so about half of
-all sheets flutter below the speed given ([how much](physics/flutter.md#wood-varies)). Three other readings can
-also run high. A fin with an airfoil section reads a few percent high, and one sharpened to a wedge or beveled over
+all sheets flutter below the speed given ([how much](physics/flutter.md#wood-varies)). Four other readings can
+also run high. A fin sanded thinner toward its tip reads high, since HPR Sim takes the root's
+thickness: by more than half on two tested wings. A fin with an airfoil section reads a few percent high, and one sharpened to a wedge or beveled over
 much of its chord reads higher still. On a nearly rectangular fin, Martin's taper factor reads a
 little high. A booster's fins are held to the whole flight's max q, without a check of the booster's
 own after it separates.
