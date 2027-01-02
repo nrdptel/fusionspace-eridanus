@@ -334,15 +334,19 @@ fn grigsby(reference: &Value) -> Result<(Vec<Value>, Vec<Value>), String> {
         )?;
         let (margin, whole, low, share) = hpr(&built, mach, cg_m)?;
         let id = format!("{front}-{rear}-{turned_deg}");
+        let (whole, low) = (calibers(&id, whole)?, calibers(&id, low)?);
         let mut measured = Vec::new();
         for (at, roll) in rolls.iter().enumerate() {
             let alone = Slopes::read(&body["alone"], at)?;
             let with_front = Slopes::read(&front_set["on_body"], at)?;
             let with_rear = Slopes::read(&rear_set["on_body"], at)?;
             let both = Slopes::read(model, at)?;
-            let margin_cal = both.margin_cal();
-            let parts_low = parts_margin_cal(alone, with_front, with_rear, share);
-            let parts_sum = parts_margin_cal(alone, with_front, with_rear, 1.0);
+            let margin_cal = calibers(&id, both.margin_cal())?;
+            let parts = |share| {
+                let margin_cal = parts_margin_cal(alone, with_front, with_rear, share);
+                calibers(&id, margin_cal)
+            };
+            let (parts_low, parts_sum) = (parts(share)?, parts(1.0)?);
             let measured_share = (both.lift_per_deg - with_front.lift_per_deg)
                 / (with_rear.lift_per_deg - alone.lift_per_deg);
             for (basis, end) in [("hpr", low), ("tunnel_parts", parts_low)] {
@@ -382,6 +386,16 @@ fn grigsby(reference: &Value) -> Result<(Vec<Value>, Vec<Value>), String> {
     Ok((rows, misses))
 }
 
+/// A margin of the fixture, `model`'s, rounded to six decimals of a caliber where each platform
+/// rounds it alike ([`crate::aero_blunt::sweep_number`]). A margin is a small difference of two
+/// stations several calibers down the body, so it holds fewer digits than they do. One low end
+/// read 0.05833145081438744 on the Mac and 0.05833145081456228 on Windows for ARM: 1.7e-13 apart,
+/// where the fixture check allows 1e-13. The guide quotes two decimals. Every difference in the
+/// fixture is taken from the rounded margins.
+fn calibers(model: &str, margin_cal: f64) -> Result<f64, String> {
+    crate::aero_blunt::sweep_number(&format!("{model}, a margin in calibers"), margin_cal)
+}
+
 /// Hagerty's model: HPR Sim's centers of pressure with the booster's fins whole and at their least
 /// share, against the one each pair of measured slopes gives.
 fn hagerty() -> Result<Value, String> {
@@ -406,13 +420,14 @@ fn hagerty() -> Result<Value, String> {
     }
     let (front_m, booster_m) = (moment_m / force, booster.1 / booster.0);
     let cp_m = margin.cp_station_m.ok_or("no center of pressure")?;
+    let apart = calibers("Hagerty's low end", whole - low)?;
     let (mut rows, mut misses) = (Vec::new(), Vec::new());
     for (without, with) in HAGERTY_SLOPES {
         let added = with - without;
         let measured_m = (without * front_m + added * booster_m) / with;
         // Calibers aft of the measured center of pressure: how far each margin reads high.
-        let reads_high = (cp_m - measured_m) / d;
-        let low_reads_high = reads_high - (whole - low);
+        let reads_high = calibers("Hagerty's margin", (cp_m - measured_m) / d)?;
+        let low_reads_high = reads_high - apart;
         if low_reads_high > 0.0 {
             misses
                 .push(json!({ "with_booster_fins_per_rad": with, "below_by_cal": low_reads_high }));
@@ -436,7 +451,7 @@ fn hagerty() -> Result<Value, String> {
             margin.low_end.map(|low| low.normal_force_slope_per_rad),
         "booster_fins_slope_per_rad": booster.0,
         "cp_in": cp_m / IN,
-        "margin_less_low_end_cal": whole - low,
+        "margin_less_low_end_cal": apart,
         "rows": rows,
         "misses": misses,
     }))

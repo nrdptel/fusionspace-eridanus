@@ -752,7 +752,8 @@ pub fn markdown(report: &Value) -> Result<String, String> {
 /// of 500 m has already. A place near the pad, or the difference of two flights' heights or places, is
 /// small beside the flights it comes from, and 1e-7 of the number itself asks for more than they
 /// hold. When the fins' force came to follow its curve through the stall, the first gaps CI named on
-/// each platform were 1.4e-5 m at most (ADR-494).
+/// each platform were 1.4e-5 m at most (ADR-494). On the flights with a small build error they are
+/// 3.6e-5 m at most (ADR-497).
 const PLACE_ROOM_M: f64 = 5e-5;
 
 /// [`PLACE_ROOM_M`] as a share of the apogee, percent, on that 500 m flight.
@@ -761,7 +762,8 @@ const PLACE_ROOM_PERCENT: f64 = 1e-5;
 /// The room a number at `path` has whatever its size: 2e-6, or an apogee's or a landing place's own.
 fn room(path: &str) -> f64 {
     let mut parts = path.rsplit('.');
-    let key = parts.next().unwrap_or(path);
+    // A place written as its two coordinates, `landing_point_m[0]`, is read by its name.
+    let key = parts.next().unwrap_or(path).split('[').next().unwrap_or("");
     let parent = parts.next().unwrap_or("").split('[').next().unwrap_or("");
     let place = key.starts_with("landing_") || key.starts_with("apogee_");
     // A reading repeats a flight's move, a percent, as `landing_move[0].apart` or
@@ -1280,6 +1282,24 @@ mod tests {
             ("speed_m_s", 18.645_59, 18.645_591, 18.645_6),
         ] {
             let held = |made: f64| differs(&json!({ key: committed }), &json!({ key: made }), "");
+            assert_eq!(held(near), None, "{key}");
+            assert!(held(far).is_some(), "{key}");
+        }
+        // A place written as its two coordinates has a place's room on each, and no other list has
+        // it. Linux read the first, the widest CI named: 3.55e-5 m.
+        for (key, committed, near, far) in [
+            (
+                "landing_point_m",
+                -22.013_287_41,
+                -22.013_251_90,
+                -22.013_23,
+            ),
+            ("push_point_m", -22.013_287, -22.013_288, -22.013_251_9),
+        ] {
+            let held = |made: f64| {
+                let list = |first: f64| json!({ key: [first, 1.0] });
+                differs(&list(committed), &list(made), "")
+            };
             assert_eq!(held(near), None, "{key}");
             assert!(held(far).is_some(), "{key}");
         }

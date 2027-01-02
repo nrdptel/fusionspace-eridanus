@@ -55,7 +55,7 @@ way. Since [ADR-425][adr-425] a flight has warned of it, but the margin printed 
 
 **What it is worth.** `cargo xtask aero` writes [the comparison][fixture]. All 56 of Grigsby's measured margins lie between the low end and the
 sum, and so do six fits of Hagerty's one lift test. The low end lies 0.20 to 1.89 calibers under Grigsby's margins and 0.06 to 0.72 under
-Hagerty's. The sum lies 0.13 to 2.59 and 1.31 to 1.97 over them. The shares were set from these same models, so this is no
+Hagerty's. Its margins are kept to six decimals, where the platforms agree. The sum lies 0.13 to 2.59 and 1.31 to 1.97 over them. The shares were set from these same models, so this is no
 independent check. Hagerty measured no moment, so his center of pressure is worked out from the lift, on the kit's stations. His least share is 0.04 ± 0.08 (one
 standard error). One error lower that fit's margin would be 0.35 calibers under the low end; a share of 0 takes off 0.14 more than 0.03.
 
