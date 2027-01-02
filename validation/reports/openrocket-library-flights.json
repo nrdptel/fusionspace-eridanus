@@ -456,11 +456,11 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": 1.008577,
+      "apogee_percent": 1.079253,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.833984,
+        "flight_time_percent": 0.895954,
         "in_scope": true,
         "landing_speed_percent": 0.003828,
         "meets_targets": true,
@@ -476,7 +476,7 @@
       "margin_cal": 0.022318,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": 0.862856,
+      "max_speed_percent": 0.898188,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -729,13 +729,13 @@
     {
       "aborted": false,
       "apogee_outcome": "scored",
-      "apogee_percent": -1.218146,
+      "apogee_percent": -1.210325,
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -1.148343,
+        "flight_time_percent": -1.141059,
         "in_scope": true,
-        "landing_speed_percent": 0.00428,
+        "landing_speed_percent": 0.004281,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -752,7 +752,7 @@
       "margin_cal": 0.110841,
       "margin_outcome": "scored",
       "max_speed_outcome": "scored",
-      "max_speed_percent": -0.492236,
+      "max_speed_percent": -0.486261,
       "nose_column": null,
       "nose_column_skipped": null,
       "on_openrocket_s_drag": null,
@@ -1303,7 +1303,7 @@
         "flight_time_percent": {
           "count": 31,
           "max": 3.133151,
-          "mean_absolute": 1.942455258064516,
+          "mean_absolute": 1.9442193225806452,
           "median": -0.868211,
           "min": -7.11656
         },
@@ -1311,7 +1311,7 @@
         "landing_speed_percent": {
           "count": 31,
           "max": 0.039714,
-          "mean_absolute": 0.0655137741935484,
+          "mean_absolute": 0.0655138064516129,
           "median": 0.005646,
           "min": -1.578839
         },
@@ -1372,8 +1372,8 @@
           },
           "no named cause": {
             "count": 26,
-            "max": 1.013442,
-            "mean_absolute": 1.8836008846153847,
+            "max": 1.079253,
+            "mean_absolute": 1.8860183846153846,
             "median": -1.3007765,
             "min": -4.88632
           },
@@ -1405,8 +1405,8 @@
           },
           "no named cause": {
             "count": 32,
-            "max": 0.862856,
-            "mean_absolute": 0.57918109375,
+            "max": 0.898188,
+            "mean_absolute": 0.5800985000000001,
             "median": -0.340984,
             "min": -3.935917
           }

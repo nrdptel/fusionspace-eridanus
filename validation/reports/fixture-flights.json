@@ -1314,7 +1314,7 @@
       "mean_percent": 6.206
     },
     "tip_off": {
-      "mean_absolute_percent": 10.9018,
+      "mean_absolute_percent": 10.9019,
       "mean_percent": 6.2164
     }
   },
@@ -1325,7 +1325,7 @@
         "name": "as the report flies it",
         "scale": 1.0,
         "errors": {
-          "mean_absolute_percent": 10.9018,
+          "mean_absolute_percent": 10.9019,
           "mean_percent": 6.2164
         },
         "mean_move_percent": null,
@@ -1335,7 +1335,7 @@
         "name": "dry mass +5%",
         "scale": 1.05,
         "errors": {
-          "mean_absolute_percent": 9.6712,
+          "mean_absolute_percent": 9.6711,
           "mean_percent": 3.437
         },
         "mean_move_percent": -2.5936,
@@ -1355,7 +1355,7 @@
         "name": "total impulse −3%",
         "scale": 0.97,
         "errors": {
-          "mean_absolute_percent": 9.4465,
+          "mean_absolute_percent": 9.4464,
           "mean_percent": 2.851
         },
         "mean_move_percent": -3.1534,
@@ -1367,7 +1367,7 @@
         "name": "every part at 5 µm, an optimum paint-sprayed surface",
         "roughness_um": 5.0,
         "errors": {
-          "mean_absolute_percent": 12.8581,
+          "mean_absolute_percent": 12.8582,
           "mean_percent": 11.5805
         },
         "mean_move_percent": 5.388,
@@ -1384,8 +1384,8 @@
             "name": "no stage's override covering its parts",
             "flights": 26,
             "errors": {
-              "mean_absolute_percent": 10.0826,
-              "mean_percent": 8.6406
+              "mean_absolute_percent": 10.0827,
+              "mean_percent": 8.6407
             }
           }
         ]
@@ -1394,10 +1394,10 @@
         "name": "every part at 0.5 µm, a polished surface",
         "roughness_um": 0.5,
         "errors": {
-          "mean_absolute_percent": 12.8952,
+          "mean_absolute_percent": 12.8953,
           "mean_percent": 11.627
         },
-        "mean_move_percent": 5.4321,
+        "mean_move_percent": 5.4322,
         "by_stage_override": [
           {
             "name": "a stage's override, covering its parts",
@@ -1411,7 +1411,7 @@
             "name": "no stage's override covering its parts",
             "flights": 26,
             "errors": {
-              "mean_absolute_percent": 10.0983,
+              "mean_absolute_percent": 10.0984,
               "mean_percent": 8.6789
             }
           }
@@ -1443,8 +1443,8 @@
         "name": "an assembly's override, covering its parts",
         "flights": 6,
         "errors": {
-          "mean_absolute_percent": 6.4788,
-          "mean_percent": -1.0637
+          "mean_absolute_percent": 6.4789,
+          "mean_percent": -1.0636
         }
       },
       {

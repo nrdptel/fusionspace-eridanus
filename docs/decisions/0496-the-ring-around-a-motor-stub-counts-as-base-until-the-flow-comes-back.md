@@ -61,8 +61,8 @@ motor mounts are drawn, adds no step and no drag at all, so none of this reaches
   tube's own friction left out. A long motor mount still takes the law's whole 3.4% and 6.6% ([the table][steps]).
 - Against OpenRocket 24.12 on its examples, the apogees of three flights of *Pods--powered with recovery deployment* move. With only the sustainer's
   motor the apogee reads 1.97% low, from 1.61%; with only the booster's, 3.57% low, from 3.20%.
-- Of 35 private flights against OpenRocket, two move. `C04/1` comes nearer, 1.91% high to 1.01%, and `C08/1` goes a little
-  further off, 1.13% low to 1.22%.
+- Of 35 private flights against OpenRocket, two move. `C04/1` comes nearer, 1.91% high to 1.08%, and `C08/1` goes a little
+  further off, 1.13% low to 1.21%.
 - Over the 60 private flights with a log the mean apogee error goes from 6.23% to 6.22% high, and the mean miss from 10.92%
   to 10.90%. The 12 public flights and the synthetic flights don't move, so neither do the readings' intervals.
 - **Scoreboard:** `accuracy.from-boost.hpr` worse in release 0.3: the apogee predicted from the boost misses by 3.09% on average where it was

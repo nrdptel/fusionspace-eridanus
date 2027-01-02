@@ -292,7 +292,7 @@ The phase's apogee moves in still air, for the flights with two guides, in bins 
 
 Of the 23 flights with two guides: in the wind, how many it raised, left within 1 cm and lowered is held back; in still air, the phase raised 0, left 14 within 1 cm and lowered 9. A group of counts is held back where any count in it would be one to four. It moved 13 away from the log and 10 toward it. The change in the mean absolute error is the flights moved away's part (+0.0149 points) plus the flights moved toward's (-0.0105 points), each rounded on its own.
 
-Over every flight compared, guided, the mean absolute apogee error is 10.898% and the mean +6.206%; with the phase, 10.902% and +6.216%: a change of +0.0043 points in the mean absolute error.
+Over every flight compared, guided, the mean absolute apogee error is 10.898% and the mean +6.206%; with the phase, 10.902% and +6.216%: a change of +0.0044 points in the mean absolute error.
 
 ## What the bias is sensitive to (issue #479)
 

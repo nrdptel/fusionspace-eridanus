@@ -20,10 +20,10 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 - with the public report's 15, 26 designs in all, against [M2.2][m2-2]'s bar of 20 (met)
 - configurations flown: 35 (2 OpenRocket flew are not flown by hpr); apogee more than 5% from OpenRocket's: 5; the same reference diameter as OpenRocket's: 35
 - apogee, hpr's own drag coefficient: 3 scored, median -7.12%, mean absolute 7.01%, from -7.43% to -6.49%
-- apogee, no named cause: 26 scored, median -1.30%, mean absolute 1.88%, from -4.89% to +1.01%
+- apogee, no named cause: 26 scored, median -1.30%, mean absolute 1.89%, from -4.89% to +1.08%
 - apogee, reference parachute open before apogee: 6 scored, median -2.61%, mean absolute 3.61%, from -7.31% to +0.87%
 - largest speed, hpr's own drag coefficient: 3 scored, median -3.54%, mean absolute 3.28%, from -4.03% to -2.27%
-- largest speed, no named cause: 32 scored, median -0.34%, mean absolute 0.58%, from -3.94% to +0.86%
+- largest speed, no named cause: 32 scored, median -0.34%, mean absolute 0.58%, from -3.94% to +0.90%
 - margin at rod clearance, no named cause: 35 scored, median +0.0308 cal, mean absolute 0.0291 cal, from -0.0166 cal to +0.1108 cal
 - mass at launch: 35 compared, median +0.000%, mean absolute 0.027%, from -0.770% to +0.070%
 - mass at rod clearance: 35 compared, median +0.001%, mean absolute 0.034%, from -0.781% to +0.072%
@@ -47,7 +47,7 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 | C03/3 | subsonic | above sea level | -7.31% | -3.94% | +0.0604 | +0.0604 | +0.0002 | +0.0607 | +0.004% | +0.004% | chute 0.08 s early; nothing deployed (on OR's drag +0.03% and +0.04%) |
 | C03/4 | subsonic | above sea level | -6.09% | -1.66% | +0.0605 | +0.0605 | +0.0002 | +0.0607 | +0.004% | +0.003% | chute 0.40 s early; nothing deployed (on OR's drag +0.03% and +0.02%) |
 | C03/5 | transonic | above sea level | -7.12% | -4.03% | +0.0730 | +0.0730 | -0.0124 | +0.0606 | +0.002% | +0.009% | hpr's own drag coefficient (on OR's drag +0.01% and +0.04%) |
-| C04/1 | subsonic | sea level | +1.01% | +0.86% | +0.0223 | +0.0223 | -0.0170 | +0.0053 | -0.001% | +0.000% |  |
+| C04/1 | subsonic | sea level | +1.08% | +0.90% | +0.0223 | +0.0223 | -0.0170 | +0.0053 | -0.001% | +0.000% |  |
 | C05/1 | subsonic | sea level | -1.49% | -0.27% | +0.0003 | +0.0003 | +0.0000 | +0.0003 | +0.000% | +0.000% |  |
 | C05/2 | subsonic | sea level | -1.03% | -0.09% | +0.0113 | +0.0113 | -0.0111 | +0.0003 | +0.000% | +0.005% |  |
 | C05/3 | subsonic | sea level | -1.25% | -0.12% | +0.0003 | +0.0003 | +0.0000 | +0.0003 | +0.000% | +0.000% |  |
@@ -55,7 +55,7 @@ This report compares hpr's flights of 11 of the library's 12 private designs wit
 | C05/5 | subsonic | sea level | -1.09% | -0.21% | +0.0002 | +0.0002 | +0.0001 | +0.0003 | +0.000% | +0.001% |  |
 | C06/1 | supersonic | above sea level | -0.53% | +0.45% | +0.0604 | +0.0585 | -0.0447 | +0.0156 | -0.770% | -0.781% |  |
 | C07/1 | subsonic | sea level | -2.13% | -0.77% | +0.0032 | +0.0032 | -0.0005 | +0.0027 | +0.000% | -0.007% | chute 0.55 s early |
-| C08/1 | subsonic | sea level | -1.22% | -0.49% | +0.1108 | +0.1108 | -0.1102 | +0.0006 | +0.004% | +0.001% |  |
+| C08/1 | subsonic | sea level | -1.21% | -0.49% | +0.1108 | +0.1108 | -0.1102 | +0.0006 | +0.004% | +0.001% |  |
 | C09/1 | subsonic | above sea level | -1.01% | -0.20% | +0.0455 | +0.0455 | -0.0249 | +0.0205 | +0.000% | +0.000% |  |
 | C09/2 | subsonic | above sea level | -0.56% | -0.20% | +0.0446 | +0.0446 | -0.0240 | +0.0206 | +0.000% | +0.000% |  |
 | C09/3 | subsonic | above sea level | -0.91% | -0.50% | +0.0441 | +0.0441 | -0.0236 | +0.0206 | +0.000% | -0.004% |  |

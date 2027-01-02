@@ -38,34 +38,34 @@
         "other_logs_apart": 0,
         "every": {
           "flights": 12,
-          "prediction_mean_absolute_percent": 3.0889961238119916,
-          "prediction_mean_percent": -0.6400916407247199,
-          "forward_mean_absolute_percent": 7.582890304017956,
-          "forward_mean_percent": 6.689710208431298,
-          "up_to_cut_mean_points": 7.329801849156017,
+          "prediction_mean_absolute_percent": 3.0889665188611475,
+          "prediction_mean_percent": -0.6400620357738757,
+          "forward_mean_absolute_percent": 7.5829638195218925,
+          "forward_mean_percent": 6.689783723935235,
+          "up_to_cut_mean_points": 7.329845759709111,
           "mostly_up_to_cut": 9,
-          "difference_points": -4.493894180205964,
+          "difference_points": -4.4939973006607445,
           "bootstrap_interval": [
-            -8.614197753729231,
+            -8.614300874184012,
             -1.1315735898911978
           ],
           "sign_flip_interval": [
             -9.127494498419672,
-            -0.3572050720197632
+            -0.3576175538388864
           ]
         },
         "without_early": {
           "flights": 8,
-          "prediction_mean_absolute_percent": 2.8269910796263513,
-          "prediction_mean_percent": -1.9047723375404229,
-          "forward_mean_absolute_percent": 8.166525717548208,
-          "forward_mean_percent": 6.826755574168223,
-          "up_to_cut_mean_points": 8.731527911708646,
+          "prediction_mean_absolute_percent": 2.8269466722000853,
+          "prediction_mean_percent": -1.9047279301141569,
+          "forward_mean_absolute_percent": 8.166635990804114,
+          "forward_mean_percent": 6.826865847424128,
+          "up_to_cut_mean_points": 8.731593777538286,
           "mostly_up_to_cut": 6,
-          "difference_points": -5.339534637921856,
+          "difference_points": -5.339689318604028,
           "bootstrap_interval": [
             -11.273491381460513,
-            -0.6137576713631925
+            -0.614067032727535
           ],
           "sign_flip_interval": [
             -12.282042423797932,
@@ -128,21 +128,21 @@
       "parameters": [
         {
           "name": "drag scale",
-          "mean": 1.0045244592828644,
-          "sd": 0.05970137838622755
+          "mean": 1.0045249032766468,
+          "sd": 0.05970118560931631
         },
         {
           "name": "impulse scale",
-          "mean": 0.9686056529528352,
-          "sd": 0.028488799082104454
+          "mean": 0.9686055104381146,
+          "sd": 0.028488901940295876
         },
         {
           "name": "structure mass scale",
-          "mean": 1.002670960340147,
-          "sd": 0.001881684285566294
+          "mean": 1.0026709682092756,
+          "sd": 0.001881691836167378
         }
       ],
-      "rms_mean_m": 2.560579055240148
+      "rms_mean_m": 2.560577764149236
     },
     "calibration_log_implied": {
       "half": "calibration",
@@ -154,12 +154,12 @@
       "converged": 12,
       "impulse_scale": {
         "name": "impulse scale, the log alone",
-        "mean": 0.9486553936742815,
-        "sd": 0.04536188584556796
+        "mean": 0.9486552240041052,
+        "sd": 0.04536197087872719
       },
-      "impulse_scale_mean_standard_error": 0.01309484850194387,
-      "standard_error_mean": 0.03884754059995022,
-      "drag_standard_error_mean": 0.1084361548270456,
+      "impulse_scale_mean_standard_error": 0.013094873048902554,
+      "standard_error_mean": 0.038847520408252456,
+      "drag_standard_error_mean": 0.10843616414805805,
       "below_rated": 11,
       "flagged": 0
     },
@@ -362,17 +362,17 @@
             "flights": 37,
             "less_flagged": false,
             "failed_to_fly": 0,
-            "forward_mean_absolute_percent": 8.664403737676341,
-            "forward_mean_percent": 3.0670209480359327,
-            "corrected_mean_absolute_percent": 8.216728543054334,
-            "corrected_mean_percent": -3.347750270893731,
+            "forward_mean_absolute_percent": 8.664427580542483,
+            "forward_mean_percent": 3.0670447909020746,
+            "corrected_mean_absolute_percent": 8.216708491285633,
+            "corrected_mean_percent": -3.3477302191250318,
             "mean_absolute_holds": true,
             "bias_holds": false,
             "passes": false,
-            "difference_points": -0.4476751946220114,
+            "difference_points": -0.4477190892568521,
             "bootstrap_interval": [
               -2.3916555933010137,
-              1.4703420952252655
+              1.470254305955584
             ],
             "sign_flip_interval": null,
             "grew": 19,

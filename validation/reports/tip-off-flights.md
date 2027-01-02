@@ -32,9 +32,9 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | compared first | 7 | 7 | 6.488% | 6.391% | -0.0964 | -1.149% | -1.086% |
 | predicted first | 5 | 3 | 13.532% | 13.533% | +0.0010 | -11.460% | -11.465% |
-| the private collection | 60 | 23 | 10.898% | 10.902% | +0.0043 | +6.206% | +6.216% |
+| the private collection | 60 | 23 | 10.898% | 10.902% | +0.0044 | +6.206% | +6.216% |
 
-With the phase the mean absolute apogee error is higher over predicted first by 0.0010 points, the private collection by 0.0043 points, and lower over compared first by 0.0964 points. [ADR-364][adr-364] measures the rises and their cause, as [ADR-363][adr-363] asked before the phase became the default.
+With the phase the mean absolute apogee error is higher over predicted first by 0.0010 points, the private collection by 0.0044 points, and lower over compared first by 0.0964 points. [ADR-364][adr-364] measures the rises and their cause, as [ADR-363][adr-363] asked before the phase became the default.
 
 ## Where the change comes from
 
