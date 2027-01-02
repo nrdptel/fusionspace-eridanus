@@ -209,7 +209,7 @@ fn share_behind(front: &FinSetShape, rear: &FinSetShape, fins_ahead: Option<u32>
 
 /// At how many angles round the body the fins of `ahead` stand, or `None` with tube fins among
 /// them. Fins of two sets within [`TURNED_TOLERANCE_RAD`] of each other stand at one angle. So six
-/// fins count as six whether they are drawn as one set or as two sets of three, and three sets of
+/// fins count as six whether they are drawn as one set or as two sets of three turned 60° apart, and three sets of
 /// three in line count as three. A NaN angle counts as its own, the cautious side.
 fn angles_ahead(ahead: &[FinSetShape]) -> Option<u32> {
     let turn = std::f64::consts::TAU;
@@ -626,8 +626,8 @@ mod tests {
         );
     }
 
-    /// Six fins ahead count as six however they are drawn: one set of six, two sets of three at one
-    /// station, or two one behind the other. So three fins twice as wide behind them keep the least
+    /// Six fins ahead count as six drawn as one set of six, or as two sets of three turned 60° apart,
+    /// at one station or one behind the other. So three fins twice as wide behind them keep the least
     /// share. Behind two sets of three in line they keep the flat sheet's, as behind one.
     #[test]
     fn the_fins_ahead_are_counted_together() {

@@ -2956,8 +2956,8 @@ the report's sketch puts the two sets 4 in apart, where the kit's stations put t
   A pair keeps one share at every Mach number.
 - **Wider rear sets.** No share was measured in line with the rear set over 1.17 times as wide as the front one. The rule for them
   is theory with one model's error taken off.
-- **A body that narrows between the sets.** The rule takes each set's reach at its own body radius. Over a narrowing body the front
-  set's wake spreads, so a wider rear set keeps a little less than the rule says.
+- **A body that narrows between the sets.** The rule takes each set's reach at its own body radius, and takes
+  no account of the change in body between them.
 - **Angle.** The shares are for small angles. In line, a rear set keeps more at larger ones: a third at 23° on
   Hagerty's model, and about 0.85 at 12° on one of Grigsby's. Turned 45° it keeps less at 7° to 9°, as above.
 - **Ring tails.** Eight more of Grigsby's models have a ring for a tail. HPR Sim has no ring fin, so they are left out. Their shares, 0.37 or more

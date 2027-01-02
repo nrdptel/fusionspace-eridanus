@@ -622,7 +622,7 @@ warning: unstable: the margin at the flight's own Mach number falls to -4.86 cal
 The low ends come as the whole stack leaves the rail, the booster's fins behind the sustainer's
 ([A fin set behind another](aero.md#a-fin-set-behind-another)). The second figures come after the
 stages part, when the sustainer flies alone with one fin set. It has turned end over end 0.13 s
-after that second figure's time, with 0.65 s of its burn left. With longer fins, 84 mm
+after the flight margin's second figure, with 0.65 s of its burn left. With longer fins, 84 mm
 (3.3 in) in span against 70 mm (2.8 in), the static margin's least reads 1.04 calibers with each fin
 set counted as if alone, and the rocket still turns over. Until
 [the decision to judge a rocket at its own speed too](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md),

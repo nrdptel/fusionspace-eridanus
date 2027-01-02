@@ -480,8 +480,8 @@ The margin's checks, case by case:
 
   Such a rocket's margin prints as a range, `0.41 to 1.92 calibers`. Read its low end, given
   first. There the set behind keeps only a low share of its lift, set from two wind-tunnel tests and theory:
-  3% for fins in line, 30% for four turned 45° behind four, and more where the set behind spans much
-  wider ([the shares and how well they do](physics/aero.md#a-fin-set-behind-another)). It's a low end and not a bound, as few models were
+  3% for fins in line, 30% for four turned 45° behind four, and more for a set of as many flat
+  fins or more that spans much wider ([the shares and how well they do](physics/aero.md#a-fin-set-behind-another)). It's a low end and not a bound, as few models were
   measured.
 
   Hagerty measured a two-stage tunnel model at low speed in 1975. Its
