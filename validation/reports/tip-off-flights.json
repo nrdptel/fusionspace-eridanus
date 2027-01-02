@@ -239,12 +239,12 @@
       "toward_points": -0.0105
     },
     "guided": {
-      "mean_absolute_percent": 10.9141,
-      "mean_percent": 6.2226
+      "mean_absolute_percent": 10.8975,
+      "mean_percent": 6.206
     },
     "tip_off": {
-      "mean_absolute_percent": 10.9184,
-      "mean_percent": 6.233
+      "mean_absolute_percent": 10.9019,
+      "mean_percent": 6.2164
     }
   },
   "sets": [
@@ -311,12 +311,12 @@
       "flights": 60,
       "flights_with_two_guides": 23,
       "guided": {
-        "mean_absolute_percent": 10.9141,
-        "mean_percent": 6.2226
+        "mean_absolute_percent": 10.8975,
+        "mean_percent": 6.206
       },
       "tip_off": {
-        "mean_absolute_percent": 10.9184,
-        "mean_percent": 6.233
+        "mean_absolute_percent": 10.9019,
+        "mean_percent": 6.2164
       },
       "split": {
         "in_the_wind": null,

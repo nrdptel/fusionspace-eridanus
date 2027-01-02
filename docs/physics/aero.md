@@ -272,6 +272,8 @@ Sources:
   (`usaf-datcom-1978-afwal-tr-83-3048`).
 - **[GW73]** L. Gaudet and K. G. Winter. *Measurements of the Drag of Some Characteristic Aircraft
   Excrescences Immersed in Turbulent Boundary Layers*, Royal Aircraft Establishment, RAE-TM-AERO-1538, 1973.
+- **[NQC63]** J. F. Nash, V. G. Quincey and J. Callinan. *Experiments on Two-Dimensional Base Flow at
+  Subsonic and Transonic Speeds*, Aeronautical Research Council, Reports and Memoranda, Report 3427, 1963.
 - **[H52]** R. N. Hopko. *Preliminary Free-Flight Investigation of the Effects of Rivets and Lap
   Joints on the Drag of Bodies at Zero Lift at Supersonic Mach Numbers to 2.1*, NACA RM L52F09, 1952.
 - **[ARP33]** E. N. Jacobs, K. E. Ward and R. M. Pinkerton. *The Characteristics of 78 Related Airfoil
@@ -1433,8 +1435,8 @@ All three are coefficients, $C_m$ about the nose tip on the body's own length. T
 are the report's experiment: the surface pressures of its tables VII to XII integrated over the
 **forebody** (printed p. 12). No base pressure is in them. Every circle was read off the page's
 300-ppi scan by pixel analysis, the method written for [model 1](#blunt-tips) in
-[M1.8e7](../decisions-and-roadmap.md#m1-8e7). The $\alpha = 0$ circles come out at −0.0039 to
-+0.0043 where they should read 0, which is what the plotting itself is worth. $C_A$ is not read,
+[M1.8e7](../decisions-and-roadmap.md#m1-8e7). The $\alpha = 0$ circles should read 0. They come out
+from 0.0039 below it to 0.0043 above, which is what the plotting itself is worth. $C_A$ is not read,
 because HPR Sim's supersonic drag is a separate model this comparison does not touch. HPR Sim's
 slope and center of pressure are fitted the way that section fits model 1. A straight line is fitted
 through HPR Sim's own $C_N$ at those same four angles, [body lift](#body-lift) included. So the two
@@ -2962,8 +2964,8 @@ read on the nose cone
 ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325),
 [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). *Pods-\-powered with recovery deployment*
 flies since [M4.5i](../decisions-and-roadmap.md#m4-5i), as saved since [M4.5k](../decisions-and-roadmap.md#m4-5k). As saved, the design weighs its rail buttons' screw heads and takes each of its two pod sets' motors off that set's own pods ([ADR-168][adr-168]). With
-only the sustainer's motor it reads 1.61% below OpenRocket's apogee, and with only the booster's
-motors 3.20% below. Its staged flight reads 53.83% high. The sustainer is unstable when the air
+only the sustainer's motor it reads 1.97% below OpenRocket's apogee, and with only the booster's
+motors 3.57% below. Its staged flight reads 53.82% high. The sustainer is unstable when the air
 crosses it edge-on to its two-fin strake set. It turns over before apogee in OpenRocket. In HPR Sim
 its fins' force grows faster than the angle ([fins at large angles](#fins-at-large-angles)), so it
 settles at an angle to its path and climbs
@@ -4114,12 +4116,74 @@ drag in a straight line. Faster, the stem's wake shields the face, and the retur
 1.2 to 1.6. Both lines are HPR Sim's choice. A 29 mm (1.1 in) tube running into a 98 mm (3.9 in) airframe 0.3 m (0.98 ft)
 behind the tip drags 0.77 on the step's area at Mach 0.3, worked out once and not kept in a test.
 
-**Behind a flat tail.** The law was weighed on steps with a long wall behind them. A motor tube that sticks out of a
-flat tail makes the ring around it a step down too, however little of the tube shows. A short stub gives the flow no wall
-to come back to, so that ring is really part of the base, and HPR Sim reads its drag low. One millimeter (0.039 in) of 54 mm
-motor tube behind a 98 mm (3.9 in) body 1.3 m (4.3 ft) long, without fins, takes 0.023 off the drag coefficient at Mach 0.8, 7% of it. It takes 3% at
-Mach 0.3, and nothing from Mach 1.1. Those shares were worked out once, and no test keeps them. Drag that reads low puts the apogee high, the
-side that flatters. How much tube the law needs behind the step is unmeasured.
+**Behind a flat tail.** The law was weighed on steps with a long wall behind them, where the flow comes back to
+the skin. A body tube that sticks out of a flat tail, such as a motor tube drawn as a body tube, makes the ring around it a
+step down too. (A motor mount drawn as an inner tube adds no step and no drag, so none of this applies to it.) Where only a little of the
+tube shows, a stub, the flow has no wall to come back to, so the ring is still part of the base. HPR Sim counts a share of it as base. No tunnel
+or flight here has weighed a motor stub on a hobby rocket, so the share rests on measurements of flat shapes:
+
+$$
+\text{share} = 1 - \frac{l}{2\,l_r}
+$$
+
+$l$ is the length of rocket behind the step and $l_r$ the distance at which the flow comes back to the wall, both in
+meters. With no tube the whole ring is base. At twice $l_r$ none is, and the law holds alone. The straight line and the 2 are HPR Sim's choices.
+Behind a flat tail they lean toward more drag and a lower apogee from Mach 0.4 to 0.9, and may give too little drag, and so too high an apogee, near Mach 1. Behind a
+boattail they can lean toward less drag (below). Nash, Quincey and
+Callinan measured $l_r$ behind a flat step, in heights of the step ([NQC63] Fig. 33, p. 52). HPR Sim joins these with
+straight lines and holds the ends. Nothing here measured $l_r$ below Mach 0.4 or past Mach 1.1:
+
+| Mach | $l_r$ over the step's height (ratio) |
+|--:|--:|
+| 0.4 | 6.0 |
+| 0.6 | 6.5 |
+| 0.7 | 7.0 |
+| 0.8 | 8.0 |
+| 0.9 | 9.7 |
+| 0.925 | 10.7 |
+| 0.95 | 11.2 |
+| 0.975 | 11.4 |
+| 1.0 | 8.6 |
+| 1.025 | 6.0 |
+| 1.05 | 4.8 |
+| 1.1 | 4.2 |
+
+For example, take a 54 mm (2.1 in) motor tube behind a 98 mm (3.9 in) body. The step is half the difference, 22 mm (0.87 in) high. At
+Mach 0.8, $l_r$ is 8 of those heights, 176 mm (6.9 in). So 100 mm (3.9 in) of tube leaves
+$1 - 100/352$ of the ring as base, 72%.
+
+Here is that body, 1.3 m (4.3 ft) long and coasting without fins. The last two columns are how much less it drags than with a flat
+tail, leaving out the friction on the tube:
+
+| tube showing | ring that is base, Mach 0.3 | ring that is base, Mach 0.8 | less drag, Mach 0.3 | less drag, Mach 0.8 |
+|--:|--:|--:|--:|--:|
+| 1 mm (0.039 in) | 99.6% | 99.7% | 0.0% | 0.0% |
+| 25 mm (0.98 in) | 90.5% | 92.9% | 0.3% | 0.5% |
+| 100 mm (3.9 in) | 62.1% | 71.6% | 1.3% | 1.9% |
+| 200 mm (7.9 in) | 24.2% | 43.2% | 2.6% | 3.8% |
+| 360 mm (14 in) | 0.0% | 0.0% | 3.4% | 6.6% |
+
+At Mach 1.1 the law already gives this ring the whole base drag, so the share changes nothing. Before
+this rule ([ADR-496][adr-496]), 1 mm (0.039 in) of tube took off the last row's whole amount. The test `the_pages_motor_stubs` holds the table.
+
+What counts as base, and how it drags:
+
+- The base share drags as the base would if the rocket ended at the step. Behind a flat tail that is at least what the law gives.
+  Behind a boattail it takes the boattail's [relief](#boattails-faster-than-sound), and that can be less than the law gives.
+- The small base at the tube's end keeps part of the same relief, $\max(0,\ 1 - n/8.4)$. Here $n$ is the length of tube behind the step
+  over the step's height, so past 8.4 heights it keeps none. Without it the
+  drag would jump as the tube starts to show. The 8.4 is twice the table's shortest length. HPR Sim uses it at every speed, its choice.
+- So behind a boattail that narrows by much, the 2 leans toward less drag and a higher apogee. Take a body that tapers from 98 mm (3.9 in) to 60 mm (2.4 in)
+  over 120 mm (4.7 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube showing. HPR Sim's drag there is 2% to 4% lower, from Mach 0.3 to 2, than if the ring and the small base both closed at one
+  reattachment length in place of two. Which is right is unmeasured. The test `behind_a_boattail_the_longer_share_is_the_lower_drag` holds it.
+- Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law. The small
+  base's share shrinks too: if something behind the step comes back out over half the area of the drop's ring, that share is halved.
+- Two drops close together count as one. The wall behind the second counts from whichever edge leaves it the fewest heights, its own or the one ahead's: each
+  length of it is divided by how far it lies below that edge. So a
+  drop drawn as two parts has the same share as in one, and a hairline lip ahead of it changes nothing. Each drop
+  still takes the law at its own height.
+- A slope down counts as a whole step when it is square, falling to nothing at 45°. Halfway between, by length, it starts with one step height of wall
+  already behind it. That, too, is HPR Sim's choice.
 
 **Slopes.** A slope up, such as a shoulder or a chamfered band, drags the lesser of its own drag and
 that of a step as tall, but for the thin stem's share above. A slope down steeper than 45° keeps
@@ -4179,11 +4243,19 @@ rocket. Where it reads low, as on Hopko's laps at Mach 1.25, the apogee comes ou
   more speeds.
 - *A step down faster than sound* meets the base drag's cap from 2.5% to 7% of the layer past Mach 1.4. The
   cap reads as much as 15% under the law at 5% of the layer and more above, so a step down leans low.
+- *A ring near the tail* has no rocket behind it in any of these. The same report put thin plates 1, 2, 4 and 6 step heights long behind a
+  blunt base ([NQC63] Fig. 36, p. 53). From Mach 0.4 to 0.9 each took the base's suction down toward a step's with a long wall.
+  They left 16% to 79% of the extra suction a bare base has over that step, where HPR Sim's share is 50% to 95%, and more than the plate's at every length
+  tested at those speeds (the test `a_short_stub_keeps_more_of_the_base_than_a_measured_plate`). So behind a flat tail the rule's drag reads high there, and the apogee low.
+  Near Mach 1 the check turns the other way. From just below Mach 1 to 1.1 most of the plates left more suction than the rule, and the
+  shorter ones more than the bare base had, which HPR Sim never goes past. There it may read low, and the apogee high.
+  Those tests are of flat shapes. Saile, Kühl and Gülhan (2019) saw the flow come back within 4 heights behind a step on a cylinder, from Mach
+  0.48 to 0.79 ([a research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/brake-wake-finite-width-decay.md), §5), sooner than the table's 6 to 8. Past Mach 1.1 the length is held, not measured.
 - *A 45° chamfer facing the flow* measured 0.3 to 0.6 of the square step's drag below Mach 1 and 0.8
   to 0.9 past Mach 1.4 ([GW73] Fig. 8). HPR Sim gives it the whole step's, so it leans high below Mach 1.
 
-The code is [`hpr_aero::step_drag`](../api/hpr_aero/step_drag/index.html); the decision record is
-[ADR-490][adr-490]. The normal force is a different question: past Mach 1.2 a step adds
+The code is [`hpr_aero::step_drag`](../api/hpr_aero/step_drag/index.html); the decision records are
+[ADR-490][adr-490] and, for a step near the tail, [ADR-496][adr-496]. The normal force is a different question: past Mach 1.2 a step adds
 [a share of its own](#a-step-in-radius), which no measurement of a bare step checks
 ([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)).
 
@@ -4301,7 +4373,7 @@ were made with no motor exhaust.
 
 - **A lip in its wake.** A motor retainer behind the step down to its motor tube loses much of its step's drag: behind a 98 mm (3.9 in) airframe stepping down to a 54 mm motor tube, a 62 mm (2.4 in) retainer rises 8 mm (0.31 in), 0.18 of the 44 mm (1.7 in) drop, so its rise alone would shelter it wholly, and the 12 mm (0.47 in) of motor tube ahead of it fades that by 12/44: its step keeps 27% of its drag (`a_retainer_behind_a_step_down_is_in_its_wake`), and the rocket's $C_{D0}$ reads 3% to 5% lower from Mach 0.3 to 2.5 than with the retainer's step in full, on that body without fins (unmeasured in any tunnel). With the exposed motor tube as long as the 44 mm (1.7 in) drop, its step keeps none.
 - **A boattail in parts.** When either part is shallower than 1°, the merge is scaled by the smaller angle over the larger (the larger taken as at most 1°), so a part narrowing by almost nothing acts as a tube and a straight cone of any angle drawn in parts merges wholly. The merge holds at every speed, so below Mach 0.8 a curved boattail in parts drags as the cones through its ends, not part by part as eq. 3.88 would.
-- **Gaps and steps.** With several boattails ahead, the flow is shared among them: a narrowing part takes over the share it merges with, and takes what no boattail holds as its own; a step down counts as a boattail of no length. The base and each lip add the boattails' shares. So a part narrowing by nothing drags as a tube, a part of no length as a step, and a small change in any radius or length changes the drag a little, but for a motor tube that just starts to show [behind a flat tail](#steps-in-radius).
+- **Gaps and steps.** With several boattails ahead, the flow is shared among them: a narrowing part takes over the share it merges with, and takes what no boattail holds as its own; a step down counts as a boattail of no length. The base and each lip add the boattails' shares. So a part narrowing by nothing drags as a tube, a part of no length as a step, and a small change in any radius or length changes the drag a little. There is one exception. Behind two boattails in a row the drag can drop in a small jump as a motor tube starts to stick out. It takes a base narrower than about a quarter of one boattail's fore diameter, from Mach 0.8 to about 2.7. There the drag reads low, and the apogee high. No test measures the size of the jump ([ADR-496][adr-496]).
 
 Why each piece is there:
 
@@ -6015,6 +6087,7 @@ ellipse's integrals ([N09] eq. 3.70–3.71). Supersonic forcing and damping with
 [adr-099]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0099-tube-fins-flown-as-ring-wings.md
 [adr-102]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0102-tube-fins-centre-of-pressure-measured-against.md
 [adr-489]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md
+[adr-496]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0496-the-ring-around-a-motor-stub-counts-as-base-until-the-flow-comes-back.md
 [adr-491]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0491-the-flat-base-held-to-its-measurements.md
 [adr-426]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md
 [adr-166]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0166-a-fin-root-that-follows-the-body.md

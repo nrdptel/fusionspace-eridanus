@@ -502,25 +502,25 @@ That is too few to say at 95% whether it beats the forward simulation
 The other 5 reach the speed limit described below before a cut.
 The private collection's manifest keeps 72 flights in its apogee errors. Of them, 66 have a barometer's log
 the analyzer reads an apogee from ([the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)).
-25 are cut. 38 are refused at the speed limit and 2 as sampled under 8 Hz. 1 is refused for a top speed read across
+25 are cut. 39 are refused at the speed limit and 1 as sampled under 8 Hz. 1 is refused for a top speed read across
 the pad (below), which bad readings may have read. Of those 25, the 19 whose motor's burn and log's liftoff are known are each cut after its thrust
 curve's burn. For the other 6 it isn't known.
 Of the 25, 21 are predicted. HPR Sim's forward simulation refuses the design of 2, and 1 has no weather file for its day. There is nothing to fit or compare for those.
 One more has too little up to its cut to fit. The flights are split into two halves by a hash of each flight's id
 ([ADR-322, held-out flights](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0322-the-2026-11-05-progress-review-accuracy-before-reader-facing-work.md)).
 A third is held out in expectation and the rest are the calibration half; neither is blind, as the fixture report's forward errors on its 60 flights were published before the split.
-On the 12 in the calibration half the prediction's mean absolute apogee error is 3.2%, against the forward simulation's
-9.4% on the same flights. On the 9 held out it is 3.5%, against 16.8%. The difference is each flight's absolute
+On the 12 in the calibration half the prediction's mean absolute apogee error is 3.1%, against the forward simulation's
+7.6% on the same flights. On the 9 held out it is 3.3%, against 15.0%. The difference is each flight's absolute
 error from the prediction less the forward simulation's, averaged, in percentage points. Each half's paired bootstrap
-95% interval on it lies below zero: −10.08 to −2.74 and −18.87 to −7.98 points. The bootstrap draws flights, not designs.
+95% interval on it lies below zero: −8.62 to −1.13 and −17.48 to −6.57 points. The bootstrap draws flights, not designs.
 Flights of one design may miss alike, and these intervals are then narrower than 95% needs
 ([#2269](https://github.com/nrdptel/fusionspace-eridanus/issues/2269)). And a design flown in both
 halves makes the held-out half less apart than it sounds. The numbers are in
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md), and the
 choices behind them in [ADR-329](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0329-m7-3d6-the-collections-errors-by-halves.md).
 Both methods fly nothing deployed, and 10 of the 21 flights deployed something before apogee. Without them (8 and 3
-flights) the difference is −7.0 and −7.4 points. Three flights are too few to resample, and their sign-flip interval
-is unbounded. The fitted impulse scale averages 0.958 in the calibration half, a factor on the thrust curve's impulse. That
+flights) the difference is −5.3 and −5.1 points. Three flights are too few to resample, and their sign-flip interval
+is unbounded. The fitted impulse scale averages 0.969 in the calibration half, a factor on the thrust curve's impulse. That
 is a fit's factor, not a measured impulse. It may take up some of what the model gets wrong in the boost, as the other
 scales may.
 
@@ -548,17 +548,17 @@ before the file ([#2220](https://github.com/nrdptel/fusionspace-eridanus/issues/
 [The collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
-rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +7.4 percentage
+rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +7.3 percentage
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
 the larger share on 9 of the 12 flights. On the held-out half it averages +13.7 points and is the larger share on all 9. Without the flights
-that deployed something before apogee it is +8.8 and +10.7 points. The prediction's own mean error is near zero,
+that deployed something before apogee it is +8.7 and +10.7 points. The prediction's own mean error is near zero,
 −0.6% and −0.02%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 
 Each fit is told the motor delivers its rated impulse to a chosen standard deviation of 0.033, and that pulls its impulse
 scale toward 1. So each calibration log is fitted again with that range made 100 times wider, and the log alone
-speaks. The 12 impulse scales then average a factor of 0.948, with a standard error of 0.013 on that mean, and 11 of them are below 1.
+speaks. The 12 impulse scales then average a factor of 0.949, with a standard error of 0.013 on that mean, and 11 of them are below 1.
 That is 12 flights of one half of one collection: it says what these logs show, not what motors deliver. A
 barometer's boost can't tell a motor that delivered less from a rocket built heavier than its files. That scale
 carries both, and whatever the model gets wrong in the boost.

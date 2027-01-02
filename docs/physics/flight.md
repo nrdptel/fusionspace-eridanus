@@ -705,7 +705,7 @@ default settings. The numbers were measured on September 17, 2026.
   for this test. `pods-none` is a 251-sample flight to Mach 0.76, and
   `mach-probe` a 567-sample flight to Mach 1.73. Flown again on the samples, each apogee stays
   inside the test's bound of 0.05%, about a
-  twenty-seventh of the 1.33% mean absolute gap between the two programs' apogees on 60 real flights
+  twenty-seventh of the 1.34% mean absolute gap between the two programs' apogees on 60 real flights
   ([accuracy](../accuracy.md#real-flights-of-the-private-collection)). On the same
   flights, 5% more thrust raises the apogee by 2.8% and 3.0%, and 20% more mass delays the rail
   exit by 7.9% and 7.2%: both histories are flown.
@@ -1089,7 +1089,7 @@ logs by a tenth of a percentage point or less. The *compared first* flights are 
 flights compared as soon as they were flown; the *predicted first* are the five whose
 predictions were published before their comparison. On the seven compared first the phase brings
 the mean absolute apogee error down by 0.0964 percentage points, from 6.5% to 6.4%. On the five predicted first, and on
-the private collection's 60 logged flights, it raises it by 0.0010 and 0.0043 percentage points.
+the private collection's 60 logged flights, it raises it by 0.0010 and 0.0044 percentage points.
 No real flight's landing point is compared yet, so this measures apogees only. On this
 measurement the phase became [the default](../decisions-and-roadmap.md#m1-14b15), so the
 real-flight reports now fly it; *guided* below is the flight with the phase turned off.

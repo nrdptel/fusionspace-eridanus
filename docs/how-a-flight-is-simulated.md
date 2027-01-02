@@ -185,7 +185,7 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   OpenRocket's flight with no parachute, since its parachute opened before apogee
   ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)). On the sixth example one
   flight misses. Its unstable sustainer turns over before apogee in OpenRocket but climbs in HPR Sim,
-  whose apogee reads 53.83% high. No logged flight checks either
+  whose apogee reads 53.82% high. No logged flight checks either
   ([against OpenRocket](format/ork.md#the-simulators-flights-against-openrockets)).
 
   A motor that fails to light in a cluster is checked by tests only
