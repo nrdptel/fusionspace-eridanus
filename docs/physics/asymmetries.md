@@ -10,7 +10,7 @@ does, how to fly it, and how far to trust the answer.
 - **What it models:** a motor's thrust leaning or moved off the rocket's axis, a stage's center of
   gravity off the axis, and each fin's angle error. The thrust and fin errors are zero unless you
   give them. A center of gravity off the axis is also flown when the design draws one: a launch lug
-  or a rail button moves it a little, and `hpr sim` warns of it as issue
+  or a rail button moves it a little. `hpr sim` then warns of issue
   [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219). `hpr mc` scatters all four.
 - **Sources:** Barrowman (1967) for a fin's force at its own angle, checked against NACA Report 1307
   (1957). The forces and moments of a shifted thrust line are plain mechanics. The problem's classic
@@ -43,7 +43,7 @@ rocket is turned. A crooked motor can even stand a tilted rocket up, so that it 
 nearer. An apogee that reads high is the safe side for a waiver, and the wrong side for a height goal.
 
 How much does each error move? The table is over thirteen rockets built from RocketPy's examples, each
-on its own rail in still air, with no friction on the rail and a drag coefficient held at 0.5. Most of the rails lean. Each figure is the middle rocket's, then the
+on its own rail in still air. The rail has no friction, and the drag coefficient is held at 0.5. Most of the rails lean. Each figure is the middle rocket's, then the
 least and the most.
 
 | error | turn of the path at burnout | landing point's move, share of the apogee | apogee's change |
@@ -255,8 +255,8 @@ factor for a turned fin. On the thirteen rockets here that damps 26% to 32% less
 spins faster, and its push is spread round sooner.
 
 Neither is settled for a hobby rocket: below Mach 1.5, measurements put Barrowman's damping
-[too high](aero.md#roll-forcing-and-damping). Too high is the cautious side for a landing area on 12
-of the 13 rockets here: a slower spin leaves the push on one side for longer. On the other, NDRT
+[too high](aero.md#roll-forcing-and-damping). A slower spin leaves the push on one side for
+longer. So too high is the cautious side for a landing area on 12 of the 13 rockets here. On the other, NDRT
 2020's, Barrowman's damping lands it a little nearer the pad.
 
 ### What is left out
@@ -305,8 +305,8 @@ a turned fin. The codes treat a turned fin differently in two known ways:
 - **The spin's damping,** as [above](#fins).
 
 Take those two away and every miss goes. All 26 flights with a turned fin were flown again without them:
-HPR Sim with RocketPy's slope for the fin and, where one fin is turned and the rocket spins, RocketPy with
-Barrowman's damping. All 26 are inside every bar. The apogee's place and the landing then move within
+HPR Sim with RocketPy's slope for the fin, and RocketPy with Barrowman's damping where the rocket
+spins, with one fin turned. All 26 are inside every bar. The apogee's place and the landing then move within
 0.9% of what they move in RocketPy.
 
 The apogee's height closes less well. It comes out lower in HPR Sim on all 26, by 0.02 m (0.07 ft) to
