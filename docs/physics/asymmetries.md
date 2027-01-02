@@ -1,7 +1,7 @@
 # A rocket built a little off
 
 This page covers four small build errors a flight can carry, what each does, how to fly it, and how
-far to trust the answer.
+far to trust the answer. No flight checks it yet: it is compared with another simulator only.
 
 ## In short
 
@@ -130,14 +130,15 @@ larger.
 
 ### In a Monte Carlo run
 
-`hpr mc` draws a new set of errors for every flight:
+`hpr mc` draws a new set of errors for every flight. Each option takes one standard deviation:
 
-| option | one standard deviation of | drawn |
-|---|---|---|
-| `--thrust-tilt-sd DEG` | the thrust's tilt along each of the two cross axes, degrees | for each motor, a cluster's one by one |
-| `--thrust-offset-sd M` | the thrust line's offset along each cross axis, m | for each motor, a cluster's one by one |
-| `--cg-lateral-sd M` | the center of gravity's offset along each cross axis, without motors, m | for each stage |
-| `--fin-angle-sd DEG` | each fin's own angle error, degrees | for each flat fin on the airframe |
+- `--thrust-tilt-sd`, in degrees: the thrust's tilt along each of the two cross axes. Each motor gets
+  its own, a cluster's one by one.
+- `--thrust-offset-sd`, in meters: the thrust line's offset along each cross axis. It is drawn for
+  each motor too.
+- `--cg-lateral-sd`, in meters: the center of gravity's offset along each cross axis, without motors.
+  Each stage gets its own.
+- `--fin-angle-sd`, in degrees: each fin's own angle error, for every flat fin on the airframe.
 
 Each cross axis gets its own draw. So the size of a drawn tilt or offset averages 1.25 times the
 number you give, and its direction is even all round.
