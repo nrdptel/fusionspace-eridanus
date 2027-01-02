@@ -4,7 +4,7 @@
 - **Summary:** Nine promoted measurements against the logs wait unstarted, so this review promotes none; no tolerance against logged flights is met, so it tightens none. The split ADR-428 moved up has run. The flights whose design files override a whole stage's mass read +12.50% high on average, the others +2.15%: the gap runs the opposite way to the one a heavier built rocket predicts. The two sources behind most of the first group's flights also differ from the rest in the surface finish their files state: almost none of their outside parts fly regular paint. Flying every flight at one finish tests that, and it moves to P-high with its expected result recorded first.
 
 [queue]: ../ROADMAP.md#queue
-[ideas]: ../research/ideas.md#the-2026-12-18-planning-review
+[ideas]: ../research/ideas-accuracy-4.md#from-the-2026-12-18-planning-review-adr-444
 [ideas-12-14]: ../research/ideas-accuracy-3.md#from-the-2026-12-14-planning-review-adr-428
 [m1-14]: ../decisions-and-roadmap.md#m1-14
 [m2-12]: ../decisions-and-roadmap.md#m2-12

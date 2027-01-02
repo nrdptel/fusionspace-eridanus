@@ -26,8 +26,8 @@ each safety number has a test pinning which way it errs.
 
 [Pad, range and recovery hardware](ideas-pad-and-recovery.md); [avionics](ideas-avionics.md); [design, build, physics and
 trust](ideas-design-and-physics.md); [flight data](ideas-flight-data.md); [competitions, certification and club
-operations](ideas-competitions-and-clubs.md); [developer ecosystem, UI and moonshots](ideas-ecosystem-and-ui.md); [accuracy
-against real flights](ideas-accuracy.md) and [its continuation](ideas-accuracy-2.md) and [third part](ideas-accuracy-3.md).
+operations](ideas-competitions-and-clubs.md); [developer ecosystem, UI and moonshots](ideas-ecosystem-and-ui.md); accuracy against
+real flights, in four parts: [one](ideas-accuracy.md), [two](ideas-accuracy-2.md), [three](ideas-accuracy-3.md), [four](ideas-accuracy-4.md).
 
 ## The suite's new lines and the second pass (2026-10-04)
 
@@ -47,12 +47,10 @@ note](ideas-ecosystem-and-ui.md#neers-2026-10-07-guides-and-product-guides). The
 
 - PROMOTED: a catalog of hpr's own beside OpenRocket's, every value sourced and dated; search, a parts list to buy from,
   parachutes with their Cd's area, motor hardware, more makers (M5.6a to M5.6d); a part picker in the editor (M9.1).
-- LATER: masses flyers measure, sent in with their scale's resolution.
-- LATER: a "vendor confirmed" flag for data a maker sends.
-- LATER: live prices through `hpr-net`, cached and dated.
-- LATER: regional vendors (Klima, Wizard Rockets); parts that fit `.orc` offered upstream.
+- LATER: masses flyers measure, sent in with their scale's resolution; live prices through `hpr-net`, cached and dated;
+  regional vendors (Klima, Wizard Rockets); parts that fit `.orc` offered upstream.
 
-## Earlier planning reviews (2026-10-08 to 2026-12-14)
+## Earlier planning reviews (2026-10-08 to 2026-12-18)
 
 PROMOTED: OpenRocket's newest release as the bar ([M2.3c3][m2-3c3]), the gap to it by cause ([ADR-226][adr-226]) with
 OpenRocket's supersonic ogive drag as its own cause ([M2.3c6][m2-3c6], [ADR-273][adr-273]), apogees past Mach 1
@@ -71,48 +69,48 @@ speed off the rail, [M2.14][m2-14]). To [its continuation](ideas-accuracy-2.md):
 ([ADR-380][adr-380]; time to apogee, [M2.17][m2-17]) and 11-28 ([ADR-388][adr-388]; the top speed, [M2.18][m2-18]). To [the
 third part](ideas-accuracy-3.md): 12-01 ([ADR-398][adr-398]; the pitch wavelength against the gyro logs, [M2.19][m2-19]) and
 12-04 ([ADR-401][adr-401]; the fast flights' top speed against the accelerometer logs, [M2.20][m2-20]), and the three each of
-12-08 ([ADR-413][adr-413]) and 12-14 ([ADR-428][adr-428]), which promoted none.
+12-08 ([ADR-413][adr-413]) and 12-14 ([ADR-428][adr-428]), which promoted none. To [the fourth](ideas-accuracy-4.md): the
+three of 12-18 ([ADR-444][adr-444]), which promoted none.
 
-## The 2026-12-18 planning review
+## The 2027-01-02 planning review
 
-Placed with [ADR-444][adr-444], which promotes none while nine measurements against the logs wait. Three new ideas, each SOON (a name after *Moves* is a row of [the scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md), or, for `accuracy.descent`, the row M2.12 adds):
+Placed with [ADR-499][adr-499], which promotes none while nine measurements against the logs wait. Four new ideas, each SOON.
+A name after *Moves* is a row of [the scoreboard][score], or, for `accuracy.descent`, the row M2.12 adds.
 
-- SOON: the motor a log shows, held to the motor the design file names. User: a flyer setting a log beside its simulation with
-  `hpr compare`. A design file can hold several motor choices, and the one flown is not always the one compared: another
-  simulator's accuracy page sets a blind flight aside with "Flown motor does not match the .ork motor" ([Astraea][astraea],
-  read 2026-12-18). Of the three inputs the collection's report moves, the motor's total impulse moves the apogee most, 1.045%
-  for each 1% ([its sensitivity runs][sens]). Workflow: the log's burn, from liftoff to the end of the boost as the boost cut
-  reads it, is set against the named motor's burn time from its curve; a flight whose two differ by more than a tolerance fixed
-  beforehand is marked as not confirmed. Moves: `accuracy.collection` and `bias.collection`, as shown figures beside the held
-  ones, never a correction. *Done when:* the tolerance is fixed from the certified motors' burn-time scatter and the cut's own
-  timing error on synthetic logs, and merged before any flight's error is read by it; the report counts the flights confirmed,
-  not confirmed and not readable, with each group's mean and mean absolute error, a group under five flights held back; `hpr
-  compare` prints both burn times where they disagree; and a test pins that a log whose burn is half the named motor's is never
-  marked confirmed, with a mutation probe that widens the tolerance. Leaving flights out can flatter, so the report counts every group.
-- SOON: the descent rate with the drogue's drag left out. User: a flyer sizing a main for a dual-deploy rocket, whose drogue
-  stays out beside the open main. HPR Sim adds the two canopies' drag areas. No test was found of a small canopy hanging
-  several main widths below a large one, and every measured loss between close canopies makes the real fall faster ([the drogue
-  beside a main](drogue-beside-main-drag.md)). If the drogue adds nothing, the landing is √(1+r) times as fast as simulated,
-  where r is the drogue's drag area over the main's: 2.5% faster at r = 0.05 and 9.5% at 0.2. Over 117 dual-deploy designs the
-  median r is 0.117, worth 5.7%; the note's central estimate is 1.1%. Workflow: where both canopies are open, `hpr sim`'s
-  landing line gives the speed with the drogue's drag left out beside the plain sum, and [M2.12][m2-12]'s report gains the same
-  column. Moves: `accuracy.descent`, the row M2.12 adds to the scoreboard (a side column till then). *Done when:* the column's
-  rule is merged before any log's descent is read ([ADR-338][adr-338]'s rule); the report gives both rates' signed mean and
-  mean absolute error on the flights that land under both canopies, on each half, a group under five flights held back; and a
-  test pins that the rate with the drogue left out is never slower than the plain sum, since a landing speed too low flatters,
-  with a mutation probe that counts the drogue twice.
-- SOON: the apogee ranges' shares with each design counted once. User: a reader of the scoreboard asking how far `hpr sim`'s
-  50% and 90% ranges can be trusted on a rocket outside the collection. The collection's 60 flights are of 42 distinct designs,
-  and 24 of them of 10 ([the collection's report][fixture]), so flights of one rocket share its file's errors. The ranges' 95%
-  bounds count each flight as independent: 18.84% to 43.21% around the 50% range's 30.00%, and 71.47% to 91.71% around the 90%
-  range's 83.33% ([the ranges' report][ranges]). Another simulator gives its 90% interval's coverage both ways over 61 flights
-  of 26 airframes: 85.4% with each airframe weighted once, 70.5% by flight ([Astraea][astraea], read 2026-12-18). Workflow:
-  beside each level's share of flights, the report gives the share with each design weighted once, a design's share being the
-  part of its flights inside, with a 95% interval from a bootstrap that resamples designs. Moves: `uncertainty.range-50` and
-  `uncertainty.range-90`, as shown figures beside the held ones. *Done when:* the weighting and the interval's rule are merged
-  before either is computed on the logs; the report gives both countings on every flight compared and on each half; a test on a
-  made-up set, one design flown many times beside designs flown once, pins the design-counted share against a hand count and
-  that its interval is no narrower than the flight-counted one; and each level's verdict keeps its rule, since a design-counted share can read higher, which flatters.
+- SOON: every sized cause of the bias moved at once. User: whoever picks the next accuracy work, and a reader asking why HPR
+  Sim reads high on logged flights. [The collection's report][sens] moves one input at a time, and the causes pull opposite
+  ways: a smoother finish than the files state raises the mean error from +6.22% to +11.58%, while heavier rockets and motors
+  held to their certified impulse lower it. Workflow: one run more, with the finish at 5 µm, the mass up by the median growth
+  of built rockets (+6.8%) and each motor at its certified total. What is left is the drag and the flight no sized cause
+  explains. Moves: `bias.collection`, as a shown figure. *Done when:* [issue #2310][i-2310]'s, which holds the result expected before the run: between +6% and +8%.
+- SOON: the mass a motor keeps after burnout, held to the weight its certifier measured. User: a flyer sizing a main
+  parachute, or reading a coast to apogee. A motor file states loaded mass and propellant, and HPR Sim takes the spent mass as
+  the difference. ThrustCurve.org's records now state the weight after firing for 608 motors (read 2027-01-02). Over the 349
+  solid motors of H class and up with one, the spent mass flown is right at the median, but 39 are off by more than 5% of the
+  loaded mass: 32 heavy and 7 light. A light one lands faster than simulated, the side that flatters. Workflow: `hpr motors
+  check` and `hpr sim` say when a motor's spent mass differs from the record's, and which way the apogee and the landing speed
+  err. Moves: `bias.collection`, and `accuracy.descent` once it is on the scoreboard. *Done when:* the tolerance is fixed from
+  the certifiers' own scatter between a motor's firings and merged before any flight is read by it; the collection's report
+  gives the bias with the flagged flights at the record's spent mass, each half's too; and a test pins that a motor whose
+  spent mass is too low is never called right, with a mutation probe that swaps the sign. The sixteen motors whose two masses
+  are swapped are [issue #2309][i-2309]'s, not this idea's.
+- SOON: one team's whole season, each flight predicted before its apogee is read. User: a contest team that flies one rocket
+  dozens of times and wants a range it can trust for the next flight. A team in the American Rocketry Challenge [publishes its
+  2025 season][athens]: 47 launches, 45 with both a pad mass and an apogee, each with a temperature and nearly all with a wind,
+  beside an OpenRocket design. No license is stated, so it is cited and not copied. The collection's 60 flights are of 42
+  designs, so a file's error and a flight's scatter mix. Over a season the file's error is shared, and the scatter is the
+  flights' own ([how far one rocket's apogees differ](repeat-flight-apogee-spread.md)). Workflow: the design is flown at each
+  launch's own mass and weather, and the predictions and ranges merge first. Then the apogees are read: the mean error is the
+  design's, and the spread about it is held to the range's width. Moves: `uncertainty.range-50`, as a shown
+  figure. *Done when:* the predictions merge before the apogees are read, with every guess listed (the sheet names no motor
+  and no field height, and gives three rocket lengths); the report gives the mean error, the spread and the share inside each
+  range about that mean, for each length, with every launch left out counted and its reason given; and it says no altimeter
+  file stands behind the sheet.
+- SOON: another tool's reading of the same flights beside ours. User: a flyer choosing a tool to set a log beside a
+  simulation, which RocketPy's flight comparator (MIT) also does. Workflow: both take the same public logs and simulated
+  flights. Moves: no row yet; it is the first measured figure behind [the analyzers' survey](analyzer-survey.md). *Done when:*
+  a report gives both tools' apogee, event times and residuals for each flight from the same inputs, versions pinned, and
+  lists each flight either can't take and why, ours first.
 
 ## MAINTAINER'S CALL (money, outreach)
 
@@ -122,7 +120,7 @@ Placed with [ADR-444][adr-444], which promotes none while nine measurements agai
 - Disclosed buy links to motor.fusionspace.co, never affecting rankings.
 - Verified kit badges, with kit makers.
 - ThrustCurve: a data-quality give-back, and asking its maintainer about bundling common motors.
-- A fiscal host or sponsor tiers (each funder's eligibility rules to be checked first).
+- A fiscal host or sponsor tiers (each funder's eligibility rules checked first).
 - DROPPED by Neer (2026-10-05, the logs can't be had): asking SparkyVT for logs. Its flight computer's
   README claims 250+ flights to Mach 2.3, but no logs are published. Supersonic evidence comes from
   `hpr-sim-fixtures` instead (ADR-151).
@@ -191,10 +189,12 @@ Placed with [ADR-444][adr-444], which promotes none while nine measurements agai
 [m2-19]: ../decisions-and-roadmap.md#m2-19
 [adr-401]: ../decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
 [m2-20]: ../decisions-and-roadmap.md#m2-20
-[fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
 [adr-413]: ../decisions/0413-the-2026-12-08-review-no-promotion-while-nine-measurements-wait.md
-[ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md
 [adr-428]: ../decisions/0428-the-2026-12-14-review-nine-still-wait-and-the-bias-causes-sized.md
 [adr-444]: ../decisions/0444-the-2026-12-18-review-nine-still-wait-the-override-split-read-and-the-finish-test-moved-up.md
-[astraea]: https://github.com/akhan157/astraea/blob/main/docs/accuracy.md
 [sens]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md#what-the-bias-is-sensitive-to-issue-479
+[adr-499]: ../decisions/0499-the-2027-01-02-review-nine-still-wait-the-finish-run-read-and-the-causes-to-be-moved-together.md
+[score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
+[i-2309]: https://github.com/nrdptel/fusionspace-eridanus/issues/2309
+[i-2310]: https://github.com/nrdptel/fusionspace-eridanus/issues/2310
+[athens]: https://github.com/repollo-papaya/Athens

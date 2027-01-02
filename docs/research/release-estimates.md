@@ -22,13 +22,13 @@ estimates, not promises: a release comes out only when its checklist passes.
 **Made again on December 26, 2026, both a month later:** release 0.3 by the end of October 2027
 and release 1.0 by the end of March 2028. The pace fell to 10.4 increments a week. [The
 recheck](#the-recheck-of-december-26) shows the arithmetic; the sections before it are December 21's.
+[The latest, of January 2](#the-recheck-of-january-2-2027), leaves both months as they are.
 
 ## The inputs
 
 1. **The queue.** On December 21, 2026, [the roadmap's queue](../ROADMAP.md#queue) put release
    0.3 at place 27 and 1.0 at 37. The queue is worked in order, so a release comes after the
-   entries ahead of it, not only those its checklist names. (On December 4 it put 0.2 at place 2,
-   0.3 at 21, 0.4 at 34, 0.5 at 38 and 1.0 at 49.)
+   entries ahead of it, not only those its checklist names.
 2. **What a milestone takes.** An entry is split into increments as it is worked, each merged on
    its own. Counted in [the finished roadmap](../roadmap-done.md) as increments with no parts of
    their own, the log importers (M7.1) took 27, though
@@ -123,16 +123,6 @@ of December 21, moves it at once.
 
 At 15.7 a week (65 over 29 days), the padded dates are July 3, 2027 and October 21, 2027.
 
-The December 4 estimate, on the queue before the cut, at 12.8 a week:
-
-| release | weeks at the pace | at the pace alone | padding | padded weeks, summed | padded date | posted |
-|---|---|---|---|---|---|---|
-| 0.2 | 1.09 | December 11, 2026 | 2 times | 2.19 | December 19, 2026 | end of December 2026 |
-| 0.3 | 8.72 | February 10, 2027 | 3 times | 28.34 | June 20, 2027 | end of July 2027 |
-| 0.4 | 4.49 | March 14, 2027 | 3 times | 41.82 | September 22, 2027 | end of October 2027 |
-| 0.5 | 2.77 | April 2, 2027 | 4 times | 52.92 | December 9, 2027 | end of January 2028 |
-| 1.0 | 5.59 | May 11, 2027 | 4 times | 75.27 | May 13, 2028 | end of July 2028 |
-
 ## The recheck of December 26
 
 - **The pace.** Input 3's command, from November 27 to December 25 on `7840c2c26`, finds 60 merges, 17 of them the
@@ -147,9 +137,22 @@ The December 4 estimate, on the queue before the cut, at 12.8 a week:
 | 1.0 | 5.20 | May 8, 2027 | 4 times | 62.43 | March 7, 2028 | end of March 2028 |
 
 A slower pace moves a month later at once; only an earlier month waits for two rechecks in a row.
-At the pace with the digits check's pieces counted, 14.5 a week, the padded dates are July 22 and
-November 4, 2027. M4.4's merge carries no id in its title. Counted, it would make the pace 10.6 a
-week, 0.3's date October 6, 2027 and 1.0's February 26, 2028, a month earlier than posted for 1.0.
+
+## The recheck of January 2, 2027
+
+- **The pace.** The same command, from December 5 to January 2 on `6e7100ccc`, finds 46 merges, 3 of them the digits
+  check's: 43 again, 10.4 a week.
+- **The queue.** M0.13 (2.5) and M2.6 (4.5) closed. Of M1.14, e closed (6.5), three of d's four parts (7.5 of its
+  10) and the first of f's four (1). So 122 increments are left before 0.3. One piece of M9.1 merged, which leaves 53
+  from 0.3 to 1.0.
+
+| release | weeks at the pace | at the pace alone | padding | padded weeks, summed | padded date | posted |
+|---|---|---|---|---|---|---|
+| 0.3 | 11.75 | March 25, 2027 | 3 times | 35.26 | September 5, 2027 | end of October 2027 |
+| 1.0 | 5.11 | April 30, 2027 | 4 times | 55.69 | January 26, 2028 | end of March 2028 |
+
+Both dates are more than a month earlier than posted. That is one recheck of the two an earlier
+month waits for, so both months stay.
 
 ## Why padded this much
 
@@ -178,16 +181,14 @@ week, 0.3's date October 6, 2027 and 1.0's February 26, 2028, a month earlier th
   13 had merged by December 4; nine merged in that window's last three days (December 1 to 3, UTC), each after
   the check's first (M0.9g4) a page or a group of pages.
 - **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
-  48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At the earlier pace (48 in 29 days), on December 4's queue, the
-  padded dates were December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,
-  2028, each inside the month the plan posted. So the posted months stood until a second recheck
-  found them earlier.
+  48 merges to 53, and by December 26 it was 43 without the digits check's pieces.
 - **Some targets may not be met.** The fit's intervals (M7.3g) didn't pass their test again: M7.3g
   ended with its gap recorded, and release 0.2 goes ahead without it
   ([ADR-385](../decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md)).
   Release 0.3 needs HPR Sim's mean apogee error on the held-out flights below OpenRocket's
-  ([M10.3](../ROADMAP.md#phase-8-releases-adr-162)). On the private collection, HPR Sim's apogees miss by
-  12.10% on average (mean absolute) and OpenRocket's by 11.26% ([the plan](../plan.md#how-feasible-each-goal-is)).
+  ([M10.3](../ROADMAP.md#phase-8-releases-adr-162)). On January 2 it is, by 0.48 points (14.50% against
+  14.98%, mean absolute), but their mean with its sign is +11.28%, and 0.3 asks for 3%
+  ([the scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md)).
   Either one held back would mean a decision record and more work.
 - **The app is a new kind of work:** a user-interface choice first, then an acceptance pass on
   each of its milestones.

@@ -18,7 +18,7 @@
 # `as_of` is the date the report counts a row's last search from: a row with no search, or whose
 # last is over 30 days before it, is due one.
 
-as_of = "2026-12-24"
+as_of = "2027-01-02"
 
 [[row]]
 id = "G1"
@@ -100,6 +100,14 @@ looked = [
 ]
 found = "nothing new: the only semicolon-split RRC3 exports are the Space Team Aachen files already known. No 1904 workbook, `.FIPa` below freezing or RTx fix at (0, 0)"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing new: code search shows no `.FIPa` file and no rocket `.rtx` file, and no new decimal-comma export turned up. No workbook was opened for the 1904 date system this time."
+
 [[row]]
 id = "G3"
 surface = "Flight-log readers"
@@ -128,6 +136,14 @@ looked = [
   "rocketry repositories new since November 18, 2026",
 ]
 found = "two recorded `.telem` files of a 2019 TeleMega flight on the MIT Rocket Team's wiki (no license stated: cite only). Nearly all their packets are of the five types the samples already hold; the few others look like damaged frames. Nothing of the eleven missing types"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing new: code search shows no `.telem` file in a repository pushed since December 14."
 
 [[row]]
 id = "G4"
@@ -304,6 +320,14 @@ looked = [
 ]
 found = "one more Featherweight tracker CSV beside a Blue Raven's barometric log of what the repository pairs as the same flight (#1088; no license stated: cite only). That kind of pair is already known; there is still no phone-app track or KML"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing new: no phone-app or KML track beside a barometric log of the same flight."
+
 [[row]]
 id = "G9"
 surface = "Flight-log readers"
@@ -338,6 +362,14 @@ looked = [
   "Codeberg's search, which refused the requests",
 ]
 found = "nothing new for CATS or the other listed formats"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing new: no usable sample of a format still without a reader."
 
 [[row]]
 id = "G10"
@@ -401,6 +433,14 @@ looked = [
   "Mendeley Data's onboard-computer dataset",
 ]
 found = "nothing new: the new flight computers carry no flight logs, and the Mendeley dataset holds simulated test data only (CC BY-NC)"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing new: no logger file read by a mapping or layout someone else states."
 
 [[row]]
 id = "G12"
@@ -598,6 +638,14 @@ looked = [
 ]
 found = "nothing new: the file specification defines `radialdirection` only as an angular direction, and no issue, pull request or page says which way a positive angle turns"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "OpenRocket's issues and pull requests updated since December 18, 2026",
+  "a web search for the direction of OpenRocket's fin rotation angle",
+]
+found = "nothing: no page or issue found says which way a positive angle turns."
+
 [[row]]
 id = "G17"
 surface = "Flight models"
@@ -634,6 +682,14 @@ looked = [
 ]
 found = "nothing usable: WPI's 2022 Spaceport America Cup failure report is a breakup at burnout, not an unstable sustainer"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "OpenRocket's issues and pull requests updated since December 18, 2026",
+]
+found = "nothing: no logged unstable sustainer and no rod-against-rail comparison."
+
 [[row]]
 id = "G18"
 surface = "`.ork` import"
@@ -659,6 +715,13 @@ looked = [
   "OpenRocket's rocket design pages on Read the Docs",
 ]
 found = "text only, no values: the specification writes `auto` for the radii with no computed value, and an issue of 2022 says in words that a ring's automatic diameter inside a transition follows its inner wall"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "OpenRocket's issues and pull requests updated since December 18, 2026",
+]
+found = "nothing: no issue gives an automatic inner-tube radius or ring bore (issue 3399 is about a mass object's packed length)."
 
 [[row]]
 id = "G19"
@@ -692,6 +755,14 @@ looked = [
 ]
 found = "a RASAero II design beside logs of a supersonic flight: the MIT wiki's Hermes Flight 1 page attaches `hermes.CDX1`, a TeleMetrum `.eeprom` and a Raven `.FIPa` of a 2018 flight its postflight review gives as Mach 1.7 (no license stated: cite only). The design is not yet checked as flown, the motor is team-built, and a `.CDX1` is a design, not an export. A RASAero export to 20° added to NUSTARS/launch-vehicle on November 19, 2026 is of a vehicle not yet flown"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing that meets the want: no new RASAero II export beside a log of the same vehicle."
+
 [[row]]
 id = "G20"
 surface = "Flight models"
@@ -720,6 +791,15 @@ looked = [
   "Mendeley Data and Harvard Dataverse, for rocket flight data",
 ]
 found = "nothing usable: WPI's report times a separation at speed from ground photos and telemetry, a failure rather than a charge deployment logged on each part"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "a web search for onboard video of deployments",
+  "frames of one flight's onboard video",
+]
+found = "one film, partial: https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight (media/onboard_raw.mp4) shows the airframe parting behind an aft-looking camera and the recovery gear paying out from that break. No design is published and the media are not licensed."
 
 [[row]]
 id = "G21"
@@ -752,6 +832,14 @@ looked = [
   "RocketPy's notebooks for the four teams' flights",
 ]
 found = "a partial answer for one team: the thesis says the EPFL team's 2020 avionics logged barometric altitude at 16.7 Hz from BME280 barometers, for a different flight than the public log's; the public log's rate is consistent with that. Nothing new for the other three"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "nothing new: no team or maker document names the four altimeters' sensors."
 
 [[row]]
 id = "G22"
@@ -924,6 +1012,14 @@ looked = [
 ]
 found = "a statement that doesn't meet the want: OpenRocket's comparison lists RockSim 10's file formats as RKT only, and Apogee's RockSim 11 pages name no `.ork` import"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "Apogee's RockSim version history",
+  "a web search for the RockSim 12 trial",
+]
+found = "nothing new: the history still ends at 12.0.0 (November 10, 2026), which says RockSim opens `.ork` files; no file hpr wrote has been opened in it."
+
 [[row]]
 id = "G26"
 surface = "Aerodynamics"
@@ -1003,6 +1099,15 @@ looked = [
 ]
 found = "nothing new: the NC State low-speed test publishes no data and doesn't say it tested tube fins"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "Zenodo, arXiv, archive.org and Figshare records since December 14, 2026",
+  "OpenRocket's issues and pull requests updated since December 18, 2026",
+  "a web search for tube-fin tunnel tests",
+]
+found = "nothing: no measured tube-fin lift or center of pressure. NASA's report server did not answer and was not searched."
+
 [[row]]
 id = "G28"
 surface = "Aerodynamics"
@@ -1037,6 +1142,13 @@ looked = [
   "the CORE index, for plumes on boattail and flare bodies",
 ]
 found = "Washington and Humphrey, MICOM RD-TM-69-11 (1969; DTIC AD0699359; US Government work, approved for public release): tabulated surface pressures at angle of attack, Mach 1.75 to 4.5, on 4°, 6° and 8° conical flares behind a cone-cylinder, which integrate to a normal force. A second measured flare; none is past its corner's limit"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "Zenodo, arXiv, archive.org and Figshare records since December 14, 2026",
+]
+found = "nothing new on a flare. NASA's report server did not answer and was not searched."
 
 [[row]]
 id = "G29"
@@ -1188,6 +1300,14 @@ looked = [
 ]
 found = "nothing for a family without a profile: the new files are Blue Raven and RRC3 exports, both families already profiled"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+]
+found = "two more real logs, neither licensed: a TeleMega's (https://github.com/vnemegabriel/CFD-ITBA-ROCKETRY) and a BMP390 flight computer's of a family not profiled (https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight). Neither has been scored against the synthetic family."
+
 [[row]]
 id = "G33"
 surface = "The smoother"
@@ -1213,6 +1333,15 @@ looked = [
   "GitHub repositories new since November 18, 2026",
 ]
 found = "two flights with no license stated (cite only), each recorded by a second device on the same rocket: a tracker beside a Blue Raven (dreveron10/Data-compare) and a TeleMetrum beside two RRC3s (osu-bsli/Airbrake-Control-Verification). Neither is a truth from outside the vehicle"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+  "AerospaceNU/rocket-flight-data's commits",
+]
+found = "a partial case: https://github.com/vnemegabriel/CFD-ITBA-ROCKETRY has GPS beside the barometer on one flight, logged by the same computer, no license stated. No ground tracker's record."
 
 [[row]]
 id = "G34"
@@ -1240,6 +1369,15 @@ looked = [
   "GitHub repositories new since November 18, 2026",
 ]
 found = "two flights with no license stated (cite only), each recorded by a second device on the same rocket: a tracker beside a Blue Raven (dreveron10/Data-compare) and a TeleMetrum beside two RRC3s (osu-bsli/Airbrake-Control-Verification). Neither is a truth from outside the vehicle"
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+  "AerospaceNU/rocket-flight-data's commits",
+]
+found = "a partial case: https://github.com/vnemegabriel/CFD-ITBA-ROCKETRY has GPS beside the barometer on one flight, logged by the same computer, no license stated. No truth from off the rocket."
 
 [[row]]
 id = "G35"
@@ -1585,6 +1723,14 @@ looked = [
 ]
 found = "the competition's rule: EuRoC 2022's guide requires single-stage rockets to fly an operational Eggtimer TRS for official altitude logging, its apogee from the TRS's barometric sensor (§3.5, p. 19; no license stated: cite only). That names where the official apogees came from, not what wrote each public log"
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "a web search for EuRoC 2022 team reports",
+]
+found = "nothing new: no document names the altimeter behind any of the three logs."
+
 [[row]]
 id = "G40"
 surface = "Aerodynamics"
@@ -1693,6 +1839,13 @@ wanted = "real"
 not_checked = "the launch times on an ordinary Mac, Windows computer and Linux desktop, and a design opened and read there by a person"
 issue = 2237
 
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "the row's issue, for a report of times from an ordinary computer",
+]
+found = "no report. The row needs a hand test on three computers, which no search can supply."
+
 [[row]]
 id = "G44"
 surface = "A simulated flight in a ghost file"
@@ -1702,3 +1855,12 @@ kind = "calibration"
 wanted = "real"
 not_checked = "whether the clocks and the pad are lined up right on a real log, with the liftoff and the pad's place known apart from it; and a flyer using a file in a viewer"
 issue = 2272
+
+[[row.searched]]
+on = "2027-01-02"
+looked = [
+  "GitHub repositories pushed since December 14, 2026 under rocketry, altimeter, flight-computer and simulator searches (576 found, 572 file trees read)",
+  "GitHub code search by file extension, header and column name (37 queries)",
+  "Zenodo, arXiv, archive.org and Figshare records since December 14, 2026",
+]
+found = "nothing that meets the want: two public flights have GPS positions (https://github.com/vnemegabriel/CFD-ITBA-ROCKETRY and https://github.com/bjornhbengtsson/Mahony-Attitude-Filter-Maiden-Flight), neither with the liftoff moment and pad position measured apart from the log."
