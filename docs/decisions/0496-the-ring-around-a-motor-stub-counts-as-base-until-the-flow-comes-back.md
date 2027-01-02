@@ -1,7 +1,7 @@
 # ADR-496: The ring around a motor stub counts as base until the flow comes back to the tube (2027-01-01)
 
 - **Status:** accepted; amends [ADR-490][adr-490]'s law for a step down in radius near the tail; takes over from [ADR-494][adr-494] the figure its breakdown of the powered pods writes; closes [#2298][i2298]
-- **Summary:** A motor tube that sticks out of a flat tail makes the ring around it a step down in radius. ADR-490 gave that ring the drag of a step with a long wall behind it, however short the tube. So 1 mm (0.039 in) of tube took 7% off one rocket's drag at Mach 0.8, and the apogee read high. Now a share of the ring is base, set by how far behind a step the flow was measured to come back to the wall. The drag falls from the flat tail's without a jump as the tube lengthens. Behind a flat tail the share is on the side of more drag from Mach 0.4 to 0.9, against measured plates. From about Mach 1 to 1.1 it may read low.
+- **Summary:** A motor tube that sticks out of a flat tail makes the ring around it a step down in radius. ADR-490 gave that ring the drag of a step with a long wall behind it, however short the tube. So 1 mm (0.039 in) of tube took 7% off one finless rocket's drag at Mach 0.8, and the apogee read high. Now a share of the ring is base, set by how far behind a step the flow was measured to come back to the wall. Behind a flat tail the share errs toward more drag from Mach 0.4 to 0.9. From about Mach 1 to 1.1 it may read low.
 
 [adr-490]: 0490-supersonic-drag-of-pointed-noses-thin-steps-and-airfoil-fins.md
 [adr-491]: 0491-the-flat-base-held-to-its-measurements.md

@@ -1328,13 +1328,11 @@ pub(crate) fn couple_afterbody(
         PEAK_TAILS.with(|p| p.set(p.get().max(tails.len())));
     }
     // The aft base, if the last body component is in a boattail's tail, and the steps down near it.
-    if let Some((index, geometry)) = bodies.last() {
-        if geometry.aft_area_m2 > 0.0 {
-            let terms = &mut terms[*index];
-            terms.base_behind = base_behind(&tails, geometry.aft_area_m2);
-            terms.base_behind_step = behind_steps(&corners, &live)
-                .filter(|s| s.base.is_some() || terms.base_behind.is_some());
-        }
+    if let Some((index, geometry)) = bodies.last().filter(|(_, g)| g.aft_area_m2 > 0.0) {
+        let terms = &mut terms[*index];
+        terms.base_behind = base_behind(&tails, geometry.aft_area_m2);
+        terms.base_behind_step = behind_steps(&corners, &live)
+            .filter(|s| s.base.is_some() || terms.base_behind.is_some());
     }
     tail_steps(terms, bodies, &corners);
     Ok(())
