@@ -688,7 +688,12 @@ spreads yet.
 No hobby maker we searched publishes a size for any of these errors, so every size here is an assumption, not a measurement. The notes
 linked hold larger errors too: the high ends are not limits.
 
-The options, in the table's order, are `--thrust-tilt-sd`, `--thrust-offset-sd`, `--cg-lateral-sd` and `--fin-angle-sd`.
+The option for each row of the table below:
+
+- `--thrust-tilt-sd`: the thrust's tilt
+- `--thrust-offset-sd`: the thrust's offset
+- `--cg-lateral-sd`: the center of gravity, off the axis
+- `--fin-angle-sd`: each fin's angle
 
 | scatter | assumed spread to start with | high end of the setting | estimated from |
 |---|---|---|---|
