@@ -505,9 +505,14 @@ document.addEventListener('click', function (event) {
         trim();
     };
     Promise.all([loaded, document.fonts ? document.fonts.ready : null]).then(function () {
+        const untouched = loading;
         again();
         done();
         if (!window.MutationObserver) return;
+        // A page opened at a section has its entry brought clear now; a list the reader has
+        // already moved waits for another section.
+        if (untouched) mark();
+        else marked = list.querySelector('a.current-header');
         // `toc.js` takes the mark off and puts it back at every scroll, so this is called often
         // and measures only when another entry is marked.
         new MutationObserver(mark).observe(list, { subtree: true, attributeFilter: ['class'] });
