@@ -721,7 +721,7 @@ on = "2027-01-02"
 looked = [
   "OpenRocket's issues and pull requests updated since December 18, 2026",
 ]
-found = "nothing: no issue gives an automatic inner-tube radius or ring bore (issue 3399 is about a mass object's packed length)."
+found = "nothing: no issue gives an automatic inner-tube radius or ring bore (one new issue is about a mass object's packed length)."
 
 [[row]]
 id = "G19"
@@ -1018,7 +1018,7 @@ looked = [
   "Apogee's RockSim version history",
   "a web search for the RockSim 12 trial",
 ]
-found = "nothing new: the history still ends at 12.0.0 (November 10, 2026), which says RockSim opens `.ork` files; no file hpr wrote has been opened in it."
+found = "nothing new: the history still ends at 12.0.0 (November 10, 2026), which says RockSim opens `.ork` files; no file HPR Sim wrote has been opened in it."
 
 [[row]]
 id = "G26"
