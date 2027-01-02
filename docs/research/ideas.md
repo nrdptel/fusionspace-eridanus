@@ -85,15 +85,15 @@ A name after *Moves* is a row of [the scoreboard][score], or, for `accuracy.desc
   `bias.collection`, as a shown figure. *Done when:* [issue #2310][i-2310]'s, which holds the result expected first.
 - SOON: the mass a motor keeps after burnout, held to the weight its certifier measured. User: a flyer sizing a main parachute.
   HPR Sim takes a motor's spent mass as its loaded mass less its propellant. ThrustCurve.org's records now state the weight
-  after firing for 608 motors (read 2027-01-02). Over the 349 motors above 160 N·s with one, the spent mass in HPR Sim's records
-  is right at the median, but 39 are off by more than 5% of the loaded mass: 32 heavy and 7 light ([the count and its
-  rule][spent]). Where it is too light, the real rocket lands faster than simulated, the side that flatters. Workflow: a new
-  `hpr motors check`, and `hpr sim`, say when a motor's spent mass differs from the record's, and which way the apogee and the
-  landing speed err. Moves: `bias.collection`, and `accuracy.descent` once it is on the scoreboard. *Done when:* the tolerance
-  is fixed from the certifiers' own scatter between a motor's firings and merged before any flight is read by it; the
-  collection's report gives the bias with the flagged flights at the record's spent mass, each half's too, groups under five
-  flights held back; and a test pins that a motor whose spent mass is too low is never called right, with a mutation probe that
-  swaps the sign. The sixteen motors that fly their spent weight as propellant are [issue #2309][i-2309]'s, not this idea's.
+  after firing for 608 motors (read 2027-01-02). Over the 349 motors above 160 N·s with one, the spent mass it flies is right at
+  the median, but 39 are off by more than 5% of the loaded mass: 32 heavy and 7 light ([the count and its rule][spent]). Where
+  it is too light, the real rocket lands faster than simulated, the side that flatters. Workflow: a new `hpr motors check`, and
+  `hpr sim`, say when a motor's spent mass differs from the record's, and which way the apogee and the landing speed err. Moves:
+  `bias.collection`, and `accuracy.descent` once it is on the scoreboard. *Done when:* the tolerance is fixed from the
+  certifiers' own scatter between a motor's firings and merged before any flight is read by it; the collection's report gives
+  the bias with the flagged flights at the record's spent mass, each half's too, groups under five flights held back; and a test
+  pins that a motor whose spent mass is too low is never called right, with a mutation probe that swaps the sign. The sixteen
+  motors that fly their spent weight as propellant are [issue #2309][i-2309]'s, not this idea's.
 - SOON: one team's whole season, each flight predicted before its apogee is read. User: a contest team that flies one rocket
   dozens of times and wants a range it can trust for the next flight. A team in the American Rocketry Challenge [publishes its
   2025 season][athens]: 47 launches, 45 with both a pad mass and an apogee, each with a temperature and nearly all with a wind,

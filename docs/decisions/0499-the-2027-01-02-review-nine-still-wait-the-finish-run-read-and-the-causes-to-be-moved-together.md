@@ -1,7 +1,7 @@
 # ADR-499: The 2027-01-02 review: nine measurements still wait, the one-finish run read, and the bias's causes to be moved together (2027-01-02)
 
 - **Status:** accepted; promotes no milestone and tightens no target, by [ADR-413][adr-413]'s rule (decisions 1 and 2); reads the one-finish run that [ADR-444][adr-444] moved up against what that review wrote before it (decision 3); files [#2310][i-2310], every sized cause of the bias moved in one run, with its expected result written first, and [#2309][i-2309], out-of-date motor data, both P-high (decision 4); places four new ideas in the backlog (decision 5). The queue and every *done when* stay as they are.
-- **Summary:** Nine promoted measurements against the logs wait unstarted, so this review promotes none. It tightens no target: no result is a third of its tolerance or better. HPR Sim's mean absolute apogee error on the private collection fell from 12.10% to 10.90%, below OpenRocket 24.12's 11.26% for the first time. On the 12 public flights it rose from 8.83% to 9.37%, now behind OpenRocket's 9.26%. Flown with every outside part as smooth as good sprayed paint, the collection reads higher still, +11.58% on average. So if real finishes are that smooth, HPR Sim leaves out more drag than the mean error suggests. The next test moves finish, mass and motor impulse together, and expects a mean of +6% to +8%.
+- **Summary:** Nine promoted measurements against the logs wait unstarted, so this review promotes none. It tightens no target: no result against logged flights is a third of its tolerance or better. HPR Sim's mean absolute apogee error on the private collection fell from 12.10% to 10.90%, below OpenRocket 24.12's 11.26% for the first time. On the 12 public flights it rose from 8.83% to 9.37%, behind OpenRocket's 9.26%. With every outside part as smooth as good sprayed paint, the collection's apogees average 11.58% high, against 6.22% as filed. So if real finishes are that smooth, HPR Sim leaves out more drag than the mean error suggests. The next test moves finish, mass and motor impulse together.
 
 [queue]: ../ROADMAP.md#queue
 [ideas]: ../research/ideas.md#the-2027-01-02-planning-review
@@ -20,6 +20,7 @@
 [i-585]: https://github.com/nrdptel/fusionspace-eridanus/issues/585
 [i-2309]: https://github.com/nrdptel/fusionspace-eridanus/issues/2309
 [i-2310]: https://github.com/nrdptel/fusionspace-eridanus/issues/2310
+[impulse]: https://github.com/nrdptel/fusionspace-eridanus/issues/2310#issuecomment-8313887310
 [adr-413]: 0413-the-2026-12-08-review-no-promotion-while-nine-measurements-wait.md
 [adr-444]: 0444-the-2026-12-18-review-nine-still-wait-the-override-split-read-and-the-finish-test-moved-up.md
 [adr-470]: 0470-work-that-is-ready-goes-first-in-the-queue.md
@@ -60,7 +61,7 @@ the other, so no single change of drag can bring both to zero.
    against the logs that the reviews from 2026-11-11 to 2026-12-04 promoted, are at places 12 to 20
    of [the queue][queue], where [ADR-470][adr-470] put them. None has started.
 2. **No target is tightened.** A tolerance is tightened only once the result is a third of it or
-   better (5% would need 1.67%), and none of the bars against logged flights is:
+   better (5% would need 1.66%), and none of the bars against logged flights is:
 
    | bar | where it stands on 2027-01-02 |
    |---|---|
@@ -100,25 +101,27 @@ the other, so no single change of drag can bring both to zero.
 4. **Two issues are filed as P-high.**
    - **[#2310][i-2310]: every sized cause in one run.** The report moves one input at a time. This
      run moves three, each by the size a source gives it: the finish at 5 µm, the mass without
-     motors up by 6.8%, the median growth of built rockets over files that were never weighed ([the
-     note][mass]), and each motor held to its certified total impulse. **Expected, written before it
-     is flown: a mean between +6% and +8%. Inference:** from +11.58%, the mass takes about 3.8
-     points (at [the report's][sens] 2.78 for 5%), and the motors about 0.7, which leaves +7.1%. The
-     motors' share is a mean of 0.62% over their certified totals, and 1% is worth about 1.1 points.
-     That mean is over the 83 logged flights flown from a `.ork` file, counted once for
-     [#2310][i-2310] and in no report yet; over the 60 compared it may differ, and the run will
-     print it. **What the run can tell:** whether the three moves add. Outside the band on either
-     side, they don't, or a rate or the motors' share was misjudged. It can't tell whether the three
-     sizes are right for these rockets: only measured finishes, weighed rockets and the logs can. If
-     it lands inside and the sizes are right, the missing drag comes ahead of more work on mass. The
-     band is set on today's motor data, which #2309 will change, so the band is worked out again on
-     the corrected data before the run is flown.
+     motors up by 6.8%, the median growth of built rockets over their design files ([the
+     note][mass]; a file weighed after the build would need none of it), and each motor held to its
+     certified total impulse. **Expected, written before it is flown: a mean between +6% and +8%.
+     Inference:** from +11.58%, the mass takes about 3.8 points (at [the report's][sens] 2.78 for
+     5%), and the motors about 0.7, which leaves +7.1%. The motors' share is a mean of 0.62% over
+     their certified totals, and 1% is worth about 1.1 points. That mean is over the 83 logged
+     flights with a `.ork` file, [counted once for #2310][impulse] and in no report yet; over the 60
+     compared it may differ, and the run will print it. **What the run can tell:** whether the
+     result fits the three moves adding. Outside the band on either side, they don't, or a rate or
+     the motors' share was misjudged. It can't tell whether the three sizes are right for these
+     rockets: only measured finishes, weighed rockets and the logs can. If it lands inside and the
+     sizes are right, the missing drag comes ahead of more work on mass. The band is set on today's
+     motor data, which #2309 will change, so the band is worked out again on the corrected data
+     before the run is flown.
    - **[#2309][i-2309]: motor data out of date.** The National Association of Rocketry's newer
      totals for small Estes motors are on ThrustCurve.org, and some of the curves HPR Sim bundles
      are still the old ones: a C6 flies 27% over its certified total. Sixteen larger motors fly the
      weight left after burnout as their propellant mass. On the designs tried, both mostly read the
-     apogee high, the safe side for a waiver's ceiling. The old curves also read the speed off the
-     rod 15% to 21% high, which flatters.
+     apogee high, the safe side for a waiver's ceiling. The old C6, B4 and A8 curves also read the
+     speed off the rod 15% to 21% high, which flatters. The old F15 curve is 5% under its total, so
+     it is likely to err the other way on both.
 5. **Four new ideas are placed in the backlog** ([the 2027-01-02 section][ideas]), each with its
    user, its workflow, what it moves and a *done when*:
    - every sized cause of the bias moved at once, which is #2310;
