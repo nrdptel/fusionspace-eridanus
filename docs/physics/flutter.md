@@ -28,8 +28,8 @@ other, to your fins and your rocket's flight.
   Against measurement, HPR Sim's flutter speed is anywhere from 76% below to 81% above the speed at
   which 85 published fins and wings were measured to begin fluttering ([Held to
   measurement](#held-to-measurement)). Above is the flattering side: HPR Sim calls a speed safe at
-  which that fin fluttered. Flat plates of one metal, or of printed plastic, all read below. But for
-  its root chord each is at most a quarter as thick as [the example rocket's fins](#a-rockets-fins),
+  which that fin fluttered. Flat plates of one metal, or of printed plastic, all read below. Against
+  the root chord, each is at most a quarter as thick as [the example rocket's fins](#a-rockets-fins),
   and all were clamped at the root. That doesn't clear a flat hobby fin up to HPR Sim's speed: a softer
   root can put some of the same plates above, an inference ([A softer root](#a-softer-root)). A plate
   turned forward into the wind reads highest. Wings that thin toward the tip, a weakened one in thin
@@ -245,8 +245,8 @@ one. It comes from [the validation report][latest], which lists every fin.
 | RAE's swept wings on rockets | 31 | 0.47 to 1.42 | −18% to +47% |
 | RAE's sharply tapered deltas, six on rockets | 7 | 0.12 to 1.14 | −34% to −6% |
 
-None of the flat plates is as thick for its size as a hobby fin. The metal, fiberglass and plastic ones,
-in the first two rows, are at most about half a percent as thick as their root chord.
+The metal, fiberglass and plastic plates, in the first two rows, are at most about half a percent as
+thick as their root chord.
 [The example rocket's fins](#a-rockets-fins) are four times that. None of the plates is G10. So their
 reading low doesn't say which side a G10 or aluminum fin of a hobby thickness is on.
 
@@ -327,7 +327,7 @@ So a fin on the line's safe side isn't proved sound. Above Mach 2 the line has a
 
 ### What was left out
 
-The report lists every test that was read and not scored, why, and what HPR Sim's speed would be
+The report lists the tests that were read and not scored, why, and what HPR Sim's speed would be
 over it where that can be worked out. These read furthest on the flattering side, or failed some other
 way than flutter:
 
@@ -367,8 +367,8 @@ turned over ([laminate flutter onsets][laminate-note], §4).
 
 ### A softer root
 
-Most of the scored fins were clamped, bolted or built in at the root, and for three the report doesn't
-say how. None was glued to a tube. A softer root mostly lowers the onset, and HPR Sim's speed takes no
+Most of the scored fins tested in tunnels were clamped, bolted or built in at the root. For the RAE's
+wings on rockets, the record says only that they were on the body or through it. None was glued to a tube. A softer root mostly lowers the onset, and HPR Sim's speed takes no
 account of it: the flattering side. In a supersonic tunnel, halving the stiffness of
 a wing's root spring cut its onset speed to between 0.44 and 0.65 times what it was. That is enough
 to put some of the flat plates that read below above their onset (an inference). On one missile elevator,

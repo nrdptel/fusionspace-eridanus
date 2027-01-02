@@ -23,7 +23,7 @@ Sim's reading ([§6](#6-method)); above 1 is the flattering side.
 
 - **The line was drawn by November 1951.** TN 4197 replaces Martin's RM L51J30 (S2, p. 1 footnote). The 1951 memo has
   the same constant in $X = 39.3\,A^3/((t/c)^3(A+2))$ (S1, p. 11), the same worked examples (pp. 4–5) and a figure 3
-  (p. 14) whose solid marks sit where TN 4197's (p. 19) do ([§3](flutter-onsets-read-for-the-score.md)). Langley flights
+  (p. 14) whose solid marks sit where TN 4197's (p. 19) do ([dots](flutter-onsets-read-for-the-score.md)). Langley flights
   reported after 1951 are therefore outside the data the line was drawn through, which M2.11 asks for.
 - **Wallskog's copy of the 1951 line** (S3, Fig. 7 p. 32), digitized at 300 dpi on its axis ticks, runs at $D/G_E$ =
   0.284 to 0.288 over $G_E$ = 0.1 to 10 Msi, inside the project's own reading of the band, 0.25 to 0.31 ([flutter

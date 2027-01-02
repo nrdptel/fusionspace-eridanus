@@ -8536,6 +8536,11 @@
         "reads": "1.07 and 1.23 times that speed by its two sets of ply constants, and 0.51 and 0.53 on one ply's modulus."
       },
       {
+        "what": "MIT's unswept plates of plies [±30/0]s and [±45/0]s near zero angle (Landsberger, p. 80)",
+        "why": "Neither fluttered up to the tunnel's top speed, 30 m/s.",
+        "reads": "1.02 to 1.17 and 1.14 to 1.31 times that speed, on the laminate's modulus."
+      },
+      {
         "what": "Fins seen fluttering by two student teams (WPI, 2008; MIT Rocket Team, 2012)",
         "why": "Their speeds are a fan's setting and a simulation's.",
         "reads": "0.65 to 0.90 and 0.21 times."

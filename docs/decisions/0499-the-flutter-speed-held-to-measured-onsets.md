@@ -59,8 +59,8 @@ which fins to score decides what the headline says, and the rule has to be one t
    every solid mark in the same place. All but one of Langley's scored wings were first reported in 1953
    or later. The other, TN 3902's, was reported in May 1951, so he could have used it. It isn't on the
    chart: near its modulus, 4.0 × 10⁶ psi, the chart has one solid mark, 27% below the lowest place
-   these wings could take. The RAE's straight wings were first reported in 1950, but they would form a
-   row on the chart that isn't there, and he doesn't cite them. Its tunnel delta, of 1950 too, is off
+   these wings could take. The RAE's straight wings come from reports it received in 1950 and 1952.
+   They would form a row on the chart that isn't there, and he cites neither report. Its tunnel delta, of 1950 too, is off
    the chart's left edge. The wings of rule 5 are later than the chart or absent from it. Langley tests
    from before the chart that can't be ruled out are left out and listed.
 7. **No tolerance, and no factor.** The errors don't look like one cause's. The speed reads high on a

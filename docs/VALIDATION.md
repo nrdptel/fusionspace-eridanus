@@ -12,7 +12,7 @@ provenance.
 
 > **How far to trust it.** A plan and an inventory, not results. It gives the rules for how HPR
 > Sim's physics is checked, and the papers, programs, flight logs and data it's checked against.
-> Its 112 outside sources are each pinned by a commit or a sha256 hash in
+> Its 113 outside sources are each pinned by a commit or a sha256 hash in
 > [`validation/refs.lock.toml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/refs.lock.toml).
 > `cargo xtask refs verify` hashes them against it, and a test fails if one has no row in the
 > third-party notices. For how well HPR Sim actually does, rely on [Accuracy](accuracy.md) and the
