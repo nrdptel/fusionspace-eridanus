@@ -22,7 +22,7 @@ far to trust the answer.
   flight with a known build error was found.
 - **What it leaves out:** a fin's extra drag and its stall, wrong angles on a
   [pod](../glossary.md#pod)'s fins and on tube fins, and a bent airframe. No hobby maker we
-  searched publishes how far off its parts are, so the sizes to fly are estimates. The thrust line's
+  searched publishes a size for any of these errors, so the sizes to fly are estimates. The thrust line's
   come from tolerances and a few reported motor tests, the center of gravity's from tolerances, and
   the fins' from how logged rockets rolled.
 
@@ -309,7 +309,7 @@ HPR Sim with RocketPy's slope for the fin, and RocketPy with Barrowman's damping
 spins, with one fin turned. All 26 are inside every bar. The apogee's place and the landing then move within
 0.9% of what they move in RocketPy.
 
-The apogee's height closes less well. HPR Sim's change in it is lower than RocketPy's on all 26, by
+The apogee's height closes less well. HPR Sim's rocket loses more of it than RocketPy's on all 26, by
 0.02 m (0.07 ft) to 1.84 m (6.0 ft). That is at most half of the bar and 0.05% of the apogee, and why isn't known.
 
 The apogee's height is held loosely. RocketPy's own change in it is always under 2% of the apogee, so

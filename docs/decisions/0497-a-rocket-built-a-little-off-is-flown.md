@@ -82,7 +82,7 @@ high, the safe side for a waiver. Off a tilted rail one error can move either on
 - **Without those two differences every flight is inside its bars.** The 26 flights with a turned fin were
   flown again: HPR Sim on RocketPy's slope for the fin and, with one fin turned, RocketPy with
   Barrowman's damping. The apogee's place and the landing move within 0.9% of what they move in
-  RocketPy. The apogee's height closes less well: HPR Sim's change in it is lower on all 26, by 0.02 m to
+  RocketPy. The apogee's height closes less well: HPR Sim's rocket loses more of it on all 26, by 0.02 m to
   1.84 m, at most 0.05% of the apogee. Why isn't known.
 - **The bar on the apogee's height says little.** 0.1% of the apogee sets it on every flight, and on 13
   of the 65 RocketPy's own change is smaller. The apogee's place and the landing are the test, and

@@ -685,7 +685,7 @@ spreads yet.
 
 ### Build errors
 
-No hobby maker we searched publishes how far off its parts are, so every size here is an assumption, not a measurement. The notes
+No hobby maker we searched publishes a size for any of these errors, so every size here is an assumption, not a measurement. The notes
 linked hold larger errors too: the high ends are not limits.
 
 | option | assumed spread to start with | high end of the setting | estimated from |
