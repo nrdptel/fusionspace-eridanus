@@ -1,14 +1,13 @@
 # A rocket built a little off
 
-This page covers four small build errors a flight can carry. They are a thrust line that leans or sits
-to one side (thrust misalignment), a center of gravity off the axis, and fins glued at slightly wrong
-angles (fin misalignment). It says what each
-does, how to fly it, and how far to trust the answer.
+This page covers four small build errors a flight can carry, what each does, how to fly it, and how
+far to trust the answer.
 
 ## In short
 
 - **What it models:** a motor's thrust leaning or moved off the rocket's axis, a stage's center of
-  gravity off the axis, and each fin's angle error. The thrust and fin errors are zero unless you
+  gravity off the axis, and each fin's angle error. Other texts call the first *thrust misalignment* and
+  the last *fin misalignment*. The thrust and fin errors are zero unless you
   give them. A center of gravity off the axis is also flown when the design draws one: a launch lug
   or a rail button moves it a little. `hpr sim` then warns of issue
   [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219). `hpr mc` scatters all four.
@@ -81,11 +80,11 @@ $$
 
 **An example.** Take the 81 mm (3.2 in) [Valetudo][valetudo], one of RocketPy's example rockets. Its
 motor pushes with 400 N (90 lbf), 1 mm (0.04 in) off the axis. The moment is
-$400 \times 0.001 = 0.4$ N·m. Its reference area is 0.00514 m², its slope 6.4 per radian at low speed,
+$400 \times 0.001 = 0.4\,\mathrm{N{\cdot}m}$. Its reference area is 0.00514 m², its slope 6.4 per radian at low speed,
 and its center of pressure 0.24 m (9.4 in) behind its loaded center of gravity. At 100 m/s (328 ft/s)
-in air of 1.225 kg/m³, $q$ is 6,125 Pa. So the fins push back with
-$6{,}125 \times 0.00514 \times 6.4 \times 0.24 = 48.4$ N·m per radian. The rocket settles at
-$0.4 / 48.4 = 0.0083$ rad, or 0.5°.
+in air of 1.225 kg/m³, $q$ is 6,125 Pa. The fins' push back, per radian, is
+$6{,}125 \times 0.00514 \times 6.4 \times 0.24$. That is $48.4\,\mathrm{N{\cdot}m}$. The rocket settles at
+$0.4 / 48.4 = 0.0083\,\mathrm{rad}$, or 0.5°.
 
 At 30 m/s (98 ft/s), just off the rail, the same sum gives 5°. The rocket has no time to reach it,
 but it starts to turn. So much of the turn comes early. In [one worked
@@ -198,7 +197,8 @@ $(\delta_x, \delta_y)$ the tilt, of size $\delta$:
 
 $$
 \begin{aligned}
-\hat u_k &= \left(\tfrac{\delta_x}{\delta}\sin\delta,\ \tfrac{\delta_y}{\delta}\sin\delta,\ \cos\delta\right) \\
+s &= \frac{\sin\delta}{\delta} \\
+\hat u_k &= (s\,\delta_x,\ s\,\delta_y,\ \cos\delta) \\
 \mathbf{T} &= \sum_k T_k \hat u_k \\
 \mathbf{M}_T &= \sum_k (\mathbf{n}_k + \mathbf{e}_k) \times T_k \hat u_k
 \end{aligned}
