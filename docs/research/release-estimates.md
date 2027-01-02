@@ -181,7 +181,7 @@ month waits for, so both months stay.
   13 had merged by December 4; nine merged in that window's last three days (December 1 to 3, UTC), each after
   the check's first (M0.9g4) a page or a group of pages.
 - **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
-  48 merges to 53, and by December 26 it was 43 without the digits check's pieces.
+  48 merges to 53. By December 26 it was 60, or 43 without the digits check's pieces.
 - **Some targets may not be met.** The fit's intervals (M7.3g) didn't pass their test again: M7.3g
   ended with its gap recorded, and release 0.2 goes ahead without it
   ([ADR-385](../decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md)).

@@ -77,40 +77,39 @@ three of 12-18 ([ADR-444][adr-444]), which promoted none.
 Placed with [ADR-499][adr-499], which promotes none while nine measurements against the logs wait. Four new ideas, each SOON.
 A name after *Moves* is a row of [the scoreboard][score], or, for `accuracy.descent`, the row M2.12 adds.
 
-- SOON: every sized cause of the bias moved at once. User: whoever picks the next accuracy work, and a reader asking why HPR
-  Sim reads high on logged flights. [The collection's report][sens] moves one input at a time, and the causes pull opposite
-  ways: a smoother finish than the files state raises the mean error from +6.22% to +11.58%, while heavier rockets and motors
-  held to their certified impulse lower it. Workflow: one run more, with the finish at 5 µm, the mass up by the median growth
-  of built rockets (+6.8%) and each motor at its certified total. What is left is the drag and the flight no sized cause
-  explains. Moves: `bias.collection`, as a shown figure. *Done when:* [issue #2310][i-2310]'s, which holds the result expected before the run: between +6% and +8%.
-- SOON: the mass a motor keeps after burnout, held to the weight its certifier measured. User: a flyer sizing a main
-  parachute, or reading a coast to apogee. A motor file states loaded mass and propellant, and HPR Sim takes the spent mass as
-  the difference. ThrustCurve.org's records now state the weight after firing for 608 motors (read 2027-01-02). Over the 349
-  solid motors of H class and up with one, the spent mass flown is right at the median, but 39 are off by more than 5% of the
-  loaded mass: 32 heavy and 7 light. A light one lands faster than simulated, the side that flatters. Workflow: `hpr motors
-  check` and `hpr sim` say when a motor's spent mass differs from the record's, and which way the apogee and the landing speed
-  err. Moves: `bias.collection`, and `accuracy.descent` once it is on the scoreboard. *Done when:* the tolerance is fixed from
-  the certifiers' own scatter between a motor's firings and merged before any flight is read by it; the collection's report
-  gives the bias with the flagged flights at the record's spent mass, each half's too; and a test pins that a motor whose
-  spent mass is too low is never called right, with a mutation probe that swaps the sign. The sixteen motors whose two masses
-  are swapped are [issue #2309][i-2309]'s, not this idea's.
+- SOON: every sized cause of the bias moved at once. User: whoever picks the next accuracy work, and a reader asking why HPR Sim
+  reads high on logged flights. [The collection's report][sens] moves one input at a time, and the causes pull opposite ways: a
+  smoother finish than the files state raises the mean error from +6.22% to +11.58%, while heavier rockets and motors held to
+  their certified impulse lower it. Workflow: one run more, with the finish at 5 µm, the mass up by the median growth of built
+  rockets (+6.8%) and each motor at its certified total. What is left is the drag and the flight no sized cause explains. Moves:
+  `bias.collection`, as a shown figure. *Done when:* [issue #2310][i-2310]'s, which holds the result expected first.
+- SOON: the mass a motor keeps after burnout, held to the weight its certifier measured. User: a flyer sizing a main parachute.
+  HPR Sim takes a motor's spent mass as its loaded mass less its propellant. ThrustCurve.org's records now state the weight
+  after firing for 608 motors (read 2027-01-02). Over the 349 motors above 160 N·s with one, the spent mass in HPR Sim's records
+  is right at the median, but 39 are off by more than 5% of the loaded mass: 32 heavy and 7 light ([the count and its
+  rule][spent]). Where it is too light, the real rocket lands faster than simulated, the side that flatters. Workflow: a new
+  `hpr motors check`, and `hpr sim`, say when a motor's spent mass differs from the record's, and which way the apogee and the
+  landing speed err. Moves: `bias.collection`, and `accuracy.descent` once it is on the scoreboard. *Done when:* the tolerance
+  is fixed from the certifiers' own scatter between a motor's firings and merged before any flight is read by it; the
+  collection's report gives the bias with the flagged flights at the record's spent mass, each half's too, groups under five
+  flights held back; and a test pins that a motor whose spent mass is too low is never called right, with a mutation probe that
+  swaps the sign. The sixteen motors that fly their spent weight as propellant are [issue #2309][i-2309]'s, not this idea's.
 - SOON: one team's whole season, each flight predicted before its apogee is read. User: a contest team that flies one rocket
   dozens of times and wants a range it can trust for the next flight. A team in the American Rocketry Challenge [publishes its
   2025 season][athens]: 47 launches, 45 with both a pad mass and an apogee, each with a temperature and nearly all with a wind,
-  beside an OpenRocket design. No license is stated, so it is cited and not copied. The collection's 60 flights are of 42
-  designs, so a file's error and a flight's scatter mix. Over a season the file's error is shared, and the scatter is the
-  flights' own ([how far one rocket's apogees differ](repeat-flight-apogee-spread.md)). Workflow: the design is flown at each
-  launch's own mass and weather, and the predictions and ranges merge first. Then the apogees are read: the mean error is the
-  design's, and the spread about it is held to the range's width. Moves: `uncertainty.range-50`, as a shown
-  figure. *Done when:* the predictions merge before the apogees are read, with every guess listed (the sheet names no motor
-  and no field height, and gives three rocket lengths); the report gives the mean error, the spread and the share inside each
-  range about that mean, for each length, with every launch left out counted and its reason given; and it says no altimeter
+  beside an OpenRocket design. No license is stated, so it is cited and not copied. Over a season the file's error is shared,
+  and the scatter is the flights' own ([how far one rocket's apogees differ](repeat-flight-apogee-spread.md)). Workflow: the
+  design is flown at each launch's own mass and weather, and the predictions and ranges merge first. Then the apogees are read:
+  the mean error is the design's, and the spread about it is held to the range's width. Moves: `uncertainty.range-50`, as a
+  shown figure. *Done when:* the predictions merge before the apogees are read, with every guess listed (the sheet names no
+  motor and no field height, and gives two rocket lengths); the report gives the mean error, the spread and the share inside
+  each range about that mean, for each length, with every launch left out counted and its reason given; and it says no altimeter
   file stands behind the sheet.
-- SOON: another tool's reading of the same flights beside ours. User: a flyer choosing a tool to set a log beside a
-  simulation, which RocketPy's flight comparator (MIT) also does. Workflow: both take the same public logs and simulated
-  flights. Moves: no row yet; it is the first measured figure behind [the analyzers' survey](analyzer-survey.md). *Done when:*
-  a report gives both tools' apogee, event times and residuals for each flight from the same inputs, versions pinned, and
-  lists each flight either can't take and why, ours first.
+- SOON: another tool's reading of the same flights beside ours. User: a flyer choosing a tool to set a log beside a simulation,
+  which RocketPy's flight comparator (MIT) also does. Workflow: HPR Sim and RocketPy's comparator take the same public logs and
+  simulated flights. Moves: no row yet; it is the first measured figure behind [the analyzers' survey](analyzer-survey.md).
+  *Done when:* a report gives both tools' apogee, event times and residuals for each flight from the same inputs, versions
+  pinned, and lists each flight either can't take and why, HPR Sim's first.
 
 ## MAINTAINER'S CALL (money, outreach)
 
@@ -198,3 +197,4 @@ A name after *Moves* is a row of [the scoreboard][score], or, for `accuracy.desc
 [i-2309]: https://github.com/nrdptel/fusionspace-eridanus/issues/2309
 [i-2310]: https://github.com/nrdptel/fusionspace-eridanus/issues/2310
 [athens]: https://github.com/repollo-papaya/Athens
+[spent]: https://github.com/nrdptel/fusionspace-eridanus/issues/2309#issuecomment-8313711704

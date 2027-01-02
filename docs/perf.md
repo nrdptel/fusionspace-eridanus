@@ -5,11 +5,11 @@ the command, so a later run can be compared like for like.
 
 ## Friction worked out once a rocket, base drag once a flow (2027-01-02, #2313)
 
-- **What this is.** A speed check found that `hpr sim` took 11% longer than a week before, and a
-  single flight 14% to 18% longer
-  ([#2313](https://github.com/nrdptel/fusionspace-eridanus/issues/2313)). At every step of a flight,
-  every part of the rocket worked out two powers that never change during it. Both belong to
-  the part's skin friction: where a rough surface's friction stops falling as the flow speeds up,
+- **What this is.** An earlier measurement the same day found that `hpr sim` took 11% longer than a
+  week before, and a single flight 14% to 18% longer
+  ([#2313](https://github.com/nrdptel/fusionspace-eridanus/issues/2313)). The flight worked out up to two
+  powers at every step, for each part with skin friction, that never change during it. Both belong to
+  that friction: where a rough surface's friction stops falling as the flow speeds up,
   and the value it stops at. They depend on the finish and the rocket's length alone. Every part
   also worked out the same base drag coefficient, which depends on the Mach number alone.
 - **The change.** The two powers are worked out once, when the rocket's drag is set up. The base drag
@@ -29,7 +29,7 @@ the command, so a later run can be compared like for like.
   | Valetudo K400C with its flight metrics | 2.08 ms | 2.43 ms | 2.36 ms | −3% |
 
 - **What is left.** The single flights still take about 13% longer than a week before, and #2313
-  stays open for that. Other work was running on the Mac, so trust the instructions more than the
+  stays open for that. Part of it is work added that week, which the fins at large angles need. Other work was running on the Mac, so trust the instructions more than the
   times: a few percent of a time is noise.
 - **What doesn't change.** No digit of any answer. On all 39 designs under `validation/fixtures/ork/`
   and `validation/designs/`, 6 of them refused, the builds before and after print the same JSON document
