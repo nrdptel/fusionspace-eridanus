@@ -1249,8 +1249,9 @@ The page check fails, at every width:
   mdBook adds under the entry) or the theme switch change the table's size. After a click on
   another page's entry in the table, the entry stays put if it shows whole and clear of the
   fades. Once the page has loaded, or the reader first uses the table (a wheel, touch, press, key
-  or focus), it stops, but for the rule that no entry is cut by the table's top edge or left
-  under its top fade;
+  or focus), it stops centering. It still keeps an entry from being cut by the table's top edge
+  or left under its top fade. When the reader comes to another section of the page, it also
+  brings that section's entry clear of both fades. The page check doesn't test that;
 - a table of contents that scrolls without a fade at its edges; or, wherever it fades, less room
   after its last entry than its bottom fade, or less scroll padding than each fade. The site's
   stylesheet fades the table over its first 10 px and its last 24, and pads its scrolling as

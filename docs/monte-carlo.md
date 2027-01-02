@@ -688,12 +688,14 @@ spreads yet.
 No hobby maker we searched publishes a size for any of these errors, so every size here is an assumption, not a measurement. The notes
 linked hold larger errors too: the high ends are not limits.
 
-| option | assumed spread to start with | high end of the setting | estimated from |
+The options, in the table's order, are `--thrust-tilt-sd`, `--thrust-offset-sd`, `--cg-lateral-sd` and `--fin-angle-sd`.
+
+| scatter | assumed spread to start with | high end of the setting | estimated from |
 |---|---|---|---|
-| `--thrust-tilt-sd` | a tilt of 0.1° | a tilt of 0.5° | tolerances and a few reported motor tests ([the thrust line's note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-thrust-misalignment.md)) |
-| `--thrust-offset-sd` | leave it out | leave it out | the tilt above already stands for the whole thrust-line error |
-| `--cg-lateral-sd` | 0.0003 m (0.001 ft) | 0.0005 m (0.0016 ft) | tolerances ([the center of gravity's note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md)) |
-| `--fin-angle-sd` | leave it out | an assumed 0.7° | the roll of 42 logged rockets ([the roll note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/roll-rate-as-flown.md)) |
+| thrust's tilt | a tilt of 0.1° | a tilt of 0.5° | tolerances and a few reported motor tests ([the thrust line's note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-thrust-misalignment.md)) |
+| thrust's offset | leave it out | leave it out | the tilt above already stands for the whole thrust-line error |
+| center of gravity | 0.0003 m (0.001 ft) | 0.0005 m (0.0016 ft) | tolerances ([the center of gravity's note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/lateral-cg-offset.md)) |
+| each fin's angle | leave it out | an assumed 0.7° | the roll of 42 logged rockets ([the roll note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/roll-rate-as-flown.md)) |
 
 - **Thrust line.** A hobby motor's thrust is plausibly tilted 0.1° to 1.5° off its axis, so `--thrust-tilt-sd 0.1` is
   a careful builder's rocket.

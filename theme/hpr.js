@@ -484,38 +484,58 @@ document.addEventListener('click', function (event) {
     // The section being read, which `toc.js` marks in the list as the page scrolls. Each time
     // another is marked, its entry is brought clear of the list's faded edges, with an entry's
     // room to spare, so the last sections of a page don't end up under the fade or past the
-    // list's end. While the same section is marked the list stays where the reader left it.
+    // list's end. A list that changes size keeps it clear too. Once the reader moves the list
+    // it stays where they put it until another section is marked.
     let marked = null;
+    let moved = false;
     const ROOM_PX = 48;
-    const mark = function () {
-        const entry = list.querySelector('a.current-header');
-        if (!entry || entry === marked) return;
-        marked = entry;
-        if (list.clientHeight === 0) return;
+    const keep = function () {
+        if (!marked || list.clientHeight === 0) return;
         const shown = view();
         const f = fade();
-        const box = entry.getBoundingClientRect();
         const top = shown.top + f.top;
         const bottom = shown.bottom - f.bottom;
+        const box = marked.getBoundingClientRect();
         if (box.height === 0 || (box.top >= top && box.bottom <= bottom)) return;
         const room = Math.min(ROOM_PX, Math.max(0, (bottom - top - box.height) / 2));
         if (box.bottom > bottom) list.scrollTop += box.bottom - bottom + room;
         else list.scrollTop -= top - box.top + room;
         trimmed = -1;
         trim();
+        // Moving a tall entry out from under the top fade can take more than the room left.
+        const over = marked.getBoundingClientRect().bottom - bottom;
+        if (over > 0) list.scrollTop += over;
+        trimmed = list.scrollTop;
     };
+    const mark = function () {
+        const entry = list.querySelector('a.current-header');
+        if (!entry || entry === marked) return;
+        marked = entry;
+        moved = false;
+        keep();
+    };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin'].forEach(function (type) {
+        list.addEventListener(type, function () { moved = true; }, { passive: true });
+    });
     Promise.all([loaded, document.fonts ? document.fonts.ready : null]).then(function () {
         const untouched = loading;
         again();
         done();
-        if (!window.MutationObserver) return;
-        // A page opened at a section has its entry brought clear now; a list the reader has
-        // already moved waits for another section.
-        if (untouched) mark();
-        else marked = list.querySelector('a.current-header');
+        // A page opened at a section has its entry brought clear now. A list the reader has
+        // already moved, or clicked to come here, waits for another section.
+        if (untouched && !(clicked && !location.hash)) mark();
+        else {
+            marked = list.querySelector('a.current-header');
+            moved = true;
+        }
         // `toc.js` takes the mark off and puts it back at every scroll, so this is called often
         // and measures only when another entry is marked.
-        new MutationObserver(mark).observe(list, { subtree: true, attributeFilter: ['class'] });
+        if (window.MutationObserver) {
+            new MutationObserver(mark).observe(list, { subtree: true, attributeFilter: ['class'] });
+        }
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () { if (!moved) keep(); }).observe(list);
+        }
     });
     window.matchMedia('(min-width: 960px)').addEventListener('change', function () {
         // The switch moves the list's box but not its scroll: trim this position afresh.
