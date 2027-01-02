@@ -27,7 +27,8 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
    drag meets that of a rocket with no tube as the tube goes to nothing. Behind a boattail the small base at the
    tube's end keeps part of that relief too, or its own drag would jump there. Its part is $1 - h/8.4$, with $h$ step heights of tube
    behind the step. The 8.4 is twice the shortest $l_r$, at every speed, so this part of the rule needs no Mach number.
-   What a wider part behind the step covers of its ring comes off this part too, so nothing jumps as that part comes level with the step.
+   Where a part behind the step comes back out over some of the drop, this part shrinks by the share covered. The cover is of the whole drop, from its edge to the
+   narrowest radius behind it, however it is drawn. So nothing jumps as that part comes level with the step.
 3. **Only the part of a ring that looks out at the wake counts.** What stands in front of a wider part behind it, such as a motor
    retainer or a tail ring, keeps the law.
 4. **The wall counts by its depth below the corner.** Each length of it adds its length over how far it lies below the corner's radius, so
@@ -41,17 +42,17 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
    past. There the drag may read low and the apogee high. A test pins both sides.
 6. **Behind a boattail that narrows by much the same factor leans the other way.** There the relieved base drags less than the law gives, so a ring open for longer
    drags less, the small base keeps more relief, and the apogee reads higher. A body tapering from 98 mm (3.9 in) to 60 mm (2.4 in) over 120 mm (4.7 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube showing, reads
-   2% to 4% lower in drag at two lengths than at one, from Mach 0.3 to 2. Behind a slight boattail the relieved base drags more than the law gives, and the ring leans toward more drag. Two is kept there as well: nothing measured says which is right, and
+   2% to 4% lower in drag at two lengths than at one, from Mach 0.3 to 2. Two is kept there as well: nothing measured says which is right, and
    the drag must meet the bare boattail's as the tube goes to nothing. A test pins that side.
 
 **What was checked.** Behind a flat tail the drag is continuous in the tube's length, falls as it lengthens, never goes below the law, and
 meets it at two lengths, from Mach 0.1 to 2. Behind a boattail the ring starts at the relieved base's drag, which can be less than the law's.
 Two stubs in a row, a drop drawn as two, a steep slope in place of a step and a stub behind a boattail all have the share of
-their simpler shapes as a length goes to nothing. Setting the factor to 1 fails the test that pins the side.
+their simpler shapes as a length goes to nothing. On 600 random tails, moving any one radius or length by a tenth of a nanometer moves the whole drag by less than 0.01%. Setting the factor to 1 fails the test that pins the side.
 
 **What is open.** Both figures are of flat shapes. Around a cylinder the flow came back
 sooner, 3.5 to 4.0 heights from Mach 0.48 to 0.79 ([research note][wake], §5), which would leave less of the ring as base than the rule
-does. Behind a boattail that would put the drag higher. Past Mach 1.1 nothing here measured the length. Behind a flat tail a tall ring meets the base drag's cap there,
+does. Behind a boattail that narrows by much that would put the drag higher. Past Mach 1.1 nothing here measured the length. Behind a flat tail a tall ring meets the base drag's cap there,
 so the share changes little. Behind a boattail it keeps its effect. No tunnel or flight here has weighed a motor stub on a hobby rocket. An inner tube that sticks out of the tail, such as a
 motor mount, adds no step and no drag at all, so none of this reaches it.
 

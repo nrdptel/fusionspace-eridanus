@@ -388,14 +388,35 @@ pub fn boattail_base_pressure_ratio(mach: f64, base_area_ratio: f64) -> Result<f
             value: base_area_ratio,
         });
     }
+    mean_base_pressure_ratio(
+        mach,
+        base_area_ratio.sqrt(),
+        cylinder_base_pressure_ratio(base_area_ratio),
+    )
+}
+
+/// The pressure on a cylinder's base over that behind a boattail from Mach 2.5, `p_cyl/p_bt = 0.442 + 0.558 a_b`, for a base
+/// of area ratio `a_b` ([`boattail_base_pressure_ratio`]).
+pub(crate) fn cylinder_base_pressure_ratio(base_area_ratio: f64) -> f64 {
+    0.442 + 0.558 * base_area_ratio
+}
+
+/// [`boattail_base_pressure_ratio`] from `√a_b` and [`cylinder_base_pressure_ratio`]. At any one speed it goes in a straight
+/// line by the first and by the second's reciprocal. So with the mean of each by share, it is the mean over several boattails.
+pub(crate) fn mean_base_pressure_ratio(
+    mach: f64,
+    root_area_ratio: f64,
+    cylinder_ratio: f64,
+) -> Result<f64, AeroError> {
+    check_mach_any(mach)?;
     let supersonic = |m: f64| {
         let cylinder = love_base_pressure(m);
         // Past Mach 5.5 Love's held value would ask for less than a vacuum.
         let p_cyl = (1.0 - cylinder * 0.5 * GAMMA * m * m).max(0.0);
-        let p_bt = p_cyl / (0.442 + 0.558 * base_area_ratio);
+        let p_bt = p_cyl / cylinder_ratio;
         ((1.0 - p_bt) / (1.0 - p_cyl)).max(0.0)
     };
-    let subsonic = base_area_ratio.sqrt();
+    let subsonic = root_area_ratio;
     Ok(if mach <= TRANSONIC_ONSET_MACH {
         subsonic
     } else if mach < SUPERSONIC_MACH {

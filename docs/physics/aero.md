@@ -4128,7 +4128,7 @@ $$
 
 $l$ is the length of rocket behind the step and $l_r$ the distance at which the flow comes back to the wall, both in
 meters. With no tube the whole ring is base. At twice $l_r$ none is, and the law holds alone. The straight line and the 2 are HPR Sim's choices.
-Behind a flat tail they lean toward more drag and a lower apogee from Mach 0.4 to 0.9, and may read low near Mach 1. Behind a
+Behind a flat tail they lean toward more drag and a lower apogee from Mach 0.4 to 0.9, and may give too little drag, and so too high an apogee, near Mach 1. Behind a
 boattail they can lean toward less drag (below). Nash, Quincey and
 Callinan measured $l_r$ behind a flat step, in heights of the step ([NQC63] Fig. 33, p. 52). HPR Sim joins these with
 straight lines and holds the ends. Nothing here measured $l_r$ below Mach 0.4 or past Mach 1.1:
@@ -4174,16 +4174,16 @@ What counts as base, and how it drags:
   over the step's height, so past 8.4 heights it keeps none. Without it the
   drag would jump as the tube starts to show. The 8.4 is twice the table's shortest length. HPR Sim uses it at every speed, its choice.
 - So behind a boattail that narrows by much, the 2 leans toward less drag and a higher apogee. Take a body that tapers from 98 mm (3.9 in) to 60 mm (2.4 in)
-  over 120 mm (4.7 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube showing. HPR Sim's drag there is 2% to 4% lower, from Mach 0.3 to 2, than if both shares ended at one
-  length in place of two. Which is right is unmeasured. The test `behind_a_boattail_the_longer_share_is_the_lower_drag` holds it. A slight boattail relieves
-  its base less than the law does, and there the ring leans the other way.
+  over 120 mm (4.7 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube showing. HPR Sim's drag there is 2% to 4% lower, from Mach 0.3 to 2, than if the ring and the small base both closed at one
+  reattachment length in place of two. Which is right is unmeasured. The test `behind_a_boattail_the_longer_share_is_the_lower_drag` holds it.
 - Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law. The small
-  base's part shrinks by the same share of the ring.
-- A step down that sits in the still-open wake of one ahead of it counts from that one: each length of wall is divided by how far it lies below that first edge. So a
+  base's part shrinks too, by how much of the drop is covered: if that part comes back out over half the ring, by half.
+- Two drops close together count as one. The wall behind the second counts from whichever edge leaves it the fewest heights, its own or the one ahead's: each
+  length of it is divided by how far it lies below that edge. So a
   drop drawn as two parts has the same share as in one, and a hairline lip ahead of it changes nothing. Each drop
   still takes the law at its own height.
-- A slope down steeper than 45° counts as base only by how much of a step it is (below), and starts with some wall already behind it: one step
-  height where it is half a step. That, too, is HPR Sim's choice.
+- A slope down counts as a whole step when it is square, falling to nothing at 45°. Halfway between, by length, it starts with one step height of wall
+  already behind it. That, too, is HPR Sim's choice.
 
 **Slopes.** A slope up, such as a shoulder or a chamfered band, drags the lesser of its own drag and
 that of a step as tall, but for the thin stem's share above. A slope down steeper than 45° keeps
