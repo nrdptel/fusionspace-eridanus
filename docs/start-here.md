@@ -512,7 +512,7 @@ These are left out of a flight, or approximated:
   ([issue 329, one- and two-fin sets](https://github.com/nrdptel/fusionspace-eridanus/issues/329)). It also gives the optimum
   ejection delay and the landing's latitude and longitude. [Fin flutter](physics/flutter.md) gives
   the fins' flutter speed and margin. On 92 published fins and wings that fluttered, that speed is
-  76% below to 81% above the one they fluttered at, and above is the unsafe side.
+  76% below to 81% above the onset. Above is the unsafe side.
 - **Where an export comes from.** A CSV's header gives each column's unit in brackets
   (`time [s]`). `hpr sim`'s JSON recording carries the motor catalog's as-of date and how far to
   trust the numbers. So does the small file `hpr sim` and `hpr mc` write beside a CSV
