@@ -131,17 +131,58 @@ pub fn incompressible_skin_friction(
     relative_roughness: f64,
 ) -> Result<f64, AeroError> {
     check_dimension("Reynolds number", reynolds, true)?;
-    Ok(if roughness_limited(reynolds, relative_roughness)? {
-        0.032 * relative_roughness.powf(0.2)
-    } else {
-        turbulent_friction(reynolds)
-    })
+    Ok(RoughSurface::new(relative_roughness)?.incompressible(reynolds))
 }
 
-/// Whether eq. 3.81 takes the roughness-limited branch: from `R_crit`, and never below `1e4`,
-/// where the low-Reynolds value applies first.
-fn roughness_limited(reynolds: f64, relative_roughness: f64) -> Result<bool, AeroError> {
-    Ok(reynolds >= LOW_REYNOLDS && reynolds >= critical_reynolds(relative_roughness)?)
+/// A surface's roughness as eq. 3.81 reads it, worked out once: a flight evaluates it at every
+/// step for every component, and both powers depend on the finish and the rocket's length alone.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct RoughSurface {
+    /// `R_crit` (eq. 3.79, [`critical_reynolds`]).
+    critical_reynolds: f64,
+    /// `C_f = 0.032 (R_s/L)^0.2` (eq. 3.80).
+    limited_friction: f64,
+}
+
+impl RoughSurface {
+    fn new(relative_roughness: f64) -> Result<Self, AeroError> {
+        Ok(Self {
+            critical_reynolds: critical_reynolds(relative_roughness)?,
+            limited_friction: 0.032 * relative_roughness.powf(0.2),
+        })
+    }
+
+    /// Whether eq. 3.81 takes the roughness-limited branch: from `R_crit`, and never below `1e4`,
+    /// where the low-Reynolds value applies first.
+    fn limits(&self, reynolds: f64) -> bool {
+        reynolds >= LOW_REYNOLDS && reynolds >= self.critical_reynolds
+    }
+
+    /// [`incompressible_skin_friction`] at a Reynolds number already checked.
+    fn incompressible(&self, reynolds: f64) -> f64 {
+        if self.limits(reynolds) {
+            self.limited_friction
+        } else {
+            turbulent_friction(reynolds)
+        }
+    }
+
+    /// [`skin_friction_coefficient`] on this surface.
+    fn friction(&self, reynolds: f64, mach: f64) -> Result<f64, AeroError> {
+        check_mach_any(mach)?;
+        check_dimension("Reynolds number", reynolds, true)?;
+        let cf = self.incompressible(reynolds);
+        let m2 = mach * mach;
+        if mach < 1.0 {
+            return Ok(cf * (1.0 - 0.1 * m2));
+        }
+        let turbulent = turbulent_friction(reynolds) / (1.0 + 0.15 * m2).powf(0.58);
+        Ok(if self.limits(reynolds) {
+            (cf / (1.0 + 0.18 * m2)).max(turbulent)
+        } else {
+            turbulent
+        })
+    }
 }
 
 /// Skin-friction coefficient with compressibility (Niskanen 2009 eq. 3.82–3.84; Barrowman 1967
@@ -164,18 +205,7 @@ pub fn skin_friction_coefficient(
     relative_roughness: f64,
     mach: f64,
 ) -> Result<f64, AeroError> {
-    check_mach_any(mach)?;
-    let cf = incompressible_skin_friction(reynolds, relative_roughness)?;
-    let m2 = mach * mach;
-    if mach < 1.0 {
-        return Ok(cf * (1.0 - 0.1 * m2));
-    }
-    let turbulent = turbulent_friction(reynolds) / (1.0 + 0.15 * m2).powf(0.58);
-    Ok(if roughness_limited(reynolds, relative_roughness)? {
-        (cf / (1.0 + 0.18 * m2)).max(turbulent)
-    } else {
-        turbulent
-    })
+    RoughSurface::new(relative_roughness)?.friction(reynolds, mach)
 }
 
 /// Body friction form factor `1 + 1/(2 f_B)` for a body of fineness ratio `f_B` = body length
@@ -1454,6 +1484,9 @@ pub struct ComponentDragTerms {
     pub friction_area_ratio: f64,
     /// Relative roughness `R_s/L` of the component's finish on the rocket's length.
     pub relative_roughness: f64,
+    /// [`Self::relative_roughness`] as the friction reads it.
+    #[serde(skip)]
+    surface: RoughSurface,
     /// Pressure drag of a step up in radius at the fore end, or of a bare front face: a flat
     /// face ([`PressureDragCurve::step`]).
     pub step: Option<PressureDragTerm>,
@@ -1533,10 +1566,12 @@ pub(crate) struct BodyAhead {
 
 impl ComponentDragTerms {
     fn empty(component: &PlacedComponent, length_m: f64) -> Result<Self, AeroError> {
+        let relative_roughness = component.finish.roughness_m()? / length_m;
         Ok(Self {
             id: component.id.clone(),
             friction_area_ratio: 0.0,
-            relative_roughness: component.finish.roughness_m()? / length_m,
+            relative_roughness,
+            surface: RoughSurface::new(relative_roughness)?,
             step: None,
             shoulder: None,
             unsupported: None,
@@ -1760,6 +1795,11 @@ impl ComponentDragTerms {
             id: id.to_owned(),
             friction_area_ratio: 0.0,
             relative_roughness: 0.0,
+            // Never read: a stated coefficient replaces the friction.
+            surface: RoughSurface {
+                critical_reynolds: f64::INFINITY,
+                limited_friction: 0.0,
+            },
             step: None,
             shoulder: None,
             unsupported: None,
@@ -1824,12 +1864,15 @@ impl ComponentDragTerms {
     }
 
     /// The component's drag at `mach` with the rocket's Reynolds number `reynolds`, and
-    /// `reynolds_per_m` of length for the steps in its boundary layer.
+    /// `reynolds_per_m` of length for the steps in its boundary layer. `base_coefficient` is
+    /// [`base_drag_coefficient`] at `mach`, the same for every component, so the caller works it
+    /// out once.
     pub(crate) fn evaluate(
         &self,
         reynolds: f64,
         reynolds_per_m: f64,
         mach: f64,
+        base_coefficient: f64,
         reference_area_m2: f64,
     ) -> Result<Drag, AeroError> {
         // A stated coefficient replaces the component's own drag, which is then never computed:
@@ -1837,15 +1880,14 @@ impl ComponentDragTerms {
         if let Some(stated) = self.stated {
             let copies = f64::from(self.copies);
             // The step down from the part ahead is that part's aft face (ADR-167).
-            let base = base_drag_coefficient(mach)?;
             let pressure = copies
-                * base
+                * base_coefficient
                 * self.in_layer(
                     self.fore_step,
                     self.fore_tail.as_ref(),
                     reynolds_per_m,
                     mach,
-                    base,
+                    base_coefficient,
                 )?
                 * self.fore_step_down_area_ratio;
             let stated = copies * stated;
@@ -1870,12 +1912,10 @@ impl ComponentDragTerms {
             })?;
         }
         let friction = if self.friction_area_ratio > 0.0 {
-            skin_friction_coefficient(reynolds, self.relative_roughness, mach)?
-                * self.friction_area_ratio
+            self.surface.friction(reynolds, mach)? * self.friction_area_ratio
         } else {
             0.0
         };
-        let base_coefficient = base_drag_coefficient(mach)?;
         // What the boundary layer leaves of a short step's drag: the fore end's, then the part's own
         // (a boattail of no length is in the boattail area with the step ahead of it).
         let fore_step_down = self.in_layer(
@@ -5023,6 +5063,38 @@ mod tests {
         }
     }
 
+    /// The friction a component keeps worked out is the published rule's, to the last bit: on both
+    /// branches, across Mach 1, and for a surface with no roughness.
+    #[test]
+    fn a_surfaces_friction_is_the_rules_to_the_last_bit() {
+        // The last is rough enough that `R_crit` is under `1e4`, where the low-Reynolds value holds.
+        for rr in [0.0, 5e-7, 6e-5, 2e-3, 2e-2] {
+            let surface = RoughSurface::new(rr).unwrap();
+            for re in [0.0, 9e3, 2e5, 4e6, 9e7] {
+                let limited = re >= 1e4 && re >= critical_reynolds(rr).unwrap();
+                let turbulent = turbulent_friction(re);
+                let cf: f64 = if limited {
+                    0.032 * rr.powf(0.2)
+                } else {
+                    turbulent
+                };
+                for mach in [0.0, 0.3, 0.999, 1.0, 2.4_f64] {
+                    let m2 = mach * mach;
+                    let fast = turbulent / (1.0 + 0.15 * m2).powf(0.58);
+                    let want = match (mach < 1.0, limited) {
+                        (true, _) => cf * (1.0 - 0.1 * m2),
+                        (false, true) => (cf / (1.0 + 0.18 * m2)).max(fast),
+                        (false, false) => fast,
+                    };
+                    let got = surface.friction(re, mach).unwrap();
+                    assert_eq!(got.to_bits(), want.to_bits(), "{rr} {re} {mach}");
+                    let public = skin_friction_coefficient(re, rr, mach).unwrap();
+                    assert_eq!(got.to_bits(), public.to_bits(), "{rr} {re} {mach}");
+                }
+            }
+        }
+    }
+
     /// A stub whose drag is stated keeps the ring ahead of it, which is the airframe's own aft face: part base as
     /// it was, and only the stub's own drag replaced.
     #[test]
@@ -5032,11 +5104,14 @@ mod tests {
         let mut stated = own.clone();
         stated.stated = Some(0.05);
         let mach = 0.8;
+        let base = base_drag_coefficient(mach).unwrap();
         let area = PI * 0.049 * 0.049;
-        let got = stated.evaluate(1e7, mach * 2.33e7, mach, area).unwrap();
-        let want = own.evaluate(1e7, mach * 2.33e7, mach, area).unwrap();
+        let got = stated
+            .evaluate(1e7, mach * 2.33e7, mach, base, area)
+            .unwrap();
+        let want = own.evaluate(1e7, mach * 2.33e7, mach, base, area).unwrap();
         close(got.pressure, want.pressure, 1e-15, "the ring");
-        let flat = base_drag_coefficient(mach).unwrap() * own.fore_step_down_area_ratio;
+        let flat = base * own.fore_step_down_area_ratio;
         assert!(got.pressure > 0.95 * flat, "{} {flat}", got.pressure);
     }
 
