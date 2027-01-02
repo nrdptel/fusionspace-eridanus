@@ -51,7 +51,7 @@ use crate::crossflow::BodyLift;
 use crate::custom::{DragModel, DragQuery, SharedDragModel};
 use crate::drag::{
     BUILDUP_MACH_LIMIT, BodyAhead, ComponentDrag, ComponentDragTerms, Drag, DragConditions,
-    axial_drag_alpha_factor, body_friction_form_factor, couple_afterbody,
+    axial_drag_alpha_factor, base_drag_coefficient, body_friction_form_factor, couple_afterbody,
 };
 use crate::error::{AeroError, check_dimension, check_mach};
 use crate::fin_angle::{FinAngleFactor, FinPair, FinsAtAngle};
@@ -2322,9 +2322,16 @@ impl AeroModel {
         // Refused here as in the normal force, not wrapped in the tubes' component.
         self.check_tube_fins(flow.mach)?;
         let reynolds = reynolds_per_m * self.length_m;
+        let base = base_drag_coefficient(flow.mach)?;
         let mut sum = Drag::default();
         for terms in &self.drag_terms {
-            let d = terms.evaluate(reynolds, reynolds_per_m, flow.mach, self.reference_area_m2)?;
+            let d = terms.evaluate(
+                reynolds,
+                reynolds_per_m,
+                flow.mach,
+                base,
+                self.reference_area_m2,
+            )?;
             sum.friction += d.friction;
             sum.pressure += d.pressure;
             sum.base += d.base;
@@ -2355,6 +2362,7 @@ impl AeroModel {
         conditions.validate()?;
         let factor = axial_drag_alpha_factor(flow.alpha_rad)?;
         let reynolds = conditions.reynolds_per_m * self.length_m;
+        let base = base_drag_coefficient(flow.mach)?;
         self.drag_terms
             .iter()
             .map(|terms| {
@@ -2362,6 +2370,7 @@ impl AeroModel {
                     reynolds,
                     conditions.reynolds_per_m,
                     flow.mach,
+                    base,
                     self.reference_area_m2,
                 )?;
                 drag.axial_coefficient *= factor;
@@ -3364,7 +3373,6 @@ mod tests {
 
     use super::*;
     use crate::BODY_LIFT_K;
-    use crate::drag::base_drag_coefficient;
     use crate::testing::{body_part, component, fin_set, finned_rocket, material, nose, one_stage};
 
     fn close(got: f64, want: f64, rel: f64, what: &str) {
@@ -4471,7 +4479,14 @@ mod tests {
         ));
         // The tubes' own drag terms refuse too, called on their own, naming the component.
         let terms = m.drag_terms().iter().find(|t| t.id == "tube-fins").unwrap();
-        let own = terms.evaluate(4e6, coasting.reynolds_per_m, 0.8, m.reference_area_m2());
+        let base = base_drag_coefficient(0.8).unwrap();
+        let own = terms.evaluate(
+            4e6,
+            coasting.reynolds_per_m,
+            0.8,
+            base,
+            m.reference_area_m2(),
+        );
         assert!(matches!(own, Err(AeroError::InComponent { id, source })
             if id == "tube-fins" && matches!(*source, AeroError::Mach { limit, .. } if limit == 0.8)));
         // The other components still answer faster than that.
