@@ -263,6 +263,11 @@ fn an_onsets_air_is_its_own() {
         (assumed.pressure_pa - 101_325.0).abs() < 1e-6,
         "{assumed:?}"
     );
+    // ½ρV² in the standard day's 1.225 kg/m³, at Belgrade's 19.6 m/s.
+    assert!(
+        (assumed.dynamic_pressure_pa / (0.5 * 1.225 * 19.6 * 19.6) - 1.0).abs() < 1e-4,
+        "{assumed:?}"
+    );
     // NASA TM 100492 Table II: 1,008.4 ft/s at Mach 0.954 and 60.6 lb/ft². T = a²/(γR) with a in
     // m/s, and p = 2q/(γM²).
     let thin = onset("agard-445.6-weakened");
