@@ -317,6 +317,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M2.8a The ranges' coverage ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.8b The spread on the readout and the plot ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.6 An open benchmark ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
+- M2.11 Fin flutter held to measurement ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M4.1 Facade API ([Phase 2](#phase-2-library-surfaces-and-interop))
 - M4.1a The builder ([Phase 2](#phase-2-library-surfaces-and-interop))
 - M4.1b Custom models and the rustdoc guide ([Phase 2](#phase-2-library-surfaces-and-interop))
@@ -1724,6 +1725,27 @@ One line per milestone or increment, in the order it was archived within its pha
 - [x] **M2.6 An open benchmark** (ADR-209 §9). *Done when:* public cases with design, log and
   weather, each file's license recorded; a runner scores any simulator's predictions file the same
   way; HPR Sim's and OpenRocket's scores on a docs page from a committed report. Moves: accuracy.
+- [x] **M2.11 Fin flutter held to measurement** (ADR-279). *Done when:* HPR Sim's flutter readings
+  are scored against at least three distinct fins measured fluttering (wind tunnel or flight, none
+  of the wings Martin's line was drawn through; repeat runs of one design are one fin) from
+  published tests by at least two research groups, each fin committed with its table and page:
+  planform, thickness, mounting (clamped root or glued to a tube), material and the shear modulus
+  used (the effective value, and a ply's where given), and the test's air pressure, temperature and
+  Mach number, each marked measured or assumed; for each fin, `validation/reports/latest.md` gives
+  the flutter speed's error against its lowest measured onset (the test's speed step stated), with
+  its sign under each modulus reading, and the side of Martin's line the figure 3 check places it
+  on (a fluttered fin placed on the safe side is a flattering error); the flutter page states the
+  largest flattering-side error, or that the cases show none, with the range of Mach number and
+  thickness ratio they cover and that they are not a bound, and either one case lies inside
+  Martin's thickness ratios (1–10%) or that gap stays open in evidence row G22; a test pins each
+  case's error and side, and a mutation probe that multiplies the speed by √2 fails one; the same
+  fins and the calculator's own examples are compared with Bennett's BSD-licensed calculator, each
+  within 1% or the difference put down to a named modeling choice that a test pins; G22's kind and
+  what it leaves unchecked are updated from these; and the scoreboard gains a flutter row, HPR
+  Sim's largest flattering-side error over the cases with their count, each other tool's cell read
+  from its current docs with the date or named as a capability it lacks. Fewer than three fins or
+  one group only by an ADR that gives the count found and why no more are published, the gap left
+  in the report.
 ## Phase 2: Library surfaces and interop
 
 - [x] **M4.1 Facade API.** The `hpr` crate offers a RocketPy-like builder (`Environment`, `Motor`,

@@ -39,6 +39,15 @@ license = "MIT; data files carry their own terms"
 mode = "fetched"
 
 [[git]]
+name = "bennett-fin-flutter"
+url = "https://github.com/jkb-git/Fin-Flutter-Velocity-Calculator.git"
+commit = "ef5e50aeb72df2f19b5b9b08d9269467c83af76c"
+dest = "refs/sources/bennett-fin-flutter"
+shallow = true
+license = "BSD-2-Clause"
+mode = "fetched"
+
+[[git]]
 name = "openrocket-database"
 url = "https://github.com/openrocket/openrocket-database.git"
 commit = "1512874ace50917e25ccf7d7df1f616b5f39a8b5"

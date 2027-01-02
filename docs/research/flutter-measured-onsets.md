@@ -1,6 +1,6 @@
 # Measured flutter onsets of hobby-size fins
 
-Re-checked 2026-11-07: 10 claims corrected.
+Re-checked 2026-11-07: 10 claims corrected. Five tests read since are in [the scored set's note](flutter-onsets-read-for-the-score.md).
 
 **In short: published tables give at least 26 distinct fins or wings with a measured flutter onset and the fin's inputs
 stated, from four groups, none among the tests Martin cites; the four from Belgrade and MIT postdate his report, so

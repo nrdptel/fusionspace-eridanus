@@ -1,0 +1,2298 @@
+{
+ "generated_by": "validation/oracles/flutter/calculators.py",
+ "rocketpy": {
+  "version": "1.13.0",
+  "license": "MIT",
+  "pressure_pa": 101325.0,
+  "fins": [
+   {
+    "id": "belgrade-eglass",
+    "reading": "effective",
+    "shear_modulus_pa": 7962590000.0,
+    "flutter_mach": 0.04460375899061514
+   },
+   {
+    "id": "belgrade-eglass",
+    "reading": "ply G12",
+    "shear_modulus_pa": 4300000000.0,
+    "flutter_mach": 0.03277770265817371
+   },
+   {
+    "id": "belgrade-pla",
+    "reading": "material, E/(2(1 + \u03bd))",
+    "shear_modulus_pa": 480800000.0,
+    "flutter_mach": 0.01826892669821326
+   },
+   {
+    "id": "liege-plate-1",
+    "reading": "material, E/(2(1 + \u03bd))",
+    "shear_modulus_pa": 26316000000.0,
+    "flutter_mach": 0.09518348973280552
+   },
+   {
+    "id": "liege-plate-2",
+    "reading": "material, E/(2(1 + \u03bd))",
+    "shear_modulus_pa": 26316000000.0,
+    "flutter_mach": 0.07960006426994824
+   },
+   {
+    "id": "tm-x-53-1a",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.2335000662617456
+   },
+   {
+    "id": "tm-x-53-1b",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.3559658558565966
+   },
+   {
+    "id": "tm-x-53-1c",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.4700385039724225
+   },
+   {
+    "id": "tm-x-53-2a",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.20253360282733823
+   },
+   {
+    "id": "tm-x-53-2b",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.30860949041700475
+   },
+   {
+    "id": "tm-x-53-2c",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.5576867666826629
+   },
+   {
+    "id": "asroc-fin",
+    "reading": "material",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 0.7370064016803286
+   },
+   {
+    "id": "tm-4180-h1",
+    "reading": "material",
+    "shear_modulus_pa": 26200077713.399998,
+    "flutter_mach": 0.16016117276640113
+   },
+   {
+    "id": "tm-4180-l1",
+    "reading": "material",
+    "shear_modulus_pa": 26200077713.399998,
+    "flutter_mach": 0.2916359518311858
+   },
+   {
+    "id": "d1594-645",
+    "reading": "material",
+    "shear_modulus_pa": 16547417503.199999,
+    "flutter_mach": 1.4736093263133336
+   },
+   {
+    "id": "agard-445.6-solid",
+    "reading": "effective, fitted to natural frequencies",
+    "shear_modulus_pa": 799102370.2587,
+    "flutter_mach": 0.6108375032972658
+   },
+   {
+    "id": "agard-445.6-weakened",
+    "reading": "effective, fitted to natural frequencies",
+    "shear_modulus_pa": 411927274.470285,
+    "flutter_mach": 0.438565796342549
+   },
+   {
+    "id": "l55j21-1",
+    "reading": "Sitka spruce, G_LT",
+    "shear_modulus_pa": 726017942.9529,
+    "flutter_mach": 0.8687512886507509
+   },
+   {
+    "id": "l55j21-1",
+    "reading": "Sitka spruce, G_LR",
+    "shear_modulus_pa": 761870680.8765,
+    "flutter_mach": 0.8899434586717871
+   },
+   {
+    "id": "l55j21-1",
+    "reading": "effective, from the measured twist under load",
+    "shear_modulus_pa": 1358267186.721,
+    "flutter_mach": 1.1882679659076039
+   },
+   {
+    "id": "l55j21-2",
+    "reading": "Sitka spruce, G_LT",
+    "shear_modulus_pa": 726017942.9529,
+    "flutter_mach": 0.8577174624891177
+   },
+   {
+    "id": "l55j21-2",
+    "reading": "Sitka spruce, G_LR",
+    "shear_modulus_pa": 761870680.8765,
+    "flutter_mach": 0.878640475246096
+   },
+   {
+    "id": "l55j21-2",
+    "reading": "effective, from the measured twist under load",
+    "shear_modulus_pa": 1372056701.3070002,
+    "flutter_mach": 1.1791161958384997
+   },
+   {
+    "id": "l55j21-3",
+    "reading": "Sitka spruce, G_LT",
+    "shear_modulus_pa": 726017942.9529,
+    "flutter_mach": 0.7725569122597092
+   },
+   {
+    "id": "l55j21-3",
+    "reading": "Sitka spruce, G_LR",
+    "shear_modulus_pa": 761870680.8765,
+    "flutter_mach": 0.7914025331519234
+   },
+   {
+    "id": "l55j21-3",
+    "reading": "effective, from the measured twist under load",
+    "shear_modulus_pa": 1054897865.829,
+    "flutter_mach": 0.9312408368419427
+   },
+   {
+    "id": "l52k14-steel",
+    "reading": "material",
+    "shear_modulus_pa": 75842330223.0,
+    "flutter_mach": 2.557438371519218
+   },
+   {
+    "id": "tn-3902-aluminum",
+    "reading": "material, as 2024",
+    "shear_modulus_pa": 27579029172.0,
+    "flutter_mach": 1.5533115957713135
+   },
+   {
+    "id": "baghdad-glass",
+    "reading": "effective, from the calculated torsional stiffness GJ",
+    "shear_modulus_pa": 1167000000.0,
+    "flutter_mach": 0.2896175605909374
+   },
+   {
+    "id": "rm-3231-tunnel",
+    "reading": "effective, from the measured stiffness",
+    "shear_modulus_pa": 2191000.0,
+    "flutter_mach": 0.1444124824939062
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.068647161596342
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.0663194587499426
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.068647161596342
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.0663194587499426
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 32840000000.000004,
+    "flutter_mach": 0.16488638654245483
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 24790000000.0,
+    "flutter_mach": 0.1432588596356872
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.07047885689517039
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.06808904452724569
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 26130000000.0,
+    "flutter_mach": 0.14381255072517976
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 19990000000.0,
+    "flutter_mach": 0.12578634021232285
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.06891324642599238
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.0665765211174699
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 12710000000.0,
+    "flutter_mach": 0.1016449998948354
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 10400000000.0,
+    "flutter_mach": 0.09194538044332069
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.06983752979732666
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.06746946368775276
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 12710000000.0,
+    "flutter_mach": 0.1016449998948354
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 10400000000.0,
+    "flutter_mach": 0.09194538044332069
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.06983752979732666
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.06746946368775276
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 12710000000.0,
+    "flutter_mach": 0.1016449998948354
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 10400000000.0,
+    "flutter_mach": 0.09194538044332069
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.06983752979732666
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.06746946368775276
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.07910584524481472
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.07642350708455789
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.07910584524481472
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.07642350708455789
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 12710000000.0,
+    "flutter_mach": 0.11513456525344988
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 10400000000.0,
+    "flutter_mach": 0.10414768473960777
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.07910584524481472
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.07642350708455789
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "effective in twist, in-plane constants",
+    "shear_modulus_pa": 26130000000.0,
+    "flutter_mach": 0.16508311495882788
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "effective in twist, bending constants",
+    "shear_modulus_pa": 19990000000.0,
+    "flutter_mach": 0.14439074167596555
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "ply G_LT, in-plane constants",
+    "shear_modulus_pa": 6000000000.0,
+    "flutter_mach": 0.07910584524481472
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "ply G_LT, bending constants",
+    "shear_modulus_pa": 5600000000.0,
+    "flutter_mach": 0.07642350708455789
+   },
+   {
+    "id": "rm-2944-1101",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 273492049.71813256,
+    "flutter_mach": 1.0046929282434358
+   },
+   {
+    "id": "rm-2944-1102",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 214369503.67612448,
+    "flutter_mach": 0.8894929157483683
+   },
+   {
+    "id": "rm-2944-1108",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 284351292.86870545,
+    "flutter_mach": 1.024444879236681
+   },
+   {
+    "id": "rm-2944-1110",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 282340321.91489565,
+    "flutter_mach": 1.0208159451287453
+   },
+   {
+    "id": "rm-2944-1111",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 286362263.82251525,
+    "flutter_mach": 1.0280610037149656
+   },
+   {
+    "id": "rm-2944-1112",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 219598028.15602994,
+    "flutter_mach": 0.9002750417266723
+   },
+   {
+    "id": "rm-2944-1113",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 213967309.48536253,
+    "flutter_mach": 0.8886581028795613
+   },
+   {
+    "id": "rm-2944-1114",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 234479213.2142225,
+    "flutter_mach": 0.9302788908806751
+   },
+   {
+    "id": "rm-2944-1115",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 228446300.35279304,
+    "flutter_mach": 0.9182333388211763
+   },
+   {
+    "id": "rm-2944-1117",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 126691170.09001729,
+    "flutter_mach": 0.6838079819696187
+   },
+   {
+    "id": "rm-2944-1118",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 158464511.16021207,
+    "flutter_mach": 0.7647632320496071
+   },
+   {
+    "id": "rm-2944-1121",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 158866705.35097402,
+    "flutter_mach": 0.7657331287387232
+   },
+   {
+    "id": "rm-2944-1122",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 154442569.25259247,
+    "flutter_mach": 0.7549957400970102
+   },
+   {
+    "id": "rm-2944-1123",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 167714977.54773718,
+    "flutter_mach": 0.7867684146016017
+   },
+   {
+    "id": "rm-2944-1127",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 364387936.83033544,
+    "flutter_mach": 1.1596928722070359
+   },
+   {
+    "id": "rm-2944-1136",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 921024696.8448876,
+    "flutter_mach": 1.8437270618085893
+   },
+   {
+    "id": "rm-2944-1137",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 784278671.9858212,
+    "flutter_mach": 1.7013599085479088
+   },
+   {
+    "id": "rm-2944-1138",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 780256730.0782017,
+    "flutter_mach": 1.6969918399579356
+   },
+   {
+    "id": "rm-2944-1139",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 615357111.8657982,
+    "flutter_mach": 1.5070393923651537
+   },
+   {
+    "id": "rm-2944-1140",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 510786622.26768875,
+    "flutter_mach": 1.3730322859830277
+   },
+   {
+    "id": "rm-2944-1142",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 623400995.6810374,
+    "flutter_mach": 1.5168573424027025
+   },
+   {
+    "id": "rm-2944-1143",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 583181576.6048415,
+    "flutter_mach": 1.467110719031696
+   },
+   {
+    "id": "rm-2949-20-1120",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 160794342.8826386,
+    "flutter_mach": 1.0624739835482162
+   },
+   {
+    "id": "rm-2949-20-1120",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 145875747.36098456,
+    "flutter_mach": 1.0119859171065784
+   },
+   {
+    "id": "rm-2949-20-1160",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 478275143.9757317,
+    "flutter_mach": 1.8324065157333962
+   },
+   {
+    "id": "rm-2949-20-1160",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 554925963.765021,
+    "flutter_mach": 1.9737877274982747
+   },
+   {
+    "id": "rm-2949-20-1161",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 739419240.9931557,
+    "flutter_mach": 2.27839120536469
+   },
+   {
+    "id": "rm-2949-20-1161",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 797498391.0395511,
+    "flutter_mach": 2.366180274631822
+   },
+   {
+    "id": "rm-2949-20-1162",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 545761820.7330434,
+    "flutter_mach": 1.9574221448068962
+   },
+   {
+    "id": "rm-2949-20-1162",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 578186333.5036745,
+    "flutter_mach": 2.0147299054069565
+   },
+   {
+    "id": "rm-2949-20-1163",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 880261001.1823282,
+    "flutter_mach": 2.485928609834611
+   },
+   {
+    "id": "rm-2949-20-1163",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 943706429.3968021,
+    "flutter_mach": 2.5739575415302514
+   },
+   {
+    "id": "rm-2949-20-1164",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 180453505.24237728,
+    "flutter_mach": 1.1255520493983473
+   },
+   {
+    "id": "rm-2949-20-1164",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 194390232.81589058,
+    "flutter_mach": 1.1682079079465377
+   },
+   {
+    "id": "rm-2949-20-1166",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 284617723.71561944,
+    "flutter_mach": 1.4135588446186003
+   },
+   {
+    "id": "rm-2949-20-1166",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 295738986.6771669,
+    "flutter_mach": 1.440911183350441
+   },
+   {
+    "id": "rm-2949-20-1167",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 129691787.5075297,
+    "flutter_mach": 0.9541994455234635
+   },
+   {
+    "id": "rm-2949-20-1167",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 144546583.37591863,
+    "flutter_mach": 1.0073649527034783
+   },
+   {
+    "id": "rm-2949-40-1124",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 327247176.32129896,
+    "flutter_mach": 1.4808403161509762
+   },
+   {
+    "id": "rm-2949-40-1124",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 325625503.9734012,
+    "flutter_mach": 1.4771666094850562
+   },
+   {
+    "id": "rm-2949-40-1125",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 178498459.81161758,
+    "flutter_mach": 1.0936730545039806
+   },
+   {
+    "id": "rm-2949-40-1125",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 237882104.6991314,
+    "flutter_mach": 1.262557487742351
+   },
+   {
+    "id": "rm-2949-40-1129",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 297497433.0193627,
+    "flutter_mach": 1.4119258420965712
+   },
+   {
+    "id": "rm-2949-40-1129",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 389970663.44119906,
+    "flutter_mach": 1.616539214664462
+   },
+   {
+    "id": "rm-2949-40-1130",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 288343665.8495361,
+    "flutter_mach": 1.3900341930799733
+   },
+   {
+    "id": "rm-2949-40-1130",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 352923450.4142852,
+    "flutter_mach": 1.5378378082411475
+   },
+   {
+    "id": "rm-2949-40-1131",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 79866618.55673659,
+    "flutter_mach": 0.7315650082420558
+   },
+   {
+    "id": "rm-2949-40-1131",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 51866098.23767948,
+    "flutter_mach": 0.589538354417152
+   },
+   {
+    "id": "rm-2949-40-1132",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 178498459.81161758,
+    "flutter_mach": 1.0936730545039806
+   },
+   {
+    "id": "rm-2949-40-1132",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 237882104.6991314,
+    "flutter_mach": 1.262557487742351
+   },
+   {
+    "id": "rm-2949-40-1133",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 148748716.50968134,
+    "flutter_mach": 0.9983823374790121
+   },
+   {
+    "id": "rm-2949-40-1133",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 162227795.99153882,
+    "flutter_mach": 1.042636464708561
+   },
+   {
+    "id": "rm-2949-40-1144",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 393611988.3025414,
+    "flutter_mach": 1.6240688417953868
+   },
+   {
+    "id": "rm-2949-40-1144",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 510861569.1079708,
+    "flutter_mach": 1.8502136991812255
+   },
+   {
+    "id": "rm-2949-40-1145",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 450823033.1139573,
+    "flutter_mach": 1.7380942546923275
+   },
+   {
+    "id": "rm-2949-40-1145",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 600554821.6994466,
+    "flutter_mach": 2.006072408993233
+   },
+   {
+    "id": "rm-2949-40-1146",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 482861218.2083502,
+    "flutter_mach": 1.7987940343365172
+   },
+   {
+    "id": "rm-2949-40-1146",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 616153648.2370945,
+    "flutter_mach": 2.0319582848636024
+   },
+   {
+    "id": "rm-2949-40-1147",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 418784848.01956433,
+    "flutter_mach": 1.6751964954668186
+   },
+   {
+    "id": "rm-2949-40-1147",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 694147780.9253343,
+    "flutter_mach": 2.156732314853986
+   },
+   {
+    "id": "rm-2949-40-1150",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 503457194.3404599,
+    "flutter_mach": 1.8367563558278586
+   },
+   {
+    "id": "rm-2949-40-1150",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 608354234.9682707,
+    "flutter_mach": 2.019056831982417
+   },
+   {
+    "id": "rm-2949-40-1151",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 510322519.7178297,
+    "flutter_mach": 1.849237290049738
+   },
+   {
+    "id": "rm-2949-40-1151",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 604454528.3338585,
+    "flutter_mach": 2.0125750918784107
+   },
+   {
+    "id": "rm-2949-40-1152",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 594994866.0387254,
+    "flutter_mach": 1.9967646749580241
+   },
+   {
+    "id": "rm-2949-40-1152",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 655150714.5812144,
+    "flutter_mach": 2.095274295809652
+   },
+   {
+    "id": "rm-2949-40-1155",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 177811927.2738806,
+    "flutter_mach": 1.0915678108685785
+   },
+   {
+    "id": "rm-2949-40-1155",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 171977062.5775688,
+    "flutter_mach": 1.0735086275171086
+   },
+   {
+    "id": "rm-2949-60-1168",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 256911594.20397085,
+    "flutter_mach": 1.209980200449294
+   },
+   {
+    "id": "rm-2949-60-1168",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 556898186.2385472,
+    "flutter_mach": 1.7814527727946292
+   },
+   {
+    "id": "rm-2949-60-1169",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 413827657.72974944,
+    "flutter_mach": 1.5356638756205216
+   },
+   {
+    "id": "rm-2949-60-1169",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 707660678.6456678,
+    "flutter_mach": 2.0081629214992334
+   },
+   {
+    "id": "rm-2949-60-1170",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 353830339.32283413,
+    "flutter_mach": 1.419985619519497
+   },
+   {
+    "id": "rm-2949-60-1170",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 787657103.1882216,
+    "flutter_mach": 2.1186294685344498
+   },
+   {
+    "id": "rm-2949-60-1171",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 467671405.01800674,
+    "flutter_mach": 1.6325136453670608
+   },
+   {
+    "id": "rm-2949-60-1171",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 935342810.0360131,
+    "flutter_mach": 2.308722938037238
+   },
+   {
+    "id": "rm-2949-60-1172",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 501516046.17062575,
+    "flutter_mach": 1.690553145961079
+   },
+   {
+    "id": "rm-2949-60-1172",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 738428534.2389575,
+    "flutter_mach": 2.0513541621045484
+   },
+   {
+    "id": "rm-2949-60-1173",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 121225351.03756228,
+    "flutter_mach": 0.8311571341517301
+   },
+   {
+    "id": "rm-2949-60-1173",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 110764280.13584363,
+    "flutter_mach": 0.7944860507004187
+   },
+   {
+    "id": "rm-2949-60-1174",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 226143738.6106809,
+    "flutter_mach": 1.1352165019854121
+   },
+   {
+    "id": "rm-2949-60-1174",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 396289980.04157394,
+    "flutter_mach": 1.502771525814629
+   },
+   {
+    "id": "rm-2949-60-1175",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 178453562.44108152,
+    "flutter_mach": 1.0084375829847132
+   },
+   {
+    "id": "rm-2949-60-1175",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 196298918.68518957,
+    "flutter_mach": 1.0576582598616886
+   },
+   {
+    "id": "rm-2949-60-1178",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 587666041.8318374,
+    "flutter_mach": 1.8300026122377513
+   },
+   {
+    "id": "rm-2949-60-1178",
+    "reading": "stiffness square to the sweep",
+    "shear_modulus_pa": 793810674.3068795,
+    "flutter_mach": 2.126889263869285
+   },
+   {
+    "id": "rm-3231-40-1176",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 150157214.42563626,
+    "flutter_mach": 0.963537985806211
+   },
+   {
+    "id": "rm-3231-40-1193",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 162541314.58445162,
+    "flutter_mach": 1.0024843997531931
+   },
+   {
+    "id": "rm-3231-50-1177",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 170464079.9507767,
+    "flutter_mach": 1.1078423660786016
+   },
+   {
+    "id": "rm-3231-50-1195",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 120611377.32366273,
+    "flutter_mach": 0.9318707250304866
+   },
+   {
+    "id": "rm-3231-60-1196",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 144831806.6609712,
+    "flutter_mach": 0.8625823541872372
+   },
+   {
+    "id": "rm-3231-60-1198",
+    "reading": "stiffness in the line of flight",
+    "shear_modulus_pa": 308792342.5035801,
+    "flutter_mach": 1.259510685958677
+   }
+  ]
+ },
+ "bennett": {
+  "commit": "ef5e50aeb72df2f19b5b9b08d9269467c83af76c",
+  "license": "BSD-2-Clause",
+  "fins": [
+   {
+    "id": "belgrade-eglass",
+    "reading": "effective",
+    "epsilon": 0.25004897241850066,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 10.733989086960126
+   },
+   {
+    "id": "belgrade-eglass",
+    "reading": "ply G12",
+    "epsilon": 0.25004897241850066,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 7.888023578965364
+   },
+   {
+    "id": "belgrade-pla",
+    "reading": "material, E/(2(1 + \u03bd))",
+    "epsilon": 0.25006115926542216,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 4.396348776732084
+   },
+   {
+    "id": "liege-plate-1",
+    "reading": "material, E/(2(1 + \u03bd))",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 22.908351860265476
+   },
+   {
+    "id": "liege-plate-2",
+    "reading": "material, E/(2(1 + \u03bd))",
+    "epsilon": 0.35617190023666323,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.05039843157654
+   },
+   {
+    "id": "tm-x-53-1a",
+    "reading": "material",
+    "epsilon": 0.41684656452824165,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 43.52122598238926
+   },
+   {
+    "id": "tm-x-53-1b",
+    "reading": "material",
+    "epsilon": 0.4171445444547718,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 66.32347677276056
+   },
+   {
+    "id": "tm-x-53-1c",
+    "reading": "material",
+    "epsilon": 0.4173088182663761,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 87.56022730326903
+   },
+   {
+    "id": "tm-x-53-2a",
+    "reading": "material",
+    "epsilon": 0.38884700142747775,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 39.08498388169072
+   },
+   {
+    "id": "tm-x-53-2b",
+    "reading": "material",
+    "epsilon": 0.38891722876048573,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 59.55015718498953
+   },
+   {
+    "id": "tm-x-53-2c",
+    "reading": "material",
+    "epsilon": 0.3888510742654562,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 107.6219641091025
+   },
+   {
+    "id": "asroc-fin",
+    "reading": "material",
+    "epsilon": 0.3408268691323889,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 151.91706928747521
+   },
+   {
+    "id": "tm-4180-h1",
+    "reading": "material",
+    "epsilon": 0.6739605592321674,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 23.476979742396264
+   },
+   {
+    "id": "tm-4180-l1",
+    "reading": "material",
+    "epsilon": 0.5709599701353837,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 46.44515928778115
+   },
+   {
+    "id": "d1594-645",
+    "reading": "material",
+    "epsilon": 1.2589657680861415,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 158.04385944550268
+   },
+   {
+    "id": "agard-445.6-solid",
+    "reading": "effective, fitted to natural frequencies",
+    "epsilon": 0.8446799260688613,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 79.98007972932247
+   },
+   {
+    "id": "agard-445.6-weakened",
+    "reading": "effective, fitted to natural frequencies",
+    "epsilon": 0.8446799260688613,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 57.423663689098646
+   },
+   {
+    "id": "l55j21-1",
+    "reading": "Sitka spruce, G_LT",
+    "epsilon": 0.49090364890658467,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 149.21055908703457
+   },
+   {
+    "id": "l55j21-1",
+    "reading": "Sitka spruce, G_LR",
+    "epsilon": 0.49090364890658467,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 152.85037588893803
+   },
+   {
+    "id": "l55j21-1",
+    "reading": "effective, from the measured twist under load",
+    "epsilon": 0.49090364890658467,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 204.08847716779
+   },
+   {
+    "id": "l55j21-2",
+    "reading": "Sitka spruce, G_LT",
+    "epsilon": 0.7307602760597169,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 120.74217991359515
+   },
+   {
+    "id": "l55j21-2",
+    "reading": "Sitka spruce, G_LR",
+    "epsilon": 0.7307602760597169,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 123.68754395376075
+   },
+   {
+    "id": "l55j21-2",
+    "reading": "effective, from the measured twist under load",
+    "epsilon": 0.7307602760597169,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 165.98596400708394
+   },
+   {
+    "id": "l55j21-3",
+    "reading": "Sitka spruce, G_LT",
+    "epsilon": 0.4158466612342293,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 144.1670789700421
+   },
+   {
+    "id": "l55j21-3",
+    "reading": "Sitka spruce, G_LR",
+    "epsilon": 0.4158466612342293,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 147.68386598248415
+   },
+   {
+    "id": "l55j21-3",
+    "reading": "effective, from the measured twist under load",
+    "epsilon": 0.4158466612342293,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 173.77913411250194
+   },
+   {
+    "id": "l52k14-steel",
+    "reading": "material",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 615.5132391149801
+   },
+   {
+    "id": "tn-3902-aluminum",
+    "reading": "material, as 2024",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 373.84433670638515
+   },
+   {
+    "id": "baghdad-glass",
+    "reading": "effective, from the calculated torsional stiffness GJ",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 69.70390559910598
+   },
+   {
+    "id": "rm-3231-tunnel",
+    "reading": "effective, from the measured stiffness",
+    "epsilon": 0.4154411764705883,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 26.962005314036297
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.521702833884465
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "effective in twist, bending constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 15.9614813502937
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.521702833884465
+   },
+   {
+    "id": "mit-0-0-90",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 15.9614813502937
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 39.684144492765306
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 34.4789245786983
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.962547359801157
+   },
+   {
+    "id": "mit-45-45-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.387377624397303
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 34.61218456250006
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 30.273713948584163
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.58574298327824
+   },
+   {
+    "id": "mit-30-30-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": 0.25,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.023350012410198
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 24.463480262848552
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 22.129017679792085
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.808195519411928
+   },
+   {
+    "id": "mit-15-15-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.238259579694102
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 24.463480262848552
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 22.129017679792085
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.808195519411928
+   },
+   {
+    "id": "mit-15-m15-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.238259579694102
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 24.463480262848552
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 22.129017679792085
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.808195519411928
+   },
+   {
+    "id": "mit-m15-15-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 16.238259579694102
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "effective in twist, bending constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-0-0-90",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-15-m15-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "effective in twist, in-plane constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "effective in twist, bending constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "ply G_LT, in-plane constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "mit-fwd-30-m30-0",
+    "reading": "ply G_LT, bending constants",
+    "epsilon": -0.6159925960637207,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": null,
+    "flutter_speed_m_s": null
+   },
+   {
+    "id": "rm-2944-1101",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 241.80516154986628
+   },
+   {
+    "id": "rm-2944-1102",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 214.07931930608873
+   },
+   {
+    "id": "rm-2944-1108",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 246.55897594089328
+   },
+   {
+    "id": "rm-2944-1110",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 245.68557972842328
+   },
+   {
+    "id": "rm-2944-1111",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 247.4292891869363
+   },
+   {
+    "id": "rm-2944-1112",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 216.6743148920466
+   },
+   {
+    "id": "rm-2944-1113",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 213.87840014469012
+   },
+   {
+    "id": "rm-2944-1114",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 223.89551192434377
+   },
+   {
+    "id": "rm-2944-1115",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 220.9964403972884
+   },
+   {
+    "id": "rm-2944-1117",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 164.5759563952938
+   },
+   {
+    "id": "rm-2944-1118",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 184.05991689069234
+   },
+   {
+    "id": "rm-2944-1121",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 184.2933474434568
+   },
+   {
+    "id": "rm-2944-1122",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 181.70911904675407
+   },
+   {
+    "id": "rm-2944-1123",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 189.35602933693232
+   },
+   {
+    "id": "rm-2944-1127",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 279.1098796749024
+   },
+   {
+    "id": "rm-2944-1136",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 443.7402787476015
+   },
+   {
+    "id": "rm-2944-1137",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 409.47596621403875
+   },
+   {
+    "id": "rm-2944-1138",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 408.4246783017151
+   },
+   {
+    "id": "rm-2944-1139",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 362.7077423247995
+   },
+   {
+    "id": "rm-2944-1140",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 330.4554898239152
+   },
+   {
+    "id": "rm-2944-1142",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 365.07068420303943
+   },
+   {
+    "id": "rm-2944-1143",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.2500000000000001,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 353.0978814066491
+   },
+   {
+    "id": "rm-2949-20-1120",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 178.56599965229805
+   },
+   {
+    "id": "rm-2949-20-1120",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 170.0806605341063
+   },
+   {
+    "id": "rm-2949-20-1160",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 307.9656596941693
+   },
+   {
+    "id": "rm-2949-20-1160",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 331.7270673161594
+   },
+   {
+    "id": "rm-2949-20-1161",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 382.9206262785513
+   },
+   {
+    "id": "rm-2949-20-1161",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 397.67500441389024
+   },
+   {
+    "id": "rm-2949-20-1162",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 328.9765654888874
+   },
+   {
+    "id": "rm-2949-20-1162",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 338.6080649117812
+   },
+   {
+    "id": "rm-2949-20-1163",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 417.8006559717519
+   },
+   {
+    "id": "rm-2949-20-1163",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 432.59534688179286
+   },
+   {
+    "id": "rm-2949-20-1164",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 189.16729253953326
+   },
+   {
+    "id": "rm-2949-20-1164",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 196.3363019841198
+   },
+   {
+    "id": "rm-2949-20-1166",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 237.57150957589823
+   },
+   {
+    "id": "rm-2949-20-1166",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 242.16851409940506
+   },
+   {
+    "id": "rm-2949-20-1167",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 160.36870595978544
+   },
+   {
+    "id": "rm-2949-20-1167",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.5126766313336272,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 169.3040324558906
+   },
+   {
+    "id": "rm-2949-40-1124",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 207.15340820994595
+   },
+   {
+    "id": "rm-2949-40-1124",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 206.63949671772843
+   },
+   {
+    "id": "rm-2949-40-1125",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 152.99293126807552
+   },
+   {
+    "id": "rm-2949-40-1125",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 176.61802139924313
+   },
+   {
+    "id": "rm-2949-40-1129",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 197.51302496290418
+   },
+   {
+    "id": "rm-2949-40-1129",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 226.13620399880546
+   },
+   {
+    "id": "rm-2949-40-1130",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 194.45062204500456
+   },
+   {
+    "id": "rm-2949-40-1130",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 215.1267356626911
+   },
+   {
+    "id": "rm-2949-40-1131",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 102.33796522935053
+   },
+   {
+    "id": "rm-2949-40-1131",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 82.46998549136276
+   },
+   {
+    "id": "rm-2949-40-1132",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 152.99293126807552
+   },
+   {
+    "id": "rm-2949-40-1132",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 176.61802139924313
+   },
+   {
+    "id": "rm-2949-40-1133",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 139.66279932393738
+   },
+   {
+    "id": "rm-2949-40-1133",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 145.85346902881525
+   },
+   {
+    "id": "rm-2949-40-1144",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 227.1895167062656
+   },
+   {
+    "id": "rm-2949-40-1144",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 258.8247156171065
+   },
+   {
+    "id": "rm-2949-40-1145",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 243.14042825731187
+   },
+   {
+    "id": "rm-2949-40-1145",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 280.6276491168388
+   },
+   {
+    "id": "rm-2949-40-1146",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 251.63166535677817
+   },
+   {
+    "id": "rm-2949-40-1146",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 284.2488008052157
+   },
+   {
+    "id": "rm-2949-40-1147",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 234.3417177885159
+   },
+   {
+    "id": "rm-2949-40-1147",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 301.7033266488804
+   },
+   {
+    "id": "rm-2949-40-1150",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 256.942180065706
+   },
+   {
+    "id": "rm-2949-40-1150",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 282.4440282675904
+   },
+   {
+    "id": "rm-2949-40-1151",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 258.68812662963165
+   },
+   {
+    "id": "rm-2949-40-1151",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 281.5373035255426
+   },
+   {
+    "id": "rm-2949-40-1152",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 279.32559864787476
+   },
+   {
+    "id": "rm-2949-40-1152",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 293.1060201277042
+   },
+   {
+    "id": "rm-2949-40-1155",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 152.69843064607772
+   },
+   {
+    "id": "rm-2949-40-1155",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.7400085632447475,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 150.1721478727474
+   },
+   {
+    "id": "rm-2949-60-1168",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 152.42696704423136
+   },
+   {
+    "id": "rm-2949-60-1168",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 224.41808798920164
+   },
+   {
+    "id": "rm-2949-60-1169",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 193.45489031416196
+   },
+   {
+    "id": "rm-2949-60-1169",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 252.97784487808107
+   },
+   {
+    "id": "rm-2949-60-1170",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 178.88234960324974
+   },
+   {
+    "id": "rm-2949-60-1170",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 266.89384178296814
+   },
+   {
+    "id": "rm-2949-60-1171",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 205.65551694913944
+   },
+   {
+    "id": "rm-2949-60-1171",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 290.8408212463229
+   },
+   {
+    "id": "rm-2949-60-1172",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 212.96702918795378
+   },
+   {
+    "id": "rm-2949-60-1172",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 258.41885110768817
+   },
+   {
+    "id": "rm-2949-60-1173",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 104.70482165648686
+   },
+   {
+    "id": "rm-2949-60-1173",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 100.08519066861304
+   },
+   {
+    "id": "rm-2949-60-1174",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 143.00862796923872
+   },
+   {
+    "id": "rm-2949-60-1174",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 189.31128439564486
+   },
+   {
+    "id": "rm-2949-60-1175",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 127.03768389821413
+   },
+   {
+    "id": "rm-2949-60-1175",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 133.23824692348975
+   },
+   {
+    "id": "rm-2949-60-1178",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 230.53414242881274
+   },
+   {
+    "id": "rm-2949-60-1178",
+    "reading": "stiffness square to the sweep",
+    "epsilon": 0.9125094338950952,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 267.93436752944524
+   },
+   {
+    "id": "rm-3231-40-1176",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.41210723623423984,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 180.6200451080181
+   },
+   {
+    "id": "rm-3231-40-1193",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.41210723623423984,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 187.92074642703622
+   },
+   {
+    "id": "rm-3231-50-1177",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.41131750418296675,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 207.86989631700243
+   },
+   {
+    "id": "rm-3231-50-1195",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.41131750418296675,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 174.851474292863
+   },
+   {
+    "id": "rm-3231-60-1196",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.4120281007892316,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 161.71093095697373
+   },
+   {
+    "id": "rm-3231-60-1198",
+    "reading": "stiffness in the line of flight",
+    "epsilon": 0.4120281007892316,
+    "pressure_pa": 101325.0,
+    "sound_speed_m_s": 340.35428658972404,
+    "flutter_speed_m_s": 236.12428956832454
+   }
+  ],
+  "examples": [
+   {
+    "file": "peregrine_rocket.py",
+    "trapezoid_m": null,
+    "aspect_ratio": 0.5648559198992462,
+    "shear_modulus_pa": 613633399.077,
+    "epsilon": 0.44145573138243754,
+    "pressure_pa": 78091.92818416169,
+    "sound_speed_m_s": 332.0279988061621,
+    "flutter_speed_m_s": 230.91882021176144
+   },
+   {
+    "file": "poly_rocket.py",
+    "trapezoid_m": null,
+    "aspect_ratio": 0.7314285714285714,
+    "shear_modulus_pa": 4136854375.7999997,
+    "epsilon": 0.5916507936507938,
+    "pressure_pa": 49632.26551554838,
+    "sound_speed_m_s": 318.0162021369473,
+    "flutter_speed_m_s": 466.83947358971994
+   },
+   {
+    "file": "trap_rocket.py",
+    "trapezoid_m": [
+     0.1905,
+     0.0635,
+     0.07619999999999999,
+     0.108839,
+     0.004762499999999999
+    ],
+    "aspect_ratio": 0.6,
+    "shear_modulus_pa": 4136854375.7999997,
+    "epsilon": 0.34916666666666674,
+    "pressure_pa": 49632.26551554838,
+    "sound_speed_m_s": 318.0162021369473,
+    "flutter_speed_m_s": 798.0069317963298
+   },
+   {
+    "file": "trap_rocket_SI.py",
+    "trapezoid_m": [
+     0.1905,
+     0.0635,
+     0.0762,
+     0.109,
+     0.0047625
+    ],
+    "aspect_ratio": 0.6023715415019762,
+    "shear_modulus_pa": 8273708000.0,
+    "epsilon": 0.34812780319456116,
+    "pressure_pa": 49565.60072570898,
+    "sound_speed_m_s": 317.97289879720887,
+    "flutter_speed_m_s": 1124.6815765378444
+   },
+   {
+    "file": "tri_rocket.py",
+    "trapezoid_m": [
+     0.1905,
+     0.0,
+     0.07619999999999999,
+     0.1905,
+     0.004762499999999999
+    ],
+    "aspect_ratio": 0.8,
+    "shear_modulus_pa": 4136854375.7999997,
+    "epsilon": 0.41666666666666663,
+    "pressure_pa": 49632.26551554838,
+    "sound_speed_m_s": 318.0162021369473,
+    "flutter_speed_m_s": 568.5678232859465
+   }
+  ]
+ }
+}

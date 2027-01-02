@@ -40,6 +40,7 @@ pub mod case;
 pub mod census;
 pub mod committed;
 pub mod flight_metrics;
+pub mod flutter;
 pub mod metrics;
 pub mod report;
 pub mod rocketpy;

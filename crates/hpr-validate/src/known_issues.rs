@@ -9,6 +9,7 @@
 //! - [`ASSUMED_ALTIMETER`] (#674): a flight compared first whose altimeter is taken as
 //!   barometric without evidence, on its apogee error and on any mean that includes it.
 //! - [`ASSUMED_ALTIMETER_PREDICTED_FIRST`] (#1403): the same, for a flight predicted first.
+//! - [`NO_HOBBY_FIN_MEASURED`] (#675): every measured fin's flutter error, and the largest.
 //! - [`NOT_HELD_OUT`] (#676): every real flight's apogee error, and every mean of them.
 //! - [`BASE_UNDER_POWER`] (#667): HPR Sim's apogee error on a scoreboard or a benchmark.
 //! - [`PORT_AND_VENT`] (#1344): the climb's RMS, or its residuals, against a barometric log.
@@ -119,10 +120,21 @@ pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
            7% high, and some logs get no prediction",
 };
 
+/// [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675), evidence row G22: no measured
+/// flutter onset of a hobby rocket's fin checks the criterion.
+pub const NO_HOBBY_FIN_MEASURED: ReportIssue = ReportIssue {
+    number: 675,
+    text: "issue #675: no measured flutter onset of a hobby rocket's fin is among these (evidence \
+           row [G22](../../docs/evidence.md#g22)). They are plates and wings in wind tunnels and on \
+           test rockets, their roots clamped or built in. A fin glued to a tube may flutter further \
+           below the speed HPR Sim gives than any of them did, so the largest error isn't a bound",
+};
+
 /// Every issue a report warns of, in issue order.
-pub const ALL: [ReportIssue; 6] = [
+pub const ALL: [ReportIssue; 7] = [
     BASE_UNDER_POWER,
     ASSUMED_ALTIMETER,
+    NO_HOBBY_FIN_MEASURED,
     NOT_HELD_OUT,
     PORT_AND_VENT,
     ASSUMED_ALTIMETER_PREDICTED_FIRST,

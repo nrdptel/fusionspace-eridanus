@@ -525,6 +525,7 @@ until someone rewrites it in plainer words.
 | [ADR-494: Fins at large angles: DATCOM's curve through the stall][adr-494] | In a 20 mph crosswind the shape of the fins' force moves a landing point by about 8% of the apogee at most, and one apogee of thirteen by more than 1%, the bar for a model. So fins now follow the U.S. Air Force DATCOM's curve for a short wing: more than the small-angle rule at first, then a stall. Six rocket models in three wind-tunnel tests chose it, and it puts the center of pressure nearer the measured one on all six, over all their angles. A seventh, a winged body, is a little worse. No static margin changes. The high-angle flag's 1 s off the rail holds: thirteen example designs are under 15° within 0.3 s. |  |
 | [ADR-495: The fit's wind toward the east fails set A's test: recorded][adr-495] | With the drag past Mach 1 and the fins' stall of [ADR-490][adr-490] to [ADR-494][adr-494] in the model, the least-squares fit's 90% interval on the wind toward the east leaves 106 of set A's 1,500 truths below it, where at most 104 pass. It was 101. The cause isn't known, and the interval isn't widened to pass. The gap is recorded, printed with the interval, and held by the check; [#2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297) holds the fix. Set B's drag scale still fails, with 75 below, where at most 74 pass. |  |
 | [ADR-496: The ring around a motor stub counts as base until the flow comes back to the tube][adr-496] | A motor tube that sticks out of a flat tail makes the ring around it a step down in radius. [ADR-490][adr-490] gave that ring the drag of a step with a long wall behind it, however short the tube. So 1 mm (0.039 in) of tube took 7% off one finless rocket's drag at Mach 0.8, and the apogee read high. Now a share of the ring is base, set by how far behind a step the flow was measured to come back to the wall. Behind a flat tail the share errs toward more drag from Mach 0.4 to 0.9, and may read low near Mach 1. Behind a boattail it can err toward less drag. |  |
+| [ADR-497: The flutter speed held to measured onsets][adr-497] | The validation report scores HPR Sim's flutter speed on 92 fins and wings, of 85 published designs from six groups, at the lowest dynamic pressure each was measured to begin fluttering at. A test's size or answer never keeps it out; three named kinds stay out. The speed is 76% below to 81% above the onset. Martin's line puts none of the 92 on its safe side, though few are stiff enough to test it. It puts there three of nine more wings seen shaking in flight. No model changes: the errors are pinned, with no tolerance and no correction factor. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -918,7 +919,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-8b"></a>[M2.8b][done-1] | The spread on the readout and the plot | done |
 | <a id="m2-9"></a>[M2.9][phase-1] | The other tools' cells | not yet done |
 | <a id="m2-10"></a>[M2.10][done-1] | Evidence register | done |
-| <a id="m2-11"></a>[M2.11][phase-1] | Fin flutter held to measurement | not yet done |
+| <a id="m2-11"></a>[M2.11][done-1] | Fin flutter held to measurement | done |
 | <a id="m2-12"></a>[M2.12][phase-1] | Descent rates against the logs | not yet done |
 | <a id="m2-12a"></a>[M2.12a][phase-1] | The rule and the predictions | not yet done |
 | <a id="m2-12b"></a>[M2.12b][phase-1] | The errors | not yet done |
@@ -1835,6 +1836,7 @@ is the milestone that added or will add that test.
 [adr-494]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0494-fins-at-large-angles.md
 [adr-495]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0495-the-fits-wind-toward-the-east-fails-set-as-test-recorded.md
 [adr-496]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0496-the-ring-around-a-motor-stub-counts-as-base-until-the-flow-comes-back.md
+[adr-497]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0497-the-flutter-speed-held-to-measured-onsets.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

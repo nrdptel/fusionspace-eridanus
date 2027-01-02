@@ -12,7 +12,7 @@ provenance.
 
 > **How far to trust it.** A plan and an inventory, not results. It gives the rules for how HPR
 > Sim's physics is checked, and the papers, programs, flight logs and data it's checked against.
-> Its 108 outside sources are each pinned by a commit or a sha256 hash in
+> Its 112 outside sources are each pinned by a commit or a sha256 hash in
 > [`validation/refs.lock.toml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/refs.lock.toml).
 > `cargo xtask refs verify` hashes them against it, and a test fails if one has no row in the
 > third-party notices. For how well HPR Sim actually does, rely on [Accuracy](accuracy.md) and the
@@ -1191,6 +1191,14 @@ The simulators HPR Sim is compared with, and the papers its models come from.
   at Mach 0.5 (`docs/physics/aero.md`).
 - D. J. Martin's NACA TN 4197 (1958), NTRS 19930085030, for fin flutter. NTRS serves it with a
   436-byte header before `%PDF`, and the lock pins the bytes as served.
+- Published flutter onsets, to score that criterion: 21 reports from Baghdad, Belgrade, Liège,
+  MIT, NASA's Langley center and Britain's RAE. Each measured value is typed into
+  `validation/fixtures/flutter/measured-onsets.toml` with its table and page. The harness scores each
+  fin in the report's *Fin flutter* section
+  ([Held to measurement](physics/flutter.md#held-to-measurement)).
+  `validation/oracles/flutter/calculators.py` runs RocketPy's flutter function and John Bennett's
+  calculator on the same fins. Every error is reported and pinned by a test. None has a tolerance: the
+  criterion leaves out what puts some of them far off.
 - T. W. Knacke's *Parachute Recovery Systems Design Manual*, NWC TP 6575 (1991), DTIC ADA247666,
   for parachute inflation. DTIC refused automated downloads, so the lock uses archive.org's mirror
   of the DTIC copy. It's a contractor report. DTIC stamps it for public release, but the title
