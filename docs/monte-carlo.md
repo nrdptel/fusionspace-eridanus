@@ -685,7 +685,7 @@ spreads yet.
 
 ### Build errors
 
-No hobby maker we searched publishes one, so every size here is an assumption, not a measurement. The notes
+No hobby maker we searched publishes how far off its parts are, so every size here is an assumption, not a measurement. The notes
 linked hold larger errors too: the high ends are not limits.
 
 | option | assumed spread to start with | high end of the setting | estimated from |
@@ -699,7 +699,8 @@ linked hold larger errors too: the high ends are not limits.
   a careful builder's rocket.
 - **Center of gravity.** Beyond what a design draws, such as its rail buttons, a typical build sits
   0.47 mm (0.019 in) off at 54 mm (2.1 in) across and 0.66 mm (0.026 in) at 98 mm (3.9 in). Those are root
-  mean square sizes, √2 times one axis's spread, which is what the option takes.
+  mean square sizes. The option takes one axis's spread, which is smaller by √2: 0.0003 m (0.001 ft) to
+  0.0005 m (0.0016 ft).
 - **Fins.** Those rockets' logged roll fits a cant of 0.38° (root mean square) averaged over the fins. If
   each fin erred alone, the assumed spread of one fin's angle would be near 0.7°, the high end. If a jig
   set them all, most of it is a shared cant and one fin's own error is far less.

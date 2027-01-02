@@ -5,7 +5,7 @@ far to trust the answer.
 
 ## In short
 
-- **What it models:** a motor's thrust leaning or moved off the rocket's axis, a stage's center of
+- **What it models:** a motor's thrust leaning, its thrust moved off the rocket's axis, a stage's center of
   gravity off the axis, and each fin's angle error. Other texts call the first *thrust misalignment* and
   the last *fin misalignment*. The thrust and fin errors are zero unless you
   give them. A center of gravity off the axis is also flown when the design draws one: a launch lug
@@ -68,11 +68,11 @@ the distance from the nozzle to the center of gravity. Either way the rocket fee
 moment while the motor burns.
 
 The rocket's fins push back. So it settles at the [angle of attack](../glossary.md#angle-of-attack)
-where the two moments balance. With thrust $T$, offset $\varepsilon$,
-[dynamic pressure](../glossary.md#dynamic-pressure) $q$,
-[reference area](../glossary.md#reference-area) $A$, [normal-force](../glossary.md#normal-force) slope
-$C_{N\alpha}$ and a distance $\ell$ from the center of gravity back to the
-[center of pressure](../glossary.md#center-of-pressure-cp):
+where the two moments balance. Here $T$ is the thrust and $\varepsilon$ its offset, $q$ the
+[dynamic pressure](../glossary.md#dynamic-pressure) and $A$ the
+[reference area](../glossary.md#reference-area). Then $C_{N\alpha}$ is the
+[normal-force](../glossary.md#normal-force) slope and $\ell$ the distance from the center of gravity
+back to the [center of pressure](../glossary.md#center-of-pressure-cp):
 
 $$
 \alpha = \frac{T \varepsilon}{q A C_{N\alpha} \ell}
@@ -309,8 +309,8 @@ HPR Sim with RocketPy's slope for the fin, and RocketPy with Barrowman's damping
 spins, with one fin turned. All 26 are inside every bar. The apogee's place and the landing then move within
 0.9% of what they move in RocketPy.
 
-The apogee's height closes less well. It comes out lower in HPR Sim on all 26, by 0.02 m (0.07 ft) to
-1.84 m (6.0 ft). That is at most half of the bar and 0.05% of the apogee, and why isn't known.
+The apogee's height closes less well. HPR Sim's change in it is lower than RocketPy's on all 26, by
+0.02 m (0.07 ft) to 1.84 m (6.0 ft). That is at most half of the bar and 0.05% of the apogee, and why isn't known.
 
 The apogee's height is held loosely. RocketPy's own change in it is always under 2% of the apogee, so
 the bar there is always the 0.1%. On 13 of the 65 flights that is larger than the change itself. The

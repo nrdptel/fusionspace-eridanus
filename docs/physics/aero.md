@@ -2962,7 +2962,7 @@ the report's sketch puts the two sets 4 in apart, where the kit's stations put t
   Hagerty's model, and about 0.85 at 12° on one of Grigsby's. Turned 45° it keeps less at 7° to 9°, as above.
 - **Ring tails.** Eight more of Grigsby's models have a ring for a tail. HPR Sim has no ring fin, so they are left out. Their shares, 0.37 or more
   in line and 0.48 or more turned, are above the ones used.
-- **The flight.** It flies the sum, not the low end. Flown on its low end, a rocket that stands can turn over under power ([the
+- **The flight.** It flies the sum, not the low end. Flown on its low end, a rocket the sum shows stable can turn over under power ([the
   decision][adr-498] flies one). A
   flight on [an imported normal-force table](#the-normal-force-from-rasaero-ii) has no low end, as the table
   speaks for the whole rocket.
