@@ -24,7 +24,7 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
    step from Mach 0.4 to 1.1 (ARC R&M 3427, 1963, Fig. 33, p. 52): 6 to 11.4 step heights below Mach 1, and 4.2 at Mach 1.1. The
    ends are held outside that range. The rest of the ring keeps ADR-490's law.
 2. **The base share drags as the base would if the rocket ended at the step,** a boattail's relief ahead of it included. So the
-   drag meets that of a rocket with no tube as the tube goes to nothing. Behind a boattail the small base at the
+   drag meets that of a rocket with no tube as the tube goes to nothing, but for the small step under *What was checked*. Behind a boattail the small base at the
    tube's end keeps part of that relief too, or its own drag would jump there. Its share is $1 - h/8.4$, with $h$ step heights of tube
    behind the step. The 8.4 is twice the shortest $l_r$, at every speed, so this part of the rule needs no Mach number.
    Where a part behind the step comes back out over some of the drop, this share shrinks by how much of it is covered. The cover is of the whole drop, from its edge to the
@@ -49,7 +49,7 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
 meets it at two lengths, from Mach 0.1 to 2. Behind a boattail the ring starts at the relieved base's drag, which can be less than the law's.
 Two stubs in a row, a drop drawn as two, a steep slope in place of a step and a stub behind a boattail all have the share of
 their simpler shapes as a length goes to nothing. On 600 random tails, narrowing any one radius or lengthening any one part by a tenth of a nanometer moves the whole drag by less than 0.01%.
-One small step is left: two boattails in a row, one of them narrowing to under about a quarter of its diameter, can step by a few hundredths of a percent past Mach 0.8. Setting the factor to 1 fails the test that pins the side.
+One small step can be left as a tube starts to show: behind two boattails in a row, with the base under about a quarter of one's fore diameter, from Mach 0.8 to about 2.7. No test sizes it. Setting the factor to 1 fails the test that pins the side.
 
 **What is open.** Both figures are of flat shapes. Around a cylinder the flow came back
 sooner, 3.5 to 4.0 heights from Mach 0.48 to 0.79 ([research note][wake], §5), which would leave less of the ring as base than the rule

@@ -845,7 +845,7 @@ impl BaseBehindBoattail {
 ///
 /// That part drags as the base would if the body ended at the step: the base drag coefficient, less the relief of
 /// any boattail ahead. The rest drags as a step in a wall. So as the tube behind the step goes to
-/// nothing, the drag goes to that of a body with no tube.
+/// nothing, the drag goes to that of a body with no tube, but for a small step behind two boattails ([`BaseRelief`]).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct TailStep {
@@ -871,8 +871,8 @@ impl TailStep {
 /// The relief of a base from every boattail ahead together, for a step down near the tail
 /// ([`TailStep`]) and the base behind it: their shares added up, and the two means by share that the relief at every speed
 /// goes by. It is each boattail's own relief ([`crate::afterbody::boattail_base_pressure_ratio`]), added up, but for one thing:
-/// past Mach 0.8 and to about Mach 2.7, a base under about a quarter of its boattail's fore diameter has its own held at 0, where the sum holds
-/// only the whole at 0. Beside a second boattail that reads up to a few hundredths of a percent low in the whole drag.
+/// a base under about a quarter of one boattail's fore diameter has that one's value held at 0 from Mach 1 to about 2.7, and the line to it
+/// from Mach 0.8. The sum holds only the mean at 0. So beside a second boattail it reads the base's drag low there.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct BaseRelief {
@@ -943,7 +943,7 @@ impl BaseRelief {
 /// ([`TailStep`]), and keeps that one's relief.
 ///
 /// The part is `1 − h/8.4`, with `h` step heights of wall between ([`TailStep::wall_heights`]), so the base's drag doesn't jump as a
-/// motor tube starts to show behind a boattail. Where a part behind the step comes back out over some of the drop, only the share left
+/// motor tube starts to show behind a boattail, but for a small step behind two ([`BaseRelief`]). Where a part behind the step comes back out over some of the drop, only the share left
 /// bare counts. With several steps it is the largest of theirs. The 8.4 is twice the
 /// shortest reattachment length ([`crate::step_drag::reattachment_heights`]), at every speed. A step's ring
 /// closes by the speed's own length, which is longer but at Mach 1.1 and past it. Both are HPR Sim's choice.
