@@ -1285,8 +1285,8 @@ mod tests {
             assert_eq!(held(near), None, "{key}");
             assert!(held(far).is_some(), "{key}");
         }
-        // A place written as its two coordinates has a place's room on each, and no other list has
-        // it. Linux read the first, the widest CI named: 3.55e-5 m.
+        // A place written as its two coordinates has a place's room on each, and another point has
+        // none. Linux read the first, the widest CI named: 3.55e-5 m.
         for (key, committed, near, far) in [
             (
                 "landing_point_m",

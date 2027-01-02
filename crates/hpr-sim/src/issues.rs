@@ -118,7 +118,7 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137) | the pitch damping reads low against finned test bodies; past Mach 1 its warning names [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136), where the measured sets disagree | past [`PITCH_DAMPING_LOW_MACH`] ([`pitch_damping_issue_warnings`]) |
-//! | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | a built rocket's center of gravity off its axis is left out, so the drift reads too near nominal | a flight that leaves the rail ([`launch_issue_warnings`]) |
+//! | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | a built rocket's center of gravity off its axis is left out unless the design or a scatter gives it, so the drift reads too near nominal | a flight that leaves the rail ([`launch_issue_warnings`]) |
 //! | [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135) | guide play and launcher motion are left out, so a tilted rail's turn reads low | a flight that leaves a tilted rail ([`launch_issue_warnings`]) |
 //! | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a drogue beside an open main adds its whole drag, so the descent rate reads low | a device still attached when a later one on its body opens ([`recovery_issue_warnings`]) |
 //! | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | a motor lit falling with no apogee before it isn't counted as late, and the starting height is in no top | a flight begun in the air on its way down ([`late_ignition_issue_warnings`]) |
