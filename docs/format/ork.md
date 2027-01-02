@@ -3687,7 +3687,7 @@ Flying tube fins
 
 The twentieth, `C04`, flies since [the unlit-motor work](../decisions-and-roadmap.md#m2-2e10).
 One of its motors is set to light at an event that never comes. HPR Sim now flies that motor
-unlit, as OpenRocket does ([above](#delays-and-ignition)). HPR Sim's apogee is 1.01% above
+unlit, as OpenRocket does ([above](#delays-and-ignition)). HPR Sim's apogee is 1.08% above
 OpenRocket's (the report's row `C04/1`). It is a staged flight, the kind in which OpenRocket's
 recorded mass has gone wrong before
 ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). A check run locally on the
@@ -3751,10 +3751,10 @@ The 35 flights (from the committed report):
 
 | metric | flights | median difference | lowest difference | highest difference |
 |---|---:|---:|---:|---:|
-| apogee, no named cause | 26 | −1.30% | −4.89% | +1.01% |
+| apogee, no named cause | 26 | −1.30% | −4.89% | +1.08% |
 | apogee, OpenRocket's parachute open before apogee | 6 | −2.61% | −7.31% | +0.87% |
 | apogee, HPR Sim's own drag coefficient | 3 | −7.12% | −7.43% | −6.49% |
-| largest speed, no named cause | 32 | −0.34% | −3.94% | +0.86% |
+| largest speed, no named cause | 32 | −0.34% | −3.94% | +0.90% |
 | largest speed, HPR Sim's own drag coefficient | 3 | −3.54% | −4.03% | −2.27% |
 | margin at rod clearance | 35 | +0.0308 cal | −0.0166 cal | +0.1108 cal |
 | mass at launch | 35 | +0.000% | −0.770% | +0.070% |
@@ -3773,7 +3773,7 @@ and part on the coast, where drag matters most.
   much of it that explains is not measured.
 - 31 of the 35 flights read low in apogee. All 15 launched above sea level do: `C03`'s five, `C09`'s
   nine and `C06/1`. Of the 20 at sea level, four read high: `C02/2`, `C04/1` and `C11`'s two, by
-  0.53% to 1.01%. The public report's flights with no named cause read low as well (36 of 37), and
+  0.53% to 1.08%. The public report's flights with no named cause read low as well (36 of 37), and
   every public flight launches at sea level: its
   [record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-flights.json)
   gives a launch altitude of 0 m (0.0 ft) throughout. So altitude does not explain the sign. The

@@ -2,10 +2,15 @@
   "generated_by": "cargo xtask census --accept",
   "reason": "The ring around a motor tube near the tail counts as base until the flow comes back to the tube (ADR-496)",
   "changes": [
-    "regressed: calm flights of the private designs: C04/1 apogee: +1.008577% (20.17% of its scale) to +1.079253% (21.59%), slack 5.00e-3",
-    "regressed: calm flights of the private designs: C04/1 max_speed: +0.862856% (17.26% of its scale) to +0.898188% (17.96%), slack 5.00e-3",
-    "improved: calm flights of the private designs: C08/1 apogee: -1.218146% (24.36% of its scale) to -1.210325% (24.21%), slack 5.00e-3",
-    "improved: calm flights of the private designs: C08/1 max_speed: -0.492236% (9.84% of its scale) to -0.486261% (9.73%), slack 5.00e-3"
+    "regressed: calm flights of OpenRocket's examples: Pods--powered with recovery deployment / 5f878145-5c0a-4f42-8e1a-215f92c1abbd apogee: -3.200516% (64.01% of its scale) to -3.570663% (71.41%), slack 5.00e-3",
+    "regressed: calm flights of OpenRocket's examples: Pods--powered with recovery deployment / 5f878145-5c0a-4f42-8e1a-215f92c1abbd max_speed: -0.713445% (14.27% of its scale) to -0.826573% (16.53%), slack 5.00e-3",
+    "improved: calm flights of OpenRocket's examples: Pods--powered with recovery deployment / 797c5e3c-8d2d-470c-9102-0a02bf65723d apogee: +53.830618% (1076.61% of its scale) to +53.816381% (1076.33%), slack 5.00e-3",
+    "regressed: calm flights of OpenRocket's examples: Pods--powered with recovery deployment / 98b9db2a-f24c-4c4b-81a9-6aec09596f9d apogee: -1.607726% (32.15% of its scale) to -1.965517% (39.31%), slack 5.00e-3",
+    "regressed: calm flights of OpenRocket's examples: Pods--powered with recovery deployment / 98b9db2a-f24c-4c4b-81a9-6aec09596f9d max_speed: -0.750601% (15.01% of its scale) to -0.933788% (18.68%), slack 5.00e-3",
+    "improved: calm flights of the private designs: C04/1 apogee: +1.914059% (38.28% of its scale) to +1.079253% (21.59%), slack 5.00e-3",
+    "improved: calm flights of the private designs: C04/1 max_speed: +1.328449% (26.57% of its scale) to +0.898188% (17.96%), slack 5.00e-3",
+    "regressed: calm flights of the private designs: C08/1 apogee: -1.125298% (22.51% of its scale) to -1.210325% (24.21%), slack 5.00e-3",
+    "regressed: calm flights of the private designs: C08/1 max_speed: -0.421302% (8.43% of its scale) to -0.486261% (9.73%), slack 5.00e-3"
   ],
   "summaries": [
     {

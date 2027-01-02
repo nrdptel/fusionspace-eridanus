@@ -1435,8 +1435,8 @@ All three are coefficients, $C_m$ about the nose tip on the body's own length. T
 are the report's experiment: the surface pressures of its tables VII to XII integrated over the
 **forebody** (printed p. 12). No base pressure is in them. Every circle was read off the page's
 300-ppi scan by pixel analysis, the method written for [model 1](#blunt-tips) in
-[M1.8e7](../decisions-and-roadmap.md#m1-8e7). The $\alpha = 0$ circles come out at −0.0039 to
-+0.0043 where they should read 0, which is what the plotting itself is worth. $C_A$ is not read,
+[M1.8e7](../decisions-and-roadmap.md#m1-8e7). The $\alpha = 0$ circles should read 0. They come out
+from 0.0039 below it to 0.0043 above, which is what the plotting itself is worth. $C_A$ is not read,
 because HPR Sim's supersonic drag is a separate model this comparison does not touch. HPR Sim's
 slope and center of pressure are fitted the way that section fits model 1. A straight line is fitted
 through HPR Sim's own $C_N$ at those same four angles, [body lift](#body-lift) included. So the two
@@ -4117,8 +4117,9 @@ drag in a straight line. Faster, the stem's wake shields the face, and the retur
 behind the tip drags 0.77 on the step's area at Mach 0.3, worked out once and not kept in a test.
 
 **Behind a flat tail.** The law was weighed on steps with a long wall behind them, where the flow comes back to
-the skin. A motor tube that sticks out of a flat tail makes the ring around it a step down too. Behind a short stub
-the flow has no wall to come back to, so the ring is still part of the base. HPR Sim counts a share of it as base. No tunnel
+the skin. A body tube that sticks out of a flat tail, such as a motor tube drawn as a body tube, makes the ring around it a
+step down too. (A motor mount drawn as an inner tube adds no step and no drag, so none of this applies to it.) Where only a little of the
+tube shows, a stub, the flow has no wall to come back to, so the ring is still part of the base. HPR Sim counts a share of it as base. No tunnel
 or flight here has weighed a motor stub on a hobby rocket, so the share rests on measurements of flat shapes:
 
 $$
@@ -4126,9 +4127,11 @@ $$
 $$
 
 $l$ is the length of rocket behind the step and $l_r$ the distance at which the flow comes back to the wall, both in
-meters. With no tube the whole ring is base. At twice $l_r$ none is, and the law holds alone. Nash, Quincey and
+meters. With no tube the whole ring is base. At twice $l_r$ none is, and the law holds alone. The straight line and the 2 are HPR Sim's choices.
+Behind a flat tail they lean toward more drag and a lower apogee from Mach 0.4 to 0.9, and may read low near Mach 1. Behind a
+boattail they can lean toward less drag (below). Nash, Quincey and
 Callinan measured $l_r$ behind a flat step, in heights of the step ([NQC63] Fig. 33, p. 52). HPR Sim joins these with
-straight lines and holds the ends, below Mach 0.4 too:
+straight lines and holds the ends. Nothing here measured $l_r$ below Mach 0.4 or past Mach 1.1:
 
 | Mach | $l_r$ over the step's height (ratio) |
 |--:|--:|
@@ -4161,21 +4164,26 @@ tail, leaving out the friction on the tube:
 | 360 mm (14 in) | 0.0% | 0.0% | 3.4% | 6.6% |
 
 At Mach 1.1 the law already gives this ring the whole base drag, so the share changes nothing. Before
-[ADR-496][adr-496], 1 mm (0.039 in) of tube took off the last row's whole amount.
+this rule ([ADR-496][adr-496]), 1 mm (0.039 in) of tube took off the last row's whole amount. The test `the_pages_motor_stubs` holds the table.
 
 What counts as base, and how it drags:
 
-- The base share drags as the base would if the rocket ended at the step. Behind a flat tail that is more than the law gives.
+- The base share drags as the base would if the rocket ended at the step. Behind a flat tail that is at least what the law gives.
   Behind a boattail it takes the boattail's [relief](#boattails-faster-than-sound), and that can be less than the law gives.
-- The small base at the tube's end keeps part of the same relief, $1 - h/8.4$ with $h$ step heights of tube behind the step. Without it the
+- The small base at the tube's end keeps part of the same relief, $\max(0,\ 1 - n/8.4)$. Here $n$ is the length of tube behind the step
+  over the step's height, so past 8.4 heights it keeps none. Without it the
   drag would jump as the tube starts to show. The 8.4 is twice the table's shortest length. HPR Sim uses it at every speed, its choice.
-- So behind a boattail the 2 leans toward less drag and a higher apogee. Take a body tapering from 98 mm (3.9 in) to 60 mm (2.4 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube
-  showing. Compared with one length in place of two, the two drags differ by 0.4% to 2.3% from Mach 0.3 to 2, and HPR Sim's is the lower. Which is right is unmeasured.
-- Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law.
-- Two drops close together are one: the wall behind them counts by how deep it lies below the first drop's edge. So a
+- So behind a boattail that narrows by much, the 2 leans toward less drag and a higher apogee. Take a body that tapers from 98 mm (3.9 in) to 60 mm (2.4 in)
+  over 120 mm (4.7 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube showing. HPR Sim's drag there is 2% to 4% lower, from Mach 0.3 to 2, than if both shares ended at one
+  length in place of two. Which is right is unmeasured. The test `behind_a_boattail_the_longer_share_is_the_lower_drag` holds it. A slight boattail relieves
+  its base less than the law does, and there the ring leans the other way.
+- Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law. The small
+  base's part shrinks by the same share of the ring.
+- A step down that sits in the still-open wake of one ahead of it counts from that one: each length of wall is divided by how far it lies below that first edge. So a
   drop drawn as two parts has the same share as in one, and a hairline lip ahead of it changes nothing. Each drop
   still takes the law at its own height.
-- It applies to a body tube drawn at the tail. An inner tube, such as a motor mount that sticks out, adds no step and no drag.
+- A slope down steeper than 45° counts as base only by how much of a step it is (below), and starts with some wall already behind it: one step
+  height where it is half a step. That, too, is HPR Sim's choice.
 
 **Slopes.** A slope up, such as a shoulder or a chamfered band, drags the lesser of its own drag and
 that of a step as tall, but for the thin stem's share above. A slope down steeper than 45° keeps
@@ -4235,9 +4243,10 @@ rocket. Where it reads low, as on Hopko's laps at Mach 1.25, the apogee comes ou
   more speeds.
 - *A step down faster than sound* meets the base drag's cap from 2.5% to 7% of the layer past Mach 1.4. The
   cap reads as much as 15% under the law at 5% of the layer and more above, so a step down leans low.
-- *A ring near the tail* has no rocket behind it in any of these. The same report put thin plates of 1, 2, 4 and 6 step heights behind a
+- *A ring near the tail* has no rocket behind it in any of these. The same report put thin plates 1, 2, 4 and 6 step heights long behind a
   blunt base ([NQC63] Fig. 36, p. 53). Each took the base's suction down toward a step's with a long wall. From Mach 0.4 to 0.9
-  they left 16% to 79% of that difference, where HPR Sim's share is 50% to 95%. So behind a flat tail the rule's drag reads high there, and the apogee low.
+  they left 16% to 79% of the extra suction a bare base has over that step, where HPR Sim's share is 50% to 95%, and more than the plate's at every length and
+  speed tested (the test `a_short_stub_keeps_more_of_the_base_than_a_measured_plate`). So behind a flat tail the rule's drag reads high there, and the apogee low.
   Near Mach 1 the check turns the other way. From just below Mach 1 to 1.1 most of the plates left more suction than the rule, and the
   shorter ones more than the bare base had, which HPR Sim never goes past. There it may read low, and the apogee high.
   Those tests are of flat shapes. Saile, Kühl and Gülhan (2019) saw the flow come back within 4 heights behind a step on a cylinder, from Mach

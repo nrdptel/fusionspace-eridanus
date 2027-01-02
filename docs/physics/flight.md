@@ -1089,7 +1089,7 @@ logs by a tenth of a percentage point or less. The *compared first* flights are 
 flights compared as soon as they were flown; the *predicted first* are the five whose
 predictions were published before their comparison. On the seven compared first the phase brings
 the mean absolute apogee error down by 0.0964 percentage points, from 6.5% to 6.4%. On the five predicted first, and on
-the private collection's 60 logged flights, it raises it by 0.0010 and 0.0043 percentage points.
+the private collection's 60 logged flights, it raises it by 0.0010 and 0.0044 percentage points.
 No real flight's landing point is compared yet, so this measures apogees only. On this
 measurement the phase became [the default](../decisions-and-roadmap.md#m1-14b15), so the
 real-flight reports now fly it; *guided* below is the flight with the phase turned off.

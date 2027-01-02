@@ -68,8 +68,8 @@
 //! ([`open_share`]). Twice is HPR Sim's choice, toward more drag behind a flat tail: from Mach 0.4 to 0.9 it keeps the
 //! share above what the report's plates behind a blunt base left (Fig. 36; the test
 //! `a_short_stub_keeps_more_of_the_base_than_a_measured_plate`). From just below Mach 1 to 1.1 most of the plates left more
-//! than it keeps, so there it may read low. Behind a boattail the open share takes the boattail's relief, less than the law gives on
-//! most, so there the 2 leans toward less drag and a higher apogee (the test `behind_a_boattail_the_longer_share_is_the_lower_drag`).
+//! than it keeps, so there it may read low. Behind a boattail the open share takes the boattail's relief. Where that leaves less than the law
+//! gives, as behind one that narrows by much, the 2 leans toward less drag and a higher apogee (the test `behind_a_boattail_the_longer_share_is_the_lower_drag`).
 //!
 //! **A slope up** never drags more than a step as tall: the shoulder's own drag clear of the layer or
 //! the law, whichever is less. Gaudet and Winter's chamfers (Fig. 8) kept 0.3 to 0.6 of the square
