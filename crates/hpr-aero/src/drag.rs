@@ -1300,6 +1300,10 @@ pub(crate) fn couple_afterbody(
         } else {
             0.0
         };
+        // The part's fore end covers the drops it stands out from before its own slope takes anything from them.
+        for &i in &live {
+            corners[i].pass((r0, r0), 0.0);
+        }
         // No wall for a step, and no end of it for a 45° slope, which is no step.
         let heights = 1.0 / likeness - 1.0;
         // One with a wall too long to be open by itself may still be in the open wake of a corner ahead.
@@ -4584,7 +4588,7 @@ mod tests {
             close(d.base, want, 1e-9, "midway");
         }
 
-        // Two drops part open: the first, 4 mm with 10 mm of wall and then 8 mm behind it, holds more than the second.
+        // Two drops part open: the first, 4 mm with 10 mm of wall and then 8 mm behind it, and the second, 4 mm with 8 mm.
         let m = bare_airframe(vec![
             tail(end),
             tube("a", 0.01, 0.031),
@@ -4765,11 +4769,21 @@ mod tests {
         }
     }
 
-    /// The drag near these tails has no jump: narrowing any one radius or lengthening any one part by a tenth of a nanometer
-    /// moves the whole drag by less than 0.01%. Behind a boattail stand up to five random parts, with level, hairline, steep, flared and covered ones
-    /// among them, drawn from a fixed seed. None is shorter than 5 micrometers: on a shorter one that move is a change of angle.
-    #[test]
-    fn no_random_tail_jumps_as_a_radius_or_a_length_moves_a_little() {
+    /// A body's parts behind [`bare_airframe`]'s tube, each as its length and its radii ahead and behind, m.
+    type Tail3 = Vec<(f64, f64, f64)>;
+
+    fn with_tail(parts: &Tail3) -> AeroModel {
+        let parts = parts.iter().enumerate();
+        bare_airframe(
+            parts
+                .map(|(i, &(l, a, b))| component(&format!("p{i}"), body_part(l, a, b), None))
+                .collect(),
+        )
+    }
+
+    /// A boattail and up to five random parts behind it, with level, hairline, steep, flared and covered ones among
+    /// them, drawn from a fixed seed. None is shorter than 5 micrometers.
+    fn random_tails(count: usize) -> Vec<Tail3> {
         let mut state = 2298_u64;
         let mut unit = move || {
             // SplitMix64 (Steele, Lea and Flood 2014).
@@ -4779,16 +4793,7 @@ mod tests {
             z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
             ((z ^ (z >> 31)) >> 11) as f64 / (1_u64 << 53) as f64
         };
-        let small = 1e-10;
-        let build = |parts: &[(f64, f64, f64)]| {
-            let parts = parts.iter().enumerate();
-            bare_airframe(
-                parts
-                    .map(|(i, &(l, a, b))| component(&format!("p{i}"), body_part(l, a, b), None))
-                    .collect(),
-            )
-        };
-        for _ in 0..600 {
+        let mut tail = || {
             let mut parts = vec![(0.1, 0.049_f64, 0.035)];
             let mut radius = 0.035;
             for _ in 0..1 + (unit() * 5.0) as usize {
@@ -4806,7 +4811,31 @@ mod tests {
                 parts.push((scale * (0.5 + unit()), fore, aft));
                 radius = aft;
             }
-            let here = build(&parts);
+            parts
+        };
+        (0..count).map(|_| tail()).collect()
+    }
+
+    /// The most the whole drag of `there` differs from that of `here` at five Mach numbers, as a share of it.
+    fn largest_change(here: &AeroModel, there: &AeroModel) -> f64 {
+        let drag = |m: &AeroModel, mach: f64| {
+            m.drag(&Flow::axial(mach), &DragConditions::coasting(mach * 2.33e7))
+                .unwrap()
+                .zero_lift_coefficient
+        };
+        [0.3, 0.8, 1.05, 1.5, 2.5]
+            .map(|mach| (drag(there, mach) / drag(here, mach) - 1.0).abs())
+            .into_iter()
+            .fold(0.0, f64::max)
+    }
+
+    /// The drag near these tails has no jump: narrowing any one radius or lengthening any one part by a tenth of a nanometer
+    /// moves the whole drag by less than 0.01%. On a part under 5 micrometers long that move would be a change of angle.
+    #[test]
+    fn no_random_tail_jumps_as_a_radius_or_a_length_moves_a_little() {
+        let small = 1e-10;
+        for parts in random_tails(600) {
+            let here = with_tail(&parts);
             for at in 0..3 * parts.len() {
                 let mut moved = parts.clone();
                 let part = &mut moved[at / 3];
@@ -4815,15 +4844,28 @@ mod tests {
                     1 => part.1 -= small,
                     _ => part.2 -= small,
                 }
-                let there = build(&moved);
-                for mach in [0.3, 0.8, 1.05, 1.5, 2.5] {
-                    let drag = |m: &AeroModel| {
-                        m.drag(&Flow::axial(mach), &DragConditions::coasting(mach * 2.33e7))
-                            .unwrap()
-                            .zero_lift_coefficient
-                    };
-                    let jump = (drag(&there) / drag(&here) - 1.0).abs();
-                    assert!(jump < 1e-4, "Mach {mach}: {jump:e}, {parts:?} {moved:?}");
+                let jump = largest_change(&here, &with_tail(&moved));
+                assert!(jump < 1e-4, "{jump:e}, {parts:?} {moved:?}");
+            }
+        }
+    }
+
+    /// Nor does a hairline piece move it, wherever it stands: a tube a nanometer long, level with the part ahead or up to a
+    /// tenth of a micrometer narrower. So a steep cone that stands out from that hairline drop takes nothing from it.
+    #[test]
+    fn no_random_tail_jumps_as_a_hairline_piece_is_added() {
+        // A cone behind a boattail, 11 mm wider than its end.
+        let mut tails = vec![vec![(0.1, 0.049, 0.02), (0.003, 0.031, 0.02)]];
+        tails.extend(random_tails(600));
+        for parts in tails {
+            let here = with_tail(&parts);
+            for at in 1..=parts.len() {
+                for narrower in [0.0, 1e-9, 1e-7] {
+                    let mut moved = parts.clone();
+                    let radius = parts[at - 1].2 - narrower;
+                    moved.insert(at, (1e-9, radius, radius));
+                    let jump = largest_change(&here, &with_tail(&moved));
+                    assert!(jump < 1e-4, "{jump:e}, {parts:?} {moved:?}");
                 }
             }
         }

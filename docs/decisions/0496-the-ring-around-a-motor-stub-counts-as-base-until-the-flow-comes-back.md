@@ -49,6 +49,7 @@ at Mach 0.3. Drag that reads low puts the apogee high, the side that flatters.
 meets it at two lengths, from Mach 0.1 to 2. Behind a boattail the ring starts at the relieved base's drag, which can be less than the law's.
 Two stubs in a row, a drop drawn as two, a steep slope in place of a step and a stub behind a boattail all have the share of
 their simpler shapes as a length goes to nothing. On 600 random tails, narrowing any one radius or lengthening any one part by a tenth of a nanometer moves the whole drag by less than 0.01%.
+So does a piece a nanometer long put at any joint of them, level or up to a tenth of a micrometer narrower.
 One small step can be left as a tube starts to show: behind two boattails in a row, with the base under about a quarter of one's fore diameter, from Mach 0.8 to about 2.7. No test sizes it. Setting the factor to 1 fails the test that pins the side.
 
 **What is open.** Both figures are of flat shapes. Around a cylinder the flow came back
