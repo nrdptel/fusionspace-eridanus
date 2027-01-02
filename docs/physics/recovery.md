@@ -1311,10 +1311,10 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
 
 - 49 flights: all 53 less the *Base drag hack*'s three and one of *Pods-\-powered with recovery
   deployment* (both below). The landing speed is +0.00% to +0.02% off
-  OpenRocket's, and the flight time −5.14% to +2.90% (2.12% on average, either way). Most are
+  OpenRocket's, and the flight time −5.14% to +2.90% (2.14% on average, either way). Most are
   shorter than OpenRocket's, since HPR Sim's rocket climbs less high. Among them
   are two of *Pods-\-powered with recovery deployment*. On its booster's flight, the two pods'
-  parachutes open at launch + 5.35 s in both programs, and the flight time is −2.32% off.
+  parachutes open at launch + 5.35 s in both programs, and the flight time is −2.68% off.
 - One of the 49 misses the flight time's target: *Three stage low power rocket* on C6-7, C6-0,
   C6-0, at −5.14%. Its apogee is 5.39% below OpenRocket's
   ([Staging](staging.md#against-openrocket)), so it has less far to fall. It lands within 0.009% of

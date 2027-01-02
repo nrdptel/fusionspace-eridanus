@@ -43,12 +43,15 @@ use hpr_design::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::afterbody::Boattail;
+use crate::afterbody::{Boattail, boattail_base_pressure_ratio};
 use crate::body::BodyGeometry;
 use crate::error::{AeroError, check_dimension, check_mach};
 use crate::fins::FinGeometry;
 use crate::nose_drag::PressureDragCurve;
-use crate::step_drag::{LayerStep, StepFacing, may_be_open, open_share, step_likeness};
+use crate::step_drag::{
+    LayerStep, SOONEST_CLOSED_HEIGHTS, StepFacing, may_be_open, open_share, step_likeness,
+    wall_heights,
+};
 use crate::tube_fins::TUBE_FIN_MACH_LIMIT;
 
 /// Reynolds number below which the friction formulas no longer hold and the coefficient is held
@@ -834,7 +837,7 @@ impl BaseBehindBoattail {
 }
 
 /// A step down in radius with little of the body behind it: part of its ring is still the body's
-/// base ([`crate::step_drag::open_share`]), such as the ring around a motor tube that sticks out of a flat tail.
+/// base ([`open_share`]), such as the ring around a motor tube that sticks out of a flat tail.
 ///
 /// That part drags as the base would if the body ended at the step: the base drag coefficient, less the relief of
 /// any boattail ahead. The rest drags as a step in a wall. So as the tube behind the step goes to
@@ -842,61 +845,76 @@ impl BaseBehindBoattail {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct TailStep {
-    /// The step's drop in radius, m.
-    pub height_m: f64,
-    /// The length of body behind it, m.
-    pub length_m: f64,
+    /// The wall behind it to the body's end, in step heights: each length over how deep it lies below
+    /// the step's outer radius. A step inside the wake of one ahead counts from that one.
+    pub wall_heights: f64,
     /// The share of its ring outside the widest part behind it, from 0 to 1: only that much looks
     /// out at the wake.
     pub bare_share: f64,
-    /// How much of a step it is: 1 with no length, less for a steep slope, 0 from 45° down.
-    pub likeness: f64,
-    /// The relief of a base where the step is, were the body to end there. `None` for none.
-    pub base: Option<TailBase>,
+    /// What the boattails ahead leave of the drag of a base where the step is. `None` for all of it.
+    pub base: Option<BaseRelief>,
 }
 
 impl TailStep {
-    /// The part of the ring that is base at `mach`.
-    fn open(&self, mach: f64) -> Result<f64, AeroError> {
-        Ok(self.bare_share * open_share(self.height_m, self.length_m, mach)?)
+    /// The part of the ring that is base at `mach`, and what the boattails leave of its drag.
+    fn open(&self, mach: f64) -> Result<(f64, f64), AeroError> {
+        let share = self.bare_share * open_share(self.wall_heights, mach)?;
+        let relief = self.base.as_ref().map_or(Ok(1.0), |b| b.relief(mach))?;
+        Ok((share, relief))
     }
 }
 
-/// What the boattails and steps ahead leave of the drag of a base, on a body that ends there.
+/// The relief of a base from every boattail ahead together, for a step down near the tail
+/// ([`TailStep`]) and the base behind it: what one boattail would give with their shares added up and the mean of
+/// their `√(area ratio)`, each by its share.
 ///
-/// A step just ahead is part of the same base, so the base keeps that much of the relief the body
-/// would have had ending at the step ([`TailStep`]). With several, the foremost counts first.
-#[derive(Debug, Clone, PartialEq, Serialize, Default)]
+/// That is the same as each boattail's relief apart to Mach 0.8, where a base's drag goes by `√(area ratio)`, and at any speed
+/// with one boattail ahead.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[non_exhaustive]
-pub struct TailBase {
-    /// The boattails it takes relief from.
-    pub behind: Option<BaseBehindBoattail>,
-    /// The steps ahead that it may share a wake with, fore to aft, each with its own `base` holding
-    /// only the boattails ahead of that step.
-    pub steps: Vec<TailStep>,
+pub struct BaseRelief {
+    /// The boattails' share of the flow that is still on them, from 0 to 1.
+    pub weight: f64,
+    /// The base's area over the boattail's fore area, at most 1.
+    pub area_ratio: f64,
 }
 
-impl TailBase {
+impl BaseRelief {
+    /// From the sums of the shares and of the shares times `√(area ratio)`.
+    fn new(weight: f64, rooted: f64) -> Option<Self> {
+        (weight > 0.0).then(|| Self {
+            weight: weight.min(1.0),
+            area_ratio: (rooted / weight).powi(2).min(1.0),
+        })
+    }
+
+    /// The relief `tails` give a base of `base_m2`.
+    fn behind(tails: &[Tail], base_m2: f64) -> Option<Self> {
+        let (mut weight, mut rooted) = (0.0, 0.0);
+        for t in tails {
+            // A boattail the flow has left gives none.
+            let share = t.hold() * (1.0 - t.cone.separation_weight);
+            weight += share;
+            rooted += share * t.base_area_ratio(base_m2).sqrt();
+        }
+        Self::new(weight, rooted)
+    }
+
     /// What is left of the base's drag at `mach`, from 0 to 1.
     fn relief(&self, mach: f64) -> Result<f64, AeroError> {
-        tail_relief(self.behind.as_ref(), &self.steps, mach)
+        Ok(1.0 - self.weight * (1.0 - boattail_base_pressure_ratio(mach, self.area_ratio)?))
     }
 }
 
-/// [`TailBase`]'s relief, from its two parts.
-fn tail_relief(
-    behind: Option<&BaseBehindBoattail>,
-    steps: &[TailStep],
-    mach: f64,
-) -> Result<f64, AeroError> {
-    let own = |behind: Option<&BaseBehindBoattail>| behind.map_or(Ok(1.0), |b| b.relief(mach));
-    let mut relief = own(behind)?;
-    for step in steps.iter().rev() {
-        let open = step.likeness * step.open(mach)?;
-        let there = own(step.base.as_ref().and_then(|b| b.behind.as_ref()))?;
-        relief = open * there + (1.0 - open) * relief;
-    }
-    Ok(relief)
+/// An aft base just behind steps down: part of it is still the base the body would have had, ending at one of them
+/// ([`TailStep`]), and keeps that one's relief.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[non_exhaustive]
+pub struct BaseBehindStep {
+    /// How much of the base's relief is theirs, from 0 to 1. The rest is its own.
+    pub share: f64,
+    /// The relief of the bases at the steps together. `None` for none.
+    pub base: Option<BaseRelief>,
 }
 
 /// A boattail the aft base takes relief from ([`BaseBehindBoattail`]).
@@ -1002,6 +1020,12 @@ impl Tail {
         self.share * gap_weight(self.fade_m, self.fall_m) * self.lip
     }
 
+    /// The area of a base of `base_m2` over the cone's fore area, at most 1.
+    fn base_area_ratio(&self, base_m2: f64) -> f64 {
+        let fore = self.cone.fore_diameter_m;
+        (base_m2 / (0.25 * std::f64::consts::PI * fore * fore)).min(1.0)
+    }
+
     /// The same state as `other` but for the share: the two may be added.
     fn same_as(&self, other: &Self) -> bool {
         Self {
@@ -1049,12 +1073,7 @@ fn base_behind(tails: &[Tail], base_m2: f64) -> Option<BaseBehindBoattail> {
             Some(same) => same.weight += t.hold(),
             None => sources.push(ReliefSource {
                 boattail: t.cone,
-                area_ratio: (base_m2
-                    / (0.25
-                        * std::f64::consts::PI
-                        * t.cone.fore_diameter_m
-                        * t.cone.fore_diameter_m))
-                    .min(1.0),
+                area_ratio: t.base_area_ratio(base_m2),
                 weight: t.hold(),
             }),
         }
@@ -1065,73 +1084,87 @@ fn base_behind(tails: &[Tail], base_m2: f64) -> Option<BaseBehindBoattail> {
 /// A drop in radius [`couple_afterbody`] has passed: a step down, or a slope steep enough to be
 /// part of one.
 struct Corner {
-    /// The index of the component's terms.
-    term: usize,
+    /// The component's place among the bodies.
+    body: usize,
     /// Whether it is the component's own slope, not the step at its fore end.
     own: bool,
-    /// Its fore end, m behind the body's front.
-    fore_m: f64,
-    /// Its aft end, m behind the body's front.
-    aft_m: f64,
     /// The radii ahead of it and behind it, m.
     radii_m: (f64, f64),
-    /// The boattails ahead, for a base at its fore end.
-    behind: Option<BaseBehindBoattail>,
+    /// The wall behind it so far, in heights ([`wall_heights`]).
+    heights: f64,
+    /// What the boattails ahead give a base at its fore end.
+    behind: Option<BaseRelief>,
+    /// The same with the corners ahead of it counted in ([`behind_steps`]).
+    relief: Option<BaseRelief>,
 }
 
 impl Corner {
-    fn height_m(&self) -> f64 {
-        self.radii_m.0 - self.radii_m.1
-    }
-
-    /// It as a [`TailStep`] on a body that ends at `end_m`, whose parts end at `ends`, each `(x, its
-    /// larger radius)`.
-    fn tail_step(&self, end_m: f64, ends: &[(f64, f64)], base: Option<TailBase>) -> TailStep {
-        let (fore, aft) = self.radii_m;
-        let widest = ends
-            .iter()
-            .filter(|(x, _)| *x > self.aft_m && *x <= end_m)
-            .fold(aft, |widest, (_, r)| widest.max(*r));
-        TailStep {
-            height_m: self.height_m(),
-            length_m: (end_m - self.aft_m).max(0.0),
-            bare_share: ((fore * fore - widest * widest) / (fore * fore - aft * aft))
-                .clamp(0.0, 1.0),
-            likeness: step_likeness((self.aft_m - self.fore_m) / (2.0 * self.height_m())),
-            base,
-        }
+    /// How much of the base behind it is still the base of a body that ends at it: all of it at the corner,
+    /// falling in a straight line to none at twice the shortest reattachment length. The shortest, at
+    /// every speed, so the relief of a boattail ahead fades soonest and the drag errs high.
+    fn hold(&self) -> f64 {
+        (1.0 - self.heights / SOONEST_CLOSED_HEIGHTS).max(0.0)
     }
 }
 
-/// The relief of a base at `end_m`, with `behind` the boattails ahead of it and `corners` the drops ahead.
-/// `None` where nothing ahead gives any: then the base keeps its whole drag.
-fn tail_base(
-    behind: Option<BaseBehindBoattail>,
-    corners: &[Corner],
-    end_m: f64,
-    ends: &[(f64, f64)],
-) -> Option<TailBase> {
-    let near = |c: &&Corner| may_be_open(c.height_m(), (end_m - c.aft_m).max(0.0));
-    let gives = |b: &Option<BaseBehindBoattail>| {
-        b.iter()
-            .flat_map(|b| &b.sources)
-            .any(|s| s.boattail.length_m > STEP_LENGTH_RATIO * s.boattail.fore_diameter_m)
-    };
-    if !gives(&behind) && !corners.iter().filter(near).any(|c| gives(&c.behind)) {
-        return None;
+/// What the open `corners` ahead give a base here: a base just behind a drop is part of the base the body would have
+/// had there, so it takes that one's relief by [`Corner::hold`], the foremost drop first. `None` with none
+/// that near.
+fn behind_steps(corners: &[Corner], live: &[usize]) -> Option<BaseBehindStep> {
+    let (mut left, mut weight, mut rooted) = (1.0, 0.0, 0.0);
+    for corner in live.iter().map(|&i| &corners[i]) {
+        let hold = corner.hold();
+        if let Some(b) = corner.behind {
+            weight += left * hold * b.weight;
+            rooted += left * hold * b.weight * b.area_ratio.sqrt();
+        }
+        left *= 1.0 - hold;
+        if left <= 0.0 {
+            break;
+        }
     }
-    let steps = corners
-        .iter()
-        .filter(near)
-        .map(|c| {
-            let there = TailBase {
-                behind: c.behind.clone(),
-                steps: Vec::new(),
+    let share = 1.0 - left;
+    (share > 0.0).then(|| BaseBehindStep {
+        share,
+        // Over `share`, the relief of that part alone.
+        base: BaseRelief::new(weight / share, rooted / share),
+    })
+}
+
+/// A [`Corner`] with `heights` of wall behind it, where a base would be `base_m2`, before the flow
+/// reaches it.
+fn corner(
+    (body, own): (usize, bool),
+    radii_m: (f64, f64),
+    heights: f64,
+    tails: &[Tail],
+    corners: &[Corner],
+    live: &[usize],
+) -> Corner {
+    let behind = BaseRelief::behind(tails, std::f64::consts::PI * radii_m.0 * radii_m.0);
+    let relief = match behind_steps(corners, live) {
+        Some(steps) => {
+            let sums = |b: Option<BaseRelief>, part: f64| {
+                b.map_or((0.0, 0.0), |b| {
+                    (part * b.weight, part * b.weight * b.area_ratio.sqrt())
+                })
             };
-            c.tail_step(end_m, ends, Some(there))
-        })
-        .collect();
-    Some(TailBase { behind, steps })
+            let (theirs, own) = (
+                sums(steps.base, steps.share),
+                sums(behind, 1.0 - steps.share),
+            );
+            BaseRelief::new(theirs.0 + own.0, theirs.1 + own.1)
+        }
+        None => behind,
+    };
+    Corner {
+        body,
+        own,
+        radii_m,
+        heights,
+        behind,
+        relief,
+    }
 }
 
 /// Couples a rocket's afterbody terms once every body component is built: each narrowing
@@ -1149,6 +1182,10 @@ fn tail_base(
 /// there are at most as many as pairs of parts. So a part narrowing by nothing is a tube, a part
 /// of no length is a step, every weight is continuous in the geometry, and a small change in a
 /// radius or a length changes the drag a little.
+///
+/// A step down or a steep slope near the body's end is part base ([`TailStep`]). Each keeps what a base there would
+/// take from the tails, and the wall behind it in heights ([`wall_heights`]); the aft base takes the relief of those just ahead
+/// ([`BaseBehindStep`]).
 pub(crate) fn couple_afterbody(
     terms: &mut [ComponentDragTerms],
     bodies: &[(usize, BodyGeometry)],
@@ -1158,9 +1195,11 @@ pub(crate) fn couple_afterbody(
     let radius = |area: f64| (area / PI).sqrt();
     let mut tails: Vec<Tail> = Vec::new();
     let mut corners: Vec<Corner> = Vec::new();
+    // The corners that may still be open, fore to aft.
+    let mut live: Vec<usize> = Vec::new();
     let mut x = 0.0;
     let mut previous_aft_radius: Option<f64> = None;
-    for (index, geometry) in bodies {
+    for (body, (index, geometry)) in bodies.iter().enumerate() {
         let (x0, x1) = (x, x + geometry.length_m);
         let (r0, r1) = (radius(geometry.fore_area_m2), radius(geometry.aft_area_m2));
         x = x1;
@@ -1170,14 +1209,9 @@ pub(crate) fn couple_afterbody(
         let terms = &mut terms[*index];
         let mut wake: Option<WakeTerm> = None;
         if r0 < before {
-            corners.push(Corner {
-                term: *index,
-                own: false,
-                fore_m: x0,
-                aft_m: x0,
-                radii_m: (before, r0),
-                behind: base_behind(&tails, PI * before * before),
-            });
+            let corner = corner((body, false), (before, r0), 0.0, &tails, &corners, &live);
+            live.push(corners.len());
+            corners.push(corner);
             // A step down: a corner the flow separates at, and a boattail of no length.
             for t in &mut tails {
                 t.fade_m += 2.0 * (before - r0);
@@ -1204,15 +1238,23 @@ pub(crate) fn couple_afterbody(
             });
         }
         tails.retain(|t| t.hold() > 0.0);
-        if r1 < r0 && step_likeness(geometry.length_m / (2.0 * (r0 - r1))) > 0.0 {
-            corners.push(Corner {
-                term: *index,
-                own: true,
-                fore_m: x0,
-                aft_m: x1,
-                radii_m: (r0, r1),
-                behind: base_behind(&tails, geometry.fore_area_m2),
-            });
+        let likeness = if r1 < r0 {
+            step_likeness(geometry.length_m / (2.0 * (r0 - r1)))
+        } else {
+            0.0
+        };
+        // No wall for a step, and no end of it for a 45° slope, which is no step.
+        let heights = 1.0 / likeness - 1.0;
+        let slope = may_be_open(heights)
+            .then(|| corner((body, true), (r0, r1), heights, &tails, &corners, &live));
+        live.retain(|&i| {
+            let corner = &mut corners[i];
+            corner.heights += wall_heights(corner.radii_m.0, (r0, r1), geometry.length_m);
+            may_be_open(corner.heights)
+        });
+        if let Some(slope) = slope {
+            live.push(corners.len());
+            corners.push(slope);
         }
         if geometry.aft_area_m2 > geometry.fore_area_m2 {
             // A shoulder: a lip, by its top; then its length fades the tails.
@@ -1287,35 +1329,53 @@ pub(crate) fn couple_afterbody(
     }
     // The aft base, if the last body component is in a boattail's tail, and the steps down near it.
     if let Some((index, geometry)) = bodies.last() {
-        let behind = if geometry.aft_area_m2 > 0.0 {
-            base_behind(&tails, geometry.aft_area_m2)
-        } else {
-            None
-        };
-        let ends: Vec<(f64, f64)> = bodies
-            .iter()
-            .scan(0.0, |x, (_, g)| {
-                *x += g.length_m;
-                Some((*x, radius(g.fore_area_m2.max(g.aft_area_m2))))
-            })
-            .collect();
-        for (i, corner) in corners.iter().enumerate() {
-            if !may_be_open(corner.height_m(), x - corner.aft_m) {
-                continue;
-            }
-            let base = tail_base(corner.behind.clone(), &corners[..i], corner.fore_m, &ends);
-            let tail = corner.tail_step(x, &ends, base);
-            if corner.own {
-                terms[corner.term].own_tail = Some(tail);
-            } else {
-                terms[corner.term].fore_tail = Some(tail);
-            }
+        if geometry.aft_area_m2 > 0.0 {
+            let terms = &mut terms[*index];
+            terms.base_behind = base_behind(&tails, geometry.aft_area_m2);
+            terms.base_behind_step = behind_steps(&corners, &live)
+                .filter(|s| s.base.is_some() || terms.base_behind.is_some());
         }
-        let base = tail_base(behind.clone(), &corners, x, &ends);
-        terms[*index].base_steps = base.map_or_else(Vec::new, |b| b.steps);
-        terms[*index].base_behind = behind;
     }
+    tail_steps(terms, bodies, &corners);
     Ok(())
+}
+
+/// Gives each step down near the tail its [`TailStep`], from the `corners` [`couple_afterbody`] passed on its way to
+/// the body's end.
+fn tail_steps(
+    terms: &mut [ComponentDragTerms],
+    bodies: &[(usize, BodyGeometry)],
+    corners: &[Corner],
+) {
+    use std::f64::consts::PI;
+    // The widest radius of each part and all behind it, and none behind the last.
+    let mut widest = vec![0.0_f64; bodies.len() + 1];
+    for (i, (_, g)) in bodies.iter().enumerate().rev() {
+        widest[i] = widest[i + 1].max((g.fore_area_m2.max(g.aft_area_m2) / PI).sqrt());
+    }
+    // A ring inside an open wake is in it, so it counts from the corner with the least wall behind.
+    let mut heights = f64::INFINITY;
+    for corner in corners {
+        heights = heights.min(corner.heights);
+        let (fore, aft) = corner.radii_m;
+        let covered = aft.max(widest[corner.body + usize::from(corner.own)]);
+        let bare_share = ((fore * fore - covered * covered) / (fore * fore - aft * aft)).min(1.0);
+        if !(may_be_open(heights) && bare_share > 0.0) {
+            continue;
+        }
+        let tail = TailStep {
+            wall_heights: heights,
+            bare_share,
+            base: corner.relief,
+        };
+        // `corner.body` is a place in `bodies`, whose indices are into `terms`.
+        let terms = &mut terms[bodies[corner.body].0];
+        if corner.own {
+            terms.own_tail = Some(tail);
+        } else {
+            terms.fore_tail = Some(tail);
+        }
+    }
 }
 
 /// A component's precomputed drag terms, built by [`crate::AeroModel::new`]. Areas are divided by
@@ -1379,9 +1439,8 @@ pub struct ComponentDragTerms {
     /// only parts between that leave some: the base drag's factor
     /// ([`Boattail::base_pressure_ratio`], [`BaseBehindBoattail`]).
     pub base_behind: Option<BaseBehindBoattail>,
-    /// The steps down just ahead of the aft base, which then shares a wake with their rings and
-    /// keeps part of the relief the body would have had ending there. Empty with no boattail ahead.
-    pub base_steps: Vec<TailStep>,
+    /// The relief the aft base keeps from a step down just ahead, whose ring it shares a wake with.
+    pub base_behind_step: Option<BaseBehindStep>,
     /// The step down at the fore end, when it is near enough the tail to be part base.
     pub fore_tail: Option<TailStep>,
     /// The same for the component's own slope, where it is steeper than 45°.
@@ -1428,7 +1487,7 @@ impl ComponentDragTerms {
             boattail: None,
             in_wake_of: None,
             base_behind: None,
-            base_steps: Vec::new(),
+            base_behind_step: None,
             fore_tail: None,
             own_tail: None,
             fins: None,
@@ -1651,7 +1710,7 @@ impl ComponentDragTerms {
             boattail: None,
             in_wake_of: None,
             base_behind: None,
-            base_steps: Vec::new(),
+            base_behind_step: None,
             fore_tail: None,
             own_tail: None,
             fins: None,
@@ -1672,13 +1731,7 @@ impl ComponentDragTerms {
         clear: f64,
     ) -> Result<f64, AeroError> {
         let Some(step) = step else { return Ok(1.0) };
-        let open = match tail {
-            Some(tail) => {
-                let relief = tail.base.as_ref().map_or(Ok(1.0), |b| b.relief(mach))?;
-                (tail.open(mach)?, relief)
-            }
-            None => (0.0, 1.0),
-        };
+        let open = tail.map_or(Ok((0.0, 1.0)), |t| t.open(mach))?;
         step.factor(reynolds_per_m, mach, clear, open)
     }
 
@@ -1818,9 +1871,15 @@ impl ComponentDragTerms {
         } else {
             0.0
         };
-        // The base takes each boattail's relief by its share of the flow, and shares the wake of a
-        // step just ahead of it.
-        let relief = tail_relief(self.base_behind.as_ref(), &self.base_steps, mach)?;
+        // The base takes each boattail's relief by its share of the flow.
+        let mut relief = match &self.base_behind {
+            Some(behind) => behind.relief(mach)?,
+            None => 1.0,
+        };
+        if let Some(step) = &self.base_behind_step {
+            let there = step.base.map_or(Ok(1.0), |b| b.relief(mach))?;
+            relief = step.share * there + (1.0 - step.share) * relief;
+        }
         // The whole base, coasting or under power: measured jets leave its drag near the coasting
         // value (ADR-491).
         let base = base_coefficient * relief * self.base_area_m2 / reference_area_m2;
@@ -4260,7 +4319,7 @@ mod tests {
     /// Issue #2298: the ring around a motor tube sticking out of a flat tail is part of the base while
     /// little of the tube shows. The drag starts at the flat tail's, falls without a jump or a rise as the
     /// tube lengthens, and never below the law for a step with a wall behind it, which it meets at
-    /// twice the reattachment length. So it errs toward more drag, a lower apogee.
+    /// twice the reattachment length.
     #[test]
     fn a_short_motor_stub_keeps_the_flat_tails_drag() {
         let motor = 0.027;
@@ -4340,7 +4399,7 @@ mod tests {
                 100.0 * fall / whole
             };
             for (mach, (share, less)) in [0.3, 0.8].into_iter().zip(want) {
-                let base = 100.0 * open_share(0.022, length, mach).unwrap();
+                let base = 100.0 * open_share(length / 0.022, mach).unwrap();
                 assert!(
                     (base - share).abs() < 0.051,
                     "{length} m, Mach {mach}: {base}"
@@ -4374,13 +4433,26 @@ mod tests {
             };
             let tiny = 1e-9;
             near(vec![tail(), tube("m", tiny, motor)], want, "one step");
+            let second =
+                pressure_and_base(&bare_airframe(vec![tail(), tube("m", 0.02, motor)]), mach);
             let two = |a: f64, b: f64| vec![tail(), tube("a", a, 0.031), tube("b", b, motor)];
             near(two(tiny, tiny), want, "two steps");
+            // A drop drawn as two is as much base, with the same relief, as in one.
+            let one = bare_airframe(vec![tail(), tube("m", 0.02, motor)]);
+            let one = one.drag_terms()[3].fore_tail.as_ref().unwrap();
+            let drawn = bare_airframe(two(tiny, 0.02));
+            for t in &drawn.drag_terms()[3..] {
+                let (got, want) = (
+                    t.fore_tail.as_ref().unwrap().open(mach).unwrap(),
+                    one.open(mach).unwrap(),
+                );
+                // Only the first drop's lower edge is covered, by the second's tube.
+                close(got.0, want.0, 1e-6, "share");
+                close(got.1, want.1, 1e-6, "relief");
+            }
             let first =
                 pressure_and_base(&bare_airframe(vec![tail(), tube("a", 0.02, 0.031)]), mach);
             near(two(0.02, tiny), first, "a second step alone");
-            let second =
-                pressure_and_base(&bare_airframe(vec![tail(), tube("m", 0.02, motor)]), mach);
             near(
                 vec![
                     tail(),
@@ -4393,30 +4465,216 @@ mod tests {
         }
     }
 
-    /// Only the part of a ring outside everything behind it looks out at the wake: a tail ring as wide
-    /// as the airframe closes a groove, which drags as it did. A step far up the body does too.
+    /// A boattail the flow has left, wholly or half, gives the base at a stub what it gives its own, and two in a row do
+    /// by their shares: exactly to Mach 0.8, and within 1% of the base's drag past it.
+    #[test]
+    fn a_stub_behind_a_steep_or_broken_boattail_keeps_its_base() {
+        let cone = |id: &str, l: f64, a: f64, b: f64| component(id, body_part(l, a, b), None);
+        let tails = [
+            vec![cone("half", 0.014 / 23f64.to_radians().tan(), 0.049, 0.035)],
+            vec![cone("all", 0.014 / 32f64.to_radians().tan(), 0.049, 0.035)],
+            vec![
+                cone("shallow", 0.04, 0.049, 0.045),
+                cone("steeper", 0.045, 0.045, 0.03),
+            ],
+        ];
+        for tail in tails {
+            let bare = bare_airframe(tail.clone());
+            let mut stub = tail.clone();
+            stub.push(component("m", body_part(1e-9, 0.02, 0.02), None));
+            let stub = bare_airframe(stub);
+            for mach in [0.3, 0.8, 1.5, 2.5] {
+                let (got, want) = (
+                    pressure_and_base(&stub, mach),
+                    pressure_and_base(&bare, mach),
+                );
+                let tol = if mach > 0.8 && tail.len() > 1 {
+                    0.01
+                } else {
+                    1e-6
+                };
+                let base = base_drag_coefficient(mach).unwrap();
+                assert!(
+                    (got - want).abs() < tol * base,
+                    "{} at Mach {mach}: {got} {want}",
+                    tail[0].id
+                );
+            }
+        }
+    }
+
+    /// Issue #2298: how a drop is drawn doesn't change how much of it is base. Behind a flat tail, each part of a
+    /// drop in two is open as far as the drop in one; the law still takes each at its own height, which moves the drag
+    /// by under 1%. A hairline lip ahead of a drop doesn't close its ring, at once or a little way ahead.
+    #[test]
+    fn a_motor_stub_is_as_open_however_it_is_drawn() {
+        let motor = 0.027;
+        let tube = |id: &str, l: f64, r: f64| component(id, body_part(l, r, r), None);
+        let whole = bare_airframe(vec![tube("m", 0.02, motor)]);
+        let drawn = |first| bare_airframe(vec![first, tube("m", 0.02, motor)]);
+        let two = drawn(tube("a", 1e-9, 0.04));
+        for t in &two.drag_terms()[2..] {
+            let heights = t.fore_tail.as_ref().unwrap().wall_heights;
+            close(heights, 0.02 / 0.022, 1e-6, "each part of the drop");
+        }
+        for mach in [0.3, 0.8, 1.0, 1.5] {
+            let one = pressure_and_base(&whole, mach);
+            for (first, off, what) in [
+                (tube("a", 1e-9, 0.04), 0.01, "a drop drawn as two"),
+                (tube("a", 1e-9, 0.049 - 1e-9), 1e-6, "a hairline drop first"),
+                (
+                    tube("a", 0.005, 0.049 - 1e-9),
+                    1e-3,
+                    "a hairline drop ahead",
+                ),
+                (
+                    component("a", body_part(1e-9, 0.049, 0.027), None),
+                    1e-6,
+                    "a steep slope of no length",
+                ),
+            ] {
+                let got = pressure_and_base(&drawn(first), mach);
+                assert!(
+                    (got / one - 1.0).abs() < off,
+                    "{what} at Mach {mach}: {got} {one}"
+                );
+            }
+        }
+    }
+
+    /// Only the part of a ring outside everything behind it looks out at the wake. A tail ring as wide as the
+    /// airframe closes a groove, and a step far up the body has its wall: both drag by the law. Behind a retainer
+    /// narrower than the airframe, the part of the ring outside it is base.
     #[test]
     fn a_ring_covered_from_behind_is_no_base() {
-        let m = bare_airframe(vec![
-            component("groove", body_part(0.005, 0.04, 0.04), None),
-            component("ring", body_part(0.01, 0.049, 0.049), None),
-        ]);
-        let groove = m.drag_terms()[2].fore_tail.as_ref().unwrap();
-        assert_eq!(groove.bare_share, 0.0);
-        let m = bare_airframe(vec![
-            component("motor", body_part(0.005, 0.027, 0.027), None),
-            component("retainer", body_part(0.01, 0.031, 0.031), None),
-        ]);
-        let ring = m.drag_terms()[2].fore_tail.as_ref().unwrap();
+        let (body, motor, retainer) = (0.049_f64, 0.027_f64, 0.031_f64);
+        let tube = |id: &str, l: f64, r: f64| component(id, body_part(l, r, r), None);
+        for mach in [0.3, 0.8, 1.1] {
+            let re = mach * 2.33e7;
+            let c_base = base_drag_coefficient(mach).unwrap();
+            let law = |height: f64, station: f64| {
+                crate::step_drag::step_drag_factor(
+                    StepFacing::Rearward,
+                    height,
+                    station,
+                    re,
+                    mach,
+                    c_base,
+                )
+                .unwrap()
+            };
+            // The step's own pressure drag, over what it would drag clear of the layer.
+            let kept = |m: &AeroModel| {
+                let terms = &m.drag_terms()[2];
+                terms
+                    .in_layer(terms.fore_step, terms.fore_tail.as_ref(), re, mach, c_base)
+                    .unwrap()
+            };
+            let groove = bare_airframe(vec![tube("groove", 0.005, 0.04), tube("ring", 0.01, body)]);
+            assert!(groove.drag_terms()[2].fore_tail.is_none());
+            close(kept(&groove), law(0.009, 1.3), 1e-9, "a groove");
+            let long = bare_airframe(vec![tube("aft", 0.6, motor)]);
+            assert!(long.drag_terms()[2].fore_tail.is_none());
+            close(kept(&long), law(0.022, 1.3), 1e-9, "a long wall");
+
+            let capped = bare_airframe(vec![tube("m", 0.005, motor), tube("cap", 0.01, retainer)]);
+            let bare = (body.powi(2) - retainer.powi(2)) / (body.powi(2) - motor.powi(2));
+            let open = bare * open_share(0.005 / 0.022 + 0.01 / 0.018, mach).unwrap();
+            assert!(open > 0.5);
+            let want = open + (1.0 - open) * law(0.022, 1.3);
+            close(kept(&capped), want, 1e-9, "outside the retainer");
+        }
+    }
+
+    /// A steep slope behind a flat tail is part base by how much of a step it is: wholly with no length, less the
+    /// gentler it is, and never at 45°, where it is a boattail. Nothing jumps on the way.
+    #[test]
+    fn a_steep_slope_to_a_stub_is_less_base_the_gentler_it_is() {
+        let slope = |length: f64| {
+            bare_airframe(vec![
+                component("slope", body_part(length, 0.049, 0.027), None),
+                component("m", body_part(0.005, 0.027, 0.027), None),
+            ])
+        };
+        let heights = |length: f64| {
+            let m = slope(length);
+            m.drag_terms()[2].own_tail.as_ref().map(|t| t.wall_heights)
+        };
+        close(heights(1e-9).unwrap(), 0.005 / 0.022, 1e-6, "a step");
+        // Half as long as it is tall: half a step, one height more.
         close(
-            ring.bare_share,
-            (0.049_f64.powi(2) - 0.031_f64.powi(2)) / (0.049_f64.powi(2) - 0.027_f64.powi(2)),
-            1e-12,
-            "outside the retainer",
+            heights(0.011).unwrap(),
+            1.0 + 0.005 / 0.022,
+            1e-9,
+            "half a step",
         );
-        close(ring.length_m, 0.015, 1e-12, "to the body's end");
-        let m = bare_airframe(vec![component("aft", body_part(0.6, 0.027, 0.027), None)]);
-        assert!(m.drag_terms()[2].fore_tail.is_none());
+        assert_eq!(heights(0.022), None);
+        for mach in [0.3, 0.8] {
+            let mut last = pressure_and_base(&slope(1e-9), mach);
+            for k in 1..=220 {
+                let now = pressure_and_base(&slope(1e-4 * f64::from(k)), mach);
+                assert!(
+                    (now - last).abs() < 0.01 * last,
+                    "{k} at Mach {mach}: {now} {last}"
+                );
+                last = now;
+            }
+        }
+    }
+
+    /// A stub whose drag is stated keeps the ring ahead of it, which is the airframe's own aft face: part base as
+    /// it was, and only the stub's own drag replaced.
+    #[test]
+    fn a_stub_with_stated_drag_keeps_its_ring() {
+        let m = bare_airframe(vec![component("m", body_part(0.01, 0.027, 0.027), None)]);
+        let own = &m.drag_terms()[2];
+        let mut stated = own.clone();
+        stated.stated = Some(0.05);
+        let mach = 0.8;
+        let area = PI * 0.049 * 0.049;
+        let got = stated.evaluate(1e7, mach * 2.33e7, mach, area).unwrap();
+        let want = own.evaluate(1e7, mach * 2.33e7, mach, area).unwrap();
+        close(got.pressure, want.pressure, 1e-15, "the ring");
+        let flat = base_drag_coefficient(mach).unwrap() * own.fore_step_down_area_ratio;
+        assert!(got.pressure > 0.95 * flat, "{} {flat}", got.pressure);
+    }
+
+    /// Hostile tails (code review): hundreds of hairline parts of a zigzag boattail, then a thousand steps, each
+    /// near the tail. Each term holds one relief whatever lies ahead, so a drag costs the same for each part, and the build
+    /// takes a sum over the tails and the open corners for each. Behind one boattail they drag as its base.
+    #[test]
+    fn a_thousand_steps_near_the_tail_hold_little() {
+        let steps = |tail: &mut Vec<hpr_design::Component>, end: f64| {
+            for i in 0..1000 {
+                let r = end - 0.03 * f64::from(i + 1) / 1000.0;
+                tail.push(component(&format!("s{i}"), body_part(1e-6, r, r), None));
+            }
+        };
+        let end = 0.035;
+        let mut tail = vec![component("tail", body_part(0.1, 0.049, end), None)];
+        let want = pressure_and_base(&bare_airframe(tail.clone()), 0.8);
+        steps(&mut tail, end);
+        let m = bare_airframe(tail);
+        let near = m.drag_terms().iter().filter_map(|t| t.fore_tail.as_ref());
+        assert_eq!(near.clone().count(), 1000);
+        assert!(near.clone().all(|t| t.base.is_some()));
+        let got = pressure_and_base(&m, 0.8);
+        assert!((got / want - 1.0).abs() < 0.05, "{got} {want}");
+
+        let mut tail = Vec::new();
+        let mut r = 0.049;
+        for i in 0..200 {
+            let angle = if i % 2 == 0 { 12f64 } else { 5.0 };
+            let next = r - 0.0002 * angle.to_radians().tan();
+            tail.push(component(
+                &format!("z{i}"),
+                body_part(0.0002, r, next),
+                None,
+            ));
+            r = next;
+        }
+        steps(&mut tail, r);
+        assert!(pressure_and_base(&bare_airframe(tail), 0.8).is_finite());
     }
 
     /// A lip counts however it is drawn in parts (physics review): a tube a hair above the

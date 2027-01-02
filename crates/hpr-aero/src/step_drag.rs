@@ -65,9 +65,11 @@
 //! far back: 6 step heights at Mach 0.4, 8 at 0.8, 11.4 at 0.975 and 4.2 at 1.1
 //! ([`reattachment_heights`]). Behind a shorter stub, such as the end of a motor tube, the ring is open to the
 //! wake. So its drag goes from the base's with no tube, in a straight line, to the law's at twice that length
-//! ([`open_share`]). Twice is HPR Sim's choice, made to err toward more drag: to Mach 1 it keeps the
-//! share at or above what the report's plates behind a blunt base left (Fig. 36; the test
-//! `a_short_stub_keeps_more_of_the_base_than_a_measured_plate`).
+//! ([`open_share`]). Twice is HPR Sim's choice, toward more drag behind a flat tail: from Mach 0.4 to 0.9 it keeps the
+//! share above what the report's plates behind a blunt base left (Fig. 36; the test
+//! `a_short_stub_keeps_more_of_the_base_than_a_measured_plate`). From about Mach 1 to 1.1 most of the plates left more
+//! than it keeps, so there it may read low. Behind a boattail the open share takes the boattail's relief, which can
+//! be less than the law gives.
 //!
 //! **A slope up** never drags more than a step as tall: the shoulder's own drag clear of the layer or
 //! the law, whichever is less. Gaudet and Winter's chamfers (Fig. 8) kept 0.3 to 0.6 of the square
@@ -241,8 +243,11 @@ const REATTACHMENT: [(f64, f64); 12] = [
 /// The most of the curve's reattachment lengths, over the step's height.
 const LONGEST_REATTACHMENT: f64 = 11.4;
 
+/// The least of them, at Mach 1.1.
+const SHORTEST_REATTACHMENT: f64 = 4.2;
+
 /// How many reattachment lengths of wall a step down needs behind it to be a step in a wall and no
-/// part of the base ([`open_share`]): HPR Sim's choice, toward more drag.
+/// part of the base ([`open_share`]): HPR Sim's choice, toward more drag behind a flat tail.
 const WALL_REATTACHMENTS: f64 = 2.0;
 
 /// The distance behind a rearward step at which the flow comes back to the wall, over the step's
@@ -252,7 +257,7 @@ const WALL_REATTACHMENTS: f64 = 2.0;
 /// It is two-dimensional. Around a body the flow comes back sooner: 3.5 to 4.0 step heights from Mach 0.48 to 0.79
 /// behind a step on a cylinder (Saile, Kühl and Gülhan 2019, in
 /// `docs/research/brake-wake-finite-width-decay.md` §5). So a ring counted by this length reads as
-/// base for longer, the side of more drag.
+/// base for longer.
 ///
 /// # Errors
 ///
@@ -266,29 +271,46 @@ pub fn reattachment_heights(mach: f64) -> Result<f64, AeroError> {
     Ok(l0 + ((mach - m0) / (m1 - m0)).clamp(0.0, 1.0) * (l1 - l0))
 }
 
-/// How much of a step down's ring is still part of the body's base, with `length_m` of body behind
-/// it: all of it with none, falling in a straight line to nothing at twice
+/// The heights of wall behind a step at which its ring may be part base no longer at the Mach number where the
+/// flow comes back soonest, 1.1.
+pub(crate) const SOONEST_CLOSED_HEIGHTS: f64 = WALL_REATTACHMENTS * SHORTEST_REATTACHMENT;
+
+/// How much of a step down's ring is still part of the body's base, with `wall_heights` of body behind
+/// it, its length over the step's height: all of it with none, falling in a straight line to nothing at twice
 /// [`reattachment_heights`] (the module docs).
 ///
 /// # Errors
 ///
-/// [`AeroError::Domain`] for a negative or non-finite height, length or Mach number.
-pub fn open_share(height_m: f64, length_m: f64, mach: f64) -> Result<f64, AeroError> {
-    check_dimension("step height", height_m, true)?;
-    check_dimension("length behind the step", length_m, true)?;
-    let closed_m = WALL_REATTACHMENTS * reattachment_heights(mach)? * height_m;
-    Ok(if length_m < closed_m {
-        1.0 - length_m / closed_m
-    } else if length_m == 0.0 {
-        1.0
-    } else {
-        0.0
-    })
+/// [`AeroError::Domain`] for a negative or non-finite number of heights or Mach number.
+pub fn open_share(wall_heights: f64, mach: f64) -> Result<f64, AeroError> {
+    check_dimension("step heights of body behind the step", wall_heights, true)?;
+    let closed = WALL_REATTACHMENTS * reattachment_heights(mach)?;
+    Ok((1.0 - wall_heights / closed).max(0.0))
 }
 
-/// Whether a step down is part base at any Mach number ([`open_share`]).
-pub(crate) fn may_be_open(height_m: f64, length_m: f64) -> bool {
-    length_m < WALL_REATTACHMENTS * LONGEST_REATTACHMENT * height_m
+/// Whether a step down with `wall_heights` behind it is part base at any Mach number ([`open_share`]).
+pub(crate) fn may_be_open(wall_heights: f64) -> bool {
+    wall_heights < WALL_REATTACHMENTS * LONGEST_REATTACHMENT
+}
+
+/// The heights of wall that `length_m` of a straight part adds behind a corner of radius `corner_m`, its own
+/// radius going from `radii_m.0` to `radii_m.1`: `∫ dx/(corner − r)`, each bit of length over how deep it lies below
+/// the corner. No end of them where the part reaches the corner's radius: the flow is back on it.
+///
+/// So behind two drops in a row the wall counts against the whole drop, and a hairline one ahead of
+/// a tall one closes at once and leaves the tall one alone.
+pub(crate) fn wall_heights(corner_m: f64, radii_m: (f64, f64), length_m: f64) -> f64 {
+    let (fore, aft) = (corner_m - radii_m.0, corner_m - radii_m.1);
+    if fore <= 0.0 || aft <= 0.0 {
+        return f64::INFINITY;
+    }
+    let change = aft / fore - 1.0;
+    let mean = if change == 0.0 {
+        1.0
+    } else {
+        change.ln_1p() / change
+    };
+    length_m / fore * mean
 }
 
 /// A change in radius on a body, and where it stands in the body's boundary layer.
@@ -545,26 +567,45 @@ mod tests {
         ] {
             let got = reattachment_heights(mach).unwrap();
             assert!((got - heights).abs() < 1e-12, "Mach {mach}: {got}");
-            let share = |reattachments: f64| {
-                open_share(0.02, 0.02 * heights * reattachments, mach).unwrap()
-            };
+            let share = |reattachments: f64| open_share(heights * reattachments, mach).unwrap();
             assert_eq!((share(0.0), share(2.0), share(5.0)), (1.0, 0.0, 0.0));
             assert!((share(1.0) - 0.5).abs() < 1e-12);
         }
         let longest = REATTACHMENT.iter().fold(0.0, |a: f64, (_, l)| a.max(*l));
-        assert_eq!(longest, LONGEST_REATTACHMENT);
-        assert!(!may_be_open(0.0, 0.0) && may_be_open(0.02, 0.0));
-        // No step at all, and no body behind it.
-        assert_eq!(open_share(0.0, 0.0, 0.5).unwrap(), 1.0);
-        assert!(open_share(-1.0, 0.0, 0.5).is_err() && open_share(1.0, f64::NAN, 0.5).is_err());
+        let shortest = REATTACHMENT.iter().fold(99.0, |a: f64, (_, l)| a.min(*l));
+        assert_eq!(
+            (longest, shortest),
+            (LONGEST_REATTACHMENT, SHORTEST_REATTACHMENT)
+        );
+        assert!(may_be_open(0.0) && !may_be_open(22.8) && !may_be_open(f64::INFINITY));
+        assert!(open_share(-1.0, 0.5).is_err() && open_share(f64::NAN, 0.5).is_err());
         assert!(reattachment_heights(-0.1).is_err());
+    }
+
+    /// The wall behind a corner, in heights: a tube's length over its depth, a cone's integral by hand
+    /// (`ln 2` from half the corner's radius down to none), the same whole or in parts, and no end of it where
+    /// the body comes back up to the corner.
+    #[test]
+    fn a_wall_counts_by_its_depth_below_the_corner() {
+        let tube = wall_heights(0.05, (0.03, 0.03), 0.04);
+        assert!((tube - 2.0).abs() < 1e-12, "{tube}");
+        let cone = wall_heights(1.0, (0.5, 0.0), 0.5);
+        assert!((cone - 2.0_f64.ln()).abs() < 1e-12, "{cone}");
+        let parts = wall_heights(1.0, (0.5, 0.2), 0.3) + wall_heights(1.0, (0.2, 0.0), 0.2);
+        assert!((parts - cone).abs() < 1e-12, "{parts}");
+        let near = wall_heights(1.0, (0.5, 0.5 + 1e-12), 0.5);
+        assert!((near - 1.0).abs() < 1e-9, "{near}");
+        for radii in [(0.5, 1.0), (1.0, 0.5), (1.2, 1.2)] {
+            assert_eq!(wall_heights(1.0, radii, 0.0), f64::INFINITY);
+        }
     }
 
     /// The side it errs on. Nash, Quincey and Callinan put plates of 1, 2, 4 and 6 step heights behind a blunt base
     /// (Fig. 36, read to about 0.02 in C_p): each took the base's suction down toward the step's
-    /// with a long wall. The share HPR Sim keeps is never more than 0.02 under what a plate left, to
-    /// Mach 1, so the drag errs high and the apogee low. A straight line to one reattachment length,
-    /// not two, would read under it.
+    /// with a long wall. From Mach 0.4 to 0.9 the share HPR Sim keeps is more than any plate left, so the drag errs
+    /// high and the apogee low. A straight line to one reattachment length, not two, would read under some.
+    /// At Mach 1 it turns: three plates left more than it keeps, two of them more suction than the bare base, so there the
+    /// drag may read low.
     #[test]
     fn a_short_stub_keeps_more_of_the_base_than_a_measured_plate() {
         // Mach number, −C_p of the bare base and of the step, then with each plate.
@@ -573,21 +614,21 @@ mod tests {
             (0.6, 0.66, 0.21, [0.50, 0.37, 0.375, 0.295]),
             (0.8, 0.75, 0.23, [0.54, 0.43, 0.44, 0.34]),
             (0.9, 0.72, 0.25, [0.62, 0.50, 0.535, 0.42]),
+            (1.0, 0.78, 0.505, [0.80, 0.87, 0.73, 0.66]),
         ];
         let mut under_one = 0;
         for (mach, bare, step, plates) in figure {
+            let mut over = 0;
             for (heights, plate) in [1.0, 2.0, 4.0, 6.0].into_iter().zip(plates) {
                 let left = (plate - step) / (bare - step);
-                let kept = open_share(1.0, heights, mach).unwrap();
-                assert!(
-                    kept > left - 0.02,
-                    "{heights} at Mach {mach}: {kept} {left}"
-                );
+                let kept = open_share(heights, mach).unwrap();
+                over += usize::from(kept > left);
                 let once = 1.0 - heights / reattachment_heights(mach).unwrap();
-                under_one += usize::from(once < left - 0.02);
+                under_one += usize::from(mach < 1.0 && once < left);
             }
+            assert_eq!(over, if mach < 1.0 { 4 } else { 1 }, "Mach {mach}");
         }
-        assert!(under_one >= 2, "{under_one}");
+        assert!(under_one >= 3, "{under_one}");
     }
 
     /// A flat face behind a thin stem keeps its whole drag to Mach 1.2, as NASA TR R-100's
