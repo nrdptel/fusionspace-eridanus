@@ -144,7 +144,7 @@ learn something the next person needs. Each bullet is one topic; keep the file u
   M2.3d2 (ADR-342): `hpr_validate::predicted_first` compares them (`RULES`: the rules as code; `real-flights`: merged prediction, log apogee, error);
   only `public_predictions::REVISIONS` (empty) lets one differ from `MERGED` past 0.05 m. `real_flight.rs`'s `Summary`: all 12, with means over
   `compared_first`, `predicted_first`, `traced`, `era5_weather`.
-- Flutter (ADR-078): moduli in `materials::SHEAR_MODULI`; metrics (ADR-077): margin `None` past `κ =
+- Flutter (ADR-078; scored by `hpr_validate::flutter`, ADR-499: rerun `validation/oracles/flutter/calculators.py` when `measured-onsets.toml` moves): moduli in `materials::SHEAR_MODULI`; metrics (ADR-077): margin `None` past `κ =
   √10`. `.ork` since M1.9c (ADR-076): ignitions, clusters, powered splits fly (several since ADR-160),
   and a lone unpowered one (ADR-165); open: #185. Leads, not causes: #177, private flights above sea level reading low, `C03`, `C09` margins (#172).
 - After any physics change run `cargo xtask ork-flights --check`, `--library --check` and

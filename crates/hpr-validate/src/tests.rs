@@ -116,6 +116,13 @@ pub(crate) fn scratch_case(case_id: &str, edit: impl FnOnce(&mut serde_json::Val
         })
         .expect("the lock serializes"),
     );
+    // Every run scores the flutter speed too, from these two files (M2.11).
+    for file in [crate::flutter::ONSETS, crate::flutter::CALCULATORS] {
+        scratch.write(
+            file,
+            &std::fs::read_to_string(root().join(file)).expect("the measured fins are committed"),
+        );
+    }
     scratch
 }
 
@@ -1144,6 +1151,7 @@ fn reproducing_forgives_the_last_digits_and_nothing_else() {
         comparisons: vec![row(measured)],
         gaps: Vec::new(),
         sources: Vec::new(),
+        flutter: None,
     };
     let committed = report(345.240893);
     let json = serde_json::to_string(&committed).expect("it serializes");
@@ -1203,6 +1211,20 @@ fn reproducing_forgives_the_last_digits_and_nothing_else() {
     let mut renamed = committed.clone();
     renamed.cases[0] = "flight-y".to_owned();
     assert!(check(&renamed, &markdown, &json).is_err());
+    // The flutter section: a number that moved, and a section that is in one file only.
+    let measured = crate::flutter::read_onsets(&root()).expect("the measured fins read");
+    let calculators = crate::flutter::read_calculators(&root()).expect("the answers read");
+    let mut with = committed.clone();
+    with.flutter = Some(crate::flutter::score(&measured, &calculators).expect("every fin scores"));
+    let there = serde_json::to_string(&with).expect("it serializes");
+    assert_eq!(check(&with, &with.to_markdown(), &there), Ok(()));
+    let mut moved = with.clone();
+    let flutter = moved.flutter.as_mut().expect("the section");
+    flutter.diverged[0].flutter_speed_m_s *= 1.001;
+    let error = check(&moved, &with.to_markdown(), &there).expect_err("a number moved");
+    assert!(error.0.starts_with("latest.json: flutter."), "{error}");
+    let error = check(&committed, &with.to_markdown(), &there).expect_err("no section in the run");
+    assert!(error.0.contains("one has the flutter readings"), "{error}");
 }
 
 #[test]
@@ -1240,6 +1262,7 @@ fn a_target_is_reported_and_never_gated_but_a_broken_one_fails() {
         comparisons: vec![gated, within.clone(), outside.clone()],
         gaps: Vec::new(),
         sources: Vec::new(),
+        flutter: None,
     };
     assert!(!within.scored() && !outside.scored());
     assert!(within.targeted_row() && outside.targeted_row());
@@ -5713,7 +5736,12 @@ fn the_validated_range_is_the_fastest_public_reference() {
             }
         }
     }
-    let latest = read("latest.json");
+    let mut latest = read("latest.json");
+    // The measured fins' onsets (M2.11), to Mach 1.64: fins and wings in tunnels and on test
+    // rockets, scored on the speed they fluttered at. None is a whole flight compared, so none sets
+    // the fastest reference.
+    let flutter = latest["flutter"].take();
+    assert_eq!(mach_keys(&flutter), ["mach", "mach_range"], "latest.json");
     assert_eq!(mach_keys(&latest), Vec::<String>::new(), "latest.json");
     let before = fastest.len();
     for comparison in latest["comparisons"].as_array().unwrap() {

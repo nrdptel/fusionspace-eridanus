@@ -305,6 +305,280 @@ hpr flies its own aerodynamics; the reference is RocketPy flying each example's 
 | predicted-bella-lui | series_height_rms_m | 1.830107 | 0.000000 | +1.830107 | 16.2 | within target |  |
 | predicted-bella-lui | series_speed_rms_m_s | 0.137098 | 0.000000 | +0.137098 | 2.9 | within target |  |
 
+## Fin flutter, held to measured onsets
+
+HPR Sim's flutter speed on 85 published fins and wings from 6 research groups (MIT, NASA Langley, Royal Aircraft Establishment, University of Baghdad, University of Belgrade, University of Liège), 92 with repeats of a design, each at the measured onset of the lowest dynamic pressure. An error above zero is on the flattering side: HPR Sim's speed is higher than one at which the fin fluttered. The largest is +80.6%, on mit-fwd-30-m30-0 (effective in twist, in-plane constants). The scored onsets lie at Mach 0.03 to 1.64, on fins 0.22% to 10.0% thick over the root chord; the same fins' other onsets reach Mach 3.00. None of this is a bound: another fin may flutter further below HPR Sim's speed.
+
+Open issue: [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675), no measured flutter onset of a hobby rocket's fin is among these (evidence row [G22](../../docs/evidence.md#g22)). They are plates and wings tested in wind tunnels, on rockets and on a dropped bomb, and none was glued to a tube. A fin that is may flutter further below the speed HPR Sim gives than any of them did, so the largest error isn't a bound.
+
+The onset scored is the one at the fin's lowest dynamic pressure, where the flattering error is largest, and HPR Sim's speed is taken in that onset's own air. *D/G_E* is Martin's figure 3 ratio, the least over the fin's onsets: a fin that fluttered belongs above his band, 0.25 to 0.31, and one placed on the safe side is a flattering error of the reading that decides. That can only happen where the fin's Mach number at the onset times HPR Sim's speed over the onset is above 2, so a fin that fluttered slower tests the line weakly. Air marked *assumed* is standard sea level; thinner air would raise the error. A plate's modulus is its material's, or its laminate's 12 D66/t³. TN 4197's eq. 12 reads a flat plate as twice that, and its speed as √2 times these. The inputs, with their tables and pages, are in `validation/fixtures/flutter/measured-onsets.toml`.
+
+| fin | A | taper | t/c | onsets | onset, m/s | Mach | air | modulus, GPa | HPR Sim, m/s | error | D/G_E | Martin's line |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| belgrade-eglass | 1.941 | 0.500 | 0.36% | 2 | 19.6 | 0.058 | assumed: 101.3 kPa, 288 K | 7.96, effective (stated) | 10.7 | -45.2% | 1005 | flutter side |
+| belgrade-eglass | 1.941 | 0.500 | 0.36% | 2 | 19.6 | 0.058 | assumed: 101.3 kPa, 288 K | 4.30, ply G12 (stated) | 7.9 | -59.8% | 1861 | flutter side |
+| belgrade-pla | 1.846 | 0.625 | 0.50% | 5 | 10.5 | 0.031 | assumed: 101.3 kPa, 288 K | 0.48, material, E/(2(1 + ν)) (derived) | 4.4 | -58.1% | 5992 | flutter side |
+| liege-plate-1 | 2.250 | 1.000 | 0.50% | 1 | 28.3 | 0.083 | assumed: 101.3 kPa, 288 K | 26.32, material, E/(2(1 + ν)) (assumed) | 22.9 | -19.1% | 221 | flutter side |
+| liege-plate-2 | 3.103 | 0.526 | 0.53% | 1 | 37.9 | 0.111 | assumed: 101.3 kPa, 288 K | 26.32, material, E/(2(1 + ν)) (assumed) | 19.2 | -49.4% | 316 | flutter side |
+| tm-x-53-1a | 0.728 | 0.000 | 0.27% | 14 | 213.2 | 0.640 | measured: 59.1 kPa, 276 K | 27.58, material (assumed) | 72.0 | -66.2% | 4.740 | flutter side |
+| tm-x-53-1b | 0.537 | 0.000 | 0.27% | 10 | 209.2 | 0.620 | measured: 167.8 kPa, 283 K | 27.58, material (assumed) | 66.0 | -68.5% | 4.080 | flutter side |
+| tm-x-53-1c | 0.353 | 0.000 | 0.22% | 9 | 213.0 | 0.630 | measured: 176.6 kPa, 284 K | 27.58, material (assumed) | 85.1 | -60.0% | 1.624 | flutter side |
+| tm-x-53-2a | 0.728 | 0.333 | 0.27% | 5 | 387.9 | 1.300 | measured: 20.6 kPa, 222 K | 27.58, material (assumed) | 94.8 | -75.6% | 5.606 | flutter side |
+| tm-x-53-2b | 0.536 | 0.333 | 0.27% | 4 | 457.9 | 1.640 | measured: 11.4 kPa, 194 K | 27.58, material (assumed) | 181.5 | -60.4% | 1.235 | flutter side |
+| tm-x-53-2c | 0.352 | 0.333 | 0.27% | 5 | 389.1 | 1.300 | measured: 43.0 kPa, 223 K | 27.58, material (assumed) | 181.2 | -53.4% | 0.710 | flutter side |
+| asroc-fin | 0.494 | 0.604 | 0.47% | 6 | 208.4 | 0.610 | measured: 151.3 kPa, 291 K | 27.58, material (assumed) | 145.7 | -30.1% | 3.018 | flutter side |
+| tm-4180-h1 | 1.193 | 0.320 | 0.36% | 8 | 333.5 | 1.050 | measured: 3.1 kPa, 251 K | 26.20, material (assumed) | 206.2 | -38.2% | 2.372 | flutter side |
+| tm-4180-l1 | 0.723 | 0.524 | 0.36% | 11 | 336.4 | 1.050 | measured: 6.7 kPa, 255 K | 26.20, material (assumed) | 257.9 | -23.3% | 1.543 | flutter side |
+| d1594-645 | 2.749 | 0.646 | 4.00% | 20 | 337.4 | 1.153 | measured: 56.8 kPa, 213 K | 16.55, material (assumed) | 407.4 | +20.8% | 0.516 | flutter side |
+| agard-445.6-solid | 1.644 | 0.659 | 4.00% | 2 | 154.8 | 0.451 | measured: 94.0 kPa, 293 K | 0.80, effective, fitted to natural frequencies (stated) | 153.9 | -0.6% | 4.861 | flutter side |
+| agard-445.6-weakened | 1.644 | 0.659 | 4.00% | 11 | 307.4 | 0.954 | measured: 4.6 kPa, 258 K | 0.41, effective, fitted to natural frequencies (stated) | 471.3 | +53.3% | 0.404 | flutter side |
+| l55j21-1 | 1.366 | 0.200 | 4.00% | 1 | 378.6 | 1.142 | measured: 95.5 kPa, 273 K | 0.73, Sitka spruce, G_LT (assumed) | 209.8 | -44.6% | 2.496 | flutter side |
+| l55j21-1 | 1.366 | 0.200 | 4.00% | 1 | 378.6 | 1.142 | measured: 95.5 kPa, 273 K | 0.76, Sitka spruce, G_LR (assumed) | 214.9 | -43.2% | 2.379 | flutter side |
+| l55j21-1 | 1.366 | 0.200 | 4.00% | 1 | 378.6 | 1.142 | measured: 95.5 kPa, 273 K | 1.36, effective, from the measured twist under load (derived) | 287.0 | -24.2% | 1.334 | flutter side |
+| l55j21-2 | 1.379 | 0.202 | 4.00% | 1 | 394.7 | 1.150 | measured: 95.8 kPa, 293 K | 0.73, Sitka spruce, G_LT (assumed) | 214.1 | -45.8% | 2.571 | flutter side |
+| l55j21-2 | 1.379 | 0.202 | 4.00% | 1 | 394.7 | 1.150 | measured: 95.8 kPa, 293 K | 0.76, Sitka spruce, G_LR (assumed) | 219.3 | -44.4% | 2.450 | flutter side |
+| l55j21-2 | 1.379 | 0.202 | 4.00% | 1 | 394.7 | 1.150 | measured: 95.8 kPa, 293 K | 1.37, effective, from the measured twist under load (derived) | 294.3 | -25.4% | 1.361 | flutter side |
+| l55j21-3 | 1.152 | 0.000 | 3.00% | 1 | 336.8 | 0.980 | measured: 98.7 kPa, 294 K | 0.73, Sitka spruce, G_LT (assumed) | 190.2 | -43.5% | 3.264 | flutter side |
+| l55j21-3 | 1.152 | 0.000 | 3.00% | 1 | 336.8 | 0.980 | measured: 98.7 kPa, 294 K | 0.76, Sitka spruce, G_LR (assumed) | 194.9 | -42.1% | 3.111 | flutter side |
+| l55j21-3 | 1.152 | 0.000 | 3.00% | 1 | 336.8 | 0.980 | measured: 98.7 kPa, 294 K | 1.05, effective, from the measured twist under load (derived) | 229.3 | -31.9% | 2.247 | flutter side |
+| l52k14-steel | 3.018 | 1.000 | 4.00% | 13 | 307.9 | 0.990 | measured: 139.3 kPa, 241 K | 75.84, material (assumed) | 479.8 | +55.8% | 0.420 | flutter side |
+| tn-3902-aluminum | 3.000 | 1.000 | 4.00% | 3 | 284.4 | 0.852 | measured: 68.3 kPa, 277 K | 27.58, material, as 2024 (assumed) | 446.5 | +57.0% | 0.456 | flutter side |
+| baghdad-glass | 5.500 | 1.000 | 6.00% | 1 | 55.1 | 0.162 | assumed: 101.3 kPa, 288 K | 1.17, effective, from the calculated torsional stiffness GJ (derived) | 69.7 | +26.4% | 23.8 | flutter side |
+| rm-3231-tunnel | 1.765 | 0.062 | 10.00% | 3 | 40.1 | 0.118 | assumed: 101.3 kPa, 288 K | 0.0022, effective, from the measured stiffness (derived) | 34.8 | -13.3% | 95.9 | flutter side |
+| mit-0-0-90 | 3.996 | 1.000 | 1.04% | 2 | 25.9 | 0.076 | assumed: 101.3 kPa, 288 K | 6.00, effective in twist, in-plane constants (derived) | 16.5 | -36.2% | 424 | flutter side |
+| mit-0-0-90 | 3.996 | 1.000 | 1.04% | 2 | 25.9 | 0.076 | assumed: 101.3 kPa, 288 K | 5.60, effective in twist, bending constants (derived) | 16.0 | -38.4% | 455 | flutter side |
+| mit-0-0-90 | 3.996 | 1.000 | 1.04% | 2 | 25.9 | 0.076 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 16.5 | -36.2% | 424 | flutter side |
+| mit-0-0-90 | 3.996 | 1.000 | 1.04% | 2 | 25.9 | 0.076 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 16.0 | -38.4% | 455 | flutter side |
+| mit-45-45-0 | 3.991 | 1.000 | 1.06% | 2 | 27.0 | 0.079 | assumed: 101.3 kPa, 288 K | 32.84, effective in twist, in-plane constants (derived) | 39.7 | +47.0% | 73.6 | flutter side |
+| mit-45-45-0 | 3.991 | 1.000 | 1.06% | 2 | 27.0 | 0.079 | assumed: 101.3 kPa, 288 K | 24.79, effective in twist, bending constants (derived) | 34.5 | +27.7% | 97.4 | flutter side |
+| mit-45-45-0 | 3.991 | 1.000 | 1.06% | 2 | 27.0 | 0.079 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 17.0 | -37.2% | 403 | flutter side |
+| mit-45-45-0 | 3.991 | 1.000 | 1.06% | 2 | 27.0 | 0.079 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 16.4 | -39.3% | 431 | flutter side |
+| mit-30-30-0 | 4.004 | 1.000 | 1.05% | 2 | 27.1 | 0.080 | assumed: 101.3 kPa, 288 K | 26.13, effective in twist, in-plane constants (derived) | 34.6 | +27.7% | 96.7 | flutter side |
+| mit-30-30-0 | 4.004 | 1.000 | 1.05% | 2 | 27.1 | 0.080 | assumed: 101.3 kPa, 288 K | 19.99, effective in twist, bending constants (derived) | 30.3 | +11.7% | 126 | flutter side |
+| mit-30-30-0 | 4.004 | 1.000 | 1.05% | 2 | 27.1 | 0.080 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 16.6 | -38.8% | 421 | flutter side |
+| mit-30-30-0 | 4.004 | 1.000 | 1.05% | 2 | 27.1 | 0.080 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 16.0 | -40.9% | 451 | flutter side |
+| mit-15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 12.71, effective in twist, in-plane constants (derived) | 24.5 | -2.2% | 194 | flutter side |
+| mit-15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 10.40, effective in twist, bending constants (derived) | 22.1 | -11.5% | 237 | flutter side |
+| mit-15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 16.8 | -32.8% | 410 | flutter side |
+| mit-15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 16.2 | -35.1% | 439 | flutter side |
+| mit-15-m15-0 | 4.000 | 1.000 | 1.06% | 1 | 28.0 | 0.082 | assumed: 101.3 kPa, 288 K | 12.71, effective in twist, in-plane constants (derived) | 24.5 | -12.6% | 194 | flutter side |
+| mit-15-m15-0 | 4.000 | 1.000 | 1.06% | 1 | 28.0 | 0.082 | assumed: 101.3 kPa, 288 K | 10.40, effective in twist, bending constants (derived) | 22.1 | -21.0% | 237 | flutter side |
+| mit-15-m15-0 | 4.000 | 1.000 | 1.06% | 1 | 28.0 | 0.082 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 16.8 | -40.0% | 410 | flutter side |
+| mit-15-m15-0 | 4.000 | 1.000 | 1.06% | 1 | 28.0 | 0.082 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 16.2 | -42.0% | 439 | flutter side |
+| mit-m15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 21.0 | 0.062 | assumed: 101.3 kPa, 288 K | 12.71, effective in twist, in-plane constants (derived) | 24.5 | +16.5% | 194 | flutter side |
+| mit-m15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 21.0 | 0.062 | assumed: 101.3 kPa, 288 K | 10.40, effective in twist, bending constants (derived) | 22.1 | +5.4% | 237 | flutter side |
+| mit-m15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 21.0 | 0.062 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 16.8 | -20.0% | 410 | flutter side |
+| mit-m15-15-0 | 4.000 | 1.000 | 1.06% | 1 | 21.0 | 0.062 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 16.2 | -22.7% | 439 | flutter side |
+| mit-fwd-0-0-90 | 3.000 | 1.000 | 0.91% | 1 | 20.0 | 0.059 | assumed: 101.3 kPa, 288 K | 6.00, effective in twist, in-plane constants (derived) | 19.0 | -4.8% | 320 | flutter side |
+| mit-fwd-0-0-90 | 3.000 | 1.000 | 0.91% | 1 | 20.0 | 0.059 | assumed: 101.3 kPa, 288 K | 5.60, effective in twist, bending constants (derived) | 18.4 | -8.0% | 342 | flutter side |
+| mit-fwd-0-0-90 | 3.000 | 1.000 | 0.91% | 1 | 20.0 | 0.059 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 19.0 | -4.8% | 320 | flutter side |
+| mit-fwd-0-0-90 | 3.000 | 1.000 | 0.91% | 1 | 20.0 | 0.059 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 18.4 | -8.0% | 342 | flutter side |
+| mit-fwd-15-m15-0 | 3.000 | 1.000 | 0.91% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 12.71, effective in twist, in-plane constants (derived) | 27.7 | +10.8% | 151 | flutter side |
+| mit-fwd-15-m15-0 | 3.000 | 1.000 | 0.91% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 10.40, effective in twist, bending constants (derived) | 25.1 | +0.2% | 184 | flutter side |
+| mit-fwd-15-m15-0 | 3.000 | 1.000 | 0.91% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 19.0 | -23.9% | 320 | flutter side |
+| mit-fwd-15-m15-0 | 3.000 | 1.000 | 0.91% | 1 | 25.0 | 0.073 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 18.4 | -26.4% | 342 | flutter side |
+| mit-fwd-30-m30-0 | 3.000 | 1.000 | 0.91% | 1 | 22.0 | 0.065 | assumed: 101.3 kPa, 288 K | 26.13, effective in twist, in-plane constants (derived) | 39.7 | +80.6% | 73.4 | flutter side |
+| mit-fwd-30-m30-0 | 3.000 | 1.000 | 0.91% | 1 | 22.0 | 0.065 | assumed: 101.3 kPa, 288 K | 19.99, effective in twist, bending constants (derived) | 34.7 | +57.9% | 95.9 | flutter side |
+| mit-fwd-30-m30-0 | 3.000 | 1.000 | 0.91% | 1 | 22.0 | 0.065 | assumed: 101.3 kPa, 288 K | 6.00, ply G_LT, in-plane constants (stated) | 19.0 | -13.5% | 320 | flutter side |
+| mit-fwd-30-m30-0 | 3.000 | 1.000 | 0.91% | 1 | 22.0 | 0.065 | assumed: 101.3 kPa, 288 K | 5.60, ply G_LT, bending constants (stated) | 18.4 | -16.4% | 342 | flutter side |
+
+### Wings with a measured stiffness
+
+Flown on rockets, most built up from a spar and a skin, each with its own measured torsional stiffness. It gives the modulus by TN 4197's eqs. 11 and 12, as if the wing were of one material. *Square to the sweep* uses the stiffness the report also measured across the wing. A repeat names its design. The air is assumed at sea-level pressure.
+
+| wing | design | A | t/c | onset, m/s | Mach | modulus, GPa | HPR Sim, m/s | error | square to the sweep: GPa | m/s | error | least D/G_E | Martin's line |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| rm-2944-1101 | its own | 2.00 | 10.0% | 225.6 | 0.66 | 0.27 | 241.8 | +7.2% | – | – | – | 1.981 | flutter side |
+| rm-2944-1102 | its own | 2.00 | 10.0% | 198.1 | 0.58 | 0.21 | 214.0 | +8.0% | – | – | – | 2.528 | flutter side |
+| rm-2944-1108 | its own | 2.00 | 10.0% | 225.6 | 0.66 | 0.28 | 246.5 | +9.3% | – | – | – | 1.906 | flutter side |
+| rm-2944-1110 | rm-2944-1108 | 2.00 | 10.0% | 219.5 | 0.64 | 0.28 | 245.6 | +11.9% | – | – | – | 1.919 | flutter side |
+| rm-2944-1111 | rm-2944-1108 | 2.00 | 10.0% | 217.9 | 0.64 | 0.29 | 247.4 | +13.5% | – | – | – | 1.892 | flutter side |
+| rm-2944-1112 | rm-2944-1102 | 2.00 | 10.0% | 195.1 | 0.57 | 0.22 | 216.6 | +11.1% | – | – | – | 2.467 | flutter side |
+| rm-2944-1113 | rm-2944-1102 | 2.00 | 10.0% | 199.6 | 0.59 | 0.21 | 213.8 | +7.1% | – | – | – | 2.532 | flutter side |
+| rm-2944-1114 | rm-2944-1102 | 2.00 | 10.0% | 195.1 | 0.57 | 0.23 | 223.9 | +14.8% | – | – | – | 2.311 | flutter side |
+| rm-2944-1115 | rm-2944-1102 | 2.00 | 10.0% | 195.1 | 0.57 | 0.23 | 221.0 | +13.3% | – | – | – | 2.372 | flutter side |
+| rm-2944-1117 | its own | 2.00 | 10.0% | 150.9 | 0.44 | 0.13 | 164.5 | +9.1% | – | – | – | 4.277 | flutter side |
+| rm-2944-1118 | its own | 2.00 | 10.0% | 179.8 | 0.53 | 0.16 | 184.0 | +2.3% | – | – | – | 3.419 | flutter side |
+| rm-2944-1121 | its own | 2.00 | 10.0% | 199.6 | 0.59 | 0.16 | 184.3 | -7.7% | – | – | – | 3.411 | flutter side |
+| rm-2944-1122 | its own | 2.00 | 10.0% | 158.5 | 0.47 | 0.15 | 181.7 | +14.6% | – | – | – | 3.508 | flutter side |
+| rm-2944-1123 | its own | 2.00 | 10.0% | 185.9 | 0.55 | 0.17 | 189.3 | +1.8% | – | – | – | 3.231 | flutter side |
+| rm-2944-1127 | its own | 2.00 | 10.0% | 257.6 | 0.76 | 0.36 | 279.1 | +8.3% | – | – | – | 1.487 | flutter side |
+| rm-2944-1136 | its own | 2.00 | 10.0% | 332.2 | 0.98 | 0.92 | 443.7 | +33.5% | – | – | – | 0.588 | flutter side |
+| rm-2944-1137 | its own | 2.00 | 10.0% | 307.8 | 0.90 | 0.78 | 409.4 | +33.0% | – | – | – | 0.691 | flutter side |
+| rm-2944-1138 | its own | 2.00 | 10.0% | 288.0 | 0.85 | 0.78 | 408.4 | +41.8% | – | – | – | 0.694 | flutter side |
+| rm-2944-1139 | its own | 2.00 | 10.0% | 260.9 | 0.77 | 0.62 | 362.6 | +39.0% | – | – | – | 0.881 | flutter side |
+| rm-2944-1140 | its own | 2.00 | 10.0% | 266.7 | 0.78 | 0.51 | 330.4 | +23.9% | – | – | – | 1.061 | flutter side |
+| rm-2944-1142 | its own | 2.00 | 10.0% | 288.0 | 0.85 | 0.62 | 365.0 | +26.7% | – | – | – | 0.869 | flutter side |
+| rm-2944-1143 | its own | 2.00 | 10.0% | 254.5 | 0.75 | 0.58 | 353.0 | +38.7% | – | – | – | 0.929 | flutter side |
+| rm-2949-20-1120 | its own | 1.44 | 9.4% | 205.7 | 0.60 | 0.16 | 255.7 | +24.3% | 0.15 | 243.5 | +18.4% | 1.772 | flutter side |
+| rm-2949-20-1160 | its own | 1.44 | 9.4% | 350.5 | 1.03 | 0.48 | 440.9 | +25.8% | 0.55 | 475.0 | +35.5% | 0.513 | flutter side |
+| rm-2949-20-1161 | its own | 1.44 | 9.4% | 388.6 | 1.14 | 0.74 | 548.3 | +41.1% | 0.80 | 569.4 | +46.5% | 0.357 | flutter side |
+| rm-2949-20-1162 | its own | 1.44 | 9.4% | 353.6 | 1.04 | 0.55 | 471.0 | +33.2% | 0.58 | 484.8 | +37.1% | 0.493 | flutter side |
+| rm-2949-20-1163 | its own | 1.44 | 9.4% | 475.5 | 1.40 | 0.88 | 598.2 | +25.8% | 0.94 | 619.4 | +30.3% | 0.302 | in the band |
+| rm-2949-20-1164 | its own | 1.44 | 9.4% | 221.0 | 0.65 | 0.18 | 270.8 | +22.6% | 0.19 | 281.1 | +27.2% | 1.465 | flutter side |
+| rm-2949-20-1166 | its own | 1.44 | 9.4% | 283.5 | 0.83 | 0.28 | 340.1 | +20.0% | 0.30 | 346.7 | +22.3% | 0.963 | flutter side |
+| rm-2949-20-1167 | its own | 1.44 | 9.4% | 175.3 | 0.52 | 0.13 | 229.6 | +31.0% | 0.14 | 242.4 | +38.3% | 1.971 | flutter side |
+| rm-2949-40-1124 | its own | 1.17 | 7.7% | 271.3 | 0.80 | 0.33 | 356.3 | +31.4% | 0.33 | 355.5 | +31.0% | 0.912 | flutter side |
+| rm-2949-40-1125 | its own | 1.17 | 7.7% | 243.8 | 0.72 | 0.18 | 263.2 | +7.9% | 0.24 | 303.8 | +24.6% | 1.255 | flutter side |
+| rm-2949-40-1129 | its own | 1.17 | 7.7% | 295.7 | 0.87 | 0.30 | 339.8 | +14.9% | 0.39 | 389.0 | +31.6% | 0.765 | flutter side |
+| rm-2949-40-1130 | its own | 1.17 | 7.7% | 304.8 | 0.90 | 0.29 | 334.5 | +9.7% | 0.35 | 370.1 | +21.4% | 0.846 | flutter side |
+| rm-2949-40-1131 | its own | 1.17 | 7.7% | 161.5 | 0.47 | 0.08 | 176.0 | +9.0% | 0.05 | 141.9 | -12.2% | 3.737 | flutter side |
+| rm-2949-40-1132 | rm-2949-40-1125 | 1.17 | 7.7% | 240.8 | 0.71 | 0.18 | 263.2 | +9.3% | 0.24 | 303.8 | +26.2% | 1.255 | flutter side |
+| rm-2949-40-1133 | its own | 1.17 | 7.7% | 198.1 | 0.58 | 0.15 | 240.2 | +21.3% | 0.16 | 250.9 | +26.6% | 1.840 | flutter side |
+| rm-2949-40-1144 | its own | 1.17 | 7.7% | 342.9 | 1.01 | 0.39 | 390.8 | +14.0% | 0.51 | 445.2 | +29.8% | 0.584 | flutter side |
+| rm-2949-40-1145 | its own | 1.17 | 7.7% | 329.2 | 0.97 | 0.45 | 418.2 | +27.1% | 0.60 | 482.7 | +46.6% | 0.497 | flutter side |
+| rm-2949-40-1146 | its own | 1.17 | 7.7% | 341.4 | 1.00 | 0.48 | 432.8 | +26.8% | 0.62 | 489.0 | +43.2% | 0.484 | flutter side |
+| rm-2949-40-1147 | its own | 1.17 | 7.7% | 387.1 | 1.14 | 0.42 | 403.1 | +4.1% | 0.69 | 519.0 | +34.1% | 0.430 | flutter side |
+| rm-2949-40-1150 | its own | 1.17 | 7.7% | 362.7 | 1.07 | 0.50 | 442.0 | +21.9% | 0.61 | 485.9 | +33.9% | 0.491 | flutter side |
+| rm-2949-40-1151 | its own | 1.17 | 7.7% | 353.6 | 1.04 | 0.51 | 445.0 | +25.9% | 0.60 | 484.3 | +37.0% | 0.494 | flutter side |
+| rm-2949-40-1152 | its own | 1.17 | 7.7% | 396.2 | 1.16 | 0.59 | 480.5 | +21.3% | 0.66 | 504.2 | +27.2% | 0.456 | flutter side |
+| rm-2949-40-1155 | its own | 1.17 | 7.7% | 237.7 | 0.70 | 0.18 | 262.7 | +10.5% | 0.17 | 258.3 | +8.7% | 1.678 | flutter side |
+| rm-2949-60-1168 | its own | 0.77 | 5.0% | 310.9 | 0.91 | 0.26 | 291.2 | -6.3% | 0.56 | 428.7 | +37.9% | 0.630 | flutter side |
+| rm-2949-60-1169 | its own | 0.77 | 5.0% | 359.7 | 1.06 | 0.41 | 369.5 | +2.7% | 0.71 | 483.2 | +34.4% | 0.496 | flutter side |
+| rm-2949-60-1170 | its own | 0.77 | 5.0% | 405.4 | 1.19 | 0.35 | 341.7 | -15.7% | 0.79 | 509.8 | +25.8% | 0.446 | flutter side |
+| rm-2949-60-1171 | its own | 0.77 | 5.0% | 481.6 | 1.42 | 0.47 | 392.8 | -18.4% | 0.94 | 555.6 | +15.4% | 0.375 | flutter side |
+| rm-2949-60-1172 | its own | 0.77 | 5.0% | 345.9 | 1.02 | 0.50 | 406.8 | +17.6% | 0.74 | 493.6 | +42.7% | 0.475 | flutter side |
+| rm-2949-60-1173 | its own | 0.77 | 5.0% | 219.5 | 0.64 | 0.12 | 200.0 | -8.9% | 0.11 | 191.2 | -12.9% | 2.895 | flutter side |
+| rm-2949-60-1174 | its own | 0.77 | 5.0% | 297.2 | 0.87 | 0.23 | 273.2 | -8.1% | 0.40 | 361.6 | +21.7% | 0.886 | flutter side |
+| rm-2949-60-1175 | its own | 0.77 | 5.0% | 207.3 | 0.61 | 0.18 | 242.7 | +17.1% | 0.20 | 254.5 | +22.8% | 1.788 | flutter side |
+| rm-2949-60-1178 | its own | 0.77 | 5.0% | 374.9 | 1.10 | 0.59 | 440.4 | +17.5% | 0.79 | 511.8 | +36.5% | 0.442 | flutter side |
+| rm-3231-40-1176 | its own | 1.79 | 9.0% | 256.0 | 0.75 | 0.15 | 231.9 | -9.4% | – | – | – | 2.154 | flutter side |
+| rm-3231-40-1193 | its own | 1.79 | 9.0% | 256.0 | 0.75 | 0.16 | 241.2 | -5.8% | – | – | – | 1.990 | flutter side |
+| rm-3231-50-1177 | its own | 1.26 | 7.0% | 304.8 | 0.90 | 0.17 | 266.6 | -12.5% | – | – | – | 1.629 | flutter side |
+| rm-3231-50-1195 | its own | 1.26 | 7.0% | 277.4 | 0.82 | 0.12 | 224.2 | -19.2% | – | – | – | 2.303 | flutter side |
+| rm-3231-60-1196 | its own | 0.87 | 4.5% | 313.9 | 0.92 | 0.14 | 207.6 | -33.9% | – | – | – | 2.688 | flutter side |
+| rm-3231-60-1198 | its own | 0.87 | 4.5% | 387.1 | 1.14 | 0.31 | 303.1 | -21.7% | – | – | – | 1.261 | flutter side |
+
+### How finely each onset is known
+
+How each test came up to its onset, and by what step, as its report gives it.
+
+- belgrade-eglass: 0.5 m/s; five samples, ten runs, of which only the lowest and highest onsets are printed.
+- belgrade-pla: 0.5 m/s; five samples.
+- liege-plate-1, liege-plate-2: about 1 m/s near the onset; "three equal tests", no spread given.
+- tm-x-53-1a, tm-x-53-1b, tm-x-53-1c, tm-x-53-2a, tm-x-53-2b, tm-x-53-2c: not given: dynamic pressure raised at constant Mach number until flutter.
+- asroc-fin: not given: dynamic pressure raised at about constant Mach number until flutter.
+- tm-4180-h1, tm-4180-l1: not given: speed raised slowly at set density until flutter.
+- d1594-645: not given: stagnation pressure raised gradually until flutter was seen.
+- agard-445.6-solid, agard-445.6-weakened: not given: dynamic pressure raised slowly until flutter.
+- l55j21-1, l55j21-2, l55j21-3: read from strain gages as the rocket sped up.
+- l52k14-steel: not given: stagnation pressure raised at constant Mach number until flutter was seen, and the onset read off the strain gages.
+- tn-3902-aluminum: read from telemetry as the bomb sped up.
+- baghdad-glass: not given: one speed, at which the oscillation grew.
+- rm-3231-tunnel: not given.
+- mit-0-0-90, mit-45-45-0, mit-30-30-0: Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given.
+- mit-15-15-0, mit-15-m15-0, mit-m15-15-0, mit-fwd-0-0-90, mit-fwd-15-m15-0, mit-fwd-30-m30-0: 1 m/s, so the speed is up to 1 m/s past the onset.
+- rm-2944: flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model.
+- rm-2949-20, rm-2949-40, rm-2949-60, rm-3231-40, rm-3231-50, rm-3231-60: flutter read from telemetry and the speed from Doppler radar, as the rocket sped up.
+
+### Seen fluttering, on Martin's line only
+
+No table gives the onset of these rocket-flown wings, or the report doubts that it was flutter, so their speed isn't scored. Martin's line needs only the wing: the ratio is taken at sea-level pressure, as HPR Sim takes it at launch.
+
+| wing | t/c | seen | modulus, GPa | D/G_E | Martin's line |
+|---|---|---|---|---|---|
+| l55a14-1: delta swept 52.5°, mahogany with aluminum inlays | 3.0% | from about Mach 1.58, at its top speed, down to 0.99 | 6.89, effective, calculated by the laboratory | 0.744 | flutter side |
+| l55a14-2: delta swept 45°, mahogany with aluminum inlays | 3.0% | from about Mach 0.89 on the way up, down to 0.83 after | 8.69, effective, calculated by the laboratory | 1.155 | flutter side |
+| l55a14-3: diamond, balsa core with aluminum inlays | 3.0% | from about Mach 1.57, just past its top speed, down to 0.96 | 5.31, effective, calculated by the laboratory | 0.461 | flutter side |
+| l55a14-4: diamond, mahogany with aluminum inlays | 3.0% | from about Mach 1.12 on the way up, down to 0.81 after | 8.20, effective, calculated by the laboratory | 0.626 | flutter side |
+| l55a14-5: arrow swept 55°, magnesium faced with mahogany | 3.0% | from about Mach 1.09 on the way up, down to 0.95 after | 3.24, effective, calculated by the laboratory | 1.755 | flutter side |
+| l52e06a: delta swept 60°, mahogany on an aluminum sheet | 3.0% | while slowing, down to Mach 1.07; the start was hidden by the boost | 1.28, effective, calculated by the laboratory | 1.927 | flutter side |
+| l52e06a: delta swept 60°, mahogany on an aluminum sheet | 3.0% | while slowing, down to Mach 1.07; the start was hidden by the boost | 1.62, effective, from the measured twist under load | 1.517 | flutter side |
+| l54d12a: the same delta with steel inlays over its middle | 3.0% | from about Mach 1.7 in the boost, past 2.08, to the end of the record at 1.4 | 13.79, effective, calculated by the laboratory | 0.177 | **safe side** |
+| l54d12a: the same delta with steel inlays over its middle | 3.0% | from about Mach 1.7 in the boost, past 2.08, to the end of the record at 1.4 | 3.45, effective, from the measured twist under load | 0.710 | flutter side |
+| sl54g29-3: 0.11-scale F-100 wing, solid magnesium, swept 45° at the quarter chord | 5.0% | on and off from Mach 0.90 to 1.24, low and in bending alone, which eq. 18 has no term for | 16.55, material | 0.097 | **safe side** |
+| rm-3231-1179: cropped delta swept 40°, solid spruce | 9.0% | in bursts, clearest near Mach 1.63; the report couldn't say for certain that they were flutter | 1.38, effective, from the measured stiffness | 0.235 | **safe side** |
+
+### Plates that diverged
+
+Plies that twist a plate's leading edge up as it bends, or a plate turned forward into the wind, can make it bend away and stay there, a static failure that eq. 18 has no term for. These are not flutter onsets and are not in the largest error above. HPR Sim's flutter speed is over each plate's divergence speed.
+
+| plate | diverged, m/s | modulus, GPa | HPR Sim, m/s | over the divergence speed |
+|---|---|---|---|---|
+| mit-m15-m15-0: graphite/epoxy plate, plies [-15₂/0]s | 18.0 | 12.71, effective in twist, in-plane constants | 24.5 | 1.36 times |
+| mit-m15-m15-0: graphite/epoxy plate, plies [-15₂/0]s | 18.0 | 10.40, effective in twist, bending constants | 22.1 | 1.23 times |
+| mit-m30-30-0: graphite/epoxy plate, plies [∓30/0]s | 24.0 | 26.13, effective in twist, in-plane constants | 35.1 | 1.46 times |
+| mit-m30-30-0: graphite/epoxy plate, plies [∓30/0]s | 24.0 | 19.99, effective in twist, bending constants | 30.7 | 1.28 times |
+| mit-m30-m30-0: graphite/epoxy plate, plies [-30₂/0]s | 11.7 | 26.13, effective in twist, in-plane constants | 34.6 | 2.96 times |
+| mit-m30-m30-0: graphite/epoxy plate, plies [-30₂/0]s | 11.7 | 19.99, effective in twist, bending constants | 30.3 | 2.59 times |
+| mit-m45-45-0: graphite/epoxy plate, plies [∓45/0]s | 22.0 | 32.84, effective in twist, in-plane constants | 39.3 | 1.79 times |
+| mit-m45-45-0: graphite/epoxy plate, plies [∓45/0]s | 22.0 | 24.79, effective in twist, bending constants | 34.2 | 1.55 times |
+| mit-m45-m45-0: graphite/epoxy plate, plies [-45₂/0]s | 12.5 | 32.84, effective in twist, in-plane constants | 39.7 | 3.17 times |
+| mit-m45-m45-0: graphite/epoxy plate, plies [-45₂/0]s | 12.5 | 24.79, effective in twist, bending constants | 34.5 | 2.76 times |
+| rm-2944-1126: straight solid wing built to diverge, 10% thick, flown on a rocket | 344.4 | 1.63, stiffness in the line of flight | 590.0 | 1.71 times |
+| mit-fwd-m15-15-0: graphite/epoxy plate turned 30° forward, plies [∓15/0]s | 19.0 | 12.71, effective in twist, in-plane constants | 27.7 | 1.46 times |
+| mit-fwd-m15-15-0: graphite/epoxy plate turned 30° forward, plies [∓15/0]s | 19.0 | 10.40, effective in twist, bending constants | 25.1 | 1.32 times |
+| mit-fwd-m15-m15-0: graphite/epoxy plate turned 30° forward, plies [-15₂/0]s | 15.0 | 12.71, effective in twist, in-plane constants | 27.7 | 1.85 times |
+| mit-fwd-m15-m15-0: graphite/epoxy plate turned 30° forward, plies [-15₂/0]s | 15.0 | 10.40, effective in twist, bending constants | 25.1 | 1.67 times |
+| mit-fwd-m30-30-0: graphite/epoxy plate turned 30° forward, plies [∓30/0]s | 17.0 | 26.13, effective in twist, in-plane constants | 39.7 | 2.34 times |
+| mit-fwd-m30-30-0: graphite/epoxy plate turned 30° forward, plies [∓30/0]s | 17.0 | 19.99, effective in twist, bending constants | 34.7 | 2.04 times |
+| mit-fwd-m30-m30-0: graphite/epoxy plate turned 30° forward, plies [-30₂/0]s | 11.0 | 26.13, effective in twist, in-plane constants | 39.7 | 3.61 times |
+| mit-fwd-m30-m30-0: graphite/epoxy plate turned 30° forward, plies [-30₂/0]s | 11.0 | 19.99, effective in twist, bending constants | 34.7 | 3.16 times |
+| mit-fwd-45-45-0: graphite/epoxy plate turned 30° forward, plies [+45₂/0]s | 20.0 | 32.84, effective in twist, in-plane constants | 44.5 | 2.23 times |
+| mit-fwd-45-45-0: graphite/epoxy plate turned 30° forward, plies [+45₂/0]s | 20.0 | 24.79, effective in twist, bending constants | 38.7 | 1.93 times |
+| mit-fwd-45-m45-0: graphite/epoxy plate turned 30° forward, plies [±45/0]s | 20.0 | 32.84, effective in twist, in-plane constants | 44.5 | 2.23 times |
+| mit-fwd-45-m45-0: graphite/epoxy plate turned 30° forward, plies [±45/0]s | 20.0 | 24.79, effective in twist, bending constants | 38.7 | 1.93 times |
+| mit-fwd-m45-45-0: graphite/epoxy plate turned 30° forward, plies [∓45/0]s | 14.0 | 32.84, effective in twist, in-plane constants | 44.5 | 3.18 times |
+| mit-fwd-m45-45-0: graphite/epoxy plate turned 30° forward, plies [∓45/0]s | 14.0 | 24.79, effective in twist, bending constants | 38.7 | 2.76 times |
+| mit-fwd-m45-m45-0: graphite/epoxy plate turned 30° forward, plies [-45₂/0]s | 10.0 | 32.84, effective in twist, in-plane constants | 44.5 | 4.45 times |
+| mit-fwd-m45-m45-0: graphite/epoxy plate turned 30° forward, plies [-45₂/0]s | 10.0 | 24.79, effective in twist, bending constants | 38.7 | 3.87 times |
+
+### Read and not scored
+
+- **Belgrade's 2024 e-glass plate (Aerospace 11(1):26, Table 5)**: It is the plate of the 2022 article again: the same labeled plate is photographed in both, though the sizes printed differ. On its own numbers HPR Sim's speed is below its 19 m/s too.
+- **NASA TN D-1594's other wings, unswept and swept 30° to 60°, Mach 0.66 to 1.42**: Their stiffness is given only as a curve along the span, and the answer turns on where it is read. On a central reading HPR Sim's speed is 0.49 to 1.37 times the onset, and between 0.91 and 1.80 times at the worst point by where the curve is read.
+- **NASA TM X-136's five resin-paper wings**: One wing's stiffness is given, as a curve along the span; the other four have none. 1.31 times at the middle of the curve, and 1.22 to 1.56 by where it is read. On a handbook's paper laminate, not the one used, 1.20 to 1.42.
+- **The other AGARD 445.6 wings of TM 100492, and its rows in Freon-12**: The report gives no modulus for the other sizes, and a rocket doesn't fly in Freon. On the solid wing's modulus the other sizes read 0.93 to 0.99 times in air. In Freon-12 the solid wing reads 0.87 to 0.89 times and the weakened one 0.95 to 1.19.
+- **ASROC fins with other root fittings (RM SL58H08a, Table I(b)), and those that diverged**: Their roots are held or cut differently, and four have the trailing edge extended. The one that reads highest contradicts itself: its dynamic pressure is 59% above what its density and speed give. That one 0.85 times on its density and 0.67 on its dynamic pressure; the others that fluttered, 0.38 to 0.52. Three divergences, 0.49 to 0.51.
+- **NASA TM 4180's plates with raked tips, and its square-tipped one in Freon-12**: The raked outlines aren't trapezoids, which eq. 18 takes. 0.47 to 0.73 times on a trapezoid of the same area, and 0.58 in Freon-12.
+- **NASA TM X-79's plates and foam-covered wings**: Every onset is in Freon-12, and the report doesn't give the angle to the flow. 0.90 to 0.93 times for the straight plate, 1.43 to 1.47 for the swept one and 1.19 to 1.26 for four straight foam-covered ones. The swept foam-covered ones have no stiffness given.
+- **NASA TP 3116's three wings and TM 101659's two**: Each is a thin aluminum plate under balsa that carries much of the load, 70% more stiffness in twist on TP 3116's, so no one modulus follows. On the bare plate, 0.55 to 0.64 and 0.19 to 0.25 times.
+- **The onset speeds of the rocket-flown wings held to Martin's line only**: No table gives them, or in RAE's case the report doesn't call them flutter for certain. The rest are read by eye off time histories. 0.70 to 1.14 times where the start was seen, on five of the seven of RM L55A14, L52E06a and L54D12a, and 1.43 times or more on the steel-inlaid one by its calculated stiffness (half that by its measured one). Slowing down in thinner air they went on fluttering, at speeds where HPR Sim gives up to 2.2 times as much. The F-100 model, whose flutter was in bending alone, 2.9 to 3.2 times. An earlier F-100 model, pitching to large angles, shook a little in bending, from flutter or from separated flow: 4.1 to 4.4 times. RAE's 1179, 1.27 times if its bursts were flutter.
+- **Langley's wings flown before Martin's line was drawn (NACA RM L51B28, L50C03a and L8I30)**: They may be among Martin's points. 1.50 times for RM L51B28's thick delta, read off its time history; 1.03 to 1.04 for RM L50C03a's two; and 1.24 for RM L8I30's one. Three more of RM L50C03a's bent away and broke, by divergence or because the model was unsteady: 1.31, 1.52 and 1.92 times the speed at which they broke. One more of RM L8I30's broke as the model pitched: 1.45.
+- **MIT's plates at root angles of 8° to 12°**: At those angles most of the plates flutter below their small-angle speed, some at half of it. Eq. 18 is for small angles. Up to 2.45 times on the plates that don't diverge first, and up to 5.6 on those that do.
+- **Dunn and Dugundji's three faired MIT wings (1991)**: A foam fairing changes the section and shares the twist, and the onsets are plotted, not tabulated. 0.38 to 0.74 times on the plate alone, and 0.68 to 1.10 with an estimate of the foam's stiffness.
+- **NASA TM 101547's deltas and NACA RM L57F24's rectangles**: Their onsets are plotted, not tabulated. Not worked out; clamping 21% of the root in place of all of it cut the onset speed to 0.77 of its value.
+- **Surfaces that turn on a shaft (NASA TN D-984, Memo 10-16-58L and TM 4116; NACA RM L58B20)**: A spring at the root sets their onset, and the panel hardly deforms. Nothing to compare: eq. 18 has no such spring.
+- **Golparvar and Irani's steel plate (Modares Mechanical Engineering 15(7), 2015)**: Its onsets are plotted, and every wing tested carries a store. About 0.3 times.
+- **RAE's rocket-flown models that didn't flutter, or whose record failed (R&M 2944, 2949 and 3231)**: They give no onset. HPR Sim's speed is 0.96 and 1.00 times the highest that two deltas of R&M 3231 reached without flutter. Five straight wings of R&M 2944 broke after their telemetry failed, and it is 0.77 to 1.27 times the speeds at which they did, above 1 on two of them. Flutter begins before a wing breaks, so over the onset each would read higher.
+- **RAE's four straight wings whose skins failed under suction (R&M 2944, models 1103 to 1106)**: Table 1 p. 8 gives the speed at which each broke, and no flutter speed. 1.38 to 1.51 times the speeds at which they broke.
+- **MIT's plate of plies [±45/0]s near zero angle (Hollowell, Table 6(a) p. 103)**: It hadn't fluttered at 32 m/s, the fastest the table gives for it. 1.07 and 1.23 times that speed by its two sets of ply constants, and 0.51 and 0.53 on one ply's modulus.
+- **Fins seen fluttering by two student teams (WPI, 2008; MIT Rocket Team, 2012)**: Their speeds are a fan's setting and a simulation's. 0.65 to 0.90 and 0.21 times.
+- **NACA RM L7J08's spruce wing (1948) and MIT's free-flying model (DTIC ADA172922)**: The first gives the speed at which the wing failed and no stiffness, and the second is of a whole model in flight. Nothing to compare.
+- **PSAS's LV2c rocket, a hobby fin filmed fluttering in 2010**: The fins' material isn't given, and the speed it was seen at may lie above the onset. 0.49 to 0.82 times if they were G10, as inferred, and 1.23 to 1.51 if they were aluminum.
+- **Hobby rockets' recorded fin losses**: Most of their speeds are simulated or estimated, and none shows that flutter broke the fin or when it began. The rocket's speed at the loss was 1.4 to 5.8 times HPR Sim's flutter speed. That bounds the onset from above only, so it doesn't show HPR Sim's speed to be low.
+- **A row of d1594-645's table**: Run 16, point 2: the speed is a misprint for 882.1 ft/s, which the row's dynamic pressure and its two speed ratios give. It is not the lowest onset.
+- **A row of agard-445.6-weakened's table**: Model 1 at Mach 0.850: the printed dynamic pressure is 13% below what the row's density and speed give. It is not the lowest onset.
+
+### Other tools on the same fins
+
+- **RocketPy 1.13.0**, run on the same fins and moduli: +155.3% at most, on mit-fwd-30-m30-0 (effective in twist, in-plane constants). Its constant is half of eq. 18's, so its speed is √2 times HPR Sim's.
+- **Bennett's Fin Flutter Velocity Calculator**, run on the same fins and moduli: +57.0% at most, on tn-3902-aluminum (material, as 2024). It takes ε from the outline's centroid, where HPR Sim keeps Martin's 0.25: the same on a fin symmetric about its mid-chord, lower on a swept one, and no answer at all on the plates turned 30° forward.
+
+### Where the measurements come from
+
+- **belgrade-2022** (University of Belgrade): M. Dinulović, B. Rašuo, A. Slavković, G. Zajić, "Flutter Analysis of Tapered Composite Fins: Analysis and Experiment", FME Transactions 50 (2022) 576-585 <https://doi.org/10.5937/fme2203576D>. Numbers only, cited.
+- **belgrade-2025** (University of Belgrade): M. Dinulović and others, "Aeroelastic Behavior of 3D-Printed Tapered Polylactic Acid Plates Under Subsonic Flow Conditions", Materials 18(5):1127 (2025) <https://doi.org/10.3390/ma18051127>. CC BY 4.0.
+- **liege-2020** (University of Liège): T. Oleffe, "Deterministic model construction for flutter characterisation of cantilever flat plates", master's thesis (2020) <https://matheo.uliege.be/handle/2268.2/10270>. Numbers only, cited.
+- **nasa-tm-x-53** (NASA Langley): P. W. Hanson, G. M. Levey, "Experimental and Calculated Results of a Flutter Investigation of Some Very Low Aspect-Ratio Flat-Plate Surfaces at Mach Numbers from 0.62 to 3.00", NASA TM X-53 (1959) <https://ntrs.nasa.gov/citations/19630003076>. US government work, public domain.
+- **naca-rm-sl58h08a** (NASA Langley): G. M. Levey, P. W. Hanson, "Experimental Investigation of Flutter and Divergence Characteristics of the Rocket-Motor Fin of the ASROC Missile", NACA RM SL58H08a (1958) <https://ntrs.nasa.gov/citations/19710075830>. US government work, public domain.
+- **nasa-tm-4180** (NASA Langley): B. E. Dansberry, J. A. Rivera Jr., M. G. Farmer, "An Experimental Study of Tip Shape Effects on the Flutter of Aft-Swept, Flat-Plate Wings", NASA TM 4180 (1990) <https://ntrs.nasa.gov/citations/19900013239>. US government work, public domain.
+- **nasa-tn-d-1594** (NASA Langley): J. R. Unangst, G. W. Jones Jr., "Some Effects of Sweep and Aspect Ratio on the Transonic Flutter Characteristics of a Series of Thin Cantilever Wings Having a Taper Ratio of 0.6", NASA TN D-1594 (1963) <https://ntrs.nasa.gov/citations/19630002604>. US government work, public domain.
+- **nasa-tm-100492** (NASA Langley): E. C. Yates Jr., "AGARD Standard Aeroelastic Configurations for Dynamic Response. Candidate Configuration I.-Wing 445.6", NASA TM 100492 (1987), which reprints NASA TN D-1616 (1963) <https://ntrs.nasa.gov/citations/19880001820>. US government work, public domain.
+- **naca-rm-l55j21** (NASA Langley): W. T. Lauten Jr., B. R. O'Kelly, "Free-Flight Flutter Tests in the Transonic and Low Supersonic Speed Range of Three Low-Aspect-Ratio, Swept, Tapered Wings on Rocket-Propelled Vehicles", NACA RM L55J21 (1956) <https://ntrs.nasa.gov/citations/19930089020>. US government work, public domain.
+- **mit-hollowell-1981** (MIT): S. J. Hollowell, "Aeroelastic Flutter and Divergence of Graphite/Epoxy Cantilevered Plates with Bending-Torsion Stiffness Coupling", master's thesis (1981) <https://hdl.handle.net/1721.1/65005>. Numbers only, cited.
+- **mit-landsberger-1983** (MIT): B. J. Landsberger, "Aeroelastic Properties of Straight and Forward Swept Graphite/Epoxy Wings", master's thesis (1983) <https://hdl.handle.net/1721.1/51439>. Numbers only, cited.
+- **arc-rm-2944** (Royal Aircraft Establishment): W. G. Molyneux, F. Ruddlesden, P. J. Cutt, "Technique for Flutter Tests using Ground-Launched Rockets, with Results for Unswept Wings", ARC R&M 2944 (dated 1951, published 1956) <https://aerade.cranfield.ac.uk/handle/1826.2/3507>. Numbers only, cited.
+- **arc-rm-2949** (Royal Aircraft Establishment): W. G. Molyneux, F. Ruddlesden, "Some Flutter Tests on Swept-back Wings using Ground-Launched Rockets", ARC R&M 2949 (dated 1953, published 1956) <https://aerade.cranfield.ac.uk/handle/1826.2/3512>. Numbers only, cited.
+- **arc-rm-3231** (Royal Aircraft Establishment): W. G. Molyneux, F. Ruddlesden, "Flutter Tests on some Delta Wings using Ground-Launched Rockets", ARC R&M 3231 (dated 1955, published 1961) <https://aerade.cranfield.ac.uk/handle/1826.2/3804>. Numbers only, cited.
+- **naca-rm-l52k14** (NASA Langley): W. J. Bursnall, "Initial Flutter Tests in the Langley Transonic Blowdown Tunnel and Comparison with Free-Flight Flutter Results", NACA RM L52K14 (1953) <https://ntrs.nasa.gov/citations/19930087443>. US government work, public domain.
+- **naca-tn-3902** (NASA Langley): W. T. Lauten Jr., H. C. Nelson, "Results of Two Free-Fall Experiments on Flutter of Thin Unswept Wings in the Transonic Speed Range", NACA TN 3902 (1957), first issued as RM L51C08 (1951) <https://ntrs.nasa.gov/citations/19930084784>. US government work, public domain.
+- **baghdad-2012** (University of Baghdad): A. A. A. Ali, M. I. Hamed, "The Effect of Laminated Layers on the Flutter Speed of Composite Wing", Journal of Engineering 18(8) (2012) 924-934 <https://doi.org/10.31026/j.eng.2012.08.06>. Numbers only, cited.
+- **naca-rm-l55a14** (NASA Langley): H. A. Wallskog, "Flutter Experiences with Thin Pointed-Tip Wings during Flight Tests of Rocket-Propelled Models at Mach Numbers from 0.8 to 1.95", NACA RM L55A14 (1955) <https://ntrs.nasa.gov/citations/19930088664>. US government work, public domain.
+- **naca-rm-l52e06a** (NASA Langley): J. H. Judd, W. T. Lauten Jr., "Flutter of a 60° Delta Wing (NACA 65A003 Airfoil) Encountered at Supersonic Speeds during the Flight Test of a Rocket-Propelled Model", NACA RM L52E06a (1952) <https://ntrs.nasa.gov/citations/19930087050>. US government work, public domain.
+- **naca-rm-l54d12a** (NASA Langley): W. T. Lauten Jr., J. H. Judd, "Supersonic Flutter of a 60° Delta Wing Encountered during the Flight Test of a Rocket-Propelled Model", NACA RM L54D12a (1954) <https://ntrs.nasa.gov/citations/19930088218>. US government work, public domain.
+- **naca-rm-sl54g29** (NASA Langley): B. R. O'Kelly, "Free-Flight Tests of 0.11-Scale North American F-100 Airplane Wings to Investigate the Possibility of Flutter in Transonic Speed Range at Varying Angles of Attack", NACA RM SL54G29 (1954) <https://ntrs.nasa.gov/citations/20090023309>. US government work, public domain.
+
 ## References
 
 - **descent-calisto-tests-motor-at-minus-1.373**: rocketpy 1.13.0, `validation/fixtures/recovery/rocketpy-descent.json` (sha256 `02e4a9ebd99745af`).

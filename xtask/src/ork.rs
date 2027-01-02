@@ -63,9 +63,10 @@ pub(crate) const SURVEYED: [&str; 3] = [
 /// if one of them holds a `.ork` (pinned again at a commit that adds one), as the walk of all of
 /// `refs/` did before issue #1875 by counting it: whether its designs join the library is then
 /// chosen here, in [`SURVEYED`] or `LEFT_OUT`.
-pub(crate) const NO_DESIGNS: [&str; 3] = [
+pub(crate) const NO_DESIGNS: [&str; 4] = [
     "refs/rocketpy",
     "refs/rocketpy-tip-off",
+    "refs/sources/bennett-fin-flutter",
     "refs/fusionspace-design",
 ];
 

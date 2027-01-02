@@ -2448,22 +2448,121 @@ why = "The tip-off comparison's chosen crosswind, 20 mph exactly, with its exact
 
 [[figure]]
 page = "docs/physics/flutter.md"
+figure = "7.96 GPa"
+near = "On its laminate"
+is = "a measurement quoted from a published source"
+why = "The effective shear modulus the plate's paper gives and uses, quoted from it, not a result; the check has no word for a modulus."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "4.3 GPa"
+near = "On the modulus of one ply"
+is = "a measurement quoted from a published source"
+why = "One ply's shear modulus as the plate's paper gives it, quoted from it, not a result; the check has no word for a modulus."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "4%"
+near = "thick at the root"
+is = "chosen"
+why = "The thickness ratio two tested wings were built to at the root, a nominal size their reports give, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "2%"
+near = "thick at the root"
+is = "chosen"
+why = "The thickness ratio two tested wings were built to at the tip, a nominal size their reports give, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "45°"
+near = "A solid magnesium wing swept"
+is = "chosen"
+why = "The sweep a tunnel wing was built to, a nominal size its report gives, not a measured angle."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "20°"
+near = "four of solid spruce"
+is = "chosen"
+why = "The least sweep of four rocket-flown wings, a nominal size their reports give, not a measured angle."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "60°"
+near = "four of solid spruce"
+is = "chosen"
+why = "The greatest sweep of four rocket-flown wings, a nominal size their reports give, not a measured angle."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.3%"
+near = "Those plates are under"
+is = "chosen"
+why = "A round bound on the thickness ratios of six tunnel plates, 0.22% to 0.27% from the sizes their report gives, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.22%"
+near = "as thick as their root chord"
+is = "chosen"
+why = "The least thickness ratio among the tested fins, from the sizes its report gives, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "10%"
+near = "as thick as their root chord"
+is = "chosen"
+why = "The greatest thickness ratio among the tested fins, from the sizes its report gives, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "4%"
+near = "Being inside it"
+is = "chosen"
+why = "The thickness ratio two tested wings were built to at the root, a nominal size their reports give, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.91%"
+near = "just outside"
+is = "chosen"
+why = "The thickness ratio of a tunnel plate, from the sizes its thesis gives, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "13.8 GPa"
+near = "from the section halfway out"
+is = "a measurement quoted from a published source"
+why = "A delta wing's effective shear modulus as its laboratory calculated it from the section, read off the report's figure; the check has no word for a modulus."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "3.4"
+near = "By how far that twisted"
+is = "a measurement quoted from a published source"
+why = "The low end of a delta wing's effective shear modulus, worked out from the twist its report measured under a bench load; the check has no word for a modulus."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "6.2 GPa"
+near = "By how far that twisted"
+is = "a measurement quoted from a published source"
+why = "The high end of a delta wing's effective shear modulus, worked out from the twist its report measured under a bench load; the check has no word for a modulus."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.25"
+near = "the middle of its area"
+is = "constant"
+why = "The fixed value of Martin's mass-position term in eq. 18, set beside another calculator's choice; a constant of the model."
+
+[[figure]]
+page = "docs/physics/flutter.md"
 figure = "445.6"
 is = "name"
 why = "The name of a tunnel wing, AGARD wing 445.6, not a quantity."
-
-[[figure]]
-page = "docs/physics/flutter.md"
-figure = "1.24"
-near = "weakened model"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "Eq. 18's flutter speed over the tunnel's measured onset for AGARD wing 445.6's weakened model, the low end of a range, a comparison with a tunnel's figure (measured flutter onsets, section 5)."
-
-[[figure]]
-page = "docs/physics/flutter.md"
-figure = "1.50"
-is = "a difference from a tunnel's, a test's or a published figure"
-why = "Eq. 18's flutter speed over the tunnel's measured onset for AGARD wing 445.6's weakened model, the high end of a range, a comparison with a tunnel's figure (measured flutter onsets, section 5)."
 
 [[figure]]
 page = "docs/physics/flutter.md"

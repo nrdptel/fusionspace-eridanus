@@ -148,6 +148,7 @@ mod tests {
                 model: "a point mass under a canopy".to_owned(),
                 overrides: "none".to_owned(),
             }],
+            flutter: None,
         }
     }
 

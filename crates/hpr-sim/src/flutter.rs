@@ -409,9 +409,10 @@ pub struct FlutterMargin {
 pub enum FlutterIssue {
     /// [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675): no measured flutter of
     /// a hobby rocket's fin checks eq. 18. In published tests, plies that couple bending to twist,
-    /// built-up wings, wings stiff inboard with soft edges and solid swept wings fluttered below
-    /// its speed, and a fin's root mounting is left out (the [fin-flutter page][page]). One wing
-    /// with soft edges, Langley's D2, sat at 0.17 to 0.18 on figure 3, below the band, and still
+    /// plates turned forward into the wind, built-up wings, wings thinner toward the tip or stiff
+    /// inboard with soft edges, and solid swept wings fluttered below its speed, and a fin's root
+    /// mounting is left out (the [fin-flutter page][page]). One wing with soft edges, Langley's D2,
+    /// sat at 0.17 to 0.18 on figure 3 by its calculated stiffness, below the band, and still
     /// fluttered from about Mach 1.69 (NACA RM L54D12a).
     ///
     /// Its message names [#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807)
@@ -481,8 +482,9 @@ impl FlutterIssue {
         match self {
             Self::NoHobbyFinMeasured => {
                 "issue #675: no measured flutter onset of a hobby rocket's fin checks this \
-                 criterion. In published tests, coupled laminates, built-up wings, soft-edged \
-                 wings and solid swept wings fluttered below its speed. One soft-edged wing did \
+                 criterion. In published tests, coupled laminates, plates turned forward, built-up \
+                 wings, wings thinner toward the tip, soft-edged wings and solid swept wings \
+                 fluttered below its speed. One soft-edged wing did \
                  though it passed figure 3's band too. It leaves out how a fin is mounted. Take \
                  its readings as a screen, not a bound. The built-in moduli are room-temperature \
                  values. A fin warms in flight, toward about 345 K at Mach 1.05 at sea level and \

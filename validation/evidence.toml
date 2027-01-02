@@ -756,11 +756,14 @@ found = "a partial answer for one team: the thesis says the EPFL team's 2020 avi
 [[row]]
 id = "G22"
 surface = "Fin flutter"
-claim = "Martin's flutter criterion (NACA TN 4197) places a fin against the line his missile and wind-tunnel wings drew"
-pages = ["physics/flutter.md#in-short"]
-kind = "spec"
+claim = "Martin's flutter criterion (NACA TN 4197) gives a fin's flutter speed and its side of his line; the validation report scores both on 92 fins and wings whose onset was measured"
+pages = [
+  "accuracy.md#where-each-model-stands",
+  "physics/flutter.md#in-short",
+]
+kind = "sibling"
 wanted = "real"
-not_checked = "a hobby rocket's flutter, but one sighting, its material inferred; that it errs safe, which nothing shows; a glued root's stiffness against a clamp, unmeasured (docs/research/fin-root-mounting-stiffness.md: one through-the-wall fin rang stiffer in first bending; a softer root spring cut tunnel onsets a third or more); four kinds fluttered below HPR Sim's speed in tests: coupled plies (1.06 to 1.45 times the onset, one lab's clamped plates), built-up wings (up to 1.47), soft-edged wings (1.05 to 1.43 or more), swept solid fins (1.17 to 1.42, or 1.80 on one reading); wash-in laminates diverge (up to 3.14 times); none a bound"
+not_checked = "a hobby rocket's own fin (one was seen on video, material inferred); a glued root's stiffness against a clamp (docs/research/fin-root-mounting-stiffness.md: a softer root spring cut tunnel onsets a third or more). None is a bound, and few test Martin's line. HPR Sim's speed is up to 81% above the onset on a plate turned forward and 57% on wings that thin toward the tip; tests left out read higher still, up to 5.6 times. Plates that diverge first do it as low as 1/4.45 of that speed"
 issue = 675
 
 [[row.searched]]

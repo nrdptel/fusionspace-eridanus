@@ -56,6 +56,7 @@ fn harness(extra: Vec<Comparison>, gaps: Vec<Gap>) -> Report {
             source("flight-a", "rocketpy 1.13.0"),
             source("predicted-b", "rocketpy 1.13.0"),
         ],
+        flutter: None,
     }
 }
 

@@ -29,59 +29,58 @@ ADR-470): lines `N. M<id> title`, ids open in this file (`cargo test -p xtask` c
 2. M2.3c2 Logged traces
 3. M2.3d4 A stage's override that adds to its parts
 4. M2.3c9 Every flight OpenRocket flies
-5. M2.11 Fin flutter held to measurement
-6. M7.4a Fault diagnosis: the common faults
-7. M6.3 Challenge specs and presets
-8. M6.6 Submission packs
-9. M3.5 RASAero `.CDX1` import/export
-10. M3.6 RocketPy interop
-11. M2.3c7 Faster than sound: published flights
-12. M2.12 Descent rates against the logs
-13. M2.13 Landing points against the tracked landings
-14. M2.14 Speed off the rail against the accelerometer logs
-15. M2.15 Drag in the coast against the logs
-16. M2.16 The next flight from the last one's log
-17. M2.17 Time to apogee against the logs
-18. M2.18 The top speed against the logs
-19. M2.19 The pitch wavelength against the gyro logs
-20. M2.20 The fast flights' top speed against the accelerometer logs
-21. M7.3 A flight against its simulation
-22. M2.3c3 OpenRocket's newest release
-23. M6.7 Ejection charges
-24. M0.7b Rocketry explained: recovery, wind and motors
-25. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
-26. M10.4 Release 0.4, folded into release 0.3
-27. M5.6a A catalog of hpr's own: format, search and a parts list
-28. M8.2 Edit model for UIs
-29. M9.1 Desktop app shell
-30. M9.2a 3D replay: the ghost, a time scrubber and one camera
-31. M0.7c Rocketry explained: live figures
-32. M10.5 The app's beta download
-33. M10.6 Release 1.0: the app
-34. M6.4 Airbrakes
-35. M5.6b Parachutes and recovery hardware
-36. M8.1 Design assistant
-37. M5.6c Motor hardware and rail buttons
-38. M6.8 Field kit: checklists, the settings check and the ground-test log
-39. M10.7 Release 1.1: the competition season
-40. M9.2b 3D replay: terrain, the wind and more cameras
-41. M7.4b Fault diagnosis: the rarer faults
-42. M9.3 Web PWA
-43. M9.9 One design, edited together
-44. M3.4 RockSim `.rkt` import/export
-45. M5.6d More makers and electronics
-46. M2.9 The other tools' cells
-47. M6.2e Robust mode
-48. M0.7d Rocketry explained: the rest of the hobby
-49. M11.1 A motor of your own
-50. M11.2 Experimental solids
-51. M12.1 Parachute gores
-52. M12.2 Opening loads
-53. M9.4 Mobile
-54. M9.6 The four web tools, rebuilt
-55. M6.5 Roll control: tail-fin tabs and canards
-56. M13.3 Flight computer logic
-57. M13.1 Ground station
+5. M7.4a Fault diagnosis: the common faults
+6. M6.3 Challenge specs and presets
+7. M6.6 Submission packs
+8. M3.5 RASAero `.CDX1` import/export
+9. M3.6 RocketPy interop
+10. M2.3c7 Faster than sound: published flights
+11. M2.12 Descent rates against the logs
+12. M2.13 Landing points against the tracked landings
+13. M2.14 Speed off the rail against the accelerometer logs
+14. M2.15 Drag in the coast against the logs
+15. M2.16 The next flight from the last one's log
+16. M2.17 Time to apogee against the logs
+17. M2.18 The top speed against the logs
+18. M2.19 The pitch wavelength against the gyro logs
+19. M2.20 The fast flights' top speed against the accelerometer logs
+20. M7.3 A flight against its simulation
+21. M2.3c3 OpenRocket's newest release
+22. M6.7 Ejection charges
+23. M0.7b Rocketry explained: recovery, wind and motors
+24. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
+25. M10.4 Release 0.4, folded into release 0.3
+26. M5.6a A catalog of hpr's own: format, search and a parts list
+27. M8.2 Edit model for UIs
+28. M9.1 Desktop app shell
+29. M9.2a 3D replay: the ghost, a time scrubber and one camera
+30. M0.7c Rocketry explained: live figures
+31. M10.5 The app's beta download
+32. M10.6 Release 1.0: the app
+33. M6.4 Airbrakes
+34. M5.6b Parachutes and recovery hardware
+35. M8.1 Design assistant
+36. M5.6c Motor hardware and rail buttons
+37. M6.8 Field kit: checklists, the settings check and the ground-test log
+38. M10.7 Release 1.1: the competition season
+39. M9.2b 3D replay: terrain, the wind and more cameras
+40. M7.4b Fault diagnosis: the rarer faults
+41. M9.3 Web PWA
+42. M9.9 One design, edited together
+43. M3.4 RockSim `.rkt` import/export
+44. M5.6d More makers and electronics
+45. M2.9 The other tools' cells
+46. M6.2e Robust mode
+47. M0.7d Rocketry explained: the rest of the hobby
+48. M11.1 A motor of your own
+49. M11.2 Experimental solids
+50. M12.1 Parachute gores
+51. M12.2 Opening loads
+52. M9.4 Mobile
+53. M9.6 The four web tools, rebuilt
+54. M6.5 Roll control: tail-fin tabs and canards
+55. M13.3 Flight computer logic
+56. M13.1 Ground station
 
 ## Phase 0: Foundations
 
@@ -226,27 +225,6 @@ ADR-470): lines `N. M<id> title`, ids open in this file (`cargo test -p xtask` c
   - [ ] **M2.20a The reading, its check and the predictions.** *Done when:* ADR-401 decision 1's
     for M2.20a.
   - [ ] **M2.20b The errors.** *Done when:* ADR-401 decision 1's for M2.20b.
-- [ ] **M2.11 Fin flutter held to measurement** (ADR-279). *Done when:* HPR Sim's flutter readings
-  are scored against at least three distinct fins measured fluttering (wind tunnel or flight, none
-  of the wings Martin's line was drawn through; repeat runs of one design are one fin) from
-  published tests by at least two research groups, each fin committed with its table and page:
-  planform, thickness, mounting (clamped root or glued to a tube), material and the shear modulus
-  used (the effective value, and a ply's where given), and the test's air pressure, temperature and
-  Mach number, each marked measured or assumed; for each fin, `validation/reports/latest.md` gives
-  the flutter speed's error against its lowest measured onset (the test's speed step stated), with
-  its sign under each modulus reading, and the side of Martin's line the figure 3 check places it
-  on (a fluttered fin placed on the safe side is a flattering error); the flutter page states the
-  largest flattering-side error, or that the cases show none, with the range of Mach number and
-  thickness ratio they cover and that they are not a bound, and either one case lies inside
-  Martin's thickness ratios (1–10%) or that gap stays open in evidence row G22; a test pins each
-  case's error and side, and a mutation probe that multiplies the speed by √2 fails one; the same
-  fins and the calculator's own examples are compared with Bennett's BSD-licensed calculator, each
-  within 1% or the difference put down to a named modeling choice that a test pins; G22's kind and
-  what it leaves unchecked are updated from these; and the scoreboard gains a flutter row, HPR
-  Sim's largest flattering-side error over the cases with their count, each other tool's cell read
-  from its current docs with the date or named as a capability it lacks. Fewer than three fins or
-  one group only by an ADR that gives the count found and why no more are published, the gap left
-  in the report.
 - [ ] **M1.14 Accuracy inside the envelope** (ADR-143 §6, ADR-220). The core band (Mach 0–2.5)
   first, then the extended band in M1.14h; angle of attack ≤ 15°, high angles M1.14e's. *Done
   when:* real flights meet the 5% mean apogee target, hpr is at least as accurate as OpenRocket on

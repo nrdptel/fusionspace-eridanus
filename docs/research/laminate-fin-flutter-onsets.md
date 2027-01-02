@@ -67,7 +67,8 @@ equal their measured divergence speeds (24 and 22 m/s, Table 4.1 p. 77): the tip
 it oscillated (Table D.1), so we read these as divergence turning into stall flutter, not a classical onset
 (**Inference**). [±30/0]s and [±45/0]s didn't flutter at low angle up to the tunnel's top speed (p. 80), where Martin
 gives 30.7–35.0 and 34.1–39.3 m/s: ratio below 1.02–1.17 and 1.14–1.31, side unknown. Plates swept forward 30°
-(Table D.2 pp. 122–123) are left out: eq. 18 has no sweep term.
+(Table D.2 pp. 122–123) are left out here: eq. 18 has no sweep term. The validation report scores the three that fluttered
+at 1° and didn't diverge, 0.92 to 1.81 on the laminate's modulus, and lists the eight that diverged, 1.32 to 4.45.
 
 ## 3. Dunn and Dugundji, MIT, 1991: three faired 559 by 140 mm wings
 

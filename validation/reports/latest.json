@@ -3924,5 +3924,4659 @@
       "model": "Flight.u_dot_generalized (flight.py:2471-2709, the default equations_of_motion='standard') with upstream PRs #1188 and #1196 applied (corrections.py): RocketPy's 6-DOF variable-mass rigid body from the rail to apogee, then its point-mass parachute phase (u_dot_parachute, flight.py:2710-2790), under each example's own drag and RocketPy's Barrowman lift",
       "overrides": "none to the drag: each example flies its own, as RocketPy 1.13.0 flies the example (the curves stay under refs/, ADR-009; each case records its file and SHA-256); every parachute's noise is zero (it draws from the global np.random), and the lags are the examples' own"
     }
-  ]
+  ],
+  "flutter": {
+    "sources": [
+      {
+        "id": "belgrade-2022",
+        "group": "University of Belgrade",
+        "cite": "M. Dinulović, B. Rašuo, A. Slavković, G. Zajić, \"Flutter Analysis of Tapered Composite Fins: Analysis and Experiment\", FME Transactions 50 (2022) 576-585",
+        "url": "https://doi.org/10.5937/fme2203576D",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "belgrade-2025",
+        "group": "University of Belgrade",
+        "cite": "M. Dinulović and others, \"Aeroelastic Behavior of 3D-Printed Tapered Polylactic Acid Plates Under Subsonic Flow Conditions\", Materials 18(5):1127 (2025)",
+        "url": "https://doi.org/10.3390/ma18051127",
+        "license": "CC BY 4.0"
+      },
+      {
+        "id": "liege-2020",
+        "group": "University of Liège",
+        "cite": "T. Oleffe, \"Deterministic model construction for flutter characterisation of cantilever flat plates\", master's thesis (2020)",
+        "url": "https://matheo.uliege.be/handle/2268.2/10270",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "cite": "P. W. Hanson, G. M. Levey, \"Experimental and Calculated Results of a Flutter Investigation of Some Very Low Aspect-Ratio Flat-Plate Surfaces at Mach Numbers from 0.62 to 3.00\", NASA TM X-53 (1959)",
+        "url": "https://ntrs.nasa.gov/citations/19630003076",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "naca-rm-sl58h08a",
+        "group": "NASA Langley",
+        "cite": "G. M. Levey, P. W. Hanson, \"Experimental Investigation of Flutter and Divergence Characteristics of the Rocket-Motor Fin of the ASROC Missile\", NACA RM SL58H08a (1958)",
+        "url": "https://ntrs.nasa.gov/citations/19710075830",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "nasa-tm-4180",
+        "group": "NASA Langley",
+        "cite": "B. E. Dansberry, J. A. Rivera Jr., M. G. Farmer, \"An Experimental Study of Tip Shape Effects on the Flutter of Aft-Swept, Flat-Plate Wings\", NASA TM 4180 (1990)",
+        "url": "https://ntrs.nasa.gov/citations/19900013239",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "nasa-tn-d-1594",
+        "group": "NASA Langley",
+        "cite": "J. R. Unangst, G. W. Jones Jr., \"Some Effects of Sweep and Aspect Ratio on the Transonic Flutter Characteristics of a Series of Thin Cantilever Wings Having a Taper Ratio of 0.6\", NASA TN D-1594 (1963)",
+        "url": "https://ntrs.nasa.gov/citations/19630002604",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "nasa-tm-100492",
+        "group": "NASA Langley",
+        "cite": "E. C. Yates Jr., \"AGARD Standard Aeroelastic Configurations for Dynamic Response. Candidate Configuration I.-Wing 445.6\", NASA TM 100492 (1987), which reprints NASA TN D-1616 (1963)",
+        "url": "https://ntrs.nasa.gov/citations/19880001820",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "naca-rm-l55j21",
+        "group": "NASA Langley",
+        "cite": "W. T. Lauten Jr., B. R. O'Kelly, \"Free-Flight Flutter Tests in the Transonic and Low Supersonic Speed Range of Three Low-Aspect-Ratio, Swept, Tapered Wings on Rocket-Propelled Vehicles\", NACA RM L55J21 (1956)",
+        "url": "https://ntrs.nasa.gov/citations/19930089020",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "mit-hollowell-1981",
+        "group": "MIT",
+        "cite": "S. J. Hollowell, \"Aeroelastic Flutter and Divergence of Graphite/Epoxy Cantilevered Plates with Bending-Torsion Stiffness Coupling\", master's thesis (1981)",
+        "url": "https://hdl.handle.net/1721.1/65005",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "mit-landsberger-1983",
+        "group": "MIT",
+        "cite": "B. J. Landsberger, \"Aeroelastic Properties of Straight and Forward Swept Graphite/Epoxy Wings\", master's thesis (1983)",
+        "url": "https://hdl.handle.net/1721.1/51439",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "cite": "W. G. Molyneux, F. Ruddlesden, P. J. Cutt, \"Technique for Flutter Tests using Ground-Launched Rockets, with Results for Unswept Wings\", ARC R&M 2944 (dated 1951, published 1956)",
+        "url": "https://aerade.cranfield.ac.uk/handle/1826.2/3507",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "cite": "W. G. Molyneux, F. Ruddlesden, \"Some Flutter Tests on Swept-back Wings using Ground-Launched Rockets\", ARC R&M 2949 (dated 1953, published 1956)",
+        "url": "https://aerade.cranfield.ac.uk/handle/1826.2/3512",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "cite": "W. G. Molyneux, F. Ruddlesden, \"Flutter Tests on some Delta Wings using Ground-Launched Rockets\", ARC R&M 3231 (dated 1955, published 1961)",
+        "url": "https://aerade.cranfield.ac.uk/handle/1826.2/3804",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "naca-rm-l52k14",
+        "group": "NASA Langley",
+        "cite": "W. J. Bursnall, \"Initial Flutter Tests in the Langley Transonic Blowdown Tunnel and Comparison with Free-Flight Flutter Results\", NACA RM L52K14 (1953)",
+        "url": "https://ntrs.nasa.gov/citations/19930087443",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "naca-tn-3902",
+        "group": "NASA Langley",
+        "cite": "W. T. Lauten Jr., H. C. Nelson, \"Results of Two Free-Fall Experiments on Flutter of Thin Unswept Wings in the Transonic Speed Range\", NACA TN 3902 (1957), first issued as RM L51C08 (1951)",
+        "url": "https://ntrs.nasa.gov/citations/19930084784",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "baghdad-2012",
+        "group": "University of Baghdad",
+        "cite": "A. A. A. Ali, M. I. Hamed, \"The Effect of Laminated Layers on the Flutter Speed of Composite Wing\", Journal of Engineering 18(8) (2012) 924-934",
+        "url": "https://doi.org/10.31026/j.eng.2012.08.06",
+        "license": "Numbers only, cited"
+      },
+      {
+        "id": "naca-rm-l55a14",
+        "group": "NASA Langley",
+        "cite": "H. A. Wallskog, \"Flutter Experiences with Thin Pointed-Tip Wings during Flight Tests of Rocket-Propelled Models at Mach Numbers from 0.8 to 1.95\", NACA RM L55A14 (1955)",
+        "url": "https://ntrs.nasa.gov/citations/19930088664",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "naca-rm-l52e06a",
+        "group": "NASA Langley",
+        "cite": "J. H. Judd, W. T. Lauten Jr., \"Flutter of a 60° Delta Wing (NACA 65A003 Airfoil) Encountered at Supersonic Speeds during the Flight Test of a Rocket-Propelled Model\", NACA RM L52E06a (1952)",
+        "url": "https://ntrs.nasa.gov/citations/19930087050",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "naca-rm-l54d12a",
+        "group": "NASA Langley",
+        "cite": "W. T. Lauten Jr., J. H. Judd, \"Supersonic Flutter of a 60° Delta Wing Encountered during the Flight Test of a Rocket-Propelled Model\", NACA RM L54D12a (1954)",
+        "url": "https://ntrs.nasa.gov/citations/19930088218",
+        "license": "US government work, public domain"
+      },
+      {
+        "id": "naca-rm-sl54g29",
+        "group": "NASA Langley",
+        "cite": "B. R. O'Kelly, \"Free-Flight Tests of 0.11-Scale North American F-100 Airplane Wings to Investigate the Possibility of Flutter in Transonic Speed Range at Varying Angles of Attack\", NACA RM SL54G29 (1954)",
+        "url": "https://ntrs.nasa.gov/citations/20090023309",
+        "license": "US government work, public domain"
+      }
+    ],
+    "fins": [
+      {
+        "id": "belgrade-eglass",
+        "design": "belgrade-eglass",
+        "source": "belgrade-2022",
+        "group": "University of Belgrade",
+        "what": "e-glass/epoxy plate, eight plies laid equally along 0, 45, -45 and 90°",
+        "aspect_ratio": 1.9407407407407407,
+        "taper_ratio": 0.5,
+        "thickness_ratio": 0.003611111111111112,
+        "mounting": "clamped at the root chord in a stand on a table",
+        "air": "assumed",
+        "step": "0.5 m/s; five samples, ten runs, of which only the lowest and highest onsets are printed",
+        "onsets": 2,
+        "mach_range": [
+          0.05759725413906799,
+          0.06318066142805927
+        ],
+        "onset": {
+          "speed_m_s": 19.6,
+          "mach": 0.05759725413906799,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 235.29798692247115
+        },
+        "readings": [
+          {
+            "reading": "effective",
+            "shear_modulus_pa": 7962590000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 10.733138888102832,
+            "relative_error": -0.452390873055978,
+            "figure_3_ratio": 1005.2060298353254,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G12",
+            "shear_modulus_pa": 4300000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 7.887398798319621,
+            "relative_error": -0.5975816939632846,
+            "figure_3_ratio": 1861.4054607224332,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "belgrade-pla",
+        "design": "belgrade-pla",
+        "source": "belgrade-2025",
+        "group": "University of Belgrade",
+        "what": "3D-printed PLA plate",
+        "aspect_ratio": 1.846153846153846,
+        "taper_ratio": 0.625,
+        "thickness_ratio": 0.005,
+        "mounting": "clamped at the root chord, bolted through a tab",
+        "air": "assumed",
+        "step": "0.5 m/s; five samples",
+        "onsets": 5,
+        "mach_range": [
+          0.03085567186021499,
+          0.036732942690732136
+        ],
+        "onset": {
+          "speed_m_s": 10.5,
+          "mach": 0.03085567186021499,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 67.52812124688265
+        },
+        "readings": [
+          {
+            "reading": "material, E/(2(1 + ν))",
+            "shear_modulus_pa": 480800000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 4.396107682981376,
+            "relative_error": -0.5813230778112974,
+            "figure_3_ratio": 5992.001861550101,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "liege-plate-1",
+        "design": "liege-plate-1",
+        "source": "liege-2020",
+        "group": "University of Liège",
+        "what": "rectangular aluminum plate",
+        "aspect_ratio": 2.25,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.005,
+        "mounting": "clamped over 50 mm to a cart that slides sideways on bearings and is driven by a shaker",
+        "air": "assumed",
+        "step": "about 1 m/s near the onset; \"three equal tests\", no spread given",
+        "onsets": 1,
+        "mach_range": [
+          0.08316338225181755,
+          0.08316338225181755
+        ],
+        "onset": {
+          "speed_m_s": 28.3,
+          "mach": 0.08316338225181755,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 490.5450977361982
+        },
+        "readings": [
+          {
+            "reading": "material, E/(2(1 + ν))",
+            "shear_modulus_pa": 26316000000.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 22.90429412847167,
+            "relative_error": -0.19066098485965832,
+            "figure_3_ratio": 220.7368086388145,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "liege-plate-2",
+        "design": "liege-plate-2",
+        "source": "liege-2020",
+        "group": "University of Liège",
+        "what": "tapered aluminum plate",
+        "aspect_ratio": 3.1034482758620685,
+        "taper_ratio": 0.5263157894736842,
+        "thickness_ratio": 0.005263157894736842,
+        "mounting": "clamped over 50 mm to a cart that slides sideways on bearings and is driven by a shaker",
+        "air": "assumed",
+        "step": "about 1 m/s near the onset; \"three equal tests\", no spread given",
+        "onsets": 1,
+        "mach_range": [
+          0.11128612317584206,
+          0.11128612317584206
+        ],
+        "onset": {
+          "speed_m_s": 37.87,
+          "mach": 0.11128612317584206,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 878.4088024292827
+        },
+        "readings": [
+          {
+            "reading": "material, E/(2(1 + ν))",
+            "shear_modulus_pa": 26316000000.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 19.154406817843036,
+            "relative_error": -0.4942063158742266,
+            "figure_3_ratio": 315.6248356515388,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-x-53-1a",
+        "design": "tm-x-53-1a",
+        "source": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "what": "aluminum plate, delta swept 70°",
+        "aspect_ratio": 0.7283333333333334,
+        "taper_ratio": 0.0,
+        "thickness_ratio": 0.002666666666666667,
+        "mounting": "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at constant Mach number until flutter",
+        "onsets": 14,
+        "mach_range": [
+          0.63,
+          3.0
+        ],
+        "onset": {
+          "speed_m_s": 213.21369600000003,
+          "mach": 0.64,
+          "pressure_pa": 59115.55415039063,
+          "temperature_k": 276.1723042508328,
+          "dynamic_pressure_pa": 16949.611686
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 72.01625832091335,
+            "relative_error": -0.6622343701555019,
+            "figure_3_ratio": 4.7403302190180225,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-x-53-1b",
+        "design": "tm-x-53-1b",
+        "source": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "what": "aluminum plate, delta swept 75°",
+        "aspect_ratio": 0.5366666666666667,
+        "taper_ratio": 0.0,
+        "thickness_ratio": 0.002666666666666667,
+        "mounting": "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at constant Mach number until flutter",
+        "onsets": 10,
+        "mach_range": [
+          0.62,
+          2.55
+        ],
+        "onset": {
+          "speed_m_s": 209.19643200000002,
+          "mach": 0.62,
+          "pressure_pa": 167797.99404266392,
+          "temperature_k": 283.29247676252925,
+          "dynamic_pressure_pa": 45151.084237
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 65.99892274562232,
+            "relative_error": -0.68451219691155,
+            "figure_3_ratio": 4.079830738779338,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-x-53-1c",
+        "design": "tm-x-53-1c",
+        "source": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "what": "aluminum plate, delta swept 80°",
+        "aspect_ratio": 0.3533333333333334,
+        "taper_ratio": 0.0,
+        "thickness_ratio": 0.0021666666666666666,
+        "mounting": "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at constant Mach number until flutter",
+        "onsets": 9,
+        "mach_range": [
+          0.63,
+          3.0
+        ],
+        "onset": {
+          "speed_m_s": 212.95461600000002,
+          "mach": 0.63,
+          "pressure_pa": 176644.94646006552,
+          "temperature_k": 284.3170418460305,
+          "dynamic_pressure_pa": 49077.265475
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 85.09198180928821,
+            "relative_error": -0.6004219894003697,
+            "figure_3_ratio": 1.6240209967098398,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-x-53-2a",
+        "design": "tm-x-53-2a",
+        "source": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "what": "aluminum plate, clipped delta swept 53.96°",
+        "aspect_ratio": 0.7275000000000001,
+        "taper_ratio": 0.33333333333333337,
+        "thickness_ratio": 0.002666666666666667,
+        "mounting": "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at constant Mach number until flutter",
+        "onsets": 5,
+        "mach_range": [
+          1.3,
+          3.0
+        ],
+        "onset": {
+          "speed_m_s": 387.91896,
+          "mach": 1.3,
+          "pressure_pa": 20601.058183431956,
+          "temperature_k": 221.56705397022253,
+          "dynamic_pressure_pa": 24371.051831
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 94.77838008361758,
+            "relative_error": -0.7556747933031746,
+            "figure_3_ratio": 5.605899573754504,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-x-53-2b",
+        "design": "tm-x-53-2b",
+        "source": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "what": "aluminum plate, clipped delta swept 61.8°",
+        "aspect_ratio": 0.53625,
+        "taper_ratio": 0.33333333333333337,
+        "thickness_ratio": 0.002666666666666667,
+        "mounting": "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at constant Mach number until flutter",
+        "onsets": 4,
+        "mach_range": [
+          1.3,
+          3.0
+        ],
+        "onset": {
+          "speed_m_s": 457.882752,
+          "mach": 1.64,
+          "pressure_pa": 11418.711380874482,
+          "temperature_k": 193.96829438227186,
+          "dynamic_pressure_pa": 21498.236291
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 181.49742547616302,
+            "relative_error": -0.6036159373040481,
+            "figure_3_ratio": 1.2347949453655829,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-x-53-2c",
+        "design": "tm-x-53-2c",
+        "source": "nasa-tm-x-53",
+        "group": "NASA Langley",
+        "what": "aluminum plate, clipped delta swept 70.58°",
+        "aspect_ratio": 0.3525,
+        "taper_ratio": 0.33333333333333337,
+        "thickness_ratio": 0.002666666666666667,
+        "mounting": "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at constant Mach number until flutter",
+        "onsets": 5,
+        "mach_range": [
+          1.3,
+          3.0
+        ],
+        "onset": {
+          "speed_m_s": 389.10768,
+          "mach": 1.3,
+          "pressure_pa": 42982.95440236687,
+          "temperature_k": 222.927053154843,
+          "dynamic_pressure_pa": 50848.835058000004
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 181.22911152350216,
+            "relative_error": -0.5342443214600592,
+            "figure_3_ratio": 0.709944610622564,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "asroc-fin",
+        "design": "asroc-fin",
+        "source": "naca-rm-sl58h08a",
+        "group": "NASA Langley",
+        "what": "aluminum plate, a 0.4-scale fin of the ASROC missile",
+        "aspect_ratio": 0.49356725146198827,
+        "taper_ratio": 0.6041275797373358,
+        "thickness_ratio": 0.004690431519699813,
+        "mounting": "clamped over 6.0 in of the 10.66 in root, the forward 2.9 in overhanging free, between riveted plates that reach 0.8 in up the span",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised at about constant Mach number until flutter",
+        "onsets": 6,
+        "mach_range": [
+          0.61,
+          1.15
+        ],
+        "onset": {
+          "speed_m_s": 208.42528800000002,
+          "mach": 0.61,
+          "pressure_pa": 151285.9567589358,
+          "temperature_k": 290.50326965164726,
+          "dynamic_pressure_pa": 39405.453157
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 145.7309615777174,
+            "relative_error": -0.30079999900147725,
+            "figure_3_ratio": 3.0181942301199487,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-4180-h1",
+        "design": "tm-4180-h1",
+        "source": "nasa-tm-4180",
+        "group": "NASA Langley",
+        "what": "high-aspect-ratio aluminum plate swept 60°",
+        "aspect_ratio": 1.1929365598430348,
+        "taper_ratio": 0.32,
+        "thickness_ratio": 0.0035971223021582736,
+        "mounting": "clamped along the whole root by a 4 in tab between angle irons, behind a splitter plate",
+        "air": "measured",
+        "step": "not given: speed raised slowly at set density until flutter",
+        "onsets": 8,
+        "mach_range": [
+          0.23,
+          1.05
+        ],
+        "onset": {
+          "speed_m_s": 333.54264,
+          "mach": 1.05,
+          "pressure_pa": 3083.4452507936508,
+          "temperature_k": 251.0926498295177,
+          "dynamic_pressure_pa": 2379.6488723
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 26200077713.399998,
+            "basis": "assumed",
+            "flutter_speed_m_s": 206.23410458207735,
+            "relative_error": -0.38168593801956674,
+            "figure_3_ratio": 2.3724832491769012,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tm-4180-l1",
+        "design": "tm-4180-l1",
+        "source": "nasa-tm-4180",
+        "group": "NASA Langley",
+        "what": "low-aspect-ratio aluminum plate swept 60°",
+        "aspect_ratio": 0.7231873111782477,
+        "taper_ratio": 0.5240287769784173,
+        "thickness_ratio": 0.0035971223021582736,
+        "mounting": "clamped along the whole root by a 4 in tab between angle irons, behind a splitter plate",
+        "air": "measured",
+        "step": "not given: speed raised slowly at set density until flutter",
+        "onsets": 11,
+        "mach_range": [
+          0.32,
+          1.05
+        ],
+        "onset": {
+          "speed_m_s": 336.40776000000005,
+          "mach": 1.05,
+          "pressure_pa": 6650.8114866213145,
+          "temperature_k": 255.42493207761572,
+          "dynamic_pressure_pa": 5132.7637648
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 26200077713.399998,
+            "basis": "assumed",
+            "flutter_speed_m_s": 257.8931170970579,
+            "relative_error": -0.2333912954414077,
+            "figure_3_ratio": 1.5433837007034918,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "d1594-645",
+        "design": "d1594-645",
+        "source": "nasa-tn-d-1594",
+        "group": "NASA Langley",
+        "what": "solid magnesium wing, a 4% airfoil swept 45° at the quarter chord",
+        "aspect_ratio": 2.749003984063745,
+        "taper_ratio": 0.6459016393442623,
+        "thickness_ratio": 0.04,
+        "mounting": "bolted through fitted blocks to a 3 in sting body",
+        "air": "measured",
+        "step": "not given: stagnation pressure raised gradually until flutter was seen",
+        "onsets": 20,
+        "mach_range": [
+          0.763,
+          1.354
+        ],
+        "onset": {
+          "speed_m_s": 337.38312,
+          "mach": 1.153,
+          "pressure_pa": 56751.2391671788,
+          "temperature_k": 213.0580559143085,
+          "dynamic_pressure_pa": 52811.925677
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 16547417503.199999,
+            "basis": "assumed",
+            "flutter_speed_m_s": 407.4253366091111,
+            "relative_error": 0.20760438936337744,
+            "figure_3_ratio": 0.5158126866222641,
+            "side": "flutter"
+          }
+        ],
+        "refused": [
+          {
+            "row": [
+              0.891,
+              0.0035,
+              982.1,
+              1362.0
+            ],
+            "why": "Run 16, point 2: the speed is a misprint for 882.1 ft/s, which the row's dynamic pressure and its two speed ratios give. It is not the lowest onset."
+          }
+        ]
+      },
+      {
+        "id": "agard-445.6-solid",
+        "design": "agard-445.6-solid",
+        "source": "nasa-tm-100492",
+        "group": "NASA Langley",
+        "what": "laminated mahogany wing, a 4% airfoil swept 45°",
+        "aspect_ratio": 1.644195988161789,
+        "taper_ratio": 0.6590289143480632,
+        "thickness_ratio": 0.04,
+        "mounting": "cantilevered from the tunnel's wall, in its boundary layer",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised slowly until flutter",
+        "onsets": 2,
+        "mach_range": [
+          0.451,
+          0.463
+        ],
+        "onset": {
+          "speed_m_s": 154.77744,
+          "mach": 0.451,
+          "pressure_pa": 94024.82510902111,
+          "temperature_k": 293.0705024708973,
+          "dynamic_pressure_pa": 13387.320416400002
+        },
+        "readings": [
+          {
+            "reading": "effective, fitted to natural frequencies",
+            "shear_modulus_pa": 799102370.2587,
+            "basis": "stated",
+            "flutter_speed_m_s": 153.8844889955263,
+            "relative_error": -0.005769258132669042,
+            "figure_3_ratio": 4.860925484762694,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "agard-445.6-weakened",
+        "design": "agard-445.6-weakened",
+        "source": "nasa-tm-100492",
+        "group": "NASA Langley",
+        "what": "laminated mahogany wing, a 4% airfoil swept 45°, weakened by drilling and filled with foam",
+        "aspect_ratio": 1.644195988161789,
+        "taper_ratio": 0.6590289143480632,
+        "thickness_ratio": 0.04,
+        "mounting": "cantilevered from the tunnel's wall, in its boundary layer",
+        "air": "measured",
+        "step": "not given: dynamic pressure raised slowly until flutter",
+        "onsets": 11,
+        "mach_range": [
+          0.338,
+          1.141
+        ],
+        "onset": {
+          "speed_m_s": 307.36032,
+          "mach": 0.954,
+          "pressure_pa": 4554.433085452844,
+          "temperature_k": 258.2906731963814,
+          "dynamic_pressure_pa": 2901.5436954
+        },
+        "readings": [
+          {
+            "reading": "effective, fitted to natural frequencies",
+            "shear_modulus_pa": 411927274.470285,
+            "basis": "stated",
+            "flutter_speed_m_s": 471.2770848884887,
+            "relative_error": 0.5333049005430781,
+            "figure_3_ratio": 0.4037218151432343,
+            "side": "flutter"
+          }
+        ],
+        "refused": [
+          {
+            "row": [
+              0.85,
+              0.000155,
+              977.8,
+              64.2
+            ],
+            "why": "Model 1 at Mach 0.850: the printed dynamic pressure is 13% below what the row's density and speed give. It is not the lowest onset."
+          }
+        ]
+      },
+      {
+        "id": "l55j21-1",
+        "design": "l55j21-1",
+        "source": "naca-rm-l55j21",
+        "group": "NASA Langley",
+        "what": "laminated spruce wing flown on a rocket, 45° sweep",
+        "aspect_ratio": 1.366120218579235,
+        "taper_ratio": 0.2,
+        "thickness_ratio": 0.04,
+        "mounting": "a tab 1.63 in deep in channels welded to a sleeve around the rocket",
+        "air": "measured",
+        "step": "read from strain gages as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.142,
+          1.142
+        ],
+        "onset": {
+          "speed_m_s": 378.5616,
+          "mach": 1.142,
+          "pressure_pa": 95454.76903211563,
+          "temperature_k": 273.43290938024506,
+          "dynamic_pressure_pa": 87142.07138000001
+        },
+        "readings": [
+          {
+            "reading": "Sitka spruce, G_LT",
+            "shear_modulus_pa": 726017942.9529,
+            "basis": "assumed",
+            "flutter_speed_m_s": 209.81010638994275,
+            "relative_error": -0.44577023557079554,
+            "figure_3_ratio": 2.4962501341483567,
+            "side": "flutter"
+          },
+          {
+            "reading": "Sitka spruce, G_LR",
+            "shear_modulus_pa": 761870680.8765,
+            "basis": "assumed",
+            "flutter_speed_m_s": 214.92817816126973,
+            "relative_error": -0.43225044969888726,
+            "figure_3_ratio": 2.378779539600199,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective, from the measured twist under load",
+            "shear_modulus_pa": 1358267186.721,
+            "basis": "derived",
+            "flutter_speed_m_s": 286.9758371628283,
+            "relative_error": -0.24193093762592843,
+            "figure_3_ratio": 1.3342900463239695,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "l55j21-2",
+        "design": "l55j21-2",
+        "source": "naca-rm-l55j21",
+        "group": "NASA Langley",
+        "what": "laminated spruce wing flown on a rocket, 60° sweep",
+        "aspect_ratio": 1.378676470588235,
+        "taper_ratio": 0.2022099447513812,
+        "thickness_ratio": 0.04,
+        "mounting": "a tab 1.63 in deep in channels welded to a sleeve around the rocket",
+        "air": "measured",
+        "step": "read from strain gages as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.15,
+          1.15
+        ],
+        "onset": {
+          "speed_m_s": 394.716,
+          "mach": 1.15,
+          "pressure_pa": 95838.09875992441,
+          "temperature_k": 293.1457861298636,
+          "dynamic_pressure_pa": 88722.119927
+        },
+        "readings": [
+          {
+            "reading": "Sitka spruce, G_LT",
+            "shear_modulus_pa": 726017942.9529,
+            "basis": "assumed",
+            "flutter_speed_m_s": 214.05301588523895,
+            "relative_error": -0.4577037265141546,
+            "figure_3_ratio": 2.5711716987870052,
+            "side": "flutter"
+          },
+          {
+            "reading": "Sitka spruce, G_LR",
+            "shear_modulus_pa": 761870680.8765,
+            "basis": "assumed",
+            "flutter_speed_m_s": 219.274588463509,
+            "relative_error": -0.44447504417477635,
+            "figure_3_ratio": 2.4501753835499698,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective, from the measured twist under load",
+            "shear_modulus_pa": 1372056701.3070002,
+            "basis": "derived",
+            "flutter_speed_m_s": 294.26167571068095,
+            "relative_error": -0.2544977256795241,
+            "figure_3_ratio": 1.3605245220214657,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "l55j21-3",
+        "design": "l55j21-3",
+        "source": "naca-rm-l55j21",
+        "group": "NASA Langley",
+        "what": "laminated spruce wing flown on a rocket, 60° delta",
+        "aspect_ratio": 1.1518599562363239,
+        "taper_ratio": 0.0,
+        "thickness_ratio": 0.03,
+        "mounting": "a tab 1.63 in deep in channels welded to a sleeve around the rocket",
+        "air": "measured",
+        "step": "read from strain gages as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.98,
+          0.98
+        ],
+        "onset": {
+          "speed_m_s": 336.80400000000003,
+          "mach": 0.98,
+          "pressure_pa": 98711.90422740528,
+          "temperature_k": 293.90853922791086,
+          "dynamic_pressure_pa": 66362.03897400001
+        },
+        "readings": [
+          {
+            "reading": "Sitka spruce, G_LT",
+            "shear_modulus_pa": 726017942.9529,
+            "basis": "assumed",
+            "flutter_speed_m_s": 190.2200037245313,
+            "relative_error": -0.43522047325883517,
+            "figure_3_ratio": 3.264299197921722,
+            "side": "flutter"
+          },
+          {
+            "reading": "Sitka spruce, G_LR",
+            "shear_modulus_pa": 761870680.8765,
+            "basis": "assumed",
+            "flutter_speed_m_s": 194.860197889415,
+            "relative_error": -0.4214433382934437,
+            "figure_3_ratio": 3.1106851180195236,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective, from the measured twist under load",
+            "shear_modulus_pa": 1054897865.829,
+            "basis": "derived",
+            "flutter_speed_m_s": 229.29137341400275,
+            "relative_error": -0.31921422128596233,
+            "figure_3_ratio": 2.246605918569656,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "l52k14-steel",
+        "design": "l52k14-steel",
+        "source": "naca-rm-l52k14",
+        "group": "NASA Langley",
+        "what": "solid steel wing, unswept, 4% thick at the root and 2% at the tip",
+        "aspect_ratio": 3.018018018018018,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.04,
+        "mounting": "bolted between fitted blocks in a 3 in sting body",
+        "air": "measured",
+        "step": "not given: stagnation pressure raised at constant Mach number until flutter was seen, and the onset read off the strain gages",
+        "onsets": 13,
+        "mach_range": [
+          0.839,
+          1.157
+        ],
+        "onset": {
+          "speed_m_s": 307.93944,
+          "mach": 0.99,
+          "pressure_pa": 139262.9302464451,
+          "temperature_k": 240.75211794380772,
+          "dynamic_pressure_pa": 95544.11855417857
+        },
+        "readings": [
+          {
+            "reading": "material",
+            "shear_modulus_pa": 75842330223.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 479.8183320700116,
+            "relative_error": 0.5581580978065415,
+            "figure_3_ratio": 0.42024888386466625,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "tn-3902-aluminum",
+        "design": "tn-3902-aluminum",
+        "source": "naca-tn-3902",
+        "group": "NASA Langley",
+        "what": "solid aluminum wing dropped on a bomb, unswept, 4% thick at the root and 2% at the tip",
+        "aspect_ratio": 2.9999999999999996,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.04,
+        "mounting": "on each side of a 10.75 in body; how the root is held is not described",
+        "air": "measured",
+        "step": "read from telemetry as the bomb sped up",
+        "onsets": 3,
+        "mach_range": [
+          0.852,
+          1.07
+        ],
+        "onset": {
+          "speed_m_s": 284.3784,
+          "mach": 0.852,
+          "pressure_pa": 68315.18802761799,
+          "temperature_k": 277.2195776708072,
+          "dynamic_pressure_pa": 34713.187775
+        },
+        "readings": [
+          {
+            "reading": "material, as 2024",
+            "shear_modulus_pa": 27579029172.0,
+            "basis": "assumed",
+            "flutter_speed_m_s": 446.4946558688463,
+            "relative_error": 0.5700723257070379,
+            "figure_3_ratio": 0.4556820999641623,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "baghdad-glass",
+        "design": "baghdad-glass",
+        "source": "baghdad-2012",
+        "group": "University of Baghdad",
+        "what": "glass/polyester wing, NACA 0006 section, eight plies at -20°",
+        "aspect_ratio": 5.5,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.06,
+        "mounting": "held at the root in the test section; how is not described",
+        "air": "assumed",
+        "step": "not given: one speed, at which the oscillation grew",
+        "onsets": 1,
+        "mach_range": [
+          0.16206574315151018,
+          0.16206574315151018
+        ],
+        "onset": {
+          "speed_m_s": 55.15,
+          "mach": 0.16206574315151018,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 1862.9324277108542
+        },
+        "readings": [
+          {
+            "reading": "effective, from the calculated torsional stiffness GJ",
+            "shear_modulus_pa": 1167000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 69.69155902107073,
+            "relative_error": 0.2636728743621166,
+            "figure_3_ratio": 23.84230414009678,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-tunnel",
+        "design": "rm-3231-tunnel",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing of 45° sweep, 10% thick, in a wind tunnel",
+        "aspect_ratio": 1.7647058823529413,
+        "taper_ratio": 0.0625,
+        "thickness_ratio": 0.1,
+        "mounting": "not given here for the flutter tests; the report behind them, R&M 2826, tried fixed and free roots",
+        "air": "assumed",
+        "step": "not given",
+        "onsets": 3,
+        "mach_range": [
+          0.11778403380606182,
+          0.13077162688733862
+        ],
+        "onset": {
+          "speed_m_s": 40.0812,
+          "mach": 0.11778403380606182,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 983.9827837936305
+        },
+        "readings": [
+          {
+            "reading": "effective, from the measured stiffness",
+            "shear_modulus_pa": 2191000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 34.750417158987474,
+            "relative_error": -0.13299958187410876,
+            "figure_3_ratio": 95.893360572473,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-0-0-90",
+        "design": "mit-0-0-90",
+        "source": "mit-hollowell-1981",
+        "group": "MIT",
+        "what": "graphite/epoxy plate, plies [0₂/90]s",
+        "aspect_ratio": 3.9963288317818275,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.010423495476596302,
+        "mounting": "clamped in a vise over 25 mm of the root, on a turntable",
+        "air": "assumed",
+        "step": "Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given",
+        "onsets": 2,
+        "mach_range": [
+          0.07611065725519697,
+          0.07640452079672284
+        ],
+        "onset": {
+          "speed_m_s": 25.9,
+          "mach": 0.07611065725519697,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 410.87110216436594
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 16.518776362382464,
+            "relative_error": -0.3622094068578199,
+            "figure_3_ratio": 424.3779752335485,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 15.958654110222202,
+            "relative_error": -0.3838357486400694,
+            "figure_3_ratio": 454.69068775023055,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.518776362382464,
+            "relative_error": -0.3622094068578199,
+            "figure_3_ratio": 424.3779752335485,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 15.958654110222202,
+            "relative_error": -0.3838357486400694,
+            "figure_3_ratio": 454.69068775023055,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-45-45-0",
+        "design": "mit-45-45-0",
+        "source": "mit-hollowell-1981",
+        "group": "MIT",
+        "what": "graphite/epoxy plate, plies [+45₂/0]s",
+        "aspect_ratio": 3.9908196721311477,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.01059672131147541,
+        "mounting": "clamped in a vise over 25 mm of the root, on a turntable",
+        "air": "assumed",
+        "step": "Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given",
+        "onsets": 2,
+        "mach_range": [
+          0.0793431562119814,
+          0.0814002010026624
+        ],
+        "onset": {
+          "speed_m_s": 27.0,
+          "mach": 0.0793431562119814,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 446.51247518346895
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 32840000000.000004,
+            "basis": "derived",
+            "flutter_speed_m_s": 39.677115282816004,
+            "relative_error": 0.46952278825244464,
+            "figure_3_ratio": 73.5577446457855,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 24790000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 34.47281736376933,
+            "relative_error": 0.2767710134729382,
+            "figure_3_ratio": 97.44398282241211,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.959542801981126,
+            "relative_error": -0.3718687851118102,
+            "figure_3_ratio": 402.6060556945994,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.384474945775583,
+            "relative_error": -0.39316759460090434,
+            "figure_3_ratio": 431.3636311013565,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-30-30-0",
+        "design": "mit-30-30-0",
+        "source": "mit-hollowell-1981",
+        "group": "MIT",
+        "what": "graphite/epoxy plate, plies [+30₂/0]s",
+        "aspect_ratio": 4.004459601259182,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.01046694648478489,
+        "mounting": "clamped in a vise over 25 mm of the root, on a turntable",
+        "air": "assumed",
+        "step": "Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given",
+        "onsets": 2,
+        "mach_range": [
+          0.07963701975350727,
+          0.08522042704249855
+        ],
+        "onset": {
+          "speed_m_s": 27.1,
+          "mach": 0.07963701975350727,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 449.8260999993026
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 26130000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 34.60605374337309,
+            "relative_error": 0.27697615289199584,
+            "figure_3_ratio": 96.69509128052034,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 19990000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 30.26835159810364,
+            "relative_error": 0.11691334310345525,
+            "figure_3_ratio": 126.39533442521244,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.582805168413266,
+            "relative_error": -0.38808837016925224,
+            "figure_3_ratio": 421.1071225266661,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.020511813608938,
+            "relative_error": -0.4088372024498548,
+            "figure_3_ratio": 451.18620270714223,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-15-15-0",
+        "design": "mit-15-15-0",
+        "source": "mit-landsberger-1983",
+        "group": "MIT",
+        "what": "graphite/epoxy plate, plies [+15₂/0]s",
+        "aspect_ratio": 4.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.010551181102362205,
+        "mounting": "on a turntable, in a machined mount",
+        "air": "assumed",
+        "step": "1 m/s, so the speed is up to 1 m/s past the onset",
+        "onsets": 1,
+        "mach_range": [
+          0.07346588538146427,
+          0.07346588538146427
+        ],
+        "onset": {
+          "speed_m_s": 25.0,
+          "mach": 0.07346588538146427,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 382.8124787238247
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 12710000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 24.459147072828813,
+            "relative_error": -0.021634117086847482,
+            "figure_3_ratio": 193.5646143400505,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 10400000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 22.125097990625765,
+            "relative_error": -0.11499608037496944,
+            "figure_3_ratio": 236.55829310211942,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.805218301767834,
+            "relative_error": -0.3277912679292867,
+            "figure_3_ratio": 410.03437471034033,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.2353833141917,
+            "relative_error": -0.35058466743233196,
+            "figure_3_ratio": 439.3225443325075,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-15-m15-0",
+        "design": "mit-15-m15-0",
+        "source": "mit-landsberger-1983",
+        "group": "MIT",
+        "what": "graphite/epoxy plate, plies [±15/0]s",
+        "aspect_ratio": 4.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.010551181102362205,
+        "mounting": "on a turntable, in a machined mount",
+        "air": "assumed",
+        "step": "1 m/s, so the speed is up to 1 m/s past the onset",
+        "onsets": 1,
+        "mach_range": [
+          0.08228179162723998,
+          0.08228179162723998
+        ],
+        "onset": {
+          "speed_m_s": 28.0,
+          "mach": 0.08228179162723998,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 480.1999733111656
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 12710000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 24.459147072828813,
+            "relative_error": -0.12645903311325668,
+            "figure_3_ratio": 193.5646143400505,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 10400000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 22.125097990625765,
+            "relative_error": -0.20981792890622264,
+            "figure_3_ratio": 236.55829310211942,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.805218301767834,
+            "relative_error": -0.3998136320797202,
+            "figure_3_ratio": 410.03437471034033,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.2353833141917,
+            "relative_error": -0.42016488163601073,
+            "figure_3_ratio": 439.3225443325075,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-m15-15-0",
+        "design": "mit-m15-15-0",
+        "source": "mit-landsberger-1983",
+        "group": "MIT",
+        "what": "graphite/epoxy plate, plies [∓15/0]s",
+        "aspect_ratio": 4.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.010551181102362205,
+        "mounting": "on a turntable, in a machined mount",
+        "air": "assumed",
+        "step": "1 m/s, so the speed is up to 1 m/s past the onset",
+        "onsets": 1,
+        "mach_range": [
+          0.06171134372042998,
+          0.06171134372042998
+        ],
+        "onset": {
+          "speed_m_s": 21.0,
+          "mach": 0.06171134372042998,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 270.1124849875306
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 12710000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 24.459147072828813,
+            "relative_error": 0.16472128918232443,
+            "figure_3_ratio": 193.5646143400505,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 10400000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 22.125097990625765,
+            "relative_error": 0.053576094791703,
+            "figure_3_ratio": 236.55829310211942,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.805218301767834,
+            "relative_error": -0.19975150943962694,
+            "figure_3_ratio": 410.03437471034033,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 16.2353833141917,
+            "relative_error": -0.2268865088480142,
+            "figure_3_ratio": 439.3225443325075,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-fwd-0-0-90",
+        "design": "mit-fwd-0-0-90",
+        "source": "mit-landsberger-1983",
+        "group": "MIT",
+        "what": "graphite/epoxy plate turned 30° forward, plies [0₂/90]s",
+        "aspect_ratio": 2.9998863507216726,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.009137401977497444,
+        "mounting": "on a turntable, in a machined mount",
+        "air": "assumed",
+        "step": "1 m/s, so the speed is up to 1 m/s past the onset",
+        "onsets": 1,
+        "mach_range": [
+          0.058772708305171416,
+          0.058772708305171416
+        ],
+        "onset": {
+          "speed_m_s": 20.0,
+          "mach": 0.058772708305171416,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 244.99998638324777
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 19.035481382903416,
+            "relative_error": -0.04822593085482918,
+            "figure_3_ratio": 319.58092941852334,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 18.390022150981906,
+            "relative_error": -0.08049889245090469,
+            "figure_3_ratio": 342.4081386627036,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 19.035481382903416,
+            "relative_error": -0.04822593085482918,
+            "figure_3_ratio": 319.58092941852334,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 18.390022150981906,
+            "relative_error": -0.08049889245090469,
+            "figure_3_ratio": 342.4081386627036,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-fwd-15-m15-0",
+        "design": "mit-fwd-15-m15-0",
+        "source": "mit-landsberger-1983",
+        "group": "MIT",
+        "what": "graphite/epoxy plate turned 30° forward, plies [±15/0]s",
+        "aspect_ratio": 2.9998863507216726,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.009137401977497444,
+        "mounting": "on a turntable, in a machined mount",
+        "air": "assumed",
+        "step": "1 m/s, so the speed is up to 1 m/s past the onset",
+        "onsets": 1,
+        "mach_range": [
+          0.07346588538146427,
+          0.07346588538146427
+        ],
+        "onset": {
+          "speed_m_s": 25.0,
+          "mach": 0.07346588538146427,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 382.8124787238247
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 12710000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 27.705182425244153,
+            "relative_error": 0.10820729700976606,
+            "figure_3_ratio": 150.86432545327617,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 10400000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 25.06137577821088,
+            "relative_error": 0.002455031128435259,
+            "figure_3_ratio": 184.37361312607118,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 19.035481382903416,
+            "relative_error": -0.23858074468386337,
+            "figure_3_ratio": 319.58092941852334,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 18.390022150981906,
+            "relative_error": -0.2643991139607238,
+            "figure_3_ratio": 342.4081386627036,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "mit-fwd-30-m30-0",
+        "design": "mit-fwd-30-m30-0",
+        "source": "mit-landsberger-1983",
+        "group": "MIT",
+        "what": "graphite/epoxy plate turned 30° forward, plies [±30/0]s",
+        "aspect_ratio": 2.9998863507216726,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.009137401977497444,
+        "mounting": "on a turntable, in a machined mount",
+        "air": "assumed",
+        "step": "1 m/s, so the speed is up to 1 m/s past the onset",
+        "onsets": 1,
+        "mach_range": [
+          0.06464997913568855,
+          0.06464997913568855
+        ],
+        "onset": {
+          "speed_m_s": 22.0,
+          "mach": 0.06464997913568855,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 296.44998352372977
+        },
+        "readings": [
+          {
+            "reading": "effective in twist, in-plane constants",
+            "shear_modulus_pa": 26130000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 39.72445464308411,
+            "relative_error": 0.8056570292310958,
+            "figure_3_ratio": 73.38253258749101,
+            "side": "flutter"
+          },
+          {
+            "reading": "effective in twist, bending constants",
+            "shear_modulus_pa": 19990000000.0,
+            "basis": "derived",
+            "flutter_speed_m_s": 34.7451855995006,
+            "relative_error": 0.5793266181591183,
+            "figure_3_ratio": 95.92223994552977,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, in-plane constants",
+            "shear_modulus_pa": 6000000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 19.035481382903416,
+            "relative_error": -0.1347508462316629,
+            "figure_3_ratio": 319.58092941852334,
+            "side": "flutter"
+          },
+          {
+            "reading": "ply G_LT, bending constants",
+            "shear_modulus_pa": 5600000000.0,
+            "basis": "stated",
+            "flutter_speed_m_s": 18.390022150981906,
+            "relative_error": -0.16408990222809516,
+            "figure_3_ratio": 342.4081386627036,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1101",
+        "design": "rm-2944-1101",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.6628150951824012,
+          0.6628150951824012
+        ],
+        "onset": {
+          "speed_m_s": 225.55200000000002,
+          "mach": 0.6628150951824012,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 31160.14239936343
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 273492049.71813256,
+            "basis": "derived",
+            "flutter_speed_m_s": 241.76233086095806,
+            "relative_error": 0.07186959486485622,
+            "figure_3_ratio": 1.9812136675038958,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1102",
+        "design": "rm-2944-1102",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5822024484710281,
+          0.5822024484710281
+        ],
+        "onset": {
+          "speed_m_s": 198.12,
+          "mach": 0.5822024484710281,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.149889781429,
+          "dynamic_pressure_pa": 24041.563483803955
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 214369503.67612448,
+            "basis": "derived",
+            "flutter_speed_m_s": 214.04139966587874,
+            "relative_error": 0.08036240493579005,
+            "figure_3_ratio": 2.527627193063132,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1108",
+        "design": "rm-2944-1108",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.6628150951824012,
+          0.6628150951824012
+        ],
+        "onset": {
+          "speed_m_s": 225.55200000000002,
+          "mach": 0.6628150951824012,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 31160.14239936343
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 284351292.86870545,
+            "basis": "derived",
+            "flutter_speed_m_s": 246.51530321394083,
+            "relative_error": 0.09294221826426186,
+            "figure_3_ratio": 1.9055520422951193,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1110",
+        "design": "rm-2944-1108",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.644901173690985,
+          0.644901173690985
+        ],
+        "onset": {
+          "speed_m_s": 219.45600000000002,
+          "mach": 0.644901173690985,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 29498.57162131118
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 282340321.91489565,
+            "basis": "derived",
+            "flutter_speed_m_s": 245.64206170520515,
+            "relative_error": 0.11932260546626727,
+            "figure_3_ratio": 1.9191243502886741,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1111",
+        "design": "rm-2944-1108",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.6404226933181308,
+          0.6404226933181308
+        ],
+        "onset": {
+          "speed_m_s": 217.93200000000002,
+          "mach": 0.6404226933181308,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 29090.291815402783
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 286362263.82251525,
+            "basis": "derived",
+            "flutter_speed_m_s": 247.3854623023321,
+            "relative_error": 0.1351497820528058,
+            "figure_3_ratio": 1.8921703566048445,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1112",
+        "design": "rm-2944-1102",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5732454877253199,
+          0.5732454877253199
+        ],
+        "onset": {
+          "speed_m_s": 195.072,
+          "mach": 0.5732454877253199,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 23307.51337980142
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 219598028.15602994,
+            "basis": "derived",
+            "flutter_speed_m_s": 216.63593560305188,
+            "relative_error": 0.11054346909372881,
+            "figure_3_ratio": 2.4674455932282955,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1113",
+        "design": "rm-2944-1102",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5866809288438821,
+          0.5866809288438821
+        ],
+        "onset": {
+          "speed_m_s": 199.644,
+          "mach": 0.5866809288438821,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 24412.856268968026
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 213967309.4853625,
+            "basis": "derived",
+            "flutter_speed_m_s": 213.84051609307573,
+            "relative_error": 0.07110915476085289,
+            "figure_3_ratio": 2.5323783719974613,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1114",
+        "design": "rm-2944-1102",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5732454877253199,
+          0.5732454877253199
+        ],
+        "onset": {
+          "speed_m_s": 195.072,
+          "mach": 0.5732454877253199,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 23307.51337980142
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 234479213.21422243,
+            "basis": "derived",
+            "flutter_speed_m_s": 223.85585355246403,
+            "relative_error": 0.14755502354240502,
+            "figure_3_ratio": 2.3108495607249564,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1115",
+        "design": "rm-2944-1102",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5732454877253199,
+          0.5732454877253199
+        ],
+        "onset": {
+          "speed_m_s": 195.072,
+          "mach": 0.5732454877253199,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 23307.51337980142
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 228446300.35279304,
+            "basis": "derived",
+            "flutter_speed_m_s": 220.9572955348388,
+            "relative_error": 0.1326961098201629,
+            "figure_3_ratio": 2.371875517434242,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1117",
+        "design": "rm-2944-1117",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.44336955691255214,
+          0.44336955691255214
+        ],
+        "onset": {
+          "speed_m_s": 150.876,
+          "mach": 0.44336955691255214,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 13942.68424288536
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 126691170.09001729,
+            "basis": "derived",
+            "flutter_speed_m_s": 164.54680523265955,
+            "relative_error": 0.09060954182679515,
+            "figure_3_ratio": 4.276905694929045,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1118",
+        "design": "rm-2944-1118",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5284606839967794,
+          0.5284606839967794
+        ],
+        "onset": {
+          "speed_m_s": 179.83200000000002,
+          "mach": 0.5284606839967794,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 19807.972186300965
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 158464511.1602121,
+            "basis": "derived",
+            "flutter_speed_m_s": 184.0273145550338,
+            "relative_error": 0.023329076888616962,
+            "figure_3_ratio": 3.4193535378239828,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1121",
+        "design": "rm-2944-1121",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5866809288438821,
+          0.5866809288438821
+        ],
+        "onset": {
+          "speed_m_s": 199.644,
+          "mach": 0.5866809288438821,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 24412.856268968026
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 158866705.35097405,
+            "basis": "derived",
+            "flutter_speed_m_s": 184.26070376049483,
+            "relative_error": -0.0770536366707999,
+            "figure_3_ratio": 3.4106969465889856,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1122",
+        "design": "rm-2944-1122",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.46576195877682247,
+          0.46576195877682247
+        ],
+        "onset": {
+          "speed_m_s": 158.496,
+          "mach": 0.46576195877682247,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 15386.600629634533
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 154442569.25259247,
+            "basis": "derived",
+            "flutter_speed_m_s": 181.6769331053962,
+            "relative_error": 0.1462556348765658,
+            "figure_3_ratio": 3.508399202871483,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1123",
+        "design": "rm-2944-1123",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.5463746054881955,
+          0.5463746054881955
+        ],
+        "onset": {
+          "speed_m_s": 185.928,
+          "mach": 0.5463746054881955,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 21173.646798398695
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 167714977.54773715,
+            "basis": "derived",
+            "flutter_speed_m_s": 189.3224889065567,
+            "relative_error": 0.01825700758657489,
+            "figure_3_ratio": 3.2307561004859697,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1127",
+        "design": "rm-2944-1127",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.7568631830123366,
+          0.7568631830123366
+        ],
+        "onset": {
+          "speed_m_s": 257.55600000000004,
+          "mach": 0.7568631830123366,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 40630.242287628695
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 364387936.83033544,
+            "basis": "derived",
+            "flutter_speed_m_s": 279.0604412412852,
+            "relative_error": 0.08349423520044263,
+            "figure_3_ratio": 1.4870036356541383,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1136",
+        "design": "rm-2944-1136",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.9763087212821855,
+          0.9763087212821855
+        ],
+        "onset": {
+          "speed_m_s": 332.232,
+          "mach": 0.9763087212821855,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 67606.58360972184
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 921024696.8448875,
+            "basis": "derived",
+            "flutter_speed_m_s": 443.66167950797706,
+            "relative_error": 0.33539719084247466,
+            "figure_3_ratio": 0.588307988603777,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1137",
+        "design": "rm-2944-1137",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.9046530353165205,
+          0.9046530353165205
+        ],
+        "onset": {
+          "speed_m_s": 307.848,
+          "mach": 0.9046530353165205,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 58046.86132503767
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 784278671.9858212,
+            "basis": "derived",
+            "flutter_speed_m_s": 409.40343617534194,
+            "relative_error": 0.3298882441183373,
+            "figure_3_ratio": 0.6908847661039227,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1138",
+        "design": "rm-2944-1138",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.8464327904694177,
+          0.8464327904694177
+        ],
+        "onset": {
+          "speed_m_s": 288.036,
+          "mach": 0.8464327904694177,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 50815.89876952432
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 780256730.0782017,
+            "basis": "derived",
+            "flutter_speed_m_s": 408.3523344765186,
+            "relative_error": 0.4177128361611695,
+            "figure_3_ratio": 0.6944460277848707,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1139",
+        "design": "rm-2944-1139",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.7667158398326154,
+          0.7667158398326154
+        ],
+        "onset": {
+          "speed_m_s": 260.9088,
+          "mach": 0.7667158398326154,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 41694.95635708538
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 615357111.8657982,
+            "basis": "derived",
+            "flutter_speed_m_s": 362.6434962914371,
+            "relative_error": 0.38992435782709167,
+            "figure_3_ratio": 0.8805394077795093,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1140",
+        "design": "rm-2944-1140",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.7837340652494608,
+          0.7837340652494608
+        ],
+        "onset": {
+          "speed_m_s": 266.7,
+          "mach": 0.7837340652494608,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 43566.442703638815
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 510786622.26768875,
+            "basis": "derived",
+            "flutter_speed_m_s": 330.39695659744496,
+            "relative_error": 0.23883373302379063,
+            "figure_3_ratio": 1.060807318033582,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1142",
+        "design": "rm-2944-1142",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.8464327904694177,
+          0.8464327904694177
+        ],
+        "onset": {
+          "speed_m_s": 288.036,
+          "mach": 0.8464327904694177,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 50815.89876952432
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 623400995.6810374,
+            "basis": "derived",
+            "flutter_speed_m_s": 365.0060196243167,
+            "relative_error": 0.2672236096332288,
+            "figure_3_ratio": 0.8691776089694512,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2944-1143",
+        "design": "rm-2944-1143",
+        "set": "rm-2944",
+        "source": "arc-rm-2944",
+        "group": "Royal Aircraft Establishment",
+        "what": "unswept wing, 10% thick, flown on a rocket",
+        "aspect_ratio": 2.0,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.1,
+        "mounting": "through the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter cycle on one model",
+        "onsets": 1,
+        "mach_range": [
+          0.7479062222666283,
+          0.7479062222666283
+        ],
+        "onset": {
+          "speed_m_s": 254.508,
+          "mach": 0.7479062222666283,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 39674.27005916026
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 583181576.6048415,
+            "basis": "derived",
+            "flutter_speed_m_s": 353.0353375576438,
+            "relative_error": 0.3871286464772965,
+            "figure_3_ratio": 0.9291208923466546,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1120",
+        "design": "rm-2949-20-1120",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.6045948503352984,
+          0.6045948503352984
+        ],
+        "onset": {
+          "speed_m_s": 205.74,
+          "mach": 0.6045948503352984,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 25926.47896404302
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 160794342.8826386,
+            "basis": "derived",
+            "flutter_speed_m_s": 255.66636284664443,
+            "relative_error": 0.24266726376321768,
+            "figure_3_ratio": 1.7715825638646667,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 145875747.36098447,
+            "basis": "derived",
+            "flutter_speed_m_s": 243.51726506715272,
+            "relative_error": 0.18361653089896324,
+            "figure_3_ratio": 1.9527608898142805,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1160",
+        "design": "rm-2949-20-1160",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.0300504857564343,
+          1.0300504857564343
+        ],
+        "onset": {
+          "speed_m_s": 350.52000000000004,
+          "mach": 1.0300504857564343,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 75254.3614374692
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 478275143.9757317,
+            "basis": "derived",
+            "flutter_speed_m_s": 440.9375818968368,
+            "relative_error": 0.25795270425892025,
+            "figure_3_ratio": 0.5955995368084891,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 554925963.7650207,
+            "basis": "derived",
+            "flutter_speed_m_s": 474.9585751131259,
+            "relative_error": 0.3550113406171569,
+            "figure_3_ratio": 0.5133305572625563,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1161",
+        "design": "rm-2949-20-1161",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.1420124950777857,
+          1.1420124950777857
+        ],
+        "onset": {
+          "speed_m_s": 388.62,
+          "mach": 1.1420124950777857,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 92503.1163038078
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 739419240.9931557,
+            "basis": "derived",
+            "flutter_speed_m_s": 548.2562412229998,
+            "relative_error": 0.4107772148191031,
+            "figure_3_ratio": 0.3852489067451735,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 797498391.0395509,
+            "basis": "derived",
+            "flutter_speed_m_s": 569.3811933486639,
+            "relative_error": 0.4651361055752765,
+            "figure_3_ratio": 0.35719251276186204,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1162",
+        "design": "rm-2949-20-1162",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.0390074465021424,
+          1.0390074465021424
+        ],
+        "onset": {
+          "speed_m_s": 353.56800000000004,
+          "mach": 1.0390074465021424,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 76568.82325161326
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 545761820.7330434,
+            "basis": "derived",
+            "flutter_speed_m_s": 471.02047491739467,
+            "relative_error": 0.3321920392043245,
+            "figure_3_ratio": 0.5219501317192674,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 578186333.5036743,
+            "basis": "derived",
+            "flutter_speed_m_s": 484.81061655133203,
+            "relative_error": 0.37119483819613763,
+            "figure_3_ratio": 0.492679327947396,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1163",
+        "design": "rm-2949-20-1163",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.3972858763304672,
+          1.3972858763304672
+        ],
+        "onset": {
+          "speed_m_s": 475.488,
+          "mach": 1.3972858763304672,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 138479.40566671075
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 880261001.1823282,
+            "basis": "derived",
+            "flutter_speed_m_s": 598.1966013419917,
+            "relative_error": 0.2580687658615817,
+            "figure_3_ratio": 0.32360908166594576,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 943706429.3968017,
+            "basis": "derived",
+            "flutter_speed_m_s": 619.3792722971328,
+            "relative_error": 0.30261809403630124,
+            "figure_3_ratio": 0.3018528276860806,
+            "side": "band"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1164",
+        "design": "rm-2949-20-1164",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.649379654063839,
+          0.649379654063839
+        ],
+        "onset": {
+          "speed_m_s": 220.98000000000002,
+          "mach": 0.649379654063839,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 29909.696582661432
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 180453505.2423773,
+            "basis": "derived",
+            "flutter_speed_m_s": 270.8450306738293,
+            "relative_error": 0.2256540441389685,
+            "figure_3_ratio": 1.5785808861753448,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 194390232.81589046,
+            "basis": "derived",
+            "flutter_speed_m_s": 281.10944032336846,
+            "relative_error": 0.2721035402451282,
+            "figure_3_ratio": 1.4654051805614858,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1166",
+        "design": "rm-2949-20-1166",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.8329973493508555,
+          0.8329973493508555
+        ],
+        "onset": {
+          "speed_m_s": 283.464,
+          "mach": 0.8329973493508555,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 49215.49883347228
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 284617723.71561944,
+            "basis": "derived",
+            "flutter_speed_m_s": 340.14898629933543,
+            "relative_error": 0.19997243494530315,
+            "figure_3_ratio": 1.0008528298946775,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 295738986.67716676,
+            "basis": "derived",
+            "flutter_speed_m_s": 346.7308631896901,
+            "relative_error": 0.22319188041405646,
+            "figure_3_ratio": 0.9632157647510887,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-20-1167",
+        "design": "rm-2949-20-1167",
+        "set": "rm-2949-20",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 20°, flown on a rocket",
+        "aspect_ratio": 1.4433962264150944,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.094,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.5150252428782172,
+          0.5150252428782172
+        ],
+        "onset": {
+          "speed_m_s": 175.26000000000002,
+          "mach": 0.5150252428782172,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 18813.5903593673
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 129691787.5075297,
+            "basis": "derived",
+            "flutter_speed_m_s": 229.61192974585225,
+            "relative_error": 0.3101217034454651,
+            "figure_3_ratio": 2.196441730764337,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 144546583.37591857,
+            "basis": "derived",
+            "flutter_speed_m_s": 242.40530827566602,
+            "relative_error": 0.38311827157175626,
+            "figure_3_ratio": 1.970717311789584,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1124",
+        "design": "rm-2949-40-1124",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.797169506368023,
+          0.797169506368023
+        ],
+        "onset": {
+          "speed_m_s": 271.272,
+          "mach": 0.797169506368023,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 45072.952510109135
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 327247176.3212989,
+            "basis": "derived",
+            "flutter_speed_m_s": 356.339132486451,
+            "relative_error": 0.31358611462462394,
+            "figure_3_ratio": 0.9119720887794099,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 325625503.9734011,
+            "basis": "derived",
+            "flutter_speed_m_s": 355.4551172202093,
+            "relative_error": 0.310327336474864,
+            "figure_3_ratio": 0.9165138703670983,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1125",
+        "design": "rm-2949-40-1125",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.7165568596566498,
+          0.7165568596566498
+        ],
+        "onset": {
+          "speed_m_s": 243.84,
+          "mach": 0.7165568596566498,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 36417.98965593971
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 178498459.81161755,
+            "basis": "derived",
+            "flutter_speed_m_s": 263.1738906722353,
+            "relative_error": 0.07928924980411467,
+            "figure_3_ratio": 1.6719488294289186,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 237882104.69913137,
+            "basis": "derived",
+            "flutter_speed_m_s": 303.8130681542802,
+            "relative_error": 0.24595254328362937,
+            "figure_3_ratio": 1.2545722651746345,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1129",
+        "design": "rm-2949-40-1129",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.868825192333688,
+          0.868825192333688
+        ],
+        "onset": {
+          "speed_m_s": 295.656,
+          "mach": 0.868825192333688,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 53540.135105115136
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 297497433.0193626,
+            "basis": "derived",
+            "flutter_speed_m_s": 339.7560319100597,
+            "relative_error": 0.1491599423318304,
+            "figure_3_ratio": 1.003169297657351,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 389970663.44119895,
+            "basis": "derived",
+            "flutter_speed_m_s": 388.9927732931431,
+            "relative_error": 0.3156938242184941,
+            "figure_3_ratio": 0.7652890817565271,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1130",
+        "design": "rm-2949-40-1130",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.8956960745708124,
+          0.8956960745708124
+        ],
+        "onset": {
+          "speed_m_s": 304.8,
+          "mach": 0.8956960745708124,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 56903.1088374058
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 288343665.8495361,
+            "basis": "derived",
+            "flutter_speed_m_s": 334.488177480253,
+            "relative_error": 0.09740215708744415,
+            "figure_3_ratio": 1.0350159420274254,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 352923450.41428506,
+            "basis": "derived",
+            "flutter_speed_m_s": 370.0546132603038,
+            "relative_error": 0.21408993851805702,
+            "figure_3_ratio": 0.8456232947585934,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1131",
+        "design": "rm-2949-40-1131",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.4747189195225306,
+          0.4747189195225306
+        ],
+        "onset": {
+          "speed_m_s": 161.544,
+          "mach": 0.4747189195225306,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 15984.083272427293
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 79866618.55673657,
+            "basis": "derived",
+            "flutter_speed_m_s": 176.03872446692614,
+            "relative_error": 0.0897261703741774,
+            "figure_3_ratio": 3.7367337735087576,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 51866098.23767946,
+            "basis": "derived",
+            "flutter_speed_m_s": 141.8624165544936,
+            "relative_error": -0.12183419653782512,
+            "figure_3_ratio": 5.754053246289677,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1132",
+        "design": "rm-2949-40-1125",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.7075998989109418,
+          0.7075998989109418
+        ],
+        "onset": {
+          "speed_m_s": 240.792,
+          "mach": 0.7075998989109418,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 35513.230225424966
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 178498459.81161755,
+            "basis": "derived",
+            "flutter_speed_m_s": 263.1738906722353,
+            "relative_error": 0.09295113904214136,
+            "figure_3_ratio": 1.6719488294289186,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 237882104.69913137,
+            "basis": "derived",
+            "flutter_speed_m_s": 303.8130681542802,
+            "relative_error": 0.2617240944644348,
+            "figure_3_ratio": 1.2545722651746345,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1133",
+        "design": "rm-2949-40-1133",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.5822024484710281,
+          0.5822024484710281
+        ],
+        "onset": {
+          "speed_m_s": 198.12,
+          "mach": 0.5822024484710281,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.149889781429,
+          "dynamic_pressure_pa": 24041.563483803955
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 148748716.5096813,
+            "basis": "derived",
+            "flutter_speed_m_s": 240.24379411263615,
+            "relative_error": 0.21261757577547025,
+            "figure_3_ratio": 2.006338595314702,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 162227795.99153876,
+            "basis": "derived",
+            "flutter_speed_m_s": 250.8928000411827,
+            "relative_error": 0.2663678580717883,
+            "figure_3_ratio": 1.8396372157608825,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1144",
+        "design": "rm-2949-40-1144",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.007658083892164,
+          1.007658083892164
+        ],
+        "onset": {
+          "speed_m_s": 342.90000000000003,
+          "mach": 1.007658083892164,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 72017.99712234175
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 393611988.3025413,
+            "basis": "derived",
+            "flutter_speed_m_s": 390.8046504891626,
+            "relative_error": 0.13970443420578182,
+            "figure_3_ratio": 0.758209352880556,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 510861569.10797065,
+            "basis": "derived",
+            "flutter_speed_m_s": 445.22257888984103,
+            "relative_error": 0.2984035546510382,
+            "figure_3_ratio": 0.5841901387454406,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1145",
+        "design": "rm-2949-40-1145",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.9673517605364774,
+          0.9673517605364774
+        ],
+        "onset": {
+          "speed_m_s": 329.184,
+          "mach": 0.9673517605364774,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 66371.78614795014
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 450823033.11395717,
+            "basis": "derived",
+            "flutter_speed_m_s": 418.24293419196977,
+            "relative_error": 0.270544541022558,
+            "figure_3_ratio": 0.6619898918551048,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 600554821.6994463,
+            "basis": "derived",
+            "flutter_speed_m_s": 482.72733672168135,
+            "relative_error": 0.46643620808326447,
+            "figure_3_ratio": 0.49694096217956313,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1146",
+        "design": "rm-2949-40-1146",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.00317960351931,
+          1.00317960351931
+        ],
+        "onset": {
+          "speed_m_s": 341.37600000000003,
+          "mach": 1.00317960351931,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 71379.25972564185
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 482861218.20835006,
+            "basis": "derived",
+            "flutter_speed_m_s": 432.8493077385447,
+            "relative_error": 0.26795471192627685,
+            "figure_3_ratio": 0.6180663919215907,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 616153648.2370943,
+            "basis": "derived",
+            "flutter_speed_m_s": 488.9563341704238,
+            "relative_error": 0.4323102214872274,
+            "figure_3_ratio": 0.48436017832691597,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1147",
+        "design": "rm-2949-40-1147",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.1375340147049318,
+          1.1375340147049318
+        ],
+        "onset": {
+          "speed_m_s": 387.096,
+          "mach": 1.1375340147049318,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 91779.02424385185
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 418784848.01956433,
+            "basis": "derived",
+            "flutter_speed_m_s": 403.1076540990996,
+            "relative_error": 0.041363522483052195,
+            "figure_3_ratio": 0.7126339272975717,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 694147780.9253341,
+            "basis": "derived",
+            "flutter_speed_m_s": 518.9810904649969,
+            "relative_error": 0.3407038317755722,
+            "figure_3_ratio": 0.42993768638007146,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1150",
+        "design": "rm-2949-40-1150",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.0658783287392668,
+          1.0658783287392668
+        ],
+        "onset": {
+          "speed_m_s": 362.71200000000005,
+          "mach": 1.0658783287392668,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 80580.49242465038
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 503457194.34045976,
+            "basis": "derived",
+            "flutter_speed_m_s": 441.98429721705725,
+            "relative_error": 0.21855438258744453,
+            "figure_3_ratio": 0.5927818577066166,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 608354234.9682703,
+            "basis": "derived",
+            "flutter_speed_m_s": 485.8518181214241,
+            "relative_error": 0.3394975024852336,
+            "figure_3_ratio": 0.4905699242029021,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1151",
+        "design": "rm-2949-40-1151",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.0390074465021424,
+          1.0390074465021424
+        ],
+        "onset": {
+          "speed_m_s": 353.56800000000004,
+          "mach": 1.0390074465021424,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 76568.82325161326
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 510322519.71782964,
+            "basis": "derived",
+            "flutter_speed_m_s": 444.9876225754625,
+            "relative_error": 0.2585630559763963,
+            "figure_3_ratio": 0.584807213880967,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 604454528.3338583,
+            "basis": "derived",
+            "flutter_speed_m_s": 484.2920971842824,
+            "relative_error": 0.3697283045532467,
+            "figure_3_ratio": 0.49373489145582405,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1152",
+        "design": "rm-2949-40-1152",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.1644048969420562,
+          1.1644048969420562
+        ],
+        "onset": {
+          "speed_m_s": 396.24,
+          "mach": 1.1644048969420562,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.149889781429,
+          "dynamic_pressure_pa": 96166.25393521582
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 594994866.0387253,
+            "basis": "derived",
+            "flutter_speed_m_s": 480.4875882252723,
+            "relative_error": 0.21261757577547025,
+            "figure_3_ratio": 0.5015846488286755,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 655150714.5812142,
+            "basis": "derived",
+            "flutter_speed_m_s": 504.19225945348285,
+            "relative_error": 0.2724415996706109,
+            "figure_3_ratio": 0.45552921533126617,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-40-1155",
+        "design": "rm-2949-40-1155",
+        "set": "rm-2949-40",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 40°, flown on a rocket",
+        "aspect_ratio": 1.16793893129771,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.077,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.6986429381652336,
+          0.6986429381652336
+        ],
+        "onset": {
+          "speed_m_s": 237.744,
+          "mach": 0.6986429381652336,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 34619.85141667769
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 177811927.2738806,
+            "basis": "derived",
+            "flutter_speed_m_s": 262.66729946011753,
+            "relative_error": 0.10483250664629828,
+            "figure_3_ratio": 1.6784042303147442,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 171977062.57756874,
+            "basis": "derived",
+            "flutter_speed_m_s": 258.3216629598884,
+            "relative_error": 0.08655386869863535,
+            "figure_3_ratio": 1.7353493917381568,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1168",
+        "design": "rm-2949-60-1168",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.9136099960622286,
+          0.9136099960622286
+        ],
+        "onset": {
+          "speed_m_s": 310.896,
+          "mach": 0.9136099960622286,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 59201.994434437
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 256911594.20397076,
+            "basis": "derived",
+            "flutter_speed_m_s": 291.1612347741652,
+            "relative_error": -0.06347706379572204,
+            "figure_3_ratio": 1.3659709978220969,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 556898186.2385472,
+            "basis": "derived",
+            "flutter_speed_m_s": 428.6764269581791,
+            "relative_error": 0.37884188589811085,
+            "figure_3_ratio": 0.6301578912604704,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1169",
+        "design": "rm-2949-60-1169",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.0569213679935587,
+          1.0569213679935587
+        ],
+        "onset": {
+          "speed_m_s": 359.66400000000004,
+          "mach": 1.0569213679935587,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 79231.88874520386
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 413827657.7297494,
+            "basis": "derived",
+            "flutter_speed_m_s": 369.5314932076764,
+            "relative_error": 0.027435309643657257,
+            "figure_3_ratio": 0.8480191696516363,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 707660678.6456677,
+            "basis": "derived",
+            "flutter_speed_m_s": 483.23038313709543,
+            "relative_error": 0.3435606097276773,
+            "figure_3_ratio": 0.49590686225280495,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1170",
+        "design": "rm-2949-60-1170",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.1912757791791804,
+          1.1912757791791804
+        ],
+        "onset": {
+          "speed_m_s": 405.384,
+          "mach": 1.1912757791791804,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 100655.90922248713
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 353830339.32283396,
+            "basis": "derived",
+            "flutter_speed_m_s": 341.6954807916137,
+            "relative_error": -0.15710664261141616,
+            "figure_3_ratio": 0.9918137245056096,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 787657103.1882215,
+            "basis": "derived",
+            "flutter_speed_m_s": 509.81228606746475,
+            "relative_error": 0.25760337375788067,
+            "figure_3_ratio": 0.44554132155525444,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1171",
+        "design": "rm-2949-60-1171",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.4151997978218835,
+          1.4151997978218835
+        ],
+        "onset": {
+          "speed_m_s": 481.584,
+          "mach": 1.4151997978218835,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 142052.92090169986
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 467671405.0180067,
+            "basis": "derived",
+            "flutter_speed_m_s": 392.8367493899883,
+            "relative_error": -0.18428197492028742,
+            "figure_3_ratio": 0.7503853836720071,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 935342810.036013,
+            "basis": "derived",
+            "flutter_speed_m_s": 555.555058785882,
+            "relative_error": 0.15359949413992569,
+            "figure_3_ratio": 0.37519269183600373,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1172",
+        "design": "rm-2949-60-1172",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.0166150446378721,
+          1.0166150446378721
+        ],
+        "onset": {
+          "speed_m_s": 345.94800000000004,
+          "mach": 1.0166150446378721,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 73304.00738206711
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 501516046.17062557,
+            "basis": "derived",
+            "flutter_speed_m_s": 406.80297185574034,
+            "relative_error": 0.17590785856758906,
+            "figure_3_ratio": 0.6997458792524239,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 738428534.2389578,
+            "basis": "derived",
+            "flutter_speed_m_s": 493.6236234078058,
+            "relative_error": 0.426872314358822,
+            "figure_3_ratio": 0.4752440763256046,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1173",
+        "design": "rm-2949-60-1173",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.644901173690985,
+          0.644901173690985
+        ],
+        "onset": {
+          "speed_m_s": 219.45600000000002,
+          "mach": 0.644901173690985,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 29498.57162131118
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 121225351.03756225,
+            "basis": "derived",
+            "flutter_speed_m_s": 200.00388219667863,
+            "relative_error": -0.08863789462726646,
+            "figure_3_ratio": 2.8948877745722106,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 110764280.13584365,
+            "basis": "derived",
+            "flutter_speed_m_s": 191.1796072752993,
+            "relative_error": -0.12884766296980132,
+            "figure_3_ratio": 3.168293842170698,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1174",
+        "design": "rm-2949-60-1174",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.8733036727065421,
+          0.8733036727065421
+        ],
+        "onset": {
+          "speed_m_s": 297.18,
+          "mach": 0.8733036727065421,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 54093.5178385589
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 226143738.61068085,
+            "basis": "derived",
+            "flutter_speed_m_s": 273.1706174459278,
+            "relative_error": -0.0807907078338791,
+            "figure_3_ratio": 1.5518173920836067,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 396289980.04157394,
+            "basis": "derived",
+            "flutter_speed_m_s": 361.616506515703,
+            "relative_error": 0.21682652438152972,
+            "figure_3_ratio": 0.8855479683085802,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1175",
+        "design": "rm-2949-60-1175",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.6090733307081524,
+          0.6090733307081524
+        ],
+        "onset": {
+          "speed_m_s": 207.264,
+          "mach": 0.6090733307081524,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 26311.997526416446
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 178453562.4410815,
+            "basis": "derived",
+            "flutter_speed_m_s": 242.6634185794748,
+            "relative_error": 0.17079385990560247,
+            "figure_3_ratio": 1.9665272123818118,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 196298918.68518957,
+            "basis": "derived",
+            "flutter_speed_m_s": 254.50754053337025,
+            "relative_error": 0.22793895965228028,
+            "figure_3_ratio": 1.7877520112561933,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-2949-60-1178",
+        "design": "rm-2949-60-1178",
+        "set": "rm-2949-60",
+        "source": "arc-rm-2949",
+        "group": "Royal Aircraft Establishment",
+        "what": "wing swept 60°, flown on a rocket",
+        "aspect_ratio": 0.765,
+        "taper_ratio": 1.0,
+        "thickness_ratio": 0.05,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.1017061717220993,
+          1.1017061717220993
+        ],
+        "onset": {
+          "speed_m_s": 374.904,
+          "mach": 1.1017061717220993,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.149889781429,
+          "dynamic_pressure_pa": 86088.71336011126
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 587666041.8318374,
+            "basis": "derived",
+            "flutter_speed_m_s": 440.35912324948856,
+            "relative_error": 0.1745916908048155,
+            "figure_3_ratio": 0.597165331508613,
+            "side": "flutter"
+          },
+          {
+            "reading": "stiffness square to the sweep",
+            "shear_modulus_pa": 793810674.3068795,
+            "basis": "derived",
+            "flutter_speed_m_s": 511.7998658706545,
+            "relative_error": 0.3651491204965924,
+            "figure_3_ratio": 0.4420875128610276,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-40-1176",
+        "design": "rm-3231-40-1176",
+        "set": "rm-3231-40",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing swept 40°, taper 1 to 7, flown on a rocket",
+        "aspect_ratio": 1.794392523364486,
+        "taper_ratio": 0.14316239316239318,
+        "thickness_ratio": 0.09,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.7523847026394824,
+          0.7523847026394824
+        ],
+        "onset": {
+          "speed_m_s": 256.03200000000004,
+          "mach": 0.7523847026394824,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 40150.83359567354
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 150157214.4255352,
+            "basis": "derived",
+            "flutter_speed_m_s": 231.85909124370895,
+            "relative_error": -0.09441362312637125,
+            "figure_3_ratio": 2.1540725421958373,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-40-1193",
+        "design": "rm-3231-40-1193",
+        "set": "rm-3231-40",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing swept 40°, taper 1 to 7, flown on a rocket",
+        "aspect_ratio": 1.794392523364486,
+        "taper_ratio": 0.14316239316239318,
+        "thickness_ratio": 0.09,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.7523847026394824,
+          0.7523847026394824
+        ],
+        "onset": {
+          "speed_m_s": 256.03200000000004,
+          "mach": 0.7523847026394824,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 40150.83359567354
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 162541314.58434224,
+            "basis": "derived",
+            "flutter_speed_m_s": 241.23088589837735,
+            "relative_error": -0.05780962575624404,
+            "figure_3_ratio": 1.9899527294571064,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-50-1177",
+        "design": "rm-3231-50-1177",
+        "set": "rm-3231-50",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing swept 50°, taper 1 to 7, flown on a rocket",
+        "aspect_ratio": 1.2614980289093298,
+        "taper_ratio": 0.14264264264264265,
+        "thickness_ratio": 0.07,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.8956960745708124,
+          0.8956960745708124
+        ],
+        "onset": {
+          "speed_m_s": 304.8,
+          "mach": 0.8956960745708124,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 56903.1088374058
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 170464079.95066136,
+            "basis": "derived",
+            "flutter_speed_m_s": 266.58349543463186,
+            "relative_error": -0.12538223282601102,
+            "figure_3_ratio": 1.6294538596362382,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-50-1195",
+        "design": "rm-3231-50-1195",
+        "set": "rm-3231-50",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing swept 50°, taper 1 to 7, flown on a rocket",
+        "aspect_ratio": 1.2614980289093298,
+        "taper_ratio": 0.14264264264264265,
+        "thickness_ratio": 0.07,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.8150834278594392,
+          0.8150834278594392
+        ],
+        "onset": {
+          "speed_m_s": 277.368,
+          "mach": 0.8150834278594392,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 47121.46442825575
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 120611377.32358117,
+            "basis": "derived",
+            "flutter_speed_m_s": 224.23890147039774,
+            "relative_error": -0.19154732532088148,
+            "figure_3_ratio": 2.3029614549525497,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-60-1196",
+        "design": "rm-3231-60-1196",
+        "set": "rm-3231-60",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing swept 60°, taper 1 to 7, flown on a rocket",
+        "aspect_ratio": 0.8695652173913043,
+        "taper_ratio": 0.14285714285714288,
+        "thickness_ratio": 0.045,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          0.9225669568079368,
+          0.9225669568079368
+        ],
+        "onset": {
+          "speed_m_s": 313.944,
+          "mach": 0.9225669568079368,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 60368.50816560383
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 144831806.66087344,
+            "basis": "derived",
+            "flutter_speed_m_s": 207.56582896663883,
+            "relative_error": -0.3388444150337677,
+            "figure_3_ratio": 2.6877994887491083,
+            "side": "flutter"
+          }
+        ]
+      },
+      {
+        "id": "rm-3231-60-1198",
+        "design": "rm-3231-60-1198",
+        "set": "rm-3231-60",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta wing swept 60°, taper 1 to 7, flown on a rocket",
+        "aspect_ratio": 0.8695652173913043,
+        "taper_ratio": 0.14285714285714288,
+        "thickness_ratio": 0.045,
+        "mounting": "on the body of a rocket",
+        "air": "assumed",
+        "step": "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up",
+        "onsets": 1,
+        "mach_range": [
+          1.1375340147049318,
+          1.1375340147049318
+        ],
+        "onset": {
+          "speed_m_s": 387.096,
+          "mach": 1.1375340147049318,
+          "pressure_pa": 101325.0,
+          "temperature_k": 288.14988978142907,
+          "dynamic_pressure_pa": 91779.02424385185
+        },
+        "readings": [
+          {
+            "reading": "stiffness in the line of flight",
+            "shear_modulus_pa": 308792342.5033716,
+            "basis": "derived",
+            "flutter_speed_m_s": 303.0799069263187,
+            "relative_error": -0.21704200785769245,
+            "figure_3_ratio": 1.260649317731883,
+            "side": "flutter"
+          }
+        ]
+      }
+    ],
+    "seen": [
+      {
+        "id": "l55a14-1",
+        "source": "naca-rm-l55a14",
+        "group": "NASA Langley",
+        "what": "delta swept 52.5°, mahogany with aluminum inlays",
+        "thickness_ratio": 0.03,
+        "flutter": "from about Mach 1.58, at its top speed, down to 0.99",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 6894757293.0,
+        "figure_3_ratio": 0.7444222669889109,
+        "side": "flutter"
+      },
+      {
+        "id": "l55a14-2",
+        "source": "naca-rm-l55a14",
+        "group": "NASA Langley",
+        "what": "delta swept 45°, mahogany with aluminum inlays",
+        "thickness_ratio": 0.03,
+        "flutter": "from about Mach 0.89 on the way up, down to 0.83 after",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 8687394189.18,
+        "figure_3_ratio": 1.1550285882001803,
+        "side": "flutter"
+      },
+      {
+        "id": "l55a14-3",
+        "source": "naca-rm-l55a14",
+        "group": "NASA Langley",
+        "what": "diamond, balsa core with aluminum inlays",
+        "thickness_ratio": 0.03,
+        "flutter": "from about Mach 1.57, just past its top speed, down to 0.96",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 5308963115.61,
+        "figure_3_ratio": 0.46121000119943434,
+        "side": "flutter"
+      },
+      {
+        "id": "l55a14-4",
+        "source": "naca-rm-l55a14",
+        "group": "NASA Langley",
+        "what": "diamond, mahogany with aluminum inlays",
+        "thickness_ratio": 0.030000000000000002,
+        "flutter": "from about Mach 1.12 on the way up, down to 0.81 after",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 8204761178.67,
+        "figure_3_ratio": 0.625546596106573,
+        "side": "flutter"
+      },
+      {
+        "id": "l55a14-5",
+        "source": "naca-rm-l55a14",
+        "group": "NASA Langley",
+        "what": "arrow swept 55°, magnesium faced with mahogany",
+        "thickness_ratio": 0.03,
+        "flutter": "from about Mach 1.09 on the way up, down to 0.95 after",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 3240535927.71,
+        "figure_3_ratio": 1.755276455680571,
+        "side": "flutter"
+      },
+      {
+        "id": "l52e06a",
+        "source": "naca-rm-l52e06a",
+        "group": "NASA Langley",
+        "what": "delta swept 60°, mahogany on an aluminum sheet",
+        "thickness_ratio": 0.029999999999999995,
+        "flutter": "while slowing, down to Mach 1.07; the start was hidden by the boost",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 1275530099.205,
+        "figure_3_ratio": 1.9273281682876982,
+        "side": "flutter"
+      },
+      {
+        "id": "l52e06a",
+        "source": "naca-rm-l52e06a",
+        "group": "NASA Langley",
+        "what": "delta swept 60°, mahogany on an aluminum sheet",
+        "thickness_ratio": 0.029999999999999995,
+        "flutter": "while slowing, down to Mach 1.07; the start was hidden by the boost",
+        "reading": "effective, from the measured twist under load",
+        "shear_modulus_pa": 1620267963.855,
+        "figure_3_ratio": 1.5172583452477624,
+        "side": "flutter"
+      },
+      {
+        "id": "l54d12a",
+        "source": "naca-rm-l54d12a",
+        "group": "NASA Langley",
+        "what": "the same delta with steel inlays over its middle",
+        "thickness_ratio": 0.030000000000000002,
+        "flutter": "from about Mach 1.7 in the boost, past 2.08, to the end of the record at 1.4",
+        "reading": "effective, calculated by the laboratory",
+        "shear_modulus_pa": 13789514586.0,
+        "figure_3_ratio": 0.17743593096891916,
+        "side": "safe"
+      },
+      {
+        "id": "l54d12a",
+        "source": "naca-rm-l54d12a",
+        "group": "NASA Langley",
+        "what": "the same delta with steel inlays over its middle",
+        "thickness_ratio": 0.030000000000000002,
+        "flutter": "from about Mach 1.7 in the boost, past 2.08, to the end of the record at 1.4",
+        "reading": "effective, from the measured twist under load",
+        "shear_modulus_pa": 3447378646.5,
+        "figure_3_ratio": 0.7097437238756766,
+        "side": "flutter"
+      },
+      {
+        "id": "sl54g29-3",
+        "source": "naca-rm-sl54g29",
+        "group": "NASA Langley",
+        "what": "0.11-scale F-100 wing, solid magnesium, swept 45° at the quarter chord",
+        "thickness_ratio": 0.05,
+        "flutter": "on and off from Mach 0.90 to 1.24, low and in bending alone, which eq. 18 has no term for",
+        "reading": "material",
+        "shear_modulus_pa": 16547417503.199999,
+        "figure_3_ratio": 0.09711003315166741,
+        "side": "safe"
+      },
+      {
+        "id": "rm-3231-1179",
+        "source": "arc-rm-3231",
+        "group": "Royal Aircraft Establishment",
+        "what": "cropped delta swept 40°, solid spruce",
+        "thickness_ratio": 0.09,
+        "flutter": "in bursts, clearest near Mach 1.63; the report couldn't say for certain that they were flutter",
+        "reading": "effective, from the measured stiffness",
+        "shear_modulus_pa": 1377572507.1414,
+        "figure_3_ratio": 0.2347967391406845,
+        "side": "safe"
+      }
+    ],
+    "diverged": [
+      {
+        "id": "mit-m15-m15-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate, plies [-15₂/0]s",
+        "divergence_speed_m_s": 18.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 12710000000.0,
+        "flutter_speed_m_s": 24.459147072828813
+      },
+      {
+        "id": "mit-m15-m15-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate, plies [-15₂/0]s",
+        "divergence_speed_m_s": 18.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 10400000000.0,
+        "flutter_speed_m_s": 22.125097990625765
+      },
+      {
+        "id": "mit-m30-30-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate, plies [∓30/0]s",
+        "divergence_speed_m_s": 24.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 26130000000.0,
+        "flutter_speed_m_s": 35.070199632318406
+      },
+      {
+        "id": "mit-m30-30-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate, plies [∓30/0]s",
+        "divergence_speed_m_s": 24.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 19990000000.0,
+        "flutter_speed_m_s": 30.674319035581295
+      },
+      {
+        "id": "mit-m30-m30-0",
+        "source": "mit-hollowell-1981",
+        "what": "graphite/epoxy plate, plies [-30₂/0]s",
+        "divergence_speed_m_s": 11.7,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 26130000000.0,
+        "flutter_speed_m_s": 34.60605374337309
+      },
+      {
+        "id": "mit-m30-m30-0",
+        "source": "mit-hollowell-1981",
+        "what": "graphite/epoxy plate, plies [-30₂/0]s",
+        "divergence_speed_m_s": 11.7,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 19990000000.0,
+        "flutter_speed_m_s": 30.26835159810364
+      },
+      {
+        "id": "mit-m45-45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate, plies [∓45/0]s",
+        "divergence_speed_m_s": 22.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 32840000000.000004,
+        "flutter_speed_m_s": 39.31607070411365
+      },
+      {
+        "id": "mit-m45-45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate, plies [∓45/0]s",
+        "divergence_speed_m_s": 22.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 24790000000.0,
+        "flutter_speed_m_s": 34.15912964395731
+      },
+      {
+        "id": "mit-m45-m45-0",
+        "source": "mit-hollowell-1981",
+        "what": "graphite/epoxy plate, plies [-45₂/0]s",
+        "divergence_speed_m_s": 12.5,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 32840000000.000004,
+        "flutter_speed_m_s": 39.677115282816004
+      },
+      {
+        "id": "mit-m45-m45-0",
+        "source": "mit-hollowell-1981",
+        "what": "graphite/epoxy plate, plies [-45₂/0]s",
+        "divergence_speed_m_s": 12.5,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 24790000000.0,
+        "flutter_speed_m_s": 34.47281736376933
+      },
+      {
+        "id": "rm-2944-1126",
+        "source": "arc-rm-2944",
+        "what": "straight solid wing built to diverge, 10% thick, flown on a rocket",
+        "divergence_speed_m_s": 344.42,
+        "reading": "stiffness in the line of flight",
+        "shear_modulus_pa": 1628900000.0,
+        "flutter_speed_m_s": 590.0155975020577
+      },
+      {
+        "id": "mit-fwd-m15-15-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [∓15/0]s",
+        "divergence_speed_m_s": 19.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 12710000000.0,
+        "flutter_speed_m_s": 27.705182425244153
+      },
+      {
+        "id": "mit-fwd-m15-15-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [∓15/0]s",
+        "divergence_speed_m_s": 19.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 10400000000.0,
+        "flutter_speed_m_s": 25.06137577821088
+      },
+      {
+        "id": "mit-fwd-m15-m15-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [-15₂/0]s",
+        "divergence_speed_m_s": 15.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 12710000000.0,
+        "flutter_speed_m_s": 27.705182425244153
+      },
+      {
+        "id": "mit-fwd-m15-m15-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [-15₂/0]s",
+        "divergence_speed_m_s": 15.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 10400000000.0,
+        "flutter_speed_m_s": 25.06137577821088
+      },
+      {
+        "id": "mit-fwd-m30-30-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [∓30/0]s",
+        "divergence_speed_m_s": 17.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 26130000000.0,
+        "flutter_speed_m_s": 39.72445464308411
+      },
+      {
+        "id": "mit-fwd-m30-30-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [∓30/0]s",
+        "divergence_speed_m_s": 17.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 19990000000.0,
+        "flutter_speed_m_s": 34.7451855995006
+      },
+      {
+        "id": "mit-fwd-m30-m30-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [-30₂/0]s",
+        "divergence_speed_m_s": 11.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 26130000000.0,
+        "flutter_speed_m_s": 39.72445464308411
+      },
+      {
+        "id": "mit-fwd-m30-m30-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [-30₂/0]s",
+        "divergence_speed_m_s": 11.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 19990000000.0,
+        "flutter_speed_m_s": 34.7451855995006
+      },
+      {
+        "id": "mit-fwd-45-45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [+45₂/0]s",
+        "divergence_speed_m_s": 20.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 32840000000.000004,
+        "flutter_speed_m_s": 44.533806017761854
+      },
+      {
+        "id": "mit-fwd-45-45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [+45₂/0]s",
+        "divergence_speed_m_s": 20.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 24790000000.0,
+        "flutter_speed_m_s": 38.692474249223636
+      },
+      {
+        "id": "mit-fwd-45-m45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [±45/0]s",
+        "divergence_speed_m_s": 20.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 32840000000.000004,
+        "flutter_speed_m_s": 44.533806017761854
+      },
+      {
+        "id": "mit-fwd-45-m45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [±45/0]s",
+        "divergence_speed_m_s": 20.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 24790000000.0,
+        "flutter_speed_m_s": 38.692474249223636
+      },
+      {
+        "id": "mit-fwd-m45-45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [∓45/0]s",
+        "divergence_speed_m_s": 14.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 32840000000.000004,
+        "flutter_speed_m_s": 44.533806017761854
+      },
+      {
+        "id": "mit-fwd-m45-45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [∓45/0]s",
+        "divergence_speed_m_s": 14.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 24790000000.0,
+        "flutter_speed_m_s": 38.692474249223636
+      },
+      {
+        "id": "mit-fwd-m45-m45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [-45₂/0]s",
+        "divergence_speed_m_s": 10.0,
+        "reading": "effective in twist, in-plane constants",
+        "shear_modulus_pa": 32840000000.000004,
+        "flutter_speed_m_s": 44.533806017761854
+      },
+      {
+        "id": "mit-fwd-m45-m45-0",
+        "source": "mit-landsberger-1983",
+        "what": "graphite/epoxy plate turned 30° forward, plies [-45₂/0]s",
+        "divergence_speed_m_s": 10.0,
+        "reading": "effective in twist, bending constants",
+        "shear_modulus_pa": 24790000000.0,
+        "flutter_speed_m_s": 38.692474249223636
+      }
+    ],
+    "left_out": [
+      {
+        "what": "Belgrade's 2024 e-glass plate (Aerospace 11(1):26, Table 5)",
+        "why": "It is the plate of the 2022 article again: the same labeled plate is photographed in both, though the sizes printed differ.",
+        "reads": "On its own numbers HPR Sim's speed is below its 19 m/s too."
+      },
+      {
+        "what": "NASA TN D-1594's other wings, unswept and swept 30° to 60°, Mach 0.66 to 1.42",
+        "why": "Their stiffness is given only as a curve along the span, and the answer turns on where it is read.",
+        "reads": "On a central reading HPR Sim's speed is 0.49 to 1.37 times the onset, and between 0.91 and 1.80 times at the worst point by where the curve is read."
+      },
+      {
+        "what": "NASA TM X-136's five resin-paper wings",
+        "why": "One wing's stiffness is given, as a curve along the span; the other four have none.",
+        "reads": "1.31 times at the middle of the curve, and 1.22 to 1.56 by where it is read. On a handbook's paper laminate, not the one used, 1.20 to 1.42."
+      },
+      {
+        "what": "The other AGARD 445.6 wings of TM 100492, and its rows in Freon-12",
+        "why": "The report gives no modulus for the other sizes, and a rocket doesn't fly in Freon.",
+        "reads": "On the solid wing's modulus the other sizes read 0.93 to 0.99 times in air. In Freon-12 the solid wing reads 0.87 to 0.89 times and the weakened one 0.95 to 1.19."
+      },
+      {
+        "what": "ASROC fins with other root fittings (RM SL58H08a, Table I(b)), and those that diverged",
+        "why": "Their roots are held or cut differently, and four have the trailing edge extended. The one that reads highest contradicts itself: its dynamic pressure is 59% above what its density and speed give.",
+        "reads": "That one 0.85 times on its density and 0.67 on its dynamic pressure; the others that fluttered, 0.38 to 0.52. Three divergences, 0.49 to 0.51."
+      },
+      {
+        "what": "NASA TM 4180's plates with raked tips, and its square-tipped one in Freon-12",
+        "why": "The raked outlines aren't trapezoids, which eq. 18 takes.",
+        "reads": "0.47 to 0.73 times on a trapezoid of the same area, and 0.58 in Freon-12."
+      },
+      {
+        "what": "NASA TM X-79's plates and foam-covered wings",
+        "why": "Every onset is in Freon-12, and the report doesn't give the angle to the flow.",
+        "reads": "0.90 to 0.93 times for the straight plate, 1.43 to 1.47 for the swept one and 1.19 to 1.26 for four straight foam-covered ones. The swept foam-covered ones have no stiffness given."
+      },
+      {
+        "what": "NASA TP 3116's three wings and TM 101659's two",
+        "why": "Each is a thin aluminum plate under balsa that carries much of the load, 70% more stiffness in twist on TP 3116's, so no one modulus follows.",
+        "reads": "On the bare plate, 0.55 to 0.64 and 0.19 to 0.25 times."
+      },
+      {
+        "what": "The onset speeds of the rocket-flown wings held to Martin's line only",
+        "why": "No table gives them, or in RAE's case the report doesn't call them flutter for certain. The rest are read by eye off time histories.",
+        "reads": "0.70 to 1.14 times where the start was seen, on five of the seven of RM L55A14, L52E06a and L54D12a, and 1.43 times or more on the steel-inlaid one by its calculated stiffness (half that by its measured one). Slowing down in thinner air they went on fluttering, at speeds where HPR Sim gives up to 2.2 times as much. The F-100 model, whose flutter was in bending alone, 2.9 to 3.2 times. An earlier F-100 model, pitching to large angles, shook a little in bending, from flutter or from separated flow: 4.1 to 4.4 times. RAE's 1179, 1.27 times if its bursts were flutter."
+      },
+      {
+        "what": "Langley's wings flown before Martin's line was drawn (NACA RM L51B28, L50C03a and L8I30)",
+        "why": "They may be among Martin's points.",
+        "reads": "1.50 times for RM L51B28's thick delta, read off its time history; 1.03 to 1.04 for RM L50C03a's two; and 1.24 for RM L8I30's one. Three more of RM L50C03a's bent away and broke, by divergence or because the model was unsteady: 1.31, 1.52 and 1.92 times the speed at which they broke. One more of RM L8I30's broke as the model pitched: 1.45."
+      },
+      {
+        "what": "MIT's plates at root angles of 8° to 12°",
+        "why": "At those angles most of the plates flutter below their small-angle speed, some at half of it. Eq. 18 is for small angles.",
+        "reads": "Up to 2.45 times on the plates that don't diverge first, and up to 5.6 on those that do."
+      },
+      {
+        "what": "Dunn and Dugundji's three faired MIT wings (1991)",
+        "why": "A foam fairing changes the section and shares the twist, and the onsets are plotted, not tabulated.",
+        "reads": "0.38 to 0.74 times on the plate alone, and 0.68 to 1.10 with an estimate of the foam's stiffness."
+      },
+      {
+        "what": "NASA TM 101547's deltas and NACA RM L57F24's rectangles",
+        "why": "Their onsets are plotted, not tabulated.",
+        "reads": "Not worked out; clamping 21% of the root in place of all of it cut the onset speed to 0.77 of its value."
+      },
+      {
+        "what": "Surfaces that turn on a shaft (NASA TN D-984, Memo 10-16-58L and TM 4116; NACA RM L58B20)",
+        "why": "A spring at the root sets their onset, and the panel hardly deforms.",
+        "reads": "Nothing to compare: eq. 18 has no such spring."
+      },
+      {
+        "what": "Golparvar and Irani's steel plate (Modares Mechanical Engineering 15(7), 2015)",
+        "why": "Its onsets are plotted, and every wing tested carries a store.",
+        "reads": "About 0.3 times."
+      },
+      {
+        "what": "RAE's rocket-flown models that didn't flutter, or whose record failed (R&M 2944, 2949 and 3231)",
+        "why": "They give no onset.",
+        "reads": "HPR Sim's speed is 0.96 and 1.00 times the highest that two deltas of R&M 3231 reached without flutter. Five straight wings of R&M 2944 broke after their telemetry failed, and it is 0.77 to 1.27 times the speeds at which they did, above 1 on two of them. Flutter begins before a wing breaks, so over the onset each would read higher."
+      },
+      {
+        "what": "RAE's four straight wings whose skins failed under suction (R&M 2944, models 1103 to 1106)",
+        "why": "Table 1 p. 8 gives the speed at which each broke, and no flutter speed.",
+        "reads": "1.38 to 1.51 times the speeds at which they broke."
+      },
+      {
+        "what": "MIT's plate of plies [±45/0]s near zero angle (Hollowell, Table 6(a) p. 103)",
+        "why": "It hadn't fluttered at 32 m/s, the fastest the table gives for it.",
+        "reads": "1.07 and 1.23 times that speed by its two sets of ply constants, and 0.51 and 0.53 on one ply's modulus."
+      },
+      {
+        "what": "Fins seen fluttering by two student teams (WPI, 2008; MIT Rocket Team, 2012)",
+        "why": "Their speeds are a fan's setting and a simulation's.",
+        "reads": "0.65 to 0.90 and 0.21 times."
+      },
+      {
+        "what": "NACA RM L7J08's spruce wing (1948) and MIT's free-flying model (DTIC ADA172922)",
+        "why": "The first gives the speed at which the wing failed and no stiffness, and the second is of a whole model in flight.",
+        "reads": "Nothing to compare."
+      },
+      {
+        "what": "PSAS's LV2c rocket, a hobby fin filmed fluttering in 2010",
+        "why": "The fins' material isn't given, and the speed it was seen at may lie above the onset.",
+        "reads": "0.49 to 0.82 times if they were G10, as inferred, and 1.23 to 1.51 if they were aluminum."
+      },
+      {
+        "what": "Hobby rockets' recorded fin losses",
+        "why": "Most of their speeds are simulated or estimated, and none shows that flutter broke the fin or when it began.",
+        "reads": "The rocket's speed at the loss was 1.4 to 5.8 times HPR Sim's flutter speed. That bounds the onset from above only, so it doesn't show HPR Sim's speed to be low."
+      }
+    ],
+    "worst": [
+      {
+        "tool": "HPR Sim",
+        "relative_error": 0.8056570292310958,
+        "fin": "mit-fwd-30-m30-0",
+        "reading": "effective in twist, in-plane constants"
+      },
+      {
+        "tool": "RocketPy 1.13.0",
+        "relative_error": 1.5534906146272442,
+        "fin": "mit-fwd-30-m30-0",
+        "reading": "effective in twist, in-plane constants",
+        "why": "Its constant is half of eq. 18's, so its speed is √2 times HPR Sim's."
+      },
+      {
+        "tool": "Bennett's Fin Flutter Velocity Calculator",
+        "relative_error": 0.5700723257070379,
+        "fin": "tn-3902-aluminum",
+        "reading": "material, as 2024",
+        "why": "It takes ε from the outline's centroid, where HPR Sim keeps Martin's 0.25: the same on a fin symmetric about its mid-chord, lower on a swept one, and no answer at all on the plates turned 30° forward."
+      }
+    ]
+  }
 }

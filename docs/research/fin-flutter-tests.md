@@ -23,8 +23,8 @@ Sim's reading ([§6](#6-method)); above 1 is the flattering side.
 
 - **The line was drawn by November 1951.** TN 4197 replaces Martin's RM L51J30 (S2, p. 1 footnote). The 1951 memo has
   the same constant in $X = 39.3\,A^3/((t/c)^3(A+2))$ (S1, p. 11), the same worked examples (pp. 4–5) and a figure 3
-  (p. 14) that looks the same as TN 4197's (p. 19), compared by eye, not point by point. Langley flights reported after
-  1951 are therefore outside the data the line was drawn through, which M2.11 asks for.
+  (p. 14) whose solid marks sit where TN 4197's (p. 19) do ([§3](flutter-onsets-read-for-the-score.md)). Langley flights
+  reported after 1951 are therefore outside the data the line was drawn through, which M2.11 asks for.
 - **Wallskog's copy of the 1951 line** (S3, Fig. 7 p. 32), digitized at 300 dpi on its axis ticks, runs at $D/G_E$ =
   0.284 to 0.288 over $G_E$ = 0.1 to 10 Msi, inside the project's own reading of the band, 0.25 to 0.31 ([flutter
   page](../physics/flutter.md#the-line-in-martins-data)).
@@ -34,8 +34,8 @@ Sim's reading ([§6](#6-method)); above 1 is the flattering side.
 ## 2. Langley rocket-model flights, 1951 to 1956
 
 **Wallskog, RM L55A14 (S3): five wings flown for drag that fluttered, and three earlier deltas he plotted.** The five
-are 3% thick NACA 65-series wings of laminated mahogany with 2024-T3 inserts (W5 has a magnesium stiffener tapering
-0.188 to 0.064 in, Fig. 3(b) p. 21), on wing-body models flown to about Mach 1.55 to 1.95 (pp. 1–4). Flutter was found
+are 3% thick NACA 65-series wings of laminated mahogany with 2024-T3 inserts (W3's core is balsa; W5 has a magnesium
+stiffener tapering 0.188 to 0.064 in, faced with mahogany; both Fig. 3(b) p. 21), on wing-body models flown to about Mach 1.55 to 1.95 (pp. 1–4). Flutter was found
 afterward in the accelerometer data; no wing failed (p. 5). Wallskog derived each wing's effective $G_E$ from its
 section and plotted all eight against Martin's 1951 line (Fig. 7, p. 32).
 
@@ -58,10 +58,10 @@ section and plotted all eight against Martin's 1951 line (Fig. 7, p. 32).
   above Fig. 7's, whose values would raise their ratios about 3.5%.
 - **End readings run high:** the models slowed into thinner air, and eq. 18's speed grows as $1/\sqrt{p}$. Wallskog (p.
   7): soft tips and trailing edges make the computed $G_E$ too high; strong wings may still flutter.
-- **D2 is the flattering error on the deciding check.** Steel inlays raised the delta's $G_E$ elevenfold over D1's but
-  left its tip and trailing edge as soft; it fluttered over about D1's speeds (S5, p. 1). Its figure 3 ratio, 0.17 to
-  0.18, is below the band, yet it fluttered from about Mach 1.69; boost noise hid the true onset (p. 4), so 1.43 is a
-  lower bound.
+- **D2 is a flattering error on the deciding check, by its calculated stiffness only** ([by its bench loads it
+  isn't](flutter-onsets-read-for-the-score.md)). Steel inlays raised its calculated $G_E$ elevenfold over D1's, its tip and
+  trailing edge as soft; it fluttered over about D1's speeds (S5, p. 1). Its figure 3 ratio, 0.17 to 0.18, is below the
+  band, yet it fluttered from about Mach 1.69; boost noise hid the true onset (p. 4), so 1.43 is a lower bound.
 - **D3 may sit in Martin's own data**: RM L51B28 is Langley's and dated before RM L51J30. Its ratios take sea-level
   pressure, assumed: S6 prints no density; air at 1,000 to 3,000 ft would raise them 2 to 5%, higher air more. It passed
   Mach 1.24 without flutter, began at 1.11 while slowing and lost a wing at 0.99 (S6, pp. 1, 4). Not counted.
@@ -174,8 +174,8 @@ reproduce the project's aluminum example (1,169 m/s). Measured rows take $p = \r
 - Dunn and Dugundji and Landsberger are read in [laminate-fin-flutter-onsets](laminate-fin-flutter-onsets.md), the AFIT
   thesis (DTIC ADA502110) in [fin-root-mounting-stiffness](fin-root-mounting-stiffness.md); the Duke delta is paywalled.
   No sounding-rocket fin failure was found with speed, geometry and material (Nike, Aerobee, Arcas, Black Brant, Scout).
-- The Wallskog and TM 101547 readings now have two readers; RM L51J30's and TN 4197's figure 3 were not compared point
-  by point. The re-check did not re-run §1's searches for a later correction, nor reach the S15 threads (HTTP 403).
+- The Wallskog and TM 101547 readings now have two readers. The re-check did not re-run §1's searches for a later correction, nor reach the
+  S15 threads (HTTP 403).
 - LV2c's fin material needs a second source (it decides its sign), its pad height a cited one. The J1026 planform is in
   a forum attachment not read. AIAA 2025-99192, a rocket flown to study transonic fin flutter, sits behind a bot check,
   not read.

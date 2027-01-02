@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::case::{Case, CaseLock, DragMode, Flight, cases_dir, committed_cases};
+use crate::flutter;
 use crate::metrics::{Measured, Reference};
 use crate::report::{Comparison, Gap, Report, Source};
 
@@ -205,6 +206,10 @@ pub fn run_lock(root: &Path, fast: bool) -> Result<Report, ValidateError> {
         comparisons,
         gaps,
         sources,
+        flutter: Some(flutter::score(
+            &flutter::read_onsets(root)?,
+            &flutter::read_calculators(root)?,
+        )?),
     })
 }
 

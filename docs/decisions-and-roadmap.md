@@ -527,6 +527,7 @@ until someone rewrites it in plainer words.
 | [ADR-496: The ring around a motor stub counts as base until the flow comes back to the tube][adr-496] | A motor tube that sticks out of a flat tail makes the ring around it a step down in radius. [ADR-490][adr-490] gave that ring the drag of a step with a long wall behind it, however short the tube. So 1 mm (0.039 in) of tube took 7% off one finless rocket's drag at Mach 0.8, and the apogee read high. Now a share of the ring is base, set by how far behind a step the flow was measured to come back to the wall. Behind a flat tail the share errs toward more drag from Mach 0.4 to 0.9, and may read low near Mach 1. Behind a boattail it can err toward less drag. |  |
 | [ADR-497: M1.14f in four, and a rocket built a little off is flown][adr-497] | [M1.14f](#m1-14f), the physics the audit found missing, is four increments. The first is this one: a thrust line that leans or sits to one side, a center of gravity off the axis, and fins at slightly wrong angles. Each is now a flight's input and a Monte Carlo scatter. What each moves on RocketPy's thirteen example rockets is held to RocketPy's, by bars set before HPR Sim flew any: 58 of 65 flights are inside, and the 7 that aren't, all with a turned fin, are traced to two known differences. |  |
 | [ADR-498: A margin with one fin set behind another is given from its low end][adr-498] | A fin set behind another, as a booster's behind a sustainer's, flies in its downwash and lifts less than it does alone. HPR Sim counts each set as if alone, so such a rocket's margin reads high, by 1.0 to 2.0 calibers on the one low-speed tunnel model. No published method is ready to size that loss below Mach 1. So the margin now comes with a low end, given first: the rear set keeps only a low share of its lift, set from two tunnel tests and theory. The flight itself stays on the sum. |  |
+| [ADR-499: The flutter speed held to measured onsets][adr-499] | The validation report scores HPR Sim's flutter speed on 92 fins and wings, of 85 published designs from six groups, at the lowest dynamic pressure each was measured to begin fluttering at. A test's size or answer never keeps it out; three named kinds stay out. The speed is 76% below to 81% above the onset. Martin's line puts none of the 92 on its safe side, though few are stiff enough to test it. It puts there three of nine more wings seen shaking in flight. No model changes: the errors are pinned, with no tolerance and no correction factor. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -924,7 +925,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-8b"></a>[M2.8b][done-1] | The spread on the readout and the plot | done |
 | <a id="m2-9"></a>[M2.9][phase-1] | The other tools' cells | not yet done |
 | <a id="m2-10"></a>[M2.10][done-1] | Evidence register | done |
-| <a id="m2-11"></a>[M2.11][phase-1] | Fin flutter held to measurement | not yet done |
+| <a id="m2-11"></a>[M2.11][done-1] | Fin flutter held to measurement | done |
 | <a id="m2-12"></a>[M2.12][phase-1] | Descent rates against the logs | not yet done |
 | <a id="m2-12a"></a>[M2.12a][phase-1] | The rule and the predictions | not yet done |
 | <a id="m2-12b"></a>[M2.12b][phase-1] | The errors | not yet done |
@@ -1843,6 +1844,7 @@ is the milestone that added or will add that test.
 [adr-496]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0496-the-ring-around-a-motor-stub-counts-as-base-until-the-flow-comes-back.md
 [adr-497]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0497-a-rocket-built-a-little-off-is-flown.md
 [adr-498]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0498-a-low-end-for-the-margin-of-fins-in-line.md
+[adr-499]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0499-the-flutter-speed-held-to-measured-onsets.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

@@ -4,9 +4,9 @@
 //!
 //! The scoreboard is `validation/reports/scoreboard.json`, with its page `scoreboard.md`. Each row
 //! is one measure on one of ADR-209 §3's axes (accuracy, bias, honest uncertainty, speed, round
-//! trips, features, steps to a first answer); each cell is one tool's value, read from a committed
-//! report and kept at the precision the page prints, or "not measured" with the open milestone
-//! that measures it.
+//! trips, features, steps to a first answer) or on fin flutter (ADR-499); each cell is one tool's
+//! value, read from a committed report and kept at the precision the page prints, or "not measured"
+//! with the open milestone that measures it.
 //!
 //! - No flag builds the scoreboard from the committed reports and writes it, unless one of HPR
 //!   Sim's cells is worse than the committed scoreboard's. A missing scoreboard is refused, since
@@ -127,6 +127,8 @@ pub(crate) enum Axis {
     Accuracy,
     Bias,
     Uncertainty,
+    /// Added to ADR-209's by ADR-499: a safety number, held by its flattering side.
+    Flutter,
     Speed,
     Interop,
     Features,
@@ -140,6 +142,7 @@ impl Axis {
             Self::Accuracy => "Accuracy",
             Self::Bias => "Bias",
             Self::Uncertainty => "Honest uncertainty",
+            Self::Flutter => "Fin flutter",
             Self::Speed => "Speed",
             Self::Interop => "Round trips",
             Self::Features => "Features",
@@ -1115,11 +1118,19 @@ const FROM_BOOST_CANNOT: [(Tool, features::Has, &str); 2] = [
 
 /// The features record's capability whose cells say whether a tool reads a flight log.
 const LOG_CAPABILITY: &str = "log";
+/// The features record's capability whose cells say whether a tool estimates fin flutter.
+const FLUTTER_CAPABILITY: &str = "flutter";
+
+/// Why OpenRocket has no fin flutter to score, from its guide's page of planned features (M2.11).
+const FLUTTER_CANNOT: &str =
+    "its guide, read on December 24, 2026, lists simulating fin flutter only as a planned feature";
 
 /// A cell for a tool that can't do the row's task, its reason ending in a link to the page the
-/// features record's `log` cell cites for the tool, refused unless that cell still says `has`.
+/// features record's `capability` cell cites for the tool, refused unless that cell still says
+/// `has`; `row` is the scoreboard's row the reason was read for.
 fn cannot_by_page(
     features: &features::Record,
+    (capability, row): (&str, &str),
     tool: Tool,
     has: features::Has,
     reason: &str,
@@ -1129,19 +1140,19 @@ fn cannot_by_page(
     let cell = features
         .capability
         .iter()
-        .find(|capability| capability.id == LOG_CAPABILITY)
-        .and_then(|capability| capability.cell.iter().find(|cell| cell.tool == slug))
-        .ok_or_else(|| format!("{record}: no `{LOG_CAPABILITY}` cell for {slug}"))?;
+        .find(|candidate| candidate.id == capability)
+        .and_then(|candidate| candidate.cell.iter().find(|cell| cell.tool == slug))
+        .ok_or_else(|| format!("{record}: no `{capability}` cell for {slug}"))?;
     if cell.has != has {
         return Err(format!(
-            "{record}: {slug}'s `{LOG_CAPABILITY}` cell no longer says {has:?}: read its \
-             documentation again for `accuracy.from-boost` (ADR-330)"
+            "{record}: {slug}'s `{capability}` cell no longer says {has:?}: read its \
+             documentation again for `{row}`"
         ));
     }
     let page = cell
         .source
         .as_deref()
-        .ok_or_else(|| format!("{record}: {slug}'s `{LOG_CAPABILITY}` cell cites no page"))?;
+        .ok_or_else(|| format!("{record}: {slug}'s `{capability}` cell cites no page"))?;
     let tool_record = features
         .tool
         .iter()
@@ -1164,6 +1175,47 @@ fn cannot_by_page(
         )),
         held_by: None,
     })
+}
+
+/// HPR Sim's largest flattering-side flutter error and RocketPy's on the same fins, from the
+/// harness's report, each with the count of distinct designs; RocketPy's release checked to be the
+/// column's. OpenRocket has no flutter to run.
+fn flutter_cells(reports: &Reports, rocketpy: &str) -> Result<Vec<Cell>, String> {
+    let harness = &reports.harness;
+    let designs: BTreeSet<&str> = harness
+        .pointer("/flutter/fins")
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("{HARNESS} scores no fin's flutter"))?
+        .iter()
+        .enumerate()
+        .map(|(index, _)| text(harness, HARNESS, &format!("/flutter/fins/{index}/design")))
+        .collect::<Result<_, _>>()?;
+    let worst = |tool: Tool, index: usize, name: &str| -> Result<Cell, String> {
+        let at = format!("/flutter/worst/{index}");
+        let ran = text(harness, HARNESS, &format!("{at}/tool"))?;
+        if ran != name {
+            return Err(format!("{HARNESS} {at} is {ran}'s, not {name}'s"));
+        }
+        let pointer = format!("{at}/relative_error");
+        Ok(measured(
+            tool,
+            100.0 * number(harness, HARNESS, &pointer)?,
+            1,
+            designs.len() as u64,
+            format!("{HARNESS} {pointer}"),
+        ))
+    };
+    Ok(vec![
+        worst(Tool::Hpr, 0, "HPR Sim")?,
+        cannot_by_page(
+            &reports.features,
+            (FLUTTER_CAPABILITY, "flutter.flattering"),
+            Tool::Openrocket,
+            features::Has::No,
+            FLUTTER_CANNOT,
+        )?,
+        worst(Tool::Rocketpy, 1, rocketpy)?,
+    ])
 }
 
 /// The note under a held-out row: what its flights are, and why the check doesn't hold it.
@@ -1399,7 +1451,8 @@ pub(crate) fn scoreboard(reports: &Reports) -> Result<Scoreboard, String> {
             Worse::Higher,
             std::iter::once(Ok(boost_cell))
                 .chain(FROM_BOOST_CANNOT.iter().map(|&(tool, has, reason)| {
-                    cannot_by_page(&reports.features, tool, has, reason)
+                    let row = (LOG_CAPABILITY, "accuracy.from-boost");
+                    cannot_by_page(&reports.features, row, tool, has, reason)
                 }))
                 .collect::<Result<Vec<_>, _>>()?,
         )
@@ -1472,6 +1525,21 @@ pub(crate) fn scoreboard(reports: &Reports) -> Result<Scoreboard, String> {
             ],
         )
         .with_note_if(range_note("uncertainty.range-90", &range_90)),
+        Row {
+            id: "flutter.flattering".to_owned(),
+            axis: Axis::Flutter,
+            label: "Largest error on the flattering side, over the published fins and wings whose \
+                    flutter onset was measured"
+                .to_owned(),
+            unit: "%".to_owned(),
+            decimals: 1,
+            count_words: "over {n} designs".to_owned(),
+            signed: true,
+            worse: Worse::Higher,
+            cells: flutter_cells(reports, &tools[&Rocketpy])?,
+            note: None,
+            shown_only: false,
+        },
         Row {
             id: "speed.flight".to_owned(),
             axis: Axis::Speed,
@@ -1782,6 +1850,16 @@ fn axis_words(axis: Axis, hpr: &str) -> String {
             predicts for it from a scattered run (a Monte Carlo): a 50% range should hold half \
             the logs, a 90% range nine in ten."
             .to_owned(),
+        Axis::Flutter => format!(
+            "How far a simulator's flutter speed lies above the airspeed at which a fin was measured \
+             to begin fluttering, on the fin where it's furthest above, per cent of the measured \
+             speed. Of a fin's several onsets, the one at the lowest dynamic pressure counts: that \
+             is where the error is largest. Above zero, the simulator calls a speed safe at which \
+             that fin fluttered. The fins are plates and wings from wind tunnels, rockets and a \
+             dropped bomb, not hobby fins glued to a tube, and another fin may do worse ([how \
+             {hpr}'s flutter was checked](https://hpr.fusionspace.co/physics/flutter.html#held-to-measurement)). A \
+             design tested twice counts once."
+        ),
         Axis::Speed => "Time on one machine, the same for every tool. Shown, never held, since \
             machines differ."
             .to_owned(),
@@ -2045,12 +2123,13 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
-/// include ones whose altimeter is assumed, compared first and predicted first; [#676] and
-/// [#667] on every real flight's apogee error, public, private and past Mach 1 once measured; and
-/// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
-/// and aren't covered.
+/// include ones whose altimeter is assumed, compared first and predicted first; [#675] on the
+/// flutter row, whose fins aren't a hobby rocket's; [#676] and [#667] on every real flight's
+/// apogee error, public, private and past Mach 1 once measured; and [#1774] on the apogee
+/// predicted from the boost cut. Another tool's cells are its own model's, and aren't covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
+/// [#675]: known_issues::NO_HOBBY_FIN_MEASURED
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
 /// [#676]: known_issues::NOT_HELD_OUT
 /// [#667]: known_issues::BASE_UNDER_POWER
@@ -2084,6 +2163,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     ]);
     let supersonic = measured(&["accuracy.supersonic"]);
     let boost = measured(&["accuracy.from-boost"]);
+    let flutter = measured(&["flutter.flattering"]);
     let mut warnings = Vec::new();
     let compared = assumed_altimeters(false);
     if !public.is_empty() && !compared.is_empty() {
@@ -2094,6 +2174,12 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
                 cells(&public),
                 known_issues::joined(&compared)
             ),
+        ));
+    }
+    if !flutter.is_empty() {
+        warnings.push(Warning::new(
+            known_issues::NO_HOBBY_FIN_MEASURED,
+            cells(&flutter),
         ));
     }
     let every: Vec<String> = [public.clone(), collection, supersonic, boost.clone()].concat();
@@ -2321,6 +2407,10 @@ mod tests {
         );
         assert_eq!(on(&committed, 1979), None);
         assert_eq!(
+            on(&committed, 675).as_deref(),
+            Some("`flutter.flattering.hpr`")
+        );
+        assert_eq!(
             on(&committed, 667).as_deref(),
             Some(
                 "`accuracy.public.hpr`, `bias.public.hpr`, `accuracy.collection.hpr`, \
@@ -2335,7 +2425,10 @@ mod tests {
         // The other side: each of those cells unmeasured.
         let mut unmeasured = committed.clone();
         for row in &mut unmeasured.rows {
-            if row.id.starts_with("accuracy.") || row.id.starts_with("bias.") {
+            if ["accuracy.", "bias.", "flutter."]
+                .iter()
+                .any(|axis| row.id.starts_with(axis))
+            {
                 for cell in &mut row.cells {
                     if cell.tool == Tool::Hpr {
                         cell.value = None;
@@ -2426,6 +2519,7 @@ mod tests {
             Axis::Accuracy,
             Axis::Bias,
             Axis::Uncertainty,
+            Axis::Flutter,
             Axis::Speed,
             Axis::Interop,
             Axis::Features,
@@ -2629,6 +2723,93 @@ mod tests {
         }
         let error = scoreboard(&reports).expect_err("a missing page fails");
         assert!(error.contains("comparator"), "{error}");
+    }
+
+    /// `flutter.flattering` reads the harness's flutter section: HPR Sim's largest flattering
+    /// error and RocketPy's, over the designs, not the wings; a worse error fails the check and a
+    /// smaller one doesn't; a design lost fails it; another release of RocketPy, or a report
+    /// without the section, is refused; OpenRocket's cell links the page that lists flutter as
+    /// planned, and fails once the features record says otherwise.
+    #[test]
+    fn the_flutter_row_reads_the_harness() {
+        let (root, mut reports, committed) = committed();
+        let release = next_release(&root).expect("the release");
+        let none = BTreeSet::new();
+        let built = scoreboard(&reports).expect("the scoreboard");
+        let row = built
+            .rows
+            .iter()
+            .find(|row| row.id == "flutter.flattering")
+            .expect("the row");
+        let worst =
+            |at: &str| 100.0 * number(&reports.harness, HARNESS, at).expect("the harness's number");
+        let [mine, openrocket, rocketpy] = &row.cells[..] else {
+            panic!("three cells");
+        };
+        assert_eq!(
+            mine.value,
+            Some(rounded(worst("/flutter/worst/0/relative_error"), 1))
+        );
+        assert_eq!(
+            rocketpy.value,
+            Some(rounded(worst("/flutter/worst/1/relative_error"), 1))
+        );
+        assert_eq!((mine.count, rocketpy.count), (Some(85), Some(85)));
+        let cannot = openrocket.cannot.as_deref().expect("can't");
+        assert!(cannot.starts_with("can't: its guide, read on"), "{cannot}");
+        assert!(
+            cannot.ends_with("features.html#planned-future-features))"),
+            "{cannot}"
+        );
+        assert_eq!(hpr_ahead(row, 80.6, 155.3), Some(true));
+
+        let original = reports.harness.clone();
+        let pointer = "/flutter/worst/0/relative_error";
+        let value = number(&original, HARNESS, pointer).expect("the error");
+        let set = |reports: &mut Reports, at: &str, to: Value| {
+            *reports.harness.pointer_mut(at).expect("the key") = to;
+        };
+        set(&mut reports, pointer, (value + 0.002).into());
+        let worse = scoreboard(&reports).expect("the scoreboard");
+        let error = gate(&committed, &worse, &release, &none).expect_err("worse fails");
+        assert!(error.contains("flutter.flattering.hpr"), "{error}");
+        set(&mut reports, pointer, (value - 0.002).into());
+        let better = scoreboard(&reports).expect("the scoreboard");
+        gate(&committed, &better, &release, &none).expect("better passes");
+        reports.harness = original.clone();
+
+        reports.harness["flutter"]["fins"]
+            .as_array_mut()
+            .expect("the fins")
+            .remove(0);
+        let fewer = scoreboard(&reports).expect("the scoreboard");
+        let error = gate(&committed, &fewer, &release, &none).expect_err("a lost design fails");
+        assert!(error.contains("flutter.flattering.hpr"), "{error}");
+        reports.harness = original.clone();
+
+        set(&mut reports, "/flutter/worst/1/tool", "RocketPy 0.1".into());
+        let error = scoreboard(&reports).expect_err("another release");
+        assert!(error.contains("RocketPy 0.1"), "{error}");
+        reports.harness = original.clone();
+        reports
+            .harness
+            .as_object_mut()
+            .expect("an object")
+            .remove("flutter");
+        assert!(scoreboard(&reports).is_err());
+        reports.harness = original;
+
+        for capability in &mut reports.features.capability {
+            if capability.id == FLUTTER_CAPABILITY {
+                for cell in &mut capability.cell {
+                    if cell.tool == "openrocket" {
+                        cell.has = features::Has::Yes;
+                    }
+                }
+            }
+        }
+        let error = scoreboard(&reports).expect_err("a changed flutter cell fails");
+        assert!(error.contains("openrocket's `flutter` cell"), "{error}");
     }
 
     /// The collection rows are held by the calibration half (ADR-332 §4): a worse number over

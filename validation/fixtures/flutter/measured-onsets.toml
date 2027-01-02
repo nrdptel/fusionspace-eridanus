@@ -1,0 +1,1653 @@
+# Published fins and wings whose flutter onset was measured, for `hpr_validate::flutter`
+# (ADR-279; docs/physics/flutter.md, "Held to measurement").
+#
+# Each number is as its source prints it, in the source's own unit, typed from the page named in
+# `where`. No text, figure or scan is copied. `basis` says how an input is known:
+#   measured  on the model or in the test, and given in the report
+#   stated    in the report, as the model's design or as a constant
+#   derived   worked out here from what the report gives, as `where` says
+#   assumed   not in the report: from a handbook or a standard
+#
+# [[fin]] is a fin of one material or layup. `modulus` holds the readings of its shear modulus, HPR
+# Sim's own first: a solid fin's material, or a laminate's effective one, and then its ply's.
+# `[fin.onset]` holds every flutter onset its table gives in air at a small angle; the one at the lowest dynamic
+# pressure is scored. `refused` holds rows whose own numbers disagree by more than 4%.
+# [[wing_set]] is a set of wings of one outline, each with its own measured torsional stiffness.
+# [[seen]] is a wing seen fluttering whose onset no table gives: Martin's figure 3 only.
+# [[diverged]] is a plate its report says diverged, a static failure: listed, not scored, even where
+# the same speed is tabulated as the start of an oscillation.
+# [[left_out]] is what was read and not scored, why, and what HPR Sim's speed over it would be where that
+# can be worked out.
+
+[[source]]
+id = "belgrade-2022"
+group = "University of Belgrade"
+cite = """\
+M. Dinulović, B. Rašuo, A. Slavković, G. Zajić, "Flutter Analysis of Tapered Composite Fins: Analysis and \
+Experiment", FME Transactions 50 (2022) 576-585"""
+url = "https://doi.org/10.5937/fme2203576D"
+license = "Numbers only, cited"
+
+[[source]]
+id = "belgrade-2025"
+group = "University of Belgrade"
+cite = """\
+M. Dinulović and others, "Aeroelastic Behavior of 3D-Printed Tapered Polylactic Acid Plates Under Subsonic \
+Flow Conditions", Materials 18(5):1127 (2025)"""
+url = "https://doi.org/10.3390/ma18051127"
+license = "CC BY 4.0"
+
+[[source]]
+id = "liege-2020"
+group = "University of Liège"
+cite = """\
+T. Oleffe, "Deterministic model construction for flutter characterisation of cantilever flat plates", \
+master's thesis (2020)"""
+url = "https://matheo.uliege.be/handle/2268.2/10270"
+license = "Numbers only, cited"
+
+[[source]]
+id = "nasa-tm-x-53"
+group = "NASA Langley"
+cite = """\
+P. W. Hanson, G. M. Levey, "Experimental and Calculated Results of a Flutter Investigation of Some Very \
+Low Aspect-Ratio Flat-Plate Surfaces at Mach Numbers from 0.62 to 3.00", NASA TM X-53 (1959)"""
+url = "https://ntrs.nasa.gov/citations/19630003076"
+license = "US government work, public domain"
+
+[[source]]
+id = "naca-rm-sl58h08a"
+group = "NASA Langley"
+cite = """\
+G. M. Levey, P. W. Hanson, "Experimental Investigation of Flutter and Divergence Characteristics of the \
+Rocket-Motor Fin of the ASROC Missile", NACA RM SL58H08a (1958)"""
+url = "https://ntrs.nasa.gov/citations/19710075830"
+license = "US government work, public domain"
+
+[[source]]
+id = "nasa-tm-4180"
+group = "NASA Langley"
+cite = """\
+B. E. Dansberry, J. A. Rivera Jr., M. G. Farmer, "An Experimental Study of Tip Shape Effects on the \
+Flutter of Aft-Swept, Flat-Plate Wings", NASA TM 4180 (1990)"""
+url = "https://ntrs.nasa.gov/citations/19900013239"
+license = "US government work, public domain"
+
+[[source]]
+id = "nasa-tn-d-1594"
+group = "NASA Langley"
+cite = """\
+J. R. Unangst, G. W. Jones Jr., "Some Effects of Sweep and Aspect Ratio on the Transonic Flutter \
+Characteristics of a Series of Thin Cantilever Wings Having a Taper Ratio of 0.6", NASA TN D-1594 (1963)"""
+url = "https://ntrs.nasa.gov/citations/19630002604"
+license = "US government work, public domain"
+
+[[source]]
+id = "nasa-tm-100492"
+group = "NASA Langley"
+cite = """\
+E. C. Yates Jr., "AGARD Standard Aeroelastic Configurations for Dynamic Response. Candidate Configuration \
+I.-Wing 445.6", NASA TM 100492 (1987), which reprints NASA TN D-1616 (1963)"""
+url = "https://ntrs.nasa.gov/citations/19880001820"
+license = "US government work, public domain"
+
+[[source]]
+id = "naca-rm-l55j21"
+group = "NASA Langley"
+cite = """\
+W. T. Lauten Jr., B. R. O'Kelly, "Free-Flight Flutter Tests in the Transonic and Low Supersonic Speed \
+Range of Three Low-Aspect-Ratio, Swept, Tapered Wings on Rocket-Propelled Vehicles", NACA RM L55J21 (1956)"""
+url = "https://ntrs.nasa.gov/citations/19930089020"
+license = "US government work, public domain"
+
+[[source]]
+id = "mit-hollowell-1981"
+group = "MIT"
+cite = """\
+S. J. Hollowell, "Aeroelastic Flutter and Divergence of Graphite/Epoxy Cantilevered Plates with \
+Bending-Torsion Stiffness Coupling", master's thesis (1981)"""
+url = "https://hdl.handle.net/1721.1/65005"
+license = "Numbers only, cited"
+
+[[source]]
+id = "mit-landsberger-1983"
+group = "MIT"
+cite = """\
+B. J. Landsberger, "Aeroelastic Properties of Straight and Forward Swept Graphite/Epoxy Wings", master's \
+thesis (1983)"""
+url = "https://hdl.handle.net/1721.1/51439"
+license = "Numbers only, cited"
+
+[[source]]
+id = "arc-rm-2944"
+group = "Royal Aircraft Establishment"
+cite = """\
+W. G. Molyneux, F. Ruddlesden, P. J. Cutt, "Technique for Flutter Tests using Ground-Launched Rockets, \
+with Results for Unswept Wings", ARC R&M 2944 (dated 1951, published 1956)"""
+url = "https://aerade.cranfield.ac.uk/handle/1826.2/3507"
+license = "Numbers only, cited"
+
+[[source]]
+id = "arc-rm-2949"
+group = "Royal Aircraft Establishment"
+cite = """\
+W. G. Molyneux, F. Ruddlesden, "Some Flutter Tests on Swept-back Wings using Ground-Launched Rockets", ARC \
+R&M 2949 (dated 1953, published 1956)"""
+url = "https://aerade.cranfield.ac.uk/handle/1826.2/3512"
+license = "Numbers only, cited"
+
+[[source]]
+id = "arc-rm-3231"
+group = "Royal Aircraft Establishment"
+cite = """\
+W. G. Molyneux, F. Ruddlesden, "Flutter Tests on some Delta Wings using Ground-Launched Rockets", ARC R&M \
+3231 (dated 1955, published 1961)"""
+url = "https://aerade.cranfield.ac.uk/handle/1826.2/3804"
+license = "Numbers only, cited"
+
+[[source]]
+id = "naca-rm-l52k14"
+group = "NASA Langley"
+cite = """\
+W. J. Bursnall, "Initial Flutter Tests in the Langley Transonic Blowdown Tunnel and Comparison with \
+Free-Flight Flutter Results", NACA RM L52K14 (1953)"""
+url = "https://ntrs.nasa.gov/citations/19930087443"
+license = "US government work, public domain"
+
+[[source]]
+id = "naca-tn-3902"
+group = "NASA Langley"
+cite = """\
+W. T. Lauten Jr., H. C. Nelson, "Results of Two Free-Fall Experiments on Flutter of Thin Unswept Wings in \
+the Transonic Speed Range", NACA TN 3902 (1957), first issued as RM L51C08 (1951)"""
+url = "https://ntrs.nasa.gov/citations/19930084784"
+license = "US government work, public domain"
+
+[[source]]
+id = "baghdad-2012"
+group = "University of Baghdad"
+cite = """\
+A. A. A. Ali, M. I. Hamed, "The Effect of Laminated Layers on the Flutter Speed of Composite Wing", \
+Journal of Engineering 18(8) (2012) 924-934"""
+url = "https://doi.org/10.31026/j.eng.2012.08.06"
+license = "Numbers only, cited"
+
+[[fin]]
+id = "belgrade-eglass"
+source = "belgrade-2022"
+where = "Tables 3 and 4 p. 583; mounting p. 583 and Figs. 15, 16; effective modulus eq. 22 p. 582"
+what = "e-glass/epoxy plate, eight plies laid equally along 0, 45, -45 and 90°"
+planform = { unit = "mm", root = 180.0, tip = 90.0, span = 262.0, thickness = 0.65, le_sweep_deg = 9.75, basis = "stated" }
+mounting = "clamped at the root chord in a stand on a table"
+material = "e-glass/epoxy, layup [0/45/-45/90]s"
+modulus = [
+    { reading = "effective", value = 7962.59, unit = "MPa", basis = "stated", where = "Table 3 p. 583" },
+    { reading = "ply G12", value = 4300.0, unit = "MPa", basis = "stated", where = "Table 3 p. 583" },
+]
+air = { basis = "assumed", note = "No pressure, temperature or density is given." }
+step = "0.5 m/s; five samples, ten runs, of which only the lowest and highest onsets are printed"
+note = """\
+No sweep is printed: 9.75° is a plate symmetric about its mid-chord, as its photograph shows. Eq. 22 as \
+printed gives 8,083 MPa; without a stray factor of 2 it gives Table 3's 7,962.59, as lamination theory \
+does in the laminate's own plane."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [19.6],
+    [21.5],
+]
+
+[[fin]]
+id = "belgrade-pla"
+source = "belgrade-2025"
+where = "Tables 1 to 4; sections 3 and 4 (web page, no page numbers); outline Figs. 1, 2 and 6"
+what = "3D-printed PLA plate"
+planform = { unit = "mm", root = 200.0, tip = 125.0, span = 300.0, thickness = 1.0, le_sweep_deg = 7.13, basis = "derived" }
+mounting = "clamped at the root chord, bolted through a tab"
+material = "PLA, printed flat in layers at ±45°"
+modulus = [
+    { reading = "material, E/(2(1 + ν))", value = 480.8, unit = "MPa", basis = "derived", where = "Table 2: E 1,250 MPa from four-point bending; section 3.2: ν 0.3 assumed" },
+]
+air = { basis = "assumed", note = "Not given: \"the same airflow conditions\"." }
+step = "0.5 m/s; five samples"
+note = """\
+Table 2 prints the root and tip chords under each other's names: the drawing, the photograph and the \
+clamped plate all have the wide edge at the root. Table 1's four layers of 0.2 mm make 0.8 mm, against \
+Table 2's 1 mm. E 1,250 MPa doesn't return the article's own natural frequencies, which need about 1,980 \
+to 2,800 MPa; on 2,800, HPR Sim's speed would be 1.5 times higher, still below the onset."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [10.5],
+    [12.0],
+    [10.5],
+    [11.0],
+    [12.5],
+]
+
+[[fin]]
+id = "liege-plate-1"
+source = "liege-2020"
+where = "Fig. 23 p. 42; p. 51; Table 9 p. 53"
+what = "rectangular aluminum plate"
+planform = { unit = "mm", root = 200.0, tip = 200.0, span = 450.0, thickness = 1.0, le_sweep_deg = 0.0, basis = "stated" }
+mounting = "clamped over 50 mm to a cart that slides sideways on bearings and is driven by a shaker"
+material = "aluminum, alloy not given"
+modulus = [
+    { reading = "material, E/(2(1 + ν))", value = 26.316, unit = "GPa", basis = "assumed", where = "Table 1 p. 2: E 70 GPa, ν 0.33, the thesis's model's" },
+]
+air = { basis = "assumed", note = "No pressure, temperature or density is given." }
+step = "about 1 m/s near the onset; \"three equal tests\", no spread given"
+note = """\
+28.3 m/s is the last speed without flutter; at 29.3 m/s the plate was fluttering. The thickness is the \
+model's: the tested plate's is not given."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [28.3],
+]
+
+[[fin]]
+id = "liege-plate-2"
+source = "liege-2020"
+where = "p. 41 and Fig. 23 p. 42; Fig. 30 p. 52; Table 9 p. 53"
+what = "tapered aluminum plate"
+planform = { unit = "mm", root = 190.0, tip = 100.0, span = 450.0, thickness = 1.0, le_sweep_deg = 11.31, basis = "stated" }
+mounting = "clamped over 50 mm to a cart that slides sideways on bearings and is driven by a shaker"
+material = "aluminum, alloy not given"
+modulus = [
+    { reading = "material, E/(2(1 + ν))", value = 26.316, unit = "GPa", basis = "assumed", where = "Table 1 p. 2: E 70 GPa, ν 0.33, the thesis's model's" },
+]
+air = { basis = "assumed", note = "No pressure, temperature or density is given." }
+step = "about 1 m/s near the onset; \"three equal tests\", no spread given"
+note = """\
+The zero of a curve through the damping measured up to 37.3 m/s; at 38.5 m/s the plate was past flutter. \
+The thickness is the model's: the tested plate's is not given."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [37.87],
+]
+
+[[fin]]
+id = "tm-x-53-1a"
+source = "nasa-tm-x-53"
+where = "Table I p. 7; Fig. 1 p. 14; p. 3; mounting Fig. 2 p. 15"
+what = "aluminum plate, delta swept 70°"
+planform = { unit = "in", root = 12.0, tip = 0.0, span = 4.37, thickness = 0.032, le_sweep_deg = 70.0, basis = "stated" }
+mounting = "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall"
+material = "2024-T3 aluminum sheet"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at constant Mach number until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.63, 0.001505, 1102, 363],
+    [0.64, 0.001442, 1093, 354],
+    [0.75, 0.001307, 1089, 436],
+    [0.79, 0.001471, 1077, 532],
+    [0.88, 0.001346, 1070, 598],
+    [0.96, 0.001281, 1051, 652],
+    [0.96, 0.001339, 1053, 685],
+    [1.01, 0.001006, 1039, 555],
+    [1.19, 0.00076, 1013, 553],
+    [1.3, 0.000786, 980, 643],
+    [1.64, 0.000736, 915, 829],
+    [2.0, 0.000592, 850, 846],
+    [2.55, 0.000651, 770, 1264],
+    [3.0, 0.000736, 721, 1723],
+]
+
+[[fin]]
+id = "tm-x-53-1b"
+source = "nasa-tm-x-53"
+where = "Table I p. 7; Fig. 1 p. 14; p. 3; mounting Fig. 2 p. 15"
+what = "aluminum plate, delta swept 75°"
+planform = { unit = "in", root = 12.0, tip = 0.0, span = 3.22, thickness = 0.032, le_sweep_deg = 75.0, basis = "stated" }
+mounting = "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall"
+material = "2024-T3 aluminum sheet"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at constant Mach number until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.62, 0.003993, 1107, 943],
+    [0.75, 0.003213, 1086, 1065],
+    [0.86, 0.002666, 1071, 1130],
+    [1.14, 0.002404, 1024, 1641],
+    [1.25, 0.00257, 1012, 2058],
+    [1.26, 0.002364, 1007, 1906],
+    [1.3, 0.00238, 988, 1963],
+    [1.64, 0.002453, 949, 2915],
+    [2.0, 0.00151, 870, 2278],
+    [2.55, 0.00121, 796, 2490],
+]
+
+[[fin]]
+id = "tm-x-53-1c"
+source = "nasa-tm-x-53"
+where = "Table I p. 7; Fig. 1 p. 14; p. 3; mounting Fig. 2 p. 15"
+what = "aluminum plate, delta swept 80°"
+planform = { unit = "in", root = 12.0, tip = 0.0, span = 2.12, thickness = 0.026, le_sweep_deg = 80.0, basis = "stated" }
+mounting = "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall"
+material = "2024-T3 aluminum sheet"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at constant Mach number until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.63, 0.004195, 1109, 1025],
+    [0.75, 0.003132, 1086, 1038],
+    [0.9, 0.002911, 1066, 1340],
+    [1.16, 0.002401, 1020, 1681],
+    [1.24, 0.002188, 997, 1675],
+    [1.3, 0.002488, 990, 2058],
+    [1.64, 0.002104, 928, 2435],
+    [2.0, 0.001468, 859, 2092],
+    [3.0, 0.000948, 748, 2392],
+]
+
+[[fin]]
+id = "tm-x-53-2a"
+source = "nasa-tm-x-53"
+where = "Table I p. 7; Fig. 1 p. 14; p. 3; mounting Fig. 2 p. 15"
+what = "aluminum plate, clipped delta swept 53.96°"
+planform = { unit = "in", root = 12.0, tip = 4.0, span = 5.82, thickness = 0.032, le_sweep_deg = 53.96, basis = "stated" }
+mounting = "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall"
+material = "2024-T3 aluminum sheet"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at constant Mach number until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.3, 0.000628, 979, 509],
+    [1.64, 0.000581, 918, 660],
+    [2.0, 0.000724, 847, 1039],
+    [2.55, 0.000799, 777, 1580],
+    [3.0, 0.000655, 720, 1533],
+]
+
+[[fin]]
+id = "tm-x-53-2b"
+source = "nasa-tm-x-53"
+where = "Table I p. 7; Fig. 1 p. 14; p. 3; mounting Fig. 2 p. 15"
+what = "aluminum plate, clipped delta swept 61.8°"
+planform = { unit = "in", root = 12.0, tip = 4.0, span = 4.29, thickness = 0.032, le_sweep_deg = 61.8, basis = "stated" }
+mounting = "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall"
+material = "2024-T3 aluminum sheet"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at constant Mach number until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.3, 0.000618, 977, 498],
+    [1.64, 0.000397, 916, 449],
+    [2.0, 0.000495, 847, 710],
+    [3.0, 0.000363, 693, 784],
+]
+
+[[fin]]
+id = "tm-x-53-2c"
+source = "nasa-tm-x-53"
+where = "Table I p. 7; Fig. 1 p. 14; p. 3; mounting Fig. 2 p. 15"
+what = "aluminum plate, clipped delta swept 70.58°"
+planform = { unit = "in", root = 12.0, tip = 4.0, span = 2.82, thickness = 0.032, le_sweep_deg = 70.58, basis = "stated" }
+mounting = "clamped over the whole root between half-inch steel plates, half an inch off the tunnel wall"
+material = "2024-T3 aluminum sheet"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at constant Mach number until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.3, 0.001305, 982, 1062],
+    [1.64, 0.00112, 924, 1286],
+    [2.0, 0.000754, 858, 1110],
+    [2.55, 0.000829, 790, 1677],
+    [3.0, 0.000642, 714, 1472],
+]
+
+[[fin]]
+id = "asroc-fin"
+source = "naca-rm-sl58h08a"
+where = "Table I(a) p. 7; Fig. 1(a) p. 8; pp. 2-4"
+what = "aluminum plate, a 0.4-scale fin of the ASROC missile"
+planform = { unit = "in", root = 10.66, tip = 6.44, span = 4.22, thickness = 0.05, le_sweep_deg = 45.0, basis = "stated" }
+mounting = """\
+clamped over 6.0 in of the 10.66 in root, the forward 2.9 in overhanging free, between riveted plates that \
+reach 0.8 in up the span"""
+material = "2024 aluminum alloy (temper not given)"
+modulus = [
+    { reading = "material", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density and speed of sound are tabulated with each onset." }
+step = "not given: dynamic pressure raised at about constant Mach number until flutter"
+note = """\
+The trailing edge is cut away near the root, and the area taken here is the whole trapezoid's. The printed \
+densities of tests 25 and 29 disagree with their dynamic pressures by 5% and 14%, so no density is taken: \
+the report's Fig. 3 plots the pressures. Test 29 is the onset scored; on its density HPR Sim's speed would \
+be lower still. Models with other root fittings are left out."""
+[fin.onset]
+columns = ["mach", "sound_speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.81, 1090, 1337],
+    [1.15, 1023, 1606],
+    [0.89, 1067, 1576],
+    [0.78, 1088, 1250],
+    [0.61, 1121, 823],
+    [0.69, 1097, 1010],
+]
+
+[[fin]]
+id = "tm-4180-h1"
+source = "nasa-tm-4180"
+where = "Table II p. 5; Fig. 1 p. 7; pp. 1-3"
+what = "high-aspect-ratio aluminum plate swept 60°"
+planform = { unit = "in", root = 34.75, tip = 11.12, span = 27.36, thickness = 0.125, le_sweep_deg = 60.0, basis = "stated" }
+mounting = "clamped along the whole root by a 4 in tab between angle irons, behind a splitter plate"
+material = "6061-T6 aluminum sheet"
+modulus = [
+    { reading = "material", value = 3.8, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.6.2.0(b1) p. 3-264" },
+]
+air = { basis = "measured", note = "Density and speed are tabulated with each onset, down to 3% of sea-level density." }
+step = "not given: speed raised slowly at set density until flutter"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.05, 0.000083, 1094.3, 49.7],
+    [0.99, 0.000102, 1034.7, 54.6],
+    [0.92, 0.000136, 974.7, 64.6],
+    [0.85, 0.000166, 913.8, 69.3],
+    [0.71, 0.000239, 778.4, 72.4],
+    [0.57, 0.000374, 630.8, 74.4],
+    [0.42, 0.000662, 476.0, 75.0],
+    [0.23, 0.002232, 257.0, 73.7],
+]
+
+[[fin]]
+id = "tm-4180-l1"
+source = "nasa-tm-4180"
+where = "Table II p. 6; Fig. 1 p. 7; pp. 1-3"
+what = "low-aspect-ratio aluminum plate swept 60°"
+planform = { unit = "in", root = 34.75, tip = 18.21, span = 19.15, thickness = 0.125, le_sweep_deg = 60.0, basis = "stated" }
+mounting = "clamped along the whole root by a 4 in tab between angle irons, behind a splitter plate"
+material = "6061-T6 aluminum sheet"
+modulus = [
+    { reading = "material", value = 3.8, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.6.2.0(b1) p. 3-264" },
+]
+air = { basis = "measured", note = "Density and speed are tabulated with each onset, down to 3% of sea-level density." }
+step = "not given: speed raised slowly at set density until flutter"
+note = """\
+A further row, Mach 0.91 at 145.0 lb/ft², gives no speed or density. Its dynamic pressure isn't the \
+lowest."""
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.05, 0.000176, 1103.7, 107.2],
+    [1.02, 0.000194, 1083.1, 113.8],
+    [1.0, 0.000216, 1064.1, 122.3],
+    [0.98, 0.000236, 1050.4, 130.2],
+    [0.85, 0.000345, 930.3, 149.3],
+    [0.78, 0.000402, 861.6, 149.2],
+    [0.7, 0.000491, 780.4, 149.5],
+    [0.56, 0.000738, 631.8, 147.3],
+    [0.5, 0.000937, 560.9, 147.4],
+    [0.36, 0.001657, 409.0, 138.6],
+    [0.32, 0.002143, 358.0, 137.3],
+]
+
+[[fin]]
+id = "d1594-645"
+source = "nasa-tn-d-1594"
+where = "Table I(g) p. 23; Table II(g) p. 30; Fig. 1 p. 31; pp. 5-7"
+what = "solid magnesium wing, a 4% airfoil swept 45° at the quarter chord"
+planform = { unit = "in", root = 3.05, tip = 1.97, span = 6.9, thickness_ratio = 0.04, le_sweep_deg = 46.1, basis = "stated" }
+mounting = "bolted through fitted blocks to a 3 in sting body"
+material = "solid magnesium, alloy not named"
+modulus = [
+    { reading = "material", value = 2.4, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J: AZ31B, pp. 4-7 to 4-9; the same for every magnesium alloy listed" },
+]
+air = { basis = "measured", note = "Density, to two digits, and speed are tabulated with each onset." }
+step = "not given: stagnation pressure raised gradually until flutter was seen"
+note = "Chords along the stream, where the wing meets its body and at the tip; the span is one panel's."
+refused = [
+    { row = [0.891, 0.0035, 982.1, 1362], why = "Run 16, point 2: the speed is a misprint for 882.1 ft/s, which the row's dynamic pressure and its two speed ratios give. It is not the lowest onset." },
+]
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.321, 0.0035, 1215.5, 2586],
+    [1.081, 0.0023, 1033.4, 1228],
+    [1.311, 0.0034, 1199.0, 2444],
+    [1.055, 0.0024, 1021.7, 1253],
+    [1.153, 0.0018, 1106.9, 1103],
+    [1.354, 0.0035, 1216.7, 2591],
+    [1.316, 0.0038, 1193.0, 2704],
+    [1.308, 0.0035, 1184.0, 2453],
+    [1.041, 0.0025, 1001.3, 1253],
+    [1.055, 0.0024, 1037.8, 1292],
+    [1.277, 0.003, 1193.2, 2136],
+    [1.034, 0.0026, 1001.3, 1303],
+    [1.078, 0.0023, 1047.5, 1262],
+    [1.103, 0.0022, 1054.2, 1222],
+    [0.981, 0.0028, 955.7, 1279],
+    [0.877, 0.0033, 868.6, 1245],
+    [0.832, 0.0037, 827.3, 1266],
+    [0.763, 0.0043, 761.5, 1247],
+    [1.04, 0.0026, 1003.3, 1308],
+    [1.014, 0.003, 967.4, 1404],
+]
+
+[[fin]]
+id = "agard-445.6-solid"
+source = "nasa-tm-100492"
+where = "p. 2; Table I p. 48; Table II p. 49; Fig. 1 p. 51"
+what = "laminated mahogany wing, a 4% airfoil swept 45°"
+planform = { unit = "ft", root = 1.833, tip = 1.208, span = 2.5, thickness_ratio = 0.04, le_sweep_deg = 46.7, basis = "stated" }
+mounting = "cantilevered from the tunnel's wall, in its boundary layer"
+material = "laminated mahogany"
+modulus = [
+    { reading = "effective, fitted to natural frequencies", value = 0.1159, unit = "Msi", basis = "stated", where = "p. 2" },
+]
+air = { basis = "measured", note = "Density and speed are tabulated with each onset." }
+step = "not given: dynamic pressure raised slowly until flutter"
+note = "The modulus was fitted to solid model 2, and both onsets in air are model 1's."
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.451, 0.00216, 507.8, 279.6],
+    [0.463, 0.00209, 522.9, 288.0],
+]
+
+[[fin]]
+id = "agard-445.6-weakened"
+source = "nasa-tm-100492"
+where = "p. 3; Table I p. 48; Table II p. 49; Fig. 1 p. 51"
+what = "laminated mahogany wing, a 4% airfoil swept 45°, weakened by drilling and filled with foam"
+planform = { unit = "ft", root = 1.833, tip = 1.208, span = 2.5, thickness_ratio = 0.04, le_sweep_deg = 46.7, basis = "stated" }
+mounting = "cantilevered from the tunnel's wall, in its boundary layer"
+material = "laminated mahogany, drilled through and filled with rigid foam"
+modulus = [
+    { reading = "effective, fitted to natural frequencies", value = 0.059745, unit = "Msi", basis = "stated", where = "p. 3" },
+]
+air = { basis = "measured", note = "Density and speed are tabulated with each onset, down to 5% of sea-level density." }
+step = "not given: dynamic pressure raised slowly until flutter"
+note = """\
+The modulus was fitted to weakened model 3, which has the lowest onset; models 1, 2 and 4 are of the same \
+design. The report puts its dynamic pressures within 2 lb/ft²."""
+refused = [
+    { row = [0.85, 0.000155, 977.8, 64.2], why = "Model 1 at Mach 0.850: the printed dynamic pressure is 13% below what the row's density and speed give. It is not the lowest onset." },
+]
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.87, 0.000155, 933.5, 66.2],
+    [0.834, 0.000206, 901.1, 82.7],
+    [0.901, 0.000193, 973.4, 89.3],
+    [0.678, 0.000404, 759.1, 115.7],
+    [0.499, 0.00083, 565.8, 133.1],
+    [0.954, 0.000123, 1008.4, 60.6],
+    [0.96, 0.000123, 1013.8, 61.3],
+    [0.957, 0.000123, 1020.2, 61.7],
+    [1.072, 0.000107, 1131.0, 66.1],
+    [1.141, 0.000152, 1195.3, 105.3],
+    [0.338, 0.00221, 383.4, 163.9],
+]
+
+[[fin]]
+id = "l55j21-1"
+source = "naca-rm-l55j21"
+where = "Fig. 1(a) p. 18; Table VII p. 17; pp. 4-9"
+what = "laminated spruce wing flown on a rocket, 45° sweep"
+planform = { unit = "in", root = 18.3, tip = 3.66, span = 15.0, thickness_ratio = 0.04, le_sweep_deg = 51.2, basis = "stated" }
+mounting = "a tab 1.63 in deep in channels welded to a sleeve around the rocket"
+material = "laminated spruce, species not named; center ply along the stream, outer plies along the sweep"
+modulus = [
+    { reading = "Sitka spruce, G_LT", value = 0.1053, unit = "Msi", basis = "assumed", where = "Wood Handbook Table 5-3b p. 5-13: 1.57 Msi, raised 10%; Table 5-1 p. 5-2: 0.061" },
+    { reading = "Sitka spruce, G_LR", value = 0.1105, unit = "Msi", basis = "assumed", where = "the same, 0.064" },
+    { reading = "effective, from the measured twist under load", value = 0.197, unit = "Msi", basis = "derived", where = "Table III p. 13: 0.015257 rad at 0.7 of the span under a couple of 53.68 lb in; TN 4197 eqs. 11 and 12 p. 13. At other stations, 0.155 to 0.211" },
+]
+air = { basis = "measured", note = "Speed, Mach number and dynamic pressure are tabulated, with the air from a weather balloon." }
+step = "read from strain gages as the rocket sped up"
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.142, 0.00236, 1242, 1820],
+]
+
+[[fin]]
+id = "l55j21-2"
+source = "naca-rm-l55j21"
+where = "Fig. 1(b) p. 19; Table VII p. 17; pp. 4-9"
+what = "laminated spruce wing flown on a rocket, 60° sweep"
+planform = { unit = "in", root = 18.1, tip = 3.66, span = 15.0, thickness_ratio = 0.04, le_sweep_deg = 63.1, basis = "stated" }
+mounting = "a tab 1.63 in deep in channels welded to a sleeve around the rocket"
+material = "laminated spruce, species not named; center ply along the stream, outer plies along the sweep"
+modulus = [
+    { reading = "Sitka spruce, G_LT", value = 0.1053, unit = "Msi", basis = "assumed", where = "Wood Handbook Table 5-3b p. 5-13: 1.57 Msi, raised 10%; Table 5-1 p. 5-2: 0.061" },
+    { reading = "Sitka spruce, G_LR", value = 0.1105, unit = "Msi", basis = "assumed", where = "the same, 0.064" },
+    { reading = "effective, from the measured twist under load", value = 0.199, unit = "Msi", basis = "derived", where = "Table IV p. 14: 0.011687 rad at 0.7 of the span under a couple of 39.96 lb in; TN 4197 eqs. 11 and 12 p. 13. At other stations, 0.194 to 0.237" },
+]
+air = { basis = "measured", note = "Speed, Mach number and dynamic pressure are tabulated, with the air from a weather balloon." }
+step = "read from strain gages as the rocket sped up"
+note = """\
+Short bursts at Mach 1.007 and 1.005 came before the sustained flutter scored here; no table gives them."""
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [1.15, 0.00221, 1295, 1853],
+]
+
+[[fin]]
+id = "l55j21-3"
+source = "naca-rm-l55j21"
+where = "Fig. 1(c) p. 20; Table VII p. 17; pp. 4-9"
+what = "laminated spruce wing flown on a rocket, 60° delta"
+planform = { unit = "in", root = 22.85, tip = 0.0, span = 13.16, thickness_ratio = 0.03, le_sweep_deg = 60.0, basis = "stated" }
+mounting = "a tab 1.63 in deep in channels welded to a sleeve around the rocket"
+material = """\
+laminated spruce, species not named; center ply along the stream, outer plies fanning out from the tip"""
+modulus = [
+    { reading = "Sitka spruce, G_LT", value = 0.1053, unit = "Msi", basis = "assumed", where = "Wood Handbook Table 5-3b p. 5-13: 1.57 Msi, raised 10%; Table 5-1 p. 5-2: 0.061" },
+    { reading = "Sitka spruce, G_LR", value = 0.1105, unit = "Msi", basis = "assumed", where = "the same, 0.064" },
+    { reading = "effective, from the measured twist under load", value = 0.153, unit = "Msi", basis = "derived", where = "Table V p. 15, on a panel that was not flown: 0.019397 rad at 0.625 of its span under a couple of 62.90 lb in; TN 4197 eqs. 11 and 12 p. 13. At other stations, up to 0.220" },
+]
+air = { basis = "measured", note = "Speed, Mach number and dynamic pressure are tabulated, with the air from a weather balloon." }
+step = "read from strain gages as the rocket sped up"
+note = """\
+Table VII prints a density of 0.00277 slug/ft³; its dynamic pressure and mass ratio, and the trace in Fig. \
+5(c), need 0.00227, so the density is left out here. Flutter was first seen at Mach 0.72 and began again \
+at Mach 0.96; no table gives those onsets. The tip is cut at a 1.09 in radius, and the outline here is the \
+whole triangle."""
+[fin.onset]
+columns = ["mach", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.98, 1105, 1386],
+]
+
+[[fin]]
+id = "l52k14-steel"
+source = "naca-rm-l52k14"
+where = "Table I p. 10; Table II p. 11; Fig. 3 p. 14; pp. 4-8"
+what = "solid steel wing, unswept, 4% thick at the root and 2% at the tip"
+planform = { unit = "in", root = 2.22, tip = 2.22, span = 6.7, thickness_ratio = 0.04, le_sweep_deg = 0.0, basis = "stated" }
+mounting = "bolted between fitted blocks in a 3 in sting body"
+material = "solid steel, grade not named"
+modulus = [
+    { reading = "material", value = 11.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 2.2.1.0(b) p. 2-8" },
+]
+air = { basis = "measured", note = "Density and speed are tabulated with each onset; the dynamic pressure is worked out from them." }
+step = """\
+not given: stagnation pressure raised at constant Mach number until flutter was seen, and the onset read \
+off the strain gages"""
+note = """\
+The section thins from 4% at the root to 2% at the tip, and eq. 18 takes one ratio, here the root's, as \
+HPR Sim does. On the mean, 3%, its speed would be 1% above the onset. Two wings of one design, each half \
+of which has its own rows. The last run went on until the wings wrapped around the body, and that row is \
+not an onset. The scored row's speed and Mach number need warmer air than the report gives the tunnel; two \
+rows that agree with it put HPR Sim's speed 55% above."""
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s"]
+rows = [
+    [0.839, 0.00578, 836.5],
+    [0.99, 0.00391, 1010.3],
+    [1.035, 0.00431, 1077.0],
+    [1.02, 0.00434, 1056.5],
+    [1.056, 0.00482, 1067.1],
+    [1.066, 0.00454, 1064.9],
+    [1.099, 0.00607, 1020.4],
+    [1.105, 0.00628, 1016.6],
+    [1.116, 0.006, 1092.5],
+    [1.087, 0.00649, 996.8],
+    [1.146, 0.00709, 1035.4],
+    [1.157, 0.00669, 1057.6],
+    [0.956, 0.00457, 937.8],
+]
+
+[[fin]]
+id = "tn-3902-aluminum"
+source = "naca-tn-3902"
+where = "Table I p. 9; Table III p. 10; Fig. 2 p. 13; pp. 3-6"
+what = "solid aluminum wing dropped on a bomb, unswept, 4% thick at the root and 2% at the tip"
+planform = { unit = "in", root = 8.0, tip = 8.0, span = 24.0, thickness_ratio = 0.04, le_sweep_deg = 0.0, basis = "stated" }
+mounting = "on each side of a 10.75 in body; how the root is held is not described"
+material = "solid aluminum alloy; RM L52K14 p. 4 calls it dural"
+modulus = [
+    { reading = "material, as 2024", value = 4.0, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J Table 3.2.3.0(b1) p. 3-71" },
+]
+air = { basis = "measured", note = "Density, speed and dynamic pressure are tabulated with each onset." }
+step = "read from telemetry as the bomb sped up"
+note = """\
+The section thins from 4% at the root to 2% at the tip, and eq. 18 takes one ratio, here the root's, as \
+HPR Sim does. On the mean, 3%, its speed would be 2% above the onset. Four wings of one design; two \
+fluttered together. The first report is of 1951, before Martin's figure 3, but the wings aren't on it: \
+near 4.0 Msi it has one solid mark, 27% below the lowest place these could take."""
+[fin.onset]
+columns = ["mach", "density_slug_ft3", "speed_ft_s", "dynamic_pressure_lb_ft2"]
+rows = [
+    [0.852, 0.001665, 933.0, 725.0],
+    [1.07, 0.00156, 1170.0, 1067.0],
+    [1.03, 0.001408, 1108.0, 864.0],
+]
+
+[[fin]]
+id = "baghdad-glass"
+source = "baghdad-2012"
+where = "Tables 1, 4 and 5 pp. 932-934; Fig. 9; pp. 928-929"
+what = "glass/polyester wing, NACA 0006 section, eight plies at -20°"
+planform = { unit = "mm", root = 100.0, tip = 100.0, span = 550.0, thickness_ratio = 0.06, le_sweep_deg = 0.0, basis = "stated" }
+mounting = "held at the root in the test section; how is not described"
+material = "woven glass/polyester, layup [-20]₈"
+modulus = [
+    { reading = "effective, from the calculated torsional stiffness GJ", value = 1.167, unit = "GPa", basis = "derived", where = "Table 4 p. 933: GJ 4.202 N m²; TN 4197 eq. 12 p. 13" },
+]
+air = { basis = "assumed", note = "No pressure, temperature or density is given." }
+step = "not given: one speed, at which the oscillation grew"
+note = """\
+The article works its GJ out from tensile tests, for the laminate beam alone, 60.5 by 4.24 mm; the leading \
+and trailing edges are separate pieces around it. If they take twist too, HPR Sim's speed would be higher \
+still. The article gives no angle to the flow, and says the speed "may be" a flutter speed: the twist's \
+oscillation grew at it."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [55.15],
+]
+
+[[fin]]
+id = "rm-3231-tunnel"
+source = "arc-rm-3231"
+where = "Table 1 p. 9; Table 2 p. 11"
+what = "cropped delta wing of 45° sweep, 10% thick, in a wind tunnel"
+planform = { unit = "in", root = 48.0, tip = 3.0, span = 45.0, thickness_ratio = 0.1, le_sweep_deg = 45.0, basis = "stated" }
+mounting = """\
+not given here for the flutter tests; the report behind them, R&M 2826, tried fixed and free roots"""
+material = "not described; its torsional stiffness was measured, with the root fixed"
+modulus = [
+    { reading = "effective, from the measured stiffness", value = 2.191, unit = "MPa", basis = "derived", where = "Table 2 p. 11: 62 lb ft per radian at 0.7 of the span; TN 4197 eqs. 11 and 12 p. 13" },
+]
+air = { basis = "assumed", note = "No pressure, temperature or density is given." }
+step = "not given"
+note = """\
+One wing with its mass at three places along the chord. The test is R&M 2826's of 1950, known here through \
+R&M 3231's tables. Its modulus is off the left edge of Martin's figure 3, so it isn't on it."""
+[fin.onset]
+columns = ["speed_ft_s"]
+rows = [
+    [131.5],
+    [143.5],
+    [146.0],
+]
+
+[[fin]]
+id = "mit-0-0-90"
+source = "mit-hollowell-1981"
+where = "Hollowell Table 6a p. 103 and Table D-2 p. 124; Landsberger Table D.1 p. 120"
+what = "graphite/epoxy plate, plies [0₂/90]s"
+planform = { unit = "mm", root = 76.27, tip = 76.27, span = 304.8, thickness = 0.795, le_sweep_deg = 0.0, basis = "measured" }
+mounting = "clamped in a vise over 25 mm of the root, on a turntable"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [0₂/90]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 6.0, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 5.6, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "Neither thesis prints a density, pressure or temperature." }
+step = "Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given"
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [25.9],
+    [26.0],
+]
+
+[[fin]]
+id = "mit-45-45-0"
+source = "mit-hollowell-1981"
+where = "Hollowell Table 6a p. 103 and Table D-2 p. 124; Landsberger Table D.1 p. 120"
+what = "graphite/epoxy plate, plies [+45₂/0]s"
+planform = { unit = "mm", root = 76.25, tip = 76.25, span = 304.3, thickness = 0.808, le_sweep_deg = 0.0, basis = "measured" }
+mounting = "clamped in a vise over 25 mm of the root, on a turntable"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [+45₂/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "Neither thesis prints a density, pressure or temperature." }
+step = "Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given"
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [27.7],
+    [27.0],
+]
+
+[[fin]]
+id = "mit-30-30-0"
+source = "mit-hollowell-1981"
+where = "Hollowell Table 6a p. 103 and Table D-2 p. 124; Landsberger Table D.1 p. 120"
+what = "graphite/epoxy plate, plies [+30₂/0]s"
+planform = { unit = "mm", root = 76.24, tip = 76.24, span = 305.3, thickness = 0.798, le_sweep_deg = 0.0, basis = "measured" }
+mounting = "clamped in a vise over 25 mm of the root, on a turntable"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [+30₂/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 26.13, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 19.99, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "Neither thesis prints a density, pressure or temperature." }
+step = "Landsberger 1 m/s, so those speeds are up to 1 m/s past the onset; Hollowell's step isn't given"
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [27.1],
+    [29.0],
+]
+
+[[fin]]
+id = "mit-15-15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table D.1 p. 120; ply constants p. 21"
+what = "graphite/epoxy plate, plies [+15₂/0]s"
+planform = { unit = "mm", root = 76.2, tip = 76.2, span = 304.8, thickness = 0.804, le_sweep_deg = 0.0, basis = "assumed" }
+mounting = "on a turntable, in a machined mount"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [+15₂/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "The thesis prints no density, pressure or temperature." }
+step = "1 m/s, so the speed is up to 1 m/s past the onset"
+note = """\
+Landsberger gives no size: this is the nominal plate of Hollowell's, from the same laboratory, whose \
+natural frequencies its calculations return."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [25.0],
+]
+
+[[fin]]
+id = "mit-15-m15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table D.1 p. 120; ply constants p. 21"
+what = "graphite/epoxy plate, plies [±15/0]s"
+planform = { unit = "mm", root = 76.2, tip = 76.2, span = 304.8, thickness = 0.804, le_sweep_deg = 0.0, basis = "assumed" }
+mounting = "on a turntable, in a machined mount"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [±15/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "The thesis prints no density, pressure or temperature." }
+step = "1 m/s, so the speed is up to 1 m/s past the onset"
+note = """\
+Landsberger gives no size: this is the nominal plate of Hollowell's, from the same laboratory, whose \
+natural frequencies its calculations return. The lowest onset listed is at a root angle of 3°; none is \
+given nearer zero."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [28.0],
+]
+
+[[fin]]
+id = "mit-m15-15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table D.1 p. 120; ply constants p. 21"
+what = "graphite/epoxy plate, plies [∓15/0]s"
+planform = { unit = "mm", root = 76.2, tip = 76.2, span = 304.8, thickness = 0.804, le_sweep_deg = 0.0, basis = "assumed" }
+mounting = "on a turntable, in a machined mount"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [∓15/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "The thesis prints no density, pressure or temperature." }
+step = "1 m/s, so the speed is up to 1 m/s past the onset"
+note = """\
+Landsberger gives no size: this is the nominal plate of Hollowell's, from the same laboratory, whose \
+natural frequencies its calculations return. The plate had bent 4.3 cm at its tip on average when it \
+fluttered, and the author puts the early onset down to a high angle of attack out there (pp. 83-85), which \
+eq. 18 has no term for. It is scored all the same."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [21.0],
+]
+
+[[fin]]
+id = "mit-fwd-0-0-90"
+source = "mit-landsberger-1983"
+where = "Landsberger Table D.2 p. 122; Table 4.1 p. 77; ply constants p. 21"
+what = "graphite/epoxy plate turned 30° forward, plies [0₂/90]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+mounting = "on a turntable, in a machined mount"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [0₂/90]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 6.0, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 5.6, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "The thesis prints no density, pressure or temperature." }
+step = "1 m/s, so the speed is up to 1 m/s past the onset"
+note = """\
+Landsberger gives no size: this is the nominal plate, 76.2 by 304.8 mm, turned forward 30° in its clamp, \
+so its root edge isn't along the stream. The outline is its chord and span measured along and across the \
+stream; on the plate's own, HPR Sim's speed would be 12% lower. The plate had bent 8.8 cm at its tip on \
+average when it fluttered, below its calculated divergence speed, and the author puts it down to a high \
+angle of attack out there (pp. 83-85). It is scored all the same."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [20.0],
+]
+
+[[fin]]
+id = "mit-fwd-15-m15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table D.2 p. 122; Table 4.1 p. 77; ply constants p. 21"
+what = "graphite/epoxy plate turned 30° forward, plies [±15/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+mounting = "on a turntable, in a machined mount"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [±15/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "The thesis prints no density, pressure or temperature." }
+step = "1 m/s, so the speed is up to 1 m/s past the onset"
+note = """\
+Landsberger gives no size: this is the nominal plate, 76.2 by 304.8 mm, turned forward 30° in its clamp, \
+so its root edge isn't along the stream. The outline is its chord and span measured along and across the \
+stream; on the plate's own, HPR Sim's speed would be 12% lower. The plate had bent 7.8 cm at its tip on \
+average when it fluttered, below its calculated divergence speed, and the author puts it down to a high \
+angle of attack out there (pp. 83-85). It is scored all the same."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [25.0],
+]
+
+[[fin]]
+id = "mit-fwd-30-m30-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table D.2 p. 122; Table 4.1 p. 77; ply constants p. 21"
+what = "graphite/epoxy plate turned 30° forward, plies [±30/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+mounting = "on a turntable, in a machined mount"
+material = "Hercules AS/3501-6 graphite/epoxy, six plies, [±30/0]s"
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 26.13, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 19.99, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+    { reading = "ply G_LT, in-plane constants", value = 6.0, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110" },
+    { reading = "ply G_LT, bending constants", value = 5.6, unit = "GPa", basis = "stated", where = "Hollowell Table A-1 p. 110; Landsberger p. 21" },
+]
+air = { basis = "assumed", note = "The thesis prints no density, pressure or temperature." }
+step = "1 m/s, so the speed is up to 1 m/s past the onset"
+note = """\
+Landsberger gives no size: this is the nominal plate, 76.2 by 304.8 mm, turned forward 30° in its clamp, \
+so its root edge isn't along the stream. The outline is its chord and span measured along and across the \
+stream; on the plate's own, HPR Sim's speed would be 12% lower. The plate had bent 19.8 cm at its tip on \
+average when it fluttered, below its calculated divergence speed, and the author puts it down to a high \
+angle of attack out there (pp. 83-85). It is scored all the same."""
+[fin.onset]
+columns = ["speed_m_s"]
+rows = [
+    [22.0],
+]
+
+[[wing_set]]
+id = "rm-2944"
+source = "arc-rm-2944"
+where = "Table 1 p. 8; ss. 2-5"
+what = "unswept wing, 10% thick, flown on a rocket"
+planform = { unit = "ft", root = 1.0, tip = 1.0, span = 2.0, thickness_ratio = 0.1, le_sweep_deg = 0.0, basis = "stated" }
+mounting = "through the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = """\
+flutter read from telemetry and the speed from Doppler radar, as the rocket sped up; about 2% a flutter \
+cycle on one model"""
+note = """\
+The stiffness is a torque over the twist at 0.7 of the span. The report doesn't say how it was applied; \
+the same group's R&M 2949 does, and is followed here. Models 1102 and 1112 to 1115 are one design, and \
+1108 to 1111 another (s. 5.2). Model 1127's Mach number is printed as 0.79, where its speed gives 0.76; \
+its printed frequency parameter agrees with the speed."""
+wing = [
+    { model = 1101, design = 1101, stiffness_lb_ft = 680.0, speed_ft_s = 740.0, mach = 0.66 },
+    { model = 1102, design = 1102, stiffness_lb_ft = 533.0, speed_ft_s = 650.0, mach = 0.58 },
+    { model = 1108, design = 1108, stiffness_lb_ft = 707.0, speed_ft_s = 740.0, mach = 0.66 },
+    { model = 1110, design = 1108, stiffness_lb_ft = 702.0, speed_ft_s = 720.0, mach = 0.64 },
+    { model = 1111, design = 1108, stiffness_lb_ft = 712.0, speed_ft_s = 715.0, mach = 0.64 },
+    { model = 1112, design = 1102, stiffness_lb_ft = 546.0, speed_ft_s = 640.0, mach = 0.57 },
+    { model = 1113, design = 1102, stiffness_lb_ft = 532.0, speed_ft_s = 655.0, mach = 0.59 },
+    { model = 1114, design = 1102, stiffness_lb_ft = 583.0, speed_ft_s = 640.0, mach = 0.57 },
+    { model = 1115, design = 1102, stiffness_lb_ft = 568.0, speed_ft_s = 640.0, mach = 0.57 },
+    { model = 1117, design = 1117, stiffness_lb_ft = 315.0, speed_ft_s = 495.0, mach = 0.44 },
+    { model = 1118, design = 1118, stiffness_lb_ft = 394.0, speed_ft_s = 590.0, mach = 0.53 },
+    { model = 1121, design = 1121, stiffness_lb_ft = 395.0, speed_ft_s = 655.0, mach = 0.59 },
+    { model = 1122, design = 1122, stiffness_lb_ft = 384.0, speed_ft_s = 520.0, mach = 0.47 },
+    { model = 1123, design = 1123, stiffness_lb_ft = 417.0, speed_ft_s = 610.0, mach = 0.55 },
+    { model = 1127, design = 1127, stiffness_lb_ft = 906.0, speed_ft_s = 845.0, mach = 0.79 },
+    { model = 1136, design = 1136, stiffness_lb_ft = 2290.0, speed_ft_s = 1090.0, mach = 0.98 },
+    { model = 1137, design = 1137, stiffness_lb_ft = 1950.0, speed_ft_s = 1010.0, mach = 0.9 },
+    { model = 1138, design = 1138, stiffness_lb_ft = 1940.0, speed_ft_s = 945.0, mach = 0.85 },
+    { model = 1139, design = 1139, stiffness_lb_ft = 1530.0, speed_ft_s = 856.0, mach = 0.77 },
+    { model = 1140, design = 1140, stiffness_lb_ft = 1270.0, speed_ft_s = 875.0, mach = 0.78 },
+    { model = 1142, design = 1142, stiffness_lb_ft = 1550.0, speed_ft_s = 945.0, mach = 0.85 },
+    { model = 1143, design = 1143, stiffness_lb_ft = 1450.0, speed_ft_s = 835.0, mach = 0.75 },
+]
+
+[[wing_set]]
+id = "rm-2949-20"
+source = "arc-rm-2949"
+where = "Table 3 p. 10; Table 4 p. 11; ss. 2-7"
+what = "wing swept 20°, flown on a rocket"
+planform = { unit = "ft", root = 1.06, tip = 1.06, span = 1.53, thickness_ratio = 0.094, le_sweep_deg = 20.0, basis = "stated" }
+mounting = "on the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up"
+note = "Thirteen of the report's 32 onsets are where an irregular oscillation began."
+wing = [
+    { model = 1120, design = 1120, stiffness_lb_ft = 548.0, stiffness_normal_lb_ft = 439.0, speed_ft_s = 675.0, mach = 0.6 },
+    { model = 1160, design = 1160, stiffness_lb_ft = 1630.0, stiffness_normal_lb_ft = 1670.0, speed_ft_s = 1150.0, mach = 1.03 },
+    { model = 1161, design = 1161, stiffness_lb_ft = 2520.0, stiffness_normal_lb_ft = 2400.0, speed_ft_s = 1275.0, mach = 1.14 },
+    { model = 1162, design = 1162, stiffness_lb_ft = 1860.0, stiffness_normal_lb_ft = 1740.0, speed_ft_s = 1160.0, mach = 1.04 },
+    { model = 1163, design = 1163, stiffness_lb_ft = 3000.0, stiffness_normal_lb_ft = 2840.0, speed_ft_s = 1560.0, mach = 1.4 },
+    { model = 1164, design = 1164, stiffness_lb_ft = 615.0, stiffness_normal_lb_ft = 585.0, speed_ft_s = 725.0, mach = 0.65 },
+    { model = 1166, design = 1166, stiffness_lb_ft = 970.0, stiffness_normal_lb_ft = 890.0, speed_ft_s = 930.0, mach = 0.83 },
+    { model = 1167, design = 1167, stiffness_lb_ft = 442.0, stiffness_normal_lb_ft = 435.0, speed_ft_s = 575.0, mach = 0.51 },
+]
+
+[[wing_set]]
+id = "rm-2949-40"
+source = "arc-rm-2949"
+where = "Table 3 p. 10; Table 4 p. 11; ss. 2-7"
+what = "wing swept 40°, flown on a rocket"
+planform = { unit = "ft", root = 1.31, tip = 1.31, span = 1.53, thickness_ratio = 0.077, le_sweep_deg = 40.0, basis = "stated" }
+mounting = "on the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up"
+note = "Models 1125 and 1132 are one design (Table 2)."
+wing = [
+    { model = 1124, design = 1124, stiffness_lb_ft = 1430.0, stiffness_normal_lb_ft = 835.0, speed_ft_s = 890.0, mach = 0.8 },
+    { model = 1125, design = 1125, stiffness_lb_ft = 780.0, stiffness_normal_lb_ft = 610.0, speed_ft_s = 800.0, mach = 0.72 },
+    { model = 1129, design = 1129, stiffness_lb_ft = 1300.0, stiffness_normal_lb_ft = 1000.0, speed_ft_s = 970.0, mach = 0.87 },
+    { model = 1130, design = 1130, stiffness_lb_ft = 1260.0, stiffness_normal_lb_ft = 905.0, speed_ft_s = 1000.0, mach = 0.9 },
+    { model = 1131, design = 1131, stiffness_lb_ft = 349.0, stiffness_normal_lb_ft = 133.0, speed_ft_s = 530.0, mach = 0.47 },
+    { model = 1132, design = 1125, stiffness_lb_ft = 780.0, stiffness_normal_lb_ft = 610.0, speed_ft_s = 790.0, mach = 0.71 },
+    { model = 1133, design = 1133, stiffness_lb_ft = 650.0, stiffness_normal_lb_ft = 416.0, speed_ft_s = 650.0, mach = 0.58 },
+    { model = 1144, design = 1144, stiffness_lb_ft = 1720.0, stiffness_normal_lb_ft = 1310.0, speed_ft_s = 1125.0, mach = 1.01 },
+    { model = 1145, design = 1145, stiffness_lb_ft = 1970.0, stiffness_normal_lb_ft = 1540.0, speed_ft_s = 1080.0, mach = 0.97 },
+    { model = 1146, design = 1146, stiffness_lb_ft = 2110.0, stiffness_normal_lb_ft = 1580.0, speed_ft_s = 1120.0, mach = 1.0 },
+    { model = 1147, design = 1147, stiffness_lb_ft = 1830.0, stiffness_normal_lb_ft = 1780.0, speed_ft_s = 1270.0, mach = 1.14 },
+    { model = 1150, design = 1150, stiffness_lb_ft = 2200.0, stiffness_normal_lb_ft = 1560.0, speed_ft_s = 1190.0, mach = 1.07 },
+    { model = 1151, design = 1151, stiffness_lb_ft = 2230.0, stiffness_normal_lb_ft = 1550.0, speed_ft_s = 1160.0, mach = 1.04 },
+    { model = 1152, design = 1152, stiffness_lb_ft = 2600.0, stiffness_normal_lb_ft = 1680.0, speed_ft_s = 1300.0, mach = 1.16 },
+    { model = 1155, design = 1155, stiffness_lb_ft = 777.0, stiffness_normal_lb_ft = 441.0, speed_ft_s = 780.0, mach = 0.7 },
+]
+
+[[wing_set]]
+id = "rm-2949-60"
+source = "arc-rm-2949"
+where = "Table 3 p. 10; Table 4 p. 11; ss. 2-7"
+what = "wing swept 60°, flown on a rocket"
+planform = { unit = "ft", root = 2.0, tip = 2.0, span = 1.53, thickness_ratio = 0.05, le_sweep_deg = 60.0, basis = "stated" }
+mounting = "on the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up"
+note = """\
+Two printed speeds disagree with the row's Mach number: model 1169's by 2% (1,206 ft/s would agree) and \
+1173's by 2% (704 ft/s)."""
+wing = [
+    { model = 1168, design = 1168, stiffness_lb_ft = 1670.0, stiffness_normal_lb_ft = 905.0, speed_ft_s = 1020.0, mach = 0.91 },
+    { model = 1169, design = 1169, stiffness_lb_ft = 2690.0, stiffness_normal_lb_ft = 1150.0, speed_ft_s = 1180.0, mach = 1.08 },
+    { model = 1170, design = 1170, stiffness_lb_ft = 2300.0, stiffness_normal_lb_ft = 1280.0, speed_ft_s = 1330.0, mach = 1.19 },
+    { model = 1171, design = 1171, stiffness_lb_ft = 3040.0, stiffness_normal_lb_ft = 1520.0, speed_ft_s = 1580.0, mach = 1.41 },
+    { model = 1172, design = 1172, stiffness_lb_ft = 3260.0, stiffness_normal_lb_ft = 1200.0, speed_ft_s = 1135.0, mach = 1.02 },
+    { model = 1173, design = 1173, stiffness_lb_ft = 788.0, stiffness_normal_lb_ft = 180.0, speed_ft_s = 720.0, mach = 0.63 },
+    { model = 1174, design = 1174, stiffness_lb_ft = 1470.0, stiffness_normal_lb_ft = 644.0, speed_ft_s = 975.0, mach = 0.87 },
+    { model = 1175, design = 1175, stiffness_lb_ft = 1160.0, stiffness_normal_lb_ft = 319.0, speed_ft_s = 680.0, mach = 0.61 },
+    { model = 1178, design = 1178, stiffness_lb_ft = 3820.0, stiffness_normal_lb_ft = 1290.0, speed_ft_s = 1230.0, mach = 1.1 },
+]
+
+[[wing_set]]
+id = "rm-3231-40"
+source = "arc-rm-3231"
+where = "Table 1 p. 9; Table 2 p. 11; ss. 2 and 3"
+what = "cropped delta wing swept 40°, taper 1 to 7, flown on a rocket"
+planform = { unit = "in", root = 23.4, tip = 3.35, span = 24.0, thickness_ratio = 0.09, le_sweep_deg = 40.0, basis = "stated" }
+mounting = "on the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up"
+note = """\
+Model 1176 is balsa on a plywood core; 1193 has a spruce spar too. Every model carries a lead strip at \
+three quarters of the chord. A third, solid spruce, is on the line only: `rm-3231-1179`."""
+wing = [
+    { model = 1176, design = 1176, stiffness_lb_ft = 485.0, speed_ft_s = 840.0, mach = 0.75 },
+    { model = 1193, design = 1193, stiffness_lb_ft = 525.0, speed_ft_s = 840.0, mach = 0.75 },
+]
+
+[[wing_set]]
+id = "rm-3231-50"
+source = "arc-rm-3231"
+where = "Table 1 p. 9; Table 2 p. 11; ss. 2 and 3"
+what = "cropped delta wing swept 50°, taper 1 to 7, flown on a rocket"
+planform = { unit = "in", root = 33.3, tip = 4.75, span = 24.0, thickness_ratio = 0.07, le_sweep_deg = 50.0, basis = "stated" }
+mounting = "on the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up"
+note = """\
+Model 1177 is balsa on a plywood core; 1195 has a spruce spar too, and its speed is where an intermittent \
+oscillation began."""
+wing = [
+    { model = 1177, design = 1177, stiffness_lb_ft = 1060.0, speed_ft_s = 1000.0, mach = 0.9 },
+    { model = 1195, design = 1195, stiffness_lb_ft = 750.0, speed_ft_s = 910.0, mach = 0.81 },
+]
+
+[[wing_set]]
+id = "rm-3231-60"
+source = "arc-rm-3231"
+where = "Table 1 p. 9; Table 2 p. 11; ss. 2 and 3"
+what = "cropped delta wing swept 60°, taper 1 to 7, flown on a rocket"
+planform = { unit = "in", root = 48.3, tip = 6.9, span = 24.0, thickness_ratio = 0.045, le_sweep_deg = 60.0, basis = "stated" }
+mounting = "on the body of a rocket"
+stiffness_arm = 0.7
+air = { basis = "assumed", note = "No pressure, temperature, height or date is given. The printed Mach number is the speed over 1,117 ft/s, a standard day at sea level. The speed is scored." }
+step = "flutter read from telemetry and the speed from Doppler radar, as the rocket sped up"
+note = "Model 1196 is balsa on a plywood core; 1198 has a spruce spar too."
+wing = [
+    { model = 1196, design = 1196, stiffness_lb_ft = 1060.0, speed_ft_s = 1030.0, mach = 0.92 },
+    { model = 1198, design = 1198, stiffness_lb_ft = 2260.0, speed_ft_s = 1270.0, mach = 1.14 },
+]
+
+[[source]]
+id = "naca-rm-l55a14"
+group = "NASA Langley"
+cite = """\
+H. A. Wallskog, "Flutter Experiences with Thin Pointed-Tip Wings during Flight Tests of Rocket-Propelled \
+Models at Mach Numbers from 0.8 to 1.95", NACA RM L55A14 (1955)"""
+url = "https://ntrs.nasa.gov/citations/19930088664"
+license = "US government work, public domain"
+
+[[source]]
+id = "naca-rm-l52e06a"
+group = "NASA Langley"
+cite = """\
+J. H. Judd, W. T. Lauten Jr., "Flutter of a 60° Delta Wing (NACA 65A003 Airfoil) Encountered at Supersonic \
+Speeds during the Flight Test of a Rocket-Propelled Model", NACA RM L52E06a (1952)"""
+url = "https://ntrs.nasa.gov/citations/19930087050"
+license = "US government work, public domain"
+
+[[source]]
+id = "naca-rm-l54d12a"
+group = "NASA Langley"
+cite = """\
+W. T. Lauten Jr., J. H. Judd, "Supersonic Flutter of a 60° Delta Wing Encountered during the Flight Test \
+of a Rocket-Propelled Model", NACA RM L54D12a (1954)"""
+url = "https://ntrs.nasa.gov/citations/19930088218"
+license = "US government work, public domain"
+
+[[source]]
+id = "naca-rm-sl54g29"
+group = "NASA Langley"
+cite = """\
+B. R. O'Kelly, "Free-Flight Tests of 0.11-Scale North American F-100 Airplane Wings to Investigate the \
+Possibility of Flutter in Transonic Speed Range at Varying Angles of Attack", NACA RM SL54G29 (1954)"""
+url = "https://ntrs.nasa.gov/citations/20090023309"
+license = "US government work, public domain"
+
+[[seen]]
+id = "l55a14-1"
+source = "naca-rm-l55a14"
+where = "Fig. 1(b) p. 15; pp. 4-6; Fig. 5(a) p. 24"
+what = "delta swept 52.5°, mahogany with aluminum inlays"
+planform = { unit = "in", root = 67.99, tip = 0.0, span = 52.18, thickness_ratio = 0.03, le_sweep_deg = 52.5, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 1.0, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+]
+flutter = "from about Mach 1.58, at its top speed, down to 0.99"
+
+[[seen]]
+id = "l55a14-2"
+source = "naca-rm-l55a14"
+where = "Fig. 1(b) p. 15; pp. 4-6; Fig. 5(b) p. 24"
+what = "delta swept 45°, mahogany with aluminum inlays"
+planform = { unit = "in", root = 60.3, tip = 0.0, span = 60.3, thickness_ratio = 0.03, le_sweep_deg = 45.0, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 1.26, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+]
+flutter = "from about Mach 0.89 on the way up, down to 0.83 after"
+
+[[seen]]
+id = "l55a14-3"
+source = "naca-rm-l55a14"
+where = "Fig. 1(c) p. 16; Fig. 3(b) p. 21; Fig. 5(c) p. 25"
+what = "diamond, balsa core with aluminum inlays"
+planform = { unit = "in", root = 51.84, tip = 0.0, span = 29.93, thickness_ratio = 0.03, le_sweep_deg = 40.89, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 0.77, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+]
+flutter = "from about Mach 1.57, just past its top speed, down to 0.96"
+
+[[seen]]
+id = "l55a14-4"
+source = "naca-rm-l55a14"
+where = "Fig. 1(c) p. 16; pp. 4-6; Fig. 5(d) p. 25"
+what = "diamond, mahogany with aluminum inlays"
+planform = { unit = "in", root = 45.97, tip = 0.0, span = 35.28, thickness_ratio = 0.03, le_sweep_deg = 33.09, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 1.19, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+]
+flutter = "from about Mach 1.12 on the way up, down to 0.81 after"
+
+[[seen]]
+id = "l55a14-5"
+source = "naca-rm-l55a14"
+where = "Fig. 1(d) p. 17; Fig. 3(b) p. 21; Fig. 5(e) p. 26"
+what = "arrow swept 55°, magnesium faced with mahogany"
+planform = { unit = "in", root = 19.74, tip = 0.0, span = 15.77, thickness_ratio = 0.03, le_sweep_deg = 55.0, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 0.47, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+]
+flutter = "from about Mach 1.09 on the way up, down to 0.95 after"
+
+[[seen]]
+id = "l52e06a"
+source = "naca-rm-l52e06a"
+where = "pp. 1-5; Fig. 4 p. 17; Fig. 6 p. 23"
+what = "delta swept 60°, mahogany on an aluminum sheet"
+planform = { unit = "in", root = 29.4, tip = 0.0, span = 17.0, thickness_ratio = 0.03, le_sweep_deg = 60.0, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 0.185, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+    { reading = "effective, from the measured twist under load", value = 0.235, unit = "Msi", basis = "derived", where = "Table IV p. 10: the twist from the root to 10.6 in out under a couple of 84 lb in; TN 4197 eqs. 11 and 12 p. 13. To other stations, 0.32 to 0.55; point loads read low" },
+]
+flutter = "while slowing, down to Mach 1.07; the start was hidden by the boost"
+
+[[seen]]
+id = "l54d12a"
+source = "naca-rm-l54d12a"
+where = "pp. 1-5; Fig. 4 p. 17; Fig. 5 p. 18"
+what = "the same delta with steel inlays over its middle"
+planform = { unit = "in", root = 28.5, tip = 0.0, span = 16.45, thickness_ratio = 0.03, le_sweep_deg = 60.0, basis = "derived" }
+modulus = [
+    { reading = "effective, calculated by the laboratory", value = 2.0, unit = "Msi", basis = "stated", where = "RM L55A14 Fig. 7 p. 32, worked out there from the section halfway along the panel" },
+    { reading = "effective, from the measured twist under load", value = 0.5, unit = "Msi", basis = "derived", where = "Table II p. 8: 0.010803 rad from the root to 10 in out, under a couple of 186.75 lb in; TN 4197 eqs. 11 and 12 p. 13. From the root to 6 in, 0.90; point loads read low" },
+]
+flutter = "from about Mach 1.7 in the boost, past 2.08, to the end of the record at 1.4"
+
+[[seen]]
+id = "sl54g29-3"
+source = "naca-rm-sl54g29"
+where = "p. 4; Fig. 3; pp. 7-9"
+what = "0.11-scale F-100 wing, solid magnesium, swept 45° at the quarter chord"
+planform = { unit = "in", root = 18.65, tip = 6.66, span = 19.93, thickness_ratio = 0.05, le_sweep_deg = 49.0, basis = "derived" }
+modulus = [
+    { reading = "material", value = 2.4, unit = "Msi", basis = "assumed", where = "MIL-HDBK-5J: AZ31B, pp. 4-7 to 4-9; the same for every magnesium alloy listed" },
+]
+flutter = "on and off from Mach 0.90 to 1.24, low and in bending alone, which eq. 18 has no term for"
+
+[[seen]]
+id = "rm-3231-1179"
+source = "arc-rm-3231"
+where = "Table 1 p. 9; Table 2 p. 11; pp. 2-3"
+what = "cropped delta swept 40°, solid spruce"
+planform = { unit = "in", root = 23.4, tip = 3.35, span = 24.0, thickness_ratio = 0.09, le_sweep_deg = 40.0, basis = "stated" }
+modulus = [
+    { reading = "effective, from the measured stiffness", value = 0.1998, unit = "Msi", basis = "derived", where = "Table 2 p. 11: 4,450 lb ft per radian at 0.7 of the span; TN 4197 eqs. 11 and 12 p. 13" },
+]
+flutter = "in bursts, clearest near Mach 1.63; the report couldn't say for certain that they were flutter"
+
+[[diverged]]
+id = "mit-m15-m15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate, plies [-15₂/0]s"
+planform = { unit = "mm", root = 76.2, tip = 76.2, span = 304.8, thickness = 0.804, le_sweep_deg = 0.0, basis = "assumed" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 18.0
+
+[[diverged]]
+id = "mit-m30-30-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate, plies [∓30/0]s"
+planform = { unit = "mm", root = 76.2, tip = 76.2, span = 304.8, thickness = 0.804, le_sweep_deg = 0.0, basis = "assumed" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 26.13, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 19.99, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 24.0
+
+[[diverged]]
+id = "mit-m30-m30-0"
+source = "mit-hollowell-1981"
+where = "Hollowell Table 5 p. 95; Landsberger Table 4.1 p. 77 has 15 m/s"
+what = "graphite/epoxy plate, plies [-30₂/0]s"
+planform = { unit = "mm", root = 76.24, tip = 76.24, span = 305.3, thickness = 0.798, le_sweep_deg = 0.0, basis = "measured" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 26.13, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 19.99, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 11.7
+
+[[diverged]]
+id = "mit-m45-45-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate, plies [∓45/0]s"
+planform = { unit = "mm", root = 76.2, tip = 76.2, span = 304.8, thickness = 0.804, le_sweep_deg = 0.0, basis = "assumed" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 22.0
+
+[[diverged]]
+id = "mit-m45-m45-0"
+source = "mit-hollowell-1981"
+where = "Hollowell Table 5 p. 95; Landsberger Table 4.1 p. 77 has 14 m/s"
+what = "graphite/epoxy plate, plies [-45₂/0]s"
+planform = { unit = "mm", root = 76.25, tip = 76.25, span = 304.3, thickness = 0.808, le_sweep_deg = 0.0, basis = "measured" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 12.5
+
+[[diverged]]
+id = "rm-2944-1126"
+source = "arc-rm-2944"
+where = "Table 1 p. 8; s. 5.1"
+what = "straight solid wing built to diverge, 10% thick, flown on a rocket"
+planform = { unit = "ft", root = 1.0, tip = 1.0, span = 2.0, thickness_ratio = 0.1, le_sweep_deg = 0.0, basis = "stated" }
+modulus = [
+    { reading = "stiffness in the line of flight", value = 1.6289, unit = "GPa", basis = "derived", where = "4,050 lb ft per radian at 0.7 of the span; TN 4197 eq. 12" },
+]
+speed_m_s = 344.42
+
+[[diverged]]
+id = "mit-fwd-m15-15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [∓15/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 19.0
+
+[[diverged]]
+id = "mit-fwd-m15-m15-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [-15₂/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 12.71, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 10.4, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 15.0
+
+[[diverged]]
+id = "mit-fwd-m30-30-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [∓30/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 26.13, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 19.99, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 17.0
+
+[[diverged]]
+id = "mit-fwd-m30-m30-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [-30₂/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 26.13, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 19.99, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 11.0
+
+[[diverged]]
+id = "mit-fwd-45-45-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [+45₂/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 20.0
+
+[[diverged]]
+id = "mit-fwd-45-m45-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [±45/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 20.0
+
+[[diverged]]
+id = "mit-fwd-m45-45-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [∓45/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 14.0
+
+[[diverged]]
+id = "mit-fwd-m45-m45-0"
+source = "mit-landsberger-1983"
+where = "Landsberger Table 4.1 p. 77"
+what = "graphite/epoxy plate turned 30° forward, plies [-45₂/0]s"
+planform = { unit = "mm", root = 87.99, tip = 87.99, span = 263.96, thickness = 0.804, le_sweep_deg = -30.0, basis = "derived" }
+modulus = [
+    { reading = "effective in twist, in-plane constants", value = 32.84, unit = "GPa", basis = "derived", where = "12 D66/t³ by lamination theory; Hollowell Table A-1 p. 110" },
+    { reading = "effective in twist, bending constants", value = 24.79, unit = "GPa", basis = "derived", where = "the same, with the constants it gives for bending" },
+]
+speed_m_s = 10.0
+
+[[left_out]]
+what = "Belgrade's 2024 e-glass plate (Aerospace 11(1):26, Table 5)"
+why = """\
+It is the plate of the 2022 article again: the same labeled plate is photographed in both, though the \
+sizes printed differ."""
+reads = "On its own numbers HPR Sim's speed is below its 19 m/s too."
+
+[[left_out]]
+what = "NASA TN D-1594's other wings, unswept and swept 30° to 60°, Mach 0.66 to 1.42"
+why = "Their stiffness is given only as a curve along the span, and the answer turns on where it is read."
+reads = """\
+On a central reading HPR Sim's speed is 0.49 to 1.37 times the onset, and between 0.91 and 1.80 times at \
+the worst point by where the curve is read."""
+
+[[left_out]]
+what = "NASA TM X-136's five resin-paper wings"
+why = "One wing's stiffness is given, as a curve along the span; the other four have none."
+reads = """\
+1.31 times at the middle of the curve, and 1.22 to 1.56 by where it is read. On a handbook's paper \
+laminate, not the one used, 1.20 to 1.42."""
+
+[[left_out]]
+what = "The other AGARD 445.6 wings of TM 100492, and its rows in Freon-12"
+why = "The report gives no modulus for the other sizes, and a rocket doesn't fly in Freon."
+reads = """\
+On the solid wing's modulus the other sizes read 0.93 to 0.99 times in air. In Freon-12 the solid wing \
+reads 0.87 to 0.89 times and the weakened one 0.95 to 1.19."""
+
+[[left_out]]
+what = "ASROC fins with other root fittings (RM SL58H08a, Table I(b)), and those that diverged"
+why = """\
+Their roots are held or cut differently, and four have the trailing edge extended. The one that reads \
+highest contradicts itself: its dynamic pressure is 59% above what its density and speed give."""
+reads = """\
+That one 0.85 times on its density and 0.67 on its dynamic pressure; the others that fluttered, 0.38 to \
+0.52. Three divergences, 0.49 to 0.51."""
+
+[[left_out]]
+what = "NASA TM 4180's plates with raked tips, and its square-tipped one in Freon-12"
+why = "The raked outlines aren't trapezoids, which eq. 18 takes."
+reads = "0.47 to 0.73 times on a trapezoid of the same area, and 0.58 in Freon-12."
+
+[[left_out]]
+what = "NASA TM X-79's plates and foam-covered wings"
+why = "Every onset is in Freon-12, and the report doesn't give the angle to the flow."
+reads = """\
+0.90 to 0.93 times for the straight plate, 1.43 to 1.47 for the swept one and 1.19 to 1.26 for four \
+straight foam-covered ones. The swept foam-covered ones have no stiffness given."""
+
+[[left_out]]
+what = "NASA TP 3116's three wings and TM 101659's two"
+why = """\
+Each is a thin aluminum plate under balsa that carries much of the load, 70% more stiffness in twist on TP \
+3116's, so no one modulus follows."""
+reads = "On the bare plate, 0.55 to 0.64 and 0.19 to 0.25 times."
+
+[[left_out]]
+what = "The onset speeds of the rocket-flown wings held to Martin's line only"
+why = """\
+No table gives them, or in RAE's case the report doesn't call them flutter for certain. The rest are read \
+by eye off time histories."""
+reads = """\
+0.70 to 1.14 times where the start was seen, on five of the seven of RM L55A14, L52E06a and L54D12a, and \
+1.43 times or more on the steel-inlaid one by its calculated stiffness (half that by its measured one). \
+Slowing down in thinner air they went on fluttering, at speeds where HPR Sim gives up to 2.2 times as \
+much. The F-100 model, whose flutter was in bending alone, 2.9 to 3.2 times. An earlier F-100 model, \
+pitching to large angles, shook a little in bending, from flutter or from separated flow: 4.1 to 4.4 \
+times. RAE's 1179, 1.27 times if its bursts were flutter."""
+
+[[left_out]]
+what = "Langley's wings flown before Martin's line was drawn (NACA RM L51B28, L50C03a and L8I30)"
+why = "They may be among Martin's points."
+reads = """\
+1.50 times for RM L51B28's thick delta, read off its time history; 1.03 to 1.04 for RM L50C03a's two; and \
+1.24 for RM L8I30's one. Three more of RM L50C03a's bent away and broke, by divergence or because the \
+model was unsteady: 1.31, 1.52 and 1.92 times the speed at which they broke. One more of RM L8I30's broke \
+as the model pitched: 1.45."""
+
+[[left_out]]
+what = "MIT's plates at root angles of 8° to 12°"
+why = """\
+At those angles most of the plates flutter below their small-angle speed, some at half of it. Eq. 18 is \
+for small angles."""
+reads = "Up to 2.45 times on the plates that don't diverge first, and up to 5.6 on those that do."
+
+[[left_out]]
+what = "Dunn and Dugundji's three faired MIT wings (1991)"
+why = "A foam fairing changes the section and shares the twist, and the onsets are plotted, not tabulated."
+reads = "0.38 to 0.74 times on the plate alone, and 0.68 to 1.10 with an estimate of the foam's stiffness."
+
+[[left_out]]
+what = "NASA TM 101547's deltas and NACA RM L57F24's rectangles"
+why = "Their onsets are plotted, not tabulated."
+reads = """\
+Not worked out; clamping 21% of the root in place of all of it cut the onset speed to 0.77 of its value."""
+
+[[left_out]]
+what = "Surfaces that turn on a shaft (NASA TN D-984, Memo 10-16-58L and TM 4116; NACA RM L58B20)"
+why = "A spring at the root sets their onset, and the panel hardly deforms."
+reads = "Nothing to compare: eq. 18 has no such spring."
+
+[[left_out]]
+what = "Golparvar and Irani's steel plate (Modares Mechanical Engineering 15(7), 2015)"
+why = "Its onsets are plotted, and every wing tested carries a store."
+reads = "About 0.3 times."
+
+[[left_out]]
+what = "RAE's rocket-flown models that didn't flutter, or whose record failed (R&M 2944, 2949 and 3231)"
+why = "They give no onset."
+reads = """\
+HPR Sim's speed is 0.96 and 1.00 times the highest that two deltas of R&M 3231 reached without flutter. \
+Five straight wings of R&M 2944 broke after their telemetry failed, and it is 0.77 to 1.27 times the \
+speeds at which they did, above 1 on two of them. Flutter begins before a wing breaks, so over the onset \
+each would read higher."""
+
+[[left_out]]
+what = "RAE's four straight wings whose skins failed under suction (R&M 2944, models 1103 to 1106)"
+why = "Table 1 p. 8 gives the speed at which each broke, and no flutter speed."
+reads = "1.38 to 1.51 times the speeds at which they broke."
+
+[[left_out]]
+what = "MIT's plate of plies [±45/0]s near zero angle (Hollowell, Table 6(a) p. 103)"
+why = "It hadn't fluttered at 32 m/s, the fastest the table gives for it."
+reads = "1.07 and 1.23 times that speed by its two sets of ply constants, and 0.51 and 0.53 on one ply's modulus."
+
+[[left_out]]
+what = "Fins seen fluttering by two student teams (WPI, 2008; MIT Rocket Team, 2012)"
+why = "Their speeds are a fan's setting and a simulation's."
+reads = "0.65 to 0.90 and 0.21 times."
+
+[[left_out]]
+what = "NACA RM L7J08's spruce wing (1948) and MIT's free-flying model (DTIC ADA172922)"
+why = """\
+The first gives the speed at which the wing failed and no stiffness, and the second is of a whole model in \
+flight."""
+reads = "Nothing to compare."
+
+[[left_out]]
+what = "PSAS's LV2c rocket, a hobby fin filmed fluttering in 2010"
+why = "The fins' material isn't given, and the speed it was seen at may lie above the onset."
+reads = "0.49 to 0.82 times if they were G10, as inferred, and 1.23 to 1.51 if they were aluminum."
+
+[[left_out]]
+what = "Hobby rockets' recorded fin losses"
+why = """\
+Most of their speeds are simulated or estimated, and none shows that flutter broke the fin or when it \
+began."""
+reads = """\
+The rocket's speed at the loss was 1.4 to 5.8 times HPR Sim's flutter speed. That bounds the onset from \
+above only, so it doesn't show HPR Sim's speed to be low."""

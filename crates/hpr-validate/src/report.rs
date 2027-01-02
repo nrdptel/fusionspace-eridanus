@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::case::Tolerance;
+use crate::flutter::FlutterReport;
 
 /// How one metric came out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -229,6 +230,9 @@ pub struct Report {
     pub gaps: Vec<Gap>,
     /// Where each case's reference came from, in case order.
     pub sources: Vec<Source>,
+    /// HPR Sim's flutter readings on published fins whose flutter was measured ([`crate::flutter`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flutter: Option<FlutterReport>,
 }
 
 impl Report {
@@ -349,6 +353,15 @@ impl Report {
         }
         if committed.sources != self.sources {
             return differs("the sources differ".to_owned());
+        }
+        match (&self.flutter, &committed.flutter) {
+            (Some(now), Some(then)) => {
+                if let Some(what) = now.difference(then) {
+                    return differs(what);
+                }
+            }
+            (None, None) => {}
+            _ => return differs("one has the flutter readings and one doesn't".to_owned()),
         }
         let shape = |report: &Self| {
             report
@@ -502,6 +515,9 @@ impl Report {
                     gap.case, gap.metric_count, gap.reason, gap.refusal
                 ));
             }
+        }
+        if let Some(flutter) = &self.flutter {
+            out.push_str(&flutter.to_markdown());
         }
         out.push_str("\n## References\n\n");
         for source in &self.sources {
