@@ -1,7 +1,7 @@
 # A rocket built a little off
 
 This page covers four small build errors a flight can carry, what each does, how to fly it, and how
-far to trust the answer. No flight checks it yet: it is compared with another simulator only.
+far to trust the answer.
 
 ## In short
 
