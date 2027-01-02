@@ -4166,8 +4166,11 @@ At Mach 1.1 the law already gives this ring the whole base drag, so the share ch
 What counts as base, and how it drags:
 
 - The base share drags as the base would if the rocket ended at the step. Behind a flat tail that is more than the law gives.
-  Behind a boattail it takes the boattail's [relief](#boattails-faster-than-sound), and so does the small base at the tube's end while the tube is short. That can
-  be less than the law gives.
+  Behind a boattail it takes the boattail's [relief](#boattails-faster-than-sound), and that can be less than the law gives.
+- The small base at the tube's end keeps part of the same relief, $1 - h/8.4$ with $h$ step heights of tube behind the step. Without it the
+  drag would jump as the tube starts to show. The 8.4 is twice the table's shortest length. HPR Sim uses it at every speed, its choice.
+- So behind a boattail the 2 leans toward less drag and a higher apogee. Take a body tapering from 98 mm (3.9 in) to 60 mm (2.4 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube
+  showing. It reads 0.4% to 2.3% lower in drag than one length in place of two would give, from Mach 0.3 to 2. Which is right is unmeasured.
 - Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law.
 - Two drops close together are one: the wall behind them counts by how deep it lies below the first drop's edge. So a
   drop drawn as two parts has the same share as in one, and a hairline lip ahead of it changes nothing. Each drop
@@ -4234,8 +4237,8 @@ rocket. Where it reads low, as on Hopko's laps at Mach 1.25, the apogee comes ou
   cap reads as much as 15% under the law at 5% of the layer and more above, so a step down leans low.
 - *A ring near the tail* has no rocket behind it in any of these. The same report put thin plates of 1, 2, 4 and 6 step heights behind a
   blunt base ([NQC63] Fig. 36, p. 53). Each took the base's suction down toward a step's with a long wall. From Mach 0.4 to 0.9
-  they left 16% to 79% of that difference, where HPR Sim's share is 50% to 95%. So there the rule's drag reads high and the apogee low.
-  Near Mach 1 the check turns the other way. From about Mach 1 to 1.1 most of the plates left more suction than the rule, and the
+  they left 16% to 79% of that difference, where HPR Sim's share is 50% to 95%. So behind a flat tail the rule's drag reads high there, and the apogee low.
+  Near Mach 1 the check turns the other way. From just below Mach 1 to 1.1 most of the plates left more suction than the rule, and the
   shorter ones more than the bare base had, which HPR Sim never goes past. There it may read low, and the apogee high.
   Those tests are of flat shapes. Saile, Kühl and Gülhan (2019) saw the flow come back within 4 heights behind a step on a cylinder, from Mach
   0.48 to 0.79 ([a research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/brake-wake-finite-width-decay.md), §5), sooner than the table's 6 to 8. Past Mach 1.1 the length is held, not measured.

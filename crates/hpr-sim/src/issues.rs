@@ -4725,8 +4725,8 @@ pub fn layout_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<Iss
 /// vehicles fly on `aeros`: the stack's aerodynamics, then each sustainer's
 /// ([`crate::Simulation::flown_vehicles`]), each read on its own, since a sustainer's tail is no
 /// base on the stack. A vehicle meets it when its drag buildup gives a base relief below Mach 0.8
-/// from a boattail ahead of it ([`hpr_aero::BaseBehindBoattail`]): a source whose base pressure
-/// ratio at Mach 0 is under 1. Every source the buildup keeps holds a share of the flow, as it
+/// from a boattail ahead of it ([`hpr_aero::ComponentDragTerms::boattail_relieves_a_base`]): a source whose base pressure
+/// ratio at Mach 0 is under 1. The ring around a motor tube that shows a little behind the boattail is such a base too. Every source the buildup keeps holds a share of the flow, as it
 /// drops a boattail whose hold has faded to nothing. A step down's corner, a boattail of no
 /// length, gives none. The parts listed are the bases', each once, in the order met; a ratio the
 /// rule can't give, or a NaN one, counts, so a broken number can't hide one. One warning at
@@ -4742,18 +4742,7 @@ pub fn boattail_base_issue_warnings(
     let mut parts: Vec<String> = Vec::new();
     for aero in aeros {
         for terms in aero.drag_terms() {
-            let relieved = terms
-                .base_behind
-                .iter()
-                .flat_map(|b| &b.sources)
-                .any(|source| {
-                    // A ratio the rule can't give, or a NaN one, counts as relief.
-                    source
-                        .boattail
-                        .base_pressure_ratio(0.0, source.area_ratio)
-                        .map_or(true, |ratio| ratio.is_nan() || ratio < 1.0)
-                });
-            if relieved && !parts.contains(&terms.id) {
+            if terms.boattail_relieves_a_base() && !parts.contains(&terms.id) {
                 parts.push(terms.id.clone());
             }
         }
@@ -9011,9 +9000,11 @@ mod tests {
         };
         assert_eq!(behind(0.005, 0.021), [["tail-1"]]);
         assert!(behind(0.05, 0.021).is_empty());
-        // A step down behind it, 22 mm in diameter, fades the boattail's hold as well, and its
-        // corner, a fully separated boattail of no length, leaves the base a ratio of exactly 1.
-        assert!(behind(0.005, 0.01).is_empty());
+        // A step down behind it, 22 mm in diameter, fades the boattail's hold as well. While the tube behind it is short, its
+        // ring and the tube's end are still the boattail's base and keep the relief; a long one leaves none.
+        assert_eq!(behind(0.005, 0.01), [["tail-1"]]);
+        assert_eq!(behind(0.15, 0.01), [["tail-1"]]);
+        assert!(behind(0.3, 0.01).is_empty());
         // Two vehicles with the same base warn once; none without a top Mach number.
         let aero = synthetic_aero(Some(tail_cone(0.06, 0.021)));
         let twice = boattail_base_issue_warnings(&[&aero, &aero], at(0.3));

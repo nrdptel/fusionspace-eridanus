@@ -81,8 +81,9 @@ pub use body::{BODY_LIFT_K, BodyGeometry};
 pub use crossflow::BodyLift;
 pub use custom::{DragModel, DragQuery};
 pub use drag::{
-    BaseBehindBoattail, BoattailTerm, ComponentDrag, ComponentDragTerms, Drag, DragConditions,
-    MergedBoattail, PressureDragTerm, ReliefSource, WakeTerm,
+    BaseBehindBoattail, BaseBehindStep, BaseRelief, BoattailTerm, ComponentDrag,
+    ComponentDragTerms, Drag, DragConditions, MergedBoattail, PressureDragTerm, ReliefSource,
+    TailStep, WakeTerm,
 };
 pub use error::AeroError;
 pub use fin_angle::{FinAngleFactor, FinPair, FinsAtAngle, PairCurve, leading_edge_bluntness};
