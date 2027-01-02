@@ -50,7 +50,7 @@ meets it at two lengths, from Mach 0.1 to 2. Behind a boattail the ring starts a
 Two stubs in a row, a drop drawn as two, a steep slope in place of a step and a stub behind a boattail all have the share of
 their simpler shapes as a length goes to nothing. On 600 random tails, narrowing any one radius or lengthening any one part by a tenth of a nanometer moves the whole drag by less than 0.01%.
 Adding a tube a nanometer long behind any one of their parts moves it by less than 0.01% too, with the tube level with that part, or 1 nm or 0.1 µm narrower.
-One small step can be left as a tube starts to show: behind two boattails in a row, with the base under about a quarter of one's fore diameter, from Mach 0.8 to about 2.7. The drag reads low there, and the apogee high. No test sizes it. Setting the factor to 1 fails the test that pins the side.
+One small step can be left as a tube starts to show: behind two boattails in a row, with the base under about a quarter of one's fore diameter, from Mach 0.8 to about 2.7. The drag reads low there, and the apogee high. No test sizes it. Setting the factor of 2 to 1 fails the test that pins which way that factor errs behind a flat tail.
 
 **What is open.** Both figures are of flat shapes. Around a cylinder the flow came back
 sooner, 3.5 to 4.0 heights from Mach 0.48 to 0.79 ([research note][wake], §5), which would leave less of the ring as base than the rule

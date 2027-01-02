@@ -466,6 +466,20 @@ tables below keep them, since those releases have them:
   fails a test on synthetic flights, so the real wind can be further toward the west than it says
   ([#2297](https://github.com/nrdptel/fusionspace-eridanus/issues/2297)). In the library, `KNOWN_GAPS`
   lists two gaps, and it and `known_gap_of` give `KnownGap` values where they gave tuples.
+- **New, and not a fix: a flight and `hpr mc` can take a rocket built a little off:** a crooked motor, a center of
+  gravity off the axis, or crooked fins ([#1927](https://github.com/nrdptel/fusionspace-eridanus/issues/1927)). Each is
+  zero unless you give it. What each moves is held to RocketPy on thirteen of its example rockets, and no logged
+  flight has checked it. `hpr sim` and Python's `Flight` don't take them for a single flight; the Rust library does.
+- **A two-stage rocket's margin is given from its low end**
+  ([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). A fin set flying behind another lifts less than
+  it does alone. 0.2.0 to 0.2.3 count it whole, so such a margin reads high. It now comes as a range, low end first:
+  the low end keeps the rear set at a low share of its lift, set from two wind-tunnel tests and theory. It is in
+  `hpr sim`, its JSON, `hpr mc`, Python and the request report. The flight itself has not changed.
+  - `static_margin_cal`, which returns one number, returns the low end for such a rocket.
+  - Each margin in `hpr sim`'s JSON gains a `low_end`, `null` on every other rocket, and `hpr mc`'s JSON gains each
+    margin's low end beside it.
+  - `hpr mc --export` and Python's `run[...]` gain the columns `min_static_margin_low_end_cal`,
+    `min_flight_margin_low_end_cal` and `margin_low_end`, so a script that reads the export by column number shifts.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high
