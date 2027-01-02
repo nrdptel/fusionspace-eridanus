@@ -4170,7 +4170,7 @@ What counts as base, and how it drags:
 - The small base at the tube's end keeps part of the same relief, $1 - h/8.4$ with $h$ step heights of tube behind the step. Without it the
   drag would jump as the tube starts to show. The 8.4 is twice the table's shortest length. HPR Sim uses it at every speed, its choice.
 - So behind a boattail the 2 leans toward less drag and a higher apogee. Take a body tapering from 98 mm (3.9 in) to 60 mm (2.4 in), with 44 mm (1.7 in) of 38 mm (1.5 in) tube
-  showing. It reads 0.4% to 2.3% lower in drag than one length in place of two would give, from Mach 0.3 to 2. Which is right is unmeasured.
+  showing. Compared with one length in place of two, the two drags differ by 0.4% to 2.3% from Mach 0.3 to 2, and HPR Sim's is the lower. Which is right is unmeasured.
 - Only the part of the ring outside every wider part behind it counts. What a motor retainer or a tail ring covers keeps the law.
 - Two drops close together are one: the wall behind them counts by how deep it lies below the first drop's edge. So a
   drop drawn as two parts has the same share as in one, and a hairline lip ahead of it changes nothing. Each drop
